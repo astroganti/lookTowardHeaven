@@ -22,7 +22,13 @@ const state = {
   currentTime: new Date(),
   showBigDipper: true,
   showCassiopeia: true,
-  showBelowHorizon: false
+  showBelowHorizon: false,
+  // Manual rotation state
+  rotationOffset: 0, // Total rotation in degrees
+  baseTime: new Date(), // Reference time before rotation
+  isRotating: false, // Is user currently rotating
+  dragStartAngle: null, // Angle where drag started
+  lastMouseAngle: null // Last mouse angle during drag
 };
 
 // DOM elements
@@ -43,6 +49,9 @@ let resetButton;
 let stepForwardButton;
 let stepBackwardButton;
 let loadingIndicator;
+let rotateClockwiseButton;
+let rotateCounterClockwiseButton;
+let timeOffsetDisplay;
 
 /**
  * Initialize the application
@@ -69,9 +78,16 @@ async function init() {
     stepForwardButton = document.getElementById('stepForward');
     stepBackwardButton = document.getElementById('stepBackward');
     loadingIndicator = document.getElementById('loading');
+    rotateClockwiseButton = document.getElementById('rotateClockwise');
+    rotateCounterClockwiseButton = document.getElementById('rotateCounterClockwise');
+    timeOffsetDisplay = document.getElementById('timeOffset');
 
     // Initialize canvas
     initCanvas(canvas);
+    canvas.style.cursor = 'grab'; // Enable drag cursor
+
+    // Initialize base time for rotation
+    state.baseTime = new Date(state.currentTime);
 
     // Load star data
     const data = await loadStarData();
@@ -91,6 +107,9 @@ async function init() {
     // Initialize speed display
     const initialSpeed = CONFIG.ANIMATION_SPEEDS[CONFIG.DEFAULT_SPEED_INDEX];
     speedDisplay.textContent = `${initialSpeed}x`;
+
+    // Initialize time offset display
+    updateTimeOffsetDisplay();
 
     // Set up event listeners
     setupEventListeners();
@@ -130,6 +149,16 @@ function setupEventListeners() {
   resetButton.addEventListener('click', onResetClick);
   stepForwardButton.addEventListener('click', () => onStepClick(1));
   stepBackwardButton.addEventListener('click', () => onStepClick(-1));
+
+  // Manual rotation controls
+  rotateClockwiseButton.addEventListener('click', () => onRotateButtonClick(-15)); // -15° = back in time
+  rotateCounterClockwiseButton.addEventListener('click', () => onRotateButtonClick(15)); // +15° = forward in time
+
+  // Canvas mouse events for dragging
+  canvas.addEventListener('mousedown', onCanvasMouseDown);
+  canvas.addEventListener('mousemove', onCanvasMouseMove);
+  canvas.addEventListener('mouseup', onCanvasMouseUp);
+  canvas.addEventListener('mouseleave', onCanvasMouseUp);
 }
 
 /**
@@ -207,9 +236,12 @@ function updateVisualization() {
 function onDateTimeChange() {
   animationController.pause();
   state.currentTime = getDateFromInputs();
+  state.baseTime = new Date(state.currentTime);
+  state.rotationOffset = 0; // Reset rotation when time is manually changed
   animationController.setTime(state.currentTime);
   updateVisualization();
   updatePlayPauseButton();
+  updateTimeOffsetDisplay();
 }
 
 /**
@@ -299,9 +331,12 @@ function onSpeedChange() {
 function onResetClick() {
   animationController.reset();
   state.currentTime = animationController.getTime();
+  state.baseTime = new Date(state.currentTime);
+  state.rotationOffset = 0; // Reset rotation
   updateTimeInputs(state.currentTime);
   updateVisualization();
   updatePlayPauseButton();
+  updateTimeOffsetDisplay();
 }
 
 /**
@@ -315,7 +350,10 @@ function onStepClick(direction) {
     animationController.stepBackward(step);
   }
   state.currentTime = animationController.getTime();
+  state.baseTime = new Date(state.currentTime);
+  state.rotationOffset = 0; // Reset rotation when stepping time
   updateTimeInputs(state.currentTime);
+  updateTimeOffsetDisplay();
 }
 
 /**
@@ -342,6 +380,119 @@ function showLoading(show) {
 function showError(message) {
   alert(message);
   showLoading(false);
+}
+
+/**
+ * Convert rotation angle (degrees) to time offset (milliseconds)
+ * Stars complete 360° in one sidereal day (23h 56m = 86164 seconds)
+ */
+function rotationToTimeOffset(degrees) {
+  const SIDEREAL_DAY_MS = 86164000; // 23h 56m in milliseconds
+  return (degrees / 360) * SIDEREAL_DAY_MS;
+}
+
+/**
+ * Apply rotation offset to time
+ */
+function applyRotationToTime() {
+  const timeOffset = rotationToTimeOffset(state.rotationOffset);
+  state.currentTime = new Date(state.baseTime.getTime() + timeOffset);
+  animationController.setTime(state.currentTime);
+  updateTimeInputs(state.currentTime);
+  updateTimeOffsetDisplay();
+  updateVisualization();
+}
+
+/**
+ * Update time offset display
+ */
+function updateTimeOffsetDisplay() {
+  const timeOffsetMs = rotationToTimeOffset(state.rotationOffset);
+  const totalMinutes = Math.round(timeOffsetMs / 60000);
+  const hours = Math.floor(Math.abs(totalMinutes) / 60);
+  const minutes = Math.abs(totalMinutes) % 60;
+
+  const sign = totalMinutes >= 0 ? '+' : '-';
+  timeOffsetDisplay.textContent = `${sign}${hours}h ${minutes}m`;
+}
+
+/**
+ * Handle rotation button click
+ */
+function onRotateButtonClick(degrees) {
+  // Pause animation
+  if (animationController.isAnimating()) {
+    animationController.pause();
+    updatePlayPauseButton();
+  }
+
+  // Update rotation offset
+  state.rotationOffset += degrees;
+
+  // Apply rotation to time
+  applyRotationToTime();
+}
+
+/**
+ * Get mouse angle relative to canvas center
+ */
+function getMouseAngle(event) {
+  const rect = canvas.getBoundingClientRect();
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+  const mouseX = event.clientX - rect.left - centerX;
+  const mouseY = event.clientY - rect.top - centerY;
+
+  // Calculate angle in degrees (0° = right, 90° = down, counterclockwise)
+  let angle = Math.atan2(mouseY, mouseX) * 180 / Math.PI;
+  return angle;
+}
+
+/**
+ * Handle canvas mouse down (start drag)
+ */
+function onCanvasMouseDown(event) {
+  state.isRotating = true;
+  state.dragStartAngle = getMouseAngle(event);
+  state.lastMouseAngle = state.dragStartAngle;
+
+  // Pause animation
+  if (animationController.isAnimating()) {
+    animationController.pause();
+    updatePlayPauseButton();
+  }
+
+  canvas.style.cursor = 'grabbing';
+}
+
+/**
+ * Handle canvas mouse move (dragging)
+ */
+function onCanvasMouseMove(event) {
+  if (!state.isRotating) return;
+
+  const currentAngle = getMouseAngle(event);
+  const angleDelta = currentAngle - state.lastMouseAngle;
+
+  // Update rotation offset
+  // Positive angle = counterclockwise = forward in time
+  state.rotationOffset += angleDelta;
+  state.lastMouseAngle = currentAngle;
+
+  // Apply rotation to time
+  applyRotationToTime();
+}
+
+/**
+ * Handle canvas mouse up (end drag)
+ */
+function onCanvasMouseUp(event) {
+  if (state.isRotating) {
+    state.isRotating = false;
+    state.dragStartAngle = null;
+    state.lastMouseAngle = null;
+    canvas.style.cursor = 'grab';
+  }
 }
 
 // Initialize when DOM is ready
