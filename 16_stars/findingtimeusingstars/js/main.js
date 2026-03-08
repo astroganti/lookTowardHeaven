@@ -50,8 +50,6 @@ let resetButton;
 let stepForwardButton;
 let stepBackwardButton;
 let loadingIndicator;
-let rotateClockwiseButton;
-let rotateCounterClockwiseButton;
 let timeOffsetDisplay;
 
 /**
@@ -80,8 +78,6 @@ async function init() {
     stepForwardButton = document.getElementById('stepForward');
     stepBackwardButton = document.getElementById('stepBackward');
     loadingIndicator = document.getElementById('loading');
-    rotateClockwiseButton = document.getElementById('rotateClockwise');
-    rotateCounterClockwiseButton = document.getElementById('rotateCounterClockwise');
     timeOffsetDisplay = document.getElementById('timeOffset');
 
     // Initialize canvas
@@ -162,11 +158,7 @@ function setupEventListeners() {
   stepForwardButton.addEventListener('click', () => onStepClick(1));
   stepBackwardButton.addEventListener('click', () => onStepClick(-1));
 
-  // Manual rotation controls
-  rotateClockwiseButton.addEventListener('click', () => onRotateButtonClick(-15)); // -15° = back in time
-  rotateCounterClockwiseButton.addEventListener('click', () => onRotateButtonClick(15)); // +15° = forward in time
-
-  // Canvas mouse events for dragging
+  // Canvas mouse events for dragging (manual rotation)
   canvas.addEventListener('mousedown', onCanvasMouseDown);
   canvas.addEventListener('mousemove', onCanvasMouseMove);
   canvas.addEventListener('mouseup', onCanvasMouseUp);
@@ -355,7 +347,7 @@ function onResetClick() {
  * Handle step buttons
  */
 function onStepClick(direction) {
-  const step = direction * 60 * 60 * 1000; // 1 hour in milliseconds
+  const step = Math.abs(direction) * 60 * 60 * 1000; // 1 hour in milliseconds (always positive)
   if (direction > 0) {
     animationController.stepForward(step);
   } else {
@@ -430,26 +422,6 @@ function updateTimeOffsetDisplay() {
 }
 
 /**
- * Handle rotation button click
- */
-function onRotateButtonClick(degrees) {
-  console.log('Rotation button clicked, degrees:', degrees);
-
-  // Pause animation
-  if (animationController.isAnimating()) {
-    animationController.pause();
-    updatePlayPauseButton();
-  }
-
-  // Update rotation offset
-  state.rotationOffset += degrees;
-  console.log('New rotation offset:', state.rotationOffset);
-
-  // Apply rotation to time
-  applyRotationToTime();
-}
-
-/**
  * Get mouse angle relative to canvas center
  */
 function getMouseAngle(event) {
@@ -492,8 +464,9 @@ function onCanvasMouseMove(event) {
   const angleDelta = currentAngle - state.lastMouseAngle;
 
   // Update rotation offset
-  // Positive angle = counterclockwise = forward in time
-  state.rotationOffset += angleDelta;
+  // INVERT: Dragging CW (positive angle) = stars move CW = time backward (negative)
+  // Dragging CCW (negative angle) = stars move CCW = time forward (positive)
+  state.rotationOffset -= angleDelta; // Note the minus sign!
   state.lastMouseAngle = currentAngle;
 
   // Apply rotation to time
