@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyanometer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+      gap: 24px;
+    }
+
+    h1 { font-size: 1.6rem; color: #1a3a5c; letter-spacing: 0.05em; }
+
+    #controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      background: white;
+      border-radius: 12px;
+      padding: 20px 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 180px;
+    }
+
+    .control-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1a3a5c;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .slider-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+
+    input[type="range"] { flex: 1; accent-color: #2171b5; cursor: pointer; }
+
+    .val {
+      font-size: 0.9rem; font-weight: 700; color: #2171b5;
+      min-width: 32px; text-align: right;
+    }
+
+    .hint { font-size: 0.72rem; color: #888; }
+
+    #save-btn {
+      padding: 10px 28px;
+      font-size: 0.95rem; font-weight: 700;
+      color: white; background: #2171b5;
+      border: none; border-radius: 8px; cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 8px rgba(33,113,181,0.35);
+      transition: background 0.15s;
+    }
+    #save-btn:hover  { background: #1a5a96; }
+    #save-btn:active { background: #144880; }
+
+    #canvas-wrapper {
+      background: white; border-radius: 12px;
+      padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+
+  <h1>Cyanometer</h1>
+
+  <div id="controls">
+    <div class="control-group">
+      <label for="outerRadius">Outer Radius</label>
+      <div class="slider-row">
+        <input type="range" id="outerRadius" min="120" max="320" value="220" />
+        <span class="val" id="outerVal">220</span>
+      </div>
+      <span class="hint">pixels (screen preview)</span>
+    </div>
+
+    <div class="control-group">
+      <label for="innerRadius">Inner Radius</label>
+      <div class="slider-row">
+        <input type="range" id="innerRadius" min="60" max="300" value="154" />
+        <span class="val" id="innerVal">154</span>
+      </div>
+      <span class="hint">pixels — must be &lt; outer</span>
+    </div>
+
+    <div class="control-group">
+      <label for="segments">Segments</label>
+      <div class="slider-row">
+        <input type="range" id="segments" min="16" max="64" value="16" />
+        <span class="val" id="segVal">16</span>
+      </div>
+      <span class="hint">16 – 64 blue shades</span>
+    </div>
+
+    <div class="control-group" style="justify-content:flex-end; padding-top:18px;">
+      <button id="save-btn">Save for Print (A4 · 300 DPI)</button>
+      <span class="hint" style="margin-top:4px;">PNG · 2480 × 3508 px</span>
+    </div>
+  </div>
+
+  <div id="canvas-wrapper">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script>
+    const REPO_URL = "https://github.com/gadieid/lookTowardHeaven";
+    const NAME_EN  = "Gadi Eidelheit";
+    const NAME_HE  = "גדי איידלהייט";
+    const BOOK_HE  = "הבט נא השמיימה";
+
+    // ── Blues colormap ─────────────────────────────────────────────────────────
+    const BLUES = [
+      [247, 251, 255],
+      [198, 219, 239],
+      [107, 174, 214],
+      [ 33, 113, 181],
+      [  8,  48, 107],
+    ];
+
+    function bluesColor(t) {
+      const n = BLUES.length - 1;
+      const idx = Math.min(t * n, n - 1e-9);
+      const lo = Math.floor(idx), hi = lo + 1, f = idx - lo;
+      const l = (i) => Math.round(BLUES[lo][i] + f * (BLUES[hi][i] - BLUES[lo][i]));
+      return `rgb(${l(0)},${l(1)},${l(2)})`;
+    }
+
+    // ── QR image (populated asynchronously; draw() works before it arrives) ───
+    let qrImage = null;
+
+    function loadQR() {
+      if (typeof QRCode === "undefined") return; // library failed to load
+      QRCode.toDataURL(REPO_URL, {
+        errorCorrectionLevel: "H",
+        width: 512,
+        margin: 1,
+        color: { dark: "#08306b", light: "#ffffff" },
+      })
+      .then(dataUrl => {
+        const img = new Image();
+        img.onload = () => { qrImage = img; draw(); };
+        img.src = dataUrl;
+      })
+      .catch(() => {}); // silently skip if offline
+    }
+
+    // ── Center content ─────────────────────────────────────────────────────────
+    // Layout (top → bottom, centred):
+    //   Gadi Eidelheit  (English)
+    //   גדי איידלהייט  (Hebrew name)
+    //   [QR code]
+    //   הבט נא השמיימה (Hebrew book title)
+    function drawCenter(ctx, cx, cy, innerR) {
+      const fontSize = Math.max(8, innerR * 0.105);
+      const lineH    = fontSize * 1.55;
+      const gap      = fontSize * 0.45;
+
+      // QR fills whatever vertical space is left after 3 text rows + gaps
+      const usable = innerR * 1.84;  // ≈ 92% of diameter
+      const qrSize = Math.max(0, usable - 3 * lineH - 4 * gap);
+
+      const totalH = 3 * lineH + 4 * gap + qrSize;
+      let y = cy - totalH / 2;
+
+      // Clip to the inner hole
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR * 0.96, 0, 2 * Math.PI);
+      ctx.clip();
+
+      ctx.textAlign    = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle    = "#08306b";
+
+      // English name
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      ctx.fillText(NAME_EN, cx, y + lineH / 2);
+      y += lineH + gap;
+
+      // Hebrew name
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      ctx.fillText(NAME_HE, cx, y + lineH / 2);
+      y += lineH + gap;
+
+      // QR code (omitted until the image loads; text is still drawn above)
+      if (qrImage && qrSize > 0) {
+        ctx.drawImage(qrImage, cx - qrSize / 2, y, qrSize, qrSize);
+      }
+      y += qrSize + gap;
+
+      // Hebrew book title
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      ctx.fillText(BOOK_HE, cx, y + lineH / 2);
+
+      ctx.restore();
+    }
+
+    // ── Cyanometer ring ────────────────────────────────────────────────────────
+    function drawCyanometer(ctx, cx, cy, outerR, innerR, numSeg, fontCap) {
+      const angleStep = (2 * Math.PI) / numSeg;
+      const midR      = innerR + (outerR - innerR) / 2;
+      const arcLen    = midR * angleStep;
+      const ringW     = outerR - innerR;
+
+      const fontSize = Math.max(7, Math.min(fontCap, Math.min(ringW, arcLen) * 0.55));
+      ctx.font         = `bold ${fontSize}px sans-serif`;
+      ctx.textAlign    = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < numSeg; i++) {
+        const tStart   = i * angleStep;
+        const tEnd     = tStart + angleStep;
+        const colorVal = i / numSeg;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, tStart, tEnd, false);
+        ctx.arc(cx, cy, innerR, tEnd, tStart, true);
+        ctx.closePath();
+        ctx.fillStyle = bluesColor(colorVal);
+        ctx.fill();
+
+        const labelAngle = tStart + angleStep / 2;
+        const tx = cx + midR * Math.cos(labelAngle);
+        const ty = cy + midR * Math.sin(labelAngle);
+        ctx.fillStyle = colorVal > 0.5 ? "white" : "black";
+        ctx.fillText(String(i + 1), tx, ty);
+      }
+
+      drawCenter(ctx, cx, cy, innerR);
+    }
+
+    // ── Screen preview ─────────────────────────────────────────────────────────
+    const canvas = document.getElementById("canvas");
+
+    function draw() {
+      const outerR = parseInt(outerSlider.value);
+      const innerR = Math.min(parseInt(innerSlider.value), outerR - 20);
+      const numSeg = parseInt(segSlider.value);
+
+      const padding = 48;
+      const size    = 2 * outerR + padding * 2;
+      canvas.width  = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, size, size);
+      drawCyanometer(ctx, size / 2, size / 2, outerR, innerR, numSeg, 14);
+    }
+
+    // ── Print export (A4 @ 300 DPI) ───────────────────────────────────────────
+    function savePrint() {
+      const outerR = parseInt(outerSlider.value);
+      const innerR = Math.min(parseInt(innerSlider.value), outerR - 20);
+      const numSeg = parseInt(segSlider.value);
+
+      const A4_W       = 2480;
+      const A4_H       = 3508;
+      const MARGIN     = 177;                                     // ≈ 15 mm
+      const printOuter = (Math.min(A4_W, A4_H) - 2 * MARGIN) / 2;
+      const printInner = printOuter * (innerR / outerR);
+
+      const off    = document.createElement("canvas");
+      off.width    = A4_W;
+      off.height   = A4_H;
+      const ctx    = off.getContext("2d");
+
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, A4_W, A4_H);
+      drawCyanometer(ctx, A4_W / 2, A4_H / 2, printOuter, printInner, numSeg, Infinity);
+
+      const link    = document.createElement("a");
+      link.download = `cyanometer_${numSeg}seg.png`;
+      link.href     = off.toDataURL("image/png");
+      link.click();
+    }
+
+    // ── Wiring ─────────────────────────────────────────────────────────────────
+    const outerSlider = document.getElementById("outerRadius");
+    const innerSlider = document.getElementById("innerRadius");
+    const segSlider   = document.getElementById("segments");
+    const outerVal    = document.getElementById("outerVal");
+    const innerVal    = document.getElementById("innerVal");
+    const segVal      = document.getElementById("segVal");
+
+    function updateInnerMax() {
+      const max = parseInt(outerSlider.value) - 20;
+      innerSlider.max = max;
+      if (parseInt(innerSlider.value) > max) innerSlider.value = max;
+    }
+
+    outerSlider.addEventListener("input", () => {
+      outerVal.textContent = outerSlider.value;
+      updateInnerMax();
+      innerVal.textContent = innerSlider.value;
+      draw();
+    });
+    innerSlider.addEventListener("input", () => {
+      innerVal.textContent = innerSlider.value;
+      draw();
+    });
+    segSlider.addEventListener("input", () => {
+      segVal.textContent = segSlider.value;
+      draw();
+    });
+    document.getElementById("save-btn").addEventListener("click", savePrint);
+
+    // Draw immediately (no QR yet), then load QR and redraw
+    draw();
+    loadQR();
+  </script>
+</body>
+</html>
