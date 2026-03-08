@@ -172,7 +172,15 @@ function drawStar(star, poleAlt, poleAz, showBelowHorizon) {
     return;
   }
 
-  const pos = skyToCanvas(star.altitude, star.azimuth, poleAlt, poleAz);
+  // For Polaris (reference star), draw at exact canvas center (ignore calculated position)
+  let pos;
+  if (star.group === 'reference') {
+    // Force Polaris at exact center - no shift
+    pos = { x: canvas.width / 2, y: canvas.height / 2 };
+  } else {
+    pos = skyToCanvas(star.altitude, star.azimuth, poleAlt, poleAz);
+  }
+
   const size = star.group === 'reference' ? CONFIG.POLARIS_SIZE : getStarSize(star.magnitude);
 
   // Determine color
@@ -261,25 +269,21 @@ function drawConstellations(constellations, starPositions, poleAlt, poleAz, show
  * Main render function
  * @param {Array} starPositions - Star positions with horizontal coordinates
  * @param {Array} constellations - Constellation data
+ * @param {number} observerLatitude - Observer's latitude in degrees
  * @param {Object} options - Display options
  */
-export function render(starPositions, constellations, options = {}) {
+export function render(starPositions, constellations, observerLatitude, options = {}) {
   const {
     showBigDipper = true,
     showCassiopeia = true,
     showBelowHorizon = false
   } = options;
 
-  // Find Polaris to get observer's latitude (pole altitude)
-  const polaris = starPositions.find(s => s.id === 'polaris');
-  if (!polaris) {
-    console.error('Polaris not found in star positions');
-    return;
-  }
-
-  // Use north celestial pole position (fixed at azimuth 0°, altitude = observer's latitude)
-  const poleAlt = polaris.altitude; // Polaris altitude ≈ observer's latitude
-  const poleAz = 0; // Always due north
+  // Use TRUE north celestial pole position (fixed, no shift)
+  // Altitude = observer's latitude (constant for location)
+  // Azimuth = 0° (due north, constant)
+  const poleAlt = observerLatitude; // Fixed at observer's latitude
+  const poleAz = 0; // Fixed due north
 
   // Clear and draw background
   drawBackground();

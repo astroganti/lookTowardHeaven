@@ -212,7 +212,7 @@ function updateVisualization() {
   );
 
   // Render
-  render(starPositions, state.constellations, {
+  render(starPositions, state.constellations, state.location.latitude, {
     showBigDipper: state.showBigDipper,
     showCassiopeia: state.showCassiopeia,
     showBelowHorizon: state.showBelowHorizon
