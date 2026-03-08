@@ -50,7 +50,6 @@ let resetButton;
 let stepForwardButton;
 let stepBackwardButton;
 let loadingIndicator;
-let timeOffsetDisplay;
 
 /**
  * Initialize the application
@@ -78,7 +77,6 @@ async function init() {
     stepForwardButton = document.getElementById('stepForward');
     stepBackwardButton = document.getElementById('stepBackward');
     loadingIndicator = document.getElementById('loading');
-    timeOffsetDisplay = document.getElementById('timeOffset');
 
     // Initialize canvas
     initCanvas(canvas);
@@ -105,15 +103,6 @@ async function init() {
     // Initialize speed display
     const initialSpeed = CONFIG.ANIMATION_SPEEDS[CONFIG.DEFAULT_SPEED_INDEX];
     speedDisplay.textContent = `${initialSpeed}x`;
-
-    // Initialize time offset display
-    try {
-      console.log('Initializing time offset display...');
-      updateTimeOffsetDisplay();
-      console.log('Time offset display initialized');
-    } catch (err) {
-      console.error('Error initializing time offset display:', err);
-    }
 
     // Set up event listeners
     console.log('Setting up event listeners...');
@@ -245,7 +234,6 @@ function onDateTimeChange() {
   animationController.setTime(state.currentTime);
   updateVisualization();
   updatePlayPauseButton();
-  updateTimeOffsetDisplay();
 }
 
 /**
@@ -340,14 +328,13 @@ function onResetClick() {
   updateTimeInputs(state.currentTime);
   updateVisualization();
   updatePlayPauseButton();
-  updateTimeOffsetDisplay();
 }
 
 /**
  * Handle step buttons
  */
 function onStepClick(direction) {
-  const step = Math.abs(direction) * 60 * 60 * 1000; // 1 hour in milliseconds (always positive)
+  const step = Math.abs(direction) * 30 * 60 * 1000; // 30 minutes in milliseconds (always positive)
   if (direction > 0) {
     animationController.stepForward(step);
   } else {
@@ -357,7 +344,6 @@ function onStepClick(direction) {
   state.baseTime = new Date(state.currentTime);
   state.rotationOffset = 0; // Reset rotation when stepping time
   updateTimeInputs(state.currentTime);
-  updateTimeOffsetDisplay();
 }
 
 /**
@@ -404,21 +390,7 @@ function applyRotationToTime() {
   state.currentTime = new Date(state.baseTime.getTime() + timeOffset);
   animationController.setTime(state.currentTime);
   updateTimeInputs(state.currentTime);
-  updateTimeOffsetDisplay();
   updateVisualization();
-}
-
-/**
- * Update time offset display
- */
-function updateTimeOffsetDisplay() {
-  const timeOffsetMs = rotationToTimeOffset(state.rotationOffset);
-  const totalMinutes = Math.round(timeOffsetMs / 60000);
-  const hours = Math.floor(Math.abs(totalMinutes) / 60);
-  const minutes = Math.abs(totalMinutes) % 60;
-
-  const sign = totalMinutes >= 0 ? '+' : '-';
-  timeOffsetDisplay.textContent = `${sign}${hours}h ${minutes}m`;
 }
 
 /**
