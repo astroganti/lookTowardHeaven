@@ -1,4 +1,5 @@
 // Main application controller
+console.log('main.js loading...');
 import { CONFIG } from './config.js';
 import {
   loadStarData,
@@ -57,6 +58,7 @@ let timeOffsetDisplay;
  * Initialize the application
  */
 async function init() {
+  console.log('init() starting...');
   try {
     showLoading(true);
 
@@ -109,15 +111,25 @@ async function init() {
     speedDisplay.textContent = `${initialSpeed}x`;
 
     // Initialize time offset display
-    updateTimeOffsetDisplay();
+    try {
+      console.log('Initializing time offset display...');
+      updateTimeOffsetDisplay();
+      console.log('Time offset display initialized');
+    } catch (err) {
+      console.error('Error initializing time offset display:', err);
+    }
 
     // Set up event listeners
+    console.log('Setting up event listeners...');
     setupEventListeners();
+    console.log('Event listeners set up');
 
     // Initial render
+    console.log('Initial render...');
     updateVisualization();
 
     showLoading(false);
+    console.log('init() completed successfully!');
   } catch (error) {
     console.error('Initialization error:', error);
     showError('Failed to initialize application. Please refresh the page.');
@@ -396,6 +408,7 @@ function rotationToTimeOffset(degrees) {
  */
 function applyRotationToTime() {
   const timeOffset = rotationToTimeOffset(state.rotationOffset);
+  console.log('Applying rotation - offset:', state.rotationOffset, 'deg, time offset:', timeOffset, 'ms');
   state.currentTime = new Date(state.baseTime.getTime() + timeOffset);
   animationController.setTime(state.currentTime);
   updateTimeInputs(state.currentTime);
@@ -420,6 +433,8 @@ function updateTimeOffsetDisplay() {
  * Handle rotation button click
  */
 function onRotateButtonClick(degrees) {
+  console.log('Rotation button clicked, degrees:', degrees);
+
   // Pause animation
   if (animationController.isAnimating()) {
     animationController.pause();
@@ -428,6 +443,7 @@ function onRotateButtonClick(degrees) {
 
   // Update rotation offset
   state.rotationOffset += degrees;
+  console.log('New rotation offset:', state.rotationOffset);
 
   // Apply rotation to time
   applyRotationToTime();
@@ -452,6 +468,7 @@ function getMouseAngle(event) {
  * Handle canvas mouse down (start drag)
  */
 function onCanvasMouseDown(event) {
+  console.log('Canvas mouse down');
   state.isRotating = true;
   state.dragStartAngle = getMouseAngle(event);
   state.lastMouseAngle = state.dragStartAngle;
