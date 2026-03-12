@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greek Letters Learning Suite / סוויטת למידה של אותיות יווניות</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600;700&family=Noto+Sans+Hebrew:wght@400;700&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --primary: #1a3a52;
+    --primary-light: #2d5a7b;
+    --accent: #d4af37;
+    --accent-light: #e8c547;
+    --success: #4a9d83;
+    --warning: #d97706;
+    --error: #dc2626;
+    --bg: #0f1419;
+    --surface: #1a2332;
+    --surface-light: #252f3f;
+    --text: #e8eef7;
+    --text-muted: #9ca3af;
+    --border: #374151;
+  }
+
+  html.he {
+    direction: rtl;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, var(--bg) 0%, #1a2e3f 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Container & Layout */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* Language Toggle */
+  .lang-toggle {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+
+  .lang-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--accent);
+    color: var(--primary);
+    border-color: var(--accent);
+  }
+
+  .lang-btn:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  /* Navigation */
+  nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    animation: fadeInUp 0.8s ease 0.2s both;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .nav-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    color: var(--primary);
+    border-color: var(--accent);
+  }
+
+  /* Main Content */
+  main {
+    animation: fadeIn 0.6s ease 0.3s both;
+  }
+
+  .game-section {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .game-section.active {
+    display: block;
+  }
+
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .card {
+    background: var(--surface-light);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 2.5rem;
+    font-family: 'Playfair Display', serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, transparent, rgba(212, 175, 55, 0.1));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.15);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card.matched {
+    background: rgba(74, 157, 131, 0.2);
+    border-color: var(--success);
+  }
+
+  .card.flipped {
+    background: var(--primary-light);
+    border-color: var(--accent);
+  }
+
+  /* Quiz Section */
+  .quiz-question {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  .question-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    margin: 20px 0;
+    color: var(--accent);
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .option-btn {
+    background: var(--surface-light);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .option-btn.correct {
+    background: rgba(74, 157, 131, 0.2);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .option-btn.incorrect {
+    background: rgba(220, 38, 38, 0.2);
+    border-color: var(--error);
+    color: var(--error);
+  }
+
+  .option-btn.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Stats */
+  .stats {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    padding: 16px 24px;
+    border-radius: 8px;
+    text-align: center;
+    min-width: 150px;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    height: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+    transition: width 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  /* Buttons */
+  .btn {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    color: var(--primary);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(212, 175, 55, 0.3);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 2px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+  }
+
+  /* Game Over / Results */
+  .results {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    animation: scaleIn 0.5s ease;
+  }
+
+  .results h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+  }
+
+  /* Memory Grid */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+
+  .memory-card {
+    aspect-ratio: 1;
+    background: var(--surface-light);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 2rem;
+    font-family: 'Playfair Display', serif;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  .memory-card:hover:not(.matched) {
+    transform: scale(1.05);
+    border-color: var(--accent);
+  }
+
+  .memory-card.flipped {
+    background: var(--primary-light);
+    border-color: var(--accent);
+  }
+
+  .memory-card.matched {
+    background: rgba(74, 157, 131, 0.2);
+    border-color: var(--success);
+    cursor: default;
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    header h1 {
+      font-size: 2rem;
+    }
+
+    .cards-grid {
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+
+    .question-letter {
+      font-size: 3rem;
+    }
+
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+
+    nav {
+      flex-direction: column;
+    }
+
+    .nav-btn {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1 id="main-title">Greek Letters Learning Suite</h1>
+    <p id="subtitle">Master the Greek alphabet for astronomy • אתר את האלפבית היווני לאסטרונומיה</p>
+  </header>
+
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
+    <button class="lang-btn" data-lang="he" onclick="setLanguage('he')">עברית</button>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchGame('flashcard')" id="nav-flashcard">
+      📇 Flashcards
+    </button>
+    <button class="nav-btn" onclick="switchGame('quiz')" id="nav-quiz">
+      ❓ Quiz
+    </button>
+    <button class="nav-btn" onclick="switchGame('memory')" id="nav-memory">
+      🧠 Memory
+    </button>
+    <button class="nav-btn" onclick="switchGame('progressive')" id="nav-progressive">
+      📈 Progressive
+    </button>
+  </nav>
+
+  <main>
+    <!-- Flashcard Game -->
+    <section class="game-section active" id="flashcard-game">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label" id="fc-progress-label">Progress</div>
+          <div class="stat-value" id="fc-progress">1/24</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="fc-correct-label">Correct</div>
+          <div class="stat-value" id="fc-correct">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="fc-accuracy-label">Accuracy</div>
+          <div class="stat-value" id="fc-accuracy">0%</div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--accent); margin: 20px 0;" id="fc-letter">α</div>
+        <p style="color: var(--text-muted); margin-bottom: 20px;" id="fc-instruction">Click buttons to reveal Greek letter name</p>
+        <div class="cards-grid" id="fc-options"></div>
+        <button class="btn" onclick="nextFlashcard()" style="margin-top: 20px;" id="fc-next-btn">Next →</button>
+      </div>
+    </section>
+
+    <!-- Quiz Game -->
+    <section class="game-section" id="quiz-game">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label" id="q-progress-label">Progress</div>
+          <div class="stat-value" id="q-progress">1/10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="q-score-label">Score</div>
+          <div class="stat-value" id="q-score">0/10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="q-streak-label">Streak</div>
+          <div class="stat-value" id="q-streak">0</div>
+        </div>
+      </div>
+
+      <div class="quiz-question" id="quiz-container">
+        <p id="q-prompt" style="color: var(--text-muted);">What is this letter?</p>
+        <div class="question-letter" id="q-letter">α</div>
+        <div class="options-grid" id="q-options"></div>
+      </div>
+
+      <div style="text-align: center;">
+        <button class="btn btn-secondary" onclick="resetQuiz();" id="q-finish-btn" style="display:none;">Finish Quiz</button>
+      </div>
+    </section>
+
+    <!-- Memory Game -->
+    <section class="game-section" id="memory-game">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label" id="m-matches-label">Matches</div>
+          <div class="stat-value" id="m-matches">0/12</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="m-moves-label">Moves</div>
+          <div class="stat-value" id="m-moves">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="m-time-label">Time</div>
+          <div class="stat-value" id="m-time">0s</div>
+        </div>
+      </div>
+
+      <div class="memory-grid" id="memory-grid"></div>
+      <div style="text-align: center;">
+        <button class="btn" onclick="resetMemory();" id="m-reset-btn">New Game</button>
+        <button class="btn btn-secondary" onclick="switchGame('memory')" style="margin-left: 10px;" id="m-menu-btn">Back to Menu</button>
+      </div>
+    </section>
+
+    <!-- Progressive Game -->
+    <section class="game-section" id="progressive-game">
+      <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px;" id="prog-level">Level 1: Learn (5 Letters)</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;" id="prog-instruction">Match the Greek letters with their names</p>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-bar" style="width: 0%;">0%</div>
+      </div>
+
+      <div id="prog-game-container"></div>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <button class="btn" onclick="resetProgressive();" id="prog-reset-btn">Reset Progress</button>
+        <button class="btn btn-secondary" onclick="switchGame('progressive')" style="margin-left: 10px;">Back to Menu</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Greek Alphabet Data
+  const greekAlphabet = [
+    { he: 'אלפא', en: 'Alpha', letter: 'α' },
+    { he: 'בטא', en: 'Beta', letter: 'β' },
+    { he: 'גמא', en: 'Gamma', letter: 'γ' },
+    { he: 'דלתא', en: 'Delta', letter: 'δ' },
+    { he: 'אפסילון', en: 'Epsilon', letter: 'ε' },
+    { he: 'זטא', en: 'Zeta', letter: 'ζ' },
+    { he: 'אטא', en: 'Eta', letter: 'η' },
+    { he: 'תטא', en: 'Theta', letter: 'θ' },
+    { he: 'יוטא', en: 'Iota', letter: 'ι' },
+    { he: 'קפא', en: 'Kappa', letter: 'κ' },
+    { he: 'למדא', en: 'Lambda', letter: 'λ' },
+    { he: 'מו', en: 'Mu', letter: 'μ' },
+    { he: 'נו', en: 'Nu', letter: 'ν' },
+    { he: 'קסי', en: 'Xi', letter: 'ξ' },
+    { he: 'אומיקרון', en: 'Omicron', letter: 'ο' },
+    { he: 'פאי', en: 'Pi', letter: 'π' },
+    { he: 'רו', en: 'Rho', letter: 'ρ' },
+    { he: 'סיגמא', en: 'Sigma', letter: 'σ' },
+    { he: 'טאו', en: 'Tau', letter: 'τ' },
+    { he: 'אופסילון', en: 'Upsilon', letter: 'υ' },
+    { he: 'פי', en: 'Phi', letter: 'φ' },
+    { he: 'כי', en: 'Chi', letter: 'χ' },
+    { he: 'פסי', en: 'Psi', letter: 'ψ' },
+    { he: 'אומגה', en: 'Omega', letter: 'ω' }
+  ];
+
+  let currentLanguage = 'en';
+  let currentGame = 'flashcard';
+
+  // Flashcard Game State
+  let fcIndex = 0;
+  let fcCorrect = 0;
+  let fcTotal = 0;
+
+  // Quiz Game State
+  let qIndex = 0;
+  let qScore = 0;
+  let qStreak = 0;
+  let qAsked = [];
+
+  // Memory Game State
+  let memoryCards = [];
+  let memoryFlipped = [];
+  let memoryMatches = 0;
+  let memoryMoves = 0;
+  let memoryTime = 0;
+  let memoryTimer = null;
+
+  // Language strings
+  const strings = {
+    en: {
+      mainTitle: 'Greek Letters Learning Suite',
+      subtitle: 'Master the Greek alphabet for astronomy • אתר את האלפבית היווני לאסטרונומיה',
+      fcInstruction: 'Click buttons to reveal Greek letter name',
+      fcProgressLabel: 'Progress',
+      fcCorrectLabel: 'Correct',
+      fcAccuracyLabel: 'Accuracy',
+      fcNext: 'Next →',
+      qPrompt: 'What is this letter?',
+      qProgressLabel: 'Progress',
+      qScoreLabel: 'Score',
+      qStreakLabel: 'Streak',
+      qFinish: 'Finish Quiz',
+      mMatchesLabel: 'Matches',
+      mMovesLabel: 'Moves',
+      mTimeLabel: 'Time',
+      mReset: 'New Game',
+      mMenu: 'Back to Menu',
+      progLevel: 'Level {n}: Learn (5 Letters)',
+      progInstruction: 'Match the Greek letters with their names',
+      progReset: 'Reset Progress'
+    },
+    he: {
+      mainTitle: 'סוויטת למידה של אותיות יווניות',
+      subtitle: 'שלוט באלפבית היווני לאסטרונומיה • Master the Greek alphabet for astronomy',
+      fcInstruction: 'לחץ על כפתורים כדי לחשוף שם של אות יוונית',
+      fcProgressLabel: 'התקדמות',
+      fcCorrectLabel: 'נכון',
+      fcAccuracyLabel: 'דיוק',
+      fcNext: '← הבא',
+      qPrompt: 'מה היא האות הזו?',
+      qProgressLabel: 'התקדמות',
+      qScoreLabel: 'ניקוד',
+      qStreakLabel: 'סדרה',
+      qFinish: 'סיים',
+      mMatchesLabel: 'התאמות',
+      mMovesLabel: 'מהלכים',
+      mTimeLabel: 'זמן',
+      mReset: 'משחק חדש',
+      mMenu: 'חזור לתפריט',
+      progLevel: 'שלב {n}: למידה (5 אותיות)',
+      progInstruction: 'התאם את האותיות היווניות עם שמותיהם',
+      progReset: 'איפוס התקדמות'
+    }
+  };
+
+  function setLanguage(lang) {
+    currentLanguage = lang;
+    document.documentElement.classList.toggle('he', lang === 'he');
+    document.body.lang = lang;
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    updateUI();
+  }
+
+  function switchGame(game) {
+    currentGame = game;
+    document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(game + '-game').classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('nav-' + game).classList.add('active');
+
+    if (game === 'flashcard') initFlashcard();
+    else if (game === 'quiz') initQuiz();
+    else if (game === 'memory') initMemory();
+    else if (game === 'progressive') initProgressive();
+
+    updateUI();
+  }
+
+  function updateUI() {
+    // Update button labels based on language
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      el.textContent = strings[currentLanguage][key];
+    });
+  }
+
+  // ===== FLASHCARD GAME =====
+  function initFlashcard() {
+    fcIndex = 0;
+    fcCorrect = 0;
+    fcTotal = 0;
+    nextFlashcard();
+  }
+
+  function nextFlashcard() {
+    if (fcIndex >= greekAlphabet.length) {
+      fcIndex = 0;
+    }
+
+    const current = greekAlphabet[fcIndex];
+    document.getElementById('fc-letter').textContent = current.letter;
+    document.getElementById('fc-instruction').textContent = strings[currentLanguage].fcInstruction;
+
+    const options = getShuffled([current, ...getRandomItems(greekAlphabet, 3, [current])]);
+    const container = document.getElementById('fc-options');
+    container.innerHTML = '';
+
+    options.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.textContent = currentLanguage === 'en' ? item.en : item.he;
+      card.onclick = () => {
+        fcTotal++;
+        if (item.letter === current.letter) {
+          fcCorrect++;
+          card.classList.add('matched');
+        } else {
+          card.style.background = 'rgba(220, 38, 38, 0.2)';
+        }
+        card.style.pointerEvents = 'none';
+      };
+      container.appendChild(card);
+    });
+
+    fcIndex++;
+    updateFlashcardStats();
+  }
+
+  function updateFlashcardStats() {
+    document.getElementById('fc-progress').textContent = `${fcIndex}/${greekAlphabet.length}`;
+    document.getElementById('fc-correct').textContent = fcCorrect;
+    const accuracy = fcTotal > 0 ? Math.round((fcCorrect / fcTotal) * 100) : 0;
+    document.getElementById('fc-accuracy').textContent = accuracy + '%';
+  }
+
+  // ===== QUIZ GAME =====
+  function initQuiz() {
+    qIndex = 0;
+    qScore = 0;
+    qStreak = 0;
+    qAsked = [];
+    nextQuiz();
+  }
+
+  function nextQuiz() {
+    if (qIndex >= 10) {
+      showQuizResults();
+      return;
+    }
+
+    const current = greekAlphabet[Math.floor(Math.random() * greekAlphabet.length)];
+    document.getElementById('q-letter').textContent = current.letter;
+    document.getElementById('q-prompt').textContent = strings[currentLanguage].qPrompt;
+
+    const options = getShuffled([current, ...getRandomItems(greekAlphabet, 3, [current])]);
+    const container = document.getElementById('q-options');
+    container.innerHTML = '';
+
+    options.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = currentLanguage === 'en' ? item.en : item.he;
+      btn.onclick = () => {
+        const correct = item.letter === current.letter;
+        if (correct) {
+          qScore++;
+          qStreak++;
+          btn.classList.add('correct');
+        } else {
+          qStreak = 0;
+          btn.classList.add('incorrect');
+        }
+
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+
+        setTimeout(() => {
+          qIndex++;
+          nextQuiz();
+        }, 800);
+      };
+      container.appendChild(btn);
+    });
+
+    updateQuizStats();
+  }
+
+  function updateQuizStats() {
+    document.getElementById('q-progress').textContent = `${qIndex}/10`;
+    document.getElementById('q-score').textContent = `${qScore}/10`;
+    document.getElementById('q-streak').textContent = qStreak;
+  }
+
+  function showQuizResults() {
+    document.getElementById('quiz-container').innerHTML = `
+      <div class="results">
+        <h2>Quiz Complete!</h2>
+        <div class="results-grid">
+          <div class="stat-box">
+            <div class="stat-label">${strings[currentLanguage].qScoreLabel}</div>
+            <div class="stat-value">${qScore}/10</div>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); margin-top: 20px;">
+          ${qScore === 10 ? '🌟 Perfect!' : qScore >= 8 ? '✓ Great job!' : qScore >= 5 ? 'Good try!' : 'Keep practicing!'}
+        </p>
+      </div>
+    `;
+    document.getElementById('q-finish-btn').style.display = 'block';
+  }
+
+  function resetQuiz() {
+    initQuiz();
+    document.getElementById('q-finish-btn').style.display = 'none';
+  }
+
+  // ===== MEMORY GAME =====
+  function initMemory() {
+    memoryCards = [];
+    memoryFlipped = [];
+    memoryMatches = 0;
+    memoryMoves = 0;
+    memoryTime = 0;
+
+    const selected = getRandomItems(greekAlphabet, 12);
+    const pairs = [];
+
+    selected.forEach(item => {
+      pairs.push({ type: 'letter', data: item });
+      pairs.push({ type: 'name', data: item });
+    });
+
+    memoryCards = getShuffled(pairs);
+
+    const grid = document.getElementById('memory-grid');
+    grid.innerHTML = '';
+    grid.style.gridTemplateColumns = `repeat(auto-fit, minmax(100px, 1fr))`;
+
+    memoryCards.forEach((card, idx) => {
+      const el = document.createElement('div');
+      el.className = 'memory-card';
+      el.dataset.index = idx;
+      el.textContent = '?';
+      el.onclick = () => flipMemoryCard(idx, el);
+      grid.appendChild(el);
+    });
+
+    if (memoryTimer) clearInterval(memoryTimer);
+    memoryTimer = setInterval(() => {
+      memoryTime++;
+      document.getElementById('m-time').textContent = memoryTime + 's';
+    }, 1000);
+  }
+
+  function flipMemoryCard(idx, el) {
+    if (memoryFlipped.length >= 2 || memoryFlipped.includes(idx) || el.classList.contains('matched')) return;
+
+    const card = memoryCards[idx];
+    el.textContent = card.type === 'letter' ? card.data.letter : (currentLanguage === 'en' ? card.data.en : card.data.he);
+    el.classList.add('flipped');
+    memoryFlipped.push(idx);
+
+    if (memoryFlipped.length === 2) {
+      memoryMoves++;
+      document.getElementById('m-moves').textContent = memoryMoves;
+
+      const idx1 = memoryFlipped[0];
+      const idx2 = memoryFlipped[1];
+      const card1 = memoryCards[idx1];
+      const card2 = memoryCards[idx2];
+
+      const match = card1.data.letter === card2.data.letter;
+
+      setTimeout(() => {
+        if (match) {
+          document.querySelector(`[data-index="${idx1}"]`).classList.add('matched');
+          document.querySelector(`[data-index="${idx2}"]`).classList.add('matched');
+          memoryMatches++;
+          document.getElementById('m-matches').textContent = `${memoryMatches}/12`;
+
+          if (memoryMatches === 12) {
+            clearInterval(memoryTimer);
+            document.getElementById('memory-grid').innerHTML += `<div style="grid-column:1/-1;text-align:center;padding:20px;"><h2 style="color:var(--accent);">🎉 You won!</h2><p style="color:var(--text-muted);">Time: ${memoryTime}s | Moves: ${memoryMoves}</p></div>`;
+          }
+        } else {
+          document.querySelector(`[data-index="${idx1}"]`).textContent = '?';
+          document.querySelector(`[data-index="${idx1}"]`).classList.remove('flipped');
+          document.querySelector(`[data-index="${idx2}"]`).textContent = '?';
+          document.querySelector(`[data-index="${idx2}"]`).classList.remove('flipped');
+        }
+        memoryFlipped = [];
+      }, 800);
+    }
+  }
+
+  function resetMemory() {
+    initMemory();
+  }
+
+  // ===== PROGRESSIVE GAME =====
+  let progressiveLevel = 1;
+  let progressiveCorrect = 0;
+  let progressiveTotal = 0;
+
+  function initProgressive() {
+    progressiveLevel = localStorage.getItem('greekProgressLevel') ? parseInt(localStorage.getItem('greekProgressLevel')) : 1;
+    progressiveCorrect = 0;
+    progressiveTotal = 0;
+    renderProgressive();
+  }
+
+  function renderProgressive() {
+    const start = (progressiveLevel - 1) * 5;
+    const end = Math.min(start + 5, greekAlphabet.length);
+    const letters = greekAlphabet.slice(start, end);
+
+    document.getElementById('prog-level').textContent = `Level ${progressiveLevel}: Learn (${end - start} Letters)`;
+
+    const container = document.getElementById('prog-game-container');
+    container.innerHTML = '<div class="cards-grid" style="margin-bottom:20px;">';
+
+    letters.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.textContent = item.letter;
+      container.querySelector('.cards-grid').appendChild(card);
+    });
+
+    container.innerHTML += '</div><div class="options-grid">';
+
+    const options = getShuffled([...letters, ...getRandomItems(greekAlphabet.filter((_, i) => i < start || i >= end), Math.max(0, 4 * letters.length - letters.length))]).slice(0, 4 * letters.length);
+
+    options.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = currentLanguage === 'en' ? item.en : item.he;
+      btn.onclick = () => {
+        progressiveTotal++;
+        const correct = letters.some(l => l.letter === item.letter);
+        if (correct) progressiveCorrect++;
+        updateProgressBar();
+      };
+      container.appendChild(btn);
+    });
+
+    container.innerHTML += '</div>';
+    updateProgressBar();
+  }
+
+  function updateProgressBar() {
+    const percent = progressiveTotal > 0 ? Math.round((progressiveCorrect / progressiveTotal) * 100) : 0;
+    document.getElementById('prog-bar').style.width = percent + '%';
+    document.getElementById('prog-bar').textContent = percent + '%';
+  }
+
+  function resetProgressive() {
+    localStorage.removeItem('greekProgressLevel');
+    progressiveLevel = 1;
+    initProgressive();
+  }
+
+  // ===== UTILITIES =====
+  function getRandomItems(arr, count, exclude = []) {
+    const filtered = arr.filter(item => !exclude.includes(item));
+    const result = [];
+    for (let i = 0; i < count && filtered.length > 0; i++) {
+      const idx = Math.floor(Math.random() * filtered.length);
+      result.push(filtered[idx]);
+      filtered.splice(idx, 1);
+    }
+    return result;
+  }
+
+  function getShuffled(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Initialize
+  setLanguage('en');
+  initFlashcard();
+</script>
+
+</body>
+</html>
