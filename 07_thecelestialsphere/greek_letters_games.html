@@ -78,6 +78,7 @@
     gap: 8px;
     justify-content: center;
     margin-bottom: 30px;
+    direction: ltr;
   }
 
   .lang-btn {
@@ -90,6 +91,15 @@
     font-weight: 600;
     font-size: 0.9rem;
     transition: all 0.3s ease;
+    direction: ltr;
+  }
+
+  .lang-btn:first-child {
+    order: 1;
+  }
+
+  .lang-btn:last-child {
+    order: 2;
   }
 
   .lang-btn.active {
@@ -384,13 +394,15 @@
   /* Memory Grid */
   .memory-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
     gap: 12px;
     margin-bottom: 30px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .memory-card {
-    aspect-ratio: 1;
+    aspect-ratio: 1 / 1;
     background: var(--surface-light);
     border: 2px solid var(--border);
     border-radius: 8px;
@@ -398,10 +410,11 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-family: 'Playfair Display', serif;
     transition: all 0.3s ease;
     user-select: none;
+    min-height: 80px;
   }
 
   .memory-card:hover:not(.matched) {
@@ -505,16 +518,16 @@
   </div>
 
   <nav>
-    <button class="nav-btn active" onclick="switchGame('flashcard')" id="nav-flashcard">
+    <button class="nav-btn active" onclick="switchGame('flashcard')" id="nav-flashcard" data-i18n="flashcardTitle">
       📇 Flashcards
     </button>
-    <button class="nav-btn" onclick="switchGame('quiz')" id="nav-quiz">
+    <button class="nav-btn" onclick="switchGame('quiz')" id="nav-quiz" data-i18n="quizTitle">
       ❓ Quiz
     </button>
-    <button class="nav-btn" onclick="switchGame('memory')" id="nav-memory">
+    <button class="nav-btn" onclick="switchGame('memory')" id="nav-memory" data-i18n="memoryTitle">
       🧠 Memory
     </button>
-    <button class="nav-btn" onclick="switchGame('progressive')" id="nav-progressive">
+    <button class="nav-btn" onclick="switchGame('progressive')" id="nav-progressive" data-i18n="progressiveTitle">
       📈 Progressive
     </button>
   </nav>
@@ -524,24 +537,24 @@
     <section class="game-section active" id="flashcard-game">
       <div class="stats">
         <div class="stat-box">
-          <div class="stat-label" id="fc-progress-label">Progress</div>
+          <div class="stat-label" id="fc-progress-label" data-i18n="fcProgressLabel">Progress</div>
           <div class="stat-value" id="fc-progress">1/24</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" id="fc-correct-label">Correct</div>
+          <div class="stat-label" id="fc-correct-label" data-i18n="fcCorrectLabel">Correct</div>
           <div class="stat-value" id="fc-correct">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" id="fc-accuracy-label">Accuracy</div>
+          <div class="stat-label" id="fc-accuracy-label" data-i18n="fcAccuracyLabel">Accuracy</div>
           <div class="stat-value" id="fc-accuracy">0%</div>
         </div>
       </div>
 
       <div style="text-align: center; margin-bottom: 30px;">
         <div style="font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--accent); margin: 20px 0;" id="fc-letter">α</div>
-        <p style="color: var(--text-muted); margin-bottom: 20px;" id="fc-instruction">Click buttons to reveal Greek letter name</p>
+        <p style="color: var(--text-muted); margin-bottom: 20px;" id="fc-instruction" data-i18n="fcInstruction">Click buttons to reveal Greek letter name</p>
         <div class="cards-grid" id="fc-options"></div>
-        <button class="btn" onclick="nextFlashcard()" style="margin-top: 20px;" id="fc-next-btn">Next →</button>
+        <button class="btn" onclick="nextFlashcard()" style="margin-top: 20px;" id="fc-next-btn" data-i18n="fcNext">Next →</button>
       </div>
     </section>
 
@@ -549,27 +562,27 @@
     <section class="game-section" id="quiz-game">
       <div class="stats">
         <div class="stat-box">
-          <div class="stat-label" id="q-progress-label">Progress</div>
+          <div class="stat-label" id="q-progress-label" data-i18n="qProgressLabel">Progress</div>
           <div class="stat-value" id="q-progress">1/10</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" id="q-score-label">Score</div>
+          <div class="stat-label" id="q-score-label" data-i18n="qScoreLabel">Score</div>
           <div class="stat-value" id="q-score">0/10</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" id="q-streak-label">Streak</div>
+          <div class="stat-label" id="q-streak-label" data-i18n="qStreakLabel">Streak</div>
           <div class="stat-value" id="q-streak">0</div>
         </div>
       </div>
 
       <div class="quiz-question" id="quiz-container">
-        <p id="q-prompt" style="color: var(--text-muted);">What is this letter?</p>
+        <p id="q-prompt" style="color: var(--text-muted);" data-i18n="qPrompt">What is this letter?</p>
         <div class="question-letter" id="q-letter">α</div>
         <div class="options-grid" id="q-options"></div>
       </div>
 
       <div style="text-align: center;">
-        <button class="btn btn-secondary" onclick="resetQuiz();" id="q-finish-btn" style="display:none;">Finish Quiz</button>
+        <button class="btn btn-secondary" onclick="resetQuiz();" id="q-finish-btn" data-i18n="qFinish" style="display:none;">Finish Quiz</button>
       </div>
     </section>
 
@@ -577,23 +590,23 @@
     <section class="game-section" id="memory-game">
       <div class="stats">
         <div class="stat-box">
-          <div class="stat-label" id="m-matches-label">Matches</div>
+          <div class="stat-label" id="m-matches-label" data-i18n="mMatchesLabel">Matches</div>
           <div class="stat-value" id="m-matches">0/12</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" id="m-moves-label">Moves</div>
+          <div class="stat-label" id="m-moves-label" data-i18n="mMovesLabel">Moves</div>
           <div class="stat-value" id="m-moves">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label" id="m-time-label">Time</div>
+          <div class="stat-label" id="m-time-label" data-i18n="mTimeLabel">Time</div>
           <div class="stat-value" id="m-time">0s</div>
         </div>
       </div>
 
       <div class="memory-grid" id="memory-grid"></div>
       <div style="text-align: center;">
-        <button class="btn" onclick="resetMemory();" id="m-reset-btn">New Game</button>
-        <button class="btn btn-secondary" onclick="switchGame('memory')" style="margin-left: 10px;" id="m-menu-btn">Back to Menu</button>
+        <button class="btn" onclick="resetMemory();" id="m-reset-btn" data-i18n="mReset">New Game</button>
+        <button class="btn btn-secondary" onclick="switchGame('memory')" style="margin-left: 10px;" id="m-menu-btn" data-i18n="mMenu">Back to Menu</button>
       </div>
     </section>
 
@@ -601,7 +614,7 @@
     <section class="game-section" id="progressive-game">
       <div style="text-align: center; margin-bottom: 40px;">
         <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px;" id="prog-level">Level 1: Learn (5 Letters)</h2>
-        <p style="color: var(--text-muted); margin-bottom: 20px;" id="prog-instruction">Match the Greek letters with their names</p>
+        <p style="color: var(--text-muted); margin-bottom: 20px;" id="prog-instruction" data-i18n="progInstruction">Match the Greek letters with their names</p>
       </div>
 
       <div class="progress-bar">
@@ -611,8 +624,8 @@
       <div id="prog-game-container"></div>
 
       <div style="text-align: center; margin-top: 30px;">
-        <button class="btn" onclick="resetProgressive();" id="prog-reset-btn">Reset Progress</button>
-        <button class="btn btn-secondary" onclick="switchGame('progressive')" style="margin-left: 10px;">Back to Menu</button>
+        <button class="btn" onclick="resetProgressive();" id="prog-reset-btn" data-i18n="progReset">Reset Progress</button>
+        <button class="btn btn-secondary" onclick="switchGame('progressive')" style="margin-left: 10px;" data-i18n="mMenu">Back to Menu</button>
       </div>
     </section>
   </main>
@@ -654,6 +667,7 @@
   let fcIndex = 0;
   let fcCorrect = 0;
   let fcTotal = 0;
+  let fcShuffled = [];
 
   // Quiz Game State
   let qIndex = 0;
@@ -674,6 +688,10 @@
     en: {
       mainTitle: 'Greek Letters Learning Suite',
       subtitle: 'Master the Greek alphabet for astronomy • אתר את האלפבית היווני לאסטרונומיה',
+      flashcardTitle: '📇 Flashcards',
+      quizTitle: '❓ Quiz',
+      memoryTitle: '🧠 Memory',
+      progressiveTitle: '📈 Progressive',
       fcInstruction: 'Click buttons to reveal Greek letter name',
       fcProgressLabel: 'Progress',
       fcCorrectLabel: 'Correct',
@@ -696,6 +714,10 @@
     he: {
       mainTitle: 'סוויטת למידה של אותיות יווניות',
       subtitle: 'שלוט באלפבית היווני לאסטרונומיה • Master the Greek alphabet for astronomy',
+      flashcardTitle: '📇 כרטיסיות',
+      quizTitle: '❓ חידון',
+      memoryTitle: '🧠 זיכרון',
+      progressiveTitle: '📈 הדרגתי',
       fcInstruction: 'לחץ על כפתורים כדי לחשוף שם של אות יוונית',
       fcProgressLabel: 'התקדמות',
       fcCorrectLabel: 'נכון',
@@ -758,15 +780,17 @@
     fcIndex = 0;
     fcCorrect = 0;
     fcTotal = 0;
+    fcShuffled = getShuffled([...greekAlphabet]);
     nextFlashcard();
   }
 
   function nextFlashcard() {
-    if (fcIndex >= greekAlphabet.length) {
+    if (fcIndex >= fcShuffled.length) {
       fcIndex = 0;
+      fcShuffled = getShuffled([...greekAlphabet]);
     }
 
-    const current = greekAlphabet[fcIndex];
+    const current = fcShuffled[fcIndex];
     document.getElementById('fc-letter').textContent = current.letter;
     document.getElementById('fc-instruction').textContent = strings[currentLanguage].fcInstruction;
 
@@ -883,6 +907,24 @@
   }
 
   // ===== MEMORY GAME =====
+  function getOptimalGridColumns() {
+    const containerWidth = window.innerWidth - 80; // Account for padding
+    const cardSize = 120; // Min card size in pixels
+    const maxCols = Math.floor(containerWidth / cardSize);
+    const totalCards = 24;
+
+    // Calculate best square layout for 24 cards
+    // Prefer layouts closest to square: 4x6, 6x4, etc.
+    const divisors = [6, 4, 3, 2]; // Try these column counts (divisors of 24)
+
+    for (const cols of divisors) {
+      if (cols <= maxCols) {
+        return cols;
+      }
+    }
+    return 2; // Fallback for very small screens
+  }
+
   function initMemory() {
     memoryCards = [];
     memoryFlipped = [];
@@ -902,7 +944,9 @@
 
     const grid = document.getElementById('memory-grid');
     grid.innerHTML = '';
-    grid.style.gridTemplateColumns = `repeat(auto-fit, minmax(100px, 1fr))`;
+
+    const cols = getOptimalGridColumns();
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
     memoryCards.forEach((card, idx) => {
       const el = document.createElement('div');
@@ -918,6 +962,15 @@
       memoryTime++;
       document.getElementById('m-time').textContent = memoryTime + 's';
     }, 1000);
+
+    // Handle window resize to recalculate grid
+    window.addEventListener('resize', () => {
+      const grid = document.getElementById('memory-grid');
+      if (grid && currentGame === 'memory') {
+        const cols = getOptimalGridColumns();
+        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      }
+    });
   }
 
   function flipMemoryCard(idx, el) {
