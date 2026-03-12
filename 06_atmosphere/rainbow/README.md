@@ -1,1 +1,158 @@
-# Rainbow
+# Rainbow / קשת גשם
+
+Interactive simulations exploring the physics and geometry of rainbows.
+
+## Files
+
+### `rainbow-geometry.html`
+A comprehensive bilingual (English / Hebrew) interactive simulation demonstrating:
+
+**Two parallel visualizations:**
+1. **Scene View (Left Panel)** — Shows the observer on the ground, the sun at adjustable altitude, and the rainbow arc in the sky
+   - Horizon line clearly marks ground level
+   - Rainbow arc appears at 42° from the anti-solar point (the direction opposite the sun)
+   - When sun altitude > 42°, the rainbow sinks below the horizon and becomes invisible
+   - Educational note about deep pits: if your local horizon is higher (e.g., at the rim of a deep pit), you could see the rainbow even when the sun is high
+
+2. **Water Droplet (Right Panel)** — Shows how light interacts with a single spherical water droplet
+   - Seven parallel sunrays at different heights (impact parameters) enter the droplet
+   - Only ONE ray (the Descartes ray, highlighted) exits at the angle that returns light to the observer
+   - Other rays exit at different angles, serving other observers at different positions
+   - Shows Snell's law refraction at entry and exit
+   - Shows internal reflection inside the droplet
+   - Observer direction changes dynamically as sun altitude changes, showing the geometry of why different rays reach different observers
+
+3. **Explanation Panel (Below)** — Four comprehensive sections:
+   - How the scene geometry works
+   - How the single-droplet physics works and why the Descartes ray is special
+   - Why millions of water droplets are needed for a bright, visible rainbow
+   - Key physics concepts (Snell's Law, refractive index, minimum deviation, caustic)
+
+**Interactive Controls:**
+- **Sun Altitude Slider** — Adjust from 0° to 90° to see how rainbow position changes
+- **Zoom Buttons** — Scale all graphics and text (1×, 1.5×, 2×)
+- **Advanced Mode** — Toggle to see the secondary rainbow (fainter outer arc with reversed colors)
+- **Language Toggle** — Switch between English and Hebrew (עברית)
+
+## Physics Explained
+
+### The Rainbow Angle
+The primary rainbow always appears at **42° from the anti-solar point** (the direction opposite the sun). This angle is determined by:
+- Water's refractive index: n ≈ 1.333
+- One internal reflection inside the droplet
+- The "Descartes ray" — the specific incidence angle (~59.4°) where light deviates by minimum amount (~137.5°), creating a caustic (concentration of light)
+
+### Why No Rainbow Above 42° Sun Altitude?
+- The anti-solar point is the direction opposite the sun
+- When the sun is at altitude α, the anti-solar point is at altitude −α (below the horizon)
+- The rainbow extends 42° from the anti-solar point
+- When the sun exceeds 42°, the rainbow's highest point falls below the horizon, making it invisible to an observer on flat ground
+
+### The Deep Pit Scenario
+A rainbow CAN be seen when the sun is high if the observer is in a sufficiently deep pit:
+- The rainbow angle (42°) is fixed by physics — it never changes
+- What changes is your **local horizon**
+- On flat ground, your horizon is at your eye level (~1.7m)
+- In a deep pit, your horizon is at the rim level, much higher
+- This higher horizon makes the 42° rainbow arc visible even at high sun altitudes
+
+### Advanced Mode: Secondary Rainbow
+
+When "Advanced Mode" is enabled, the simulation shows **two different rays** at different heights on the droplet:
+
+1. **Primary Descartes Ray** (b/R ≈ 0.862)
+   - 1 internal reflection
+   - Incidence angle i ≈ 59.4°
+   - Deviation D ≈ 137.5°
+   - Rainbow angle: 42° from anti-solar point
+
+2. **Secondary Descartes Ray** (b/R ≈ 0.97)
+   - 2 internal reflections
+   - Incidence angle i ≈ 71.9°
+   - Deviation D ≈ 232°
+   - Rainbow angle: 52° from anti-solar point
+
+**Key insight:** The secondary rainbow is created by a **different ray** at a different impact parameter on the same droplet. For the same observer:
+- One ray from height 1 creates the primary rainbow
+- A different ray from height 2 creates the secondary rainbow
+
+**Why the secondary is fainter:**
+- Each internal reflection loses light (Fresnel reflection)
+- 2 reflections = more light loss than 1 reflection
+- Secondary is **10-100× fainter** than primary
+- Secondary colors are **reversed** (red on inside instead of outside)
+
+This is why secondary rainbows are rarely seen in nature and require a very bright primary rainbow to be visible.
+
+### ⚠️ Advanced Mode: Display Accuracy Note
+
+**Important**: The Advanced Mode visualization uses **exaggerated angular separation** for demonstration purposes:
+- **Primary rainbow** is displayed at 40° (physically accurate: 42°)
+- **Secondary rainbow** is displayed at 58° (physically accurate: 52°)
+- This exaggeration makes the gap between rainbows visually obvious
+
+**Why?** The true 10° angular difference (42° vs 52°) is difficult to perceive on screen because:
+- The small pixel difference at typical canvas scales makes the arcs appear to overlap
+- The exaggerated display (18° gap) clarifies that these are two distinct phenomena
+
+**All physics explanations remain accurate:**
+- The info panel correctly shows "42° (primary)" and "52° (secondary)"
+- The droplet panel shows correct ray tracing physics
+- The explanations use correct angles and physics constants
+
+Use Advanced Mode to understand the **concept** of secondary rainbows (different ray, different impact parameter, reversed colors). For exact mathematical visualization, refer to academic rainbow diagrams.
+
+### Why One Drop Isn't Enough
+A single water droplet produces imperceptible light at the rainbow angle. A visible rainbow requires:
+- **Millions or billions** of droplets, all at approximately the correct altitude and angle
+- A rain shower typically provides this density
+- Each droplet contributes a tiny amount of light
+- Together, they create the bright, colored arc we see
+- The denser the rain, the brighter and more vivid the rainbow
+
+## Technical Details
+
+### Snell's Law (חוק סנל)
+Controls refraction at the air-water interface:
+- Entry: i ≈ 59.4°, r ≈ 40.2° (where i = incidence angle, r = refraction angle)
+- Exit: same angles, applied in reverse
+
+### Impact Parameter (נקודת החדירה של האור לטיפה)
+The perpendicular distance from the droplet's center to the incoming ray. Different impact parameters cause rays to exit at different angles.
+
+### Minimum Deviation (זווית הסטייה המינימלית)
+The Descartes ray undergoes minimum total deviation (~137.5°). This creates a caustic — a bunching or concentration of light rays — which is why the rainbow glows brightest at exactly 42° from the anti-solar point.
+
+### Internal Reflection (השתקפות בתוך הטיפה)
+Light bounces off the back surface of the droplet. Primary rainbows involve one internal reflection; secondary rainbows (fainter, wider arc) involve two.
+
+## Bilingual Support
+
+All text, labels, and explanations are available in:
+- **English** — Click "EN" button
+- **Hebrew** — Click "עברית" button
+
+The interface automatically adjusts text direction (RTL for Hebrew, LTR for English).
+
+## References
+
+- **Refractive index of water**: n ≈ 1.3330 (for yellow/average light)
+- **Primary rainbow angle**: 42° ± 1° (red to violet)
+- **Descartes ray incidence**: i ≈ 59.4°
+- **Descartes ray refraction**: r ≈ 40.2°
+
+## Attribution
+
+Part of [Look Toward Heaven / הבט נא השמיימה](https://github.com/gadieid/lookTowardHeaven) — A comprehensive Hebrew-language guide to observational astronomy.
+
+**License**: CC BY-NC 4.0 — Attribution required, non-commercial use only.
+
+**Author**: Gadi Eidelheit / גדי איידלהייט
+
+## Usage
+
+1. Open `rainbow-geometry.html` in a modern web browser
+2. Use the sun altitude slider to explore how the rainbow changes
+3. Zoom in/out as needed for better viewing
+4. Toggle between English and Hebrew to read the explanations in your preferred language
+5. Read the explanation panel to understand the physics behind what you're seeing

@@ -395,7 +395,20 @@ const R_DES_SEC = Math.asin(Math.sin(I_DES_SEC) / N_WATER);
 const D_MIN_SEC = 4 * R_DES_SEC - 2 * I_DES_SEC + Math.PI; // ~4.05 rad = ~232°
 const RAINBOW_DEG_SEC = D_MIN_SEC * RAD - 180; // ~52° (physically accurate)
 
-// Display angles for better visual separation (exaggerated for clarity)
+// DISPLAY ANGLES: Exaggerated for visualization clarity
+// ────────────────────────────────────────────────────────────────────
+// Physics-accurate angles: Primary = 42°, Secondary = 52° (10° difference)
+// These are too close (only ~35 pixels apart at typical canvas scale),
+// making the arcs visually overlap despite being mathematically separate.
+//
+// Display angles exaggerate the separation for clarity:
+// - Primary displayed at 40° (accurate labels show "42°")
+// - Secondary displayed at 58° (accurate labels show "52°")
+// This creates an ~18° visual gap (Alexander's dark band) while keeping
+// all physics explanations, calculations, and ray tracing accurate.
+//
+// The Advanced Mode secondary rainbow is a CONCEPTUAL DEMONSTRATION,
+// not a mathematically precise rendering. See README.md for details.
 const RAINBOW_DEG_DISPLAY = 40; // display primary (below)
 const RAINBOW_DEG_SEC_DISPLAY = 58; // display secondary (above)
 
