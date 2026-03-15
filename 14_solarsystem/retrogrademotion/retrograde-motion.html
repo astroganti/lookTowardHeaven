@@ -17,7 +17,6 @@
             --star-c:  rgba(90,105,130,0.55);
             --retro-c: #c0392b;
             --orbit-c: rgba(80,100,120,0.25);
-            --bg-ring-c: rgba(60,90,120,0.12);
         }
         body.dark {
             --bg: #0b0f19; --text: #e0f7fa; --heading: #ffffff;
@@ -31,7 +30,6 @@
             --star-c:  rgba(200,215,255,0.60);
             --retro-c: #ff6b6b;
             --orbit-c: rgba(150,175,220,0.20);
-            --bg-ring-c: rgba(90,130,180,0.12);
         }
         * { box-sizing: border-box; }
         body {
@@ -60,28 +58,44 @@
         }
         .ctrl-btn.sec:hover { border-color: var(--accent); color: var(--accent); }
 
-        #wrap { max-width: 860px; margin: 0 auto; }
+        #wrap { max-width: 1100px; margin: 0 auto; }
 
-        /* Phase banner */
+        .sec-title {
+            color: var(--accent);
+            font-size: clamp(1.0rem, 2.5vw, 1.15rem);
+            margin: 20px 0 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--card-bdr);
+        }
+
         #phase-banner {
             text-align: center; padding: 11px 18px;
             border-radius: 12px; background: var(--card-bg);
             border: 1px solid var(--card-bdr); margin-bottom: 14px;
         }
         #phase-label {
-            font-size: 1.15rem; font-weight: bold;
-            transition: color .3s;
+            font-size: 1.15rem; font-weight: bold; transition: color .3s;
         }
-        #phase-label.retro  { color: var(--retro-c); }
-        #phase-label.pro    { color: var(--accent); }
+        #phase-label.retro { color: var(--retro-c); }
+        #phase-label.pro   { color: var(--accent); }
         #time-info { font-size: 0.9rem; color: var(--note); margin-top: 3px; }
 
-        /* Canvases */
-        #orbitalCanvas {
-            width: 100%; aspect-ratio: 1/1; max-height: 480px;
+        #compare-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .compare-panel { display: flex; flex-direction: column; }
+        .panel-lbl {
+            text-align: center; font-size: 0.88rem;
+            color: var(--note); font-weight: 600; margin-bottom: 5px;
+        }
+
+        #orbitalCanvas, #geoCanvas {
+            width: 100%; aspect-ratio: 1/1;
             border-radius: 12px; border: 1px solid var(--card-bdr);
             background: var(--card-bg); display: block;
-            margin: 0 auto 12px;
         }
         #skyCanvas {
             width: 100%; aspect-ratio: 4/1;
@@ -89,8 +103,6 @@
             background: var(--card-bg); display: block;
             margin-bottom: 14px;
         }
-
-        /* Controls */
         #controls {
             display: flex; flex-wrap: wrap; gap: 10px;
             align-items: center; justify-content: center;
@@ -103,7 +115,6 @@
         }
         input[type=range] { width: 90px; cursor: pointer; accent-color: var(--accent); }
 
-        /* Explanation */
         #expl {
             background: var(--card-bg); border: 1px solid var(--card-bdr);
             border-radius: 12px; padding: 18px 22px;
@@ -122,159 +133,257 @@
         }
         footer a { color: var(--accent); }
 
-        @media (max-width: 560px) {
-            #orbitalCanvas { max-height: 320px; }
+        @media (max-width: 660px) {
+            #compare-row { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 <header>
-    <h1>תנועה אחורית — מאדים</h1>
-    <p class="subtitle">כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור</p>
+    <h1 id="main-title">תנועה אחורית — מאדים</h1>
+    <p class="subtitle" id="subtitle">כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור</p>
     <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    &nbsp;
+    <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()">English</button>
 </header>
 
 <div id="wrap">
 
-    <!-- Phase banner -->
     <div id="phase-banner">
         <div id="phase-label" class="pro">⟶ תנועה קדימה (פרוגרד)</div>
         <div id="time-info">זמן: 0.00 שנים</div>
     </div>
 
-    <!-- Orbital top-down view -->
-    <canvas id="orbitalCanvas"></canvas>
+    <h2 class="sec-title" id="sec1-title">מודל הליוצנטרי מול גאוצנטרי — שני הסברים לאותה תנועה</h2>
+    <div id="compare-row">
+        <div class="compare-panel">
+            <div class="panel-lbl" id="panel-helio-lbl">מודל הליוצנטרי — השמש במרכז (קופרניקוס)</div>
+            <canvas id="orbitalCanvas"></canvas>
+        </div>
+        <div class="compare-panel">
+            <div class="panel-lbl" id="panel-geo-lbl">מודל גאוצנטרי — כדור הארץ במרכז עם דפרנט ואפיציקל (תלמי)</div>
+            <canvas id="geoCanvas"></canvas>
+        </div>
+    </div>
 
-    <!-- Sky strip -->
+    <h2 class="sec-title" id="sec2-title">המסלול הנראה של מאדים על רקע הכוכבים</h2>
     <canvas id="skyCanvas"></canvas>
 
-    <!-- Controls -->
     <div id="controls">
         <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
-        <button class="ctrl-btn sec" onclick="stepBack()">◄◄ צעד אחורה</button>
-        <button class="ctrl-btn sec" onclick="stepFwd()">צעד קדימה ►► </button>
-        <button class="ctrl-btn sec" onclick="resetSim()">↺ אתחול</button>
+        <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()">◄◄ צעד אחורה</button>
+        <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()">צעד קדימה ►►</button>
+        <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
         <div class="speed-wrap">
-            <span>מהירות:</span>
+            <span id="speed-lbl-text">מהירות:</span>
             <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()">
             <span id="speedLbl">×5</span>
         </div>
     </div>
 
-    <!-- Explanation -->
     <div id="expl">
-        <h2>כיצד נוצרת התנועה האחורית?</h2>
-        <p>
+        <h2 id="expl-title">כיצד נוצרת התנועה האחורית?</h2>
+        <p id="expl-p1">
             כדור הארץ מקיף את השמש תוך <strong>שנה אחת</strong>, בעוד מאדים צריך <strong>1.88 שנים</strong>.
-            כדור הארץ מהיר יותר — ומדי פעם הוא "מדביר" את מאדים ועובר אותו.
+            כדור הארץ מהיר יותר — ומדי פעם הוא "משיג" את מאדים ועובר אותו.
         </p>
-        <p>
+        <p id="expl-p2">
             בתקופה שבה כדור הארץ עוקף את מאדים, <strong>כיוון ההסתכלות</strong> שלנו אל מאדים
-            מסתובב לכיוון ההפוך. מאדים נראה כאילו הוא זז <strong>מערבה</strong> על רקע הכוכבים —
-            בדיוק כמו שמכונית שאנחנו עוברים בה על הכביש נראית כאילו היא נוסעת לאחור.
+            מסתובב לכיוון ההפוך — בדיוק כמו שמכונית שאנחנו עוברים אותה בכביש נראית כאילו היא נוסעת לאחור.
         </p>
         <ul>
-            <li><strong>קו הקרנה (צהוב):</strong> מראה לאיזה כיוון בשמיים מאדים נראה מכדור הארץ.</li>
-            <li><strong>פס השמיים (למטה):</strong> המסלול הנצפה של מאדים על רקע הכוכבים. ציר X = כיוון מזרח-מערב; ציר Y = שינוי בזווית ההסתכלות.</li>
-            <li><strong>הלולאה:</strong> מאדים עולה מעלה, הופך כיוון, ויורד — יוצר לולאה גלויה. זוהי צורת התנועה האחורית כפי שנראית בשמיים.</li>
-            <li><strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong></li>
+            <li id="expl-li1"><strong>הליוצנטרי (שמאל):</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.</li>
+            <li id="expl-li2"><strong>גאוצנטרי (ימין):</strong> אותה תנועה מוסברת בעזרת שני מעגלים — דפרנט ואפיציקל. הלולאות בולטות!
+            הדפרנט הוא המעגל הגדול, האפיציקל הוא המעגל הקטן הרוכב עליו.</li>
+            <li id="expl-li3"><strong>פס השמיים:</strong> ציר X = מזרח-מערב; ציר Y = שינוי זווית הסתכלות. הלולאה האדומה היא התנועה האחורית.</li>
+            <li id="expl-li4"><strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong></li>
         </ul>
-        <p>
+        <p id="expl-p3">
             מחזור השנוי (הזמן בין התנגדות אחת לשנייה) הוא כ־<strong>2.13 שנים</strong>.
-            בכל מחזור, מאדים "מסיים לולאה" אחת בשמיים — כולל שלב אחורית.
+            בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית.
+            בגלל שמחזור השנוי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים),
+            כל לולאה מתחילה בגובה שונה.
         </p>
     </div>
 
 </div>
 
 <footer>
-    <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
+    <a id="footer-link" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
 <script>
+// ─── Translations ─────────────────────────────────────────────────────────────
+const T = {
+    he: {
+        title:        'תנועה אחורית — מאדים',
+        subtitle:     'כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור',
+        theme_dark:   '🌙 תצוגת מסך',
+        theme_light:  '☀️ תצוגת הדפסה',
+        lang_btn:     'English',
+        phase_retro:  '⟵ תנועה אחורית (רטרוגרד)  —  מהירות הוואטה אוטומטית',
+        phase_pro:    '⟶ תנועה קדימה (פרוגרד)',
+        time_fmt:     (t, pct) => `זמן: ${t} שנים  |  מיקום במחזור: ${pct}%`,
+        sec1_title:   'מודל הליוצנטרי מול גאוצנטרי — שני הסברים לאותה תנועה',
+        panel_helio:  'מודל הליוצנטרי — השמש במרכז (קופרניקוס)',
+        panel_geo:    'מודל גאוצנטרי — כדור הארץ במרכז עם דפרנט ואפיציקל (תלמי)',
+        sec2_title:   'המסלול הנראה של מאדים על רקע הכוכבים',
+        btn_pause:    '⏸ עצור',
+        btn_play:     '▶ הפעל',
+        btn_stepback: '◄◄ צעד אחורה',
+        btn_stepfwd:  'צעד קדימה ►►',
+        btn_reset:    '↺ אתחול',
+        speed_lbl:    'מהירות:',
+        expl_title:   'כיצד נוצרת התנועה האחורית?',
+        expl_p1:      'כדור הארץ מקיף את השמש תוך <strong>שנה אחת</strong>, בעוד מאדים צריך <strong>1.88 שנים</strong>. כדור הארץ מהיר יותר — ומדי פעם הוא "משיג" את מאדים ועובר אותו.',
+        expl_p2:      'בתקופה שבה כדור הארץ עוקף את מאדים, <strong>כיוון ההסתכלות</strong> שלנו אל מאדים מסתובב לכיוון ההפוך — בדיוק כמו שמכונית שאנחנו עוברים אותה בכביש נראית כאילו היא נוסעת לאחור.',
+        expl_li1:     '<strong>הליוצנטרי (שמאל):</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.',
+        expl_li2:     '<strong>גאוצנטרי (ימין):</strong> אותה תנועה מוסברת בעזרת שני מעגלים — דפרנט ואפיציקל. הלולאות בולטות! הדפרנט הוא המעגל הגדול, האפיציקל הוא המעגל הקטן הרוכב עליו.',
+        expl_li3:     '<strong>פס השמיים:</strong> ציר X = מזרח-מערב; ציר Y = שינוי זווית הסתכלות. הלולאה האדומה היא התנועה האחורית.',
+        expl_li4:     '<strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong>',
+        expl_p3:      'מחזור השנוי (הזמן בין התנגדות אחת לשנייה) הוא כ־<strong>2.13 שנים</strong>. בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית. בגלל שמחזור השנוי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים), כל לולאה מתחילה בגובה שונה.',
+        footer_text:  'הבט נא השמיימה — גדי איידלהייט',
+        c_sun:              'שמש',
+        c_earth:            'כדור הארץ',
+        c_mars:             'מאדים',
+        c_distant_stars:    'כוכבים רחוקים',
+        c_deferent:         'דפרנט',
+        c_epicycle:         'אפיציקל',
+        c_retro_pill:       '⟵  תנועה אחורית',
+        c_pro_pill:         'תנועה קדימה  ⟶',
+        c_retro_sky:        '⟵ תנועה אחורית',
+        c_east:             'מזרח ◄',
+        c_west:             '► מערב',
+        c_ecliptic:         'מישור האקליפטיקה',
+        c_apparent:         'מיקום מאדים הנראה על רקע הכוכבים',
+        c_pro_legend:       'תנועה קדימה',
+        c_retro_legend:     'תנועה אחורית',
+    },
+    en: {
+        title:        'Retrograde Motion — Mars',
+        subtitle:     "How Earth's motion makes Mars appear to move backward in the sky",
+        theme_dark:   '🌙 Dark mode',
+        theme_light:  '☀️ Light mode',
+        lang_btn:     'עברית',
+        phase_retro:  '⟵ Retrograde motion — auto-slowing',
+        phase_pro:    '⟶ Prograde motion',
+        time_fmt:     (t, pct) => `Time: ${t} yr  |  Cycle: ${pct}%`,
+        sec1_title:   'Heliocentric vs. Geocentric — two explanations for the same motion',
+        panel_helio:  'Heliocentric — Sun at center (Copernicus)',
+        panel_geo:    'Geocentric — Earth at center with deferent & epicycle (Ptolemy)',
+        sec2_title:   'Apparent path of Mars against background stars',
+        btn_pause:    '⏸ Pause',
+        btn_play:     '▶ Play',
+        btn_stepback: '◄◄ Step back',
+        btn_stepfwd:  'Step fwd ►►',
+        btn_reset:    '↺ Reset',
+        speed_lbl:    'Speed:',
+        expl_title:   'How does retrograde motion arise?',
+        expl_p1:      'Earth orbits the Sun in <strong>one year</strong>, while Mars takes <strong>1.88 years</strong>. Earth moves faster — and periodically it "laps" Mars, overtaking it on the inner lane.',
+        expl_p2:      'During the period when Earth overtakes Mars, <strong>our line of sight</strong> to Mars sweeps in the opposite direction — just like a car we pass on the highway appears to move backward relative to us.',
+        expl_li1:     '<strong>Heliocentric (left):</strong> The yellow projection line shows which direction in the sky Mars appears.',
+        expl_li2:     '<strong>Geocentric (right):</strong> The same motion is explained using two circles — a deferent and an epicycle. The loops stand out! The deferent is the large circle; the epicycle is the small circle riding on it.',
+        expl_li3:     '<strong>Sky strip:</strong> X-axis = East–West direction; Y-axis = change in viewing angle. The red loop is the retrograde arc.',
+        expl_li4:     '<strong>Red = retrograde motion, blue = prograde motion.</strong>',
+        expl_p3:      'The synodic period (time between successive oppositions) is about <strong>2.13 years</strong>. Each cycle, Mars completes one loop — visible simultaneously in all three panels. Because the synodic period (2.13 yr) does not equal Mars\'s orbital period (1.88 yr), each loop begins at a different height.',
+        footer_text:  'Look Toward Heaven — Gadi Eidelheit',
+        c_sun:              'Sun',
+        c_earth:            'Earth',
+        c_mars:             'Mars',
+        c_distant_stars:    'Distant stars',
+        c_deferent:         'Deferent',
+        c_epicycle:         'Epicycle',
+        c_retro_pill:       '⟵  Retrograde',
+        c_pro_pill:         'Prograde  ⟶',
+        c_retro_sky:        '⟵ Retrograde',
+        c_east:             'East ◄',
+        c_west:             '► West',
+        c_ecliptic:         'Ecliptic',
+        c_apparent:         'Apparent position of Mars against background stars',
+        c_pro_legend:       'Prograde',
+        c_retro_legend:     'Retrograde',
+    }
+};
+
+let currentLang = 'he';
+
 // ─── Orbital constants ────────────────────────────────────────────────────────
-const T_E = 1.0;       // Earth period (years)
-const T_M = 1.8809;    // Mars period  (years)
-const R_E = 1.0;       // Earth semi-major axis (AU)
-const R_M = 1.524;     // Mars  semi-major axis (AU)
+const T_E = 1.0;
+const T_M = 1.8809;
+const R_E = 1.0;
+const R_M = 1.524;
 
 // ─── Simulation state ─────────────────────────────────────────────────────────
 let t        = 0;
 let playing  = true;
 let speed    = 5;
-const DT_BASE = 0.00075; // years/frame at speed=1
+const DT_BASE = 0.00075;
 
 let eAngle = Math.PI;
 let mAngle = 0;
 
 const TRAIL_MAX = 6000;
-const trail = [];   // {lon, isRetro}
+const trail = [];   // {lon, isRetro, yNorm, gx, gy}
 
 let prevApparent  = null;
 let isRetro       = false;
-let wasRetro      = false;  // previous frame's state (for transition detection)
-let dLon          = 0;      // smoothed angular rate
-let retroStartLon = null;   // longitude where current retrograde began
-let retroEndLon   = null;   // longitude where last retrograde ended (for label)
+let wasRetro      = false;
+let dLon          = 0;
+let retroStartLon = null;
+let retroEndLon   = null;
 
-// Sky strip view zoom (smooth interpolation)
-let skyView = 1.65;         // current half-window in radians
-let skyCenter = null;       // centre longitude for sky view
+let skyView   = 1.65;
+let skyCenter = null;
 
 // ─── Canvas setup ─────────────────────────────────────────────────────────────
-const oc   = document.getElementById('orbitalCanvas');
-const sc   = document.getElementById('skyCanvas');
-const octx = oc.getContext('2d');
-const sctx = sc.getContext('2d');
+const oc    = document.getElementById('orbitalCanvas');
+const gc    = document.getElementById('geoCanvas');
+const sc    = document.getElementById('skyCanvas');
+const octx  = oc.getContext('2d');
+const gctx  = gc.getContext('2d');
+const sctx  = sc.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
 function resizeCanvases() {
-    const ow = oc.clientWidth;
-    oc.width  = ow;
-    oc.height = ow;
-    const sw = sc.clientWidth;
-    sc.width  = sw;
-    sc.height = Math.round(sw / 4);
+    [oc, gc].forEach(c => {
+        const w = c.clientWidth;
+        c.width = w; c.height = w;
+    });
+    sc.width  = sc.clientWidth;
+    sc.height = Math.round(sc.clientWidth / 4);
 }
 window.addEventListener('resize', resizeCanvases);
 resizeCanvases();
 
-// ─── Fixed decorative stars on orbital ring ───────────────────────────────────
+// ─── Fixed star arrays ────────────────────────────────────────────────────────
 const RING_STARS = (() => {
-    const arr = [];
-    for (let i = 0; i < 28; i++) {
-        arr.push({ a: (i / 28) * Math.PI * 2 + 0.07, jitter: (Math.random() - 0.5) * 0.04 });
-    }
-    return arr;
+    const a = [];
+    for (let i = 0; i < 28; i++)
+        a.push({ a: (i/28)*Math.PI*2+0.07, jitter: (Math.random()-0.5)*0.04 });
+    return a;
 })();
 
-// ─── Fixed background stars for sky strip ────────────────────────────────────
 const SKY_STARS = (() => {
-    const arr = [];
-    for (let i = 0; i < 110; i++) {
-        arr.push({
-            lon:  (Math.random() - 0.5) * Math.PI * 8,
-            yFrac: 0.08 + Math.random() * 0.84,
-            r:   0.6 + Math.random() * 1.5
-        });
-    }
-    return arr;
+    const a = [];
+    for (let i = 0; i < 110; i++)
+        a.push({ lon:(Math.random()-0.5)*Math.PI*8, yFrac:0.08+Math.random()*0.84, r:0.6+Math.random()*1.5 });
+    return a;
 })();
 
-// ─── Apparent longitude: angle of (Mars - Earth) vector ──────────────────────
+// ─── Apparent longitude ───────────────────────────────────────────────────────
 function apparentLon(ea, ma) {
     const ex = Math.cos(ea),       ey = Math.sin(ea);
-    const mx = Math.cos(ma) * R_M, my = Math.sin(ma) * R_M;
-    return Math.atan2(my - ey, mx - ex);
+    const mx = Math.cos(ma)*R_M,   my = Math.sin(ma)*R_M;
+    return Math.atan2(my-ey, mx-ex);
 }
 
 // ─── Simulation step ──────────────────────────────────────────────────────────
 function step(dt) {
     t      += dt;
-    eAngle  = Math.PI + 2 * Math.PI * t / T_E;
-    mAngle  = 2 * Math.PI * t / T_M;
+    eAngle  = Math.PI + 2*Math.PI*t/T_E;
+    mAngle  = 2*Math.PI*t/T_M;
 
     const raw = apparentLon(eAngle, mAngle);
 
@@ -284,54 +393,84 @@ function step(dt) {
         prevApparent = raw;
     } else {
         let diff = raw - prevApparent;
-        while (diff >  Math.PI) diff -= 2 * Math.PI;
-        while (diff < -Math.PI) diff += 2 * Math.PI;
-        lon = trail[trail.length - 1].lon + diff;
-        dLon = dLon * 0.88 + diff * 0.12;
+        while (diff >  Math.PI) diff -= 2*Math.PI;
+        while (diff < -Math.PI) diff += 2*Math.PI;
+        lon = trail[trail.length-1].lon + diff;
+        dLon = dLon*0.88 + diff*0.12;
         wasRetro = isRetro;
         isRetro  = dLon < -1e-6;
-
-        // Detect retrograde onset → record start longitude
-        if (isRetro && !wasRetro) {
-            retroStartLon = lon;
-        }
-        // Detect retrograde end → record end longitude
-        if (!isRetro && wasRetro) {
-            retroEndLon = lon;
-        }
+        if ( isRetro && !wasRetro) retroStartLon = lon;
+        if (!isRetro &&  wasRetro) retroEndLon   = lon;
         prevApparent = raw;
     }
 
-    // Y offset: cos(eAngle - mAngle) peaks at 1 exactly at opposition,
-    // which is the centre of retrograde — creates the classic retrograde loop shape.
-    const yNorm = Math.cos(eAngle - mAngle);
+    const yNorm = 0.62 * Math.cos(eAngle - mAngle) + 0.38 * Math.sin(mAngle);
+    const gx = Math.cos(mAngle)*R_M - Math.cos(eAngle)*R_E;
+    const gy = Math.sin(mAngle)*R_M - Math.sin(eAngle)*R_E;
 
-    trail.push({ lon, isRetro, yNorm });
+    trail.push({ lon, isRetro, yNorm, gx, gy });
     if (trail.length > TRAIL_MAX) trail.shift();
 }
 
-// ─── Draw helpers ─────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y,     x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h,     x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y,         x + r, y);
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y);  ctx.quadraticCurveTo(x+w, y,   x+w, y+r);
+    ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    ctx.lineTo(x+r, y+h);  ctx.quadraticCurveTo(x,   y+h, x,   y+h-r);
+    ctx.lineTo(x, y+r);    ctx.quadraticCurveTo(x,   y,   x+r, y);
     ctx.closePath();
 }
 
-// ─── Draw: orbital panel ──────────────────────────────────────────────────────
+function phasePill(ctx, W, H, dk) {
+    const L = T[currentLang];
+    const phaseText  = isRetro ? L.c_retro_pill : L.c_pro_pill;
+    const phaseColor = isRetro ? (dk ? '#ff5555' : '#c0392b') : (dk ? '#4fc3f7' : '#1a6fa8');
+    const fsize = Math.max(16, Math.round(W*0.048));
+    ctx.font = `bold ${fsize}px 'Segoe UI', sans-serif`;
+    const tw = ctx.measureText(phaseText).width;
+    const ph = fsize+16, pw = tw+32;
+    const prx = W/2 - pw/2, pry = H - ph - 16, rr = ph/2;
+
+    roundRect(ctx, prx, pry, pw, ph, rr);
+    if (isRetro) {
+        ctx.fillStyle = dk ? 'rgba(80,5,5,0.88)' : 'rgba(255,215,215,0.92)';
+        const pulse = 0.55 + 0.45*Math.sin(Date.now()/280);
+        ctx.fill();
+        roundRect(ctx, prx, pry, pw, ph, rr);
+        ctx.strokeStyle = dk ? `rgba(255,80,80,${pulse})` : `rgba(180,30,30,${pulse})`;
+        ctx.lineWidth = 2.5; ctx.stroke();
+    } else {
+        ctx.fillStyle = dk ? 'rgba(0,18,45,0.82)' : 'rgba(210,232,255,0.90)';
+        ctx.fill();
+    }
+    ctx.fillStyle = phaseColor;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(phaseText, W/2, pry + ph/2);
+    ctx.textBaseline = 'alphabetic';
+}
+
+function trailColors(dk, isR, alpha) {
+    if (isR) return {
+        lw: 5.5, blur: 8,
+        blurC: dk ? 'rgba(255,70,70,0.75)' : 'rgba(180,20,20,0.55)',
+        stroke: dk ? `rgba(255,80,80,${alpha})` : `rgba(165,25,25,${alpha})`
+    };
+    return {
+        lw: 2.5, blur: 0, blurC: 'transparent',
+        stroke: dk ? `rgba(70,185,255,${alpha})` : `rgba(28,100,185,${alpha})`
+    };
+}
+
+// ─── Draw: Heliocentric orbital ───────────────────────────────────────────────
 function drawOrbital() {
     const W = oc.width, H = oc.height;
-    const cx = W / 2, cy = H / 2;
-    const scale = W * 0.33 / R_M;
-
+    const cx = W/2, cy = H/2;
+    const scale = W*0.33/R_M;
     const dk = isDark();
+    const L = T[currentLang];
+
     const BG     = dk ? '#060c18' : '#f0f4fa';
     const orbitC = dk ? 'rgba(140,170,220,0.20)' : 'rgba(70,95,120,0.22)';
     const sunC   = dk ? '#ffd700' : '#e67e22';
@@ -340,446 +479,366 @@ function drawOrbital() {
     const projC  = dk ? 'rgba(255,225,50,0.90)' : 'rgba(180,130,0,0.90)';
     const starC  = dk ? 'rgba(200,215,255,0.55)' : 'rgba(80,100,135,0.45)';
     const ringC  = dk ? 'rgba(80,120,170,0.14)' : 'rgba(60,85,115,0.10)';
-    const lblC   = dk ? '#c0d8e8' : '#3a5068';
     const dotC   = dk ? 'rgba(255,225,50,0.95)' : 'rgba(180,130,0,0.95)';
 
     octx.clearRect(0, 0, W, H);
-    octx.fillStyle = BG;
-    octx.fillRect(0, 0, W, H);
+    octx.fillStyle = BG; octx.fillRect(0, 0, W, H);
 
-    const bgR = W * 0.463;
+    const bgR = W*0.463;
 
-    // Background ring
-    octx.beginPath();
-    octx.arc(cx, cy, bgR, 0, Math.PI * 2);
-    octx.strokeStyle = ringC;
-    octx.lineWidth = 1.5;
-    octx.setLineDash([3, 7]);
-    octx.stroke();
-    octx.setLineDash([]);
+    octx.beginPath(); octx.arc(cx, cy, bgR, 0, Math.PI*2);
+    octx.strokeStyle = ringC; octx.lineWidth = 1.5;
+    octx.setLineDash([3,7]); octx.stroke(); octx.setLineDash([]);
 
     RING_STARS.forEach(s => {
-        const a  = s.a + s.jitter;
-        const r  = bgR + (s.jitter * W * 0.04);
-        const sx = cx + Math.cos(a) * r;
-        const sy = cy - Math.sin(a) * r;
-        octx.beginPath();
-        octx.arc(sx, sy, 1.8, 0, Math.PI * 2);
-        octx.fillStyle = starC;
-        octx.fill();
+        const a = s.a+s.jitter, r = bgR+(s.jitter*W*0.04);
+        const sx = cx+Math.cos(a)*r, sy = cy-Math.sin(a)*r;
+        octx.beginPath(); octx.arc(sx, sy, 1.8, 0, Math.PI*2);
+        octx.fillStyle = starC; octx.fill();
     });
 
-    // Orbit circles
-    [R_E * scale, R_M * scale].forEach(r => {
-        octx.beginPath();
-        octx.arc(cx, cy, r, 0, Math.PI * 2);
-        octx.strokeStyle = orbitC;
-        octx.lineWidth = 1.5;
-        octx.stroke();
+    [R_E*scale, R_M*scale].forEach(r => {
+        octx.beginPath(); octx.arc(cx, cy, r, 0, Math.PI*2);
+        octx.strokeStyle = orbitC; octx.lineWidth = 1.5; octx.stroke();
     });
 
-    // Planet positions
-    const ex = cx + Math.cos(eAngle) * R_E * scale;
-    const ey = cy - Math.sin(eAngle) * R_E * scale;
-    const mx = cx + Math.cos(mAngle) * R_M * scale;
-    const my = cy - Math.sin(mAngle) * R_M * scale;
+    const ex = cx+Math.cos(eAngle)*R_E*scale, ey = cy-Math.sin(eAngle)*R_E*scale;
+    const mx = cx+Math.cos(mAngle)*R_M*scale, my = cy-Math.sin(mAngle)*R_M*scale;
 
-    // Projection line
     {
-        const dx = mx - ex, dy = my - ey;
-        const len = Math.hypot(dx, dy);
-        const ux = dx / len, uy = dy / len;
-        const bx = ex - cx, by = ey - cy;
-        const B  = 2 * (bx * ux + by * uy);
-        const C  = bx * bx + by * by - bgR * bgR;
-        const D  = B * B - 4 * C;
-        let px = mx + ux * 40, py = my + uy * 40;
-        if (D >= 0) {
-            const tt = Math.max((-B + Math.sqrt(D)) / 2, (-B - Math.sqrt(D)) / 2);
-            px = ex + tt * ux;
-            py = ey + tt * uy;
-        }
-        octx.beginPath();
-        octx.moveTo(ex, ey);
-        octx.lineTo(px, py);
-        octx.strokeStyle = projC;
-        octx.lineWidth = 1.5;
-        octx.setLineDash([7, 5]);
-        octx.stroke();
-        octx.setLineDash([]);
-        octx.beginPath();
-        octx.arc(px, py, 5.5, 0, Math.PI * 2);
-        octx.fillStyle = dotC;
-        octx.fill();
+        const dx=mx-ex, dy=my-ey, len=Math.hypot(dx,dy);
+        const ux=dx/len, uy=dy/len;
+        const bx=ex-cx, by=ey-cy;
+        const B=2*(bx*ux+by*uy), C=bx*bx+by*by-bgR*bgR, D=B*B-4*C;
+        let px=mx+ux*40, py=my+uy*40;
+        if (D>=0) { const tt=Math.max((-B+Math.sqrt(D))/2, (-B-Math.sqrt(D))/2); px=ex+tt*ux; py=ey+tt*uy; }
+        octx.beginPath(); octx.moveTo(ex,ey); octx.lineTo(px,py);
+        octx.strokeStyle=projC; octx.lineWidth=1.5; octx.setLineDash([7,5]); octx.stroke(); octx.setLineDash([]);
+        octx.beginPath(); octx.arc(px, py, 5.5, 0, Math.PI*2); octx.fillStyle=dotC; octx.fill();
     }
 
-    // Sun glow + sun
-    const g = octx.createRadialGradient(cx, cy, 4, cx, cy, 22);
-    g.addColorStop(0, dk ? 'rgba(255,210,0,0.35)' : 'rgba(230,126,34,0.3)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    octx.beginPath();
-    octx.arc(cx, cy, 22, 0, Math.PI * 2);
-    octx.fillStyle = g;
-    octx.fill();
-    octx.beginPath();
-    octx.arc(cx, cy, 9, 0, Math.PI * 2);
-    octx.fillStyle = sunC;
-    octx.fill();
+    const g=octx.createRadialGradient(cx,cy,4,cx,cy,22);
+    g.addColorStop(0, dk?'rgba(255,210,0,0.35)':'rgba(230,126,34,0.3)'); g.addColorStop(1,'rgba(0,0,0,0)');
+    octx.beginPath(); octx.arc(cx,cy,22,0,Math.PI*2); octx.fillStyle=g; octx.fill();
+    octx.beginPath(); octx.arc(cx,cy,9,0,Math.PI*2); octx.fillStyle=sunC; octx.fill();
 
-    // Earth + Mars
-    octx.beginPath();
-    octx.arc(ex, ey, 7, 0, Math.PI * 2);
-    octx.fillStyle = earthC;
-    octx.fill();
-    octx.beginPath();
-    octx.arc(mx, my, 6, 0, Math.PI * 2);
-    octx.fillStyle = marsC;
-    octx.fill();
+    octx.beginPath(); octx.arc(ex,ey,7,0,Math.PI*2); octx.fillStyle=earthC; octx.fill();
+    octx.beginPath(); octx.arc(mx,my,6,0,Math.PI*2); octx.fillStyle=marsC; octx.fill();
 
-    // Labels
-    octx.font = `bold 14px 'Segoe UI', sans-serif`;
-    octx.fillStyle = sunC;
-    octx.textAlign = 'center';
-    octx.fillText('שמש', cx, cy + 26);
-
-    function drawLabel(text, px, py, color) {
-        const offX = px > cx ? 16 : -16;
-        const offY = py > cy ? 16 : -10;
-        octx.fillStyle = color;
-        octx.textAlign = px > cx ? 'left' : 'right';
-        octx.fillText(text, px + offX, py + offY);
+    octx.font=`bold 14px 'Segoe UI', sans-serif`;
+    octx.fillStyle=sunC; octx.textAlign='center'; octx.fillText(L.c_sun, cx, cy+26);
+    function lbl(text,px,py,c) {
+        octx.fillStyle=c; octx.textAlign=px>cx?'left':'right';
+        octx.fillText(text, px+(px>cx?16:-16), py+(py>cy?16:-10));
     }
-    drawLabel('כדור הארץ', ex, ey, earthC);
-    drawLabel('מאדים',     mx, my, marsC);
+    lbl(L.c_earth, ex, ey, earthC);
+    lbl(L.c_mars,  mx, my, marsC);
+    octx.fillStyle=starC; octx.font='12px sans-serif'; octx.textAlign='center';
+    octx.fillText(L.c_distant_stars, cx, cy-bgR+15);
 
-    octx.fillStyle = starC;
-    octx.font = '12px sans-serif';
-    octx.textAlign = 'center';
-    octx.fillText('כוכבים רחוקים', cx, cy - bgR + 15);
-
-    // ── Big phase label drawn on canvas ──────────────────────────────────────
-    const phaseText  = isRetro ? '⟵  תנועה אחורית' : 'תנועה קדימה  ⟶';
-    const phaseColor = isRetro
-        ? (dk ? '#ff5555' : '#c0392b')
-        : (dk ? '#4fc3f7' : '#1a6fa8');
-
-    const fsize = Math.max(18, Math.round(W * 0.052));
-    octx.font = `bold ${fsize}px 'Segoe UI', sans-serif`;
-    const tw  = octx.measureText(phaseText).width;
-    const ph  = fsize + 18;
-    const pw  = tw + 36;
-    const prx = cx - pw / 2;
-    const pry = H - ph - 18;
-    const rr  = ph / 2;
-
-    // Background pill
-    roundRect(octx, prx, pry, pw, ph, rr);
-    if (isRetro) {
-        octx.fillStyle = dk ? 'rgba(80,5,5,0.88)' : 'rgba(255,215,215,0.92)';
-        // Pulsing red border
-        const pulse = 0.55 + 0.45 * Math.sin(Date.now() / 280);
-        octx.fill();
-        roundRect(octx, prx, pry, pw, ph, rr);
-        octx.strokeStyle = dk
-            ? `rgba(255,80,80,${pulse})`
-            : `rgba(180,30,30,${pulse})`;
-        octx.lineWidth = 2.5;
-        octx.stroke();
-    } else {
-        octx.fillStyle = dk ? 'rgba(0,18,45,0.82)' : 'rgba(210,232,255,0.90)';
-        octx.fill();
-    }
-
-    octx.fillStyle    = phaseColor;
-    octx.textAlign    = 'center';
-    octx.textBaseline = 'middle';
-    octx.fillText(phaseText, cx, pry + ph / 2);
-    octx.textBaseline = 'alphabetic';
+    phasePill(octx, W, H, dk);
 }
 
-// ─── Draw: sky strip ──────────────────────────────────────────────────────────
+// ─── Draw: Geocentric (Ptolemaic deferent + epicycle) ─────────────────────────
+function drawGeo() {
+    const W = gc.width, H = gc.height;
+    const cx = W/2, cy = H/2;
+    const geoScale = W*0.44/(R_M+R_E);
+    const dk = isDark();
+    const L = T[currentLang];
+
+    const BG     = dk ? '#060c18' : '#f0f4fa';
+    const earthC = dk ? '#4fc3f7' : '#2980b9';
+    const marsC  = dk ? '#ff6b6b' : '#c0392b';
+    const defC   = dk ? 'rgba(120,155,210,0.28)' : 'rgba(55,90,145,0.24)';
+    const epicC  = dk ? 'rgba(160,195,255,0.40)' : 'rgba(75,115,185,0.32)';
+    const starC  = dk ? 'rgba(190,210,255,0.40)' : 'rgba(75,100,135,0.35)';
+    const lblC   = dk ? '#c0d8e8' : '#3a5068';
+
+    gctx.clearRect(0, 0, W, H);
+    gctx.fillStyle=BG; gctx.fillRect(0, 0, W, H);
+
+    RING_STARS.forEach((s, i) => {
+        const ax = cx+(Math.cos(s.a)*0.88+Math.sin(i*5.3)*0.12)*W*0.46;
+        const ay = cy-(Math.sin(s.a)*0.88+Math.cos(i*4.1)*0.12)*H*0.46;
+        if (ax<0||ax>W||ay<0||ay>H) return;
+        gctx.beginPath(); gctx.arc(ax, ay, 1.5, 0, Math.PI*2);
+        gctx.fillStyle=starC; gctx.fill();
+    });
+
+    gctx.beginPath(); gctx.arc(cx, cy, R_M*geoScale, 0, Math.PI*2);
+    gctx.strokeStyle=defC; gctx.lineWidth=1.5;
+    gctx.setLineDash([5,6]); gctx.stroke(); gctx.setLineDash([]);
+
+    gctx.fillStyle=defC; gctx.font='11px sans-serif'; gctx.textAlign='center';
+    gctx.fillText(L.c_deferent, cx, cy - R_M*geoScale + 13);
+
+    gctx.shadowBlur = 0;
+    for (let i=1; i<trail.length; i++) {
+        const p0=trail[i-1], p1=trail[i];
+        if (p0.gx===undefined||p1.gx===undefined) continue;
+        const x0=cx+p0.gx*geoScale, y0=cy-p0.gy*geoScale;
+        const x1=cx+p1.gx*geoScale, y1=cy-p1.gy*geoScale;
+        if (Math.hypot(x1-x0,y1-y0) > W*0.09) continue;
+        const frac=i/trail.length, alpha=0.10+frac*0.82;
+        const tc = trailColors(dk, p1.isRetro, alpha);
+        gctx.beginPath(); gctx.moveTo(x0,y0); gctx.lineTo(x1,y1);
+        gctx.lineWidth=tc.lw; gctx.shadowBlur=tc.blur; gctx.shadowColor=tc.blurC;
+        gctx.strokeStyle=tc.stroke; gctx.stroke();
+    }
+    gctx.shadowBlur=0;
+
+    const gx = Math.cos(mAngle)*R_M - Math.cos(eAngle)*R_E;
+    const gy = Math.sin(mAngle)*R_M - Math.sin(eAngle)*R_E;
+    const marsX = cx + gx*geoScale;
+    const marsY = cy - gy*geoScale;
+
+    const epicX = cx + Math.cos(mAngle)*R_M*geoScale;
+    const epicY = cy - Math.sin(mAngle)*R_M*geoScale;
+
+    gctx.beginPath(); gctx.arc(epicX, epicY, R_E*geoScale, 0, Math.PI*2);
+    gctx.strokeStyle=epicC; gctx.lineWidth=1.5;
+    gctx.setLineDash([3,5]); gctx.stroke(); gctx.setLineDash([]);
+
+    gctx.beginPath(); gctx.moveTo(epicX, epicY); gctx.lineTo(marsX, marsY);
+    gctx.strokeStyle=epicC; gctx.lineWidth=1.2; gctx.stroke();
+
+    const eAngleLabel = Math.atan2(epicY-cy, epicX-cx);
+    const eLblR = R_E*geoScale + 14;
+    gctx.fillStyle=epicC; gctx.font='11px sans-serif'; gctx.textAlign='center';
+    gctx.fillText(L.c_epicycle,
+        epicX + Math.cos(eAngleLabel)*eLblR,
+        epicY + Math.sin(eAngleLabel)*eLblR + 4);
+
+    const eg = gctx.createRadialGradient(cx,cy,3,cx,cy,16);
+    eg.addColorStop(0, dk?'rgba(80,200,255,0.3)':'rgba(40,130,200,0.25)'); eg.addColorStop(1,'rgba(0,0,0,0)');
+    gctx.beginPath(); gctx.arc(cx,cy,16,0,Math.PI*2); gctx.fillStyle=eg; gctx.fill();
+    gctx.beginPath(); gctx.arc(cx, cy, 9, 0, Math.PI*2); gctx.fillStyle=earthC; gctx.fill();
+
+    gctx.beginPath(); gctx.arc(epicX, epicY, 3.5, 0, Math.PI*2);
+    gctx.fillStyle=dk?'rgba(160,195,255,0.7)':'rgba(75,115,185,0.65)'; gctx.fill();
+
+    gctx.beginPath(); gctx.arc(marsX, marsY, 6.5, 0, Math.PI*2); gctx.fillStyle=marsC; gctx.fill();
+
+    gctx.font=`bold 13px 'Segoe UI', sans-serif`;
+    gctx.fillStyle=lblC; gctx.textAlign='center'; gctx.fillText(L.c_earth, cx, cy+24);
+    gctx.fillStyle=marsC;
+    gctx.textAlign = marsX>cx ? 'left' : 'right';
+    gctx.fillText(L.c_mars, marsX+(marsX>cx?14:-14), marsY+(marsY>cy?16:-10));
+
+    phasePill(gctx, W, H, dk);
+}
+
+// ─── Draw: Sky strip ──────────────────────────────────────────────────────────
 function drawSky() {
     const W = sc.width, H = sc.height;
     const dk = isDark();
+    const L = T[currentLang];
     const BG    = dk ? '#02060f' : '#edf3fc';
     const starC = dk ? 'rgba(215,225,255,0.65)' : 'rgba(55,75,115,0.45)';
     const axisC = dk ? 'rgba(130,160,200,0.22)' : 'rgba(75,95,125,0.20)';
     const lblC  = dk ? '#7daabe' : '#4a6880';
     const marsC = dk ? '#ff6b6b' : '#c0392b';
 
-    sctx.clearRect(0, 0, W, H);
-    sctx.fillStyle = BG;
-    sctx.fillRect(0, 0, W, H);
+    sctx.clearRect(0, 0, W, H); sctx.fillStyle=BG; sctx.fillRect(0,0,W,H);
 
-    // Ecliptic line
-    sctx.beginPath();
-    sctx.moveTo(0, H / 2);
-    sctx.lineTo(W, H / 2);
-    sctx.strokeStyle = axisC;
-    sctx.lineWidth = 1;
-    sctx.stroke();
+    sctx.beginPath(); sctx.moveTo(0,H/2); sctx.lineTo(W,H/2);
+    sctx.strokeStyle=axisC; sctx.lineWidth=1; sctx.stroke();
 
     if (trail.length < 2) {
-        sctx.fillStyle = lblC;
-        sctx.font = '13px sans-serif';
-        sctx.textAlign = 'right';
-        sctx.fillText('מזרח ◄', W - 10, H / 2 - 8);
-        sctx.textAlign = 'left';
-        sctx.fillText('► מערב', 10, H / 2 - 8);
+        sctx.fillStyle=lblC; sctx.font='13px sans-serif';
+        sctx.textAlign='right'; sctx.fillText(L.c_east, W-10, H/2-8);
+        sctx.textAlign='left';  sctx.fillText(L.c_west, 10, H/2-8);
         return;
     }
 
-    const latest = trail[trail.length - 1].lon;
-
-    // Smoothly interpolate skyView zoom:
-    // During retrograde: zoom in tight (0.28 rad half-window ≈ 16° each side)
-    // During prograde:   wider view  (1.65 rad ≈ 95° each side)
+    const latest = trail[trail.length-1].lon;
     const targetView = isRetro ? 0.28 : 1.65;
-    skyView += (targetView - skyView) * 0.035;
+    skyView += (targetView - skyView)*0.035;
 
-    // Centre of view: during retrograde, stay centred on the retrograde event
-    // so the back-and-forth motion fills the canvas
-    let viewCentre;
-    if (isRetro && retroStartLon !== null) {
-        // Centre between start of retrograde and current position
-        viewCentre = (retroStartLon + latest) / 2;
-    } else {
-        viewCentre = latest;
-    }
+    let viewCentre = (isRetro && retroStartLon!==null)
+        ? (retroStartLon + latest)/2 : latest;
     if (skyCenter === null) skyCenter = viewCentre;
-    skyCenter += (viewCentre - skyCenter) * 0.04;
+    skyCenter += (viewCentre - skyCenter)*0.04;
 
-    const lonToX = lon => W / 2 + (lon - skyCenter) / skyView * (W / 2);
-    // Y amplitude: 30% of half-height, so loop spans 60% of strip height
-    const Y_AMP = H * 0.30;
-    const lonToY = yNorm => H / 2 - yNorm * Y_AMP;
+    const lonToX = lon => W/2 + (lon-skyCenter)/skyView*(W/2);
+    const Y_AMP  = H*0.30;
+    const lonToY = yn => H/2 - yn*Y_AMP;
 
-    // Background stars
     SKY_STARS.forEach(s => {
         const sx = lonToX(s.lon);
-        if (sx < -5 || sx > W + 5) return;
-        sctx.beginPath();
-        sctx.arc(sx, s.yFrac * H, s.r, 0, Math.PI * 2);
-        sctx.fillStyle = starC;
-        sctx.fill();
+        if (sx<-5||sx>W+5) return;
+        sctx.beginPath(); sctx.arc(sx, s.yFrac*H, s.r, 0, Math.PI*2);
+        sctx.fillStyle=starC; sctx.fill();
     });
 
-    // Trail segments — drawn as 2D path (X=longitude, Y=viewing angle)
-    sctx.shadowBlur = 0;
-    for (let i = 1; i < trail.length; i++) {
-        const p0 = trail[i - 1], p1 = trail[i];
-        if (Math.abs(p1.lon - p0.lon) > 0.25) continue;
-        const x0 = lonToX(p0.lon), x1 = lonToX(p1.lon);
-        if (x0 < -10 && x1 < -10) continue;
-        if (x0 > W + 10 && x1 > W + 10) continue;
-
-        const y0 = lonToY(p0.yNorm ?? 0);
-        const y1 = lonToY(p1.yNorm ?? 0);
-
-        const frac  = i / trail.length;
-        const alpha = 0.12 + frac * 0.82;
-
-        sctx.beginPath();
-        sctx.moveTo(x0, y0);
-        sctx.lineTo(x1, y1);
-
-        if (p1.isRetro) {
-            sctx.lineWidth   = 6;
-            sctx.shadowBlur  = 8;
-            sctx.shadowColor = dk ? 'rgba(255,70,70,0.75)' : 'rgba(180,20,20,0.55)';
-            sctx.strokeStyle = dk
-                ? `rgba(255,80,80,${alpha})`
-                : `rgba(165,25,25,${alpha})`;
-        } else {
-            sctx.lineWidth   = 2.5;
-            sctx.shadowBlur  = 0;
-            sctx.strokeStyle = dk
-                ? `rgba(70,185,255,${alpha})`
-                : `rgba(28,100,185,${alpha})`;
-        }
-        sctx.stroke();
+    sctx.shadowBlur=0;
+    for (let i=1; i<trail.length; i++) {
+        const p0=trail[i-1], p1=trail[i];
+        if (Math.abs(p1.lon-p0.lon)>0.25) continue;
+        const x0=lonToX(p0.lon), x1=lonToX(p1.lon);
+        if (x0<-10&&x1<-10) continue; if (x0>W+10&&x1>W+10) continue;
+        const y0=lonToY(p0.yNorm??0), y1=lonToY(p1.yNorm??0);
+        const frac=i/trail.length, alpha=0.12+frac*0.82;
+        const tc = trailColors(dk, p1.isRetro, alpha);
+        sctx.beginPath(); sctx.moveTo(x0,y0); sctx.lineTo(x1,y1);
+        sctx.lineWidth=tc.lw; sctx.shadowBlur=tc.blur; sctx.shadowColor=tc.blurC;
+        sctx.strokeStyle=tc.stroke; sctx.stroke();
     }
-    sctx.shadowBlur = 0;
+    sctx.shadowBlur=0;
 
-    // Current Mars position
-    const latestPoint = trail[trail.length - 1];
-    const marsX = lonToX(latest);
-    const marsY = lonToY(latestPoint.yNorm ?? 0);
+    const lp = trail[trail.length-1];
+    const marsX=lonToX(latest), marsY=lonToY(lp.yNorm??0);
+    sctx.beginPath(); sctx.arc(marsX,marsY,8,0,Math.PI*2); sctx.fillStyle=marsC; sctx.fill();
 
-    // Mars dot
-    sctx.beginPath();
-    sctx.arc(marsX, marsY, 8, 0, Math.PI * 2);
-    sctx.fillStyle = marsC;
-    sctx.fill();
-
-    // Direction arrow — follows actual 2D trail direction
-    if (trail.length > 40) {
-        const prev  = trail[Math.max(0, trail.length - 40)];
-        const dx    = marsX - lonToX(prev.lon);
-        const dy    = marsY - lonToY(prev.yNorm ?? 0);
-        const dlen  = Math.hypot(dx, dy);
-        if (dlen > 0.5) {
-            const ux = dx / dlen, uy = dy / dlen;
-            const ax = marsX + ux * 28, ay = marsY + uy * 28;
-            const arrC = isRetro
-                ? (dk ? '#ff5555' : '#c0392b')
-                : (dk ? '#4fc3f7' : '#2980b9');
-
-            sctx.beginPath();
-            sctx.moveTo(marsX, marsY);
-            sctx.lineTo(ax, ay);
-            sctx.strokeStyle = arrC;
-            sctx.lineWidth   = 2.5;
-            sctx.stroke();
-
-            // Arrowhead perpendicular to direction
-            const px = -uy, py = ux;
-            sctx.beginPath();
-            sctx.moveTo(ax, ay);
-            sctx.lineTo(ax - ux * 9 + px * 6, ay - uy * 9 + py * 6);
-            sctx.lineTo(ax - ux * 9 - px * 6, ay - uy * 9 - py * 6);
-            sctx.closePath();
-            sctx.fillStyle = arrC;
-            sctx.fill();
+    if (trail.length>40) {
+        const prev=trail[Math.max(0,trail.length-40)];
+        const dx=marsX-lonToX(prev.lon), dy=marsY-lonToY(prev.yNorm??0);
+        const dl=Math.hypot(dx,dy);
+        if (dl>0.5) {
+            const ux=dx/dl, uy=dy/dl, ax=marsX+ux*28, ay=marsY+uy*28;
+            const arrC=isRetro?(dk?'#ff5555':'#c0392b'):(dk?'#4fc3f7':'#2980b9');
+            sctx.beginPath(); sctx.moveTo(marsX,marsY); sctx.lineTo(ax,ay);
+            sctx.strokeStyle=arrC; sctx.lineWidth=2.5; sctx.stroke();
+            const px=-uy, py=ux;
+            sctx.beginPath(); sctx.moveTo(ax,ay);
+            sctx.lineTo(ax-ux*9+px*6, ay-uy*9+py*6);
+            sctx.lineTo(ax-ux*9-px*6, ay-uy*9-py*6);
+            sctx.closePath(); sctx.fillStyle=arrC; sctx.fill();
         }
     }
 
-    // "מאדים" label (offset to avoid overlap with dot)
-    sctx.fillStyle = marsC;
-    sctx.font = 'bold 13px sans-serif';
-    sctx.textAlign = 'center';
-    sctx.fillText('מאדים', marsX, marsY + 22);
+    sctx.fillStyle=marsC; sctx.font='bold 13px sans-serif';
+    sctx.textAlign='center'; sctx.fillText(L.c_mars, marsX, marsY+22);
 
-    // Retrograde label — appears near the top of the loop
     if (isRetro) {
-        sctx.fillStyle = dk ? 'rgba(255,100,100,0.92)' : 'rgba(155,15,15,0.88)';
-        sctx.font      = `bold ${Math.max(13, Math.round(H * 0.17))}px 'Segoe UI', sans-serif`;
-        sctx.textAlign = 'center';
-        // Place label at the top of the strip, centred on current Mars X
-        sctx.fillText('⟵ תנועה אחורית', marsX, H * 0.18);
+        sctx.fillStyle=dk?'rgba(255,100,100,0.92)':'rgba(155,15,15,0.88)';
+        sctx.font=`bold ${Math.max(13,Math.round(H*0.17))}px 'Segoe UI', sans-serif`;
+        sctx.textAlign='center'; sctx.fillText(L.c_retro_sky, marsX, H*0.18);
     }
 
-    // East / West labels
-    sctx.shadowBlur = 0;
-    sctx.fillStyle  = lblC;
-    sctx.font = '13px sans-serif';
-    sctx.textAlign = 'right';
-    sctx.fillText('מזרח ◄', W - 10, H - 8);
-    sctx.textAlign = 'left';
-    sctx.fillText('► מערב', 10, H - 8);
+    sctx.shadowBlur=0; sctx.fillStyle=lblC; sctx.font='13px sans-serif';
+    sctx.textAlign='right'; sctx.fillText(L.c_east, W-10, H-8);
+    sctx.textAlign='left';  sctx.fillText(L.c_west, 10, H-8);
+    sctx.fillStyle=axisC; sctx.font='11px sans-serif';
+    sctx.fillText(L.c_ecliptic, 8, H/2-5);
+    sctx.fillStyle=lblC; sctx.font='13px sans-serif';
+    sctx.textAlign='right'; sctx.fillText(L.c_apparent, W-10, 16);
 
-    // Ecliptic label
-    sctx.fillStyle = axisC;
-    sctx.font = '11px sans-serif';
-    sctx.textAlign = 'left';
-    sctx.fillText('מישור האקליפטיקה', 8, H / 2 - 5);
-
-    // Strip title
-    sctx.fillStyle = lblC;
-    sctx.font = '13px sans-serif';
-    sctx.textAlign = 'right';
-    sctx.fillText('מיקום מאדים הנראה על רקע הכוכבים', W - 10, 16);
-
-    // Legend
-    const ly = H - 22;
-    const legItems = [
-        { c: dk ? '#4fc3f7' : '#2980b9', label: 'תנועה קדימה' },
-        { c: dk ? '#ff5555' : '#c0392b', label: 'תנועה אחורית' }
-    ];
-    sctx.font = '11px sans-serif';
-    let lxPos = 12;
-    legItems.forEach(item => {
-        sctx.fillStyle = item.c;
-        sctx.fillRect(lxPos, ly, 18, 4);
-        sctx.fillStyle = lblC;
-        sctx.textAlign = 'left';
-        sctx.fillText(item.label, lxPos + 22, ly + 5);
-        lxPos += sctx.measureText(item.label).width + 52;
-    });
+    const ly=H-22;
+    [{c:dk?'#4fc3f7':'#2980b9', label:L.c_pro_legend}, {c:dk?'#ff5555':'#c0392b', label:L.c_retro_legend}]
+    .reduce((lxPos, item) => {
+        sctx.fillStyle=item.c; sctx.fillRect(lxPos, ly, 18, 4);
+        sctx.fillStyle=lblC; sctx.textAlign='left';
+        sctx.fillText(item.label, lxPos+22, ly+5);
+        return lxPos + sctx.measureText(item.label).width + 52;
+    }, 12);
 }
 
-// ─── Phase UI (small banner above canvas) ────────────────────────────────────
+// ─── Phase banner UI ──────────────────────────────────────────────────────────
 function updatePhaseUI() {
+    const L    = T[currentLang];
     const lbl  = document.getElementById('phase-label');
     const info = document.getElementById('time-info');
-
     if (isRetro) {
-        lbl.textContent = '⟵ תנועה אחורית (רטרוגרד)  —  מהירות הוואטה אוטומטית';
+        lbl.textContent = L.phase_retro;
         lbl.className   = 'retro';
     } else {
-        lbl.textContent = '⟶ תנועה קדימה (פרוגרד)';
+        lbl.textContent = L.phase_pro;
         lbl.className   = 'pro';
     }
+    const sp = 1/(1/T_E-1/T_M);
+    info.textContent = L.time_fmt(t.toFixed(2), ((t%sp)/sp*100).toFixed(0));
+}
 
-    const synodicPeriod = 1 / (1 / T_E - 1 / T_M);
-    const cyclePos = ((t % synodicPeriod) / synodicPeriod * 100).toFixed(0);
-    info.textContent = `זמן: ${t.toFixed(2)} שנים  |  מיקום במחזור: ${cyclePos}%`;
+// ─── Language toggle ──────────────────────────────────────────────────────────
+function applyLang(lang) {
+    currentLang = lang;
+    const L  = T[lang];
+    const he = lang === 'he';
+    document.documentElement.lang = he ? 'he' : 'en';
+    document.documentElement.dir  = he ? 'rtl' : 'ltr';
+    document.title = L.title;
+    document.getElementById('main-title').textContent     = L.title;
+    document.getElementById('subtitle').textContent       = L.subtitle;
+    document.getElementById('langBtn').textContent        = L.lang_btn;
+    const dk = isDark();
+    document.getElementById('themeBtn').textContent       = dk ? L.theme_light : L.theme_dark;
+    document.getElementById('sec1-title').textContent     = L.sec1_title;
+    document.getElementById('panel-helio-lbl').textContent = L.panel_helio;
+    document.getElementById('panel-geo-lbl').textContent  = L.panel_geo;
+    document.getElementById('sec2-title').textContent     = L.sec2_title;
+    document.getElementById('playBtn').textContent        = playing ? L.btn_pause : L.btn_play;
+    document.getElementById('stepBackBtn').textContent    = L.btn_stepback;
+    document.getElementById('stepFwdBtn').textContent     = L.btn_stepfwd;
+    document.getElementById('resetBtn').textContent       = L.btn_reset;
+    document.getElementById('speed-lbl-text').textContent = L.speed_lbl;
+    document.getElementById('expl-title').textContent     = L.expl_title;
+    document.getElementById('expl-p1').innerHTML          = L.expl_p1;
+    document.getElementById('expl-p2').innerHTML          = L.expl_p2;
+    document.getElementById('expl-li1').innerHTML         = L.expl_li1;
+    document.getElementById('expl-li2').innerHTML         = L.expl_li2;
+    document.getElementById('expl-li3').innerHTML         = L.expl_li3;
+    document.getElementById('expl-li4').innerHTML         = L.expl_li4;
+    document.getElementById('expl-p3').innerHTML          = L.expl_p3;
+    document.getElementById('footer-link').textContent    = L.footer_text;
+    updatePhaseUI();
+}
+
+function toggleLang() {
+    applyLang(currentLang === 'he' ? 'en' : 'he');
 }
 
 // ─── Controls ─────────────────────────────────────────────────────────────────
 function togglePlay() {
     playing = !playing;
-    document.getElementById('playBtn').textContent = playing ? '⏸ עצור' : '▶ הפעל';
+    const L = T[currentLang];
+    document.getElementById('playBtn').textContent = playing ? L.btn_pause : L.btn_play;
 }
-
 function stepFwd() {
     playing = false;
-    document.getElementById('playBtn').textContent = '▶ הפעל';
-    for (let i = 0; i < 14; i++) step(DT_BASE * 6);
+    document.getElementById('playBtn').textContent = T[currentLang].btn_play;
+    for (let i=0; i<14; i++) step(DT_BASE*6);
 }
-
 function stepBack() {
     playing = false;
-    document.getElementById('playBtn').textContent = '▶ הפעל';
-    const target = Math.max(0, t - DT_BASE * 6 * 14);
-    rebuildTo(target);
+    document.getElementById('playBtn').textContent = T[currentLang].btn_play;
+    rebuildTo(Math.max(0, t - DT_BASE*6*14));
 }
-
 function resetSim() {
-    rebuildTo(0);
-    playing = true;
-    document.getElementById('playBtn').textContent = '⏸ עצור';
+    rebuildTo(0); playing = true;
+    document.getElementById('playBtn').textContent = T[currentLang].btn_pause;
 }
-
 function rebuildTo(target) {
-    trail.length  = 0;
-    prevApparent  = null;
-    isRetro       = false;
-    wasRetro      = false;
-    dLon          = 0;
-    retroStartLon = null;
-    retroEndLon   = null;
-    skyView       = 1.65;
-    skyCenter     = null;
-    t = 0; eAngle = Math.PI; mAngle = 0;
-    const chunk = DT_BASE * 10;
-    while (t < target - 1e-9) step(Math.min(chunk, target - t));
+    trail.length=0; prevApparent=null; isRetro=false; wasRetro=false;
+    dLon=0; retroStartLon=null; retroEndLon=null; skyView=1.65; skyCenter=null;
+    t=0; eAngle=Math.PI; mAngle=0;
+    const chunk=DT_BASE*10;
+    while (t < target-1e-9) step(Math.min(chunk, target-t));
 }
-
 function onSpeed() {
     speed = parseInt(document.getElementById('speedSlider').value);
     document.getElementById('speedLbl').textContent = `×${speed}`;
 }
-
 function toggleTheme() {
     document.body.classList.toggle('dark');
+    const L = T[currentLang];
     document.getElementById('themeBtn').textContent =
-        document.body.classList.contains('dark') ? '☀️ תצוגת הדפסה' : '🌙 תצוגת מסך';
+        isDark() ? L.theme_light : L.theme_dark;
 }
 
 // ─── Main loop ────────────────────────────────────────────────────────────────
 function loop() {
     if (playing) {
-        // Auto-slow 5× during retrograde so the reversal is easy to watch
         const effectiveDT = DT_BASE * speed * (isRetro ? 0.2 : 1.0);
         step(effectiveDT);
     }
     drawOrbital();
+    drawGeo();
     drawSky();
     updatePhaseUI();
     requestAnimationFrame(loop);
 }
-
 loop();
 </script>
 </body>
