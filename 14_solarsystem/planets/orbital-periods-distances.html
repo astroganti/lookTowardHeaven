@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מרחקי כוכבי הלכת ותקופות מסלולם</title>
+    <style>
+        :root {
+            --bg:       #ffffff;
+            --text:     #2c3e50;
+            --heading:  #1a252f;
+            --sec-bg:   #f8f9fa;
+            --sec-bdr:  #dee2e6;
+            --glow:     none;
+            --accent:   #3498db;
+            --btn-bg:   #2c3e50;
+            --btn-txt:  #ffffff;
+            --tbl-head: #e9ecef;
+            --tbl-alt:  #eef2f7;
+            --canv-bg:  #eef2f7;
+            --note:     #6c757d;
+        }
+        body.dark {
+            --bg:       #0b0f19;
+            --text:     #e0f7fa;
+            --heading:  #ffffff;
+            --sec-bg:   #131b2a;
+            --sec-bdr:  #2a4a6a;
+            --glow:     0 0 18px rgba(52,152,219,.35);
+            --accent:   #00e5ff;
+            --btn-bg:   #00e5ff;
+            --btn-txt:  #0b0f19;
+            --tbl-head: #1a2a3a;
+            --tbl-alt:  #0f1820;
+            --canv-bg:  #0d1520;
+            --note:     #7fb8d0;
+            background-image:
+                radial-gradient(circle at 20% 40%, rgba(255,255,255,.04) 1px, transparent 1px),
+                radial-gradient(circle at 75% 70%, rgba(255,255,255,.04) 1px, transparent 1px);
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+            transition: background-color .4s, color .4s;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--sec-bdr);
+        }
+        h1 {
+            color: var(--heading);
+            font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            color: var(--note);
+            font-size: clamp(.9rem, 2vw, 1.05rem);
+            margin: 0 0 16px;
+        }
+        .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .ctrl-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: var(--glow);
+        }
+        .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        .ctrl-btn.active {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+        /* Language button: subtly distinct */
+        #langBtn {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 8px 18px;
+        }
+        #langBtn:hover { background: var(--accent); color: var(--btn-txt); }
+        body.dark #langBtn:hover { color: var(--btn-txt); }
+
+        /* ════════════════════════════════════════
+           NORMAL MODE
+        ════════════════════════════════════════ */
+        #sectionsWrap {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        .planet-section {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--glow);
+            transition: box-shadow .4s, border-color .4s;
+        }
+        .planet-section h2 {
+            color: var(--accent);
+            font-size: clamp(1.12rem, 3vw, 1.5rem);
+            margin: 0 0 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--sec-bdr);
+        }
+        .section-body {
+            display: flex;
+            gap: 22px;
+            align-items: flex-start;
+        }
+        .canvas-col { flex: 0 0 auto; width: min(100%, 460px); }
+        .data-col   { flex: 1; min-width: 0; }
+
+        /* ════════════════════════════════════════
+           PRESENTATION MODE
+           CSS order:1/2 works for both directions:
+           RTL → inner RIGHT, outer LEFT (Hebrew)
+           LTR → inner LEFT,  outer RIGHT (English)
+        ════════════════════════════════════════ */
+        #sectionsWrap.pres {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 16px;
+            max-width: 1440px;
+        }
+        #sectionsWrap.pres .planet-section { flex: 1; min-width: 0; }
+        #sectionsWrap.pres .section-body   { flex-direction: column; }
+        #sectionsWrap.pres .canvas-col     { width: 100%; }
+        #sectionsWrap.pres .data-col       { width: 100%; margin-top: 6px; }
+        #sectionsWrap.pres #innerSection   { order: 1; }
+        #sectionsWrap.pres #outerSection   { order: 2; }
+
+        @media (max-width: 780px) {
+            #sectionsWrap.pres { flex-direction: column !important; }
+        }
+        @media (max-width: 640px) {
+            .section-body { flex-direction: column; }
+            .canvas-col   { width: 100%; }
+        }
+
+        /* ── Canvas wrapper ── */
+        .cw { background: var(--canv-bg); border-radius: 10px; overflow: hidden; }
+        canvas.orrery { width: 100%; aspect-ratio: 1 / 1; display: block; }
+
+        /* ── Canvas controls ── */
+        .canv-ctrl {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--canv-bg);
+            border-top: 1px solid var(--sec-bdr);
+            border-radius: 0 0 10px 10px;
+            gap: 10px;
+        }
+        .pause-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            border-radius: 16px;
+            padding: 6px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+        .pause-btn:hover { opacity: .85; }
+        .time-lbl { font-size: 13px; color: var(--note); white-space: nowrap; }
+
+        /* ── Data table ── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(.92rem, 1.9vw, 1rem);
+            margin-bottom: 12px;
+        }
+        .data-table th {
+            background: var(--tbl-head);
+            color: var(--accent);
+            padding: 9px 10px;
+            text-align: center;
+            font-size: .9em;
+            letter-spacing: .02em;
+            border-bottom: 2px solid var(--sec-bdr);
+        }
+        .data-table td {
+            padding: 8px 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--sec-bdr);
+        }
+        .data-table tr:nth-child(even) td { background: var(--tbl-alt); }
+        /* Logical properties handle RTL ↔ LTR automatically */
+        .data-table .pname {
+            font-weight: 600;
+            text-align: start;
+            padding-inline-start: 12px;
+        }
+        .dot {
+            display: inline-block;
+            width: 11px; height: 11px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-inline-end: 6px;
+        }
+        .scale-note {
+            font-size: .9rem;
+            color: var(--note);
+            margin: 0;
+            line-height: 1.6;
+        }
+        .scale-note strong { color: var(--accent); }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 14px;
+            border-top: 1px solid var(--sec-bdr);
+            font-size: .9rem;
+            opacity: .6;
+            max-width: 1080px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        footer a { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="mainTitle"></h1>
+    <p class="subtitle" id="mainSubtitle"></p>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="presBtn"   onclick="togglePres()"></button>
+        <button class="ctrl-btn" id="syncBtn"   onclick="toggleSync()"></button>
+        <button class="ctrl-btn" id="langBtn"   onclick="toggleLang()"></button>
+    </div>
+</header>
+
+<div id="sectionsWrap">
+
+    <section class="planet-section" id="innerSection">
+        <h2 id="innerTitle"></h2>
+        <div class="section-body">
+            <div class="canvas-col">
+                <div class="cw">
+                    <canvas class="orrery" id="innerCanvas" width="700" height="700"></canvas>
+                </div>
+                <div class="canv-ctrl">
+                    <button class="pause-btn" id="innerPauseBtn" onclick="togglePause('inner')"></button>
+                    <span class="time-lbl" id="innerTimeLbl"></span>
+                </div>
+            </div>
+            <div class="data-col">
+                <table class="data-table" id="innerTable">
+                    <thead><tr>
+                        <th id="thPlanetInner"></th>
+                        <th id="thDistInner"></th>
+                        <th id="thPeriodInner"></th>
+                    </tr></thead>
+                    <tbody id="innerTbody"></tbody>
+                </table>
+                <p class="scale-note" id="innerNote"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="planet-section" id="outerSection">
+        <h2 id="outerTitle"></h2>
+        <div class="section-body">
+            <div class="canvas-col">
+                <div class="cw">
+                    <canvas class="orrery" id="outerCanvas" width="700" height="700"></canvas>
+                </div>
+                <div class="canv-ctrl">
+                    <button class="pause-btn" id="outerPauseBtn" onclick="togglePause('outer')"></button>
+                    <span class="time-lbl" id="outerTimeLbl"></span>
+                </div>
+            </div>
+            <div class="data-col">
+                <table class="data-table" id="outerTable">
+                    <thead><tr>
+                        <th id="thPlanetOuter"></th>
+                        <th id="thDistOuter"></th>
+                        <th id="thPeriodOuter"></th>
+                    </tr></thead>
+                    <tbody id="outerTbody"></tbody>
+                </table>
+                <p class="scale-note" id="outerNote"></p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════
+   TRANSLATIONS
+════════════════════════════════════════════════ */
+const DOT_INNER = ['#a0a4b8','#e8d060','#4a9eff','#d04020'];
+const DOT_OUTER = ['#c89860','#e8d880','#60d8e0','#3858d0'];
+
+const T = {
+    he: {
+        dir:        'rtl',
+        lang:       'he',
+        title:      'מרחקי כוכבי הלכת ותקופות מסלולם',
+        subtitle:   'מסלולי כוכבי הלכת סביב השמש — מהיר ליד, איטי ורחוק',
+        themeDark:  '🌙 תצוגת מסך (כהה)',
+        themeLight: '☀️ תצוגת הדפסה (בהיר)',
+        presOff:    '⊟ תצוגת מצגת',
+        presOn:     '⊞ תצוגה רגילה',
+        syncOff:    '⏱ סולם זמן אחיד',
+        syncOn:     '⏱ סולמות נפרדים',
+        langBtn:    '🌐 English',
+        pause:      '⏸ עצור',
+        resume:     '▶ המשך',
+        innerTitle: 'כוכבי לכת פנימיים — כוכב חמה עד מאדים',
+        outerTitle: 'כוכבי לכת חיצוניים — צדק עד נפטון',
+        tblPlanet:  'כוכב לכת',
+        tblDist:    'מרחק מהשמש',
+        tblPeriod:  'תקופת מסלול',
+        innerRows: [
+            ['כוכב חמה', '0.39 AU', '58 מיליון ק"מ', '88 יום'],
+            ['נוגה',     '0.72 AU', '108 מיליון ק"מ','225 יום'],
+            ['כדור הארץ','1.00 AU', '150 מיליון ק"מ','365 יום'],
+            ['מאדים',    '1.52 AU', '228 מיליון ק"מ','687 יום'],
+        ],
+        outerRows: [
+            ['צדק',    '5.2 AU',  '778 מיליון ק"מ',   '11.9 שנה'],
+            ['שבתאי',  '9.5 AU',  '1,432 מיליון ק"מ', '29.5 שנה'],
+            ['אורנוס', '19.2 AU', '2,867 מיליון ק"מ', '84 שנה'],
+            ['נפטון',  '30.1 AU', '4,515 מיליון ק"מ', '165 שנה'],
+        ],
+        innerNote: '<strong>סולם לינארי —</strong> מרחקים אמיתיים ביחס ישר.<br>' +
+                   '<strong>AU</strong> = יחידה אסטרונומית = מרחק כדור הארץ–שמש (≈ 150 מ\' ק"מ).<br>' +
+                   '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 66 ימי כדור הארץ.',
+        outerNote: '<strong>סולם לוגריתמי —</strong> הטווח הענק (5–30 AU) מוצג בסולם לוגריתמי ' +
+                   'כדי שכל המסלולים יהיו גלויים. בפועל מסלול נפטון גדול פי ~6 ממסלול צדק.<br>' +
+                   '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 2.4 שנות כדור הארץ.',
+        timeInner:  t => `זמן מדומה: ${t.toFixed(1)} שנים`,
+        timeOuter:  t => `זמן מדומה: ${Math.round(t)} שנים`,
+        footer:     'הבט נא השמיימה — גדי איידלהייט',
+        planets: {
+            inner: ['כוכב חמה','נוגה','ארץ','מאדים'],
+            outer: ['צדק','שבתאי','אורנוס','נפטון'],
+        },
+    },
+    en: {
+        dir:        'ltr',
+        lang:       'en',
+        title:      'Planetary Orbital Periods and Distances',
+        subtitle:   'Planetary orbits around the Sun — fast and close, slow and far',
+        themeDark:  '🌙 Dark mode',
+        themeLight: '☀️ Light mode',
+        presOff:    '⊟ Presentation',
+        presOn:     '⊞ Normal view',
+        syncOff:    '⏱ Sync time scale',
+        syncOn:     '⏱ Independent scales',
+        langBtn:    '🌐 עברית',
+        pause:      '⏸ Pause',
+        resume:     '▶ Resume',
+        innerTitle: 'Inner Planets — Mercury to Mars',
+        outerTitle: 'Outer Planets — Jupiter to Neptune',
+        tblPlanet:  'Planet',
+        tblDist:    'Distance from Sun',
+        tblPeriod:  'Orbital Period',
+        innerRows: [
+            ['Mercury', '0.39 AU', '58 million km',    '88 days'],
+            ['Venus',   '0.72 AU', '108 million km',   '225 days'],
+            ['Earth',   '1.00 AU', '150 million km',   '365 days'],
+            ['Mars',    '1.52 AU', '228 million km',   '687 days'],
+        ],
+        outerRows: [
+            ['Jupiter', '5.2 AU',  '778 million km',   '11.9 years'],
+            ['Saturn',  '9.5 AU',  '1,432 million km', '29.5 years'],
+            ['Uranus',  '19.2 AU', '2,867 million km', '84 years'],
+            ['Neptune', '30.1 AU', '4,515 million km', '165 years'],
+        ],
+        innerNote: '<strong>Linear scale —</strong> true proportional distances.<br>' +
+                   '<strong>AU</strong> = Astronomical Unit = Earth–Sun distance (≈ 150 million km).<br>' +
+                   '<strong>Simulation speed:</strong> 1 second ≈ 66 Earth days.',
+        outerNote: '<strong>Logarithmic scale —</strong> the vast range (5–30 AU) is shown ' +
+                   'logarithmically so all orbits remain visible. In reality Neptune\'s orbit ' +
+                   'is ~6× larger than Jupiter\'s.<br>' +
+                   '<strong>Simulation speed:</strong> 1 second ≈ 2.4 Earth years.',
+        timeInner:  t => `Simulated time: ${t.toFixed(1)} years`,
+        timeOuter:  t => `Simulated time: ${Math.round(t)} years`,
+        footer:     'Look Toward Heaven — Gadi Eidelheit',
+        planets: {
+            inner: ['Mercury','Venus','Earth','Mars'],
+            outer: ['Jupiter','Saturn','Uranus','Neptune'],
+        },
+    },
+};
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+let currentLang = 'he';
+let presMode    = false;
+const paused    = { inner: false, outer: false };
+const sync      = { on: false, t: 0, DT: 0.01 };
+
+/* ════════════════════════════════════════════════
+   APPLY LANGUAGE
+════════════════════════════════════════════════ */
+function applyLang(lang) {
+    const t = T[lang];
+    const html = document.documentElement;
+    html.lang = t.lang;
+    html.dir  = t.dir;
+
+    document.getElementById('mainTitle').textContent    = t.title;
+    document.getElementById('mainSubtitle').textContent = t.subtitle;
+    document.getElementById('innerTitle').textContent   = t.innerTitle;
+    document.getElementById('outerTitle').textContent   = t.outerTitle;
+    document.getElementById('footerLink').textContent   = t.footer;
+
+    /* Table headers */
+    ['Inner','Outer'].forEach(sec => {
+        document.getElementById(`thPlanet${sec}`).textContent = t.tblPlanet;
+        document.getElementById(`thDist${sec}`).textContent   = t.tblDist;
+        document.getElementById(`thPeriod${sec}`).textContent = t.tblPeriod;
+    });
+
+    /* Table bodies */
+    function buildTbody(tbodyId, rows, dots) {
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = rows.map((r, i) => `
+            <tr>
+                <td class="pname">
+                    <span class="dot" style="background:${dots[i]}"></span>${r[0]}
+                </td>
+                <td>${r[1]}<br><small>${r[2]}</small></td>
+                <td>${r[3]}</td>
+            </tr>`).join('');
+    }
+    buildTbody('innerTbody', t.innerRows, DOT_INNER);
+    buildTbody('outerTbody', t.outerRows, DOT_OUTER);
+
+    /* Scale notes */
+    document.getElementById('innerNote').innerHTML = t.innerNote;
+    document.getElementById('outerNote').innerHTML = t.outerNote;
+
+    /* Buttons */
+    const dark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = dark ? t.themeLight : t.themeDark;
+    document.getElementById('presBtn').textContent  = presMode ? t.presOn  : t.presOff;
+    document.getElementById('syncBtn').textContent  = sync.on  ? t.syncOn  : t.syncOff;
+    document.getElementById('langBtn').textContent  = t.langBtn;
+
+    /* Pause buttons */
+    ['inner','outer'].forEach(w => {
+        document.getElementById(w + 'PauseBtn').textContent =
+            paused[w] ? t.resume : t.pause;
+    });
+}
+
+/* ════════════════════════════════════════════════
+   TOGGLES
+════════════════════════════════════════════════ */
+function isDark() { return document.body.classList.contains('dark'); }
+
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const t = T[currentLang];
+    document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+}
+
+function togglePres() {
+    presMode = !presMode;
+    document.getElementById('sectionsWrap').classList.toggle('pres', presMode);
+    const btn = document.getElementById('presBtn');
+    const t   = T[currentLang];
+    btn.textContent = presMode ? t.presOn : t.presOff;
+    btn.classList.toggle('active', presMode);
+}
+
+function toggleSync() {
+    sync.on = !sync.on;
+    sync.t  = 0;
+    const btn = document.getElementById('syncBtn');
+    const t   = T[currentLang];
+    btn.textContent = sync.on ? t.syncOn : t.syncOff;
+    btn.classList.toggle('active', sync.on);
+}
+
+function togglePause(w) {
+    paused[w] = !paused[w];
+    document.getElementById(w + 'PauseBtn').textContent =
+        paused[w] ? T[currentLang].resume : T[currentLang].pause;
+}
+
+function toggleLang() {
+    currentLang = currentLang === 'he' ? 'en' : 'he';
+    applyLang(currentLang);
+}
+
+/* ════════════════════════════════════════════════
+   PLANET DATA  (language-agnostic; names via T[lang].planets)
+════════════════════════════════════════════════ */
+const INNER = [
+    { au: 0.387, days: 88,  color: '#a0a4b8', r: 5  },
+    { au: 0.723, days: 225, color: '#e8d060', r: 7  },
+    { au: 1.000, days: 365, color: '#4a9eff', r: 7  },
+    { au: 1.524, days: 687, color: '#d04020', r: 6  },
+];
+const OUTER = [
+    { au: 5.203, years: 11.86, color: '#c89860', r: 14, ring: false },
+    { au: 9.537, years: 29.46, color: '#e8d880', r: 11, ring: true  },
+    { au: 19.19, years: 84.01, color: '#60d8e0', r: 9,  ring: false },
+    { au: 30.07, years: 164.8, color: '#3858d0', r: 8,  ring: false },
+];
+
+/* ════════════════════════════════════════════════
+   DRAW HELPERS
+════════════════════════════════════════════════ */
+function pal() {
+    const dk = isDark();
+    return {
+        bg:    dk ? '#0d1520' : '#eef2f7',
+        orbit: dk ? 'rgba(160,210,255,.16)' : 'rgba(40,90,160,.12)',
+        auTxt: dk ? 'rgba(160,210,255,.5)'  : 'rgba(40,90,160,.5)',
+        label: dk ? '#e0f7fa' : '#1a252f',
+    };
+}
+
+function drawSun(ctx, cx, cy, r) {
+    if (isDark()) {
+        ctx.save();
+        ctx.shadowBlur  = r * 2.2;
+        ctx.shadowColor = 'rgba(255,200,50,.5)';
+    }
+    const g = ctx.createRadialGradient(cx - r*.3, cy - r*.3, 0, cx, cy, r);
+    g.addColorStop(0, '#fffde0'); g.addColorStop(.45, '#ffe070'); g.addColorStop(1, '#f39c12');
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = g; ctx.fill();
+    if (isDark()) ctx.restore();
+}
+
+function lighten(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgb(${Math.min(255,(n>>16)+amt)},${Math.min(255,((n>>8)&0xff)+amt)},${Math.min(255,(n&0xff)+amt)})`;
+}
+
+function drawPlanet(ctx, x, y, pl, angle, name) {
+    if (pl.ring) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.36);
+        ctx.beginPath(); ctx.arc(0, 0, pl.r*2.4, 0, Math.PI*2);
+        ctx.strokeStyle = pl.color + 'bb'; ctx.lineWidth = pl.r*.55; ctx.stroke();
+        ctx.restore();
+    }
+    const g = ctx.createRadialGradient(x - pl.r*.32, y - pl.r*.32, 0, x, y, pl.r);
+    g.addColorStop(0, lighten(pl.color, 65)); g.addColorStop(1, pl.color);
+    ctx.beginPath(); ctx.arc(x, y, pl.r, 0, Math.PI*2);
+    ctx.fillStyle = g; ctx.fill();
+
+    const off = pl.r + 14;
+    ctx.font = "bold 14px 'Segoe UI', sans-serif";
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal().label;
+    ctx.fillText(name, x + Math.cos(angle)*off, y + Math.sin(angle)*off);
+}
+
+/* ════════════════════════════════════════════════
+   INNER ORRERY
+════════════════════════════════════════════════ */
+(function () {
+    const cv  = document.getElementById('innerCanvas');
+    const ctx = cv.getContext('2d');
+    const CX = 350, CY = 350, SCALE = 275 / 1.524;
+    const omega  = INNER.map(p => Math.PI*2 / (p.days/365.25));
+    const angles = INNER.map(() => Math.random() * Math.PI*2);
+    const DT_OWN = 0.003;
+    let t = 0;
+
+    function draw() {
+        const p = pal();
+        ctx.clearRect(0, 0, 700, 700);
+        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, 700, 700);
+
+        INNER.forEach(pl => {
+            const r = pl.au * SCALE;
+            ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI*2);
+            ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
+            ctx.font = '12px Segoe UI'; ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
+            ctx.fillText(`${pl.au.toFixed(2)} AU`, CX + r + 5, CY);
+        });
+
+        drawSun(ctx, CX, CY, 22);
+        INNER.forEach((pl, i) => {
+            const r = pl.au * SCALE;
+            drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY + r*Math.sin(angles[i]),
+                       pl, angles[i], T[currentLang].planets.inner[i]);
+        });
+
+        const dispT = sync.on ? sync.t : t;
+        document.getElementById('innerTimeLbl').textContent =
+            T[currentLang].timeInner(dispT);
+    }
+
+    (function loop() {
+        if (!paused.inner) {
+            const dt = sync.on ? sync.DT : DT_OWN;
+            INNER.forEach((_, i) => { angles[i] += omega[i] * dt; });
+            if (!sync.on) t += dt;
+        }
+        draw(); requestAnimationFrame(loop);
+    })();
+})();
+
+/* ════════════════════════════════════════════════
+   OUTER ORRERY
+════════════════════════════════════════════════ */
+(function () {
+    const cv  = document.getElementById('outerCanvas');
+    const ctx = cv.getContext('2d');
+    const CX = 350, CY = 350;
+    const LOG_MIN = Math.log10(5.203), LOG_MAX = Math.log10(30.07);
+    const orbitR  = au => 80 + ((Math.log10(au)-LOG_MIN)/(LOG_MAX-LOG_MIN))*220;
+    const omega   = OUTER.map(p => Math.PI*2 / p.years);
+    const angles  = OUTER.map(() => Math.random() * Math.PI*2);
+    const DT_OWN  = 0.04;
+    let t = 0;
+
+    function draw() {
+        const p = pal();
+        ctx.clearRect(0, 0, 700, 700);
+        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, 700, 700);
+
+        OUTER.forEach(pl => {
+            const r = orbitR(pl.au);
+            ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI*2);
+            ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
+            ctx.font = '12px Segoe UI'; ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
+            ctx.fillText(`${pl.au.toFixed(1)} AU`, CX + r + 5, CY);
+        });
+
+        drawSun(ctx, CX, CY, 14);
+        OUTER.forEach((pl, i) => {
+            const r = orbitR(pl.au);
+            drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY + r*Math.sin(angles[i]),
+                       pl, angles[i], T[currentLang].planets.outer[i]);
+        });
+
+        const dispT = sync.on ? sync.t : t;
+        document.getElementById('outerTimeLbl').textContent =
+            T[currentLang].timeOuter(dispT);
+    }
+
+    (function loop() {
+        if (!paused.outer) {
+            const dt = sync.on ? sync.DT : DT_OWN;
+            OUTER.forEach((_, i) => { angles[i] += omega[i] * dt; });
+            if (sync.on && !paused.inner) sync.t += sync.DT;
+            else if (!sync.on) t += dt;
+        }
+        draw(); requestAnimationFrame(loop);
+    })();
+})();
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+applyLang('he');
+</script>
+</body>
+</html>

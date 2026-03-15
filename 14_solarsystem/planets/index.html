@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>כוכבי לכת — פרק 14</title>
+    <style>
+        :root {
+            --bg: #ffffff; --text: #2c3e50; --heading: #1a252f;
+            --card-bg: #f8f9fa; --card-bdr: #dee2e6;
+            --accent: #3498db; --btn-bg: #2c3e50; --btn-txt: #ffffff;
+            --note: #6c757d;
+        }
+        body.dark {
+            --bg: #0b0f19; --text: #e0f7fa; --heading: #ffffff;
+            --card-bg: #131b2a; --card-bdr: #2a4a6a;
+            --accent: #00e5ff; --btn-bg: #00e5ff; --btn-txt: #0b0f19;
+            --note: #7fb8d0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background: var(--bg); color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            line-height: 1.65; margin: 0; padding: 20px;
+            transition: background-color .4s, color .4s;
+        }
+        header {
+            text-align: center; margin-bottom: 36px;
+            padding-bottom: 18px; border-bottom: 2px solid var(--card-bdr);
+        }
+        h1 { color: var(--heading); font-size: clamp(1.2rem,4vw,2rem); margin: 0 0 14px; }
+        .ctrl-btn {
+            background: var(--btn-bg); color: var(--btn-txt);
+            border: none; padding: 9px 22px; font-size: 14px;
+            font-weight: bold; border-radius: 22px; cursor: pointer;
+            transition: all .25s;
+        }
+        .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px; max-width: 900px; margin: 0 auto;
+        }
+        .tool-card {
+            background: var(--card-bg); border: 1px solid var(--card-bdr);
+            border-radius: 12px; padding: 20px;
+            transition: all .3s;
+        }
+        .tool-card:hover { border-color: var(--accent); }
+        .tool-card h2 {
+            color: var(--accent); margin: 0 0 8px;
+            font-size: clamp(.95rem,2.5vw,1.15rem);
+        }
+        .tool-card p { margin: 0 0 14px; font-size: .9rem; color: var(--note); }
+        .tool-link {
+            display: inline-block; background: var(--accent); color: #fff;
+            text-decoration: none; padding: 7px 16px;
+            border-radius: 18px; font-size: .9rem; font-weight: 600;
+            transition: opacity .2s;
+        }
+        body.dark .tool-link { color: var(--btn-txt); }
+        .tool-link:hover { opacity: .82; }
+        footer {
+            text-align: center; margin-top: 40px; padding-top: 14px;
+            border-top: 1px solid var(--card-bdr); font-size: .8rem; opacity: .6;
+        }
+        footer a { color: var(--accent); }
+    </style>
+</head>
+<body>
+<header>
+    <h1>כוכבי לכת — פרק 14</h1>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך (כהה)</button>
+</header>
+
+<div class="tool-grid">
+    <div class="tool-card">
+        <h2>מרחקים ותקופות מסלול</h2>
+        <p>
+            אנימציה אינטראקטיבית של מסלולי כוכבי הלכת סביב השמש —
+            כוכבי הלכת הפנימיים (כוכב חמה עד מאדים) וחיצוניים (צדק עד נפטון).
+        </p>
+        <a class="tool-link" href="orbital-periods-distances.html">פתח / Open ◄</a>
+    </div>
+    <!-- הוסף כרטיסיות נוספות כאן -->
+</div>
+
+<footer>
+    <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    document.getElementById('themeBtn').textContent =
+        document.body.classList.contains('dark')
+            ? '☀️ תצוגת הדפסה (בהיר)'
+            : '🌙 תצוגת מסך (כהה)';
+}
+</script>
+</body>
+</html>
