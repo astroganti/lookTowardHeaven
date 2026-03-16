@@ -12,11 +12,11 @@ Interactive simulation explaining Moon phases.
 
 Two synchronized panels:
 
-1. **Orbital view** (top-down) — Moon orbiting Earth with Sun glow from the right; phase angle arc at Earth; Moon dot shows current phase
-2. **Moon face** — Large disc with correct terminator rendering, limb darkening, and mare patches as seen from Earth
+1. **Orbital view** (right panel, top-down) — Moon orbiting Earth; Sun shown as a red circle at the middle-right edge with red rays spanning the full panel height; Moon dot is always left-half black / right-half white (Sun-facing side always lit); draggable Moon position
+2. **Moon face** (left panel) — Large disc with correct terminator: right half lit when waxing, left half lit when waning; pure black/white rendering; phase name and illumination % below the disc
 
 **Features:**
-- Animated Moon orbit with play/pause and speed slider
+- Animated Moon orbit with play/pause and speed slider (×1–×10, default ×1)
 - Drag the Moon on the orbital canvas to any position — face updates instantly
 - 8 named phases detected and displayed (Hebrew & English)
 - Phase banner: phase name + day in synodic cycle + illumination %
