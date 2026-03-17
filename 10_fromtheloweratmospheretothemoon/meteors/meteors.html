@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #2c3e50;
+            --heading: #1a252f;
+            --card-bg: #f8f9fa;
+            --card-bdr: #dee2e6;
+            --accent: #3498db;
+            --btn-bg: #2c3e50;
+            --btn-txt: #ffffff;
+            --note: #6c757d;
+        }
+
+        body.dark {
+            --bg: #0b0f19;
+            --text: #e0f7fa;
+            --heading: #ffffff;
+            --card-bg: #131b2a;
+            --card-bdr: #2a4a6a;
+            --accent: #00e5ff;
+            --btn-bg: #00e5ff;
+            --btn-txt: #0b0f19;
+            --note: #7fb8d0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow-x: hidden; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.6;
+            transition: background .3s, color .3s;
+        }
+
+        header { text-align: center; padding: 2rem 1rem; background: var(--card-bg); border-bottom: 1px solid var(--card-bdr); }
+        h1 { font-size: clamp(1.3rem, 4vw, 2rem); color: var(--heading); margin-bottom: 0.5rem; }
+        .subtitle { font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--note); margin-bottom: 1rem; }
+
+        #wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+        .canvas-wrapper { margin-bottom: 2rem; display: flex; justify-content: center; }
+        canvas { width: 100%; max-width: 1000px; aspect-ratio: 1000 / 750; display: block; border-radius: 12px; border: 1px solid var(--card-bdr); }
+
+        .controls { background: var(--card-bg); border: 1px solid var(--card-bdr); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: center; }
+        .ctrl-group { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
+        .ctrl-btn {
+            background: var(--btn-bg); color: var(--btn-txt); border: none; padding: 9px 20px;
+            font-size: 15px; font-weight: bold; border-radius: 22px; cursor: pointer; transition: all .25s;
+        }
+        .ctrl-btn:hover { opacity: 0.88; transform: scale(1.04); }
+        .ctrl-btn.sec { background: transparent; color: var(--text); border: 2px solid var(--card-bdr); }
+        .ctrl-btn.sec:hover { border-color: var(--accent); }
+
+        .slider-group { display: flex; align-items: center; gap: 1rem; }
+        .slider-group label { font-size: 0.9rem; white-space: nowrap; }
+        input[type="range"] { width: 150px; cursor: pointer; }
+
+        .info { background: var(--card-bg); border: 1px solid var(--card-bdr); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+        .info h2 { font-size: clamp(1.0rem, 2.5vw, 1.15rem); color: var(--heading); margin-bottom: 1rem; }
+        .info p { margin-bottom: 0.8rem; line-height: 1.7; }
+
+        footer { text-align: center; padding: 2rem 1rem; font-size: 0.85rem; color: var(--note); border-top: 1px solid var(--card-bdr); margin-top: 3rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        .top-controls { position: absolute; top: 1rem; left: 1rem; right: 1rem; display: flex; gap: 0.5rem; justify-content: flex-start; z-index: 10; }
+        .top-controls .ctrl-btn { font-size: 13px; padding: 6px 14px; }
+
+        @media (max-width: 768px) {
+            .controls { flex-direction: column; gap: 1rem; }
+            .ctrl-group { width: 100%; flex-direction: column; }
+            .slider-group { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-controls">
+        <button class="ctrl-btn sec" id="themeBtn"></button>
+        <button class="ctrl-btn sec" id="langBtn"></button>
+    </div>
+
+    <header>
+        <h1 id="title"></h1>
+        <p class="subtitle" id="subtitle"></p>
+    </header>
+
+    <div id="wrap">
+        <div class="canvas-wrapper">
+            <canvas id="skyCanvas" width="1000" height="750"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="ctrl-group">
+                <button class="ctrl-btn" id="addBtn"></button>
+                <button class="ctrl-btn" id="autoBtn"></button>
+                <button class="ctrl-btn" id="clearBtn"></button>
+            </div>
+            <div class="slider-group">
+                <label for="speedSlider" id="speedLabel"></label>
+                <input type="range" id="speedSlider" min="1" max="5" value="2" step="0.1">
+            </div>
+        </div>
+
+        <div class="info">
+            <h2 id="explTitle"></h2>
+            <p id="explBody"></p>
+        </div>
+    </div>
+
+    <footer>
+        <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footerText"></a>
+        &nbsp;·&nbsp; CC BY-NC 4.0
+    </footer>
+
+    <script>
+        // Translations
+        const T = {
+            he: {
+                title: 'גמינידים — מטאורי קרינה',
+                subtitle: 'כל המטאורים יוצאים מנקודת קרינה אחת בשמיים',
+                btn_add: 'הוסף מטאור',
+                btn_auto_start: '▶ אוטומטי',
+                btn_auto_stop: '⏸ עצור',
+                btn_clear: 'נקה',
+                btn_dark: '🌙 כהה',
+                btn_light: '☀️ בהיר',
+                speed_label: 'מהירות:',
+                expl_title: 'מה רואים כאן?',
+                expl_body: 'בשנים עשרה בדצמבר מטאורים רבים עוברים דרך כדור הארץ. אם תציפו בשמיים, תראו מטאורים בכל מקום בשמיים, אך כולם נראים כאילו הם יוצאים מנקודה אחת בשמיים בקרבת כוכבי תאומים (Gemini). נקודה זו נקראת "נקודת קרינה" (radiant point). למעשה, המטאורים באים במקביל אחד לשני, אך בגלל פרספקטיבה, הם נראים כאילו הם יוצאים מנקודה אחת, בדומה לאופן שבו דרכים מקבילות נראות כאילן הן מתאחות בהוריזון.',
+                radiant: 'נקודת קרינה',
+                footer: 'הבט נא השמיימה — גדי איידלהייט'
+            },
+            en: {
+                title: 'Geminids — Meteor Radiant',
+                subtitle: 'All meteors originate from one point in the sky',
+                btn_add: 'Add Meteor',
+                btn_auto_start: '▶ Auto',
+                btn_auto_stop: '⏸ Stop',
+                btn_clear: 'Clear',
+                btn_dark: '🌙 Dark',
+                btn_light: '☀️ Light',
+                speed_label: 'Speed:',
+                expl_title: 'What are we seeing?',
+                expl_body: 'In mid-December, thousands of meteors pass through Earth\'s atmosphere. If you watch the sky, you\'ll see meteors everywhere, but they all seem to radiate from a single point near the Gemini constellation. This point is called the "radiant point." In reality, the meteors travel in parallel paths, but due to perspective, they appear to originate from one point — similar to how parallel roads appear to converge at the horizon.',
+                radiant: 'Radiant Point',
+                footer: 'Look Toward Heaven — Gadi Eidelheit'
+            }
+        };
+
+        let currentLang = 'he';
+
+        function isDark() { return document.body.classList.contains('dark'); }
+
+        function applyLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang === 'he' ? 'he' : 'en';
+            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+            document.getElementById('title').textContent = T[lang].title;
+            document.getElementById('subtitle').textContent = T[lang].subtitle;
+            document.getElementById('addBtn').textContent = T[lang].btn_add;
+            document.getElementById('autoBtn').textContent = autoMode ? T[lang].btn_auto_stop : T[lang].btn_auto_start;
+            document.getElementById('clearBtn').textContent = T[lang].btn_clear;
+            document.getElementById('speedLabel').textContent = T[lang].speed_label;
+            document.getElementById('explTitle').textContent = T[lang].expl_title;
+            document.getElementById('explBody').textContent = T[lang].expl_body;
+            document.getElementById('footerText').textContent = T[lang].footer;
+            document.getElementById('themeBtn').textContent = isDark() ? T[lang].btn_light : T[lang].btn_dark;
+            document.getElementById('langBtn').textContent = lang === 'he' ? 'English' : 'עברית';
+        }
+
+        document.getElementById('themeBtn').addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            applyLang(currentLang);
+        });
+        document.getElementById('langBtn').addEventListener('click', () => {
+            applyLang(currentLang === 'he' ? 'en' : 'he');
+        });
+
+        // Canvas & Simulation
+        const canvas = document.getElementById('skyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Constellation images
+        const constellationImages = {};
+        const constellationDims = { width: 864, height: 748, radiant: { x: 96, y: 435 } };
+        // Image sizing: target ~1/9 of canvas area
+        const targetArea = (1000 * 750) / 9;
+        const ar = 864 / 748;
+        const imgH = Math.sqrt(targetArea / ar);
+        const imgW = imgH * ar;
+        const imageOffsetX = (1000 - imgW) / 2;
+        const imageOffsetY = (750 - imgH) / 2;
+        const scaleX = imgW / 864;
+        const scaleY = imgH / 748;
+        const radiant = {
+            x: constellationDims.radiant.x * scaleX + imageOffsetX,
+            y: constellationDims.radiant.y * scaleY + imageOffsetY
+        };
+
+        // Load images
+        const darkImg = new Image();
+        darkImg.src = './Gemini_constellation_dark.png';
+        darkImg.onload = () => { constellationImages.dark = darkImg; };
+        darkImg.onerror = () => console.error('Failed to load dark image');
+
+        const lightImg = new Image();
+        lightImg.src = './Gemini_constellation_light.png';
+        lightImg.onload = () => { constellationImages.light = lightImg; };
+        lightImg.onerror = () => console.error('Failed to load light image');
+
+        // Meteors with realistic brightness profile
+        let activeMeteors = [];
+        let trails = [];
+        let autoMode = false;
+        let autoSpawnTimer = 0;
+
+        function addMeteor() {
+            // Only add if under 40 persistent trails
+            if (trails.length >= 40) return;
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 200 + Math.random() * 200; // px/s
+            const maxBrightness = 0.4 + Math.random() * 0.6;
+            const invisibleDist = 20 + Math.random() * 60;
+            const riseDist = 30 + Math.random() * 50;
+            const fadeDist = 100 + Math.random() * 150;
+            const maxWidth = maxBrightness * 4 + 0.5;
+
+            activeMeteors.push({
+                angle: angle,
+                speed: speed,
+                maxBrightness: maxBrightness,
+                invisibleDist: invisibleDist,
+                riseDist: riseDist,
+                fadeDist: fadeDist,
+                maxWidth: maxWidth,
+                distanceTraveled: 0,
+                segments: []
+            });
+        }
+
+        function updateMeteors(dt) {
+            // Update active meteors
+            for (let m of activeMeteors) {
+                const dx = Math.cos(m.angle) * m.speed;
+                const dy = Math.sin(m.angle) * m.speed;
+                const moveDist = m.speed * (dt / 1000); // dt is in ms
+
+                // Calculate previous position
+                const prevDist = m.distanceTraveled;
+                m.distanceTraveled += moveDist;
+
+                // Position at previous distance
+                const x1 = radiant.x + Math.cos(m.angle) * prevDist;
+                const y1 = radiant.y + Math.sin(m.angle) * prevDist;
+
+                // Position at current distance
+                const x2 = radiant.x + Math.cos(m.angle) * m.distanceTraveled;
+                const y2 = radiant.y + Math.sin(m.angle) * m.distanceTraveled;
+
+                // Compute brightness at current point
+                let brightness = 0;
+                const d = m.distanceTraveled;
+
+                if (d >= m.invisibleDist && d < m.invisibleDist + m.riseDist) {
+                    // Rising phase
+                    const t = (d - m.invisibleDist) / m.riseDist;
+                    brightness = m.maxBrightness * Math.pow(t, 0.7);
+                } else if (d >= m.invisibleDist + m.riseDist) {
+                    // Fading phase
+                    const t = (d - m.invisibleDist - m.riseDist) / m.fadeDist;
+                    if (t <= 1) {
+                        brightness = m.maxBrightness * Math.pow(1 - t, 1.5);
+                    }
+                    // else brightness = 0 (past fade)
+                }
+
+                // Store segment
+                m.segments.push({
+                    x1: x1, y1: y1,
+                    x2: x2, y2: y2,
+                    brightness: brightness
+                });
+            }
+
+            // Collect finished meteors into persistent trails
+            const stillActive = [];
+            for (let m of activeMeteors) {
+                const d = m.distanceTraveled;
+                const pastFade = d > m.invisibleDist + m.riseDist + m.fadeDist;
+
+                if (pastFade && m.segments.length > 0) {
+                    // Meteor is finished, move to persistent trails
+                    if (trails.length < 40) {
+                        trails.push(m.segments);
+                    }
+                } else {
+                    // Still active
+                    stillActive.push(m);
+                }
+            }
+            activeMeteors = stillActive;
+        }
+
+        function drawScene() {
+            const dk = isDark();
+            const W = canvas.width, H = canvas.height;
+
+            // 1. Fill sky background
+            ctx.fillStyle = dk ? '#0a0a10' : '#e8f4f8';
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Draw constellation image
+            const constellationImg = dk ? constellationImages.dark : constellationImages.light;
+            if (constellationImg && constellationImg.complete && constellationImg.naturalHeight) {
+                ctx.drawImage(constellationImg, imageOffsetX, imageOffsetY, imgW, imgH);
+            }
+
+            // 3. Draw persistent trail segments (full opacity, stored brightness)
+            for (let trailSegments of trails) {
+                for (let seg of trailSegments) {
+                    const alpha = seg.brightness;
+                    if (alpha <= 0) continue;
+
+                    const width = alpha * 3.5 + 0.3;
+                    ctx.strokeStyle = dk ? `rgba(255,255,255,${alpha * 0.8})` : `rgba(50,100,200,${alpha * 0.7})`;
+                    ctx.lineWidth = width;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(seg.x1, seg.y1);
+                    ctx.lineTo(seg.x2, seg.y2);
+                    ctx.stroke();
+                }
+            }
+
+            // 4. Draw active meteor segments
+            for (let m of activeMeteors) {
+                for (let seg of m.segments) {
+                    const alpha = seg.brightness;
+                    if (alpha <= 0) continue;
+
+                    const width = alpha * m.maxWidth + 0.3;
+                    ctx.strokeStyle = dk ? `rgba(255,255,200,${alpha})` : `rgba(100,150,255,${alpha * 0.9})`;
+                    ctx.lineWidth = width;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(seg.x1, seg.y1);
+                    ctx.lineTo(seg.x2, seg.y2);
+                    ctx.stroke();
+                }
+            }
+
+            // 5. Draw radiant marker
+            const radiantR = 12;
+            const pulse = Math.sin(Date.now() * 0.003) * 0.3 + 0.7;
+            ctx.strokeStyle = dk ? '#00ff00' : '#ff0000';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = pulse;
+            ctx.beginPath();
+            ctx.arc(radiant.x, radiant.y, radiantR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            ctx.strokeStyle = dk ? 'rgba(0,255,0,0.7)' : 'rgba(255,0,0,0.7)';
+            ctx.lineWidth = 1.5;
+            const ch = 10;
+            ctx.beginPath();
+            ctx.moveTo(radiant.x - ch, radiant.y);
+            ctx.lineTo(radiant.x + ch, radiant.y);
+            ctx.moveTo(radiant.x, radiant.y - ch);
+            ctx.lineTo(radiant.x, radiant.y + ch);
+            ctx.stroke();
+        }
+
+        let lastTime = Date.now();
+        function loop() {
+            const now = Date.now();
+            const dt = now - lastTime;
+            lastTime = now;
+
+            updateMeteors(dt);
+
+            // Auto-spawn guard: stop if 40 trails reached
+            if (autoMode && trails.length >= 40) {
+                autoMode = false;
+                applyLang(currentLang);
+            }
+
+            if (autoMode) {
+                const spawnRate = parseFloat(document.getElementById('speedSlider').value);
+                autoSpawnTimer += dt;
+                const spawnInterval = 1000 / spawnRate; // ms per meteor
+                while (autoSpawnTimer >= spawnInterval && trails.length < 40) {
+                    addMeteor();
+                    autoSpawnTimer -= spawnInterval;
+                }
+            }
+
+            // Update button disabled state
+            const addBtn = document.getElementById('addBtn');
+            if (trails.length >= 40) {
+                addBtn.disabled = true;
+                addBtn.style.opacity = '0.5';
+                addBtn.style.cursor = 'not-allowed';
+            } else {
+                addBtn.disabled = false;
+                addBtn.style.opacity = '1';
+                addBtn.style.cursor = 'pointer';
+            }
+
+            drawScene();
+            requestAnimationFrame(loop);
+        }
+
+        loop();
+
+        // Controls
+        document.getElementById('addBtn').addEventListener('click', addMeteor);
+        document.getElementById('autoBtn').addEventListener('click', () => {
+            autoMode = !autoMode;
+            autoSpawnTimer = 0;
+            applyLang(currentLang);
+        });
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            activeMeteors = [];
+            trails = [];
+            autoSpawnTimer = 0;
+            autoMode = false;
+            applyLang(currentLang);
+        });
+
+        // Init
+        applyLang('he');
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark');
+            applyLang('he');
+        }
+    </script>
+</body>
+</html>
