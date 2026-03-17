@@ -47,7 +47,7 @@
         #wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
 
         .canvas-wrapper { margin-bottom: 2rem; display: flex; justify-content: center; }
-        canvas { width: 100%; max-width: 1000px; aspect-ratio: 1000 / 750; display: block; border-radius: 12px; border: 1px solid var(--card-bdr); }
+        canvas { width: 100%; max-width: 793px; aspect-ratio: 793 / 427; display: block; border-radius: 12px; border: 1px solid var(--card-bdr); }
 
         .controls { background: var(--card-bg); border: 1px solid var(--card-bdr); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: center; }
         .ctrl-group { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; }
@@ -94,7 +94,7 @@
 
     <div id="wrap">
         <div class="canvas-wrapper">
-            <canvas id="skyCanvas" width="1000" height="750"></canvas>
+            <canvas id="skyCanvas" width="793" height="427"></canvas>
         </div>
 
         <div class="controls">
@@ -188,32 +188,19 @@
         const canvas = document.getElementById('skyCanvas');
         const ctx = canvas.getContext('2d');
 
-        // Constellation images
-        const constellationImages = {};
-        const constellationDims = { width: 864, height: 748, radiant: { x: 96, y: 435 } };
-        // Image sizing: target ~1/9 of canvas area
-        const targetArea = (1000 * 750) / 9;
-        const ar = 864 / 748;
-        const imgH = Math.sqrt(targetArea / ar);
-        const imgW = imgH * ar;
-        const imageOffsetX = (1000 - imgW) / 2;
-        const imageOffsetY = (750 - imgH) / 2;
-        const scaleX = imgW / 864;
-        const scaleY = imgH / 748;
-        const radiant = {
-            x: constellationDims.radiant.x * scaleX + imageOffsetX,
-            y: constellationDims.radiant.y * scaleY + imageOffsetY
-        };
+        // Background images (full canvas)
+        const backgroundImages = {};
+        const radiant = { x: 362, y: 205 };
 
         // Load images
         const darkImg = new Image();
-        darkImg.src = './Gemini_constellation_dark.png';
-        darkImg.onload = () => { constellationImages.dark = darkImg; };
+        darkImg.src = './Gemini-Area_dark.png';
+        darkImg.onload = () => { backgroundImages.dark = darkImg; };
         darkImg.onerror = () => console.error('Failed to load dark image');
 
         const lightImg = new Image();
-        lightImg.src = './Gemini_constellation_light.png';
-        lightImg.onload = () => { constellationImages.light = lightImg; };
+        lightImg.src = './Gemini-Area_light.png';
+        lightImg.onload = () => { backgroundImages.light = lightImg; };
         lightImg.onerror = () => console.error('Failed to load light image');
 
         // Meteors with realistic brightness profile
@@ -315,14 +302,14 @@
             const dk = isDark();
             const W = canvas.width, H = canvas.height;
 
-            // 1. Fill sky background
-            ctx.fillStyle = dk ? '#0a0a10' : '#ffffff';
-            ctx.fillRect(0, 0, W, H);
-
-            // 2. Draw constellation image
-            const constellationImg = dk ? constellationImages.dark : constellationImages.light;
-            if (constellationImg && constellationImg.complete && constellationImg.naturalHeight) {
-                ctx.drawImage(constellationImg, imageOffsetX, imageOffsetY, imgW, imgH);
+            // 1. Draw background image (full canvas)
+            const bgImg = dk ? backgroundImages.dark : backgroundImages.light;
+            if (bgImg && bgImg.complete && bgImg.naturalHeight) {
+                ctx.drawImage(bgImg, 0, 0, W, H);
+            } else {
+                // Fallback if image not loaded
+                ctx.fillStyle = dk ? '#0a0a10' : '#ffffff';
+                ctx.fillRect(0, 0, W, H);
             }
 
             // Helper: check if segment is within bounds
