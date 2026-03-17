@@ -233,6 +233,7 @@
             const riseDist = 30 + Math.random() * 50;
             const fadeDist = 100 + Math.random() * 150;
             const maxWidth = maxBrightness * 4 + 0.5;
+            const startDist = 100 + Math.random() * 200; // Start 100-300 px from radiant
 
             activeMeteors.push({
                 angle: angle,
@@ -242,7 +243,7 @@
                 riseDist: riseDist,
                 fadeDist: fadeDist,
                 maxWidth: maxWidth,
-                distanceTraveled: 0,
+                distanceTraveled: startDist,
                 segments: []
             });
         }
@@ -324,11 +325,18 @@
                 ctx.drawImage(constellationImg, imageOffsetX, imageOffsetY, imgW, imgH);
             }
 
+            // Helper: check if segment is within bounds
+            function isInBounds(x1, y1, x2, y2) {
+                return (x1 >= 0 || x2 >= 0) && (x1 <= W || x2 <= W) &&
+                       (y1 >= 0 || y2 >= 0) && (y1 <= H || y2 <= H);
+            }
+
             // 3. Draw persistent trail segments (full opacity, stored brightness)
             for (let trailSegments of trails) {
                 for (let seg of trailSegments) {
                     const alpha = seg.brightness;
                     if (alpha <= 0) continue;
+                    if (!isInBounds(seg.x1, seg.y1, seg.x2, seg.y2)) continue;
 
                     const width = alpha * 3.5 + 0.3;
                     ctx.strokeStyle = dk ? `rgba(255,255,255,${alpha * 0.8})` : `rgba(50,100,200,${alpha * 0.7})`;
@@ -347,6 +355,7 @@
                 for (let seg of m.segments) {
                     const alpha = seg.brightness;
                     if (alpha <= 0) continue;
+                    if (!isInBounds(seg.x1, seg.y1, seg.x2, seg.y2)) continue;
 
                     const width = alpha * m.maxWidth + 0.3;
                     ctx.strokeStyle = dk ? `rgba(255,255,200,${alpha})` : `rgba(100,150,255,${alpha * 0.9})`;
