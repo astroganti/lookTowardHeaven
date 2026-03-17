@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מטאורים — Meteors</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #2c3e50;
+            --heading: #1a252f;
+            --card-bg: #f8f9fa;
+            --card-bdr: #dee2e6;
+            --accent: #3498db;
+            --btn-bg: #2c3e50;
+            --btn-txt: #ffffff;
+            --note: #6c757d;
+        }
+
+        body.dark {
+            --bg: #0b0f19;
+            --text: #e0f7fa;
+            --heading: #ffffff;
+            --card-bg: #131b2a;
+            --card-bdr: #2a4a6a;
+            --accent: #00e5ff;
+            --btn-bg: #00e5ff;
+            --btn-txt: #0b0f19;
+            --note: #7fb8d0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow-x: hidden; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.6;
+            transition: background .3s, color .3s;
+        }
+
+        header { text-align: center; padding: 2rem 1rem; background: var(--card-bg); border-bottom: 1px solid var(--card-bdr); }
+        h1 { font-size: clamp(1.3rem, 4vw, 2rem); color: var(--heading); margin-bottom: 0.5rem; }
+        .subtitle { font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--note); margin-bottom: 1rem; }
+
+        #wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+        .panel-container {
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--card-bdr);
+            overflow: hidden;
+        }
+
+        iframe {
+            display: block;
+            width: 100%;
+            border: none;
+            background: var(--card-bg);
+        }
+
+        .top-controls { position: fixed; top: 1rem; left: 1rem; right: 1rem; display: flex; gap: 0.5rem; justify-content: flex-start; z-index: 100; }
+        .ctrl-btn {
+            background: var(--btn-bg); color: var(--btn-txt); border: none; padding: 9px 20px;
+            font-size: 15px; font-weight: bold; border-radius: 22px; cursor: pointer; transition: all .25s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .ctrl-btn:hover { opacity: 0.88; transform: scale(1.04); }
+        .ctrl-btn.sec { background: var(--card-bg); color: var(--text); border: 2px solid var(--card-bdr); }
+        .ctrl-btn.sec:hover { border-color: var(--accent); background: var(--bg); }
+        .top-controls .ctrl-btn { font-size: 13px; padding: 6px 14px; }
+
+        footer { text-align: center; padding: 2rem 1rem; font-size: 0.85rem; color: var(--note); border-top: 1px solid var(--card-bdr); margin-top: 3rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 768px) {
+            .top-controls { flex-direction: column; gap: 0.5rem; width: auto; right: 1rem; left: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-controls">
+        <button class="ctrl-btn sec" id="themeBtn"></button>
+        <button class="ctrl-btn sec" id="langBtn"></button>
+    </div>
+
+    <header>
+        <h1 id="title"></h1>
+        <p class="subtitle" id="subtitle"></p>
+    </header>
+
+    <div id="wrap">
+        <div class="panel-container" id="panel0">
+            <iframe src="meteors.html" scrolling="no"></iframe>
+        </div>
+
+        <div class="panel-container" id="panel1">
+            <iframe src="sporadic.html" scrolling="no"></iframe>
+        </div>
+
+        <div class="panel-container" id="panel2">
+            <iframe src="terminology.html" scrolling="no"></iframe>
+        </div>
+
+        <div class="panel-container" id="panel3">
+            <iframe src="scale.html" scrolling="no"></iframe>
+        </div>
+    </div>
+
+    <footer>
+        <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footerText"></a>
+        &nbsp;·&nbsp; CC BY-NC 4.0
+    </footer>
+
+    <script>
+        const T = {
+            he: {
+                title: 'מטאורים',
+                subtitle: 'מקורות, טיפולוגיות, וקנה מידה',
+                btn_dark: '🌙 כהה',
+                btn_light: '☀️ בהיר',
+                footer: 'הבט נא השמיימה — גדי איידלהייט'
+            },
+            en: {
+                title: 'Meteors',
+                subtitle: 'Origins, types, and scales',
+                btn_dark: '🌙 Dark',
+                btn_light: '☀️ Light',
+                footer: 'Look Toward Heaven — Gadi Eidelheit'
+            }
+        };
+
+        let currentLang = 'he';
+        const iframes = document.querySelectorAll('iframe');
+
+        function isDark() { return document.body.classList.contains('dark'); }
+
+        function applyLang(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang === 'he' ? 'he' : 'en';
+            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+            document.getElementById('title').textContent = T[lang].title;
+            document.getElementById('subtitle').textContent = T[lang].subtitle;
+            document.getElementById('footerText').textContent = T[lang].footer;
+            document.getElementById('themeBtn').textContent = isDark() ? T[lang].btn_light : T[lang].btn_dark;
+            document.getElementById('langBtn').textContent = lang === 'he' ? 'English' : 'עברית';
+
+            // Broadcast to all iframes
+            iframes.forEach(f => {
+                if (f.contentWindow) f.contentWindow.postMessage(`lang:${lang}`, '*');
+            });
+        }
+
+        function applyTheme() {
+            const isDarkMode = isDark();
+            iframes.forEach(f => {
+                if (f.contentWindow) {
+                    f.contentWindow.postMessage(isDarkMode ? 'dark' : 'light', '*');
+                }
+            });
+        }
+
+        document.getElementById('themeBtn').addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            applyTheme();
+            applyLang(currentLang);
+        });
+
+        document.getElementById('langBtn').addEventListener('click', () => {
+            applyLang(currentLang === 'he' ? 'en' : 'he');
+        });
+
+        // Auto-size iframes
+        function resizeIframes() {
+            iframes.forEach(iframe => {
+                try {
+                    const height = iframe.contentWindow.document.documentElement.scrollHeight;
+                    iframe.style.height = (height + 20) + 'px';
+                } catch (e) {
+                    // Cross-origin or not loaded yet
+                    iframe.style.height = '800px';
+                }
+            });
+        }
+
+        iframes.forEach(iframe => {
+            iframe.addEventListener('load', resizeIframes);
+        });
+
+        // Retry resize every 500ms for first 5 seconds
+        let retries = 0;
+        const resizeInterval = setInterval(() => {
+            resizeIframes();
+            retries++;
+            if (retries > 10) clearInterval(resizeInterval);
+        }, 500);
+
+        // Init
+        applyLang('he');
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark');
+            applyTheme();
+        }
+    </script>
+</body>
+</html>
