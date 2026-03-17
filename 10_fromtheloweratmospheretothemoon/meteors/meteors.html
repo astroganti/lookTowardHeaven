@@ -210,12 +210,12 @@
         let autoSpawnTimer = 0;
 
         function addMeteor() {
-            // Only add if under 40 persistent trails
-            if (trails.length >= 40) return;
+            // Only add if under 80 persistent trails
+            if (trails.length >= 80) return;
 
             const angle = Math.random() * Math.PI * 2;
             const speed = 200 + Math.random() * 200; // px/s
-            const maxBrightness = 0.4 + Math.random() * 0.6;
+            const maxBrightness = (0.4 + Math.random() * 0.6) * 1.3; // 30% brighter
             const invisibleDist = 20 + Math.random() * 60;
             const riseDist = 30 + Math.random() * 50;
             const fadeDist = 100 + Math.random() * 150;
@@ -287,7 +287,7 @@
 
                 if (pastFade && m.segments.length > 0) {
                     // Meteor is finished, move to persistent trails
-                    if (trails.length < 40) {
+                    if (trails.length < 80) {
                         trails.push(m.segments);
                     }
                 } else {
@@ -386,8 +386,8 @@
 
             updateMeteors(dt);
 
-            // Auto-spawn guard: stop if 40 trails reached
-            if (autoMode && trails.length >= 40) {
+            // Auto-spawn guard: stop if 80 trails reached
+            if (autoMode && trails.length >= 80) {
                 autoMode = false;
                 applyLang(currentLang);
             }
@@ -396,7 +396,7 @@
                 const spawnRate = parseFloat(document.getElementById('speedSlider').value);
                 autoSpawnTimer += dt;
                 const spawnInterval = 1000 / spawnRate; // ms per meteor
-                while (autoSpawnTimer >= spawnInterval && trails.length < 40) {
+                while (autoSpawnTimer >= spawnInterval && trails.length < 80) {
                     addMeteor();
                     autoSpawnTimer -= spawnInterval;
                 }
@@ -404,7 +404,7 @@
 
             // Update button disabled state
             const addBtn = document.getElementById('addBtn');
-            if (trails.length >= 40) {
+            if (trails.length >= 80) {
                 addBtn.disabled = true;
                 addBtn.style.opacity = '0.5';
                 addBtn.style.cursor = 'not-allowed';
