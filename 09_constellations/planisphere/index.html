@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פלניספרה — כדור כוכבים מעל ישראל</title>
+    <style>
+        :root {
+            --bg:       #ffffff;
+            --text:     #2c3e50;
+            --heading:  #1a252f;
+            --sec-bg:   #f8f9fa;
+            --sec-bdr:  #dee2e6;
+            --glow:     none;
+            --accent:   #3498db;
+            --btn-bg:   #2c3e50;
+            --btn-txt:  #ffffff;
+            --tbl-head: #e9ecef;
+            --tbl-alt:  #eef2f7;
+            --canv-bg:  #eef2f7;
+            --note:     #6c757d;
+        }
+        body.dark {
+            --bg:       #0b0f19;
+            --text:     #e0f7fa;
+            --heading:  #ffffff;
+            --sec-bg:   #131b2a;
+            --sec-bdr:  #2a4a6a;
+            --glow:     0 0 18px rgba(52,152,219,.35);
+            --accent:   #00e5ff;
+            --btn-bg:   #00e5ff;
+            --btn-txt:  #0b0f19;
+            --tbl-head: #1a2a3a;
+            --tbl-alt:  #0f1820;
+            --canv-bg:  #050510;
+            --note:     #7fb8d0;
+            background-image:
+                radial-gradient(circle at 20% 40%, rgba(255,255,255,.04) 1px, transparent 1px),
+                radial-gradient(circle at 75% 70%, rgba(255,255,255,.04) 1px, transparent 1px);
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+            transition: background-color .4s, color .4s;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--sec-bdr);
+        }
+        h1 {
+            color: var(--heading);
+            font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            color: var(--note);
+            font-size: clamp(.9rem, 2vw, 1.05rem);
+            margin: 0 0 16px;
+        }
+        .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .ctrl-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: var(--glow);
+        }
+        .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        #langBtn {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 8px 18px;
+        }
+        #langBtn:hover { background: var(--accent); color: var(--btn-txt); }
+
+        /* ── Main wrapper ── */
+        #wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ── Section styling ── */
+        .section {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--glow);
+            transition: box-shadow .4s, border-color .4s;
+        }
+        .section h2 {
+            color: var(--accent);
+            font-size: clamp(1.12rem, 3vw, 1.5rem);
+            margin: 0 0 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--sec-bdr);
+        }
+
+        /* ── Links panel ── */
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+        .link-card {
+            background: var(--tbl-alt);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 8px;
+            padding: 12px 14px;
+            transition: all .2s;
+        }
+        .link-card:hover {
+            border-color: var(--accent);
+            background: var(--canv-bg);
+        }
+        .link-card a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .link-card a:hover { text-decoration: underline; }
+        .link-card p {
+            margin: 4px 0;
+            font-size: .95rem;
+            color: var(--text);
+            opacity: .85;
+        }
+        .link-type {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--btn-txt);
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: .8rem;
+            margin-top: 4px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 14px;
+            border-top: 1px solid var(--sec-bdr);
+            font-size: .9rem;
+            opacity: .6;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 640px) {
+            .controls-grid { grid-template-columns: 1fr; }
+            .canvas-container { border-width: 1px; }
+        }
+    </style>
+</head>
+<body class="dark">
+
+<header>
+    <h1 id="mainTitle"></h1>
+    <p class="subtitle" id="mainSubtitle"></p>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
+    </div>
+</header>
+
+<div id="wrap">
+
+    <!-- Links Section -->
+    <section class="section" id="linksSection">
+        <h2 id="linksTitle"></h2>
+        <div class="links-grid" id="linksGrid"></div>
+    </section>
+
+
+</div>
+
+<footer>
+    <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════
+   TRANSLATIONS
+════════════════════════════════════════════════ */
+const T = {
+    he: {
+        dir: 'rtl', lang: 'he',
+        title: 'פלניספרה — משאבים לצפייה בשמיים',
+        subtitle: 'קישורים לכלים מקוונים ומדידים בעלי רמה גבוהה לתכנון צפייה בשמיים',
+        themeDark: '🌙 תצוגת מסך (כהה)',
+        themeLight: '☀️ תצוגת הדפסה (בהיר)',
+        langBtn: '🌐 English',
+        linksTitle: 'משאבים מומלצים',
+        footer: 'הבט נא השמיימה — גדי איידלהייט',
+        links: [
+            {
+                title: 'in-the-sky.org Sky Map',
+                url: 'https://in-the-sky.org/skymap.php?latitude=32&longitude=35&tz=2',
+                type: 'אינטראקטיבי',
+                desc: 'מפת שמיים אינטראקטיבית בזמן אמת עבור קו רוחב 32°N'
+            },
+            {
+                title: 'Stellarium Web',
+                url: 'https://stellarium-web.org',
+                type: 'אינטראקטיבי',
+                desc: 'פלנטריום מלא ברשת עם כוכבים, שביטים, לוויינים ועוד'
+            },
+            {
+                title: 'Heavens-Above',
+                url: 'https://www.heavens-above.com/',
+                type: 'אינטראקטיבי',
+                desc: 'עמדה מקיפה לתחזוקת לוויינים, מטאורים וחזיונים שמיימים'
+            },
+            {
+                title: 'פלניספרה להדפסה (35N)',
+                url: 'https://in-the-sky.org/planisphere/pdfs/planisphere_35N_en.pdf',
+                type: 'הדפסה',
+                desc: 'קובץ PDF להדפסה של פלניספרה סטנדרטית לקו רוחב 35°N'
+            },
+            {
+                title: 'Planisphere Generator',
+                url: 'https://github.com/dcf21/planisphere',
+                type: 'קוד פתוח',
+                desc: 'יוצר פלניספרה בקוד פתוח של Dominic Ford'
+            },
+            {
+                title: 'd3-celestial',
+                url: 'https://github.com/ofrohn/d3-celestial',
+                type: 'נתונים',
+                desc: 'נתוני כוכבים וקטלוגים (BSD 3-Clause)'
+            }
+        ]
+    },
+    en: {
+        dir: 'ltr', lang: 'en',
+        title: 'Planisphere — Sky Viewing Resources',
+        subtitle: 'Links to premium interactive and printable tools for planning observations',
+        themeDark: '🌙 Dark mode',
+        themeLight: '☀️ Light mode',
+        langBtn: '🌐 עברית',
+        linksTitle: 'Recommended Resources',
+        footer: 'Look Toward Heaven — Gadi Eidelheit',
+        links: [
+            {
+                title: 'in-the-sky.org Sky Map',
+                url: 'https://in-the-sky.org/skymap.php?latitude=32&longitude=35&tz=2',
+                type: 'Interactive',
+                desc: 'Real-time interactive sky map for latitude 32°N'
+            },
+            {
+                title: 'Stellarium Web',
+                url: 'https://stellarium-web.org',
+                type: 'Interactive',
+                desc: 'Full planetarium on the web with stars, comets, satellites and more'
+            },
+            {
+                title: 'Heavens-Above',
+                url: 'https://www.heavens-above.com/',
+                type: 'Interactive',
+                desc: 'Comprehensive platform for satellite tracking, meteor showers, and celestial events'
+            },
+            {
+                title: 'Printable Planisphere PDF (35N)',
+                url: 'https://in-the-sky.org/planisphere/pdfs/planisphere_35N_en.pdf',
+                type: 'Printable',
+                desc: 'Standard paper planisphere for latitude 35°N'
+            },
+            {
+                title: 'Planisphere Generator',
+                url: 'https://github.com/dcf21/planisphere',
+                type: 'Open-source',
+                desc: 'Open-source planisphere generator by Dominic Ford'
+            },
+            {
+                title: 'd3-celestial',
+                url: 'https://github.com/ofrohn/d3-celestial',
+                type: 'Data',
+                desc: 'Star catalog and data references (BSD 3-Clause)'
+            }
+        ]
+    }
+};
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+let currentLang = 'he';
+
+/* ════════════════════════════════════════════════
+   APPLY LANGUAGE
+════════════════════════════════════════════════ */
+function applyLang(lang) {
+    const t = T[lang];
+    const html = document.documentElement;
+    html.lang = t.lang;
+    html.dir = t.dir;
+
+    document.getElementById('mainTitle').textContent = t.title;
+    document.getElementById('mainSubtitle').textContent = t.subtitle;
+    document.getElementById('linksTitle').textContent = t.linksTitle;
+    document.getElementById('footerLink').textContent = t.footer;
+
+    // Render links grid
+    const grid = document.getElementById('linksGrid');
+    grid.innerHTML = t.links.map(link => `
+        <div class="link-card">
+            <a href="${link.url}" target="_blank">${link.title}</a>
+            <p>${link.desc}</p>
+            <span class="link-type">${link.type}</span>
+        </div>
+    `).join('');
+
+    // Update theme button
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('langBtn').textContent = t.langBtn;
+}
+
+/* ════════════════════════════════════════════════
+   THEME & LANGUAGE TOGGLES
+════════════════════════════════════════════════ */
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const t = T[currentLang];
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+}
+
+function toggleLang() {
+    currentLang = currentLang === 'he' ? 'en' : 'he';
+    applyLang(currentLang);
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+applyLang('he');
+</script>
+
+</body>
+</html>
