@@ -4,6 +4,33 @@ Interactive simulations exploring the physics and geometry of rainbows.
 
 ## Files
 
+### `reflection-vs-reflected.html`
+An interactive visualization of two distinct rainbow phenomena that occur at calm water bodies (lakes, rivers):
+
+**Two Optical Phenomena:**
+1. **Reflected Rainbow** — The primary rainbow's light reflects off the calm water surface, creating a mirror image below the horizon
+2. **Reflection Rainbow** — Sunlight reflects off the water *before* hitting raindrops, creating a separate, higher rainbow arc above the primary
+
+**Key Visual Elements:**
+- Observer standing on a shore with adjustable sun altitude
+- Primary rainbow at 42° from antisolar point
+- Reflected rainbow (mirror image in water) — visible when water is calm
+- Reflection rainbow (requires very calm water, rare in nature)
+- Optional light ray diagrams showing the different optical paths
+- Water ripple effect to show how choppiness destroys the reflection rainbow
+
+**Interactive Controls:**
+- **Sun Altitude Slider** — 5° to 65° to explore how the rainbows change position
+- **Water Choppiness Slider** — 0–100% to show how waves destroy the reflected/reflection rainbows
+- **Toggle Reflected Rainbow** — Enable/disable to see its impact
+- **Toggle Light Rays** — Show the optical paths of the different rainbow types
+- **Language Toggle** — English and Hebrew (עברית)
+
+**Physics Explained:**
+- The **primary rainbow** appears at 42° from the antisolar point (standard rainbow)
+- The **reflected rainbow** is simply a mirror image of the primary reflecting off smooth water
+- The **reflection rainbow** requires sunlight to first bounce off the water, then hit raindrops — much rarer and requires very special conditions (calm water, rain close to observer)
+
 ### `rainbow-geometry.html`
 A comprehensive bilingual (English / Hebrew) interactive simulation demonstrating:
 

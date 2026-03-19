@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קשת גשם משתקפת וקשת גשם השתקפות</title>
+    <style>
+        :root {
+            --bg:       #ffffff;
+            --text:     #2c3e50;
+            --heading:  #1a252f;
+            --sec-bg:   #f8f9fa;
+            --sec-bdr:  #dee2e6;
+            --glow:     none;
+            --accent:   #3498db;
+            --btn-bg:   #2c3e50;
+            --btn-txt:  #ffffff;
+            --canv-bg:  #e8f4f8;
+            --note:     #6c757d;
+        }
+        body.dark {
+            --bg:       #0b0f19;
+            --text:     #e0f7fa;
+            --heading:  #ffffff;
+            --sec-bg:   #131b2a;
+            --sec-bdr:  #2a4a6a;
+            --glow:     0 0 18px rgba(52,152,219,.35);
+            --accent:   #00e5ff;
+            --btn-bg:   #00e5ff;
+            --btn-txt:  #0b0f19;
+            --canv-bg:  #0a1520;
+            --note:     #7fb8d0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+            transition: background-color .4s, color .4s;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--sec-bdr);
+        }
+        h1 {
+            color: var(--heading);
+            font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            color: var(--note);
+            font-size: clamp(.9rem, 2vw, 1.05rem);
+            margin: 0 0 16px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .ctrl-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: var(--glow);
+        }
+        .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        #langBtn {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 8px 18px;
+        }
+        #langBtn:hover { background: var(--accent); color: var(--btn-txt); }
+
+        #wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--glow);
+        }
+        .section h2 {
+            color: var(--accent);
+            font-size: clamp(1.12rem, 3vw, 1.5rem);
+            margin: 0 0 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--sec-bdr);
+        }
+
+        .canvas-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .canvas-container {
+            background: var(--canv-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--sec-bdr);
+            width: 100%;
+            max-width: 900px;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 900px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .control-label {
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        input[type="range"] {
+            cursor: pointer;
+        }
+        .value-display {
+            font-size: .9rem;
+            color: var(--note);
+        }
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toggle-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .info-box {
+            background: var(--canv-bg);
+            border-radius: 8px;
+            padding: 14px;
+            border-left: 4px solid;
+        }
+        .info-box.primary {
+            border-left-color: #ff6b6b;
+        }
+        .info-box.reflected {
+            border-left-color: #4ecdc4;
+        }
+        .info-box.reflection {
+            border-left-color: #ffd93d;
+        }
+        .info-box h3 {
+            margin: 0 0 8px;
+            color: var(--heading);
+            font-size: 1.05rem;
+        }
+        .info-box p {
+            margin: 0;
+            font-size: .95rem;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--sec-bdr);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .9rem;
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 14px;
+            border-top: 1px solid var(--sec-bdr);
+            font-size: .9rem;
+            opacity: .6;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .controls-panel { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="dark">
+
+<header>
+    <h1 id="mainTitle"></h1>
+    <p class="subtitle" id="mainSubtitle"></p>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
+    </div>
+</header>
+
+<div id="wrap">
+
+    <section class="section">
+        <div class="canvas-wrap">
+            <div class="canvas-container">
+                <canvas id="rainbowCanvas" width="900" height="600"></canvas>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label class="control-label" id="lblSunAlt"></label>
+                    <input type="range" id="sunAltSlider" min="5" max="65" value="35">
+                    <div class="value-display" id="sunAltValue"></div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label" id="lblWindChop"></label>
+                    <input type="range" id="chopSlider" min="0" max="100" value="0">
+                    <div class="value-display" id="chopValue"></div>
+                </div>
+                <div class="control-group toggle-group">
+                    <input type="checkbox" id="showReflection" checked onchange="updateCanvas()">
+                    <label class="control-label" id="lblShowReflection"></label>
+                </div>
+                <div class="control-group toggle-group">
+                    <input type="checkbox" id="showRays" onchange="updateCanvas()">
+                    <label class="control-label" id="lblShowRays"></label>
+                </div>
+            </div>
+
+            <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="info-grid" id="infoGrid"></div>
+    </section>
+
+</div>
+
+<footer>
+    <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+const T = {
+    he: {
+        dir: 'rtl', lang: 'he',
+        title: 'קשת גשם משתקפת וקשת גשם של השתקפות',
+        subtitle: 'שתי תופעות אופטיות מצורות שונות בחוף אגם או נהר',
+        themeDark: '🌙 תצוגת מסך (כהה)',
+        themeLight: '☀️ תצוגת הדפסה (בהיר)',
+        langBtn: '🌐 English',
+        lblSunAlt: 'גובה השמש מעל האופק:',
+        lblWindChop: 'הגלים / התנועה בכדור המים:',
+        lblShowReflection: 'הצג קשת משתקפת (בתוך המים)',
+        lblShowRays: 'הצג קרנות אור',
+        legend1: 'קשת ראשית (קשת גשם רגילה)',
+        legend2: 'קשת משתקפת (בחלל המים)',
+        legend3: 'קשת השתקפות (מהשמש למים לטיפות)',
+        primaryTitle: 'קשת ראשית (Primary Rainbow)',
+        primaryDesc: 'קרני אור מהשמש מכניסות טיפות גשם, משתקפות פנימה ופולטות אל העין. זו קשת הגשם המקורית בגובה 42° מנקודת האנטי-סולאר.',
+        reflectedTitle: 'קשת משתקפת (Reflected Rainbow)',
+        reflectedDesc: 'אור קשת ראשית משתקף בתוך המים (אגם או נהר שקט). זה יוצר תמונת מראה של הקשת הראשית שמופיעה מתחת לקו האופק בתוך המים.',
+        reflectionTitle: 'קשת השתקפות (Reflection Rainbow)',
+        reflectionDesc: 'קרני אור מהשמש משתקפות מחזיתו של המים בעת שקט, ואז מכניסות טיפות גשם. זו קשת נפרדת הגבוהה יותר מהקשת הראשית. דורשת מים שקטים לגמרי ודורה.',
+        footer: 'הבט נא השמיימה — גדי איידלהייט',
+    },
+    en: {
+        dir: 'ltr', lang: 'en',
+        title: 'Reflected vs. Reflection Rainbow',
+        subtitle: 'Two optical phenomena from different light paths at a lake or river shore',
+        themeDark: '🌙 Dark mode',
+        themeLight: '☀️ Light mode',
+        langBtn: '🌐 עברית',
+        lblSunAlt: 'Sun altitude above horizon:',
+        lblWindChop: 'Water ripples / choppiness:',
+        lblShowReflection: 'Show reflected rainbow (in water)',
+        lblShowRays: 'Show light rays',
+        legend1: 'Primary rainbow (normal)',
+        legend2: 'Reflected rainbow (mirrored)',
+        legend3: 'Reflection rainbow (sun→water→drops)',
+        primaryTitle: 'Primary Rainbow',
+        primaryDesc: 'Sunlight enters raindrops, reflects internally, and exits toward the observer. The standard rainbow at 42° from the antisolar point.',
+        reflectedTitle: 'Reflected Rainbow',
+        reflectedDesc: 'Light from the primary rainbow reflects off calm water (lake or river). Creates a mirror image of the primary rainbow appearing below the water surface.',
+        reflectionTitle: 'Reflection Rainbow',
+        reflectionDesc: 'Sunlight reflects off smooth water first, then enters raindrops. Creates a separate rainbow arc above the primary, reaching higher in the sky. Requires very calm water and close rain.',
+        footer: 'Look Toward Heaven — Gadi Eidelheit',
+    }
+};
+
+let currentLang = 'he';
+const state = {
+    sunAlt: 35,
+    chopiness: 0,
+    showReflection: true,
+    showRays: false
+};
+
+function applyLang(lang) {
+    const t = T[lang];
+    const html = document.documentElement;
+    html.lang = t.lang;
+    html.dir = t.dir;
+
+    document.getElementById('mainTitle').textContent = t.title;
+    document.getElementById('mainSubtitle').textContent = t.subtitle;
+    document.getElementById('lblSunAlt').textContent = t.lblSunAlt;
+    document.getElementById('lblWindChop').textContent = t.lblWindChop;
+    document.getElementById('lblShowReflection').textContent = t.lblShowReflection;
+    document.getElementById('lblShowRays').textContent = t.lblShowRays;
+    document.getElementById('footerLink').textContent = t.footer;
+
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('langBtn').textContent = t.langBtn;
+
+    // Legend
+    const legend = document.getElementById('legend');
+    legend.innerHTML = `
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff6b6b;"></div>
+            <span>${t.legend1}</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #4ecdc4;"></div>
+            <span>${t.legend2}</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ffd93d;"></div>
+            <span>${t.legend3}</span>
+        </div>
+    `;
+
+    // Info boxes
+    const infoGrid = document.getElementById('infoGrid');
+    infoGrid.innerHTML = `
+        <div class="info-box primary">
+            <h3>${t.primaryTitle}</h3>
+            <p>${t.primaryDesc}</p>
+        </div>
+        <div class="info-box reflected">
+            <h3>${t.reflectedTitle}</h3>
+            <p>${t.reflectedDesc}</p>
+        </div>
+        <div class="info-box reflection">
+            <h3>${t.reflectionTitle}</h3>
+            <p>${t.reflectionDesc}</p>
+        </div>
+    `;
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const t = T[currentLang];
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    updateCanvas();
+}
+
+function toggleLang() {
+    currentLang = currentLang === 'he' ? 'en' : 'he';
+    applyLang(currentLang);
+    updateCanvas();
+}
+
+document.getElementById('sunAltSlider').addEventListener('input', function() {
+    state.sunAlt = parseInt(this.value);
+    document.getElementById('sunAltValue').textContent = state.sunAlt + '°';
+    updateCanvas();
+});
+
+document.getElementById('chopSlider').addEventListener('input', function() {
+    state.chopiness = parseInt(this.value);
+    document.getElementById('chopValue').textContent = state.chopiness + '%';
+    updateCanvas();
+});
+
+function updateCanvasValues() {
+    document.getElementById('sunAltValue').textContent = state.sunAlt + '°';
+    document.getElementById('chopValue').textContent = state.chopiness + '%';
+}
+
+function updateCanvas() {
+    state.showReflection = document.getElementById('showReflection').checked;
+    state.showRays = document.getElementById('showRays').checked;
+    drawScene();
+}
+
+function isDark() {
+    return document.body.classList.contains('dark');
+}
+
+function getColors() {
+    return isDark() ? {
+        sky: '#0a1520',
+        water: '#0d2540',
+        land: '#1a3a4a',
+        text: '#e0f7fa',
+        sun: '#ffcc00',
+        primary: '#ff6b6b',
+        reflected: '#4ecdc4',
+        reflection: '#ffd93d',
+        ray: 'rgba(255,200,0,0.6)'
+    } : {
+        sky: '#87ceeb',
+        water: '#4da6c7',
+        land: '#8b7355',
+        text: '#1a252f',
+        sun: '#ffd700',
+        primary: '#ff4444',
+        reflected: '#009999',
+        reflection: '#ff9933',
+        ray: 'rgba(255,150,0,0.5)'
+    };
+}
+
+function drawScene() {
+    const cv = document.getElementById('rainbowCanvas');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const colors = getColors();
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, H/2);
+    skyGrad.addColorStop(0, isDark() ? '#0a1520' : '#87ceeb');
+    skyGrad.addColorStop(1, isDark() ? '#1a3a4a' : '#b0d8f0');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H/2);
+
+    // Water gradient
+    const waterGrad = ctx.createLinearGradient(0, H/2, 0, H);
+    waterGrad.addColorStop(0, isDark() ? '#0d2540' : '#4da6c7');
+    waterGrad.addColorStop(1, isDark() ? '#051520' : '#2d7a9f');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, H/2, W, H/2);
+
+    const horizon = H / 2;
+    const observerX = W * 0.15;
+    const observerY = horizon;
+
+    // Sun position
+    const sunAltRad = state.sunAlt * Math.PI / 180;
+    const sunDist = W * 0.6;
+    const sunX = observerX - sunDist * Math.cos(sunAltRad);
+    const sunY = horizon - sunDist * Math.sin(sunAltRad);
+
+    // Draw sun
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw observer
+    ctx.fillStyle = colors.text;
+    ctx.beginPath();
+    ctx.arc(observerX, observerY - 5, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rainbow arc (primary)
+    const rainbowRadius = 250 * (1 - state.sunAlt / 90);
+    const antiSolarX = observerX;
+    const antiSolarY = horizon + 150;
+
+    // Draw primary rainbow
+    ctx.strokeStyle = colors.primary;
+    ctx.lineWidth = 8;
+    ctx.globalAlpha = 0.8;
+    drawRainbowArc(ctx, antiSolarX, antiSolarY, rainbowRadius, 42);
+
+    // Draw reflected rainbow (mirror of primary)
+    if (state.showReflection && state.chopiness < 50) {
+        ctx.strokeStyle = colors.reflected;
+        ctx.lineWidth = 6;
+        ctx.globalAlpha = 0.6;
+        drawRainbowArc(ctx, antiSolarX, horizon - (antiSolarY - horizon), rainbowRadius, 42);
+    }
+
+    // Draw reflection rainbow (if water calm)
+    if (state.chopiness < 30) {
+        const reflAntiX = antiSolarX;
+        const reflAntiY = horizon - 150;
+        ctx.strokeStyle = colors.reflection;
+        ctx.lineWidth = 6;
+        ctx.globalAlpha = 0.5;
+        drawRainbowArc(ctx, reflAntiX, reflAntiY, rainbowRadius * 0.95, 52);
+    }
+
+    ctx.globalAlpha = 1;
+
+    // Draw rays if enabled
+    if (state.showRays) {
+        drawRays(ctx, sunX, sunY, observerX, observerY, colors);
+    }
+
+    // Draw water surface ripples
+    ctx.strokeStyle = colors.water;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.3 + (state.chopiness / 100) * 0.5;
+    for (let i = 0; i < 5; i++) {
+        const rippleY = horizon + (i * 40);
+        for (let x = 0; x < W; x += 60 - state.chopiness/5) {
+            ctx.beginPath();
+            ctx.arc(x + (state.chopiness * Math.cos(i) / 10), rippleY + Math.sin(x/100) * 3, 20, 0, Math.PI);
+            ctx.stroke();
+        }
+    }
+    ctx.globalAlpha = 1;
+
+    // Horizon line
+    ctx.strokeStyle = colors.text;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.2;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon);
+    ctx.lineTo(W, horizon);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+}
+
+function drawRainbowArc(ctx, centerX, centerY, radius, angle) {
+    ctx.beginPath();
+    const startAngle = (180 + angle) * Math.PI / 180;
+    const endAngle = (180 - angle) * Math.PI / 180;
+    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+    ctx.stroke();
+}
+
+function drawRays(ctx, sunX, sunY, obsX, obsY, colors) {
+    ctx.strokeStyle = colors.ray;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.6;
+
+    // Draw a few rays from sun to observer direction through arc
+    for (let i = 0; i < 5; i++) {
+        const angle = (42 - 15 + i * 15) * Math.PI / 180;
+        const rayX = obsX + 250 * Math.cos(angle + Math.PI);
+        const rayY = obsY + 150 + 250 * Math.sin(angle + Math.PI);
+
+        ctx.beginPath();
+        ctx.moveTo(sunX, sunY);
+        ctx.lineTo(rayX, rayY);
+        ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+}
+
+applyLang('he');
+updateCanvasValues();
+updateCanvas();
+</script>
+
+</body>
+</html>
