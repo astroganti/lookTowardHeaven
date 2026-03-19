@@ -491,7 +491,7 @@ let gameState = {
     answered: false,
     selectedOption: null,
     starData: null,
-    starNames: null,
+    constellationLines: null,
 };
 
 // Constellation mythology data (basic)
@@ -525,12 +525,14 @@ async function init() {
 
 async function loadData() {
     try {
-        const [stars, constellations] = await Promise.all([
+        const [stars, constellations, lines] = await Promise.all([
             fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/stars.6.json').then(r => r.json()),
-            fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json').then(r => r.json())
+            fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json').then(r => r.json()),
+            fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json').then(r => r.json())
         ]);
 
         gameState.starData = stars;
+        gameState.constellationLines = lines;
 
         // Build constellation list with English names and IAU codes
         gameState.constellations = constellations.features
@@ -574,10 +576,11 @@ function setDifficulty(level) {
     selectRandomConstellation();
     gameState.answered = false;
     gameState.selectedOption = null;
-    document.getElementById('optionsGrid').innerHTML = '';
-    drawCanvas();
     buildOptions();
     updateHint();
+    buildInfoSection();
+    drawCanvas();
+    updateNextButton();
 }
 
 function buildStatsBar() {
@@ -663,6 +666,7 @@ function nextQuestion() {
     selectRandomConstellation();
     buildOptions();
     updateHint();
+    buildInfoSection();
     drawCanvas();
     updateNextButton();
 }
@@ -712,7 +716,6 @@ function selectRandomConstellation() {
     gameState.currentConstellation = gameState.constellations[
         Math.floor(Math.random() * gameState.constellations.length)
     ];
-    buildInfoSection();
 }
 
 function drawCanvas() {
@@ -720,60 +723,54 @@ function drawCanvas() {
     const ctx = cv.getContext('2d');
     const W = cv.width, H = cv.height;
 
-    ctx.fillStyle = '#051015';
+    // Dark background
+    const isDark = document.body.classList.contains('dark');
+    ctx.fillStyle = isDark ? '#051015' : '#1a3a4a';
     ctx.fillRect(0, 0, W, H);
 
     if (!gameState.starData) return;
 
-    // Draw stars
     const scale = W / 360;
     const offsetX = W / 2;
     const offsetY = H / 2;
 
+    // Draw stars (only bright ones)
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.9)' : 'rgba(200,200,255,0.8)';
     gameState.starData.features.forEach(star => {
         const [lon, lat] = star.geometry.coordinates;
         const mag = star.properties.mag || 10;
 
-        if (mag > 5) return; // Only bright stars
+        if (mag > 4.5) return; // Only bright stars
 
         const x = offsetX + lon * scale;
         const y = offsetY - lat * scale;
+        const size = Math.max(0.8, 3.5 - mag * 0.6);
 
-        const size = Math.max(0.5, 4 - mag * 0.5);
-        const brightness = Math.max(0.2, 1 - mag / 5);
-
-        ctx.fillStyle = `rgba(255, 255, 255, ${brightness})`;
         ctx.beginPath();
         ctx.arc(x, y, size, 0, Math.PI * 2);
         ctx.fill();
     });
 
-    // Draw constellation highlight (fetch lines)
-    fetchAndDrawConstellation(ctx, gameState.currentConstellation.code, scale, offsetX, offsetY);
-}
+    // Draw constellation lines
+    if (gameState.constellationLines && gameState.currentConstellation) {
+        const code = gameState.currentConstellation.code;
+        const lineFeature = gameState.constellationLines.features.find(f => f.properties.id === code);
 
-async function fetchAndDrawConstellation(ctx, code, scale, offsetX, offsetY) {
-    try {
-        const lines = await fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json').then(r => r.json());
+        if (lineFeature) {
+            ctx.strokeStyle = isDark ? 'rgba(100, 180, 255, 0.7)' : 'rgba(50, 150, 255, 0.6)';
+            ctx.lineWidth = 2;
 
-        const constellationLines = lines.features.find(f => f.properties.id === code);
-        if (!constellationLines) return;
-
-        ctx.strokeStyle = gameState.difficulty === 'easy' ? 'rgba(100, 200, 255, 0.8)' : 'rgba(100, 200, 255, 0.6)';
-        ctx.lineWidth = 2;
-
-        constellationLines.geometry.coordinates.forEach(line => {
-            ctx.beginPath();
-            line.forEach(([lon, lat], i) => {
-                const x = offsetX + lon * scale;
-                const y = offsetY - lat * scale;
-                if (i === 0) ctx.moveTo(x, y);
-                else ctx.lineTo(x, y);
+            lineFeature.geometry.coordinates.forEach(line => {
+                ctx.beginPath();
+                line.forEach(([lon, lat], i) => {
+                    const x = offsetX + lon * scale;
+                    const y = offsetY - lat * scale;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
             });
-            ctx.stroke();
-        });
-    } catch (err) {
-        console.error('Failed to draw constellation:', err);
+        }
     }
 }
 
