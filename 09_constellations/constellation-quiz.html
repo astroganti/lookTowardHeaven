@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק זיהוי קבוצות כוכבים</title>
+    <style>
+        :root {
+            --bg:       #ffffff;
+            --text:     #2c3e50;
+            --heading:  #1a252f;
+            --sec-bg:   #f8f9fa;
+            --sec-bdr:  #dee2e6;
+            --glow:     none;
+            --accent:   #3498db;
+            --btn-bg:   #2c3e50;
+            --btn-txt:  #ffffff;
+            --canv-bg:  #e8f4f8;
+            --note:     #6c757d;
+            --correct:  #27ae60;
+            --wrong:    #e74c3c;
+        }
+        body.dark {
+            --bg:       #0b0f19;
+            --text:     #e0f7fa;
+            --heading:  #ffffff;
+            --sec-bg:   #131b2a;
+            --sec-bdr:  #2a4a6a;
+            --glow:     0 0 18px rgba(52,152,219,.35);
+            --accent:   #00e5ff;
+            --btn-bg:   #00e5ff;
+            --btn-txt:  #0b0f19;
+            --canv-bg:  #051015;
+            --note:     #7fb8d0;
+            --correct:  #2ecc71;
+            --wrong:    #e67e22;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+            transition: background-color .4s, color .4s;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--sec-bdr);
+        }
+        h1 {
+            color: var(--heading);
+            font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            color: var(--note);
+            font-size: clamp(.9rem, 2vw, 1.05rem);
+            margin: 0;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .ctrl-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: var(--glow);
+        }
+        .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        #langBtn {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 8px 18px;
+        }
+        #langBtn:hover { background: var(--accent); color: var(--btn-txt); }
+
+        #wrap {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .canvas-section {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--glow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .stat-item {
+            background: var(--canv-bg);
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            border-left: 3px solid var(--accent);
+        }
+        .stat-label {
+            font-size: .8rem;
+            color: var(--note);
+            font-weight: 600;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .canvas-wrapper {
+            background: var(--canv-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--sec-bdr);
+            aspect-ratio: 1;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .quiz-section {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--glow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+        }
+        .diff-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid var(--sec-bdr);
+            background: var(--sec-bg);
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: .9rem;
+            font-weight: 600;
+            transition: all .2s;
+        }
+        .diff-btn.active {
+            background: var(--accent);
+            color: var(--btn-txt);
+            border-color: var(--accent);
+        }
+        .diff-btn:hover:not(.active) {
+            border-color: var(--accent);
+        }
+
+        .hint-box {
+            background: var(--canv-bg);
+            border-left: 4px solid var(--accent);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: .9rem;
+            color: var(--note);
+            min-height: 40px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .option-btn {
+            padding: 12px 16px;
+            border: 2px solid var(--sec-bdr);
+            background: var(--sec-bg);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            text-align: start;
+        }
+        .option-btn:hover {
+            border-color: var(--accent);
+            background: var(--canv-bg);
+        }
+        .option-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--btn-txt);
+        }
+        .option-btn.correct {
+            border-color: var(--correct);
+            background: var(--correct);
+            color: white;
+        }
+        .option-btn.wrong {
+            border-color: var(--wrong);
+            background: var(--wrong);
+            color: white;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: .7;
+        }
+
+        .next-btn {
+            background: var(--accent);
+            color: var(--btn-txt);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .next-btn:hover { opacity: .88; transform: scale(1.02); }
+        .next-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .info-section {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--glow);
+        }
+        .info-section h3 {
+            color: var(--accent);
+            margin: 0 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--sec-bdr);
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .info-item {
+            font-size: .9rem;
+        }
+        .info-label {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .info-value {
+            color: var(--text);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 14px;
+            border-top: 1px solid var(--sec-bdr);
+            font-size: .9rem;
+            opacity: .6;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--note);
+        }
+        .spinner {
+            border: 3px solid var(--sec-bdr);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin .8s linear infinite;
+            margin: 0 auto 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 1024px) {
+            .game-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            header { margin-bottom: 16px; }
+            .game-container { gap: 16px; }
+            .canvas-section, .quiz-section, .info-section { padding: 14px; }
+        }
+    </style>
+</head>
+<body class="dark">
+
+<header>
+    <h1 id="mainTitle"></h1>
+    <p class="subtitle" id="mainSubtitle"></p>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
+    </div>
+</header>
+
+<div id="wrap">
+    <div class="game-container">
+        <!-- Canvas Section -->
+        <div class="canvas-section">
+            <div class="stats-bar" id="statsBar"></div>
+            <div class="canvas-wrapper">
+                <canvas id="starCanvas" width="500" height="500"></canvas>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="quiz-section">
+            <div class="difficulty-selector" id="difficultySelector"></div>
+
+            <div class="hint-box" id="hintBox"></div>
+
+            <div class="options-grid" id="optionsGrid"></div>
+
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled></button>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-section">
+        <h3 id="infoTitle"></h3>
+        <div class="info-grid" id="infoGrid"></div>
+    </div>
+</div>
+
+<footer>
+    <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0 &nbsp;·&nbsp; <span id="dataAttribution"></span>
+</footer>
+
+<script>
+'use strict';
+
+const T = {
+    he: {
+        dir: 'rtl', lang: 'he',
+        title: 'משחק זיהוי קבוצות כוכבים',
+        subtitle: 'הכן את עיניך: בחר את שם קבוצת הכוכבים הנכונה מתוך ארבע אפשרויות',
+        themeDark: '🌙 תצוגת מסך (כהה)',
+        themeLight: '☀️ תצוגת הדפסה (בהיר)',
+        langBtn: '🌐 English',
+        score: 'ניקוד',
+        streak: 'רצף נכון',
+        questions: 'שאלות',
+        difficulty: 'רמת קושי',
+        easy: 'קל',
+        medium: 'בינוני',
+        hard: 'קשה',
+        easyHint: '⭐ מוצג קו קבוצת הכוכבים ושמות הכוכבים',
+        mediumHint: '⭐ מוצג קו קבוצת הכוכבים בלבד',
+        hardHint: '⭐ רק הכוכבים שיוצרים את קבוצת הכוכבים',
+        selectAnswer: 'בחר תשובה:',
+        correct: '✓ נכון!',
+        wrong: '✗ טעות. התשובה הנכונה היא:',
+        next: 'שאלה הבאה',
+        infoTitle: 'מידע על קבוצת הכוכבים',
+        brightest: 'כוכב בהיר ביותר',
+        season: 'עונת ראייה טובה',
+        mythology: 'מיתולוגיה',
+        foot: 'Look Toward Heaven — Gadi Eidelheit',
+        dataAttribution: 'נתונים: d3-celestial (BSD 3-Clause), Stellarium',
+        loading: 'טוען נתוני קבוצות כוכבים...',
+    },
+    en: {
+        dir: 'ltr', lang: 'en',
+        title: 'Constellation Quiz Game',
+        subtitle: 'Test your stargazing skills: identify the constellation from the night sky',
+        themeDark: '🌙 Dark mode',
+        themeLight: '☀️ Light mode',
+        langBtn: '🌐 עברית',
+        score: 'Score',
+        streak: 'Streak',
+        questions: 'Questions',
+        difficulty: 'Difficulty',
+        easy: 'Easy',
+        medium: 'Medium',
+        hard: 'Hard',
+        easyHint: '⭐ Constellation outline + star names shown',
+        mediumHint: '⭐ Constellation outline only',
+        hardHint: '⭐ Only the stars forming the constellation',
+        selectAnswer: 'Select your answer:',
+        correct: '✓ Correct!',
+        wrong: '✗ Wrong. The correct answer is:',
+        next: 'Next Question',
+        infoTitle: 'About This Constellation',
+        brightest: 'Brightest star',
+        season: 'Best viewing season',
+        mythology: 'Mythology',
+        foot: 'Look Toward Heaven — Gadi Eidelheit',
+        dataAttribution: 'Data: d3-celestial (BSD 3-Clause), Stellarium',
+        loading: 'Loading constellation data...',
+    }
+};
+
+let currentLang = 'he';
+let gameState = {
+    constellations: [],
+    currentConstellation: null,
+    currentOptions: [],
+    score: 0,
+    total: 0,
+    streak: 0,
+    difficulty: 'medium',
+    answered: false,
+    selectedOption: null,
+    starData: null,
+    starNames: null,
+};
+
+// Constellation mythology data (basic)
+const mythologyDB = {
+    he: {
+        'Orion': 'ציד דמיוני קדום בשמי הלילה, המורשה של הנערצות הקדומות',
+        'Leo': 'האריה בו נלחם הרקולס בחזותו הראשונה',
+        'Ursa Major': 'דובה גדולה, פעם אישה שהעלאה לשמיים בידי זאוס',
+        'Ursa Minor': 'דובה קטנה, בתה של דובה הגדולה, משמשת למציאת כוכב הצפון',
+        'Cassiopeia': 'מלכה ותלנית שנענשה בידי פוסידון',
+        'Perseus': 'גיבור אגדי ששמר את ראש המדוזה',
+        'Andromeda': 'הנסיכה האתיופית שכדי להינצל הקרבתה לדרקון',
+    },
+    en: {
+        'Orion': 'A legendary hunter immortalized in the night sky',
+        'Leo': 'The lion that Hercules fought in his first labor',
+        'Ursa Major': 'The Great Bear, once a woman placed in the sky by Zeus',
+        'Ursa Minor': 'The Little Bear, daughter of the Great Bear, marks the North Star',
+        'Cassiopeia': 'A vain queen punished by Poseidon for her hubris',
+        'Perseus': 'A legendary hero who defeated the Medusa',
+        'Andromeda': 'An Ethiopian princess who was sacrificed to a sea monster',
+    }
+};
+
+async function init() {
+    applyLang('he');
+    await loadData();
+    selectRandomConstellation();
+    drawCanvas();
+}
+
+async function loadData() {
+    try {
+        const [stars, constellations] = await Promise.all([
+            fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/stars.6.json').then(r => r.json()),
+            fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json').then(r => r.json())
+        ]);
+
+        gameState.starData = stars;
+
+        // Build constellation list with English names and IAU codes
+        gameState.constellations = constellations.features
+            .filter(f => f.properties.rank <= 2) // Major constellations
+            .map(f => ({
+                name: f.properties.name,
+                nameHe: f.properties.he || f.properties.name,
+                code: f.properties.desig,
+                rank: f.properties.rank,
+            }))
+            .sort(() => Math.random() - 0.5);
+
+        document.querySelector('.loading')?.remove();
+        buildUI();
+    } catch (err) {
+        console.error('Failed to load data:', err);
+        document.getElementById('wrap').innerHTML = `<p style="color: var(--wrong); text-align: center;">Error loading data. Please refresh.</p>`;
+    }
+}
+
+function buildUI() {
+    buildDifficultySelector();
+    buildStatsBar();
+    buildInfoSection();
+}
+
+function buildDifficultySelector() {
+    const selector = document.getElementById('difficultySelector');
+    const t = T[currentLang];
+    selector.innerHTML = `
+        <button class="diff-btn active" data-diff="easy" onclick="setDifficulty('easy')">${t.easy}</button>
+        <button class="diff-btn" data-diff="medium" onclick="setDifficulty('medium')">${t.medium}</button>
+        <button class="diff-btn" data-diff="hard" onclick="setDifficulty('hard')">${t.hard}</button>
+    `;
+}
+
+function setDifficulty(level) {
+    gameState.difficulty = level;
+    document.querySelectorAll('.diff-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    selectRandomConstellation();
+    gameState.answered = false;
+    gameState.selectedOption = null;
+    document.getElementById('optionsGrid').innerHTML = '';
+    drawCanvas();
+    buildOptions();
+    updateHint();
+}
+
+function buildStatsBar() {
+    const bar = document.getElementById('statsBar');
+    const t = T[currentLang];
+    bar.innerHTML = `
+        <div class="stat-item">
+            <div class="stat-label">${t.score}</div>
+            <div class="stat-value" id="scoreValue">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">${t.streak}</div>
+            <div class="stat-value" id="streakValue">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">${t.questions}</div>
+            <div class="stat-value" id="totalValue">0</div>
+        </div>
+    `;
+}
+
+function buildOptions() {
+    const grid = document.getElementById('optionsGrid');
+    const t = T[currentLang];
+
+    // Get 3 random wrong options
+    const wrongOptions = gameState.constellations
+        .filter(c => c.name !== gameState.currentConstellation.name)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+    gameState.currentOptions = [gameState.currentConstellation, ...wrongOptions]
+        .sort(() => Math.random() - 0.5);
+
+    grid.innerHTML = `<p style="margin: 0 0 8px; font-size: .9rem; color: var(--note);">${t.selectAnswer}</p>` +
+        gameState.currentOptions.map((opt, i) => {
+            const name = currentLang === 'he' ? opt.nameHe : opt.name;
+            return `
+                <button class="option-btn" onclick="selectOption(${i})" id="opt${i}" ${gameState.answered ? 'disabled' : ''}>
+                    ${name}
+                </button>
+            `;
+        }).join('');
+}
+
+function selectOption(index) {
+    if (gameState.answered) return;
+
+    gameState.selectedOption = index;
+    const isCorrect = gameState.currentOptions[index].name === gameState.currentConstellation.name;
+
+    document.querySelectorAll('.option-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === index) {
+            btn.classList.add(isCorrect ? 'correct' : 'wrong');
+        } else if (isCorrect && gameState.currentOptions[i].name === gameState.currentConstellation.name) {
+            btn.classList.add('correct');
+        }
+    });
+
+    gameState.answered = true;
+    updateScore(isCorrect);
+    updateNextButton();
+}
+
+function updateScore(correct) {
+    gameState.total++;
+    if (correct) {
+        gameState.score++;
+        gameState.streak++;
+    } else {
+        gameState.streak = 0;
+    }
+
+    document.getElementById('scoreValue').textContent = gameState.score;
+    document.getElementById('streakValue').textContent = gameState.streak;
+    document.getElementById('totalValue').textContent = gameState.total;
+}
+
+function nextQuestion() {
+    gameState.answered = false;
+    gameState.selectedOption = null;
+    selectRandomConstellation();
+    buildOptions();
+    updateHint();
+    drawCanvas();
+    updateNextButton();
+}
+
+function updateNextButton() {
+    const btn = document.getElementById('nextBtn');
+    const t = T[currentLang];
+    btn.textContent = t.next;
+    btn.disabled = !gameState.answered;
+}
+
+function updateHint() {
+    const box = document.getElementById('hintBox');
+    const t = T[currentLang];
+    const hints = {
+        easy: t.easyHint,
+        medium: t.mediumHint,
+        hard: t.hardHint
+    };
+    box.textContent = hints[gameState.difficulty];
+}
+
+function buildInfoSection() {
+    if (!gameState.currentConstellation) return;
+
+    const t = T[currentLang];
+    const name = currentLang === 'he' ? gameState.currentConstellation.nameHe : gameState.currentConstellation.name;
+    const mythology = mythologyDB[currentLang][gameState.currentConstellation.name] || '—';
+
+    document.getElementById('infoGrid').innerHTML = `
+        <div class="info-item">
+            <div class="info-label">${t.brightest}</div>
+            <div class="info-value">${gameState.currentConstellation.code}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">${t.season}</div>
+            <div class="info-value">Varies by latitude</div>
+        </div>
+        <div style="grid-column: 1 / -1;" class="info-item">
+            <div class="info-label">${t.mythology}</div>
+            <div class="info-value">${mythology}</div>
+        </div>
+    `;
+}
+
+function selectRandomConstellation() {
+    gameState.currentConstellation = gameState.constellations[
+        Math.floor(Math.random() * gameState.constellations.length)
+    ];
+    buildInfoSection();
+}
+
+function drawCanvas() {
+    const cv = document.getElementById('starCanvas');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+
+    ctx.fillStyle = '#051015';
+    ctx.fillRect(0, 0, W, H);
+
+    if (!gameState.starData) return;
+
+    // Draw stars
+    const scale = W / 360;
+    const offsetX = W / 2;
+    const offsetY = H / 2;
+
+    gameState.starData.features.forEach(star => {
+        const [lon, lat] = star.geometry.coordinates;
+        const mag = star.properties.mag || 10;
+
+        if (mag > 5) return; // Only bright stars
+
+        const x = offsetX + lon * scale;
+        const y = offsetY - lat * scale;
+
+        const size = Math.max(0.5, 4 - mag * 0.5);
+        const brightness = Math.max(0.2, 1 - mag / 5);
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${brightness})`;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Draw constellation highlight (fetch lines)
+    fetchAndDrawConstellation(ctx, gameState.currentConstellation.code, scale, offsetX, offsetY);
+}
+
+async function fetchAndDrawConstellation(ctx, code, scale, offsetX, offsetY) {
+    try {
+        const lines = await fetch('https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json').then(r => r.json());
+
+        const constellationLines = lines.features.find(f => f.properties.id === code);
+        if (!constellationLines) return;
+
+        ctx.strokeStyle = gameState.difficulty === 'easy' ? 'rgba(100, 200, 255, 0.8)' : 'rgba(100, 200, 255, 0.6)';
+        ctx.lineWidth = 2;
+
+        constellationLines.geometry.coordinates.forEach(line => {
+            ctx.beginPath();
+            line.forEach(([lon, lat], i) => {
+                const x = offsetX + lon * scale;
+                const y = offsetY - lat * scale;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        });
+    } catch (err) {
+        console.error('Failed to draw constellation:', err);
+    }
+}
+
+function applyLang(lang) {
+    const t = T[lang];
+    const html = document.documentElement;
+    html.lang = t.lang;
+    html.dir = t.dir;
+
+    document.getElementById('mainTitle').textContent = t.title;
+    document.getElementById('mainSubtitle').textContent = t.subtitle;
+    document.getElementById('infoTitle').textContent = t.infoTitle;
+    document.getElementById('dataAttribution').textContent = t.dataAttribution;
+    document.getElementById('footerLink').textContent = t.foot;
+
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('langBtn').textContent = t.langBtn;
+
+    if (gameState.constellations.length > 0) {
+        buildDifficultySelector();
+        buildStatsBar();
+        buildOptions();
+        updateHint();
+        buildInfoSection();
+    }
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const t = T[currentLang];
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    drawCanvas();
+}
+
+function toggleLang() {
+    currentLang = currentLang === 'he' ? 'en' : 'he';
+    applyLang(currentLang);
+}
+
+// Initialize on load
+window.addEventListener('load', init);
+</script>
+
+</body>
+</html>
