@@ -281,6 +281,21 @@
             color: var(--text);
         }
 
+        #attributionContent {
+            color: var(--text);
+        }
+        #attributionContent a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        #attributionContent a:hover {
+            text-decoration: underline;
+        }
+        #attributionContent strong {
+            color: var(--heading);
+        }
+
         footer {
             text-align: center;
             margin-top: 32px;
@@ -355,11 +370,17 @@
         <h3 id="infoTitle"></h3>
         <div class="info-grid" id="infoGrid"></div>
     </div>
+
+    <!-- Attribution Section -->
+    <div class="info-section" style="margin-top: 24px;">
+        <h3 id="attributionTitle"></h3>
+        <div id="attributionContent" style="font-size: .9rem; line-height: 1.7;"></div>
+    </div>
 </div>
 
 <footer>
     <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
-    &nbsp;·&nbsp; CC BY-NC 4.0 &nbsp;·&nbsp; <span id="dataAttribution"></span>
+    &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
 <script>
@@ -392,8 +413,24 @@ const T = {
         season: 'עונת ראייה טובה',
         mythology: 'מיתולוגיה',
         foot: 'Look Toward Heaven — Gadi Eidelheit',
-        dataAttribution: 'נתונים: d3-celestial (BSD 3-Clause), Stellarium',
         loading: 'טוען נתוני קבוצות כוכבים...',
+        attributionTitle: 'מקורות וייחוסים',
+        attribution: `
+            <strong>נתוני כוכבים:</strong><br>
+            <a href="https://github.com/ofrohn/d3-celestial" target="_blank">d3-celestial</a> של אולף פרון
+            — רישיון BSD 3-Clause<br>
+            <br>
+            <strong>הגדרות קבוצות כוכבים:</strong><br>
+            <a href="https://github.com/Stellarium/stellarium" target="_blank">Stellarium</a>
+            — תוכנה חינמית GPL-2.0<br>
+            <br>
+            <strong>מיתולוגיה וידע אסטרונומי:</strong><br>
+            מסורת אסטרונומית, קטלוגים IAU (הארגון האסטרונומי הבינלאומי)<br>
+            <br>
+            <strong>זכויות יוצרים:</strong><br>
+            משחק זה פתוח תחת רישיון CC BY-NC 4.0<br>
+            <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank">Look Toward Heaven / הבט נא השמיימה</a>
+        `
     },
     en: {
         dir: 'ltr', lang: 'en',
@@ -421,8 +458,24 @@ const T = {
         season: 'Best viewing season',
         mythology: 'Mythology',
         foot: 'Look Toward Heaven — Gadi Eidelheit',
-        dataAttribution: 'Data: d3-celestial (BSD 3-Clause), Stellarium',
         loading: 'Loading constellation data...',
+        attributionTitle: 'Sources & Attribution',
+        attribution: `
+            <strong>Star Data:</strong><br>
+            <a href="https://github.com/ofrohn/d3-celestial" target="_blank">d3-celestial</a> by Olaf Frohn
+            — BSD 3-Clause License<br>
+            <br>
+            <strong>Constellation Definitions:</strong><br>
+            <a href="https://github.com/Stellarium/stellarium" target="_blank">Stellarium</a>
+            — Free software, GPL-2.0 License<br>
+            <br>
+            <strong>Mythology & Astronomy:</strong><br>
+            Astronomical tradition, IAU (International Astronomical Union) catalogs<br>
+            <br>
+            <strong>Copyright:</strong><br>
+            This game is open-source under CC BY-NC 4.0 License<br>
+            <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank">Look Toward Heaven</a>
+        `
     }
 };
 
@@ -733,7 +786,8 @@ function applyLang(lang) {
     document.getElementById('mainTitle').textContent = t.title;
     document.getElementById('mainSubtitle').textContent = t.subtitle;
     document.getElementById('infoTitle').textContent = t.infoTitle;
-    document.getElementById('dataAttribution').textContent = t.dataAttribution;
+    document.getElementById('attributionTitle').textContent = t.attributionTitle;
+    document.getElementById('attributionContent').innerHTML = t.attribution;
     document.getElementById('footerLink').textContent = t.foot;
 
     const isDark = document.body.classList.contains('dark');
