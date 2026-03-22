@@ -548,6 +548,7 @@
             darkMode: true,
             constellations: constellationData,
             availableConstellations: [],
+            quizConstellations: [],
             currentIndex: 0,
             score: 0,
             totalAnswered: 0,
@@ -625,8 +626,8 @@
             document.documentElement.classList.toggle('dark-mode');
             updateThemeButton();
             // Reload current image if quiz is active
-            if (state.quizActive && state.currentIndex < state.availableConstellations.length) {
-                const constellation = state.availableConstellations[state.currentIndex];
+            if (state.quizActive && state.currentIndex < state.quizConstellations.length) {
+                const constellation = state.quizConstellations[state.currentIndex];
                 const imageDir = state.darkMode ? './images-dark' : './images';
                 constellationImage.src = `${imageDir}/${constellation.name}_simplified.jpg`;
             }
@@ -688,6 +689,16 @@
             state.totalAnswered = 0;
             state.streak = 0;
             state.maxStreak = 0;
+
+            // Select 10 random constellations from available pool
+            const quizLength = 10;
+            const availableCount = state.availableConstellations.length;
+            const selectCount = Math.min(quizLength, availableCount);
+
+            // Shuffle and select random constellations
+            let shuffled = [...state.availableConstellations].sort(() => Math.random() - 0.5);
+            state.quizConstellations = shuffled.slice(0, selectCount);
+
             startScreen.classList.add('hidden');
             endScreen.classList.add('hidden');
             quizContent.classList.remove('hidden');
@@ -701,7 +712,7 @@
 
         // Load Question
         function loadQuestion() {
-            if (state.currentIndex >= state.availableConstellations.length) {
+            if (state.currentIndex >= state.quizConstellations.length) {
                 endQuiz();
                 return;
             }
@@ -710,7 +721,7 @@
             feedbackMessage.classList.add('hidden');
             nextBtn.disabled = false;
 
-            const constellation = state.availableConstellations[state.currentIndex];
+            const constellation = state.quizConstellations[state.currentIndex];
             const imageDir = state.darkMode ? './images-dark' : './images';
             const imagePath = `${imageDir}/${constellation.name}_simplified.jpg`;
             constellationImage.src = imagePath;
@@ -719,12 +730,12 @@
             const correctAnswer = constellation;
             let options = [correctAnswer];
 
-            // Add 3 random incorrect options
-            const availableConstellations = state.availableConstellations.filter(c => c.name !== correctAnswer.name);
-            while (options.length < 4 && availableConstellations.length > 0) {
-                const randomIndex = Math.floor(Math.random() * availableConstellations.length);
-                options.push(availableConstellations[randomIndex]);
-                availableConstellations.splice(randomIndex, 1);
+            // Add 3 random incorrect options from available constellations
+            const incorrectOptions = state.availableConstellations.filter(c => c.name !== correctAnswer.name);
+            while (options.length < 4 && incorrectOptions.length > 0) {
+                const randomIndex = Math.floor(Math.random() * incorrectOptions.length);
+                options.push(incorrectOptions[randomIndex]);
+                incorrectOptions.splice(randomIndex, 1);
             }
 
             // Shuffle options
@@ -785,7 +796,7 @@
         // Update Progress
         function updateProgress() {
             scoreDisplay.textContent = `${state.score} / ${state.totalAnswered}`;
-            questionCounter.textContent = `${state.totalAnswered} / ${state.availableConstellations.length}`;
+            questionCounter.textContent = `${state.totalAnswered} / ${state.quizConstellations.length}`;
             streakDisplay.textContent = state.streak;
 
             if (state.totalAnswered > 0) {
