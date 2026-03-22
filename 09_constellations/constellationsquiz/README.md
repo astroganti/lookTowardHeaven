@@ -76,7 +76,9 @@ Each constellation entry contains:
 
 ## Attribution
 
-**Star Field Images:** Derived from Stellarium project constellation graphics
+**Star Field Images:**
+- Derived from Stellarium project constellation graphics
+- Star Chart: https://github.com/dcf21/star-charter
 
 **Constellation Data:**
 - Hemisphere classifications: IAU official constellation positions
