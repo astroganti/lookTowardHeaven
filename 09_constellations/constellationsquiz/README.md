@@ -1,0 +1,97 @@
+# Constellation Identification Quiz / קוויז זיהוי קבוצות כוכבים
+
+An interactive web-based quiz game to test and improve constellation identification skills. Identify star patterns and learn about constellations visible from different latitudes.
+
+## Features
+
+### Core Gameplay
+- **Visual Identification** — Images of constellation star patterns
+- **Multiple Choice** — 4 randomly selected options per question
+- **Real-Time Feedback** — Immediate correctness indication with streaks
+- **Score Tracking** — Overall score, progress counter, and win streak
+
+### Bilingual Support
+- **English & Hebrew** — Full bilingual interface
+- **Proper Layout** — Automatic RTL/LTR adjustment based on language
+
+### Dark & Light Modes
+- **Screen Viewing** — Dark mode for comfortable screen reading
+- **Print Friendly** — Light mode for printing
+
+### Constellation Filtering
+Choose which constellations to quiz on:
+- **All** — All 88 IAU official constellations
+- **Northern** — Constellations primarily above the celestial equator
+- **Southern** — Constellations primarily below the celestial equator
+- **Visible from Israel** — Constellations visible from ~32°N (Israel's latitude)
+
+## How to Play
+
+1. Select which constellation group to quiz on (top of page)
+2. Click "Start Quiz" to begin
+3. View the constellation image and select the correct name from 4 options
+4. Get instant feedback on your answer
+5. Click "Next" to continue to the next constellation
+6. View your final score and restart to play again
+
+## Files
+
+- **`index.html`** — Main quiz application (no dependencies)
+- **`constellations.json`** — Constellation metadata (names, hemisphere, Israel visibility)
+- **`images/`** — 88 constellation star pattern images (derived from Stellarium)
+
+## Data Structure (constellations.json)
+
+Each constellation entry contains:
+```json
+{
+  "name": "Orion",              // English name (matches image filename)
+  "hebrew": "אוריון",            // Hebrew name
+  "hemisphere": "equatorial",    // "northern", "southern", or "equatorial"
+  "israel": true                 // Visible from Israel latitude (~32°N)
+}
+```
+
+## Technical Details
+
+### No External Dependencies
+- Pure HTML5 + CSS3 + vanilla JavaScript
+- No frameworks or libraries required
+- Works offline once loaded
+
+### Responsive Design
+- Mobile-friendly layout
+- Grid and flexbox for adaptive sizing
+- Touch-friendly button sizes
+
+### Typography Standards (per project guidelines)
+- Base font size: 1.05rem
+- Headings use `clamp()` for scaling
+- Minimum text size: 0.88rem for captions
+
+### Accessibility
+- Semantic HTML structure
+- ARIA-compatible language toggles
+- High contrast in both light and dark modes
+
+## Attribution
+
+**Star Field Images:** Derived from Stellarium project constellation graphics
+
+**Constellation Data:**
+- Hemisphere classifications: IAU official constellation positions
+- Israel visibility: Calculated from 32°N latitude and declination ranges
+
+**Project:** Look Toward Heaven / הבט נא השמיימה
+- Author: Gadi Eidelheit / גדי איידלהייט
+- GitHub: https://github.com/gadieid/lookTowardHeaven
+- License: CC BY-NC 4.0
+
+## Future Enhancements
+
+Possible additions:
+- Difficulty levels (outline visible, stars only, etc.)
+- Mythology information for each constellation
+- Time-based challenges
+- Leaderboard/score persistence
+- Mobile app version
