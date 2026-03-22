@@ -731,7 +731,8 @@
             options.forEach(option => {
                 const btn = document.createElement('button');
                 btn.className = 'option-btn';
-                btn.textContent = option.name;
+                // Display name in current language
+                btn.textContent = state.currentLanguage === 'he' ? option.hebrew : option.name;
                 btn.addEventListener('click', () => selectAnswer(btn, option, correctAnswer));
                 optionsContainer.appendChild(btn);
             });
@@ -760,8 +761,9 @@
                 feedbackMessage.textContent = state.currentLanguage === 'en' ? '✓ Correct!' : '✓ נכון!';
             } else {
                 btn.classList.add('incorrect');
+                const correctAnswer = state.currentLanguage === 'he' ? correct.hebrew : correct.name;
                 const correctBtn = Array.from(optionBtns).find(b => {
-                    return b.textContent === correct.name;
+                    return b.textContent === correctAnswer;
                 });
                 if (correctBtn) correctBtn.classList.add('correct');
                 state.streak = 0;
