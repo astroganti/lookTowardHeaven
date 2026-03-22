@@ -620,6 +620,12 @@
             state.darkMode = !state.darkMode;
             document.documentElement.classList.toggle('dark-mode');
             updateThemeButton();
+            // Reload current image if quiz is active
+            if (state.quizActive && state.currentIndex < state.availableConstellations.length) {
+                const constellation = state.availableConstellations[state.currentIndex];
+                const imageDir = state.darkMode ? './images-dark' : './images';
+                constellationImage.src = `${imageDir}/${constellation.name}_simplified.jpg`;
+            }
         });
 
         // Update Language
@@ -701,7 +707,8 @@
             nextBtn.disabled = false;
 
             const constellation = state.availableConstellations[state.currentIndex];
-            const imagePath = `./images/${constellation.name}_simplified.jpg`;
+            const imageDir = state.darkMode ? './images-dark' : './images';
+            const imagePath = `${imageDir}/${constellation.name}_simplified.jpg`;
             constellationImage.src = imagePath;
 
             // Generate options
