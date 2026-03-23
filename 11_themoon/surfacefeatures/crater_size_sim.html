@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lunar Crater Simulator / סימולטור מכתשי ירח</title>
+    <title>Lunar & Earth Crater Simulator / סימולטור מכתשים</title>
     <style>
         :root {
             /* Dark Theme (Default) */
@@ -18,6 +18,7 @@
             --transient-bg: rgba(139, 148, 158, 0.2);
             --transient-border: #8b949e;
             --final-border: #c9d1d9;
+            --surface-color: #8b949e;
             --crosshair: rgba(255, 255, 255, 0.4);
             --legend-bg: rgba(22, 27, 34, 0.8);
             --footer-bg: #090d11;
@@ -36,6 +37,7 @@
             --transient-bg: rgba(175, 184, 193, 0.2);
             --transient-border: #57606a;
             --final-border: #24292f;
+            --surface-color: #57606a;
             --crosshair: rgba(36, 41, 47, 0.4);
             --legend-bg: rgba(255, 255, 255, 0.9);
             --footer-bg: #e1e4e8;
@@ -60,6 +62,7 @@
             background-color: var(--sidebar-bg);
             border-bottom: 1px solid var(--border-color);
             gap: 15px;
+            flex-wrap: wrap;
         }
         .icon-btn {
             background: none;
@@ -72,6 +75,17 @@
             transition: all 0.2s;
         }
         .icon-btn:hover { background-color: var(--card-bg); }
+        .view-toggle {
+            display: flex;
+            background-color: var(--bg-color);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .view-btn {
+            background: none; border: none; padding: 5px 15px; color: var(--text-color); cursor: pointer; font-weight: bold;
+        }
+        .view-btn.active { background-color: var(--accent-color); color: #fff; }
 
         /* App Layout */
         .app-wrapper {
@@ -90,17 +104,17 @@
             box-shadow: 2px 0 10px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
             z-index: 10;
             overflow-y: auto;
             transition: background-color 0.3s;
         }
-        .sidebar h2 { margin-top: 0; color: var(--accent-color); font-size: 22px; }
-        .control-group { display: flex; flex-direction: column; gap: 8px; }
-        label { font-size: 14px; font-weight: 600; }
+        .sidebar h2 { margin-top: 0; margin-bottom: 0; color: var(--accent-color); font-size: 22px; }
+        .control-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 13px; font-weight: 600; }
         input[type="range"] { width: 100%; cursor: pointer; }
-        select { background-color: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; font-family: inherit; }
-        .value-display { font-family: monospace; color: var(--accent-color); font-size: 16px; direction: ltr; display: inline-block; }
+        select { background-color: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; font-family: inherit; font-size: 14px;}
+        .value-display { font-family: monospace; color: var(--accent-color); font-size: 15px; direction: ltr; display: inline-block; }
         
         /* Results Card */
         .results-card {
@@ -108,12 +122,12 @@
             border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 15px;
-            margin-top: 10px;
+            margin-top: 5px;
             transition: background-color 0.3s;
         }
-        .results-card h3 { margin: 0 0 15px 0; font-size: 16px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
-        .result-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
-        .result-value { font-family: monospace; font-weight: bold; color: var(--impactor-color); font-size: 16px; direction: ltr; }
+        .results-card h3 { margin: 0 0 10px 0; font-size: 15px; color: var(--text-color); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .result-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .result-value { font-family: monospace; font-weight: bold; color: var(--impactor-color); font-size: 15px; direction: ltr; }
         .yield-value { color: var(--yield-color); }
         
         /* Export Button */
@@ -141,7 +155,6 @@
             background-color: var(--bg-color);
             transition: background-color 0.3s;
         }
-        /* Made canvas slightly smaller */
         canvas { max-height: 70vh; max-width: 70vw; } 
         
         .legend {
@@ -154,7 +167,7 @@
             border: 1px solid var(--border-color);
             font-size: 12px;
         }
-        [dir="rtl"] .legend { left: auto; right: 30px; } /* Adjust legend for RTL */
+        [dir="rtl"] .legend { left: auto; right: 30px; }
         .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
         .legend-color { width: 12px; height: 12px; border-radius: 50%; }
 
@@ -187,7 +200,7 @@
             font-size: 20px;
             color: var(--impactor-color);
             overflow-x: auto;
-            direction: ltr; /* Formulas always left-to-right */
+            direction: ltr; 
         }
         .highlight { font-weight: bold; color: var(--text-color); }
 
@@ -213,6 +226,10 @@
 <body lang="en" dir="ltr">
 
     <div class="top-nav">
+        <div class="view-toggle">
+            <button id="btnViewTop" class="view-btn active">🔴 Top-Down</button>
+            <button id="btnViewSide" class="view-btn">🔽 Cross-Section</button>
+        </div>
         <button id="btnTheme" class="icon-btn">🌓 Light / Dark</button>
         <button id="btnLang" class="icon-btn">🌐 עברית / English</button>
     </div>
@@ -222,26 +239,46 @@
             <h2 id="ui_title">Impact Parameters</h2>
             
             <div class="control-group">
-                <label id="ui_material">Impactor Material</label>
-                <select id="inpMaterial">
-                    <option value="1000" id="opt_ice">Comet / Ice (1,000 kg/m³)</option>
-                    <option value="3000" selected id="opt_rock">Stony Asteroid (3,000 kg/m³)</option>
-                    <option value="8000" id="opt_iron">Iron Asteroid (8,000 kg/m³)</option>
+                <label id="ui_presets">Famous Impacts</label>
+                <select id="inpPresets">
+                    <option value="custom" id="opt_custom">-- Custom Impact --</option>
+                    <option value="tycho" id="opt_tycho">Tycho Crater (Moon)</option>
+                    <option value="copernicus" id="opt_copernicus">Copernicus Crater (Moon)</option>
+                    <option value="chicxulub" id="opt_chicxulub">Chicxulub Asteroid (Earth)</option>
+                    <option value="barringer" id="opt_barringer">Barringer Meteor Crater (Earth)</option>
                 </select>
             </div>
 
+            <div class="control-group" style="display:flex; flex-direction:row; gap:10px;">
+                <div style="flex:1;">
+                    <label id="ui_body">Target Body</label>
+                    <select id="inpBody" style="width:100%;">
+                        <option value="moon" id="opt_moon">Moon</option>
+                        <option value="earth" id="opt_earth">Earth</option>
+                    </select>
+                </div>
+                <div style="flex:1;">
+                    <label id="ui_material">Material</label>
+                    <select id="inpMaterial" style="width:100%;">
+                        <option value="1000" id="opt_ice">Ice</option>
+                        <option value="3000" selected id="opt_rock">Rock</option>
+                        <option value="8000" id="opt_iron">Iron</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="control-group">
-                <label><span id="ui_diameter">Impactor Diameter:</span> <span id="valDiameter" class="value-display">8.5 km</span></label>
-                <input type="range" id="inpDiameter" min="0.1" max="50" step="0.1" value="8.5">
+                <label><span id="ui_diameter">Diameter:</span> <span id="valDiameter" class="value-display">8.5 km</span></label>
+                <input type="range" id="inpDiameter" min="0.05" max="100" step="0.05" value="8.5">
             </div>
 
             <div class="control-group">
                 <label><span id="ui_velocity">Velocity:</span> <span id="valVelocity" class="value-display">18.0 km/s</span></label>
-                <input type="range" id="inpVelocity" min="10" max="40" step="0.5" value="18">
+                <input type="range" id="inpVelocity" min="10" max="50" step="0.5" value="18">
             </div>
 
             <div class="control-group">
-                <label><span id="ui_angle">Impact Angle:</span> <span id="valAngle" class="value-display">45°</span></label>
+                <label><span id="ui_angle">Angle:</span> <span id="valAngle" class="value-display">45°</span></label>
                 <input type="range" id="inpAngle" min="10" max="90" step="1" value="45">
             </div>
 
@@ -255,13 +292,9 @@
                     <span id="ui_res_final">Final Rim Diameter:</span>
                     <span id="resFinal" class="result-value">0.0 km</span>
                 </div>
-                <div class="result-row" style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 5px;">
+                <div class="result-row" style="border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 4px;">
                     <span id="ui_res_yield">Explosive Yield:</span>
                     <span id="resYield" class="result-value yield-value">0 MT</span>
-                </div>
-                <div class="result-row">
-                    <span id="ui_res_ratio">Scale Ratio:</span>
-                    <span id="resRatio" class="result-value">1:0</span>
                 </div>
             </div>
 
@@ -273,87 +306,66 @@
             <div class="legend">
                 <div class="legend-item"><div class="legend-color" style="background: var(--impactor-color);"></div> <span id="leg_impactor">Impactor</span></div>
                 <div class="legend-item"><div class="legend-color" style="background: var(--transient-bg); border: 1px solid var(--transient-border);"></div> <span id="leg_transient">Transient Crater</span></div>
-                <div class="legend-item"><div class="legend-color" style="border: 2px dashed var(--final-border);"></div> <span id="leg_final">Final Crater Rim</span></div>
+                <div class="legend-item"><div class="legend-color" style="border: 2px dashed var(--final-border);"></div> <span id="leg_final">Final Crater</span></div>
             </div>
         </div>
     </div>
 
     <div class="info-section">
-        
         <div class="info-content lang-en">
-            <h2>The Science of Lunar Craters</h2>
-            <p>When observing the Moon, one of the most striking features is its heavily cratered surface. But how big is the rock that causes a crater like Tycho? For typical impacts on the Moon, the resulting crater is usually <span class="highlight">10 to 20 times larger in diameter</span> than the object that created it. For example, a rocky asteroid measuring 1 kilometer across will generally excavate a lunar crater between 10 and 20 kilometers wide.</p>
-            <p>This ratio isn't a fixed constant. Craters are formed by explosive shockwaves rather than an object simply "punching a hole" into the ground. The immense kinetic energy of the impactor dictates the final size, meaning the object's velocity and mass play just as massive a role as its physical dimensions.</p>
+            <h2>The Science of Impact Craters</h2>
+            <p>For typical impacts, the resulting crater is usually <span class="highlight">10 to 20 times larger in diameter</span> than the object that created it. For example, a rocky asteroid measuring 1 kilometer across will generally excavate a lunar crater between 10 and 20 kilometers wide. Craters are formed by explosive shockwaves rather than an object simply "punching a hole" into the ground. The immense kinetic energy dictates the final size.</p>
 
             <h3>Crater Scaling Laws (Pi-group)</h3>
-            <p>To calculate these values accurately, planetary scientists use <strong>Pi-group scaling laws</strong>. These equations determine the volume of lunar rock displaced by the kinetic energy and shock of the impact. For large impacts on the Moon, the initial "transient" crater diameter (the deep bowl excavated by the immediate blast) is calculated using this formula:</p>
+            <p>To calculate these values, planetary scientists use <strong>Pi-group scaling laws</strong>. The initial "transient" crater diameter (the deep bowl excavated by the immediate blast) is calculated using this formula:</p>
 
             <div class="formula-box">
                 D<sub>tc</sub> = 1.161 &times; (&rho;<sub>i</sub> / &rho;<sub>t</sub>)<sup>1/3</sup> &times; d<sup>0.78</sup> &times; v<sup>0.44</sup> &times; g<sup>-0.22</sup> &times; (sin &theta;)<sup>1/3</sup>
             </div>
 
-            <p>Here is how those variables break down:</p>
             <ul>
-                <li><code>D<sub>tc</sub></code> <strong>(Transient Crater):</strong> The diameter of the initial crater in meters. Gravity eventually causes the steep walls of large craters to slump inward, widening the final rim by an additional ~20%.</li>
-                <li><code>d</code> <strong>(Impactor Diameter):</strong> The physical size of the incoming meteoroid or asteroid in meters.</li>
-                <li><code>v</code> <strong>(Impact Velocity):</strong> The speed at which the object strikes the surface in meters per second. On the Moon, this averages around 15 to 20 km/s.</li>
-                <li><code>g</code> <strong>(Surface Gravity):</strong> The gravitational pull of the Moon (1.62 m/s&sup2;). Lower gravity allows excavated material to be thrown further, creating wider craters than on Earth.</li>
-                <li><code>&theta;</code> <strong>(Impact Angle):</strong> The angle at which the object strikes. Most impacts occur at roughly 45&deg;.</li>
+                <li><code>D<sub>tc</sub></code> <strong>(Transient Crater):</strong> The initial crater diameter. Gravity causes steep walls to slump inward, widening the final rim by an additional ~20%.</li>
+                <li><code>d</code> & <code>v</code> <strong>(Diameter & Velocity):</strong> The size (m) and speed (m/s) of the incoming asteroid.</li>
+                <li><code>g</code> <strong>(Surface Gravity):</strong> The gravitational pull of the target body. Earth's gravity (9.81 m/s&sup2;) is six times stronger than the Moon's (1.62 m/s&sup2;). Higher gravity actively fights the blast, resulting in smaller craters for the exact same impactor.</li>
+                <li><code>&rho;<sub>i</sub> / &rho;<sub>t</sub></code> <strong>(Density Ratio):</strong> The density of the impactor compared to the target crust. Iron asteroids (&sim;8000 kg/m&sup3;) punch much harder than icy comets (&sim;1000 kg/m&sup3;).</li>
             </ul>
+            
+            <h3>Cross-Section: Depth & Rebound</h3>
+            <p>If you switch to the <strong>Cross-Section View</strong> in the simulator, you will see two crater profiles. The <em>Transient Crater</em> is the initial shockwave cavity—a very deep, simple bowl (depth is roughly 1/3 of its diameter).</p>
+            <p>However, rock behaves like a fluid under such immense pressure. Within minutes, the floor of the crater rebounds upwards, and the steep walls collapse inwards. This creates a much wider, shallower <em>Final Crater</em>.</p>
 
-            <h3>The Role of Density (&rho;)</h3>
-            <p>The formula heavily relies on the ratio between the density of the impactor (<code>&rho;<sub>i</sub></code>) and the density of the target rock (<code>&rho;<sub>t</sub></code>). In this simulation, the target density for the lunar crust is set to a constant <strong>2,800 kg/m&sup3;</strong>. While solid lunar basalt can be denser, billions of years of impacts have heavily fractured the upper crust (creating a "megaregolith"), which lowers the overall bulk density.</p>
-            <p>The impactor density, however, varies wildly depending on what the object is made of:</p>
-            <ul>
-                <li><strong>Comets / Ice (1,000 kg/m&sup3;):</strong> Highly porous and light. They carry less mass for their size, resulting in smaller craters.</li>
-                <li><strong>Stony Asteroids (3,000 kg/m&sup3;):</strong> The most common type of impactor, made of silicate minerals.</li>
-                <li><strong>Iron Asteroids (8,000 kg/m&sup3;):</strong> Extremely dense, solid metallic objects. An iron asteroid will punch a significantly larger crater than an icy comet of the exact same size and speed.</li>
-            </ul>
-
-            <h3>Kinetic Energy and Explosive Yield</h3>
-            <p>To find the explosive yield of an impact, we first calculate the kinetic energy (KE) of the object using the standard physics equation:</p>
-            <div class="formula-box" style="font-size: 24px;">
-                KE = &frac12; m v&sup2;
-            </div>
-            <p>To find the mass (<code>m</code>) in kilograms, we calculate the volume of the spherical impactor (V = <sup>4</sup>&frasl;<sub>3</sub> &pi; r&sup3;) and multiply it by its density. The velocity (<code>v</code>) must be in meters per second. The result is the total energy in Joules. Because Joules are too small a unit to easily comprehend for astronomical impacts, scientists convert this energy into <strong>Megatons of TNT</strong> (where 1 Megaton &approx; 4.184 &times; 10<sup>15</sup> Joules).</p>
+            <h3>The Formation of Central Peaks</h3>
+            <p>Notice how large craters like Tycho have a mountain right in the middle? This is called a "central peak."</p>
+            <p>When a massive asteroid strikes, the intense pressure momentarily forces the solid rock to act elastically. Just like a drop of water creating a rebound splash when it hits a puddle, the highly compressed rock at the bottom of the crater bounces back up immediately after the initial shockwave passes.</p>
+            <p>On the Moon, this elastic rebound usually creates a visible central peak for any crater larger than roughly 15 to 20 kilometers in diameter. Smaller impacts (like the Barringer Meteor Crater preset on Earth) lack the energy to cause this massive rebound, simply leaving a bowl-shaped hole known as a "simple crater."</p>
         </div>
 
         <div class="info-content lang-he">
-            <h2>המדע שמאחורי מכתשי הירח</h2>
-            <p>כאשר מתבוננים בירח, אחד המאפיינים הבולטים ביותר הוא פני השטח מרובי המכתשים שלו. אבל מהו גודל הסלע שיוצר מכתש כמו טיכו (Tycho)? עבור פגיעות אופייניות בירח, המכתש שנוצר הוא בדרך כלל <span class="highlight">גדול פי 10 עד 20 בקוטרו</span> מהעצם שיצר אותו. לדוגמה, אסטרואיד סלעי בקוטר של קילומטר אחד יחפור בדרך כלל מכתש ירחי ברוחב של 10 עד 20 קילומטרים.</p>
-            <p>יחס זה אינו קבוע. מכתשים נוצרים על ידי גלי הדף נפיצים ולא על ידי עצם שפשוט "מנקב חור" באדמה. האנרגיה הקינטית העצומה של הפוגע היא זו שמכתיבה את הגודל הסופי, כלומר, המהירות והמסה של העצם משחקות תפקיד לא פחות משמעותי ממידותיו הפיזיות.</p>
+            <h2>המדע שמאחורי מכתשי פגיעה</h2>
+            <p>עבור פגיעות אופייניות, המכתש שנוצר הוא בדרך כלל <span class="highlight">גדול פי 10 עד 20 בקוטרו</span> מהעצם שיצר אותו. לדוגמה, אסטרואיד סלעי בקוטר של קילומטר אחד יחפור מכתש ברוחב של 10 עד 20 קילומטרים. מכתשים נוצרים על ידי גלי הדף נפיצים ולא על ידי עצם שפשוט "מנקב חור" באדמה. האנרגיה הקינטית העצומה היא זו שמכתיבה את הגודל הסופי.</p>
 
-            <h3>חוקי קנה מידה של מכתשים (Pi-group)</h3>
-            <p>כדי לחשב ערכים אלו במדויק, מדענים פלנטריים משתמשים ב<strong>חוקי קנה מידה של קבוצת פאי (Pi-group)</strong>. משוואות אלו קובעות את נפח סלע הירח שנעקר על ידי האנרגיה הקינטית וההדף של הפגיעה. עבור פגיעות גדולות בירח, קוטר המכתש ה"זמני" (הקערה העמוקה שנחפרת על ידי הפיצוץ המיידי) מחושב באמצעות המשוואה הבאה:</p>
+            <h3>חוקי קנה מידה (Pi-group)</h3>
+            <p>כדי לחשב ערכים אלו, מדענים פלנטריים משתמשים ב<strong>חוקי קנה מידה של קבוצת פאי (Pi-group)</strong>. קוטר המכתש ה"זמני" (הקערה העמוקה שנחפרת על ידי הפיצוץ המיידי) מחושב באמצעות המשוואה הבאה:</p>
 
             <div class="formula-box" dir="ltr">
                 D<sub>tc</sub> = 1.161 &times; (&rho;<sub>i</sub> / &rho;<sub>t</sub>)<sup>1/3</sup> &times; d<sup>0.78</sup> &times; v<sup>0.44</sup> &times; g<sup>-0.22</sup> &times; (sin &theta;)<sup>1/3</sup>
             </div>
 
-            <p>כך מתחלקים המשתנים הללו:</p>
             <ul>
-                <li><code dir="ltr">D<sub>tc</sub></code> <strong>(מכתש זמני):</strong> קוטר המכתש הראשוני במטרים. כוח המשיכה גורם בסופו של דבר לקירות התלולים של מכתשים גדולים לקרוס פנימה, מה שמרחיב את השפה הסופית בכ-20% נוספים.</li>
-                <li><code dir="ltr">d</code> <strong>(קוטר הפוגע):</strong> הגודל הפיזי של המטאורואיד או האסטרואיד הפוגע, במטרים.</li>
-                <li><code dir="ltr">v</code> <strong>(מהירות פגיעה):</strong> המהירות בה העצם פוגע בפני השטח, במטרים לשנייה. על הירח, הממוצע נע סביב 15 עד 20 ק"מ לשנייה.</li>
-                <li><code dir="ltr">g</code> <strong>(כוח משיכה):</strong> המשיכה הכבידתית של פני הירח (1.62 מטר/שנייה בריבוע). כוח המשיכה הנמוך מאפשר לחומר העקור להיזרק רחוק יותר, וליצור מכתשים רחבים יותר מאשר בכדור הארץ.</li>
-                <li><code dir="ltr">&theta;</code> <strong>(זווית פגיעה):</strong> הזווית בה העצם פוגע. רוב הפגיעות מתרחשות בזווית של כ-45 מעלות.</li>
+                <li><code dir="ltr">D<sub>tc</sub></code> <strong>(מכתש זמני):</strong> קוטר המכתש הראשוני. כוח המשיכה גורם לקירות לקרוס פנימה, מה שמרחיב את השפה הסופית בכ-20%.</li>
+                <li><code dir="ltr">d</code> ו- <code dir="ltr">v</code> <strong>(קוטר ומהירות):</strong> הגודל (במטרים) והמהירות (מטר/שנייה) של האסטרואיד הפוגע.</li>
+                <li><code dir="ltr">g</code> <strong>(כוח משיכה):</strong> המשיכה הכבידתית של גוף המטרה. כוח המשיכה של כדור הארץ (9.81) חזק פי שישה מזה של הירח (1.62). כוח משיכה חזק יותר נאבק בהדף הפיצוץ, וכתוצאה מכך נוצרים מכתשים קטנים יותר עבור אותו פוגע בדיוק.</li>
+                <li><code dir="ltr">&rho;<sub>i</sub> / &rho;<sub>t</sub></code> <strong>(יחס צפיפות):</strong> צפיפות הפוגע בהשוואה לקרום המטרה. אסטרואידים מברזל יוצרים פגיעה חזקה בהרבה משביטי קרח קלים.</li>
             </ul>
 
-            <h3>תפקיד הצפיפות (&rho;)</h3>
-            <p>הנוסחה מסתמכת במידה רבה על היחס בין צפיפות הפוגע (<code dir="ltr">&rho;<sub>i</sub></code>) לצפיפות סלע המטרה (<code dir="ltr">&rho;<sub>t</sub></code>). בסימולציה זו, צפיפות המטרה של קרום הירח מוגדרת כקבוע של <strong>2,800 ק"ג/מ"ק</strong>. למרות שבזלת ירחית מוצקה יכולה להיות צפופה יותר, מיליארדי שנות פגיעות ריסקו וסדקו קשות את הקרום העליון (ויצרו "מגה-רגולית"), מה שמוריד את צפיפות הנפח הכוללת.</p>
-            <p>לעומת זאת, צפיפות הפוגע משתנה באופן קיצוני בהתאם לחומר ממנו הוא עשוי:</p>
-            <ul>
-                <li><strong>שביטים / קרח (1,000 ק"ג/מ"ק):</strong> נקבוביים וקלים מאוד. הם נושאים פחות מסה ביחס לגודלם, מה שמוביל למכתשים קטנים יותר.</li>
-                <li><strong>אסטרואידים סלעיים (3,000 ק"ג/מ"ק):</strong> הסוג הנפוץ ביותר של פוגעים, עשויים ממינרלים סיליקטיים.</li>
-                <li><strong>אסטרואידים מברזל (8,000 ק"ג/מ"ק):</strong> עצמים מתכתיים מוצקים וצפופים במיוחד. אסטרואיד ברזל יחפור מכתש גדול משמעותית משביט קרח באותו גודל ומהירות בדיוק.</li>
-            </ul>
+            <h3>חתך צד: עומק ותגובת הקרקע</h3>
+            <p>אם תעברו ל<strong>מבט חתך צד</strong> (Cross-Section) בסימולטור, תראו שני פרופילים של מכתש. <em>המכתש הזמני</em> הוא חלל גל ההלם הראשוני - קערה עמוקה מאוד (עומק של כשליש מהקוטר).</p>
+            <p>עם זאת, תחת לחץ עצום, סלע מתנהג כמו נוזל. תוך דקות ספורות, רצפת המכתש קופצת חזרה כלפי מעלה, והקירות התלולים קורסים פנימה. זה יוצר <em>מכתש סופי</em> רחב ורדוד בהרבה.</p>
 
-            <h3>אנרגיה קינטית ועוצמת פיצוץ</h3>
-            <p>כדי למצוא את עוצמת הפיצוץ (תפוקת האנרגיה) של הפגיעה, אנו מחשבים תחילה את האנרגיה הקינטית (KE) של העצם באמצעות משוואת הפיזיקה הסטנדרטית:</p>
-            <div class="formula-box" dir="ltr" style="font-size: 24px;">
-                KE = &frac12; m v&sup2;
-            </div>
-            <p>כדי למצוא את המסה (<code dir="ltr">m</code>) בקילוגרמים, אנו מחשבים את נפח הפוגע הכדורי (V = <sup>4</sup>&frasl;<sub>3</sub> &pi; r&sup3;) ומכפילים אותו בצפיפותו. המהירות (<code dir="ltr">v</code>) חייבת להיות במטרים לשנייה. התוצאה היא האנרגיה הכוללת בג'אול. מכיוון שג'אול היא יחידה קטנה מדי לתפיסה נוחה של פגיעות אסטרונומיות, מדענים ממירים את האנרגיה הזו ל<strong>מגה-טון של TNT</strong> (כאשר מגה-טון 1 שווה בערך ל- 4.184 &times; 10<sup>15</sup> ג'אול).</p>
+            <h3>היווצרות פסגות מרכזיות (Central Peaks)</h3>
+            <p>שמתם לב שלמכתשים מורכבים וגדולים כמו טיכו יש הר ממש באמצע? זה נקרא "פסגה מרכזית".</p>
+            <p>כאשר אסטרואיד מסיבי פוגע, הלחץ העצום מאלץ רגעית את הסלע המוצק להתנהג בצורה אלסטית. בדיוק כפי שטיפת מים יוצרת התזת חזרה (ריבאונד) כשהיא פוגעת בשלולית, הסלע הדחוס בתחתית המכתש קופץ חזרה למעלה מיד לאחר שגל ההדף הראשוני חולף.</p>
+            <p>על הירח, תגובה אלסטית זו יוצרת לרוב פסגה מרכזית בולטת עבור כל מכתש שקוטרו גדול מכ-15 עד 20 קילומטרים. לפגיעות קטנות יותר (כמו מכתש ברינגר בכדור הארץ בסימולטור) חסרה האנרגיה הנדרשת כדי לגרום לריבאונד מסיבי זה, והן פשוט משאירות חור בצורת קערה המכונה "מכתש פשוט" (Simple Crater).</p>
         </div>
     </div>
 
@@ -367,6 +379,8 @@
         const ctx = canvas.getContext('2d');
 
         // Inputs
+        const inpPresets = document.getElementById('inpPresets');
+        const inpBody = document.getElementById('inpBody');
         const inpMaterial = document.getElementById('inpMaterial');
         const inpDiameter = document.getElementById('inpDiameter');
         const inpVelocity = document.getElementById('inpVelocity');
@@ -380,101 +394,127 @@
         const resTransient = document.getElementById('resTransient');
         const resFinal = document.getElementById('resFinal');
         const resYield = document.getElementById('resYield');
-        const resRatio = document.getElementById('resRatio');
         
+        // Buttons
         const btnExport = document.getElementById('btnExport');
         const btnTheme = document.getElementById('btnTheme');
         const btnLang = document.getElementById('btnLang');
+        const btnViewTop = document.getElementById('btnViewTop');
+        const btnViewSide = document.getElementById('btnViewSide');
 
         // State
         let currentLang = 'en';
         let isDark = true;
+        let viewMode = 'top'; // 'top' or 'side'
 
-        // Constants
-        const G_LUNAR = 1.62;
-        const RHO_TARGET = 2800;
+        // Data Physics
+        const BODIES = {
+            'moon': { g: 1.62, rho: 2800 },
+            'earth': { g: 9.81, rho: 2700 }
+        };
         const JOULES_PER_MEGATON = 4.184e15;
 
-        // Translations
+        // Presets Logic
+        const IMPACT_PRESETS = {
+            'tycho': { body: 'moon', mat: '3000', d: 8.5, v: 18, a: 45 },
+            'copernicus': { body: 'moon', mat: '3000', d: 10, v: 16, a: 45 },
+            'chicxulub': { body: 'earth', mat: '3000', d: 10.6, v: 20, a: 60 },
+            'barringer': { body: 'earth', mat: '8000', d: 0.05, v: 12, a: 45 }
+        };
+
+        // Translations Dictionary
         const dict = {
             'en': {
-                ui_title: 'Impact Parameters',
-                ui_material: 'Impactor Material',
-                opt_ice: 'Comet / Ice (1,000 kg/m³)',
-                opt_rock: 'Stony Asteroid (3,000 kg/m³)',
-                opt_iron: 'Iron Asteroid (8,000 kg/m³)',
-                ui_diameter: 'Impactor Diameter:',
-                ui_velocity: 'Velocity:',
-                ui_angle: 'Impact Angle:',
-                ui_results_title: 'Calculated Dimensions',
-                ui_res_transient: 'Transient Crater:',
-                ui_res_final: 'Final Rim Diameter:',
-                ui_res_yield: 'Explosive Yield:',
-                ui_res_ratio: 'Scale Ratio:',
-                btnExport: 'Export Canvas as PNG',
-                leg_impactor: 'Impactor',
-                leg_transient: 'Transient Crater',
-                leg_final: 'Final Crater Rim',
-                scale_text: 'Scale',
-                final_rim_text: 'Final Rim'
+                ui_title: 'Impact Parameters', ui_presets: 'Famous Impacts',
+                opt_custom: '-- Custom Impact --', opt_tycho: 'Tycho Crater (Moon)',
+                opt_copernicus: 'Copernicus Crater (Moon)', opt_chicxulub: 'Chicxulub Asteroid (Earth)',
+                opt_barringer: 'Barringer Meteor Crater (Earth)',
+                ui_body: 'Target Body', opt_moon: 'Moon', opt_earth: 'Earth',
+                ui_material: 'Material', opt_ice: 'Ice (1000)', opt_rock: 'Rock (3000)', opt_iron: 'Iron (8000)',
+                ui_diameter: 'Diameter:', ui_velocity: 'Velocity:', ui_angle: 'Angle:',
+                ui_results_title: 'Calculated Dimensions', ui_res_transient: 'Transient Crater:',
+                ui_res_final: 'Final Rim Diameter:', ui_res_yield: 'Explosive Yield:',
+                btnExport: 'Export Canvas as PNG', leg_impactor: 'Impactor',
+                leg_transient: 'Transient Crater', leg_final: 'Final Crater',
+                scale_text: 'Scale', final_rim_text: 'Final Rim',
+                view_top: '🔴 Top-Down', view_side: '🔽 Cross-Section'
             },
             'he': {
-                ui_title: 'פרמטרי פגיעה',
-                ui_material: 'חומר הפוגע',
-                opt_ice: 'שביט / קרח (1,000 kg/m³)',
-                opt_rock: 'אסטרואיד סלעי (3,000 kg/m³)',
-                opt_iron: 'אסטרואיד ברזל (8,000 kg/m³)',
-                ui_diameter: 'קוטר הפוגע:',
-                ui_velocity: 'מהירות:',
-                ui_angle: 'זווית פגיעה:',
-                ui_results_title: 'מידות מחושבות',
-                ui_res_transient: 'מכתש זמני:',
-                ui_res_final: 'קוטר שפה סופי:',
-                ui_res_yield: 'עוצמת פיצוץ:',
-                ui_res_ratio: 'יחס קנה מידה:',
-                btnExport: 'ייצא תמונה כ-PNG',
-                leg_impactor: 'פוגע',
-                leg_transient: 'מכתש זמני',
-                leg_final: 'שפת מכתש סופית',
-                scale_text: 'קנה מידה',
-                final_rim_text: 'שפה סופית'
+                ui_title: 'פרמטרי פגיעה', ui_presets: 'אירועים מפורסמים',
+                opt_custom: '-- מותאם אישית --', opt_tycho: 'מכתש טיכו (ירח)',
+                opt_copernicus: 'מכתש קופרניקוס (ירח)', opt_chicxulub: 'אסטרואיד צ\'יקשולוב (כדור הארץ)',
+                opt_barringer: 'מכתש ברינגר (כדור הארץ)',
+                ui_body: 'גוף מטרה', opt_moon: 'ירח', opt_earth: 'כדור הארץ',
+                ui_material: 'חומר הפוגע', opt_ice: 'קרח (1000)', opt_rock: 'סלע (3000)', opt_iron: 'ברזל (8000)',
+                ui_diameter: 'קוטר:', ui_velocity: 'מהירות:', ui_angle: 'זווית:',
+                ui_results_title: 'מידות מחושבות', ui_res_transient: 'מכתש זמני:',
+                ui_res_final: 'קוטר שפה סופי:', ui_res_yield: 'עוצמת פיצוץ:',
+                btnExport: 'ייצא תמונה כ-PNG', leg_impactor: 'פוגע',
+                leg_transient: 'מכתש זמני', leg_final: 'שפת מכתש',
+                scale_text: 'קנה מידה', final_rim_text: 'שפה סופית',
+                view_top: '🔴 מבט על', view_side: '🔽 חתך צד'
             }
         };
 
-        const formatter = new Intl.NumberFormat('en-US', {
-            notation: "compact", compactDisplay: "short", maximumFractionDigits: 1
-        });
+        const formatter = new Intl.NumberFormat('en-US', { notation: "compact", compactDisplay: "short", maximumFractionDigits: 1 });
 
-        // Toggle Theme
+        // Event Listeners for UI Toggles
         btnTheme.addEventListener('click', () => {
             isDark = !isDark;
             document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            calculateCrater(); // Redraw canvas with new colors
+            calculateCrater();
         });
 
-        // Toggle Language
         btnLang.addEventListener('click', () => {
             currentLang = currentLang === 'en' ? 'he' : 'en';
             document.body.setAttribute('lang', currentLang);
             document.body.setAttribute('dir', currentLang === 'he' ? 'rtl' : 'ltr');
             
-            // Apply Translations
             const t = dict[currentLang];
-            for (let id in t) {
-                const el = document.getElementById(id);
-                if (el) el.textContent = t[id];
-            }
-            calculateCrater(); // Redraw canvas text
+            for (let id in t) { const el = document.getElementById(id); if (el) el.textContent = t[id]; }
+            
+            btnViewTop.textContent = t.view_top;
+            btnViewSide.textContent = t.view_side;
+            calculateCrater();
         });
+
+        btnViewTop.addEventListener('click', () => { viewMode = 'top'; btnViewTop.classList.add('active'); btnViewSide.classList.remove('active'); calculateCrater(); });
+        btnViewSide.addEventListener('click', () => { viewMode = 'side'; btnViewSide.classList.add('active'); btnViewTop.classList.remove('active'); calculateCrater(); });
+
+        // Preset Handler
+        inpPresets.addEventListener('change', (e) => {
+            const key = e.target.value;
+            if (IMPACT_PRESETS[key]) {
+                const p = IMPACT_PRESETS[key];
+                inpBody.value = p.body;
+                inpMaterial.value = p.mat;
+                inpDiameter.value = p.d;
+                inpVelocity.value = p.v;
+                inpAngle.value = p.a;
+            }
+            calculateCrater();
+        });
+
+        // Clear preset to "custom" if user manually changes a slider
+        const setCustom = () => { inpPresets.value = 'custom'; calculateCrater(); };
+        inpBody.addEventListener('change', setCustom);
+        inpMaterial.addEventListener('change', setCustom);
+        inpDiameter.addEventListener('input', setCustom);
+        inpVelocity.addEventListener('input', setCustom);
+        inpAngle.addEventListener('input', setCustom);
 
         function calculateCrater() {
             const d_km = parseFloat(inpDiameter.value);
             const v_km_s = parseFloat(inpVelocity.value);
             const angle_deg = parseFloat(inpAngle.value);
             const rho_impactor = parseFloat(inpMaterial.value);
+            
+            const targetBody = BODIES[inpBody.value];
+            const g_target = targetBody.g;
+            const rho_target = targetBody.rho;
 
-            // Update UI Labels
-            valDiameter.textContent = d_km.toFixed(1) + " km";
+            // UI Labels
+            valDiameter.textContent = d_km.toFixed(2) + " km";
             valVelocity.textContent = v_km_s.toFixed(1) + " km/s";
             valAngle.textContent = angle_deg + "°";
 
@@ -482,93 +522,137 @@
             const v_m_s = v_km_s * 1000;
             const angle_rad = angle_deg * (Math.PI / 180);
 
-            // Yield
-            const radius_m = d_m / 2;
-            const volume_m3 = (4/3) * Math.PI * Math.pow(radius_m, 3);
+            // Yield Calculation
+            const volume_m3 = (4/3) * Math.PI * Math.pow(d_m / 2, 3);
             const mass_kg = volume_m3 * rho_impactor;
             const ke_joules = 0.5 * mass_kg * Math.pow(v_m_s, 2);
             const yield_mt = ke_joules / JOULES_PER_MEGATON;
 
-            // Pi-group
-            const density_ratio = Math.pow((rho_impactor / RHO_TARGET), 1/3);
+            // Pi-group Scaling
+            const density_ratio = Math.pow((rho_impactor / rho_target), 1/3);
             const d_comp = Math.pow(d_m, 0.78);
             const v_comp = Math.pow(v_m_s, 0.44);
-            const g_comp = Math.pow(G_LUNAR, -0.22);
+            const g_comp = Math.pow(g_target, -0.22);
             const angle_comp = Math.pow(Math.sin(angle_rad), 1/3);
 
             const d_tc_m = 1.161 * density_ratio * d_comp * v_comp * g_comp * angle_comp;
             const d_tc_km = d_tc_m / 1000;
             const d_final_km = d_tc_km * 1.20;
 
-            // Update Result UI
+            // Update DOM
             resTransient.textContent = d_tc_km.toFixed(1) + " km";
             resFinal.textContent = d_final_km.toFixed(1) + " km";
             resYield.textContent = formatter.format(yield_mt) + " MT";
-            resRatio.textContent = "1 : " + (d_final_km / d_km).toFixed(1);
 
-            drawSimulation(d_km, d_tc_km, d_final_km);
+            if (viewMode === 'top') {
+                drawTopDown(d_km, d_tc_km, d_final_km);
+            } else {
+                drawCrossSection(d_km, d_tc_km, d_final_km);
+            }
         }
 
-        function drawSimulation(impactor_km, transient_km, final_km) {
-            // Get CSS variables for colors to match current theme
+        function getThemeColors() {
             const style = getComputedStyle(document.body);
-            const bgColor = style.getPropertyValue('--bg-color').trim();
-            const finalBorder = style.getPropertyValue('--final-border').trim();
-            const transientBg = style.getPropertyValue('--transient-bg').trim();
-            const transientBorder = style.getPropertyValue('--transient-border').trim();
-            const impactorColor = style.getPropertyValue('--impactor-color').trim();
-            const crosshairColor = style.getPropertyValue('--crosshair').trim();
-            const textColor = style.getPropertyValue('--text-color').trim();
+            return {
+                bg: style.getPropertyValue('--bg-color').trim(),
+                finalBorder: style.getPropertyValue('--final-border').trim(),
+                transientBg: style.getPropertyValue('--transient-bg').trim(),
+                transientBorder: style.getPropertyValue('--transient-border').trim(),
+                impactorColor: style.getPropertyValue('--impactor-color').trim(),
+                crosshairColor: style.getPropertyValue('--crosshair').trim(),
+                textColor: style.getPropertyValue('--text-color').trim(),
+                surfaceColor: style.getPropertyValue('--surface-color').trim()
+            };
+        }
 
-            ctx.fillStyle = bgColor;
+        function drawTopDown(impactor_km, transient_km, final_km) {
+            const c = getThemeColors();
+            ctx.fillStyle = c.bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
+            const centerX = canvas.width / 2; const centerY = canvas.height / 2;
+            const pixelsPerKm = (canvas.width / 2 - 50) / (final_km / 2); 
 
-            const maxRadiusKm = final_km / 2;
-            const pixelsPerKm = (canvas.width / 2 - 50) / maxRadiusKm; 
-
-            const r_impactor = (impactor_km / 2) * pixelsPerKm;
+            const r_impactor = Math.max((impactor_km / 2) * pixelsPerKm, 2);
             const r_transient = (transient_km / 2) * pixelsPerKm;
             const r_final = (final_km / 2) * pixelsPerKm;
 
-            // 1. Draw Final Crater
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, r_final, 0, 2 * Math.PI);
-            ctx.strokeStyle = finalBorder;
-            ctx.setLineDash([12, 12]);
-            ctx.lineWidth = 3;
-            ctx.stroke();
-            ctx.setLineDash([]); 
+            // Final
+            ctx.beginPath(); ctx.arc(centerX, centerY, r_final, 0, 2 * Math.PI);
+            ctx.strokeStyle = c.finalBorder; ctx.setLineDash([12, 12]); ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); 
 
-            // 2. Draw Transient Crater
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, r_transient, 0, 2 * Math.PI);
-            ctx.fillStyle = transientBg;
-            ctx.fill();
-            ctx.strokeStyle = transientBorder;
-            ctx.lineWidth = 2;
-            ctx.stroke();
+            // Transient
+            ctx.beginPath(); ctx.arc(centerX, centerY, r_transient, 0, 2 * Math.PI);
+            ctx.fillStyle = c.transientBg; ctx.fill(); ctx.strokeStyle = c.transientBorder; ctx.lineWidth = 2; ctx.stroke();
 
-            // 3. Draw Impactor
-            const draw_r_impactor = Math.max(r_impactor, 3); 
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, draw_r_impactor, 0, 2 * Math.PI);
-            ctx.fillStyle = impactorColor;
-            ctx.fill();
+            // Impactor
+            ctx.beginPath(); ctx.arc(centerX, centerY, r_impactor, 0, 2 * Math.PI);
+            ctx.fillStyle = c.impactorColor; ctx.fill();
             
-            // Draw center crosshairs
-            ctx.beginPath();
-            ctx.moveTo(centerX - 15, centerY);
-            ctx.lineTo(centerX + 15, centerY);
-            ctx.moveTo(centerX, centerY - 15);
-            ctx.lineTo(centerX, centerY + 15);
-            ctx.strokeStyle = crosshairColor;
-            ctx.lineWidth = 1;
-            ctx.stroke();
+            // Crosshairs
+            ctx.beginPath(); ctx.moveTo(centerX - 15, centerY); ctx.lineTo(centerX + 15, centerY);
+            ctx.moveTo(centerX, centerY - 15); ctx.lineTo(centerX, centerY + 15);
+            ctx.strokeStyle = c.crosshairColor; ctx.lineWidth = 1; ctx.stroke();
             
-            // Draw Scale Text on Canvas
+            drawScaleText(final_km, impactor_km, c.textColor);
+        }
+
+        function drawCrossSection(impactor_km, transient_km, final_km) {
+            const c = getThemeColors();
+            ctx.fillStyle = c.bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2; 
+            const surfaceY = canvas.height / 2.5; // Offset surface slightly up
+            const pixelsPerKm = (canvas.width / 2 - 50) / (final_km / 2);
+
+            const r_impactor = Math.max((impactor_km / 2) * pixelsPerKm, 2);
+            const r_transient = (transient_km / 2) * pixelsPerKm;
+            const r_final = (final_km / 2) * pixelsPerKm;
+
+            // Simplified Depths: Transient is ~1/3 of D. Final is shallower.
+            const depth_transient = (transient_km / 2.8) * pixelsPerKm; 
+            const depth_final = Math.min(final_km / 5, Math.pow(final_km, 0.4) * 1.5) * pixelsPerKm;
+
+            // Draw Ground / Surface Line
+            ctx.beginPath(); ctx.moveTo(0, surfaceY); ctx.lineTo(canvas.width, surfaceY);
+            ctx.strokeStyle = c.surfaceColor; ctx.lineWidth = 2; ctx.stroke();
+
+            // Final Crater Curve (Solid)
+            ctx.beginPath();
+            ctx.ellipse(centerX, surfaceY, r_final, depth_final, 0, 0, Math.PI);
+            ctx.strokeStyle = c.finalBorder; ctx.lineWidth = 4; ctx.stroke();
+            
+            // Central Peak (If complex crater)
+            const isComplex = (inpBody.value === 'moon' && final_km > 15) || (inpBody.value === 'earth' && final_km > 3);
+            if(isComplex) {
+                ctx.beginPath();
+                ctx.moveTo(centerX - (r_final * 0.15), surfaceY + depth_final - 2);
+                ctx.lineTo(centerX, surfaceY + (depth_final * 0.4));
+                ctx.lineTo(centerX + (r_final * 0.15), surfaceY + depth_final - 2);
+                ctx.strokeStyle = c.finalBorder; ctx.lineWidth = 3; ctx.stroke();
+            }
+
+            // Transient Crater Curve (Dashed)
+            ctx.beginPath();
+            ctx.ellipse(centerX, surfaceY, r_transient, depth_transient, 0, 0, Math.PI);
+            ctx.strokeStyle = c.transientBorder; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = c.transientBg; ctx.fill();
+
+            // Impactor (Falling above surface)
+            ctx.beginPath();
+            ctx.arc(centerX, surfaceY - r_impactor - 30, r_impactor, 0, 2 * Math.PI);
+            ctx.fillStyle = c.impactorColor; ctx.fill();
+
+            // Motion Lines
+            ctx.beginPath();
+            ctx.moveTo(centerX, surfaceY - r_impactor - 60); ctx.lineTo(centerX, surfaceY - r_impactor - 35);
+            ctx.strokeStyle = c.impactorColor; ctx.lineWidth = 2; ctx.stroke();
+
+            drawScaleText(final_km, impactor_km, c.textColor);
+        }
+
+        function drawScaleText(final_km, impactor_km, textColor) {
             ctx.fillStyle = textColor;
             ctx.font = '16px monospace';
             const t = dict[currentLang];
@@ -584,18 +668,12 @@
             const dataURL = canvas.toDataURL('image/png');
             const link = document.createElement('a');
             link.download = `crater_sim_${valDiameter.textContent.replace(' ', '')}.png`;
-            link.href = dataURL;
-            link.click();
+            link.href = dataURL; link.click();
         });
 
-        // Event Listeners
-        inpMaterial.addEventListener('change', calculateCrater);
-        inpDiameter.addEventListener('input', calculateCrater);
-        inpVelocity.addEventListener('input', calculateCrater);
-        inpAngle.addEventListener('input', calculateCrater);
-
-        // Initial Calculation
-        calculateCrater();
+        // Initialize
+        inpPresets.value = 'tycho';
+        inpPresets.dispatchEvent(new Event('change'));
     </script>
 </body>
 </html>
