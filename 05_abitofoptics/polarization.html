@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קיטוב האור</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg:       #ffffff;
+            --text:     #2c3e50;
+            --heading:  #1a252f;
+            --sec-bg:   #f8f9fa;
+            --sec-bdr:  #dee2e6;
+            --glow:     none;
+            --accent:   #3498db;
+            --btn-bg:   #2c3e50;
+            --btn-txt:  #ffffff;
+            --canv-bg:  #eef2f7;
+            --note:     #6c757d;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            transition: background-color .4s, color .4s;
+        }
+
+        body.dark {
+            --bg:       #0b0f19;
+            --text:     #e0f7fa;
+            --heading:  #ffffff;
+            --sec-bg:   #131b2a;
+            --sec-bdr:  #2a4a6a;
+            --glow:     0 0 18px rgba(52,152,219,.35);
+            --accent:   #00e5ff;
+            --btn-bg:   #00e5ff;
+            --btn-txt:  #0b0f19;
+            --canv-bg:  #0d1520;
+            --note:     #7fb8d0;
+            background-image:
+                radial-gradient(circle at 20% 40%, rgba(255,255,255,.04) 1px, transparent 1px),
+                radial-gradient(circle at 75% 70%, rgba(255,255,255,.04) 1px, transparent 1px);
+        }
+
+        header {
+            background: var(--sec-bg);
+            border-bottom: 1px solid var(--sec-bdr);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        h1 {
+            font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+            color: var(--heading);
+            margin: 0;
+        }
+
+        .controls-header {
+            display: flex;
+            gap: 12px;
+        }
+
+        .ctrl-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: var(--glow);
+        }
+
+        .ctrl-btn:hover {
+            opacity: .88;
+            transform: scale(1.04);
+        }
+
+        .ctrl-btn.active {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        #langBtn {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 8px 18px;
+        }
+
+        #langBtn:hover {
+            background: var(--accent);
+            color: var(--btn-txt);
+        }
+
+        main {
+            max-width: 1080px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        section {
+            margin-bottom: 48px;
+        }
+
+        h2 {
+            font-size: clamp(1.12rem, 3vw, 1.5rem);
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            width: 100%;
+            display: block;
+            margin-bottom: 16px;
+            background: var(--canv-bg);
+            border-radius: 8px;
+        }
+
+        canvas.wave-canvas {
+            aspect-ratio: 8 / 3;
+        }
+
+        canvas.malus-canvas {
+            aspect-ratio: 7 / 4;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--sec-bg);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--sec-bdr);
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-size: 0.92rem;
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 200px;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--sec-bdr);
+            outline: none;
+            accent-color: var(--accent);
+        }
+
+        .readout {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--accent);
+            min-width: 140px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-btn-small {
+            background: var(--accent);
+            color: var(--btn-txt);
+            border: none;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all .25s;
+        }
+
+        .ctrl-btn-small:hover {
+            opacity: .88;
+            transform: scale(1.03);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .card {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all .3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        body.dark .card:hover {
+            box-shadow: 0 4px 12px rgba(0,229,255,.2);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            font-size: clamp(1rem, 2.2vw, 1.2rem);
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: clamp(0.88rem, 2vw, 1rem);
+            line-height: 1.6;
+            color: var(--text);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--sec-bdr);
+            font-size: .9rem;
+            opacity: .6;
+            max-width: 1080px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .controls-header {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            label {
+                min-width: auto;
+            }
+
+            input[type="range"] {
+                min-width: auto;
+            }
+
+            .readout {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="mainTitle"></h1>
+        <div class="controls-header">
+            <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+            <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Wave Demo Section -->
+        <section>
+            <h2 id="waveTitle"></h2>
+            <canvas class="wave-canvas" id="waveCanvas" width="800" height="280"></canvas>
+            <div class="controls">
+                <div class="control-row">
+                    <label for="waveAngleSlider" id="waveAngleLabel"></label>
+                    <input type="range" id="waveAngleSlider" min="0" max="180" value="0" onchange="updateWaveAngle()">
+                    <span class="readout" id="waveAngleReadout">0°</span>
+                </div>
+                <div class="button-group">
+                    <button class="ctrl-btn-small" id="waveResetBtn" onclick="waveReset()"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Malus's Law Section -->
+        <section>
+            <h2 id="malusTitle"></h2>
+            <canvas class="malus-canvas" id="malusCanvas" width="700" height="400"></canvas>
+            <div class="controls">
+                <div class="control-row">
+                    <label for="malusAngleSlider" id="malusAngleLabel"></label>
+                    <input type="range" id="malusAngleSlider" min="0" max="90" value="0" onchange="updateMalusAngle()">
+                    <span class="readout" id="malusAngleReadout">0° → 100%</span>
+                </div>
+                <div id="malusNote" style="font-size: 0.88rem; color: var(--note);"></div>
+            </div>
+        </section>
+
+        <!-- Applications Section -->
+        <section>
+            <h2 id="appsTitle"></h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🕶️</div>
+                    <h3 id="app1Title"></h3>
+                    <p id="app1Desc"></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌌</div>
+                    <h3 id="app2Title"></h3>
+                    <p id="app2Desc"></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📺</div>
+                    <h3 id="app3Title"></h3>
+                    <p id="app3Desc"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footerLink"></a>
+        &nbsp;·&nbsp; CC BY-NC 4.0
+    </footer>
+
+    <script>
+        'use strict';
+
+        const T = {
+            he: {
+                dir: 'rtl', lang: 'he',
+                title: 'קיטוב האור',
+                themeDark: '🌙 תצוגת מסך (כהה)',
+                themeLight: '☀️ תצוגת הדפסה (בהיר)',
+                langBtn: '🌐 English',
+
+                waveTitle: 'דוגמה 1: גל אור וקוטב',
+                waveAngleLabel: 'זווית הקוטב:',
+                waveReset: 'איפוס',
+                waveUnpol: 'אור לא מקוטב',
+                wavePol: 'אור מקוטב',
+
+                malusTitle: 'דוגמה 2: חוק מאלוס',
+                malusAngleLabel: 'זווית בין הקוטבים:',
+                malusNote: 'עוצמה = I₀ × cos²(θ)',
+
+                appsTitle: 'יישומים בעולם האמיתי',
+                app1Title: 'משקפיים מקוטבים',
+                app1Desc: 'עדשות מקוטבות חוסמות אור משתקף מ משטחים שטוחים כמו כבישים ומים, וממקדות אור חזק מהשמש.',
+                app2Title: 'קיטוב השמיים',
+                app2Desc: 'פיזור ריילי הופך את אור השמיים לחלקית מקוטב בזווית 90° מהשמש. בעלי חיים כמו נמלים וציפורים משתמשים בזה לניווט.',
+                app3Title: 'מסכי LCD',
+                app3Desc: 'תמונות ב-TV ומחשבים נוצרות על ידי שתי שכבות קוטב אנכיות עם גבישים נוזליים באמצע הספירה. מתח חשמלי מסובב את האור כדי לשנות בהירות.',
+
+                footer: 'הבט נא השמיימה — גדי איידלהייט'
+            },
+            en: {
+                dir: 'ltr', lang: 'en',
+                title: 'Light Polarization',
+                themeDark: '🌙 Dark mode',
+                themeLight: '☀️ Light mode',
+                langBtn: '🌐 עברית',
+
+                waveTitle: 'Demo 1: Light Wave and Polarizer',
+                waveAngleLabel: 'Polarizer angle:',
+                waveReset: 'Reset',
+                waveUnpol: 'Unpolarized light',
+                wavePol: 'Polarized light',
+
+                malusTitle: 'Demo 2: Malus\'s Law',
+                malusAngleLabel: 'Angle between polarizers:',
+                malusNote: 'Intensity = I₀ × cos²(θ)',
+
+                appsTitle: 'Real-World Applications',
+                app1Title: 'Polarized Sunglasses',
+                app1Desc: 'Polarized lenses block light reflected from flat surfaces like roads and water, reducing glare and protecting from intense sunlight.',
+                app2Title: 'Sky Polarization',
+                app2Desc: 'Rayleigh scattering makes sky light partially polarized at 90° from the Sun. Animals like ants and birds use this for navigation.',
+                app3Title: 'LCD Screens',
+                app3Desc: 'Images in TVs and computers are created by two crossed polarizing layers with liquid crystals in between. Electric voltage twists the light to change brightness.',
+
+                footer: 'Look Toward Heaven — Gadi Eidelheit'
+            }
+        };
+
+        let currentLang = 'he';
+
+        function isDark() {
+            return document.body.classList.contains('dark');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            const t = T[currentLang];
+            document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'he' ? 'en' : 'he';
+            applyLang(currentLang);
+        }
+
+        function applyLang(lang) {
+            const t = T[lang];
+            document.documentElement.lang = t.lang;
+            document.documentElement.dir = t.dir;
+
+            document.getElementById('mainTitle').textContent = t.title;
+            document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+            document.getElementById('langBtn').textContent = t.langBtn;
+
+            document.getElementById('waveTitle').textContent = t.waveTitle;
+            document.getElementById('waveAngleLabel').textContent = t.waveAngleLabel;
+            document.getElementById('waveResetBtn').textContent = t.waveReset;
+
+            document.getElementById('malusTitle').textContent = t.malusTitle;
+            document.getElementById('malusAngleLabel').textContent = t.malusAngleLabel;
+            document.getElementById('malusNote').textContent = t.malusNote;
+
+            document.getElementById('appsTitle').textContent = t.appsTitle;
+            document.getElementById('app1Title').textContent = t.app1Title;
+            document.getElementById('app1Desc').textContent = t.app1Desc;
+            document.getElementById('app2Title').textContent = t.app2Title;
+            document.getElementById('app2Desc').textContent = t.app2Desc;
+            document.getElementById('app3Title').textContent = t.app3Title;
+            document.getElementById('app3Desc').textContent = t.app3Desc;
+
+            document.getElementById('footerLink').textContent = t.footer;
+        }
+
+        function pal() {
+            const dk = isDark();
+            if (dk) {
+                return {
+                    bg: '#0d1520',
+                    wave_colors: ['#ff6b9d', '#c44569', '#f8b195', '#f67035', '#f8b739', '#6a994e', '#00e5ff', '#7c3aed'],
+                    polarizer_band: 'rgba(0, 229, 255, 0.4)',
+                    polarizer_line: '#00e5ff',
+                    disc_outer: 'rgba(100, 200, 255, 0.3)',
+                    disc_inner: 'rgba(150, 100, 255, 0.3)',
+                    disc_lines: '#7c3aed',
+                    beam_bright: '#00ff88',
+                    beam_dim: 'rgba(0, 255, 136, 0.3)',
+                    label: '#e0f7fa',
+                    accent: '#00e5ff'
+                };
+            } else {
+                return {
+                    bg: '#eef2f7',
+                    wave_colors: ['#c0392b', '#d35400', '#f39c12', '#16a085', '#2980b9', '#8e44ad', '#34495e', '#7f8c8d'],
+                    polarizer_band: 'rgba(52, 152, 219, 0.3)',
+                    polarizer_line: '#3498db',
+                    disc_outer: 'rgba(41, 128, 185, 0.25)',
+                    disc_inner: 'rgba(155, 89, 182, 0.25)',
+                    disc_lines: '#8e44ad',
+                    beam_bright: '#27ae60',
+                    beam_dim: 'rgba(39, 174, 96, 0.25)',
+                    label: '#1a252f',
+                    accent: '#3498db'
+                };
+            }
+        }
+
+        // ============= WAVE DEMO =============
+        (function waveDemo() {
+            const cv = document.getElementById('waveCanvas');
+            const ctx = cv.getContext('2d');
+            const slider = document.getElementById('waveAngleSlider');
+            const readout = document.getElementById('waveAngleReadout');
+
+            const W = 800, H = 280;
+            const waveHeight = 40;
+            const waveFreq = 0.05;
+            const amp = 25;
+
+            let angle = 0;
+            let time = 0;
+
+            function drawWave(x, y, length, amplitude, frequency, phase, rotation, color) {
+                ctx.save();
+                ctx.translate(x + length / 2, y);
+                ctx.rotate(rotation * Math.PI / 180);
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                for (let i = 0; i <= length; i += 2) {
+                    const px = i - length / 2;
+                    const py = amplitude * Math.sin(frequency * i + phase);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function draw() {
+                const p = pal();
+                ctx.fillStyle = p.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                const centerY = H / 2;
+                const leftStart = 80;
+                const polarX = W / 2 - 20;
+                const rightStart = polarX + 40;
+                const waveLen = (W / 2 - 80);
+
+                time += 0.8;
+
+                // LEFT: Unpolarized (8 waves at different angles)
+                const colors = p.wave_colors;
+                for (let i = 0; i < 8; i++) {
+                    const rot = (i * 22.5);
+                    drawWave(leftStart, centerY - waveHeight * 2, waveLen - 40, amp * 0.5, waveFreq, time, rot, colors[i]);
+                }
+
+                // Polarizer band
+                ctx.save();
+                ctx.translate(polarX, centerY);
+                ctx.rotate(angle * Math.PI / 180);
+                ctx.fillStyle = p.polarizer_band;
+                ctx.fillRect(-15, -H / 2, 30, H);
+                ctx.strokeStyle = p.polarizer_line;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-15, -H / 2, 30, H);
+                ctx.restore();
+
+                // RIGHT: Polarized (single wave at filter angle)
+                drawWave(rightStart, centerY, waveLen, amp, waveFreq, time, angle, colors[0]);
+
+                // Labels
+                ctx.fillStyle = p.label;
+                ctx.font = '14px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+
+                const t = T[currentLang];
+                const labelY = H - 40;
+                ctx.fillText(t.waveUnpol, leftStart + (waveLen - 40) / 2, labelY);
+                ctx.fillText(t.wavePol, rightStart + waveLen / 2, labelY);
+            }
+
+            function loop() {
+                draw();
+                requestAnimationFrame(loop);
+            }
+
+            window.updateWaveAngle = function() {
+                angle = parseFloat(slider.value);
+                readout.textContent = Math.round(angle) + '°';
+            };
+
+            window.waveReset = function() {
+                slider.value = 0;
+                angle = 0;
+                readout.textContent = '0°';
+            };
+
+            loop();
+        })();
+
+        // ============= MALUS DEMO =============
+        (function malusDemo() {
+            const cv = document.getElementById('malusCanvas');
+            const ctx = cv.getContext('2d');
+            const slider = document.getElementById('malusAngleSlider');
+            const readout = document.getElementById('malusAngleReadout');
+
+            const W = 700, H = 400;
+            const centerX = W / 2;
+            const centerY = H / 2;
+
+            let angle = 0;
+            let targetAngle = 0;
+
+            function drawDisc(x, y, r, lineAngle, isInner) {
+                const p = pal();
+                ctx.strokeStyle = isInner ? p.disc_inner : p.disc_outer;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Draw polarization lines
+                ctx.strokeStyle = p.disc_lines;
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 12; i++) {
+                    const a = (i * 15 + lineAngle) * Math.PI / 180;
+                    const x1 = x + Math.cos(a) * r;
+                    const y1 = y + Math.sin(a) * r;
+                    const x2 = x + Math.cos(a) * (r - 15);
+                    const y2 = y + Math.sin(a) * (r - 15);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+            }
+
+            function draw() {
+                const p = pal();
+                ctx.fillStyle = p.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Smooth angle interpolation
+                const diff = targetAngle - angle;
+                if (Math.abs(diff) > 0.5) {
+                    angle += diff * 0.1;
+                } else {
+                    angle = targetAngle;
+                }
+
+                // LEFT: Two discs
+                const discY = centerY - 40;
+                drawDisc(centerX / 2, discY, 80, 0, false);          // Outer: fixed horizontal
+                drawDisc(centerX / 2, discY, 60, angle, true);       // Inner: rotatable
+
+                // Angle arc
+                ctx.strokeStyle = p.accent;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(centerX / 2, discY, 40, 0, angle * Math.PI / 180);
+                ctx.stroke();
+
+                // RIGHT: Intensity bar
+                const intensity = Math.cos(angle * Math.PI / 180);
+                const intensityPct = intensity * intensity * 100;
+                const barX = centerX + 80;
+                const barW = 150;
+                const barH = 120;
+
+                // Background bar
+                ctx.fillStyle = p.beam_dim;
+                ctx.fillRect(barX, centerY - barH / 2, barW, barH);
+
+                // Intensity fill
+                ctx.fillStyle = p.beam_bright;
+                ctx.globalAlpha = intensityPct / 100;
+                ctx.fillRect(barX, centerY - barH / 2, barW, barH);
+                ctx.globalAlpha = 1.0;
+
+                // Bar border
+                ctx.strokeStyle = p.beam_bright;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(barX, centerY - barH / 2, barW, barH);
+
+                // Labels
+                ctx.fillStyle = p.label;
+                ctx.font = 'bold 14px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.fillText(`I = I₀ cos²(θ)`, barX + barW / 2, centerY + 90);
+
+                ctx.font = '13px Segoe UI';
+                ctx.fillStyle = p.label;
+                ctx.fillText(`θ = ${Math.round(angle)}°`, centerX / 2, discY + 120);
+
+                const pctText = `${Math.round(intensityPct)}%`;
+                ctx.fillText(pctText, barX + barW / 2, centerY);
+            }
+
+            function loop() {
+                draw();
+                requestAnimationFrame(loop);
+            }
+
+            window.updateMalusAngle = function() {
+                targetAngle = parseFloat(slider.value);
+                const intensity = Math.cos(targetAngle * Math.PI / 180);
+                const intensityPct = (intensity * intensity * 100).toFixed(0);
+                readout.textContent = `${Math.round(targetAngle)}° → ${intensityPct}%`;
+            };
+
+            loop();
+        })();
+
+        // Initialize
+        applyLang('he');
+    </script>
+</body>
+</html>
