@@ -240,6 +240,17 @@
             color: var(--text);
         }
 
+        .explanation {
+            background: var(--sec-bg);
+            border-inline-start: 4px solid var(--accent);
+            padding: 16px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            font-size: clamp(0.88rem, 1.8vw, 1rem);
+            line-height: 1.65;
+            color: var(--text);
+        }
+
         footer {
             text-align: center;
             margin-top: 48px;
@@ -304,6 +315,7 @@
         <!-- Wave Demo Section -->
         <section>
             <h2 id="waveTitle"></h2>
+            <div class="explanation" id="waveExpl"></div>
             <canvas class="wave-canvas" id="waveCanvas" width="800" height="280"></canvas>
             <div class="controls">
                 <div class="control-row">
@@ -320,6 +332,7 @@
         <!-- Malus's Law Section -->
         <section>
             <h2 id="malusTitle"></h2>
+            <div class="explanation" id="malusExpl"></div>
             <canvas class="malus-canvas" id="malusCanvas" width="700" height="400"></canvas>
             <div class="controls">
                 <div class="control-row">
@@ -375,10 +388,12 @@
                 waveReset: 'איפוס',
                 waveUnpol: 'אור לא מקוטב',
                 wavePol: 'אור מקוטב',
+                waveExpl: 'בצד שמאל: אור טבעי (לא מקוטב) מתנדנד בכל כיוונים אנכיים — זה מוצג כגלים צבעוניים רבים בזוויות שונות. בצד ימין: לאחר שעבר דרך קוטב, האור מתנדנד רק בכיוון אחד (בכיוון הקוטב). ניסיון לסובב את הקוטב — הגל בצד ימין יסתובב כדי להתאים, ויחד עם זאת עוצמת האור תישמר.',
 
                 malusTitle: 'דוגמה 2: חוק מאלוס',
                 malusAngleLabel: 'זווית בין הקוטבים:',
                 malusNote: 'עוצמה = I₀ × cos²(θ)',
+                malusExpl: 'בצד שמאל: שני קוטבים — הקוטב הראשון (חוץ) קבוע בכיוון אופקי, והקוטב השני (פנימי) יכול להסתובב. בצד ימין: רצועה המייצגת אור עובר דרך שני הקוטבים. כשהקוטבים מקבילים (0°), אור הולך דרך בשלמותו (100%). כשהם בזוויות שונות, האור מוחלש בהתאם לנוסחה I = I₀·cos²(θ). כשהם ניצבים זה לזה (90°), אור כמעט לא עובר (0%).',
 
                 appsTitle: 'יישומים בעולם האמיתי',
                 app1Title: 'משקפיים מקוטבים',
@@ -402,10 +417,12 @@
                 waveReset: 'Reset',
                 waveUnpol: 'Unpolarized light',
                 wavePol: 'Polarized light',
+                waveExpl: 'On the left: natural (unpolarized) light oscillates in all perpendicular directions, shown as many colored waves at different angles. On the right: after passing through a polarizer, the light oscillates in only one direction (aligned with the filter). Rotate the polarizer filter — the wave on the right rotates to match, and the light intensity stays constant.',
 
                 malusTitle: 'Demo 2: Malus\'s Law',
                 malusAngleLabel: 'Angle between polarizers:',
                 malusNote: 'Intensity = I₀ × cos²(θ)',
+                malusExpl: 'On the left: two polarizers — the first (outer disc) is fixed horizontally, and the second (inner disc) can rotate. On the right: a bar representing light passing through both polarizers. When aligned (0°), light passes fully (100%). As the angle increases, light weakens following the formula I = I₀·cos²(θ). At 90° (perpendicular), almost no light passes through (0%).',
 
                 appsTitle: 'Real-World Applications',
                 app1Title: 'Polarized Sunglasses',
@@ -446,10 +463,12 @@
             document.getElementById('langBtn').textContent = t.langBtn;
 
             document.getElementById('waveTitle').textContent = t.waveTitle;
+            document.getElementById('waveExpl').textContent = t.waveExpl;
             document.getElementById('waveAngleLabel').textContent = t.waveAngleLabel;
             document.getElementById('waveResetBtn').textContent = t.waveReset;
 
             document.getElementById('malusTitle').textContent = t.malusTitle;
+            document.getElementById('malusExpl').textContent = t.malusExpl;
             document.getElementById('malusAngleLabel').textContent = t.malusAngleLabel;
             document.getElementById('malusNote').textContent = t.malusNote;
 
@@ -542,7 +561,7 @@
                 const rightStart = polarX + 40;
                 const waveLen = (W / 2 - 80);
 
-                time += 0.8;
+                time += 0.15;
 
                 // LEFT: Unpolarized (8 waves at different angles)
                 const colors = p.wave_colors;
