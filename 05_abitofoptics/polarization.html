@@ -1028,6 +1028,7 @@
                 // After P3 (amplitude × cos(angle between P2 and P3))
                 const ampAfterP3 = ampAfterP2 * Math.abs(Math.cos((p3Angle - p2Angle) * Math.PI / 180));
                 drawWave(50 + 2 * (segmentLen + spacing) + spacing + spacing / 2, centerY, segmentLen, ampAfterP3, waveFreq, time, p3Angle, p.wave_colors[4]);
+                drawPolarizer(50 + 3 * (segmentLen + spacing) + spacing / 2, centerY, p3Angle, p);
 
                 // Final intensity bar on the right
                 const intensity = Math.cos((p2Angle - p1Angle) * Math.PI / 180) * Math.cos((p3Angle - p2Angle) * Math.PI / 180);
