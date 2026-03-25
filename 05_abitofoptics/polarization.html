@@ -144,6 +144,14 @@
             aspect-ratio: 2 / 1;
         }
 
+        canvas.nav-canvas {
+            width: 100%;
+            max-width: 600px;
+            display: block;
+            aspect-ratio: 3 / 1.1;
+            margin: 0 auto;
+        }
+
         .controls {
             display: flex;
             flex-direction: column;
@@ -257,6 +265,22 @@
 
         .card li {
             margin-bottom: 8px;
+        }
+
+        .info-box {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .nav-section p {
+            margin-bottom: 16px;
+            font-size: clamp(0.92rem, 1.9vw, 1.05rem);
+            line-height: 1.7;
+            text-align: start;
         }
 
         .explanation {
@@ -382,6 +406,18 @@
             </div>
         </section>
 
+        <!-- Viking Navigation Section -->
+        <section class="nav-section">
+            <h2 id="navTitle"></h2>
+            <p id="navP1"></p>
+            <p id="navP2"></p>
+            <p id="navP3"></p>
+            <div class="info-box">
+                <canvas class="nav-canvas" id="navCanvas" width="600" height="220"></canvas>
+                <p style="font-size: 0.88rem; color: var(--note); margin-top: 12px;" id="navNote"></p>
+            </div>
+        </section>
+
         <!-- Applications Section -->
         <section>
             <h2 id="appsTitle"></h2>
@@ -460,6 +496,12 @@
                 thirdAngleLabel: 'זווית המקטב האמצעי:',
                 thirdNote: '⚡ כשהמקטב האמצעי הוא בדיוק 45°, הוא משיג את העוצמה המרבית!',
 
+                navTitle: 'ניווט ימי עתיק בעזרת קיטוב השמיים',
+                navP1: 'קיטוב השמיים נוצר מפיזור ריילי של אור השמש באטמוספירה, ויוצר דפוס עקבי ומנבא: קיטוב מרבי יוצר קשת של 90° מהשמש. הדבר המופתע ביותר הוא שדפוס זה נשאר נראה אפילו כאשר השמש מוסתרת מאחורי עננים. זה קורה משום שהאור המקוטב בא מכל חלקי השמיים, לא רק ישירות מהשמש. כל חלק של שמיים בעל קיטוב ספציפי בהתאם לזוויתו ביחס לשמש.',
+                navP2: 'גבישי קלציט (CaCO₃), הידועים גם כ"אבנים שמש" ויקינגיות, הם גבישים דו-שבירים — הם פוצלים כל קרן אור לשתי קרניים מקבילות המקוטבות בניצב זו לזו (90° אחת לשנייה). כאשר מביטים דרך גביש כזה לרקיע אחיד ומסובבים אותו, שתי הקרניים מתחלפות בעוצמת בהירותן. כאשר הן שוות בדיוק בבהירות, ציר הגביש נמצא בזווית של 45° לכיוון קיטוב השמיים — זה אומר לך בדיוק היכן השמש ביחס לחלק השמיים שאתה מסתכל בו. על ידי בדיקת מספר חלקים שונים של השמיים, ניווטים יכלו לתעד את מיקום השמש אפילו בעננות כבדה.',
+                navP3: 'המד הוא עדות היסטורית ישירה: "דיסק אונארתוק" שנמצא בגרינלנד (יישוב ויקינגי מ-1000 לערך) עשוי להיות מחזיק אבן שמש להנחיה. טקסטים בעברית מימי הביניים (סאגות נורדיות כמו "Rauðúlfs þáttr", המאה ה-13) מזכירים "sólarsteinn" (אבן השמש). בשנת 2013, פיזיקאים בדקו את הטכניקה בניסוי ו הוכיחו שהיא עובדת אפילו כאשר השמש היא 6° מתחת לאופק (בדיוק כאשר השמש היא מתחת לרקיע בזריחה או שקיעה, כאשר ניווט רגיל אינו אפשרי). דבורים, נמלים, וציפורי הגירה משתמשות באותו טריק דרך תאי רגישים לאור מקוטב אולטרה-סגול (UV).',
+                navNote: 'דרך גביש קלציט (משמאל: שמיים בעננות עם דפוס קיטוב), ניווטים יכלו למצוא את השמש על ידי התאמת בהירות שתי הקרניים (מימין).',
+
                 appsTitle: 'ניסויים שאתה יכול לבצע בבית',
                 exp1Title: 'בדיקת מסך LCD',
                 exp1Desc: 'קח עדשת משקפיים ממקטבת אחת והחזק אותה על מסך הטלפון שלך. סובב אותה ובחן את השינוי בבהירות.',
@@ -511,6 +553,12 @@
                 thirdExpl: 'Two perpendicular polarizers (0° and 90°) block all light completely — light from the first cannot pass through the second. But insert a third polarizer in between at 45° — suddenly light passes through again! The secret: the middle polarizer is a "translator." It accepts the vertically-polarized light from the first polarizer and converts it to diagonal (45°), so some of it can pass through the horizontal third polarizer. Think of it like two people speaking different languages — without a translator they cannot communicate at all. But put a bilingual person at 45° between them, and they can partially understand each other! This is the most surprising paradox in polarization: *adding* a filter (which normally blocks light) can actually *increase* the total light that gets through.',
                 thirdAngleLabel: 'Middle polarizer angle:',
                 thirdNote: '⚡ When the middle polarizer is exactly 45°, it achieves maximum light transmission!',
+
+                navTitle: 'Ancient Sea Navigation with Polarized Sky Light',
+                navP1: 'Sky polarization from Rayleigh scattering creates a predictable pattern: maximum polarization forms a 90° arc from the Sun. The astonishing fact is that this pattern remains visible even when the Sun is hidden behind clouds. This happens because the polarized light comes from all parts of the sky, not directly from the Sun. Every patch of sky has a specific polarization state depending on its angle relative to the Sun.',
+                navP2: 'Calcite crystals (CaCO₃), known as "sunstones" to Vikings, are birefringent crystals — they split any light ray into two parallel rays polarized perpendicular to each other (90° apart). When you look through such a crystal at a uniform patch of sky and rotate it, the two rays alternate in brightness. When they are exactly equal in brightness, the crystal axis is at 45° to the polarization direction of the skylight — telling you precisely where the Sun is relative to the sky patch you are viewing. By sampling a few different sky patches, navigators could determine the Sun\'s position even in heavy overcast.',
+                navP3: 'There is direct historical evidence: the "Uunartoq disc" found in Greenland (a Viking settlement, circa 1000 CE) may be a sunstone compass holder. Medieval written sources mention "sólarsteinn" (sunstone) in Norse sagas like "Rauðúlfs þáttr" (13th century). In 2013, physicists tested the technique experimentally and confirmed it works even when the Sun is 6° below the horizon (exactly when the Sun is below the skyline at sunrise or sunset, when normal navigation is impossible). Bees, ants, and migratory birds use this same trick through photoreceptors sensitive to ultraviolet polarized light (UV-polarization).',
+                navNote: 'Through a calcite crystal (left: overcast sky with polarization pattern), navigators could find the Sun by matching the brightness of the two refracted rays (right).',
 
                 appsTitle: 'Try These Experiments at Home',
                 exp1Title: 'LCD Screen Test',
@@ -582,6 +630,12 @@
             document.getElementById('thirdExpl').textContent = t.thirdExpl;
             document.getElementById('thirdAngleLabel').textContent = t.thirdAngleLabel;
             document.getElementById('thirdNote').textContent = t.thirdNote;
+
+            document.getElementById('navTitle').textContent = t.navTitle;
+            document.getElementById('navP1').textContent = t.navP1;
+            document.getElementById('navP2').textContent = t.navP2;
+            document.getElementById('navP3').textContent = t.navP3;
+            document.getElementById('navNote').textContent = t.navNote;
 
             document.getElementById('appsTitle').textContent = t.appsTitle;
 
@@ -1076,6 +1130,116 @@
             };
 
             loop();
+        })();
+
+        // ============= VIKING NAVIGATION DIAGRAM =============
+        (function navDiagram() {
+            const cv = document.getElementById('navCanvas');
+            const ctx = cv.getContext('2d');
+            const W = 600, H = 220;
+
+            function draw() {
+                const p = pal();
+                ctx.fillStyle = p.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // LEFT: Sky dome with polarization pattern
+                const skyX = 120, skyY = H / 2, skyR = 80;
+
+                // Background sky gradient (light blue)
+                const grad = ctx.createRadialGradient(skyX, skyY - skyR * 0.6, 20, skyX, skyY, skyR);
+                grad.addColorStop(0, p.accent + '33');
+                grad.addColorStop(1, p.accent + '11');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(skyX, skyY, skyR, 0, Math.PI, true);
+                ctx.fill();
+
+                // Polarization direction arrows (8 arrows showing polarization pattern)
+                ctx.strokeStyle = p.polarizer_line;
+                ctx.lineWidth = 1.5;
+                const angles = [-140, -100, -60, -20, 20, 60, 100, 140];
+                for (let i = 0; i < angles.length; i++) {
+                    const angle = angles[i] * Math.PI / 180;
+                    const x = skyX + Math.cos(angle) * skyR * 0.7;
+                    const y = skyY - Math.sin(angle) * skyR * 0.7;
+
+                    // Small perpendicular lines showing polarization
+                    const perpAngle = angle + Math.PI / 2;
+                    const len = 12;
+                    ctx.beginPath();
+                    ctx.moveTo(x - Math.cos(perpAngle) * len, y - Math.sin(perpAngle) * len);
+                    ctx.lineTo(x + Math.cos(perpAngle) * len, y + Math.sin(perpAngle) * len);
+                    ctx.stroke();
+                }
+
+                // Cloud hiding the sun
+                ctx.fillStyle = p.sec_bg;
+                ctx.beginPath();
+                ctx.ellipse(skyX + 30, skyY - 50, 35, 25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = p.sec_bdr;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Label "sky"
+                ctx.fillStyle = p.label;
+                ctx.font = '11px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('Overcast', skyX, H - 10);
+
+                // RIGHT: Crystal with refracted rays
+                const crystalX = 420, crystalY = H / 2;
+
+                // Crystal shape (diamond)
+                ctx.fillStyle = p.beam_dim;
+                ctx.strokeStyle = p.accent;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(crystalX - 20, crystalY);
+                ctx.lineTo(crystalX, crystalY - 30);
+                ctx.lineTo(crystalX + 20, crystalY);
+                ctx.lineTo(crystalX, crystalY + 30);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Two refracted rays (dots) emerging from crystal
+                ctx.fillStyle = p.beam_bright;
+                ctx.beginPath();
+                ctx.arc(crystalX - 25, crystalY - 40, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(crystalX - 25, crystalY + 40, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Lines from crystal to rays
+                ctx.strokeStyle = p.beam_bright;
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(crystalX, crystalY - 15);
+                ctx.lineTo(crystalX - 20, crystalY - 40);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(crystalX, crystalY + 15);
+                ctx.lineTo(crystalX - 20, crystalY + 40);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Labels
+                ctx.font = '11px Segoe UI';
+                ctx.fillStyle = p.label;
+                ctx.textAlign = 'center';
+                ctx.fillText('Crystal', crystalX, H - 10);
+
+                ctx.font = '9px Segoe UI';
+                ctx.fillStyle = p.label;
+                ctx.textAlign = 'left';
+                ctx.fillText('Equal brightness\n→ Sun found!', crystalX + 35, crystalY - 10);
+            }
+
+            draw();
         })();
 
         // Initialize
