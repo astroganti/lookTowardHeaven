@@ -136,6 +136,14 @@
             aspect-ratio: 7 / 4;
         }
 
+        canvas.graph-canvas {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            display: block;
+            aspect-ratio: 2 / 1;
+        }
+
         .controls {
             display: flex;
             flex-direction: column;
@@ -240,6 +248,17 @@
             color: var(--text);
         }
 
+        .card ul {
+            font-size: clamp(0.85rem, 1.9vw, 0.95rem);
+            line-height: 1.6;
+            margin: 12px 0 0 20px;
+            color: var(--text);
+        }
+
+        .card li {
+            margin-bottom: 8px;
+        }
+
         .explanation {
             background: var(--sec-bg);
             border-inline-start: 4px solid var(--accent);
@@ -342,6 +361,25 @@
                 </div>
                 <div id="malusNote" style="font-size: 0.88rem; color: var(--note);"></div>
             </div>
+            <div style="text-align: center; margin-top: 24px;">
+                <canvas class="graph-canvas" id="graphCanvas" width="400" height="200"></canvas>
+                <p style="font-size: 0.88rem; color: var(--note); margin-top: 8px;" id="graphNote"></p>
+            </div>
+        </section>
+
+        <!-- Third Polarizer Paradox Section -->
+        <section>
+            <h2 id="thirdTitle"></h2>
+            <div class="explanation" id="thirdExpl"></div>
+            <canvas class="wave-canvas" id="thirdCanvas" width="800" height="280"></canvas>
+            <div class="controls">
+                <div class="control-row">
+                    <label for="thirdAngleSlider" id="thirdAngleLabel"></label>
+                    <input type="range" id="thirdAngleSlider" min="0" max="90" value="45" onchange="updateThirdAngle()">
+                    <span class="readout" id="thirdAngleReadout">45° → 25%</span>
+                </div>
+                <div id="thirdNote" style="font-size: 0.88rem; color: var(--note); margin-top: 12px; font-style: italic;"></div>
+            </div>
         </section>
 
         <!-- Applications Section -->
@@ -349,19 +387,40 @@
             <h2 id="appsTitle"></h2>
             <div class="cards-grid">
                 <div class="card">
-                    <div class="card-icon">🕶️</div>
-                    <h3 id="app1Title"></h3>
-                    <p id="app1Desc"></p>
+                    <div class="card-icon">📱</div>
+                    <h3 id="exp1Title"></h3>
+                    <p id="exp1Desc"></p>
+                    <ul id="exp1Steps"></ul>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🕶️🕶️</div>
+                    <h3 id="exp2Title"></h3>
+                    <p id="exp2Desc"></p>
+                    <ul id="exp2Steps"></ul>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌊</div>
+                    <h3 id="exp3Title"></h3>
+                    <p id="exp3Desc"></p>
+                    <ul id="exp3Steps"></ul>
                 </div>
                 <div class="card">
                     <div class="card-icon">🌌</div>
-                    <h3 id="app2Title"></h3>
-                    <p id="app2Desc"></p>
+                    <h3 id="exp4Title"></h3>
+                    <p id="exp4Desc"></p>
+                    <ul id="exp4Steps"></ul>
                 </div>
                 <div class="card">
-                    <div class="card-icon">📺</div>
-                    <h3 id="app3Title"></h3>
-                    <p id="app3Desc"></p>
+                    <div class="card-icon">🎬</div>
+                    <h3 id="exp5Title"></h3>
+                    <p id="exp5Desc"></p>
+                    <ul id="exp5Steps"></ul>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔮</div>
+                    <h3 id="exp6Title"></h3>
+                    <p id="exp6Desc"></p>
+                    <ul id="exp6Steps"></ul>
                 </div>
             </div>
         </section>
@@ -394,14 +453,37 @@
                 malusAngleLabel: 'זווית בין הקוטבים:',
                 malusNote: 'עוצמה = I₀ × cos²(θ)',
                 malusExpl: 'בצד שמאל: שני קוטבים — הקוטב הראשון (חוץ) קבוע בכיוון אופקי, והקוטב השני (פנימי) יכול להסתובב. בצד ימין: רצועה המייצגת אור עובר דרך שני הקוטבים. כשהקוטבים מקבילים (0°), אור הולך דרך בשלמותו (100%). כשהם בזוויות שונות, האור מוחלש בהתאם לנוסחה I = I₀·cos²(θ). כשהם ניצבים זה לזה (90°), אור כמעט לא עובר (0%).',
+                graphNote: 'עקומת עוצמה: כל נקודה מראה כמה אור עובר בזווית נתונה',
 
-                appsTitle: 'יישומים בעולם האמיתי',
-                app1Title: 'משקפיים מקוטבים',
-                app1Desc: 'עדשות מקוטבות חוסמות אור משתקף מ משטחים שטוחים כמו כבישים ומים, וממקדות אור חזק מהשמש.',
-                app2Title: 'קיטוב השמיים',
-                app2Desc: 'פיזור ריילי הופך את אור השמיים לחלקית מקוטב בזווית 90° מהשמש. בעלי חיים כמו נמלים וציפורים משתמשים בזה לניווט.',
-                app3Title: 'מסכי LCD',
-                app3Desc: 'תמונות ב-TV ומחשבים נוצרות על ידי שתי שכבות קוטב אנכיות עם גבישים נוזליים באמצע הספירה. מתח חשמלי מסובב את האור כדי לשנות בהירות.',
+                thirdTitle: 'פרדוקס הקוטב השלישי',
+                thirdExpl: 'שני קוטבים ניצבים זה לזה (0° ו-90°) חוסמים את כל האור. אבל כשמוסיפים קוטב שלישי באמצע, בזווית אחרת — בפתאום אור עובר! בתא השמאלי אתה רואה את האור בהדרגה הולך חזק יותר ככל שהקוטב האמצעי מתקרב לעצמו ב-45°. זה הדבר המופתע ביותר בפיזיקה של קיטוב: *הוספת* מסנן תוכלת להגביר את החלקה של האור, לא להקטינה.',
+                thirdAngleLabel: 'זווית הקוטב האמצעי:',
+                thirdNote: '⚡ כשהקוטב האמצעי הוא בדיוק 45°, הוא משיג את העוצמה המרבית!',
+
+                appsTitle: 'ניסויים שאתה יכול לבצע בבית',
+                exp1Title: 'בדיקת מסך LCD',
+                exp1Desc: 'קח עדשת משקפיים מקוטבת אחת והחזק אותה על מסך הטלפון שלך. סובב אותה ובחן את השינוי בבהירות.',
+                exp1Steps: '<li>הרם עדשה אחת מעל הטלפון</li><li>סובב אותה ببטיחות</li><li>בזווית 90° המסך יהפוך לכמעט שחור!</li>',
+
+                exp2Title: 'שתי עדשות מקוטבות',
+                exp2Desc: 'קח שתי זוגות משקפיים מקוטבים והחזק אותם זה מולאחד. סובב אחד ביחס לשני ובחן כיצד האור נחסם.',
+                exp2Steps: '<li>הצב זוג ראשון קבוע</li><li>החזק זוג שני מעליו</li><li>סובב לאט עד 90° — אור לא עובר!</li>',
+
+                exp3Title: 'ניסוי הבריקוק במים',
+                exp3Desc: 'הסתכל בבריכה או יום בנהר דרך משקפיים מקוטבים בזוויות שונות. הבהירות תתחלוף ותשתנה בצורה דרמטית.',
+                exp3Steps: '<li>לך ליד מים (בריכה, אגם, או כביש רטוב)</li><li>הבט בזווית של ~53° (כוח גבוה)</li><li>הצב משקפיים ופקח את הבהירות יורדת!',
+
+                exp4Title: 'בדיקת קיטוב השמיים',
+                exp4Desc: 'בשמיים הבהירים בלי עננים, הסתכל לרחוק כ-90° מהשמש דרך עדשת מקוטבת. סובב אותה ובחן את ההתנודדות של בהירות השמיים.',
+                exp4Steps: '<li>בחר מקום בחוץ בשמש בהירה</li><li>עמוד עם גבך לשמש</li><li>הצבא עדשה לדיוק 90° — השמיים יחליפו בין בהיר לכהה!',
+
+                exp5Title: 'סרט תלת-מימד מקוטב',
+                exp5Desc: 'אם יש לך משקפיים לסרטים תלת-מימדיים מקוטבים, תלבש אותם וטול את ראשך 90°. התמונות תתחלפנה בין העיניים! (עובד רק לסרטי קולנוע בקיטוב ליניארי)',
+                exp5Steps: '<li>צפה בסרט תלת-מימד</li><li>הטה את ראשך בערך 90 מעלות</li><li>התמונה תתהפך בין העיניים!</li>',
+
+                exp6Title: 'ניסוי הקוטב השלישי',
+                exp6Desc: 'קח שתי זוגות משקפיים מקוטבים בכיווני מאונכים (אתה יודע שהם חוסמים אור לחלוטין). הצב אותם בזווית של 45° — ופתאום אור עובר שוב!',
+                exp6Steps: '<li>סדר שתי עדשות בזוויות של 0° ו-90° (אין אור)</li><li>הוסף עדשה שלישית בזווית של 45°</li><li>ואו! אור עובר שוב — פרדוקס!</li>',
 
                 footer: 'הבט נא השמיימה — גדי איידלהייט'
             },
@@ -423,14 +505,37 @@
                 malusAngleLabel: 'Angle between polarizers:',
                 malusNote: 'Intensity = I₀ × cos²(θ)',
                 malusExpl: 'On the left: two polarizers — the first (outer disc) is fixed horizontally, and the second (inner disc) can rotate. On the right: a bar representing light passing through both polarizers. When aligned (0°), light passes fully (100%). As the angle increases, light weakens following the formula I = I₀·cos²(θ). At 90° (perpendicular), almost no light passes through (0%).',
+                graphNote: 'Intensity curve: each point shows how much light passes through at that angle',
 
-                appsTitle: 'Real-World Applications',
-                app1Title: 'Polarized Sunglasses',
-                app1Desc: 'Polarized lenses block light reflected from flat surfaces like roads and water, reducing glare and protecting from intense sunlight.',
-                app2Title: 'Sky Polarization',
-                app2Desc: 'Rayleigh scattering makes sky light partially polarized at 90° from the Sun. Animals like ants and birds use this for navigation.',
-                app3Title: 'LCD Screens',
-                app3Desc: 'Images in TVs and computers are created by two crossed polarizing layers with liquid crystals in between. Electric voltage twists the light to change brightness.',
+                thirdTitle: 'The Third Polarizer Paradox',
+                thirdExpl: 'Two perpendicular polarizers (0° and 90°) block all light. But insert a third polarizer in between at a different angle — suddenly light passes through again! In the left panel, you see light steadily get brighter as the middle polarizer approaches 45°. This is the most surprising fact in polarization physics: *adding* a filter can actually *increase* the amount of light that gets through.',
+                thirdAngleLabel: 'Middle polarizer angle:',
+                thirdNote: '⚡ When the middle polarizer is exactly 45°, it achieves maximum light transmission!',
+
+                appsTitle: 'Try These Experiments at Home',
+                exp1Title: 'LCD Screen Test',
+                exp1Desc: 'Hold one polarized sunglass lens over your phone screen and rotate it. Watch as the screen brightness changes with angle.',
+                exp1Steps: '<li>Hold one lens above the phone screen</li><li>Slowly rotate it through 360°</li><li>At 90° the screen turns almost black!</li>',
+
+                exp2Title: 'Two Polarized Sunglasses',
+                exp2Desc: 'Take two pairs of polarized sunglasses and hold one in front of the other. Rotate one relative to the other and watch the light fade completely.',
+                exp2Steps: '<li>Hold first pair fixed</li><li>Hold second pair in front</li><li>Rotate to 90° — light completely blocked!</li>',
+
+                exp3Title: 'Water Glare Experiment',
+                exp3Desc: 'Look at a pool, lake, or wet road through polarized sunglasses at different angles. The glare will dramatically appear and disappear.',
+                exp3Steps: '<li>Stand by water or wet road</li><li>Look at 45°–55° angle (Brewster angle)</li><li>Put on sunglasses — glare vanishes!</li>',
+
+                exp4Title: 'Test Sky Polarization',
+                exp4Desc: 'On a clear sunny day, look up 90° away from the Sun through a polarized lens. Rotate the lens and watch the sky brightness pulse.',
+                exp4Steps: '<li>Go outside on a clear day</li><li>Face away from the Sun</li><li>Rotate your sunglass lens — sky dims and brightens!</li>',
+
+                exp5Title: '3D Movie Theater Test',
+                exp5Desc: 'If you watch a 3D polarized movie, tilt your head 90°. The images swap eyes! (Only works with linear polarization, not modern RCP glasses.)',
+                exp5Steps: '<li>Watch a 3D polarized movie</li><li>Tilt your head about 90°</li><li>The image inverts between your eyes!</li>',
+
+                exp6Title: 'The Third Polarizer Paradox',
+                exp6Desc: 'Take two sunglasses oriented perpendicular (you know they block all light). Add a third at 45° — suddenly light passes through again!',
+                exp6Steps: '<li>Arrange two lenses at 0° and 90° (no light)</li><li>Add a third lens between them at 45°</li><li>Wow! Light returns — paradox explained!</li>',
 
                 footer: 'Look Toward Heaven — Gadi Eidelheit'
             }
@@ -471,14 +576,38 @@
             document.getElementById('malusExpl').textContent = t.malusExpl;
             document.getElementById('malusAngleLabel').textContent = t.malusAngleLabel;
             document.getElementById('malusNote').textContent = t.malusNote;
+            document.getElementById('graphNote').textContent = t.graphNote;
+
+            document.getElementById('thirdTitle').textContent = t.thirdTitle;
+            document.getElementById('thirdExpl').textContent = t.thirdExpl;
+            document.getElementById('thirdAngleLabel').textContent = t.thirdAngleLabel;
+            document.getElementById('thirdNote').textContent = t.thirdNote;
 
             document.getElementById('appsTitle').textContent = t.appsTitle;
-            document.getElementById('app1Title').textContent = t.app1Title;
-            document.getElementById('app1Desc').textContent = t.app1Desc;
-            document.getElementById('app2Title').textContent = t.app2Title;
-            document.getElementById('app2Desc').textContent = t.app2Desc;
-            document.getElementById('app3Title').textContent = t.app3Title;
-            document.getElementById('app3Desc').textContent = t.app3Desc;
+
+            document.getElementById('exp1Title').textContent = t.exp1Title;
+            document.getElementById('exp1Desc').textContent = t.exp1Desc;
+            document.getElementById('exp1Steps').innerHTML = t.exp1Steps;
+
+            document.getElementById('exp2Title').textContent = t.exp2Title;
+            document.getElementById('exp2Desc').textContent = t.exp2Desc;
+            document.getElementById('exp2Steps').innerHTML = t.exp2Steps;
+
+            document.getElementById('exp3Title').textContent = t.exp3Title;
+            document.getElementById('exp3Desc').textContent = t.exp3Desc;
+            document.getElementById('exp3Steps').innerHTML = t.exp3Steps;
+
+            document.getElementById('exp4Title').textContent = t.exp4Title;
+            document.getElementById('exp4Desc').textContent = t.exp4Desc;
+            document.getElementById('exp4Steps').innerHTML = t.exp4Steps;
+
+            document.getElementById('exp5Title').textContent = t.exp5Title;
+            document.getElementById('exp5Desc').textContent = t.exp5Desc;
+            document.getElementById('exp5Steps').innerHTML = t.exp5Steps;
+
+            document.getElementById('exp6Title').textContent = t.exp6Title;
+            document.getElementById('exp6Desc').textContent = t.exp6Desc;
+            document.getElementById('exp6Steps').innerHTML = t.exp6Steps;
 
             document.getElementById('footerLink').textContent = t.footer;
         }
@@ -582,7 +711,8 @@
                 ctx.restore();
 
                 // RIGHT: Polarized (single wave at filter angle)
-                drawWave(rightStart, centerY, waveLen, amp, waveFreq, time, angle, colors[0]);
+                const ampAfterPol = amp * Math.abs(Math.cos(angle * Math.PI / 180));
+                drawWave(rightStart, centerY, waveLen, ampAfterPol, waveFreq, time, angle, colors[0]);
 
                 // Labels
                 ctx.fillStyle = p.label;
@@ -637,20 +767,38 @@
                 ctx.arc(x, y, r, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Draw polarization lines
+                // Draw transmission axis (bold double-headed arrow)
                 ctx.strokeStyle = p.disc_lines;
-                ctx.lineWidth = 1.5;
-                for (let i = 0; i < 12; i++) {
-                    const a = (i * 15 + lineAngle) * Math.PI / 180;
-                    const x1 = x + Math.cos(a) * r;
-                    const y1 = y + Math.sin(a) * r;
-                    const x2 = x + Math.cos(a) * (r - 15);
-                    const y2 = y + Math.sin(a) * (r - 15);
+                ctx.lineWidth = 3;
+                const axisAngle = lineAngle * Math.PI / 180;
+                const arrowLen = r * 0.7;
+                const x1 = x + Math.cos(axisAngle) * arrowLen;
+                const y1 = y + Math.sin(axisAngle) * arrowLen;
+                const x2 = x - Math.cos(axisAngle) * arrowLen;
+                const y2 = y - Math.sin(axisAngle) * arrowLen;
+
+                // Draw line
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // Draw arrowheads
+                const arrowSize = 8;
+                const drawArrow = (endX, endY, startX, startY) => {
+                    const dx = endX - startX;
+                    const dy = endY - startY;
+                    const angle = Math.atan2(dy, dx);
                     ctx.beginPath();
-                    ctx.moveTo(x1, y1);
-                    ctx.lineTo(x2, y2);
-                    ctx.stroke();
-                }
+                    ctx.moveTo(endX, endY);
+                    ctx.lineTo(endX - arrowSize * Math.cos(angle - Math.PI / 6), endY - arrowSize * Math.sin(angle - Math.PI / 6));
+                    ctx.lineTo(endX - arrowSize * Math.cos(angle + Math.PI / 6), endY - arrowSize * Math.sin(angle + Math.PI / 6));
+                    ctx.closePath();
+                    ctx.fill();
+                };
+                ctx.fillStyle = p.disc_lines;
+                drawArrow(x1, y1, x2, y2);
+                drawArrow(x2, y2, x1, y1);
             }
 
             function draw() {
@@ -726,6 +874,204 @@
                 const intensity = Math.cos(targetAngle * Math.PI / 180);
                 const intensityPct = (intensity * intensity * 100).toFixed(0);
                 readout.textContent = `${Math.round(targetAngle)}° → ${intensityPct}%`;
+            };
+
+            loop();
+        })();
+
+        // ============= COS² GRAPH =============
+        (function graphDemo() {
+            const cv = document.getElementById('graphCanvas');
+            const ctx = cv.getContext('2d');
+            const malusSlider = document.getElementById('malusAngleSlider');
+
+            const W = 400, H = 200;
+            const marginX = 40, marginY = 30;
+            const graphW = W - marginX * 2, graphH = H - marginY * 2;
+
+            let currentAngle = 0;
+
+            function draw() {
+                const p = pal();
+                ctx.fillStyle = p.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Draw axes
+                ctx.strokeStyle = p.label;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(marginX, H - marginY);
+                ctx.lineTo(W - marginX, H - marginY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(marginX, marginY);
+                ctx.lineTo(marginX, H - marginY);
+                ctx.stroke();
+
+                // Draw cos² curve
+                ctx.strokeStyle = p.accent;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let i = 0; i <= 90; i += 2) {
+                    const x = marginX + (i / 90) * graphW;
+                    const cos = Math.cos(i * Math.PI / 180);
+                    const intensity = cos * cos;
+                    const y = H - marginY - intensity * graphH;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Draw moving dot at current angle
+                currentAngle = parseFloat(malusSlider.value);
+                const dotX = marginX + (currentAngle / 90) * graphW;
+                const cosDot = Math.cos(currentAngle * Math.PI / 180);
+                const dotY = H - marginY - cosDot * cosDot * graphH;
+
+                ctx.fillStyle = p.beam_bright;
+                ctx.beginPath();
+                ctx.arc(dotX, dotY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Labels
+                ctx.fillStyle = p.label;
+                ctx.font = '12px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('0°', marginX, H - 10);
+                ctx.fillText('90°', W - marginX, H - 10);
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('100%', marginX - 8, H - marginY);
+                ctx.fillText('0%', marginX - 8, marginY);
+            }
+
+            function loop() {
+                draw();
+                requestAnimationFrame(loop);
+            }
+
+            loop();
+        })();
+
+        // ============= THIRD POLARIZER PARADOX =============
+        (function thirdPolarizer() {
+            const cv = document.getElementById('thirdCanvas');
+            const ctx = cv.getContext('2d');
+            const slider = document.getElementById('thirdAngleSlider');
+            const readout = document.getElementById('thirdAngleReadout');
+
+            const W = 800, H = 280;
+            const centerY = H / 2;
+            const waveFreq = 0.05;
+            const amp = 25;
+
+            let angle = 45;
+            let time = 0;
+
+            function drawWave(x, y, length, amplitude, frequency, phase, rotation, color) {
+                ctx.save();
+                ctx.translate(x + length / 2, y);
+                ctx.rotate(rotation * Math.PI / 180);
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                for (let i = 0; i <= length; i += 2) {
+                    const px = i - length / 2;
+                    const py = amplitude * Math.sin(frequency * i + phase);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawPolarizer(x, centerY, angle, p) {
+                ctx.save();
+                ctx.translate(x, centerY);
+                ctx.rotate(angle * Math.PI / 180);
+                ctx.fillStyle = p.polarizer_band;
+                ctx.fillRect(-15, -H / 2, 30, H);
+                ctx.strokeStyle = p.polarizer_line;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-15, -H / 2, 30, H);
+                ctx.restore();
+            }
+
+            function draw() {
+                const p = pal();
+                ctx.fillStyle = p.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                time += 0.15;
+
+                // Three polarizers: P1 at 0°, P2 at angle, P3 at 90°
+                const p1Angle = 0;
+                const p2Angle = angle;
+                const p3Angle = 90;
+
+                const segmentLen = 100;
+                const spacing = 50;
+
+                // After P1 (full amplitude)
+                drawWave(50, centerY, segmentLen, amp, waveFreq, time, p1Angle, p.wave_colors[0]);
+                drawPolarizer(50 + segmentLen + spacing / 2, centerY, p1Angle, p);
+
+                // After P2 (amplitude × cos(angle between P1 and P2))
+                const ampAfterP2 = amp * Math.abs(Math.cos((p2Angle - p1Angle) * Math.PI / 180));
+                drawWave(50 + segmentLen + spacing + spacing / 2, centerY, segmentLen, ampAfterP2, waveFreq, time, p2Angle, p.wave_colors[2]);
+                drawPolarizer(50 + 2 * (segmentLen + spacing) + spacing / 2, centerY, p2Angle, p);
+
+                // After P3 (amplitude × cos(angle between P2 and P3))
+                const ampAfterP3 = ampAfterP2 * Math.abs(Math.cos((p3Angle - p2Angle) * Math.PI / 180));
+                drawWave(50 + 2 * (segmentLen + spacing) + spacing + spacing / 2, centerY, segmentLen, ampAfterP3, waveFreq, time, p3Angle, p.wave_colors[4]);
+
+                // Final intensity bar on the right
+                const intensity = Math.cos((p2Angle - p1Angle) * Math.PI / 180) * Math.cos((p3Angle - p2Angle) * Math.PI / 180);
+                const intensityPct = intensity * intensity * 100;
+                const barX = W - 80;
+                const barW = 40;
+                const barH = 120;
+
+                ctx.fillStyle = p.beam_dim;
+                ctx.fillRect(barX, centerY - barH / 2, barW, barH);
+
+                ctx.fillStyle = p.beam_bright;
+                ctx.globalAlpha = Math.max(0, intensityPct) / 100;
+                ctx.fillRect(barX, centerY - barH / 2, barW, barH);
+                ctx.globalAlpha = 1.0;
+
+                ctx.strokeStyle = p.beam_bright;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(barX, centerY - barH / 2, barW, barH);
+
+                // Labels
+                ctx.fillStyle = p.label;
+                ctx.font = 'bold 13px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(`${Math.round(intensityPct)}%`, barX + barW / 2, centerY + 70);
+
+                if (angle === 45) {
+                    ctx.fillStyle = p.beam_bright;
+                    ctx.font = 'bold 14px Segoe UI';
+                    ctx.fillText('⚡ MAX!', barX + barW / 2, centerY - 80);
+                }
+            }
+
+            function loop() {
+                draw();
+                requestAnimationFrame(loop);
+            }
+
+            window.updateThirdAngle = function() {
+                angle = parseFloat(slider.value);
+                const intensity = Math.cos((angle - 0) * Math.PI / 180) * Math.cos((90 - angle) * Math.PI / 180);
+                const intensityPct = (intensity * intensity * 100).toFixed(0);
+                readout.textContent = `${Math.round(angle)}° → ${intensityPct}%`;
             };
 
             loop();
