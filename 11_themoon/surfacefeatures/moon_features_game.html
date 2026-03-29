@@ -658,7 +658,7 @@
                 difficulty_hard: 'Hard',
                 difficulty_easy_desc: '25 major features',
                 difficulty_medium_desc: '45 well-known craters',
-                difficulty_hard_desc: '60 obscure features',
+                difficulty_hard_desc: 'All 130 features',
             },
             he: {
                 title: 'תצורות פני השטח של הירח',
@@ -690,7 +690,7 @@
                 difficulty_hard: 'קשה',
                 difficulty_easy_desc: '25 תצורות עיקריות',
                 difficulty_medium_desc: '45 מכתשים ידועים',
-                difficulty_hard_desc: '60 תצורות עמומות',
+                difficulty_hard_desc: 'כל 130 התצורות',
             }
         };
 
@@ -873,9 +873,17 @@
             currentQuestionIndex = 0;
             answered = false;
 
-            // Filter by difficulty, then pick 10 random features
+            // Filter by difficulty:
+            // Easy = only easy
+            // Medium = only medium
+            // Hard = all features (easy + medium + hard)
             gameQuestions = [];
-            const filtered = features.filter(f => f.difficulty === gameDifficulty);
+            let filtered;
+            if (gameDifficulty === 'hard') {
+                filtered = features; // All features
+            } else {
+                filtered = features.filter(f => f.difficulty === gameDifficulty);
+            }
             const shuffled = [...filtered].sort(() => Math.random() - 0.5);
             gameQuestions = shuffled.slice(0, 10);
 
