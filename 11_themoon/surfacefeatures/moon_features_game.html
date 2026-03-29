@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moon Surface Features Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+            --border: #ddd;
+            --accent: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --canvas-bg: #000;
+        }
+
+        body.dark-mode {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #aaa;
+            --border: #444;
+            --canvas-bg: #0a0a0a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.3s, color 0.3s;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            font-weight: 700;
+        }
+
+        .header-title[data-lang="he"] {
+            direction: rtl;
+        }
+
+        .controls-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .score-display {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Main game area */
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .game-container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Canvas area */
+        .canvas-wrapper {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: var(--canvas-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .canvas-container.grabbing {
+            cursor: grabbing;
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .detail-view-wrapper {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 160px;
+            height: 160px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent);
+            border-radius: 0.375rem;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #detailCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .control-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .input-slider {
+            width: 100px;
+            height: 24px;
+        }
+
+        .zoom-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-left: auto;
+        }
+
+        /* Question panel */
+        .question-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .question-count {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .answer-input {
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .hints-list {
+            display: none;
+            position: absolute;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            max-height: 200px;
+            overflow-y: auto;
+            width: calc(100% - 1.5rem);
+            z-index: 10;
+            list-style: none;
+        }
+
+        .hints-list.active {
+            display: block;
+        }
+
+        .hint-item {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .hint-item:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .feedback {
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.95rem;
+            min-height: 40px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback.show {
+            display: flex;
+        }
+
+        .feedback.correct {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        body.dark-mode .feedback.correct {
+            background: #064e3b;
+            color: #86efac;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        body.dark-mode .feedback.incorrect {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .choice-button {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .choice-button:hover {
+            border-color: var(--accent);
+            background: var(--bg-secondary);
+        }
+
+        .choice-button.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Mode selection screen */
+        .mode-selection-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mode-selection-screen.show {
+            display: flex;
+        }
+
+        .mode-selection-content {
+            background: var(--bg-primary);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .mode-selection-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+
+        .mode-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-option {
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            background: var(--bg-secondary);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-option:hover {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        .mode-option-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .mode-option-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .mode-note {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+        }
+
+        /* Game over screen */
+        .game-over-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-over-screen.show {
+            display: flex;
+        }
+
+        .game-over-content {
+            background: var(--bg-primary);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-over-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .game-over-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 1rem 0;
+        }
+
+        .game-over-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .game-over-content .btn {
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .controls-group {
+                width: 100%;
+            }
+
+            .canvas-controls {
+                font-size: 0.8rem;
+            }
+
+            .input-slider {
+                width: 60px;
+            }
+
+            .zoom-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mode Selection Screen -->
+    <div class="mode-selection-screen show" id="modeSelectionScreen">
+        <div class="mode-selection-content">
+            <div class="mode-selection-title" id="modeTitle">Select Game Mode</div>
+            <div class="mode-options">
+                <div class="mode-option" id="modeTypeOption">
+                    <div class="mode-option-title" id="modeTypeTitle">Type the Name</div>
+                    <div class="mode-option-desc" id="modeTypeDesc">Type the feature name (fuzzy spelling allowed)</div>
+                </div>
+                <div class="mode-option" id="modeMultipleOption">
+                    <div class="mode-option-title" id="modeMultipleTitle">Multiple Choice</div>
+                    <div class="mode-option-desc" id="modeMultipleDesc">Choose from 4 options</div>
+                </div>
+            </div>
+            <div class="mode-note" id="modeNote">Answers are always in English</div>
+        </div>
+    </div>
+
+    <div class="container" style="display: none;" id="mainContainer">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title" data-lang="en" id="mainTitle">Moon Surface Features</div>
+            <div class="controls-group">
+                <button class="btn btn-small" id="langToggle">עברית</button>
+                <button class="btn btn-small" id="themeToggle">🌙</button>
+            </div>
+        </div>
+
+        <!-- Score -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div class="score-display">
+                <span id="scoreLabel">Score:</span> <span id="score">0</span> / 10
+            </div>
+        </div>
+
+        <!-- Game Container -->
+        <div class="game-container">
+            <!-- Canvas Area -->
+            <div class="canvas-wrapper">
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="gameCanvas"></canvas>
+                    <div class="detail-view-wrapper">
+                        <canvas id="detailCanvas"></canvas>
+                    </div>
+                </div>
+                <div class="canvas-controls">
+                    <div class="control-group">
+                        <button class="btn btn-small" id="zoomOutBtn">−</button>
+                        <button class="btn btn-small" id="zoomInBtn">+</button>
+                        <button class="btn btn-small" id="resetViewBtn">Reset</button>
+                    </div>
+                    <div class="control-group">
+                        <label for="circleRadiusSlider"><span id="circleLabel">Circle:</span></label>
+                        <input type="range" id="circleRadiusSlider" class="input-slider" min="20" max="150" value="60">
+                    </div>
+                    <div class="zoom-info" id="zoomInfo">100%</div>
+                </div>
+            </div>
+
+            <!-- Question Panel -->
+            <div class="question-panel">
+                <div class="question-count">
+                    <span id="questionLabel">Question</span> <span id="currentQuestion">1</span> / 10
+                </div>
+                <div class="question-text" id="questionText"></div>
+
+                <!-- Type Mode Input -->
+                <div class="input-group" style="position: relative;" id="typeInputGroup">
+                    <label for="answerInput" id="answerLabel">Your answer:</label>
+                    <input
+                        type="text"
+                        id="answerInput"
+                        class="answer-input"
+                        placeholder="Type the feature name..."
+                        autocomplete="off"
+                    >
+                    <ul class="hints-list" id="hintsList"></ul>
+                </div>
+
+                <!-- Multiple Choice Mode Buttons -->
+                <div id="multipleChoiceGroup" style="display: none;">
+                    <div class="input-group">
+                        <label id="chooseLabel"></label>
+                        <div id="choicesContainer" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Buttons will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback" id="feedback"></div>
+
+                <div class="buttons-group">
+                    <button class="btn btn-primary" id="submitBtn">Submit</button>
+                    <button class="btn" id="skipBtn" style="display: none;">Skip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div class="game-over-screen" id="gameOverScreen">
+        <div class="game-over-content">
+            <div class="game-over-title" id="gameOverTitle">Game Over!</div>
+            <div class="game-over-score" id="finalScore">0/10</div>
+            <div class="game-over-subtitle" id="gameOverSubtitle">Well done!</div>
+            <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== TRANSLATIONS ==========
+        const translations = {
+            en: {
+                title: 'Moon Surface Features',
+                label_score: 'Score:',
+                label_question: 'Question',
+                label_answer: 'Your answer:',
+                label_circle: 'Circle:',
+                question_text: 'What is the name of this crater?',
+                choose_label: 'Choose the correct answer:',
+                placeholder: 'Type the feature name (English)...',
+                btn_submit: 'Submit',
+                btn_skip: 'Skip',
+                btn_reset: 'Reset',
+                msg_correct: 'Correct! ✓',
+                msg_incorrect: 'Incorrect. The answer was: ',
+                msg_game_over: 'Game Over!',
+                msg_well_done: 'Well done!',
+                msg_try_again: 'Try again!',
+                btn_play_again: 'Play Again',
+                mode_title: 'Select Game Mode',
+                mode_type: 'Type the Name',
+                mode_type_desc: 'Type the feature name (fuzzy spelling allowed)',
+                mode_multiple: 'Multiple Choice',
+                mode_multiple_desc: 'Choose from 4 options',
+                note_english: 'Answers are always in English',
+            },
+            he: {
+                title: 'תצורות פני השטח של הירח',
+                label_score: 'ניקוד:',
+                label_question: 'שאלה',
+                label_answer: 'התשובה שלך:',
+                label_circle: 'עיגול:',
+                question_text: 'מה שם התצורה הזו?',
+                choose_label: 'בחר את התשובה הנכונה:',
+                placeholder: 'הקלד את שם התצורה (אנגלית)...',
+                btn_submit: 'שלח',
+                btn_skip: 'דלג',
+                btn_reset: 'איפוס',
+                msg_correct: 'נכון! ✓',
+                msg_incorrect: 'לא נכון. התשובה הייתה: ',
+                msg_game_over: 'הגמה הסתיימה!',
+                msg_well_done: 'מעולה!',
+                msg_try_again: 'נסה שוב!',
+                btn_play_again: 'שחק שוב',
+                mode_title: 'בחר מצב משחק',
+                mode_type: 'הקלד את השם',
+                mode_type_desc: 'הקלד את שם התצורה (כתיב חופשי מותר)',
+                mode_multiple: 'בחירה מתוך ארבע',
+                mode_multiple_desc: 'בחר מתוך 4 אפשרויות',
+                note_english: 'התשובות תמיד באנגלית',
+            }
+        };
+
+        // ========== STATE ==========
+        let currentLang = 'en';
+        let isDarkMode = false;
+        let features = [];
+        let gameQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let moonImage = null;
+        let answered = false;
+        let gameMode = null; // 'type' or 'multiple'
+        let currentChoices = []; // for multiple choice mode
+
+        // Canvas state
+        let canvas, ctx;
+        let detailCanvas, detailCtx;
+        let zoomLevel = 1;
+        let panX = 0, panY = 0;
+        let isDragging = false;
+        let dragStartX, dragStartY;
+        let detailZoom = 4; // Zoom level for detail view
+
+        // ========== FUZZY MATCHING ==========
+        function soundex(str) {
+            const s = str.toUpperCase().replace(/[^A-Z]/g, '');
+            if (!s) return '0000';
+
+            const firstLetter = s[0];
+            const codes = {
+                'B': '1', 'F': '1', 'P': '1', 'V': '1',
+                'C': '2', 'G': '2', 'J': '2', 'K': '2', 'Q': '2', 'S': '2', 'X': '2', 'Z': '2',
+                'D': '3', 'T': '3',
+                'L': '4',
+                'M': '5', 'N': '5',
+                'R': '6'
+            };
+
+            let code = firstLetter;
+            let lastCode = codes[firstLetter] || '0';
+
+            for (let i = 1; i < s.length && code.length < 4; i++) {
+                const c = codes[s[i]] || '0';
+                if (c !== '0' && c !== lastCode) {
+                    code += c;
+                    lastCode = c;
+                } else if (c !== '0') {
+                    lastCode = c;
+                }
+            }
+
+            return (code + '0000').substring(0, 4);
+        }
+
+        function levenshteinDistance(a, b) {
+            const an = a.length;
+            const bn = b.length;
+            const dp = Array(bn + 1).fill(null).map(() => Array(an + 1).fill(0));
+
+            for (let i = 0; i <= an; i++) dp[0][i] = i;
+            for (let j = 0; j <= bn; j++) dp[j][0] = j;
+
+            for (let j = 1; j <= bn; j++) {
+                for (let i = 1; i <= an; i++) {
+                    if (a[i - 1] === b[j - 1]) {
+                        dp[j][i] = dp[j - 1][i - 1];
+                    } else {
+                        dp[j][i] = Math.min(dp[j - 1][i], dp[j][i - 1], dp[j - 1][i - 1]) + 1;
+                    }
+                }
+            }
+
+            return dp[bn][an];
+        }
+
+        function isAnswerCorrect(userInput, correctAnswer) {
+            const user = userInput.toLowerCase().trim();
+            const correct = correctAnswer.toLowerCase().trim();
+
+            // Exact match
+            if (user === correct) return true;
+
+            // Soundex match
+            if (soundex(user) === soundex(correct)) return true;
+
+            // Edit distance <= 2 (handles minor typos)
+            if (levenshteinDistance(user, correct) <= 2) return true;
+
+            return false;
+        }
+
+        // ========== INITIALIZATION ==========
+        async function init() {
+            setupDarkMode();
+            setupLanguage();
+            setupCanvasHandlers();
+
+            // Load CSV
+            try {
+                const response = await fetch('moon_features.csv');
+                const csv = await response.text();
+                features = parseCSV(csv);
+                console.log(`Loaded ${features.length} features`);
+            } catch (error) {
+                console.error('Failed to load CSV:', error);
+                alert('Failed to load moon features data');
+                return;
+            }
+
+            setupModeSelection();
+        }
+
+        // ========== CSV PARSING ==========
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+            const headers = lines[0].split(',');
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const values = lines[i].split(',');
+                const feature = {
+                    id: parseInt(values[0]),
+                    x: parseInt(values[1]),
+                    y: parseInt(values[2]),
+                    name: values[3].trim()
+                };
+                if (feature.name) {
+                    data.push(feature);
+                }
+            }
+            return data;
+        }
+
+        // ========== MODE SELECTION ==========
+        function setupModeSelection() {
+            const t = translations[currentLang];
+            document.getElementById('modeTitle').textContent = t.mode_title;
+            document.getElementById('modeTypeTitle').textContent = t.mode_type;
+            document.getElementById('modeTypeDesc').textContent = t.mode_type_desc;
+            document.getElementById('modeMultipleTitle').textContent = t.mode_multiple;
+            document.getElementById('modeMultipleDesc').textContent = t.mode_multiple_desc;
+            document.getElementById('modeNote').textContent = t.note_english;
+
+            document.getElementById('modeTypeOption').addEventListener('click', () => {
+                selectMode('type');
+            });
+            document.getElementById('modeMultipleOption').addEventListener('click', () => {
+                selectMode('multiple');
+            });
+
+            document.getElementById('modeSelectionScreen').classList.add('show');
+        }
+
+        function selectMode(mode) {
+            gameMode = mode;
+            document.getElementById('modeSelectionScreen').classList.remove('show');
+            document.getElementById('mainContainer').style.display = '';
+            startGame();
+        }
+
+        // ========== GAME LOGIC ==========
+        function startGame() {
+            score = 0;
+            currentQuestionIndex = 0;
+            answered = false;
+
+            // Pick 10 random features
+            gameQuestions = [];
+            const shuffled = [...features].sort(() => Math.random() - 0.5);
+            gameQuestions = shuffled.slice(0, 10);
+
+            loadMoonImage();
+            updateQuestion();
+        }
+
+        async function loadMoonImage() {
+            const imagePath = isDarkMode
+                ? 'Moon_nearside_LRO_dark.jpg'
+                : 'Moon_nearside_LRO_light.jpg';
+
+            moonImage = new Image();
+            moonImage.onload = () => {
+                resizeCanvas();
+                redraw();
+            };
+            moonImage.onerror = () => {
+                console.error('Failed to load moon image:', imagePath);
+                alert('Failed to load moon image');
+            };
+            moonImage.src = imagePath;
+        }
+
+        function updateQuestion() {
+            const questionNum = currentQuestionIndex + 1;
+            const t = translations[currentLang];
+
+            document.getElementById('currentQuestion').textContent = questionNum;
+            document.getElementById('questionText').textContent = t.question_text;
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            answered = false;
+
+            if (gameMode === 'type') {
+                document.getElementById('typeInputGroup').style.display = '';
+                document.getElementById('multipleChoiceGroup').style.display = 'none';
+                document.getElementById('answerInput').value = '';
+                document.getElementById('answerInput').focus();
+                document.getElementById('hintsList').classList.remove('active');
+            } else {
+                document.getElementById('typeInputGroup').style.display = 'none';
+                document.getElementById('multipleChoiceGroup').style.display = '';
+                generateMultipleChoice();
+            }
+
+            redraw();
+        }
+
+        function generateMultipleChoice() {
+            const correctFeature = gameQuestions[currentQuestionIndex];
+
+            // Pick 3 random wrong answers
+            const wrongAnswers = features
+                .filter(f => f.id !== correctFeature.id)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+
+            // Shuffle all 4
+            currentChoices = [correctFeature, ...wrongAnswers].sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '';
+
+            currentChoices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-button';
+                button.textContent = choice.name;
+                button.addEventListener('click', () => submitChoiceAnswer(choice.id));
+                container.appendChild(button);
+            });
+        }
+
+        function submitAnswer() {
+            if (answered) {
+                nextQuestion();
+                return;
+            }
+
+            const userAnswer = document.getElementById('answerInput').value.trim();
+            const correctAnswer = gameQuestions[currentQuestionIndex].name;
+
+            const feedback = document.getElementById('feedback');
+            if (isAnswerCorrect(userAnswer, correctAnswer)) {
+                score++;
+                feedback.textContent = translations[currentLang].msg_correct;
+                feedback.className = 'feedback show correct';
+                document.getElementById('score').textContent = score;
+            } else {
+                feedback.textContent = translations[currentLang].msg_incorrect + correctAnswer;
+                feedback.className = 'feedback show incorrect';
+            }
+
+            answered = true;
+            document.getElementById('submitBtn').textContent =
+                currentQuestionIndex < 9
+                    ? translations[currentLang].label_question
+                    : translations[currentLang].btn_play_again;
+        }
+
+        function submitChoiceAnswer(selectedId) {
+            if (answered) return;
+
+            const correctId = gameQuestions[currentQuestionIndex].id;
+            const feedback = document.getElementById('feedback');
+            const buttons = document.querySelectorAll('.choice-button');
+
+            if (selectedId === correctId) {
+                score++;
+                feedback.textContent = translations[currentLang].msg_correct;
+                feedback.className = 'feedback show correct';
+                document.getElementById('score').textContent = score;
+            } else {
+                const correctName = gameQuestions[currentQuestionIndex].name;
+                feedback.textContent = translations[currentLang].msg_incorrect + correctName;
+                feedback.className = 'feedback show incorrect';
+            }
+
+            answered = true;
+            buttons.forEach(btn => btn.classList.add('disabled'));
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= gameQuestions.length) {
+                showGameOver();
+            } else {
+                updateQuestion();
+            }
+        }
+
+        function showGameOver() {
+            const screen = document.getElementById('gameOverScreen');
+            document.getElementById('finalScore').textContent = `${score}/10`;
+
+            const subtitle = document.getElementById('gameOverSubtitle');
+            if (score >= 8) {
+                subtitle.textContent = translations[currentLang].msg_well_done;
+            } else {
+                subtitle.textContent = translations[currentLang].msg_try_again;
+            }
+
+            screen.classList.add('show');
+        }
+
+        // ========== CANVAS RENDERING ==========
+        function resizeCanvas() {
+            canvas = document.getElementById('gameCanvas');
+            detailCanvas = document.getElementById('detailCanvas');
+            const container = document.getElementById('canvasContainer');
+
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            detailCanvas.width = 160;
+            detailCanvas.height = 160;
+
+            ctx = canvas.getContext('2d');
+            detailCtx = detailCanvas.getContext('2d');
+
+            // Reset view to fit image
+            if (moonImage) {
+                const scale = Math.min(canvas.width, canvas.height) / Math.max(moonImage.width, moonImage.height);
+                zoomLevel = scale;
+                panX = (canvas.width - moonImage.width * scale) / 2;
+                panY = (canvas.height - moonImage.height * scale) / 2;
+                updateZoomInfo();
+            }
+        }
+
+        function redraw() {
+            if (!ctx || !moonImage) return;
+
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg');
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw moon image
+            ctx.save();
+            ctx.translate(panX, panY);
+            ctx.scale(zoomLevel, zoomLevel);
+            ctx.drawImage(moonImage, 0, 0);
+            ctx.restore();
+
+            // Draw feature circle
+            if (currentQuestionIndex < gameQuestions.length) {
+                const feature = gameQuestions[currentQuestionIndex];
+                const circleRadius = parseInt(document.getElementById('circleRadiusSlider').value);
+
+                const screenX = panX + feature.x * zoomLevel;
+                const screenY = panY + feature.y * zoomLevel;
+
+                // Circle (no center dot)
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, circleRadius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Draw detail view
+                drawDetailView();
+            }
+        }
+
+        function drawDetailView() {
+            if (!detailCtx || !moonImage || currentQuestionIndex >= gameQuestions.length) return;
+
+            const feature = gameQuestions[currentQuestionIndex];
+            const detailWidth = detailCanvas.width;
+            const detailHeight = detailCanvas.height;
+            const minCircleRadius = 20; // Smallest size to show clearly
+
+            // Clear detail canvas
+            detailCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg');
+            detailCtx.fillRect(0, 0, detailWidth, detailHeight);
+
+            // Calculate the region to show: centered on feature, sized to show context
+            const regionSize = detailWidth / detailZoom;
+            const regionX = feature.x - regionSize / 2;
+            const regionY = feature.y - regionSize / 2;
+
+            // Draw the zoomed moon segment
+            detailCtx.save();
+            detailCtx.translate(detailWidth / 2, detailHeight / 2);
+            detailCtx.scale(detailZoom, detailZoom);
+            detailCtx.translate(-feature.x, -feature.y);
+            detailCtx.drawImage(moonImage, 0, 0);
+            detailCtx.restore();
+
+            // Draw the circle at minimum size on the detail view
+            const detailScreenX = detailWidth / 2;
+            const detailScreenY = detailHeight / 2;
+
+            detailCtx.strokeStyle = '#00ff00';
+            detailCtx.lineWidth = 2;
+            detailCtx.beginPath();
+            detailCtx.arc(detailScreenX, detailScreenY, minCircleRadius, 0, Math.PI * 2);
+            detailCtx.stroke();
+        }
+
+        function updateZoomInfo() {
+            const percent = Math.round(zoomLevel * 100);
+            document.getElementById('zoomInfo').textContent = percent + '%';
+        }
+
+        // ========== CANVAS INTERACTION ==========
+        function setupCanvasHandlers() {
+            const container = document.getElementById('canvasContainer');
+
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                zoomBy(delta);
+            });
+
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                dragStartX = e.clientX - panX;
+                dragStartY = e.clientY - panY;
+                container.classList.add('grabbing');
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    panX = e.clientX - dragStartX;
+                    panY = e.clientY - dragStartY;
+                    redraw();
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                container.classList.remove('grabbing');
+            });
+
+            // Touch support
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    isDragging = true;
+                    dragStartX = touch.clientX - panX;
+                    dragStartY = touch.clientY - panY;
+                }
+            });
+
+            document.addEventListener('touchmove', (e) => {
+                if (isDragging && e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    panX = touch.clientX - dragStartX;
+                    panY = touch.clientY - dragStartY;
+                    redraw();
+                }
+            });
+
+            document.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+
+            // Buttons
+            document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.2));
+            document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(-0.2));
+            document.getElementById('resetViewBtn').addEventListener('click', () => {
+                const scale = Math.min(canvas.width, canvas.height) / Math.max(moonImage.width, moonImage.height);
+                zoomLevel = scale;
+                panX = (canvas.width - moonImage.width * scale) / 2;
+                panY = (canvas.height - moonImage.height * scale) / 2;
+                updateZoomInfo();
+                redraw();
+            });
+
+            document.getElementById('circleRadiusSlider').addEventListener('input', redraw);
+        }
+
+        function zoomBy(delta) {
+            zoomLevel = Math.max(0.5, Math.min(5, zoomLevel + delta));
+            updateZoomInfo();
+            redraw();
+        }
+
+        // ========== DARK MODE ==========
+        function setupDarkMode() {
+            const stored = localStorage.getItem('moonGameDarkMode');
+            if (stored !== null) {
+                isDarkMode = stored === 'true';
+            } else {
+                isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+            applyDarkMode();
+        }
+
+        function applyDarkMode() {
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').textContent = '☀️';
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('themeToggle').textContent = '🌙';
+            }
+            localStorage.setItem('moonGameDarkMode', isDarkMode);
+            if (moonImage) loadMoonImage();
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            applyDarkMode();
+        });
+
+        // ========== LANGUAGE ==========
+        function setupLanguage() {
+            const stored = localStorage.getItem('moonGameLang');
+            if (stored) currentLang = stored;
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            currentLang = currentLang === 'en' ? 'en' : 'he';
+            const t = translations[currentLang];
+
+            // Mode selection screen
+            const modeTitle = document.getElementById('modeTitle');
+            if (modeTitle) {
+                modeTitle.textContent = t.mode_title;
+                document.getElementById('modeTypeTitle').textContent = t.mode_type;
+                document.getElementById('modeTypeDesc').textContent = t.mode_type_desc;
+                document.getElementById('modeMultipleTitle').textContent = t.mode_multiple;
+                document.getElementById('modeMultipleDesc').textContent = t.mode_multiple_desc;
+                document.getElementById('modeNote').textContent = t.note_english;
+            }
+
+            // Main game screen
+            if (document.getElementById('mainTitle')) {
+                document.getElementById('mainTitle').textContent = t.title;
+                document.getElementById('mainTitle').setAttribute('data-lang', currentLang);
+                document.getElementById('scoreLabel').textContent = t.label_score;
+                document.getElementById('questionLabel').textContent = t.label_question;
+                document.getElementById('questionText').textContent = t.question_text;
+                document.getElementById('answerLabel').textContent = t.label_answer;
+                document.getElementById('circleLabel').textContent = t.label_circle;
+                document.getElementById('answerInput').placeholder = t.placeholder;
+                document.getElementById('submitBtn').textContent = t.btn_submit;
+                document.getElementById('resetViewBtn').textContent = t.btn_reset;
+                document.getElementById('chooseLabel').textContent = t.choose_label;
+                document.getElementById('gameOverTitle').textContent = t.msg_game_over;
+                document.getElementById('playAgainBtn').textContent = t.btn_play_again;
+            }
+
+            document.getElementById('langToggle').textContent = currentLang === 'en' ? 'עברית' : 'English';
+
+            localStorage.setItem('moonGameLang', currentLang);
+        }
+
+        document.getElementById('langToggle').addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'he' : 'en';
+            applyLanguage();
+        });
+
+        // ========== ANSWER INPUT & HINTS ==========
+        const answerInput = document.getElementById('answerInput');
+        const hintsList = document.getElementById('hintsList');
+
+        answerInput.addEventListener('input', (e) => {
+            const value = e.target.value.toLowerCase();
+            hintsList.innerHTML = '';
+
+            if (value.length === 0) {
+                hintsList.classList.remove('active');
+                return;
+            }
+
+            const matches = features
+                .filter(f => f.name.toLowerCase().includes(value))
+                .slice(0, 5);
+
+            if (matches.length > 0) {
+                hintsList.classList.add('active');
+                matches.forEach(match => {
+                    const li = document.createElement('li');
+                    li.className = 'hint-item';
+                    li.textContent = match.name;
+                    li.addEventListener('click', () => {
+                        answerInput.value = match.name;
+                        hintsList.classList.remove('active');
+                        answerInput.focus();
+                    });
+                    hintsList.appendChild(li);
+                });
+            } else {
+                hintsList.classList.remove('active');
+            }
+        });
+
+        // ========== BUTTON HANDLERS ==========
+        document.getElementById('submitBtn').addEventListener('click', submitAnswer);
+        document.getElementById('answerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitAnswer();
+        });
+
+        document.getElementById('playAgainBtn').addEventListener('click', () => {
+            document.getElementById('gameOverScreen').classList.remove('show');
+            document.getElementById('mainContainer').style.display = 'none';
+            setupModeSelection();
+        });
+
+        // ========== START ==========
+        window.addEventListener('resize', resizeCanvas);
+        init();
+    </script>
+</body>
+</html>
