@@ -3,19 +3,28 @@
 ## Tools
 
 ### `moon_features_game.html`
-Interactive identification game for lunar surface features. Players are shown a location on the moon with a highlighted circle and must identify the crater or mare by name.
+Interactive identification game for lunar surface features. Players select a game mode and difficulty level, then identify 10 random features shown on a zoomable moon map.
+
+**Game Modes:**
+- **Type the Name** — Type feature names with fuzzy spelling support (Soundex + edit distance tolerates typos)
+- **Multiple Choice** — Select the correct answer from 4 options
+
+**Difficulty Levels:**
+- **Easy** — 25 major features (maria, iconic craters visible to naked eye)
+- **Medium** — 70 features (easy + well-known amateur astronomy targets)
+- **Hard** — All 130 features (complete catalog including obscure craters)
 
 **Features:**
-- 10 random features per game round
-- Canvas with zoom (scroll wheel or buttons) and pan (drag) controls
+- Dual canvas view: zoomable main map + detail zoom panel (160×160px)
+- Canvas controls: scroll wheel zoom, drag pan, +/− buttons, reset view
 - Adjustable highlight circle size
-- Name autocomplete with hints as you type
+- Name autocomplete with hints while typing
 - Dark/light mode (uses both moon images automatically)
-- Bilingual interface (Hebrew/English)
-- Score tracking and game-over screen
+- Full bilingual interface (Hebrew/English toggle)
+- Score tracking across difficulty levels
 - Mobile-friendly responsive design
 
-**Data source:** `moon_features.csv` (pixel coordinates and names from LRO imagery)
+**Data source:** `moon_features.csv` (130 features with pixel coordinates, names, and difficulty classification from LRO imagery)
 
 **Usage:** Open in browser: `moon_features_game.html`
 
