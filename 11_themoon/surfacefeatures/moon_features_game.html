@@ -657,7 +657,7 @@
                 difficulty_medium: 'Medium',
                 difficulty_hard: 'Hard',
                 difficulty_easy_desc: '25 major features',
-                difficulty_medium_desc: '45 well-known craters',
+                difficulty_medium_desc: '70 features (easy + medium)',
                 difficulty_hard_desc: 'All 130 features',
             },
             he: {
@@ -689,7 +689,7 @@
                 difficulty_medium: 'בינוני',
                 difficulty_hard: 'קשה',
                 difficulty_easy_desc: '25 תצורות עיקריות',
-                difficulty_medium_desc: '45 מכתשים ידועים',
+                difficulty_medium_desc: '70 תצורות (קלות + בינוניות)',
                 difficulty_hard_desc: 'כל 130 התצורות',
             }
         };
@@ -873,16 +873,18 @@
             currentQuestionIndex = 0;
             answered = false;
 
-            // Filter by difficulty:
-            // Easy = only easy
-            // Medium = only medium
-            // Hard = all features (easy + medium + hard)
+            // Filter by difficulty (progressive):
+            // Easy = only easy (25 features)
+            // Medium = easy + medium (70 features)
+            // Hard = easy + medium + hard (all 130 features)
             gameQuestions = [];
             let filtered;
-            if (gameDifficulty === 'hard') {
-                filtered = features; // All features
+            if (gameDifficulty === 'easy') {
+                filtered = features.filter(f => f.difficulty === 'easy');
+            } else if (gameDifficulty === 'medium') {
+                filtered = features.filter(f => f.difficulty === 'easy' || f.difficulty === 'medium');
             } else {
-                filtered = features.filter(f => f.difficulty === gameDifficulty);
+                filtered = features; // Hard = all features
             }
             const shuffled = [...filtered].sort(() => Math.random() - 0.5);
             gameQuestions = shuffled.slice(0, 10);
