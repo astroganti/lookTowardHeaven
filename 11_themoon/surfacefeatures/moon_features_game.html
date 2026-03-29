@@ -510,6 +510,27 @@
         </div>
     </div>
 
+    <!-- Difficulty Selection Screen -->
+    <div class="mode-selection-screen" id="difficultySelectionScreen">
+        <div class="mode-selection-content">
+            <div class="mode-selection-title" id="difficultyTitle">Select Difficulty</div>
+            <div class="mode-options">
+                <div class="mode-option" id="difficultyEasyOption">
+                    <div class="mode-option-title" id="difficultyEasyTitle">Easy</div>
+                    <div class="mode-option-desc" id="difficultyEasyDesc">25 major features</div>
+                </div>
+                <div class="mode-option" id="difficultyMediumOption">
+                    <div class="mode-option-title" id="difficultyMediumTitle">Medium</div>
+                    <div class="mode-option-desc" id="difficultyMediumDesc">45 well-known craters</div>
+                </div>
+                <div class="mode-option" id="difficultyHardOption">
+                    <div class="mode-option-title" id="difficultyHardTitle">Hard</div>
+                    <div class="mode-option-desc" id="difficultyHardDesc">60 obscure features</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="container" style="display: none;" id="mainContainer">
         <!-- Header -->
         <div class="header">
@@ -553,8 +574,11 @@
 
             <!-- Question Panel -->
             <div class="question-panel">
-                <div class="question-count">
-                    <span id="questionLabel">Question</span> <span id="currentQuestion">1</span> / 10
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div class="question-count">
+                        <span id="questionLabel">Question</span> <span id="currentQuestion">1</span> / 10
+                    </div>
+                    <div id="difficultyBadge" style="padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; background: var(--accent); color: white;"></div>
                 </div>
                 <div class="question-text" id="questionText"></div>
 
@@ -628,6 +652,13 @@
                 mode_multiple: 'Multiple Choice',
                 mode_multiple_desc: 'Choose from 4 options',
                 note_english: 'Answers are always in English',
+                difficulty_title: 'Select Difficulty',
+                difficulty_easy: 'Easy',
+                difficulty_medium: 'Medium',
+                difficulty_hard: 'Hard',
+                difficulty_easy_desc: '25 major features',
+                difficulty_medium_desc: '45 well-known craters',
+                difficulty_hard_desc: '60 obscure features',
             },
             he: {
                 title: 'תצורות פני השטח של הירח',
@@ -653,6 +684,13 @@
                 mode_multiple: 'בחירה מתוך ארבע',
                 mode_multiple_desc: 'בחר מתוך 4 אפשרויות',
                 note_english: 'התשובות תמיד באנגלית',
+                difficulty_title: 'בחר רמת קושי',
+                difficulty_easy: 'קל',
+                difficulty_medium: 'בינוני',
+                difficulty_hard: 'קשה',
+                difficulty_easy_desc: '25 תצורות עיקריות',
+                difficulty_medium_desc: '45 מכתשים ידועים',
+                difficulty_hard_desc: '60 תצורות עמומות',
             }
         };
 
@@ -666,6 +704,7 @@
         let moonImage = null;
         let answered = false;
         let gameMode = null; // 'type' or 'multiple'
+        let gameDifficulty = null; // 'easy', 'medium', or 'hard'
         let currentChoices = []; // for multiple choice mode
 
         // Canvas state
@@ -779,7 +818,8 @@
                     id: parseInt(values[0]),
                     x: parseInt(values[1]),
                     y: parseInt(values[2]),
-                    name: values[3].trim()
+                    name: values[3].trim(),
+                    difficulty: values[4] ? values[4].trim() : 'medium'
                 };
                 if (feature.name) {
                     data.push(feature);
@@ -798,19 +838,31 @@
             document.getElementById('modeMultipleDesc').textContent = t.mode_multiple_desc;
             document.getElementById('modeNote').textContent = t.note_english;
 
-            document.getElementById('modeTypeOption').addEventListener('click', () => {
-                selectMode('type');
-            });
-            document.getElementById('modeMultipleOption').addEventListener('click', () => {
-                selectMode('multiple');
-            });
-
             document.getElementById('modeSelectionScreen').classList.add('show');
         }
 
         function selectMode(mode) {
             gameMode = mode;
             document.getElementById('modeSelectionScreen').classList.remove('show');
+            setupDifficultySelection();
+        }
+
+        function setupDifficultySelection() {
+            const t = translations[currentLang];
+            document.getElementById('difficultyTitle').textContent = t.difficulty_title;
+            document.getElementById('difficultyEasyTitle').textContent = t.difficulty_easy;
+            document.getElementById('difficultyEasyDesc').textContent = t.difficulty_easy_desc;
+            document.getElementById('difficultyMediumTitle').textContent = t.difficulty_medium;
+            document.getElementById('difficultyMediumDesc').textContent = t.difficulty_medium_desc;
+            document.getElementById('difficultyHardTitle').textContent = t.difficulty_hard;
+            document.getElementById('difficultyHardDesc').textContent = t.difficulty_hard_desc;
+
+            document.getElementById('difficultySelectionScreen').classList.add('show');
+        }
+
+        function selectDifficulty(difficulty) {
+            gameDifficulty = difficulty;
+            document.getElementById('difficultySelectionScreen').classList.remove('show');
             document.getElementById('mainContainer').style.display = '';
             startGame();
         }
@@ -821,9 +873,10 @@
             currentQuestionIndex = 0;
             answered = false;
 
-            // Pick 10 random features
+            // Filter by difficulty, then pick 10 random features
             gameQuestions = [];
-            const shuffled = [...features].sort(() => Math.random() - 0.5);
+            const filtered = features.filter(f => f.difficulty === gameDifficulty);
+            const shuffled = [...filtered].sort(() => Math.random() - 0.5);
             gameQuestions = shuffled.slice(0, 10);
 
             loadMoonImage();
@@ -854,6 +907,15 @@
             document.getElementById('currentQuestion').textContent = questionNum;
             document.getElementById('questionText').textContent = t.question_text;
             document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+
+            // Update difficulty badge
+            const difficultyLabels = {
+                easy: t.difficulty_easy,
+                medium: t.difficulty_medium,
+                hard: t.difficulty_hard
+            };
+            document.getElementById('difficultyBadge').textContent = difficultyLabels[gameDifficulty] || '';
+
             answered = false;
 
             if (gameMode === 'type') {
@@ -1189,6 +1251,18 @@
                 document.getElementById('modeNote').textContent = t.note_english;
             }
 
+            // Difficulty selection screen
+            const difficultyTitle = document.getElementById('difficultyTitle');
+            if (difficultyTitle) {
+                difficultyTitle.textContent = t.difficulty_title;
+                document.getElementById('difficultyEasyTitle').textContent = t.difficulty_easy;
+                document.getElementById('difficultyEasyDesc').textContent = t.difficulty_easy_desc;
+                document.getElementById('difficultyMediumTitle').textContent = t.difficulty_medium;
+                document.getElementById('difficultyMediumDesc').textContent = t.difficulty_medium_desc;
+                document.getElementById('difficultyHardTitle').textContent = t.difficulty_hard;
+                document.getElementById('difficultyHardDesc').textContent = t.difficulty_hard_desc;
+            }
+
             // Main game screen
             if (document.getElementById('mainTitle')) {
                 document.getElementById('mainTitle').textContent = t.title;
@@ -1204,6 +1278,16 @@
                 document.getElementById('chooseLabel').textContent = t.choose_label;
                 document.getElementById('gameOverTitle').textContent = t.msg_game_over;
                 document.getElementById('playAgainBtn').textContent = t.btn_play_again;
+
+                // Update difficulty badge if game is running
+                if (gameDifficulty) {
+                    const difficultyLabels = {
+                        easy: t.difficulty_easy,
+                        medium: t.difficulty_medium,
+                        hard: t.difficulty_hard
+                    };
+                    document.getElementById('difficultyBadge').textContent = difficultyLabels[gameDifficulty];
+                }
             }
 
             document.getElementById('langToggle').textContent = currentLang === 'en' ? 'עברית' : 'English';
@@ -1252,6 +1336,16 @@
         });
 
         // ========== BUTTON HANDLERS ==========
+        // Mode selection
+        document.getElementById('modeTypeOption').addEventListener('click', () => selectMode('type'));
+        document.getElementById('modeMultipleOption').addEventListener('click', () => selectMode('multiple'));
+
+        // Difficulty selection
+        document.getElementById('difficultyEasyOption').addEventListener('click', () => selectDifficulty('easy'));
+        document.getElementById('difficultyMediumOption').addEventListener('click', () => selectDifficulty('medium'));
+        document.getElementById('difficultyHardOption').addEventListener('click', () => selectDifficulty('hard'));
+
+        // Game buttons
         document.getElementById('submitBtn').addEventListener('click', submitAnswer);
         document.getElementById('answerInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') submitAnswer();
@@ -1260,6 +1354,8 @@
         document.getElementById('playAgainBtn').addEventListener('click', () => {
             document.getElementById('gameOverScreen').classList.remove('show');
             document.getElementById('mainContainer').style.display = 'none';
+            gameMode = null;
+            gameDifficulty = null;
             setupModeSelection();
         });
 
