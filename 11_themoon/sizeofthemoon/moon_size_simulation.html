@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Size of the Moon - Orbital Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html[lang="he"] {
+            direction: rtl;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #333;
+            padding: 1.5rem;
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin: 0;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .lang-toggle, .theme-toggle {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: #555;
+            color: white;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode .lang-toggle,
+        body.dark-mode .theme-toggle {
+            background: #888;
+        }
+
+        .lang-toggle:hover,
+        .theme-toggle:hover {
+            opacity: 0.9;
+        }
+
+        .simulation-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .simulation-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode .panel {
+            background: #2a2a2a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h2 {
+            font-size: clamp(1.15rem, 3vw, 1.4rem);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        canvas {
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            background: white;
+            max-width: 100%;
+            height: auto;
+        }
+
+        body.dark-mode canvas {
+            background: #1a1a1a;
+            border-color: #444;
+        }
+
+        .data-display {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 0.5rem;
+            border-left: 4px solid #0066cc;
+            font-size: 1rem;
+        }
+
+        html[lang="he"] .data-display {
+            border-left: none;
+            border-right: 4px solid #0066cc;
+        }
+
+        body.dark-mode .data-display {
+            background: #1a1a1a;
+            border-left-color: #4488ff;
+            border-right-color: #4488ff;
+        }
+
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        html[lang="he"] .data-item {
+            flex-direction: row-reverse;
+        }
+
+        .data-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            font-weight: 500;
+        }
+
+        .value {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode .controls {
+            background: #2a2a2a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        html[lang="he"] .control-group {
+            flex-direction: row-reverse;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: #0066cc;
+            color: white;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.3s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #0052a3;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        html[lang="he"] .slider-group {
+            flex-direction: row-reverse;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .slider-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            min-width: 80px;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: background 0.3s ease;
+        }
+
+        html[lang="he"] .info-section {
+            text-align: right;
+        }
+
+        body.dark-mode .info-section {
+            background: #2a2a2a;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-section h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .info-section p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 0.6rem;
+        }
+
+        .info-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            padding: 0.8rem;
+            border-radius: 0.4rem;
+            border-left: 4px solid #ff9800;
+            margin-top: 1rem;
+        }
+
+        html[lang="he"] .warning-box {
+            border-left: none;
+            border-right: 4px solid #ff9800;
+        }
+
+        body.dark-mode .warning-box {
+            background: #664422;
+        }
+
+        .attribution {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 2rem;
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+        }
+
+        body.dark-mode .attribution {
+            color: #999;
+            border-top-color: #444;
+        }
+
+        .attribution a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        body.dark-mode .attribution a {
+            color: #4488ff;
+        }
+
+        .attribution a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="title">The Apparent Size of the Moon</h1>
+            <div class="header-controls">
+                <button class="lang-toggle" onclick="toggleLanguage()">עברית</button>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+            </div>
+        </div>
+
+        <div class="simulation-container">
+            <div class="panel">
+                <h2 id="panel1-title">Moon's Elliptical Orbit</h2>
+                <canvas id="orbitCanvas" width="400" height="400"></canvas>
+                <div class="data-display">
+                    <div class="data-item">
+                        <span class="label" id="label-distance">Distance from Earth:</span>
+                        <span class="value" id="distance">384,400 km</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label" id="label-position">Orbital Position:</span>
+                        <span class="value" id="position">0°</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 id="panel2-title">Apparent Size of the Moon</h2>
+                <canvas id="moonCanvas" width="400" height="400"></canvas>
+                <div class="data-display">
+                    <div class="data-item">
+                        <span class="label" id="label-angular">Angular Size:</span>
+                        <span class="value" id="angularSize">31.8′</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label" id="label-ratio">Size Ratio:</span>
+                        <span class="value" id="sizeRatio">1.00×</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <h3 id="controls-title">Animation Controls</h3>
+            <div class="control-group">
+                <button onclick="toggleAnimation()" id="playBtn">▶ Play</button>
+                <button onclick="resetAnimation()" id="resetBtn">↻ Reset</button>
+            </div>
+            <div class="control-group">
+                <span class="slider-label" id="slider-label">Orbital Position:</span>
+                <div class="slider-group">
+                    <input type="range" id="positionSlider" min="0" max="360" value="0" step="1"
+                           oninput="updatePosition(this.value)">
+                    <span id="sliderValue">0°</span>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>
+                    <input type="checkbox" id="speedCtrl" onchange="updateAnimationSpeed()">
+                    <span style="font-size: 0.95rem;" id="speed-label">2× Speed</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3 id="info-title">About This Simulation</h3>
+            <p id="info-p1"><strong>The Elliptical Orbit:</strong> The Moon orbits Earth in a true elliptical path with an eccentricity of about 0.0549. The left panel displays the orbit with colored axes: the <span style="color: #d32f2f;">red horizontal line</span> shows the semi-major axis (384,400 km), and the <span style="color: #00897b;">teal vertical line</span> shows the semi-minor axis (383,800 km). Although these values are different, the eccentricity is so small that the orbit appears nearly circular to the eye—the semi-minor axis is 99.85% of the semi-major axis.</p>
+            <p id="info-p2"><strong>Distance Variation:</strong> The Moon's distance from Earth varies between about 356,500 km at perigee (closest point) and 406,700 km at apogee (farthest point)—a difference of about 50,200 km or 14%.</p>
+            <p id="info-p3"><strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 34.1 arcminutes at perigee, with an average of about 31.8 arcminutes. The right panel displays the Moon using actual lunar imagery, scaled to show its apparent size at each orbital position.</p>
+            <div class="warning-box">
+                <p id="warning-text"><strong>⚠ Important Note:</strong> These size changes are extremely difficult to detect with the naked eye! The apparent size variation of 14% is subtle and easily masked by atmospheric conditions, psychological factors, and the Moon's brightness. This simulation exaggerates the size differences for educational purposes. In reality, careful measurements are needed to appreciate the full range of the Moon's apparent diameter.</p>
+            </div>
+        </div>
+
+        <div class="attribution">
+            <span id="credit">Moon image credit: NASA/GSFC/Arizona State University</span><br>
+            <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="link-text">Look Toward Heaven — Observational Astronomy Guide</a>
+        </div>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                title: "The Apparent Size of the Moon",
+                panel1Title: "Moon's Elliptical Orbit",
+                panel2Title: "Apparent Size of the Moon",
+                labelDistance: "Distance from Earth:",
+                labelPosition: "Orbital Position:",
+                labelAngular: "Angular Size:",
+                labelRatio: "Size Ratio:",
+                controlsTitle: "Animation Controls",
+                playBtn: "▶ Play",
+                pauseBtn: "⏸ Pause",
+                resetBtn: "↻ Reset",
+                sliderLabel: "Orbital Position:",
+                speedLabel: "2× Speed",
+                infoTitle: "About This Simulation",
+                infoP1: "<strong>The Elliptical Orbit:</strong> The Moon orbits Earth in a true elliptical path with an eccentricity of about 0.0549. The left panel displays the orbit with colored axes: the <span style='color: #d32f2f;'>red horizontal line</span> shows the semi-major axis (384,400 km), and the <span style='color: #00897b;'>teal vertical line</span> shows the semi-minor axis (383,800 km). Although these values are different, the eccentricity is so small that the real orbit appears nearly circular to the eye—the semi-minor axis is 99.85% of the semi-major axis. <strong>For educational visibility, the orbit shape in this visualization is exaggerated, but all distance and size calculations use the real orbital parameters.</strong>",
+                infoP2: "<strong>Distance Variation:</strong> The Moon's distance from Earth varies between about 356,500 km at perigee (closest point) and 406,700 km at apogee (farthest point)—a difference of about 50,200 km or 14%.",
+                infoP3: "<strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 34.1 arcminutes at perigee, with an average of about 31.8 arcminutes. The right panel displays the Moon using actual lunar imagery, scaled to show its apparent size at each orbital position.",
+                warningText: "<strong>⚠ Important Note:</strong> These size changes are extremely difficult to detect with the naked eye! The apparent size variation of 14% is subtle and easily masked by atmospheric conditions, psychological factors, and the Moon's brightness. This simulation exaggerates the size differences for educational purposes. In reality, careful measurements are needed to appreciate the full range of the Moon's apparent diameter.",
+                credit: "Moon image credit: NASA/GSFC/Arizona State University",
+                linkText: "Look Toward Heaven — Observational Astronomy Guide"
+            },
+            he: {
+                title: "גודל הירח",
+                panel1Title: "מסלול אליפטי של הירח",
+                panel2Title: "גודל הירח כפי שנראה",
+                labelDistance: "מרחק מכדור הארץ:",
+                labelPosition: "מיקום במסלול:",
+                labelAngular: "גודל זוויתי:",
+                labelRatio: "יחס גודל:",
+                controlsTitle: "בקרת האנימציה",
+                playBtn: "▶ הפעלה",
+                pauseBtn: "⏸ השהיה",
+                resetBtn: "↻ איפוס",
+                sliderLabel: "מיקום במסלול:",
+                speedLabel: "2× מהירות",
+                infoTitle: "על סימולציה זו",
+                infoP1: "<strong>המסלול האליפטי:</strong> הירח מסתובב סביב כדור הארץ במסלול אליפטי אמיתי עם אקסצנטריות של כ-0.0549. הלוח השמאלי מציג את המסלול עם צירים צבועים: הקו האדום האופקי מציג את הציר הגדול (384,400 ק״מ), והקו התכלת האנכי מציג את הציר הקטן (383,800 ק״מ). אף שערכים אלה שונים, האקסצנטריות כל כך קטנה שהמסלול האמיתי נראה כמעט מעגלי לעין – הציר הקטן הוא 99.85% מהציר הגדול. <strong>לאור ראייה חינוכית, צורת המסלול בסימולציה זו מוגדלת, אך כל חישובי המרחק והגודל משתמשים בפרמטרים המסלול האמיתיים.</strong>",
+                infoP2: "<strong>שינוי המרחק:</strong> מרחק הירח מכדור הארץ משתנה בין כ-356,500 ק״מ בפריגיאום (הנקודה הקרובה) לכ-406,700 ק״מ באפוגיאום (הנקודה הרחוקה) – הפרש של כ-50,200 ק״מ או 14%.",
+                infoP3: "<strong>שינוי הגודל הנראה:</strong> בגלל שינוי המרחק, גודל הירח כפי שנראה מכדור הארץ משתנה בצורה ניכרת. בפריגיאום, הירח נראה כ-14% גדול יותר מאשר באפוגיאום. הגודל הזוויתי נע בין כ-29.4 דקות קשת באפוגיאום ל-34.1 דקות קשת בפריגיאום, עם ממוצע של כ-31.8 דקות קשת. הלוח הימני מציג את הירח תוך שימוש בתמונות ירח אמיתיות, בעלות קנה מידה המשקף את גודלו הנראה בכל מיקום במסלול.",
+                warningText: "<strong>⚠ הערה חשובה:</strong> שינויים בגודל הירח אלה קשים מאד לגילוי בעין בחשיפה חד פעמית! וריאציית הגודל של 14% עדינה וקלה להסתרה על ידי תנאים אטמוספריים, גורמים פסיכולוגיים ובהירות הירח. סימולציה זו מגבירה את הפרשי הגודל למטרות חינוכיות. במציאות, נדרשות מדידות זהירות כדי להעריך את טווח הקוטר הנראה של הירח.",
+                credit: "קרדיט תמונת הירח: NASA/GSFC/Arizona State University",
+                linkText: "הבט נא השמיימה — מדריך לאסטרונומיה צפייה"
+            }
+        };
+
+        let currentLanguage = 'en';
+
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'en' ? 'he' : 'en';
+            document.documentElement.lang = currentLanguage;
+            document.documentElement.dir = currentLanguage === 'he' ? 'rtl' : 'ltr';
+            updateLanguage();
+            draw();
+        }
+
+        function updateLanguage() {
+            const t = translations[currentLanguage];
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('panel1-title').textContent = t.panel1Title;
+            document.getElementById('panel2-title').textContent = t.panel2Title;
+            document.getElementById('label-distance').textContent = t.labelDistance;
+            document.getElementById('label-position').textContent = t.labelPosition;
+            document.getElementById('label-angular').textContent = t.labelAngular;
+            document.getElementById('label-ratio').textContent = t.labelRatio;
+            document.getElementById('controls-title').textContent = t.controlsTitle;
+            document.getElementById('playBtn').textContent = animationState.isPlaying ? t.pauseBtn : t.playBtn;
+            document.getElementById('resetBtn').textContent = t.resetBtn;
+            document.getElementById('slider-label').textContent = t.sliderLabel;
+            document.getElementById('speed-label').textContent = t.speedLabel;
+            document.getElementById('info-title').textContent = t.infoTitle;
+            document.getElementById('info-p1').innerHTML = t.infoP1;
+            document.getElementById('info-p2').innerHTML = t.infoP2;
+            document.getElementById('info-p3').innerHTML = t.infoP3;
+            document.getElementById('warning-text').innerHTML = t.warningText;
+            document.getElementById('credit').textContent = t.credit;
+            document.getElementById('link-text').textContent = t.linkText;
+            document.querySelector('.lang-toggle').textContent = currentLanguage === 'en' ? 'עברית' : 'English';
+        }
+
+        // Constants
+        const SEMI_MAJOR_AXIS = 384400; // km
+        const ECCENTRICITY = 0.0549;
+        const SEMI_MINOR_AXIS = SEMI_MAJOR_AXIS * Math.sqrt(1 - ECCENTRICITY * ECCENTRICITY);
+        const MOON_RADIUS = 1737.4; // km
+        const PERIGEE = SEMI_MAJOR_AXIS * (1 - ECCENTRICITY);
+        const APOGEE = SEMI_MAJOR_AXIS * (1 + ECCENTRICITY);
+        const AVG_ANGULAR_SIZE = 31.8; // arcminutes
+
+        // Visualization eccentricity (exaggerated for visibility, real orbit is nearly circular)
+        const VIZ_ECCENTRICITY = 0.35;
+        const VIZ_SEMI_MINOR_AXIS = SEMI_MAJOR_AXIS * Math.sqrt(1 - VIZ_ECCENTRICITY * VIZ_ECCENTRICITY);
+
+        // Animation state
+        let animationState = {
+            isPlaying: false,
+            position: 0,
+            speed: 1,
+            moonImage: null,
+            moonImageLight: null
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMoonImages();
+            resizeCanvases();
+            window.addEventListener('resize', resizeCanvases);
+            animate();
+        });
+
+        function loadMoonImages() {
+            const darkImg = new Image();
+            const lightImg = new Image();
+
+            darkImg.onload = () => {
+                animationState.moonImage = darkImg;
+                draw();
+            };
+
+            lightImg.onload = () => {
+                animationState.moonImageLight = lightImg;
+            };
+
+            darkImg.onerror = lightImg.onerror = () => {
+                console.warn('Could not load moon images from adjacent directory');
+            };
+
+            darkImg.src = '../surfacefeatures/Moon_nearside_LRO_dark.jpg';
+            lightImg.src = '../surfacefeatures/Moon_nearside_LRO_light.jpg';
+        }
+
+        function resizeCanvases() {
+            const container = document.querySelector('.simulation-container');
+            if (!container) return;
+
+            const width = Math.min(400, container.offsetWidth / 2 - 30);
+            const height = width;
+
+            const orbitCanvas = document.getElementById('orbitCanvas');
+            const moonCanvas = document.getElementById('moonCanvas');
+
+            orbitCanvas.width = width;
+            orbitCanvas.height = height;
+            moonCanvas.width = width;
+            moonCanvas.height = height;
+        }
+
+        function getEllipticalPosition(angle) {
+            const rad = angle * Math.PI / 180;
+            const x = SEMI_MAJOR_AXIS * Math.cos(rad);
+            const y = SEMI_MINOR_AXIS * Math.sin(rad);
+            const focalDistance = SEMI_MAJOR_AXIS * ECCENTRICITY;
+            const distanceFromEarth = Math.sqrt(Math.pow(x + focalDistance, 2) + y * y);
+
+            return {
+                x: x,
+                y: y,
+                distance: distanceFromEarth,
+                angle: angle
+            };
+        }
+
+        function getVisualizationEllipticalPosition(angle) {
+            // For visualization only - uses exaggerated eccentricity to make ellipse visible
+            const rad = angle * Math.PI / 180;
+            const x = SEMI_MAJOR_AXIS * Math.cos(rad);
+            const y = VIZ_SEMI_MINOR_AXIS * Math.sin(rad);
+            return { x: x, y: y };
+        }
+
+        function getAngularSize(distance) {
+            const angularSizeDeg = 2 * Math.atan(MOON_RADIUS / distance) * 180 / Math.PI;
+            const angularSizeArcmin = angularSizeDeg * 60;
+            return angularSizeArcmin;
+        }
+
+        function drawOrbit() {
+            const canvas = document.getElementById('orbitCanvas');
+            const ctx = canvas.getContext('2d');
+            const isDark = document.body.classList.contains('dark-mode');
+
+            ctx.fillStyle = isDark ? '#1a1a1a' : 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = (canvas.width / 2 - 60) / SEMI_MAJOR_AXIS;
+
+            // Major axis
+            ctx.strokeStyle = isDark ? '#ff6b6b' : '#d32f2f';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(centerX - SEMI_MAJOR_AXIS * scale - 15, centerY);
+            ctx.lineTo(centerX + SEMI_MAJOR_AXIS * scale + 15, centerY);
+            ctx.stroke();
+
+            // Minor axis (using visualization ellipse)
+            ctx.strokeStyle = isDark ? '#4ecdc4' : '#00897b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - VIZ_SEMI_MINOR_AXIS * scale - 15);
+            ctx.lineTo(centerX, centerY + VIZ_SEMI_MINOR_AXIS * scale + 15);
+            ctx.stroke();
+
+            // Axis labels - show REAL values for education
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillStyle = isDark ? '#ff6b6b' : '#d32f2f';
+            ctx.textAlign = currentLanguage === 'he' ? 'right' : 'center';
+            ctx.textBaseline = 'top';
+            const majorLabel = currentLanguage === 'he' ? 'ציר גדול (אמיתי): ' : 'Semi-major axis (real): ';
+            ctx.fillText(majorLabel + SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'),
+                         currentLanguage === 'he' ? centerX - SEMI_MAJOR_AXIS * scale - 30 : centerX + SEMI_MAJOR_AXIS * scale + 30,
+                         centerY - 15);
+
+            ctx.fillStyle = isDark ? '#4ecdc4' : '#00897b';
+            ctx.textAlign = currentLanguage === 'he' ? 'right' : 'left';
+            ctx.textBaseline = 'middle';
+            const minorLabel = currentLanguage === 'he' ? 'ציר קטן (אמיתי): ' : 'Semi-minor (real): ';
+            ctx.fillText(minorLabel + SEMI_MINOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'),
+                         currentLanguage === 'he' ? centerX + 20 : centerX - 20,
+                         centerY - VIZ_SEMI_MINOR_AXIS * scale - 35);
+
+            // Center point
+            ctx.fillStyle = isDark ? '#aaa' : '#666';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Axis endpoints (using visualization ellipse)
+            ctx.fillStyle = isDark ? '#ff6b6b' : '#d32f2f';
+            ctx.beginPath();
+            ctx.arc(centerX - SEMI_MAJOR_AXIS * scale, centerY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(centerX + SEMI_MAJOR_AXIS * scale, centerY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = isDark ? '#4ecdc4' : '#00897b';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY - VIZ_SEMI_MINOR_AXIS * scale, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(centerX, centerY + VIZ_SEMI_MINOR_AXIS * scale, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Orbital ellipse - using VISUALIZATION eccentricity for visibility
+            ctx.strokeStyle = isDark ? '#4488ff' : '#0066cc';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i <= 360; i += 1) {
+                const pos = getVisualizationEllipticalPosition(i);
+                const x = centerX + pos.x * scale;
+                const y = centerY + pos.y * scale;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            // Add note about visualization
+            ctx.font = 'italic 9px sans-serif';
+            ctx.fillStyle = isDark ? '#999' : '#777';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const vizNote = currentLanguage === 'he' ? '(צורת המסלול מוגדלת לצפייה)' : '(orbit shape exaggerated for visibility)';
+            ctx.fillText(vizNote, centerX, canvas.height - 12);
+
+            // Earth
+            ctx.fillStyle = '#0066cc';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#88ccff' : '#0044aa';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? '#e0e0e0' : '#333';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            const earthLabel = currentLanguage === 'he' ? 'כדור הארץ' : 'Earth';
+            ctx.fillText(earthLabel, centerX, centerY - 18);
+
+            // Perigee
+            const perigeeX = centerX + PERIGEE * scale;
+            const perigeeY = centerY;
+            ctx.fillStyle = isDark ? '#88ff88' : '#00aa00';
+            ctx.beginPath();
+            ctx.arc(perigeeX, perigeeY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#ccffcc' : '#00dd00';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? '#88ff88' : '#00aa00';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const perigeeLabel = currentLanguage === 'he' ? 'פריגיאום' : 'Perigee';
+            ctx.fillText(perigeeLabel, perigeeX, perigeeY + 12);
+            ctx.font = '10px sans-serif';
+            ctx.fillText(PERIGEE.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), perigeeX, perigeeY + 26);
+
+            // Apogee
+            const apogeeX = centerX - APOGEE * scale;
+            const apogeeY = centerY;
+            ctx.fillStyle = isDark ? '#ff8888' : '#cc0000';
+            ctx.beginPath();
+            ctx.arc(apogeeX, apogeeY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#ffcccc' : '#ff3333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? '#ff8888' : '#cc0000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.font = '12px sans-serif';
+            const apogeeLabel = currentLanguage === 'he' ? 'אפוגיאום' : 'Apogee';
+            ctx.fillText(apogeeLabel, apogeeX, apogeeY + 12);
+            ctx.font = '10px sans-serif';
+            ctx.fillText(APOGEE.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), apogeeX, apogeeY + 26);
+
+            // Average distance points (on visualization ellipse)
+            const avgDistanceTop = centerY - VIZ_SEMI_MINOR_AXIS * scale;
+            ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
+            ctx.beginPath();
+            ctx.arc(centerX, avgDistanceTop, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#ffeecc' : '#ffaa00';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.font = '12px sans-serif';
+            const avgLabel = currentLanguage === 'he' ? 'ממוצע (אמיתי)' : 'Average (real)';
+            ctx.fillText(avgLabel, centerX, avgDistanceTop - 12);
+            ctx.font = '10px sans-serif';
+            ctx.fillText(SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceTop - 26);
+
+            const avgDistanceBottom = centerY + VIZ_SEMI_MINOR_AXIS * scale;
+            ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
+            ctx.beginPath();
+            ctx.arc(centerX, avgDistanceBottom, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#ffeecc' : '#ffaa00';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.font = '12px sans-serif';
+            ctx.fillText(avgLabel, centerX, avgDistanceBottom + 12);
+            ctx.font = '10px sans-serif';
+            ctx.fillText(SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceBottom + 26);
+
+            // Current Moon position
+            const pos = getEllipticalPosition(animationState.position);
+            const moonX = centerX + pos.x * scale;
+            const moonY = centerY + pos.y * scale;
+
+            ctx.fillStyle = '#ffcc00';
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDark ? '#ffffcc' : '#ff9900';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Line from Earth to Moon
+            ctx.strokeStyle = isDark ? '#555' : '#bbb';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(moonX, moonY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawMoon() {
+            const canvas = document.getElementById('moonCanvas');
+            const ctx = canvas.getContext('2d');
+            const isDark = document.body.classList.contains('dark-mode');
+
+            ctx.fillStyle = isDark ? '#1a1a1a' : 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const pos = getEllipticalPosition(animationState.position);
+            const angularSize = getAngularSize(pos.distance);
+            const sizeRatio = angularSize / AVG_ANGULAR_SIZE;
+
+            const moonImage = isDark ? animationState.moonImage : animationState.moonImageLight;
+            const minSize = 60;
+            const maxSize = canvas.width * 0.6;
+            const moonSize = minSize + (maxSize - minSize) * (sizeRatio - 0.85) / (1.15 - 0.85);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            if (moonImage && moonImage.complete) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, moonSize / 2, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(moonImage,
+                    centerX - moonSize / 2,
+                    centerY - moonSize / 2,
+                    moonSize, moonSize);
+                ctx.restore();
+
+                ctx.strokeStyle = isDark ? '#888' : '#ccc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, moonSize / 2, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#aaa';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, moonSize / 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = isDark ? '#888' : '#ccc';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            const distanceStr = currentLanguage === 'he' ? ' ק״מ' : ' km';
+            document.getElementById('angularSize').textContent = angularSize.toFixed(1) + '′';
+            document.getElementById('sizeRatio').textContent = sizeRatio.toFixed(2) + '×';
+            document.getElementById('distance').textContent = pos.distance.toFixed(0) + distanceStr;
+            document.getElementById('position').textContent = animationState.position.toFixed(0) + '°';
+            document.getElementById('positionSlider').value = animationState.position;
+            document.getElementById('sliderValue').textContent = animationState.position.toFixed(0) + '°';
+        }
+
+        function draw() {
+            drawOrbit();
+            drawMoon();
+        }
+
+        function animate() {
+            if (animationState.isPlaying) {
+                const speedMultiplier = document.getElementById('speedCtrl').checked ? 2 : 1;
+                animationState.position += animationState.speed * speedMultiplier;
+                if (animationState.position >= 360) {
+                    animationState.position -= 360;
+                }
+            }
+
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+        function toggleAnimation() {
+            animationState.isPlaying = !animationState.isPlaying;
+            const btn = document.getElementById('playBtn');
+            const t = translations[currentLanguage];
+            btn.textContent = animationState.isPlaying ? t.pauseBtn : t.playBtn;
+        }
+
+        function resetAnimation() {
+            animationState.isPlaying = false;
+            animationState.position = 0;
+            const btn = document.getElementById('playBtn');
+            const t = translations[currentLanguage];
+            btn.textContent = t.playBtn;
+            document.getElementById('positionSlider').value = 0;
+            draw();
+        }
+
+        function updatePosition(value) {
+            animationState.position = parseFloat(value);
+            animationState.isPlaying = false;
+            const btn = document.getElementById('playBtn');
+            const t = translations[currentLanguage];
+            btn.textContent = t.playBtn;
+            draw();
+        }
+
+        function updateAnimationSpeed() {
+            draw();
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = document.body.classList.contains('dark-mode') ? '☀ Light Mode' : '🌙 Dark Mode';
+            draw();
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.theme-toggle').textContent = '☀ Light Mode';
+        }
+
+        document.body.addEventListener('click', function(e) {
+            if (e.target.classList.contains('theme-toggle')) {
+                localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+            }
+        });
+    </script>
+</body>
+</html>
