@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night Vision / ראיה בחושך</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Light mode colors */
+      --bg-primary: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+      --bg-surface: #ffffff;
+      --text-primary: #333333;
+      --text-secondary: #666666;
+      --border-color: #dddddd;
+      --accent: #0066cc;
+      --accent-hover: #0052a3;
+      --success: #00aa00;
+      --warning: #ff9800;
+      --danger: #d32f2f;
+
+      /* Canvas colors - light mode */
+      --canvas-bg: #ffffff;
+      --sky-dark: #001a4d;
+      --sky-light: #003d99;
+      --star-color: #ffff99;
+      --rhodopsin-full: #7b2cbf;
+      --rhodopsin-empty: #d4b5f0;
+      --rod-outline: #333333;
+      --cone-outline: #333333;
+
+      /* Typography */
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans Hebrew', sans-serif;
+      --font-mono: 'Courier New', monospace;
+    }
+
+    body.dark {
+      --bg-primary: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+      --bg-surface: #2a2a2a;
+      --text-primary: #e0e0e0;
+      --text-secondary: #a0a0a0;
+      --border-color: #444444;
+      --accent: #4488ff;
+      --accent-hover: #66aaff;
+      --success: #88ff88;
+      --warning: #ff9800;
+      --danger: #ff6b6b;
+
+      /* Canvas colors - dark mode */
+      --canvas-bg: #0f0f0f;
+      --sky-dark: #0a0f1a;
+      --sky-light: #1a2f4d;
+      --star-color: #ffff99;
+      --rhodopsin-full: #cc88ff;
+      --rhodopsin-empty: #4a2d7a;
+      --rod-outline: #e0e0e0;
+      --cone-outline: #e0e0e0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.3s ease, color 0.3s ease;
+      line-height: 1.6;
+    }
+
+    body.he {
+      direction: rtl;
+    }
+
+    body.he * {
+      direction: rtl;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 0.375rem;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-family: var(--font-body);
+      transition: all 0.2s ease;
+      min-height: 36px;
+    }
+
+    button:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Panel grid */
+    .panels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+    }
+
+    body.dark .panel {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+
+    .panel h2 {
+      margin: 0 0 1rem 0;
+      font-size: clamp(1.15rem, 3vw, 1.4rem);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      display: block;
+    }
+
+    /* Controls section */
+    .controls-section {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+
+    body.dark .controls-section {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+
+    .controls-section h3 {
+      margin: 0 0 1rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .control-group {
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .slider-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-width: 80px;
+    }
+
+    .slider-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 80px;
+      text-align: right;
+    }
+
+    body.he .slider-value {
+      text-align: left;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 200px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-color);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: var(--accent-hover);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    input[type="range"]::-moz-range-thumb:hover {
+      transform: scale(1.2);
+      background: var(--accent-hover);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .button-group button {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .flash-button {
+      background: var(--danger) !important;
+      color: white !important;
+      border-color: var(--danger) !important;
+      font-weight: 600;
+    }
+
+    .flash-button:hover {
+      background: var(--danger) !important;
+      filter: brightness(1.1);
+    }
+
+    /* Biology section */
+    .biology-section {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+
+    body.dark .biology-section {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+
+    .biology-section h3 {
+      margin: 0 0 1rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .biology-text {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .biology-text p {
+      margin: 0.8rem 0;
+    }
+
+    /* Info section */
+    .info-section {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+    }
+
+    body.dark .info-section {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+
+    .info-section h3 {
+      margin: 0 0 1rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .info-text {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .info-stat {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      margin: 0.8rem 0;
+      padding: 0.8rem;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 0.5rem;
+    }
+
+    body.dark .info-stat {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .info-stat-label {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .info-stat-value {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      margin-top: 3rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        width: 100%;
+      }
+
+      .panels-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .slider-group {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      input[type="range"] {
+        width: 100%;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      .button-group button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1 id="pageTitle">Night Vision / ראיה בחושך</h1>
+      <div class="controls">
+        <button id="themeToggle" title="Toggle dark mode">🌙 Dark Mode</button>
+        <button id="langToggle" title="Toggle language">EN / עברית</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Panels Grid -->
+    <div class="panels-grid">
+      <!-- Panel 1: Night Sky -->
+      <div class="panel">
+        <h2 id="skyPanelTitle">Night Sky</h2>
+        <canvas id="skyCanvas" width="400" height="400"></canvas>
+      </div>
+
+      <!-- Panel 2: Retina Cross-section -->
+      <div class="panel">
+        <h2 id="retinaPanelTitle">Your Retina</h2>
+        <canvas id="retinaCanvas" width="400" height="300"></canvas>
+      </div>
+
+      <!-- Panel 3: Dark Adaptation Curve -->
+      <div class="panel">
+        <h2 id="curvePanelTitle">Dark Adaptation Curve</h2>
+        <canvas id="curveCanvas" width="400" height="280"></canvas>
+      </div>
+
+      <!-- Panel 4: Red vs White Light -->
+      <div class="panel">
+        <h2 id="lightPanelTitle">Red vs White Light</h2>
+        <canvas id="lightCanvas" width="400" height="280"></canvas>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-section">
+      <h3 id="controlsTitle">Controls</h3>
+
+      <div class="slider-group">
+        <label class="slider-label" id="timeLabel">Time in Dark:</label>
+        <input type="range" id="timeSlider" min="0" max="30" value="0" step="0.1">
+        <span class="slider-value" id="timeValue">0 min</span>
+      </div>
+
+      <div class="control-group">
+        <label style="font-weight: 600; margin-bottom: 1rem; display: block;" id="flashLevelLabel">Simulation & Light Exposure:</label>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: nowrap; justify-content: center;">
+          <button id="startButton" title="Start the dark adaptation simulation" style="flex: 0.8; min-width: 70px;">Start</button>
+          <button id="flash20Button" class="flash-button" title="Lose 20% of adaptation" style="flex: 1;">20%</button>
+          <button id="flash40Button" class="flash-button" title="Lose 40% of adaptation" style="flex: 1;">40%</button>
+          <button id="flash60Button" class="flash-button" title="Lose 60% of adaptation" style="flex: 1;">60%</button>
+          <button id="flash80Button" class="flash-button" title="Lose 80% of adaptation" style="flex: 1;">80%</button>
+          <button id="flash100Button" class="flash-button" title="Lose 100% of adaptation" style="flex: 1;">100%</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Biology Section -->
+    <div class="biology-section">
+      <h3 id="biologyTitle">The Biology Behind Night Vision</h3>
+      <div class="biology-text" id="biologyText"></div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="info-section">
+      <h3 id="infoTitle">Dark Adaptation</h3>
+      <div class="info-text" id="infoText"></div>
+      <div id="statsContainer"></div>
+    </div>
+  </div>
+
+  <footer>
+    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven / הבט נא השמיימה</a>
+    · CC BY-NC 4.0 · Gadi Eidelheit
+  </footer>
+
+  <script>
+    // Translations
+    const translations = {
+      he: {
+        pageTitle: 'ראיה בחושך / Night Vision',
+        skyPanelTitle: 'השמיים בלילה',
+        retinaPanelTitle: 'הרשתית שלך',
+        curvePanelTitle: 'עקומת ההתאמה לחושך',
+        lightPanelTitle: 'אור אדום לעומת אור לבן',
+        controlsTitle: 'בקרות',
+        timeLabel: 'זמן בחושך:',
+        startButton: 'התחל',
+        flashLevelLabel: 'חשיפה לאור (% שאבדו):',
+        infoTitle: 'התאמה לחושך',
+        phase1: 'שלב 1: מדוכים מסתגלים (0–5 דקות)\nהמדוכים שלך מתחילים להסתגל לחושך. בשלב זה, רוב הראיה שלך תלויה במדוכים.',
+        phase2: 'שלב 2: קנים משתלטים (5–20 דקות)\nהקנים מתחילים לשחק תפקיד גדול יותר. רודופסין (הנוזל הסגול בתוך תאי הקנה) מתחדש בהדרגה.',
+        phase3: 'שלב 3: התאמה מלאה (20–30 דקות)\nההתאמה מושלמת. אתה יכול לראות כוכבים חלשים הרבה יותר. הרגישות עלתה ~10,000 פעמים! הקנים חזרו לפעולה מלאה.',
+        statRhodopsin: 'רודופסין שחזר:',
+        statSensitivity: 'רגישות יחסית:',
+        statVisibleStars: 'כוכבים גלויים (בקירוב):',
+        statPhase: 'שלב:',
+        darkAdaptationSummary: 'התאמה לחושך קורה בשני שלבים: קונוסים (מהירים) ואז מוטות (איטיים). רודופסין (הפיגמנט הסגול בתוך המוטות) מתחדש באיטיות ב-30 דקות, אך מתבדל בשניות כאשר אתה חשוף ללאור בהיר.',
+        biologyTitle: 'הביולוגיה של ראיה בחושך',
+        biologyText: '<p><strong>שתי מערכות ראיה:</strong> הרשתית שלך מכילה שני סוגי תאים רגישים לאור: <strong>מדוכים</strong> ו<strong>קנים</strong>. המדוכים פעילים בבהיר ובצבע, והם אחראים על ראיית צבע ופרטים. הקנים פעילים בתנאי אור נמוך מאוד ויכולים להגיב לאור חלש מאוד בחושך.</p><p><strong>שלוש סוגי מדוכים לשלוש צבעים:</strong> לא כל המדוכים זהים. יש שלוש סוגים, כל אחד רגיש לאורכי גל שונים של אור: <strong>L-מדוך (אדום)</strong> רגיש לגלים ארוכים (~560 ננומטר), <strong>M-מדוך (ירוק)</strong> רגיש לגלים בינוניים (~530 ננומטר), ו<strong>S-מדוך (כחול)</strong> רגיש לגלים קצרים (~420 ננומטר). המוח שלך משלב את <strong>האותות</strong> מכל שלוש הסוגים כדי לראות את כל הצבעים. אבל בחושך, כאשר הקנים מאבדים את הרגישות, הרודופסין בקנים שלך — <strong>מגיבה לכל אורכי הגל באופן שווה</strong> — משתלט, וכל הצבע נעלם.</p><p><strong>הנוזל הקסום בתוך הקנים:</strong> כל תא קנה מכיל נוזל סגול הנקרא <strong>רודופסין</strong> (או &quot;הצבע החזותי&quot;). כאשר פוטון של אור פוגע בו, הנוזל הזה משנה את צורתו לחלוטין &ndash; ובכך מטריגר אות עצבי למוחך. זה קורה בשברירי שניה, מה שמאפשר לך להגיב מהר לאור.</p><p><strong>הבעיה: בנייה איטית, הרסה מהירה:</strong> בחושך, תאי הקנה צריכים <strong>להרכיב מחדש</strong> את הרודופסין שנשבר. תהליך זה לוקח זמן &ndash; כ-5 דקות לכל מולקולה, ו-30 דקות להתחדשות מלאה. אבל כאשר אתה חשוף לאור בהיר, כל הרודופסין בעיניך משבר בחזרה תוך שניות! זו הסיבה שמבזק אחד של אור לבן מחזיר את ההתאמה שלך לתחילה.</p><p><strong>למה אור אדום עוזר:</strong> אור אדום בעל אורך גל ארוך (620+ ננומטר) אין לו מספיק אנרגיה כדי לשבור רודופסין. כך שאם אתה משתמש בפנס אדום בלבד, אתה שומר על הרודופסין שלך שלם, והעיניים שלך נשארות מותאמות לחושך.'
+      },
+      en: {
+        pageTitle: 'Night Vision / ראיה בחושך',
+        skyPanelTitle: 'Night Sky',
+        retinaPanelTitle: 'Your Retina',
+        curvePanelTitle: 'Dark Adaptation Curve',
+        lightPanelTitle: 'Red vs White Light',
+        controlsTitle: 'Controls',
+        timeLabel: 'Time in Dark:',
+        startButton: 'Start',
+        flashLevelLabel: 'Light Exposure (% lost):',
+        infoTitle: 'Dark Adaptation',
+        phase1: 'Phase 1: Cones Adapting (0–5 min)\nYour cone cells begin adjusting to darkness. At this stage, most of your light vision still depends on cones.',
+        phase2: 'Phase 2: Rods Take Over (5–20 min)\nRod cells start playing a bigger role. Rhodopsin (the purple pigment inside rod cells) regenerates gradually.',
+        phase3: 'Phase 3: Full Adaptation (20–30 min)\nAdaptation is complete. You can see much fainter stars now. Sensitivity has increased ~10,000×!',
+        statRhodopsin: 'Rhodopsin regenerated:',
+        statSensitivity: 'Relative sensitivity:',
+        statVisibleStars: 'Visible stars (approx):',
+        statPhase: 'Phase:',
+        darkAdaptationSummary: 'Dark adaptation happens in two stages: cones (fast) then rods (slow). Rhodopsin (the purple pigment inside rod cells) regenerates slowly over 30 minutes, but is bleached away in seconds when exposed to bright light.',
+        biologyTitle: 'The Biology of Night Vision',
+        biologyText: '<p><strong>Two vision systems:</strong> Your retina contains two types of light-sensitive cells: <strong>cones</strong> and <strong>rods</strong>. Cones are active in bright daylight and are responsible for color vision and detail. Rods operate in very low light and respond to even faint light in darkness.</p><p><strong>Three types of cones for three colors:</strong> Not all cones are the same. There are three types, each sensitive to different wavelengths of light: <strong>L-cones (red)</strong> respond to long wavelengths (~560 nanometers), <strong>M-cones (green)</strong> respond to medium wavelengths (~530 nanometers), and <strong>S-cones (blue)</strong> respond to short wavelengths (~420 nanometers). Your brain combines signals from all three types to see all colors. But in darkness, when cones shut down, the rhodopsin in your rods—tuned to all wavelengths equally—takes over, and all color disappears.</p><p><strong>The magic molecule inside rods:</strong> Each rod cell contains a purple substance called <strong>rhodopsin</strong> (or "visual purple"). When a light photon hits it, this substance changes shape completely—triggering a nerve signal to your brain. This happens in fractions of a second, allowing you to react quickly to light.</p><p><strong>The problem: slow building, fast destruction:</strong> In darkness, a rod cell must <em>rebuild</em> the rhodopsin that was broken. This process takes time—about 5 minutes per photopigment molecule, and 30 minutes to fully regenerate. But when you\'re exposed to bright light, all the rhodopsin in your rods breaks apart within <em>seconds</em>! This is why a single flash of white light resets your dark adaptation to the beginning.</p><p><strong>Why red light helps:</strong> Red light has a long wavelength (620+ nanometers) and doesn\'t have enough energy to break rhodopsin molecules. So if you use only a red flashlight, you keep your rhodopsin intact, and your eyes remain dark-adapted.'
+      }
+    };
+
+    let currentLang = 'he';
+    let isDarkMode = true;
+
+    // Seeded random number generator for consistent stars
+    function seededRandom(seed) {
+      const x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    }
+
+    // Star generation with Milky Way bias - DETERMINISTIC using seed
+    function generateStars(count) {
+      const stars = [];
+      for (let i = 0; i < count; i++) {
+        let x, y;
+
+        // Use seed-based random for consistency
+        const seedX = i * 2.3;
+        const seedY = i * 3.7;
+        const seedMag = i * 5.1;
+        const seedTwinkle = i * 7.9;
+        const seedMilky = i * 11.3;
+
+        // 70% of stars follow a Milky Way band (diagonal stripe)
+        if (seededRandom(seedMilky) < 0.7) {
+          // Milky Way band: bias toward a diagonal from top-left to bottom-right
+          x = seededRandom(seedX) * 400;
+          const bandCenter = x * 0.6 + 80; // diagonal band
+          const bandWidth = 120;
+          y = bandCenter + (seededRandom(seedY) - 0.5) * bandWidth;
+          y = Math.max(0, Math.min(400, y)); // clamp to canvas
+        } else {
+          // Random scatter
+          x = seededRandom(seedX) * 400;
+          y = seededRandom(seedY) * 400;
+        }
+
+        stars.push({
+          x: x,
+          y: y,
+          magnitude: seededRandom(seedMag) * 5.5 + 0.5, // mag 0.5–6
+          brightness: seededRandom(seedMag * 2) * 0.5 + 0.5,
+          twinkle: seededRandom(seedTwinkle) * 2 * Math.PI
+        });
+      }
+      return stars;
+    }
+
+    // Generate 300 consistent stars (same stars each time)
+    const stars = generateStars(300);
+
+    // State
+    let state = {
+      timeInDark: 0, // 0–30 minutes
+      autoPlay: false,
+      speedMultiplier: 60, // Fixed speed: 60× means 30 min in 30 seconds
+      lastFrameTime: 0, // Will be set when Start is clicked
+      rhodopsinLevel: 0 // 0–1
+    };
+
+    // Adaptation curve: exponential regeneration
+    function getRhodopsinLevel(timeMinutes) {
+      // Two-phase: rods take over at ~5 min
+      if (timeMinutes < 5) {
+        // Cone phase: quick rise to ~0.3
+        return Math.min(0.3, timeMinutes / 5 * 0.3);
+      } else {
+        // Rod phase: slow exponential rise to 1.0
+        const rodTime = timeMinutes - 5;
+        return 0.3 + (1 - 0.3) * (1 - Math.exp(-rodTime / 8));
+      }
+    }
+
+    // Inverse: find timeInDark from rhodopsinLevel
+    function getTimeFromRhodopsin(rhodopsinLevel) {
+      rhodopsinLevel = Math.max(0, Math.min(1, rhodopsinLevel)); // clamp
+      if (rhodopsinLevel <= 0) return 0;
+      if (rhodopsinLevel <= 0.3) {
+        return (rhodopsinLevel / 0.3) * 5;
+      } else {
+        const arg = 1 - (rhodopsinLevel - 0.3) / 0.7;
+        if (arg <= 0.001) return 30; // Cap at 30 minutes
+        const rodTime = -8 * Math.log(arg);
+        return Math.min(30, 5 + rodTime);
+      }
+    }
+
+    function getSensitivity(rhodopsinLevel) {
+      // Sensitivity increases ~4 log units over 30 min
+      // 0% rhodopsin = 1× sensitivity, 100% = 10,000×
+      return Math.pow(10, rhodopsinLevel * 4);
+    }
+
+    function getVisibleStarMagnitude(sensitivity) {
+      // At 0% adaptation (sensitivity=1): limiting mag ~0.8 (only ~10-20 brightest stars)
+      // At 100% adaptation (sensitivity=10000): limiting mag ~6.5 (200+ stars including very faint ones)
+      return 0.8 + (sensitivity - 1) / (10000 - 1) * 5.7;
+    }
+
+    function getAdaptationPhase(timeMinutes) {
+      if (timeMinutes < 5) return 1;
+      if (timeMinutes < 20) return 2;
+      return 3;
+    }
+
+    // Canvas drawing
+    function drawSkyCanvas() {
+      const canvas = document.getElementById('skyCanvas');
+      const ctx = canvas.getContext('2d');
+      const isDark = document.body.classList.contains('dark');
+
+      // Get base sky colors from body (which has the dark class when in dark mode)
+      let skyDark = getComputedStyle(document.body).getPropertyValue('--sky-dark').trim();
+      let skyLight = getComputedStyle(document.body).getPropertyValue('--sky-light').trim();
+      const starColor = getComputedStyle(document.body).getPropertyValue('--star-color').trim();
+
+      // Darken sky based on rhodopsin level (more adaptation = darker sky)
+      if (isDark) {
+        // In dark mode, interpolate toward much darker black
+        const darkening = state.rhodopsinLevel;
+        const startDark = '#0a0f1a';
+        const startLight = '#1a2f4d';
+        const endDark = '#000000';
+        const endLight = '#000505';
+        skyDark = lerpColor(startDark, endDark, darkening);
+        skyLight = lerpColor(startLight, endLight, darkening);
+      } else {
+        // In light mode, interpolate toward slightly darker blue
+        const darkening = state.rhodopsinLevel;
+        const startDark = '#001a4d';
+        const startLight = '#003d99';
+        const endDark = '#000a1a';
+        const endLight = '#001133';
+        skyDark = lerpColor(startDark, endDark, darkening);
+        skyLight = lerpColor(startLight, endLight, darkening);
+      }
+
+      // Clear and fill background with gradient
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, skyLight);
+      gradient.addColorStop(1, skyDark);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw stars - all stars, with visibility based on adaptation
+      const sensitivity = getSensitivity(state.rhodopsinLevel);
+      const limitingMag = getVisibleStarMagnitude(sensitivity);
+
+      let visibleCount = 0;
+
+      stars.forEach(star => {
+        // Calculate visibility: stars brightest than limiting magnitude are visible
+        // Use smooth transition: stars within 1.5 magnitudes of limit are visible with varying opacity
+        const magDiff = limitingMag - star.magnitude; // positive = visible, negative = not visible
+        let baseVisibility = 0;
+
+        if (magDiff > 1.5) {
+          // Star is well within visible range
+          baseVisibility = 1.0;
+          visibleCount++;
+        } else if (magDiff > 0) {
+          // Star is near the threshold - smooth fade in
+          baseVisibility = magDiff / 1.5;
+          visibleCount += baseVisibility; // count partial stars
+        } else {
+          // Star is too faint, nearly invisible
+          baseVisibility = Math.max(0, magDiff * 0.2); // Very faint beyond threshold
+        }
+
+        // Add twinkle effect
+        const twinkleOffset = Math.sin(Date.now() / 1000 + star.twinkle) * 0.08;
+        const alpha = Math.max(0, Math.min(1, baseVisibility * 0.85 + twinkleOffset));
+
+        if (alpha > 0.01) {
+          ctx.fillStyle = starColor;
+          ctx.globalAlpha = alpha;
+          const radius = Math.max(0.5, (6 - star.magnitude) * 0.3);
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.globalAlpha = 1;
+
+      // Draw label
+      ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
+      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
+      const labelX = currentLang === 'he' ? canvas.width - 10 : 10;
+      const text = currentLang === 'he' ? `כוכבים גלויים: ${Math.round(visibleCount)}` : `Visible stars: ${Math.round(visibleCount)}`;
+      ctx.fillText(text, labelX, canvas.height - 10);
+    }
+
+    // Helper function to interpolate between two colors
+    function lerpColor(color1, color2, t) {
+      const c1 = parseInt(color1.slice(1), 16);
+      const c2 = parseInt(color2.slice(1), 16);
+      const r1 = (c1 >> 16) & 255;
+      const g1 = (c1 >> 8) & 255;
+      const b1 = c1 & 255;
+      const r2 = (c2 >> 16) & 255;
+      const g2 = (c2 >> 8) & 255;
+      const b2 = c2 & 255;
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const b = Math.round(b1 + (b2 - b1) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function drawRetinaCanvas() {
+      const canvas = document.getElementById('retinaCanvas');
+      const ctx = canvas.getContext('2d');
+      const isDark = document.body.classList.contains('dark');
+
+      // Get computed colors from body (which has the dark class when in dark mode)
+      const canvasBg = getComputedStyle(document.body).getPropertyValue('--canvas-bg').trim();
+      const rhodopsinFull = getComputedStyle(document.body).getPropertyValue('--rhodopsin-full').trim();
+      const rhodopsinEmpty = getComputedStyle(document.body).getPropertyValue('--rhodopsin-empty').trim();
+      const rodOutline = getComputedStyle(document.body).getPropertyValue('--rod-outline').trim();
+      const coneOutline = getComputedStyle(document.body).getPropertyValue('--cone-outline').trim();
+
+      // Clear background
+      ctx.fillStyle = canvasBg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw title
+      ctx.fillStyle = isDark ? '#ffffff' : '#1a1a1a';
+      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.textAlign = 'center';
+      const titleText = currentLang === 'he' ? 'תאי קנים ומדוכים' : 'Rod and Cone Cells';
+      ctx.fillText(titleText, canvas.width / 2, 25);
+
+      // Draw rods (3 cells)
+      const rodX = [55, 120, 185];
+      const rodWidth = 34;
+      const rodHeight = 150;
+
+      rodX.forEach((x, i) => {
+        // Outer segment (contains rhodopsin)
+        const fillRatio = state.rhodopsinLevel;
+        const fillHeight = rodHeight * fillRatio;
+
+        // Background (empty rod)
+        ctx.fillStyle = rhodopsinEmpty;
+        ctx.fillRect(x - rodWidth / 2, 50, rodWidth, rodHeight);
+
+        // Filled portion (rhodopsin)
+        ctx.fillStyle = rhodopsinFull;
+        ctx.fillRect(x - rodWidth / 2, 50 + (rodHeight - fillHeight), rodWidth, fillHeight);
+
+        // Outline
+        ctx.strokeStyle = rodOutline;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - rodWidth / 2, 50, rodWidth, rodHeight);
+
+        // Inner segment
+        ctx.fillStyle = isDark ? '#5a5a5a' : '#b0b0b0';
+        ctx.fillRect(x - rodWidth / 2, 50 + rodHeight, rodWidth, 22);
+
+        // Label
+        const label = currentLang === 'he' ? 'קנה' : 'Rod';
+        ctx.font = 'bold 11px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+        ctx.fillStyle = isDark ? '#ffffff' : '#000000';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, 50 + rodHeight + 45);
+      });
+
+      // Draw cones (3 cells: L-red, M-green, S-blue)
+      const conePositions = [
+        { x: 245, color: isDark ? '#ff7777' : '#cc4444', label: 'L', colorName: currentLang === 'he' ? 'אדום' : 'Red' },
+        { x: 305, color: isDark ? '#66cc66' : '#449944', label: 'M', colorName: currentLang === 'he' ? 'ירוק' : 'Green' },
+        { x: 365, color: isDark ? '#7799ff' : '#3355bb', label: 'S', colorName: currentLang === 'he' ? 'כחול' : 'Blue' }
+      ];
+
+      const coneBaseWidth = 28;
+      const coneHeight = 130;
+
+      conePositions.forEach(cone => {
+        // Cone shape
+        ctx.fillStyle = cone.color;
+        ctx.beginPath();
+        ctx.moveTo(cone.x - coneBaseWidth / 2, 50 + coneHeight);
+        ctx.lineTo(cone.x + coneBaseWidth / 2, 50 + coneHeight);
+        ctx.lineTo(cone.x, 50);
+        ctx.closePath();
+        ctx.fill();
+
+        // Outline
+        ctx.strokeStyle = coneOutline;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Inner segment
+        ctx.fillStyle = isDark ? '#5a5a5a' : '#b0b0b0';
+        ctx.fillRect(cone.x - coneBaseWidth / 2, 50 + coneHeight, coneBaseWidth, 20);
+
+        // Label with type indicator
+        ctx.font = 'bold 10px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+        ctx.fillStyle = isDark ? '#ffffff' : '#000000';
+        ctx.textAlign = 'center';
+        const typeLabel = `${cone.label} (${cone.colorName})`;
+        ctx.fillText(typeLabel, cone.x, 50 + coneHeight + 42);
+      });
+
+      // Draw rhodopsin percentage at bottom - clean and simple
+      const rhodopsinPercent = Math.round(state.rhodopsinLevel * 100);
+      const rhodopsinLabel = currentLang === 'he' ? `רודופסין: ${rhodopsinPercent}%` : `Rhodopsin: ${rhodopsinPercent}%`;
+
+      ctx.font = 'bold 13px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.fillStyle = isDark ? '#ffffff' : '#1a1a1a';
+      ctx.textAlign = 'center';
+      ctx.fillText(rhodopsinLabel, canvas.width / 2, canvas.height - 10);
+    }
+
+    function updateInfo() {
+      const phase = getAdaptationPhase(state.timeInDark);
+      const rhodopsin = Math.round(state.rhodopsinLevel * 100);
+      const sensitivity = getSensitivity(state.rhodopsinLevel);
+      const limitingMag = getVisibleStarMagnitude(sensitivity);
+      const visibleStars = stars.filter(s => s.magnitude <= limitingMag).length;
+
+      let infoText = '';
+      if (phase === 1) {
+        infoText = currentLang === 'he' ? translations.he.phase1 : translations.en.phase1;
+      } else if (phase === 2) {
+        infoText = currentLang === 'he' ? translations.he.phase2 : translations.en.phase2;
+      } else {
+        infoText = currentLang === 'he' ? translations.he.phase3 : translations.en.phase3;
+      }
+
+      document.getElementById('infoText').textContent = infoText;
+
+      const statsHTML = `
+        <div class="info-stat">
+          <span class="info-stat-label">${currentLang === 'he' ? translations.he.statRhodopsin : translations.en.statRhodopsin}</span>
+          <span class="info-stat-value">${rhodopsin}%</span>
+        </div>
+        <div class="info-stat">
+          <span class="info-stat-label">${currentLang === 'he' ? translations.he.statSensitivity : translations.en.statSensitivity}</span>
+          <span class="info-stat-value">${sensitivity.toFixed(0)}×</span>
+        </div>
+        <div class="info-stat">
+          <span class="info-stat-label">${currentLang === 'he' ? translations.he.statVisibleStars : translations.en.statVisibleStars}</span>
+          <span class="info-stat-value">${visibleStars}</span>
+        </div>
+        <div class="info-stat">
+          <span class="info-stat-label">${currentLang === 'he' ? translations.he.statPhase : translations.en.statPhase}</span>
+          <span class="info-stat-value">${phase}</span>
+        </div>
+      `;
+      document.getElementById('statsContainer').innerHTML = statsHTML;
+    }
+
+    function updateLanguage() {
+      const t = translations[currentLang];
+      document.getElementById('pageTitle').textContent = t.pageTitle;
+      document.getElementById('skyPanelTitle').textContent = t.skyPanelTitle;
+      document.getElementById('retinaPanelTitle').textContent = t.retinaPanelTitle;
+      document.getElementById('curvePanelTitle').textContent = t.curvePanelTitle;
+      document.getElementById('lightPanelTitle').textContent = t.lightPanelTitle;
+      document.getElementById('controlsTitle').textContent = t.controlsTitle;
+      document.getElementById('timeLabel').textContent = t.timeLabel;
+      document.getElementById('biologyTitle').textContent = t.biologyTitle;
+      document.getElementById('biologyText').innerHTML = t.biologyText;
+      document.getElementById('infoTitle').textContent = t.infoTitle;
+      document.getElementById('startButton').textContent = t.startButton;
+      document.getElementById('flashLevelLabel').textContent = t.flashLevelLabel;
+
+      // Update HTML direction
+      if (currentLang === 'he') {
+        document.documentElement.lang = 'he';
+        document.documentElement.dir = 'rtl';
+        document.body.classList.add('he');
+      } else {
+        document.documentElement.lang = 'en';
+        document.documentElement.dir = 'ltr';
+        document.body.classList.remove('he');
+      }
+
+      updateInfo();
+      drawSkyCanvas();
+      drawRetinaCanvas();
+      drawCurveCanvas();
+      drawLightCanvas();
+    }
+
+    function updateTheme() {
+      if (isDarkMode) {
+        document.body.classList.add('dark');
+        document.getElementById('themeToggle').textContent = '☀️ Light Mode';
+      } else {
+        document.body.classList.remove('dark');
+        document.getElementById('themeToggle').textContent = '🌙 Dark Mode';
+      }
+      localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+      drawSkyCanvas();
+      drawRetinaCanvas();
+      drawCurveCanvas();
+      drawLightCanvas();
+    }
+
+    function drawCurveCanvas() {
+      const canvas = document.getElementById('curveCanvas');
+      const ctx = canvas.getContext('2d');
+      const isDark = document.body.classList.contains('dark');
+
+      const W = canvas.width;  // 400
+      const H = canvas.height; // 280
+
+      const bgColor = getComputedStyle(document.body).getPropertyValue('--canvas-bg').trim();
+      const textColor = isDark ? '#e0e0e0' : '#333333';
+      const gridColor = isDark ? '#333333' : '#dddddd';
+
+      // Margins
+      const marginLeft = 55;
+      const marginRight = 20;
+      const marginTop = 30;
+      const marginBottom = 50;
+      const plotW = W - marginLeft - marginRight;
+      const plotH = H - marginTop - marginBottom;
+
+      // Clear
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, W, H);
+
+      // Helper: time (0-30) → pixel X
+      function tToX(t) {
+        return marginLeft + (t / 30) * plotW;
+      }
+
+      // Helper: sensitivity (log scale 1-10000) → pixel Y
+      function sensToY(s) {
+        const logS = Math.log10(Math.max(1, s));
+        const logMax = 4; // log10(10000)
+        return marginTop + plotH - (logS / logMax) * plotH;
+      }
+
+      // Draw grid lines
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+
+      // Y grid lines at 1×, 10×, 100×, 1000×, 10000×
+      [1, 10, 100, 1000, 10000].forEach(s => {
+        const y = sensToY(s);
+        ctx.beginPath();
+        ctx.moveTo(marginLeft, y);
+        ctx.lineTo(W - marginRight, y);
+        ctx.stroke();
+      });
+
+      // X grid lines at 0, 5, 10, 15, 20, 25, 30 min
+      [0, 5, 10, 15, 20, 25, 30].forEach(t => {
+        const x = tToX(t);
+        ctx.beginPath();
+        ctx.moveTo(x, marginTop);
+        ctx.lineTo(x, marginTop + plotH);
+        ctx.stroke();
+      });
+
+      // Draw axes
+      ctx.strokeStyle = textColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(marginLeft, marginTop);
+      ctx.lineTo(marginLeft, marginTop + plotH);
+      ctx.lineTo(marginLeft + plotW, marginTop + plotH);
+      ctx.stroke();
+
+      // Y axis labels
+      ctx.font = '11px Noto Sans';
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'right';
+      [1, 10, 100, 1000, 10000].forEach(s => {
+        const y = sensToY(s);
+        let label;
+        if (s >= 10000) label = '10k×';
+        else if (s >= 1000) label = '1k×';
+        else label = `${s}×`;
+        ctx.fillText(label, marginLeft - 5, y + 4);
+      });
+
+      // X axis labels
+      ctx.textAlign = 'center';
+      [0, 5, 10, 15, 20, 25, 30].forEach(t => {
+        const x = tToX(t);
+        ctx.fillText(`${t}`, x, marginTop + plotH + 15);
+      });
+
+      // X axis unit label
+      const xLabel = currentLang === 'he' ? 'דקות' : 'minutes';
+      ctx.fillText(xLabel, marginLeft + plotW/2, marginTop + plotH + 30);
+
+      // Y axis label (rotated)
+      ctx.save();
+      ctx.translate(12, marginTop + plotH/2);
+      ctx.rotate(-Math.PI/2);
+      ctx.textAlign = 'center';
+      const yLabel = currentLang === 'he' ? 'רגישות (×)' : 'Sensitivity (×)';
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+
+      // Draw cone phase region (0-5 min, warm amber background)
+      const coneColor = isDark ? 'rgba(255, 180, 50, 0.1)' : 'rgba(255, 160, 30, 0.1)';
+      ctx.fillStyle = coneColor;
+      ctx.fillRect(tToX(0), marginTop, tToX(5) - tToX(0), plotH);
+
+      // Draw rod phase region (5-30 min, purple background)
+      const rodPhaseColor = isDark ? 'rgba(180, 100, 255, 0.1)' : 'rgba(120, 50, 200, 0.08)';
+      ctx.fillStyle = rodPhaseColor;
+      ctx.fillRect(tToX(5), marginTop, tToX(30) - tToX(5), plotH);
+
+      // Draw cone phase curve (0-5 min)
+      ctx.strokeStyle = isDark ? '#ffbb44' : '#cc8800';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let t = 0; t <= 5; t += 0.1) {
+        const rho = getRhodopsinLevel(t);
+        const sens = getSensitivity(rho);
+        const x = tToX(t);
+        const y = sensToY(sens);
+        if (t === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw rod phase curve (5-30 min)
+      ctx.strokeStyle = isDark ? '#cc88ff' : '#7b2cbf';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let t = 5; t <= 30; t += 0.2) {
+        const rho = getRhodopsinLevel(t);
+        const sens = getSensitivity(rho);
+        const x = tToX(t);
+        const y = sensToY(sens);
+        if (t === 5) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw "you are here" dot
+      const currentRho = state.rhodopsinLevel;
+      const currentSens = getSensitivity(currentRho);
+      const dotX = tToX(state.timeInDark);
+      const dotY = sensToY(currentSens);
+
+      // Pulsing glow
+      const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 300);
+
+      // Glow
+      ctx.fillStyle = `rgba(255, 255, 100, ${0.2 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dot
+      ctx.fillStyle = '#ffff44';
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? '#ffffff' : '#333333';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Phase labels
+      ctx.font = '11px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.fillStyle = isDark ? '#ffbb44' : '#cc8800';
+      ctx.textAlign = 'center';
+      const coneLabel = currentLang === 'he' ? 'מדוכים' : 'Cones';
+      ctx.fillText(coneLabel, tToX(2.5), marginTop + 12);
+
+      ctx.fillStyle = isDark ? '#cc88ff' : '#7b2cbf';
+      const rodLabel = currentLang === 'he' ? 'קנים' : 'Rods';
+      ctx.fillText(rodLabel, tToX(17.5), marginTop + 12);
+    }
+
+    function drawLightCanvas() {
+      const canvas = document.getElementById('lightCanvas');
+      const ctx = canvas.getContext('2d');
+      const isDark = document.body.classList.contains('dark');
+
+      const W = canvas.width;  // 400
+      const H = canvas.height; // 280
+
+      const bgColor = getComputedStyle(document.body).getPropertyValue('--canvas-bg').trim();
+
+      // Clear
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, W, H);
+
+      const halfW = W / 2;
+      const skyH = H - 70; // leave room for label at bottom
+      const skyTop = 30;
+
+      // Helper to draw mini sky with stars
+      function drawMiniSky(startX, width, rhodopsinLvl, tintColor) {
+        // Sky gradient
+        const darkening = rhodopsinLvl;
+        const skyDark = isDark
+          ? lerpColor('#0a0f1a', '#000000', darkening)
+          : lerpColor('#001a4d', '#000a1a', darkening);
+        const skyLight = isDark
+          ? lerpColor('#1a2f4d', '#000505', darkening)
+          : lerpColor('#003d99', '#001133', darkening);
+
+        // Clip to this half
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(startX, skyTop, width, skyH - skyTop);
+        ctx.clip();
+
+        const gradient = ctx.createLinearGradient(startX, skyTop, startX, skyH);
+        gradient.addColorStop(0, skyLight);
+        gradient.addColorStop(1, skyDark);
+        ctx.fillStyle = gradient;
+        ctx.fillRect(startX, skyTop, width, skyH - skyTop);
+
+        // Draw stars using same deterministic star set
+        const sensitivity = getSensitivity(rhodopsinLvl);
+        const limitingMag = getVisibleStarMagnitude(sensitivity);
+
+        stars.forEach(star => {
+          // Scale star position to half-width
+          const sx = startX + (star.x / 400) * width;
+          const sy = skyTop + ((star.y - 0) / 400) * (skyH - skyTop);
+
+          const magDiff = limitingMag - star.magnitude;
+          let baseVisibility = 0;
+          if (magDiff > 1.5) baseVisibility = 1.0;
+          else if (magDiff > 0) baseVisibility = magDiff / 1.5;
+          else baseVisibility = Math.max(0, magDiff * 0.2);
+
+          const alpha = Math.max(0, Math.min(1, baseVisibility * 0.85));
+
+          if (alpha > 0.01) {
+            ctx.fillStyle = '#ffff99';
+            ctx.globalAlpha = alpha;
+            const radius = Math.max(0.5, (6 - star.magnitude) * 0.2);
+            ctx.beginPath();
+            ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        ctx.globalAlpha = 1;
+
+        // Add tint overlay for light type indication
+        if (tintColor) {
+          ctx.fillStyle = tintColor;
+          ctx.fillRect(startX, skyTop, width, skyH - skyTop);
+        }
+
+        ctx.restore();
+      }
+
+      // Left: red light scenario (current adaptation preserved)
+      drawMiniSky(0, halfW - 1, state.rhodopsinLevel, 'rgba(200, 50, 50, 0.08)');
+
+      // Right: white light scenario (adaptation reset to 0)
+      drawMiniSky(halfW + 1, halfW - 1, 0, 'rgba(255, 255, 255, 0.05)');
+
+      // Divider
+      ctx.strokeStyle = isDark ? '#666666' : '#aaaaaa';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(halfW, skyTop);
+      ctx.lineTo(halfW, skyH);
+      ctx.stroke();
+
+      // Labels
+      ctx.font = 'bold 12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+
+      // Left label - red light
+      ctx.fillStyle = isDark ? '#ff9999' : '#cc4444';
+      ctx.textAlign = 'center';
+      const redLabel = currentLang === 'he' ? 'אור אדום' : 'Red Light';
+      ctx.fillText(redLabel, halfW / 2, skyH + 15);
+
+      const redSubLabel = currentLang === 'he' ? '(שומר על ראיית לילה)' : '(preserves night vision)';
+      ctx.font = '10px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
+      ctx.fillText(redSubLabel, halfW / 2, skyH + 30);
+
+      // Right label - white light
+      ctx.font = 'bold 12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.fillStyle = isDark ? '#ffffff' : '#888888';
+      const whiteLabel = currentLang === 'he' ? 'אור לבן' : 'White Light';
+      ctx.fillText(whiteLabel, halfW + halfW / 2, skyH + 15);
+
+      const whiteSubLabel = currentLang === 'he' ? '(מאפס את ההתאמה)' : '(resets adaptation)';
+      ctx.font = '10px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
+      ctx.fillText(whiteSubLabel, halfW + halfW / 2, skyH + 30);
+    }
+
+    function updateSlider() {
+      const time = parseFloat(document.getElementById('timeSlider').value);
+      state.timeInDark = time;
+      state.rhodopsinLevel = getRhodopsinLevel(time);
+      document.getElementById('timeValue').textContent = `${time.toFixed(1)} min`;
+      updateInfo();
+      drawSkyCanvas();
+      drawRetinaCanvas();
+      drawCurveCanvas();
+      drawLightCanvas();
+    }
+
+    function animate() {
+      if (state.autoPlay) {
+        const now = Date.now();
+
+        // Only calculate deltaTime if we have a valid previous frame time
+        if (state.lastFrameTime > 0) {
+          const deltaTime = (now - state.lastFrameTime) / 1000; // seconds
+          const speed = state.speedMultiplier; // 60× speed: reaches 30 min in 30 seconds
+
+          // Advance simulation time (deltaTime in seconds * speed multiplier / 60 = minutes)
+          state.timeInDark += (deltaTime * speed) / 60;
+
+          // Cap at 30 minutes and stop autoPlay
+          if (state.timeInDark >= 30) {
+            state.timeInDark = 30;
+            state.autoPlay = false;
+          }
+
+          // Update rhodopsin and UI
+          state.rhodopsinLevel = getRhodopsinLevel(state.timeInDark);
+          document.getElementById('timeSlider').value = state.timeInDark.toFixed(1);
+          document.getElementById('timeValue').textContent = `${state.timeInDark.toFixed(1)} min`;
+          updateInfo();
+        }
+
+        // Update lastFrameTime for next frame
+        state.lastFrameTime = now;
+      }
+
+      drawSkyCanvas();
+      drawRetinaCanvas();
+      drawCurveCanvas();
+      drawLightCanvas();
+      requestAnimationFrame(animate);
+    }
+
+    // Event listeners
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      updateTheme();
+    });
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'he' ? 'en' : 'he';
+      updateLanguage();
+    });
+
+    document.getElementById('timeSlider').addEventListener('input', updateSlider);
+
+    // Start button - begin the simulation at 60× speed
+    document.getElementById('startButton').addEventListener('click', () => {
+      if (!state.autoPlay) {
+        state.autoPlay = true;
+        state.lastFrameTime = Date.now();
+      }
+    });
+
+    // Flash buttons - lose percentage of adaptation
+    document.getElementById('flash20Button').addEventListener('click', () => {
+      const newRhodopsin = state.rhodopsinLevel * (1 - 0.20);
+      state.rhodopsinLevel = newRhodopsin;
+      state.timeInDark = getTimeFromRhodopsin(newRhodopsin);
+      document.getElementById('timeSlider').value = state.timeInDark;
+      state.autoPlay = false;
+      updateSlider();
+    });
+
+    document.getElementById('flash40Button').addEventListener('click', () => {
+      const newRhodopsin = state.rhodopsinLevel * (1 - 0.40);
+      state.rhodopsinLevel = newRhodopsin;
+      state.timeInDark = getTimeFromRhodopsin(newRhodopsin);
+      document.getElementById('timeSlider').value = state.timeInDark;
+      state.autoPlay = false;
+      updateSlider();
+    });
+
+    document.getElementById('flash60Button').addEventListener('click', () => {
+      const newRhodopsin = state.rhodopsinLevel * (1 - 0.60);
+      state.rhodopsinLevel = newRhodopsin;
+      state.timeInDark = getTimeFromRhodopsin(newRhodopsin);
+      document.getElementById('timeSlider').value = state.timeInDark;
+      state.autoPlay = false;
+      updateSlider();
+    });
+
+    document.getElementById('flash80Button').addEventListener('click', () => {
+      const newRhodopsin = state.rhodopsinLevel * (1 - 0.80);
+      state.rhodopsinLevel = newRhodopsin;
+      state.timeInDark = getTimeFromRhodopsin(newRhodopsin);
+      document.getElementById('timeSlider').value = state.timeInDark;
+      state.autoPlay = false;
+      updateSlider();
+    });
+
+    document.getElementById('flash100Button').addEventListener('click', () => {
+      state.timeInDark = 0;
+      state.rhodopsinLevel = 0;
+      document.getElementById('timeSlider').value = 0;
+      state.autoPlay = false;
+      updateSlider();
+    });
+
+    // Initialize
+    function init() {
+      // Load theme from localStorage
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        isDarkMode = false;
+      } else {
+        isDarkMode = true;
+      }
+      updateTheme();
+
+      // Start at time 0 (no adaptation yet)
+      state.timeInDark = 0;
+      state.rhodopsinLevel = getRhodopsinLevel(0);
+      document.getElementById('timeSlider').value = 0;
+
+      // Start animation loop
+      updateLanguage();
+      animate();
+    }
+
+    init();
+  </script>
+</body>
+</html>
