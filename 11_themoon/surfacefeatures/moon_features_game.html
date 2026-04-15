@@ -322,8 +322,20 @@
             border-color: var(--accent);
         }
 
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             opacity: 0.9;
+        }
+
+        .btn-primary:disabled {
+            background: #9ca3af;
+            border-color: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        body.dark-mode .btn-primary:disabled {
+            background: #4b5563;
+            border-color: #4b5563;
         }
 
         .choice-button {
@@ -608,8 +620,7 @@
                 <div class="feedback" id="feedback"></div>
 
                 <div class="buttons-group">
-                    <button class="btn btn-primary" id="submitBtn">Submit</button>
-                    <button class="btn" id="skipBtn" style="display: none;">Skip</button>
+                    <button class="btn btn-primary" id="nextBtn" disabled>Next</button>
                 </div>
             </div>
         </div>
@@ -637,8 +648,7 @@
                 question_text: 'What is the name of this crater?',
                 choose_label: 'Choose the correct answer:',
                 placeholder: 'Type the feature name (English)...',
-                btn_submit: 'Submit',
-                btn_skip: 'Skip',
+                btn_next: 'Next',
                 btn_reset: 'Reset',
                 msg_correct: 'Correct! ✓',
                 msg_incorrect: 'Incorrect. The answer was: ',
@@ -669,8 +679,7 @@
                 question_text: 'מה שם התצורה הזו?',
                 choose_label: 'בחר את התשובה הנכונה:',
                 placeholder: 'הקלד את שם התצורה (אנגלית)...',
-                btn_submit: 'שלח',
-                btn_skip: 'דלג',
+                btn_next: 'הבא',
                 btn_reset: 'איפוס',
                 msg_correct: 'נכון! ✓',
                 msg_incorrect: 'לא נכון. התשובה הייתה: ',
@@ -927,6 +936,7 @@
             document.getElementById('difficultyBadge').textContent = difficultyLabels[gameDifficulty] || '';
 
             answered = false;
+            document.getElementById('nextBtn').disabled = true;
 
             if (gameMode === 'type') {
                 document.getElementById('typeInputGroup').style.display = '';
@@ -968,10 +978,7 @@
         }
 
         function submitAnswer() {
-            if (answered) {
-                nextQuestion();
-                return;
-            }
+            if (answered) return;
 
             const userAnswer = document.getElementById('answerInput').value.trim();
             const correctAnswer = gameQuestions[currentQuestionIndex].name;
@@ -988,10 +995,7 @@
             }
 
             answered = true;
-            document.getElementById('submitBtn').textContent =
-                currentQuestionIndex < 9
-                    ? translations[currentLang].label_question
-                    : translations[currentLang].btn_play_again;
+            document.getElementById('nextBtn').disabled = false;
         }
 
         function submitChoiceAnswer(selectedId) {
@@ -1014,6 +1018,7 @@
 
             answered = true;
             buttons.forEach(btn => btn.classList.add('disabled'));
+            document.getElementById('nextBtn').disabled = false;
         }
 
         function nextQuestion() {
@@ -1102,7 +1107,6 @@
             const feature = gameQuestions[currentQuestionIndex];
             const detailWidth = detailCanvas.width;
             const detailHeight = detailCanvas.height;
-            const minCircleRadius = 20; // Smallest size to show clearly
 
             // Clear detail canvas
             detailCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg');
@@ -1121,15 +1125,6 @@
             detailCtx.drawImage(moonImage, 0, 0);
             detailCtx.restore();
 
-            // Draw the circle at minimum size on the detail view
-            const detailScreenX = detailWidth / 2;
-            const detailScreenY = detailHeight / 2;
-
-            detailCtx.strokeStyle = '#00ff00';
-            detailCtx.lineWidth = 2;
-            detailCtx.beginPath();
-            detailCtx.arc(detailScreenX, detailScreenY, minCircleRadius, 0, Math.PI * 2);
-            detailCtx.stroke();
         }
 
         function updateZoomInfo() {
@@ -1283,7 +1278,7 @@
                 document.getElementById('answerLabel').textContent = t.label_answer;
                 document.getElementById('circleLabel').textContent = t.label_circle;
                 document.getElementById('answerInput').placeholder = t.placeholder;
-                document.getElementById('submitBtn').textContent = t.btn_submit;
+                document.getElementById('nextBtn').textContent = t.btn_next;
                 document.getElementById('resetViewBtn').textContent = t.btn_reset;
                 document.getElementById('chooseLabel').textContent = t.choose_label;
                 document.getElementById('gameOverTitle').textContent = t.msg_game_over;
@@ -1356,9 +1351,12 @@
         document.getElementById('difficultyHardOption').addEventListener('click', () => selectDifficulty('hard'));
 
         // Game buttons
-        document.getElementById('submitBtn').addEventListener('click', submitAnswer);
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
         document.getElementById('answerInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') submitAnswer();
+            if (e.key === 'Enter') {
+                if (answered) nextQuestion();
+                else submitAnswer();
+            }
         });
 
         document.getElementById('playAgainBtn').addEventListener('click', () => {
