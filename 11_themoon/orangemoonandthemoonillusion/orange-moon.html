@@ -213,7 +213,7 @@
     <div class="slider-row">
         <span class="slabel en">Time:</span>
         <span class="slabel he">זמן:</span>
-        <input type="range" id="timeSlider" min="0" max="60" step="0.2" value="0">
+        <input type="range" id="timeSlider" min="0" max="120" step="0.4" value="0">
         <span class="sval" id="timeDisplay">0:00</span>
     </div>
     <div class="slider-row">
@@ -231,6 +231,11 @@
             <span class="en">↺ Reset</span>
             <span class="he">↺ אפס</span>
         </button>
+        <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.92rem;cursor:pointer;color:var(--text);">
+            <input type="checkbox" id="zenithCheck" onchange="render()" style="accent-color:var(--accent);width:15px;height:15px;cursor:pointer;">
+            <span class="en">Show zenith line</span>
+            <span class="he">הצג קו זניט</span>
+        </label>
     </div>
 </div>
 
@@ -263,12 +268,14 @@
         <p>When the Moon rises near the horizon, its light must travel through a much thicker slice of Earth's atmosphere than when it is high overhead. This long atmospheric path scatters away the short-wavelength blue and green light — a phenomenon called <strong>Rayleigh scattering</strong> — leaving only the longer-wavelength red and orange light to reach our eyes.</p>
         <p>The <strong>airmass</strong> number tells us how many times more atmosphere the moonlight passes through compared to a Moon at the zenith (directly overhead). Near the horizon the airmass can exceed 30–40, which is why the freshly-risen Moon can appear deep red. As the Moon climbs higher, the airmass drops rapidly, and by 15–20° altitude most of the reddening is gone.</p>
         <p>The same physics explains red sunrises and sunsets. The Moon itself is grey — it is simply reflecting sunlight, and the color we see depends entirely on how much atmosphere that light travels through before reaching our eyes.</p>
+        <p><em><strong>Note on the simulation:</strong> In reality, the Moon does not rise straight up — it moves at an oblique angle to the horizon, with the exact path depending on the observer's latitude and the time of year. At mid-latitudes the Moon's rising angle can be quite shallow, meaning it spends a long time near the horizon. For clarity, this simulation shows the Moon rising vertically.</em></p>
     </div>
     <div class="he">
         <h3>מדוע הירח הופך לכתום?</h3>
         <p>כאשר הירח זורח ליד האופק, אורו עובר דרך פרוסה עבה הרבה יותר של האטמוספרה של כדור הארץ בהשוואה לירח גבוה בשמיים. המסלול הארוך הזה מפזר את האור בגלי אורך קצרים — כחול וירוק — תופעה הנקראת <strong>פיזור ריילי</strong> — ומשאיר רק אדום וכתום שמגיעים לעיניים שלנו.</p>
         <p>מספר <strong>מסת האוויר</strong> (Airmass) אומר לנו כמה פעמים יותר אטמוספרה עובר אור הירח בהשוואה לירח בזניט. ליד האופק מסת האוויר עשויה לעלות על 30–40, ולכן הירח הזורח יכול להיראות אדום עמוק. ככל שהירח עולה, מסת האוויר יורדת במהירות, ובגובה 15–20° רוב האדמומיות כבר נעלמת.</p>
         <p>אותה פיזיקה מסבירה שקיעות ונות-שחר אדומות. הירח עצמו אפור — הוא פשוט מחזיר את אור השמש, והצבע שאנו רואים תלוי לחלוטין בכמות האטמוספרה שהאור עובר דרכה.</p>
+        <p><em><strong>הערה על הסימולציה:</strong> בפועל, הירח אינו עולה אנכית — הוא נע בזווית אלכסונית לאופק, כאשר המסלול המדויק תלוי ברוחב הגיאוגרפי של הצופה ובתקופת השנה. ברוחב גיאוגרפי בינוני, זווית העלייה של הירח יכולה להיות רדודה למדי, מה שאומר שהירח מבלה זמן רב ליד האופק. לצורך הבהירות, סימולציה זו מציגה את הירח עולה אנכית.</em></p>
     </div>
 </div>
 
@@ -290,8 +297,8 @@ let lastTs       = null;
 let animSpeed    = 2;  // simulated minutes per real second
 let lang         = 'en';
 
-const MAX_TIME = 60;   // minutes
-const MAX_ALT  = 25;   // degrees altitude at 60 min (≈ 25°/hr rise rate)
+const MAX_TIME = 120;  // minutes (phase 1: 0-60 min = 0-25°, phase 2: 60-120 min = 25-50°)
+const MAX_ALT  = 25;   // degrees per phase (≈ 25°/hr rise rate)
 
 // Pre-generate star field once
 const STARS = Array.from({length: 200}, () => ({
@@ -305,7 +312,8 @@ const STARS = Array.from({length: 200}, () => ({
 //  PHYSICS
 // ═══════════════════════════════════════════════════
 function getAltitude(t) {
-    return MAX_ALT * (t / MAX_TIME);   // linear for simplicity
+    if (t <= 60) return MAX_ALT * (t / 60);            // 0→25° in first 60 min
+    return MAX_ALT + MAX_ALT * ((t - 60) / 60);        // 25→50° in next 60 min
 }
 
 // Kasten–Young (1989) airmass formula — accurate down to horizon
@@ -366,7 +374,9 @@ function drawSky() {
     ctx.fillStyle = skyG;
     ctx.fillRect(0, 0, W, H);
 
-    const horizY = Math.round(H * 0.80);
+    // After 60 min (phase 2) the horizon drops to give room for the higher moon
+    const phase2  = Math.max(0, Math.min(1, (currentTime - 60) / 60));
+    const horizY  = Math.round(H * (0.80 + 0.13 * phase2));  // 320 → 372
 
     // ── Warm horizon glow when moon is low ──
     const glowStrength = Math.max(0, (18 - alt) / 18);
@@ -412,19 +422,23 @@ function drawSky() {
     ctx.fillText(lang === 'he' ? 'אופק' : 'Horizon', W - 10, horizY - 4);
 
     // ── Moon ──
-    // Position: rises from just above horizon to near top-centre
-    const moonX = W * 0.50;
-    const moonY = horizY - Math.max(0, (alt / MAX_ALT)) * (horizY - 55);
+    // Phase 1 (0-60 min): moon rises from horizon to top of sky area (y=55)
+    // Phase 2 (60-120 min): horizon shifted down, moon continues from y=55 upward
+    const moonX  = W * 0.50;
+    const skyTop = 55;
+    const moonY  = alt <= MAX_ALT
+        ? horizY - (alt / MAX_ALT) * (horizY - skyTop)          // phase 1: same as original
+        : skyTop - (phase2 * 32);                                // phase 2: drifts above skyTop
     const moonR = 22;
 
     if (alt >= 0) {
-        // Outer glow
-        const og = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, 75);
-        og.addColorStop(0,   `rgba(${mc.r},${mc.g},${mc.b},0.22)`);
-        og.addColorStop(0.4, `rgba(${mc.r},${mc.g},${mc.b},0.08)`);
+        // Outer glow (fillRect avoids visible circular edge artifact)
+        const og = ctx.createRadialGradient(moonX, moonY, moonR, moonX, moonY, 75);
+        og.addColorStop(0,   `rgba(${mc.r},${mc.g},${mc.b},0.20)`);
+        og.addColorStop(0.5, `rgba(${mc.r},${mc.g},${mc.b},0.06)`);
         og.addColorStop(1,   'rgba(0,0,0,0)');
         ctx.fillStyle = og;
-        ctx.beginPath(); ctx.arc(moonX, moonY, 75, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(moonX - 75, moonY - 75, 150, 150);
 
         // Moon disc
         const dg = ctx.createRadialGradient(moonX - 5, moonY - 5, 2, moonX, moonY, moonR);
@@ -459,6 +473,96 @@ function drawSky() {
         }
     }
 
+    // ── Circular atmosphere inset (bottom-left) ──
+    {
+        const showZenith = document.getElementById('zenithCheck') && document.getElementById('zenithCheck').checked;
+        const Cx = 78, Cy = H - 82;
+        const Re = 26, Ra = 44;   // Earth and atmosphere radii in px
+
+        ctx.save();
+
+        // Semi-transparent background panel
+        ctx.fillStyle = 'rgba(0,8,25,0.75)';
+        ctx.beginPath();
+        ctx.rect(Cx - Ra - 10, Cy - Ra - 12, (Ra + 10) * 2, (Ra + 10) * 2 + 22);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(60,100,180,0.30)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Atmosphere ring fill
+        const ag = ctx.createRadialGradient(Cx, Cy, Re, Cx, Cy, Ra);
+        ag.addColorStop(0, 'rgba(30,70,200,0.22)');
+        ag.addColorStop(1, 'rgba(5,20,80,0.06)');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.arc(Cx, Cy, Ra, 0, Math.PI * 2); ctx.fill();
+
+        // Atmosphere ring border
+        ctx.strokeStyle = 'rgba(80,140,255,0.40)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(Cx, Cy, Ra, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Earth disc
+        ctx.fillStyle = '#1a3820';
+        ctx.beginPath(); ctx.arc(Cx, Cy, Re, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(60,160,80,0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(Cx, Cy, Re, 0, Math.PI * 2); ctx.stroke();
+
+        // Observer at top of Earth
+        const obsX = Cx, obsY = Cy - Re;
+        ctx.fillStyle = '#ff7755';
+        ctx.beginPath(); ctx.arc(obsX, obsY, 2.5, 0, Math.PI * 2); ctx.fill();
+
+        // Zenith line through atmosphere (optional)
+        if (showZenith) {
+            // Atmospheric part only: from observer (top of Earth) to top of atmosphere
+            ctx.strokeStyle = 'rgba(220,235,255,0.85)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(obsX, obsY);
+            ctx.lineTo(obsX, Cy - Ra);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // "1×" label
+            ctx.fillStyle = 'rgba(220,235,255,0.70)';
+            ctx.font = '9px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('1×', obsX + 3, (obsY + Cy - Ra) / 2 + 3);
+        }
+
+        // Moon ray through atmosphere
+        if (alt >= 0.3) {
+            const altRad = alt * Math.PI / 180;
+            // t = -Re·sin(alt) + sqrt(Ra² – Re²·cos²(alt))
+            const cosA = Math.cos(altRad), sinA = Math.sin(altRad);
+            const t = -Re * sinA + Math.sqrt(Ra * Ra - Re * Re * cosA * cosA);
+            // Canvas coords: ray goes right (dx>0) and up (dy<0)
+            const exitX = obsX + t * cosA;
+            const exitY = obsY - t * sinA;
+
+            ctx.strokeStyle = css(mc);
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(obsX, obsY);
+            ctx.lineTo(exitX, exitY);
+            ctx.stroke();
+            ctx.lineCap = 'butt';
+        }
+
+        // Caption
+        ctx.fillStyle = 'rgba(160,185,230,0.70)';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lang === 'he' ? 'מסלול דרך האטמוספרה' : 'Path through atmosphere', Cx, Cy + Ra + 16);
+
+        ctx.restore();
+    }
+
     // ── Time stamp ──
     const mins = Math.floor(currentTime);
     const secs = Math.floor((currentTime - mins) * 60);
@@ -469,9 +573,9 @@ function drawSky() {
 }
 
 // ═══════════════════════════════════════════════════
-//  ATMOSPHERE PANEL
+//  MOON ZOOM PANEL
 // ═══════════════════════════════════════════════════
-function drawAtmo() {
+function drawZoom() {
     const canvas = document.getElementById('atmoCanvas');
     const ctx    = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
@@ -480,188 +584,249 @@ function drawAtmo() {
     const mc  = moonColor(alt);
     const am  = Math.min(mc.am, 40);
 
-    // Layout anchors
-    const surfY  = Math.round(H * 0.80);   // Earth surface
-    const atmoT  = Math.round(H * 0.12);   // top of atmosphere
-    const atmoH  = surfY - atmoT;
-    const obsX   = Math.round(W / 2);
-    const obsY   = surfY;
+    // ── Curved-Earth geometry ──
+    const barsH = 92;              // pixels reserved at bottom for comparison bars
+    const Re  = 280;               // Earth radius in screen pixels
+    const Ra  = 352;               // Atmosphere outer radius (atmosphere = 72 px thick)
+    const obsX = W / 2;            // observer at horizontal centre
+    const obsY = H - barsH - 2 - 58;   // observer Y (~170 px above bars)
+    const cy  = obsY + Re;         // Earth centre, well below canvas
+    const cx  = obsX;
+
+    // Exit parameter along ray at given altitude
+    function rayT(altDeg) {
+        const r = Math.max(altDeg, 0.15) * Math.PI / 180;
+        const c = Math.cos(r), s = Math.sin(r);
+        return -Re * s + Math.sqrt(Ra * Ra - Re * Re * c * c);
+    }
 
     // ── Space background ──
     ctx.fillStyle = '#000308';
     ctx.fillRect(0, 0, W, H);
 
-    // A few faint space stars
-    STARS.slice(0, 50).forEach(s => {
-        ctx.fillStyle = `rgba(255,255,255,${(s.r * 0.18).toFixed(2)})`;
+    // Stars only in upper zone (well above atmosphere)
+    const spaceTopY = cy - Ra;   // top of atmosphere at canvas centre
+    STARS.forEach(s => {
+        const sy = s.y * (spaceTopY - 10);
+        if (sy < 0) return;
+        const twinkle = 0.55 + 0.45 * Math.sin(Date.now() / 1100 + s.phase);
+        ctx.fillStyle = `rgba(255,255,255,${(s.r * 0.22 * twinkle).toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(s.x * W, s.y * atmoT * 1.6, s.r * 0.7, 0, Math.PI * 2);
+        ctx.arc(s.x * W, sy, s.r * 0.75, 0, Math.PI * 2);
         ctx.fill();
     });
 
-    // ── Atmosphere gradient ──
-    const ag = ctx.createLinearGradient(0, atmoT, 0, surfY);
-    ag.addColorStop(0,   'rgba(5,15,60,0)');
-    ag.addColorStop(0.3, 'rgba(10,30,100,0.22)');
-    ag.addColorStop(0.7, 'rgba(20,60,165,0.38)');
-    ag.addColorStop(1,   'rgba(30,80,210,0.32)');
-    ctx.fillStyle = ag;
-    ctx.fillRect(0, atmoT, W, atmoH);
+    // ── Atmosphere annular fill (radial gradient between Re and Ra) ──
+    const atmoFill = ctx.createRadialGradient(cx, cy, Re, cx, cy, Ra);
+    atmoFill.addColorStop(0,    'rgba(35,80,210,0.55)');
+    atmoFill.addColorStop(0.45, 'rgba(20,55,165,0.35)');
+    atmoFill.addColorStop(1,    'rgba(5,20,80,0.10)');
+    ctx.fillStyle = atmoFill;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Ra, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Top-of-atmosphere dashed border
-    ctx.strokeStyle = 'rgba(80,130,255,0.22)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath(); ctx.moveTo(0, atmoT); ctx.lineTo(W, atmoT); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // ── Ground ──
-    const gnd = ctx.createLinearGradient(0, surfY, 0, H);
-    gnd.addColorStop(0, '#1a2210');
-    gnd.addColorStop(1, '#0d1408');
-    ctx.fillStyle = gnd;
-    ctx.fillRect(0, surfY, W, H - surfY);
-
-    ctx.strokeStyle = 'rgba(100,150,70,0.45)';
+    // Atmosphere outer border (dashed arc)
+    ctx.strokeStyle = 'rgba(90,150,255,0.50)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0, surfY); ctx.lineTo(W, surfY); ctx.stroke();
-
-    // ── Zenith reference path (dashed white) ──
-    ctx.strokeStyle = 'rgba(200,220,255,0.30)';
-    ctx.lineWidth   = 1.5;
     ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.moveTo(obsX, obsY); ctx.lineTo(obsX, atmoT); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, Ra, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.setLineDash([]);
 
-    // ── Moon's ray through atmosphere ──
-    if (alt >= 0.3) {
-        const altRad = alt * Math.PI / 180;
-        const dx =  Math.cos(altRad);   // rightward component
-        const dy = -Math.sin(altRad);   // upward (negative y in canvas)
+    // ── Earth disc (solid — masks interior of atmosphere) ──
+    const earthGrad = ctx.createRadialGradient(cx, cy - Re * 0.18, Re * 0.25, cx, cy, Re);
+    earthGrad.addColorStop(0,   '#1e4a28');
+    earthGrad.addColorStop(0.6, '#142e1a');
+    earthGrad.addColorStop(1,   '#0b1c10');
+    ctx.fillStyle = earthGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Re, 0, Math.PI * 2);
+    ctx.fill();
 
-        // Intersection with atmosphere top (atmoT)
-        const tTop   = (atmoT  - obsY) / dy;          // t when y = atmoT
-        const exitTX = obsX + tTop * dx;
+    ctx.strokeStyle = 'rgba(65,165,85,0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, Re, 0, Math.PI * 2);
+    ctx.stroke();
 
-        // Intersection with canvas right edge
-        const tRight = (W - 10 - obsX) / dx;
-
-        // Use whichever intersection comes first (stays in canvas)
-        const tExit = (exitTX > 0 && exitTX < W) ? tTop : Math.min(tTop, tRight);
-        const exitX = obsX + tExit * dx;
-        const exitY = obsY + tExit * dy;
-
-        // Ray through atmosphere (coloured)
-        ctx.strokeStyle = css(mc);
-        ctx.lineWidth   = 3;
-        ctx.lineCap     = 'round';
+    // ── Ghost rays at fixed reference altitudes ──
+    [[2, '2°'], [10, '10°'], [25, '25°']].forEach(([gAlt, lbl]) => {
+        const r = gAlt * Math.PI / 180;
+        const t = rayT(gAlt);
+        const gx = obsX - t * Math.cos(r);
+        const gy = obsY - t * Math.sin(r);
+        ctx.strokeStyle = 'rgba(160,175,220,0.20)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(obsX, obsY);
-        ctx.lineTo(exitX, Math.max(atmoT, exitY));
+        ctx.lineTo(gx, gy);
+        ctx.stroke();
+        // Label at exit point
+        ctx.fillStyle = 'rgba(160,175,220,0.35)';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = gx < cx ? 'right' : 'left';
+        ctx.fillText(lbl, gx + (gx < cx ? -4 : 4), gy - 4);
+    });
+
+    // ── Zenith reference line (always shown, dashed white) ──
+    const zenT = Ra - Re;   // path length at zenith = atmosphere thickness in px
+    ctx.strokeStyle = 'rgba(200,220,255,0.50)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(obsX, obsY);
+    ctx.lineTo(obsX, obsY - zenT);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // "1×" and "Zenith" labels
+    ctx.fillStyle = 'rgba(200,220,255,0.65)';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('1×', obsX - 4, obsY - zenT / 2 + 4);
+    ctx.fillText(lang === 'he' ? 'זניט' : 'Zenith', obsX - 4, obsY - zenT - 4);
+
+    // ── Current moon ray (in-atmosphere segment highlighted) ──
+    if (alt >= 0.15) {
+        const altRad = alt * Math.PI / 180;
+        const cosA = Math.cos(altRad), sinA = Math.sin(altRad);
+        const t    = rayT(alt);
+        const exitX = obsX - t * cosA;
+        const exitY = obsY - t * sinA;
+
+        // Faint continuation beyond atmosphere
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(exitX, exitY);
+        ctx.lineTo(exitX - 70 * cosA, exitY - 70 * sinA);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // In-atmosphere segment — thick, coloured (this is what shortens as moon rises)
+        ctx.strokeStyle = css(mc);
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(obsX, obsY);
+        ctx.lineTo(exitX, exitY);
         ctx.stroke();
         ctx.lineCap = 'butt';
 
-        // Continue ray beyond atmosphere (faint dashed)
-        if (exitY <= atmoT + 5 && exitX > 10 && exitX < W - 10) {
-            ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-            ctx.lineWidth   = 1;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath();
-            ctx.moveTo(exitX, exitY);
-            ctx.lineTo(exitX + 55 * dx, exitY + 55 * dy);
-            ctx.stroke();
-            ctx.setLineDash([]);
-        }
+        // Airmass label alongside the ray (mid-point)
+        const midX = (obsX + exitX) / 2 + 6;
+        const midY = (obsY + exitY) / 2 - 8;
+        ctx.fillStyle = css(mc);
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${am.toFixed(1)}×`, midX, midY);
 
-        // Right-edge arrow if ray exits sideways
-        if (exitX >= W - 20) {
-            ctx.fillStyle = css(mc);
-            ctx.font      = 'bold 15px sans-serif';
-            ctx.textAlign = 'right';
-            ctx.fillText('→', W - 6, exitY + 5);
-        }
-
-        // Altitude angle arc from horizontal
-        const arcR = 42;
+        // Altitude angle arc (between horizontal-left and the ray)
+        const arcR = 44;
         ctx.strokeStyle = 'rgba(255,255,200,0.45)';
-        ctx.lineWidth   = 1.2;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        // Arc from +x (horizontal right, angle=0) going counterclockwise to the ray
-        ctx.arc(obsX, obsY, arcR, 0, -altRad, true);
+        ctx.arc(obsX, obsY, arcR, Math.PI - altRad, Math.PI);
         ctx.stroke();
-
         // Angle label
-        const midAngle = -altRad / 2;
-        ctx.fillStyle  = 'rgba(255,255,200,0.75)';
-        ctx.font       = '11px sans-serif';
-        ctx.textAlign  = 'left';
-        ctx.fillText(`${alt.toFixed(1)}°`, obsX + (arcR + 7) * Math.cos(midAngle), obsY + (arcR + 7) * Math.sin(midAngle) + 4);
+        const midA = Math.PI - altRad / 2;
+        ctx.fillStyle = 'rgba(255,255,200,0.80)';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${alt.toFixed(1)}°`,
+            obsX + (arcR + 12) * Math.cos(midA),
+            obsY + (arcR + 12) * Math.sin(midA) + 4);
     }
 
     // ── Observer dot ──
     ctx.fillStyle   = '#ff6644';
     ctx.strokeStyle = '#ff9977';
     ctx.lineWidth   = 2;
-    ctx.beginPath(); ctx.arc(obsX, obsY, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(obsX, obsY, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     // ── Static labels ──
+    ctx.font = '12px sans-serif';
+
+    // Space label (top-right)
+    ctx.fillStyle = 'rgba(180,200,255,0.40)';
+    ctx.textAlign = 'right';
+    ctx.fillText(lang === 'he' ? 'חלל' : 'Space', W - 8, 18);
+
+    // Atmosphere label (right side, vertically centred in atmosphere band)
+    const atmoMidY = (obsY + (cy - Ra)) / 2;
+    ctx.fillStyle = 'rgba(120,165,225,0.65)';
+    ctx.textAlign = 'right';
+    ctx.fillText(lang === 'he' ? 'אטמוספרה' : 'Atmosphere', W - 8, atmoMidY + 5);
+
+    // Observer label
+    ctx.fillStyle = 'rgba(255,150,120,0.80)';
+    ctx.textAlign = 'left';
+    ctx.fillText(lang === 'he' ? 'צופה' : 'Observer', obsX + 9, obsY + 4);
+
+    // Airmass readout (top-left)
+    ctx.fillStyle = 'rgba(180,200,255,0.60)';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(lang === 'he' ? 'מסת אוויר:' : 'Airmass:', 10, 22);
+    ctx.fillStyle = css(mc);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(alt >= 0.15 ? `${am.toFixed(1)}×` : '—', 10, 48);
+
+    // ── Comparison bars ──
+    const barsTop = H - barsH + 6;
+    const barX = 14, barMaxW = W - 28, barHt = 16;
+    const unit  = barMaxW / 40;    // px per airmass unit
+
+    // Separator
+    ctx.strokeStyle = 'rgba(100,130,200,0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, H - barsH + 2); ctx.lineTo(W, H - barsH + 2); ctx.stroke();
+
+    // Title
+    ctx.fillStyle = 'rgba(180,200,255,0.60)';
     ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(lang === 'he' ? 'השוואת מסלול:' : 'Path comparison:', barX, barsTop + 13);
 
-    ctx.fillStyle  = 'rgba(120,165,225,0.65)';
-    ctx.textAlign  = 'right';
-    ctx.fillText(lang === 'he' ? 'אטמוספרה ~100 ק"מ' : 'Atmosphere ~100 km', W - 10, (atmoT + surfY) / 2);
+    // Zenith bar (1× reference, white)
+    const zenBarY = barsTop + 22;
+    ctx.fillStyle = 'rgba(200,215,255,0.50)';
+    ctx.fillRect(barX, zenBarY, unit, barHt);
+    ctx.fillStyle = 'rgba(200,215,255,0.75)';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(lang === 'he' ? 'זניט (1×)' : 'Zenith (1×)', barX + unit + 6, zenBarY + 12);
 
-    ctx.fillStyle  = 'rgba(180,200,255,0.38)';
-    ctx.textAlign  = 'right';
-    ctx.fillText(lang === 'he' ? 'חלל' : 'Space', W - 10, atmoT - 6);
-
-    ctx.fillStyle  = 'rgba(255,150,120,0.75)';
-    ctx.textAlign  = 'center';
-    ctx.fillText(lang === 'he' ? 'צופה' : 'Observer', obsX, obsY + 20);
-
-    ctx.fillStyle  = 'rgba(200,220,255,0.45)';
-    ctx.textAlign  = 'center';
-    ctx.fillText(lang === 'he' ? 'זניט' : 'Zenith', obsX, atmoT - 7);
-
-    // ── Airmass number (top-left) ──
-    const amStr = alt >= 0.3 ? `${am.toFixed(1)}×` : '—';
-    ctx.fillStyle  = 'rgba(180,200,255,0.55)';
-    ctx.font       = '11px sans-serif';
-    ctx.textAlign  = 'left';
-    ctx.fillText(lang === 'he' ? 'מסת אוויר:' : 'Airmass:', 12, 24);
-    ctx.fillStyle  = css(mc);
-    ctx.font       = 'bold 26px sans-serif';
-    ctx.fillText(amStr, 12, 50);
-
-    // ── Path length comparison bars ──
-    // Zenith bar: fixed reference width. Current bar: scaled proportionally, capped.
-    const barY   = H - 32;
-    const barX   = 12;
-    const barMax = W - 24;          // max bar width (= 40× or full width)
-    const unit   = barMax / 40;     // pixels per airmass unit (1× = unit px)
-
-    // Zenith (1×)
-    ctx.fillStyle  = 'rgba(200,220,255,0.40)';
-    ctx.fillRect(barX, barY - 10, unit, 4);
-    ctx.fillStyle  = 'rgba(180,200,255,0.45)';
-    ctx.font       = '10px sans-serif';
-    ctx.textAlign  = 'left';
-    ctx.fillText(lang === 'he' ? 'זניט (1×)' : 'Zenith (1×)', barX, barY - 13);
-
-    // Current path
-    const currW = Math.min(barMax, unit * am);
-    ctx.fillStyle  = css(mc);
-    ctx.globalAlpha = 0.75;
-    ctx.fillRect(barX, barY, currW, 4);
+    // Current path bar (coloured, proportional)
+    const currBarY = zenBarY + barHt + 7;
+    const currBarW = Math.min(barMaxW, unit * am);
+    ctx.fillStyle = css(mc);
+    ctx.globalAlpha = 0.82;
+    ctx.fillRect(barX, currBarY, currBarW, barHt);
     ctx.globalAlpha = 1;
 
+    const overLabel = am >= 40 ? '+' : '';
     const currLbl = lang === 'he'
-        ? `כעת (${am.toFixed(1)}×)${am >= 40 ? ' >' : ''}`
-        : `Now (${am.toFixed(1)}×)${am >= 40 ? ' >' : ''}`;
-    ctx.fillStyle  = css(mc);
-    ctx.font       = '10px sans-serif';
-    ctx.textAlign  = 'left';
-    ctx.fillText(currLbl, barX, barY + 14);
+        ? `כעת (${am.toFixed(1)}×)${overLabel}`
+        : `Now (${am.toFixed(1)}×)${overLabel}`;
+    ctx.fillStyle = css(mc);
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(currLbl, barX + Math.min(currBarW, barMaxW - 95) + 6, currBarY + 12);
+
+    // Ratio callout
+    if (alt >= 0.15) {
+        const callout = lang === 'he'
+            ? `המסלול ארוך פי ${am.toFixed(1)} מהזניט`
+            : `Path is ${am.toFixed(1)}× longer than zenith`;
+        ctx.fillStyle = css(mc);
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(callout, W / 2, currBarY + barHt + 16);
+    }
+
 }
 
 // ═══════════════════════════════════════════════════
@@ -688,7 +853,7 @@ function updateInfo() {
 // ═══════════════════════════════════════════════════
 function render() {
     drawSky();
-    drawAtmo();
+    drawZoom();
     updateInfo();
 
     // Sync slider & display

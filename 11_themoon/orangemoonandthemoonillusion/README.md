@@ -13,7 +13,7 @@ This subchapter explains two related phenomena:
 
 ### 🌕 Orange Moon Simulation (`orange-moon.html`)
 
-A bilingual, animated simulation showing the Moon rising over 60 simulated minutes and the corresponding atmospheric path length.
+A bilingual, animated simulation showing the Moon rising over 120 simulated minutes (0° → 50° altitude) and the corresponding atmospheric path length.
 
 #### Panel 1 — Moon Rising (Sky View)
 
@@ -21,24 +21,26 @@ A bilingual, animated simulation showing the Moon rising over 60 simulated minut
 - The **Moon disc** changes colour continuously as it rises — from deep red at the horizon to yellow-white at altitude
 - Colour is computed using a **Rayleigh scattering model**: blue and green wavelengths are extinguished faster than red as airmass increases
 - The current **altitude** is shown as a label next to the Moon, with a dashed vertical reference line to the horizon
+- **Two-phase rise**: the first 60 minutes show the main colour transition (0° → 25°); after 60 minutes the horizon line drops smoothly to give visual room as the Moon climbs to 50°
+- **Circular atmosphere inset** (bottom-left of sky panel): a small Earth + atmosphere diagram showing the current ray path through the atmosphere. A checkbox toggles a dashed zenith reference line (labeled 1×) alongside the coloured ray
+- **Simulation note**: In reality the Moon rises at an oblique angle to the horizon (not vertically). The simulation shows a vertical rise for clarity
 
 #### Panel 2 — Atmospheric Path Length
 
-- Cross-section diagram showing **space** (top), **atmosphere** (~100 km, blue gradient), and **Earth's surface** (bottom)
-- The observer is marked at the surface centre
-- A **white dashed vertical line** shows the short zenith path (airmass = 1×)
-- A **coloured diagonal ray** shows the current moon ray through the atmosphere — longer at low angles, shorter at high angles
-- The ray is clipped at the canvas edge for very low angles (with a → arrow indicator)
-- An **altitude angle arc** shows the Moon's current elevation above the horizontal
-- **Airmass number** displayed prominently (e.g. 38× near the horizon, ~1.4× at 45°)
-- **Path length comparison bars** at the bottom: short white bar (zenith 1×) vs. long coloured bar (current path), to scale up to 40×
+- **Curved Earth** geometry: Earth is drawn as a large circular arc (radius 280 px screen), with a concentric dashed atmosphere ring (72 px thick) above it — the observer sits at the top of the Earth arc
+- **Ghost reference rays** at 2°, 10°, and 25° altitude are always shown in faint grey, allowing instant visual comparison of path lengths at different altitudes
+- **Current moon ray**: thick coloured line from observer to where it exits the atmosphere arc — visually shortens as the Moon rises, making the geometry immediately obvious
+- **Zenith reference**: white dashed line showing the minimum possible path (straight up), labeled 1×
+- **Airmass label** printed alongside the current ray mid-point
+- **Path comparison bars** at the bottom: white bar (zenith 1×) vs. coloured bar (current, proportional up to 40×), with a ratio callout ("Path is N× longer than zenith")
 
 #### Controls & Features
 
 | Feature | Description |
 |---------|------------|
-| **Time slider** | Drag to any moment in the 60-minute rise |
+| **Time slider** | Drag to any moment in the 120-minute rise |
 | **Animation** | Play / Pause / Reset with adjustable speed (0.5× – 6×) |
+| **Zenith line** | Checkbox to show/hide the zenith reference in the atmosphere inset |
 | **Info panel** | Live readout of time, altitude, airmass, and colour name |
 | **Dark/Light mode** | Screen-friendly dark mode and print-friendly light mode |
 | **Bilingual** | Full English and Hebrew interface |
@@ -46,12 +48,15 @@ A bilingual, animated simulation showing the Moon rising over 60 simulated minut
 
 #### Physics Model
 
-- **Altitude**: rises linearly from 0° (horizon) to 25° over 60 minutes (~25°/hour, typical for mid-latitudes)
+- **Altitude**: two-phase linear rise — 0° → 25° in the first 60 minutes, then 25° → 50° in the next 60 minutes (~25°/hr, typical for mid-latitudes)
 - **Airmass**: Kasten–Young (1989) formula — accurate from zenith down to the horizon:
   `AM = 1 / [sin(h) + 0.50572 × (h + 6.07995)^{−1.6364}]`
 - **Moon colour**: differential Rayleigh extinction relative to red (700 nm):
   `G = exp(−0.042 × (AM−1))` and `B = exp(−0.112 × (AM−1))`
   — at the zenith (AM=1), the Moon is white; at the horizon (AM≈38), the Moon appears deep red
+- **Curved-Earth path geometry**: ray exit parameter through atmosphere arc:
+  `t = −Re·sin(h) + √(Ra² − Re²·cos²(h))`
+  where Re = Earth radius (screen px), Ra = atmosphere outer radius, h = altitude angle
 
 #### Colour Progression
 
