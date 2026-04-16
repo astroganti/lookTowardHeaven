@@ -42,16 +42,20 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,1.9rem);margin:0 0 6px;}
 #wrap{max-width:980px;margin:0 auto;}
 
 /* Main two-panel layout */
-#main-row{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:10px;align-items:start;}
-@media(max-width:650px){#main-row{grid-template-columns:1fr;}}
+#main-row{display:flex;flex-direction:row;gap:10px;margin-bottom:10px;align-items:start;}
+@media(max-width:650px){#main-row{flex-direction:column;}}
 
-/* Shadow canvas */
-#shadow-section{}
+/* NASA GIF panel */
+#nasa-section{flex:1;min-width:0;}
 .panel-lbl{text-align:center;font-size:0.87rem;color:var(--note);font-weight:600;margin-bottom:4px;}
-#shadowCanvas{width:100%;aspect-ratio:1/1;display:block;border-radius:12px;border:1px solid var(--bdr);}
+#nasa-frame{border-radius:12px;border:1px solid var(--bdr);overflow:hidden;
+  background:#000;min-height:200px;display:flex;align-items:center;justify-content:center;}
+#nasa-img{width:100%;display:block;}
+#nasa-img.loading{opacity:0.4;}
+#nasa-unavail{color:var(--note);font-size:0.88rem;padding:20px;text-align:center;display:none;}
 
 /* Timeline strip */
-#timeline-section{}
+#timeline-section{width:220px;flex-shrink:0;}
 #timelineCanvas{width:100%;display:block;border-radius:12px;border:1px solid var(--bdr);}
 
 /* Magnitude chart */
@@ -119,10 +123,13 @@ footer a{color:var(--accent);}
 
 <div id="wrap">
   <div id="main-row">
-    <!-- Shadow diagram -->
-    <div id="shadow-section">
-      <div class="panel-lbl" id="shadow-lbl">חתך בצל כדור הארץ — מסלול הירח בעת הליקוי</div>
-      <canvas id="shadowCanvas"></canvas>
+    <!-- NASA eclipse GIF panel -->
+    <div id="nasa-section">
+      <div class="panel-lbl" id="nasa-lbl">מפת ליקוי הירח — NASA</div>
+      <div id="nasa-frame">
+        <img id="nasa-img" alt="NASA eclipse map">
+        <div id="nasa-unavail"></div>
+      </div>
     </div>
     <!-- Timeline strip -->
     <div id="timeline-section">
@@ -279,7 +286,8 @@ he:{
   sub:'74 ליקויי ירח בין השנים 1022–2338: כיצד מסלול הירח בצל כדור הארץ משתנה לאורך הדורות',
   nav_back:'← הסבר מחזור הסארוס',
   nav_solar:'ליקויי חמה — סארוס 145 ←',
-  shadow_lbl:'חתך בצל כדור הארץ — מסלול הירח בעת הליקוי',
+  nasa_lbl:'מפת ליקוי הירח — NASA',
+  nasa_unavail:'אין מפה זמינה לתאריך זה',
   tl_lbl:'כל 74 הליקויים בסדרה',
   mag_lbl:'מגניטודת הצל (U) וגמה לאורך הסדרה',
   leg_pen:'פנומברלי', leg_par:'חלקי', leg_tot:'כולל',
@@ -288,8 +296,6 @@ he:{
   type_N:'פנומברלי', type_P:'חלקי', type_T:'כולל',
   play:'▶ הפעל', pause:'⏸ עצור', cnt_lbl:'ליקוי', spd_lbl:'מהירות',
   thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
-  lbl_pen:'צל פנומברלי', lbl_umb:'צל אומברלי',
-  lbl_moon:'ירח', lbl_earth:'כדור הארץ',
   ex_ttl:'מה לראות בסדרת סארוס 122?',
   ex_p1:'סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שים לב לאיך מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילה הירח עובר בשוליים החיצוניים — ובהדרגה נכנס עמוק יותר לצל.',
   ex_li1:'22 ליקויים <strong>פנומברליים</strong> (1022–1401): הירח בצל החיצוני בלבד.',
@@ -305,7 +311,8 @@ en:{
   sub:'74 lunar eclipses spanning 1022–2338: how the Moon\'s path through Earth\'s shadow shifts over centuries',
   nav_back:'← Saros cycle overview',
   nav_solar:'Solar eclipses — Saros 145 →',
-  shadow_lbl:"Cross-section of Earth's shadow — Moon's path during the eclipse",
+  nasa_lbl:'NASA lunar eclipse map',
+  nasa_unavail:'No map available for this date',
   tl_lbl:'All 74 eclipses in the series',
   mag_lbl:'Umbral magnitude (U) and gamma across the series',
   leg_pen:'Penumbral', leg_par:'Partial', leg_tot:'Total',
@@ -314,8 +321,6 @@ en:{
   type_N:'Penumbral', type_P:'Partial', type_T:'Total',
   play:'▶ Play', pause:'⏸ Pause', cnt_lbl:'Eclipse', spd_lbl:'Speed',
   thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'עברית',
-  lbl_pen:'Penumbra', lbl_umb:'Umbra',
-  lbl_moon:'Moon', lbl_earth:'Earth',
   ex_ttl:'What to notice in Saros 122',
   ex_p1:'Saros 122 contains <strong>74 lunar eclipses</strong> spanning <strong>1022–2338</strong>. Watch how the Moon\'s track through Earth\'s shadow <em>gradually shifts</em>: at first just grazing the outer penumbra, then progressively deeper into the umbra.',
   ex_li1:'22 <strong>penumbral</strong> eclipses (1022–1401): Moon in outer shadow only.',
@@ -336,18 +341,14 @@ let animFrame = null;
 let speed = 3;
 
 // ── Canvas refs ───────────────────────────────────────────────────────────────
-const shadowC   = document.getElementById('shadowCanvas');
 const timelineC = document.getElementById('timelineCanvas');
 const magC      = document.getElementById('magCanvas');
-const sctx  = shadowC.getContext('2d');
 const tctx  = timelineC.getContext('2d');
 const mctx  = magC.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
 function resize() {
-  const sw = shadowC.clientWidth;
-  shadowC.width = sw; shadowC.height = sw;
   timelineC.width = timelineC.clientWidth;
   timelineC.height = Math.min(600, S122.length * 7 + 20);
   magC.width = magC.clientWidth; magC.height = 90;
@@ -363,176 +364,31 @@ function typeColor(type, alpha=1) {
   return dk?`rgba(255,80,100,${alpha})`:`rgba(180,20,50,${alpha})`;
 }
 
-// ── Draw shadow diagram ───────────────────────────────────────────────────────
-function drawShadow() {
-  const W = shadowC.width, H = shadowC.height;
-  const dk = isDark();
+// ── NASA GIF URL (lunar) ──────────────────────────────────────────────────────
+function nasaGifUrl(ec) {
+  const [yr, mo, dy, type] = ec;
+  const centStart = Math.floor((yr - 1) / 100) * 100 + 1;
+  const folder    = `${centStart}-${centStart + 99}`;
+  const mm = String(mo).padStart(2, '0');
+  const dd = String(dy).padStart(2, '0');
+  return `https://eclipse.gsfc.nasa.gov/5MCLEmap/${folder}/LE${yr}-${mm}-${dd}${type}.gif`;
+}
+
+function updateNasaGif() {
   const ec = S122[curIdx];
-  const [yr,mo,dy, type, gamma, umag] = ec;
-  const L = T[lang];
-
-  sctx.clearRect(0,0,W,H);
-  sctx.fillStyle = dk?'#050a18':'#e8f0f8';
-  sctx.fillRect(0,0,W,H);
-
-  const cx = W/2, cy = H/2;
-
-  // Shadow radii in "Moon radius" units
-  // Earth radius ≈ 3.67 × Moon radius
-  // Umbra radius at Moon's distance ≈ 0.736 Earth radii ≈ 2.70 Moon radii
-  // Penumbra radius at Moon's distance ≈ 1.264 Earth radii ≈ 4.64 Moon radii
-  // (These are approximate mean values)
-  const MOON_R_UNITS = 1.0;  // Moon radius = 1 unit
-  const UMB_R = 2.70;        // umbra radius in Moon radii
-  const PEN_R = 4.64;        // penumbra radius in Moon radii
-  const EARTH_R = 3.67;      // Earth radius in Moon radii
-
-  // Scale factor: penumbra should fit with padding
-  const scale = (W * 0.42) / PEN_R;
-  const moonR = MOON_R_UNITS * scale;
-  const umbR  = UMB_R * scale;
-  const penR  = PEN_R * scale;
-  const earthR = EARTH_R * scale;
-
-  // Moon's position: offset by gamma (in Earth radii)
-  // The Moon travels horizontally; gamma is the minimum angular distance to shadow axis
-  // For our diagram: the path is horizontal, gamma sets the vertical offset
-  const moonY = cy + gamma * earthR;
-
-  // ── Penumbral shadow ───────────────────────────────────────────────────
-  const penGrad = sctx.createRadialGradient(cx,cy,umbR*0.8, cx,cy,penR);
-  penGrad.addColorStop(0, 'rgba(0,0,0,0)');
-  penGrad.addColorStop(0.5, dk?'rgba(60,80,180,0.20)':'rgba(40,60,180,0.12)');
-  penGrad.addColorStop(1,   dk?'rgba(40,60,180,0.35)':'rgba(20,40,160,0.20)');
-  sctx.beginPath(); sctx.arc(cx, cy, penR, 0, 2*Math.PI);
-  sctx.fillStyle = penGrad; sctx.fill();
-  // Penumbra outline
-  sctx.beginPath(); sctx.arc(cx, cy, penR, 0, 2*Math.PI);
-  sctx.strokeStyle = dk?'rgba(80,120,220,0.30)':'rgba(40,80,180,0.25)';
-  sctx.lineWidth=1.2; sctx.setLineDash([4,5]); sctx.stroke(); sctx.setLineDash([]);
-
-  // ── Umbral shadow (solid dark core) ───────────────────────────────────
-  const umbGrad = sctx.createRadialGradient(cx,cy,0, cx,cy,umbR);
-  umbGrad.addColorStop(0,   dk?'rgba(0,0,15,0.95)':'rgba(0,0,30,0.88)');
-  umbGrad.addColorStop(0.7, dk?'rgba(0,0,30,0.85)':'rgba(0,0,50,0.75)');
-  umbGrad.addColorStop(1,   dk?'rgba(20,20,60,0.70)':'rgba(20,20,80,0.60)');
-  sctx.beginPath(); sctx.arc(cx, cy, umbR, 0, 2*Math.PI);
-  sctx.fillStyle = umbGrad; sctx.fill();
-  sctx.beginPath(); sctx.arc(cx, cy, umbR, 0, 2*Math.PI);
-  sctx.strokeStyle = dk?'rgba(100,100,200,0.50)':'rgba(50,50,150,0.45)';
-  sctx.lineWidth=1.5; sctx.stroke();
-
-  // ── Earth at center ───────────────────────────────────────────────────
-  const eg = sctx.createRadialGradient(cx-earthR*0.3,cy-earthR*0.3,earthR*0.1, cx,cy,earthR);
-  eg.addColorStop(0,'#6bbfff'); eg.addColorStop(0.5,'#1870cc'); eg.addColorStop(1,'#0a3870');
-  sctx.beginPath(); sctx.arc(cx, cy, earthR, 0, 2*Math.PI);
-  sctx.fillStyle = eg; sctx.fill();
-  sctx.fillStyle = dk?'rgba(100,200,255,0.55)':'rgba(20,80,180,0.55)';
-  sctx.font = `${Math.max(11,Math.round(W*0.038))}px sans-serif`;
-  sctx.textAlign='center'; sctx.textBaseline='middle';
-  sctx.fillText(L.lbl_earth, cx, cy);
-
-  // ── Shadow zone labels ─────────────────────────────────────────────────
-  const lblSz = Math.max(11, Math.round(W*0.030));
-  sctx.font = `${lblSz}px sans-serif`;
-  sctx.textAlign = 'right'; sctx.textBaseline = 'top';
-  sctx.fillStyle = dk?'rgba(80,120,220,0.65)':'rgba(40,80,180,0.55)';
-  sctx.fillText(L.lbl_pen, cx - penR*0.35, cy - penR + 5);
-  sctx.fillStyle = dk?'rgba(100,100,220,0.75)':'rgba(50,50,160,0.65)';
-  sctx.fillText(L.lbl_umb, cx - umbR*0.25, cy - umbR + 5);
-
-  // ── Moon's track ───────────────────────────────────────────────────────
-  // Draw the full horizontal path at y = moonY
-  const pathX0 = cx - W*0.45, pathX1 = cx + W*0.45;
-
-  // Color the track by shadow zone
-  const N_SEG = 200;
-  for (let i = 0; i < N_SEG; i++) {
-    const x = pathX0 + (pathX1 - pathX0) * i / N_SEG;
-    const xNext = pathX0 + (pathX1 - pathX0) * (i+1) / N_SEG;
-    // Distance from shadow center to Moon center at this x
-    const dx = x - cx, dy = moonY - cy;
-    const dist = Math.sqrt(dx*dx + dy*dy);
-    // What zone is the CLOSEST edge of the Moon in?
-    // Moon center dist from umbra center:
-    let col;
-    if (dist - moonR < 0 && dist + moonR < umbR) {
-      // Fully inside umbra → total
-      col = dk?'rgba(255,80,100,0.85)':'rgba(180,20,50,0.80)';
-    } else if (dist - moonR < umbR) {
-      // Moon overlaps umbra → partial or total
-      col = dk?'rgba(255,150,60,0.75)':'rgba(180,100,0,0.70)';
-    } else if (dist - moonR < penR) {
-      // Moon inside penumbra → penumbral
-      col = dk?'rgba(100,160,240,0.55)':'rgba(60,110,180,0.50)';
-    } else {
-      col = dk?'rgba(100,140,200,0.15)':'rgba(60,100,160,0.12)';
-    }
-    sctx.beginPath();
-    sctx.moveTo(x, moonY); sctx.lineTo(xNext, moonY);
-    sctx.strokeStyle = col;
-    sctx.lineWidth = moonR * 2.2;
-    sctx.stroke();
-  }
-
-  // Track center line
-  sctx.beginPath(); sctx.moveTo(pathX0, moonY); sctx.lineTo(pathX1, moonY);
-  sctx.strokeStyle = dk?'rgba(200,200,220,0.18)':'rgba(60,60,120,0.15)';
-  sctx.lineWidth=0.8; sctx.setLineDash([3,5]); sctx.stroke(); sctx.setLineDash([]);
-
-  // ── Moon at closest approach (greatest eclipse point) ────────────────
-  // Greatest eclipse = point on track closest to shadow axis = cx, moonY
-  const mtype = type;
-  const moonGrad = sctx.createRadialGradient(cx-moonR*0.3,moonY-moonR*0.3,moonR*0.1, cx,moonY,moonR);
-  // Color depends on eclipse depth
-  if (mtype==='T') {
-    moonGrad.addColorStop(0,'#cc4422');
-    moonGrad.addColorStop(0.5,'#882200');
-    moonGrad.addColorStop(1,'#551100');
-  } else if (mtype==='P') {
-    moonGrad.addColorStop(0,'#ddbb88');
-    moonGrad.addColorStop(0.5,'#aa8844');
-    moonGrad.addColorStop(1,'#664422');
-  } else {
-    // Penumbral - barely darker
-    moonGrad.addColorStop(0,'#e8e4d0');
-    moonGrad.addColorStop(0.5,'#c0bca0');
-    moonGrad.addColorStop(1,'#908c78');
-  }
-  sctx.beginPath(); sctx.arc(cx, moonY, moonR, 0, 2*Math.PI);
-  sctx.fillStyle = moonGrad; sctx.fill();
-  sctx.strokeStyle = dk?'rgba(220,210,190,0.40)':'rgba(150,130,100,0.40)';
-  sctx.lineWidth=0.8; sctx.stroke();
-
-  // Moon label
-  sctx.fillStyle = dk?'rgba(220,210,190,0.70)':'rgba(80,60,40,0.70)';
-  sctx.font = `${Math.max(11,Math.round(W*0.032))}px sans-serif`;
-  sctx.textAlign='center'; sctx.textBaseline='bottom';
-  sctx.fillText(L.lbl_moon, cx, moonY - moonR - 4);
-
-  // gamma arrow annotation
-  if (Math.abs(gamma) > 0.05) {
-    const arrowX = cx + W*0.38;
-    sctx.beginPath();
-    sctx.moveTo(arrowX, cy);
-    sctx.lineTo(arrowX, moonY);
-    sctx.strokeStyle = dk?'rgba(180,200,240,0.50)':'rgba(60,80,160,0.45)';
-    sctx.lineWidth=1.2; sctx.setLineDash([3,4]); sctx.stroke(); sctx.setLineDash([]);
-    sctx.fillStyle = dk?'rgba(180,200,240,0.65)':'rgba(60,80,160,0.55)';
-    sctx.font = `${Math.max(10,Math.round(W*0.030))}px sans-serif`;
-    sctx.textAlign='left'; sctx.textBaseline='middle';
-    sctx.fillText(`γ = ${gamma.toFixed(3)}`, arrowX+5, (cy+moonY)/2);
-  }
-
-  // Year + type annotation
-  sctx.fillStyle = dk?'rgba(200,220,255,0.80)':'rgba(30,50,120,0.70)';
-  sctx.font = `bold ${Math.max(13,Math.round(W*0.044))}px sans-serif`;
-  sctx.textAlign='left'; sctx.textBaseline='top';
-  sctx.fillText(`${yr}`, 12, 10);
-  const typeStr = L['type_'+type];
-  sctx.fillStyle = typeColor(type, 0.85);
-  sctx.font = `${Math.max(11,Math.round(W*0.036))}px sans-serif`;
-  sctx.fillText(typeStr, 12, 10 + Math.max(13,Math.round(W*0.044)) + 4);
+  const img      = document.getElementById('nasa-img');
+  const unavail  = document.getElementById('nasa-unavail');
+  const url = nasaGifUrl(ec);
+  img.className = 'loading';
+  img.style.display = 'block';
+  unavail.style.display = 'none';
+  img.onload  = () => { img.className = ''; };
+  img.onerror = () => {
+    img.style.display = 'none';
+    unavail.style.display = 'block';
+    unavail.textContent = T[lang].nasa_unavail;
+  };
+  img.src = url;
 }
 
 // ── Draw timeline strip ───────────────────────────────────────────────────────
@@ -697,10 +553,11 @@ function updateInfo() {
   document.getElementById('val-gam').textContent = gam.toFixed(4);
   document.getElementById('val-umag').textContent = umag.toFixed(4);
   document.getElementById('eclCounter').textContent = `${curIdx+1}/74`;
+  updateNasaGif();
 }
 
 // ── Full draw ─────────────────────────────────────────────────────────────────
-function draw() { drawShadow(); drawTimeline(); drawMag(); updateInfo(); }
+function draw() { drawTimeline(); drawMag(); updateInfo(); }
 
 // ── Animation ─────────────────────────────────────────────────────────────────
 let frameCount = 0;
@@ -772,7 +629,7 @@ function applyLang(l) {
   document.getElementById('langBtn').textContent = L.lang;
   document.getElementById('nav').querySelector('a').textContent = L.nav_back;
   document.getElementById('nav-solar').textContent = L.nav_solar;
-  document.getElementById('shadow-lbl').textContent = L.shadow_lbl;
+  document.getElementById('nasa-lbl').textContent = L.nasa_lbl;
   document.getElementById('tl-lbl').textContent = L.tl_lbl;
   document.getElementById('mag-lbl').textContent = L.mag_lbl;
   document.getElementById('leg-pen').textContent = L.leg_pen;
