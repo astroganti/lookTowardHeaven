@@ -178,7 +178,7 @@ footer a{color:var(--accent);}
 <footer>
   <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="foot-lnk">הבט נא השמיימה — גדי איידלהייט</a>
   &nbsp;·&nbsp; CC BY-NC 4.0 &nbsp;·&nbsp;
-  <span id="foot-src">נתונים: NASA Eclipse (Fred Espenak)</span>
+  <span id="foot-src">נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל</span>
 </footer>
 
 <script>
@@ -266,47 +266,10 @@ const S145 = [
   [3009,4,17, -61.7,  78.6,'P',-1.5141,0.0596,   0],
 ];
 
-// ── Simplified continent outlines [lon, lat] ─────────────────────────────────
-const LAND = [
-  // North America
-  [[-170,72],[-150,60],[-130,54],[-124,49],[-95,49],[-88,46],[-76,43],[-68,47],
-   [-60,47],[-56,52],[-65,62],[-80,73],[-100,76],[-124,72],[-148,68],[-170,72]],
-  // Mexico / Central America
-  [[-117,32],[-110,23],[-100,18],[-88,16],[-85,10],[-78,8],[-77,8],[-78,5],
-   [-80,8],[-84,10],[-88,16],[-95,18],[-97,22],[-104,20],[-110,23],[-117,32]],
-  // South America
-  [[-73,12],[-62,11],[-50,5],[-35,-4],[-35,-12],[-40,-20],[-44,-23],[-48,-28],
-   [-53,-34],[-58,-38],[-65,-43],[-68,-56],[-74,-50],[-80,-40],[-80,-10],[-78,-2],[-73,12]],
-  // Europe (mainland + Scandinavia)
-  [[-10,36],[-8,38],[-5,36],[0,37],[5,43],[8,48],[5,55],[5,58],[5,62],[8,63],
-   [15,70],[25,71],[30,70],[30,60],[27,55],[22,56],[26,59],[22,63],[18,60],[15,57],
-   [12,55],[14,50],[18,49],[22,48],[28,45],[30,42],[35,37],[28,36],[23,38],
-   [20,39],[14,38],[8,38],[3,37],[0,37],[-5,36],[-10,36]],
-  // Africa
-  [[-5,36],[10,37],[25,37],[32,30],[37,22],[44,14],[44,5],[42,-2],[35,-12],
-   [28,-35],[17,-35],[12,-20],[8,5],[-5,5],[-15,15],[-17,20],[-14,28],[-5,36]],
-  // Asia (main block)
-  [[26,42],[35,37],[37,22],[44,14],[56,22],[62,22],[68,23],[80,35],[88,25],
-   [98,5],[104,1],[104,-5],[110,-8],[120,-5],[128,5],[130,15],[130,35],
-   [140,40],[143,50],[148,56],[140,64],[130,72],[100,72],[80,72],[64,74],
-   [56,70],[50,58],[50,44],[45,42],[26,42]],
-  // Kamchatka + Far East
-  [[140,50],[143,55],[152,58],[168,60],[162,60],[155,56],[148,48],[140,50]],
-  // Australia
-  [[114,-22],[115,-34],[122,-34],[130,-32],[136,-35],[140,-38],[150,-38],
-   [154,-28],[150,-22],[143,-18],[138,-15],[132,-14],[128,-15],[122,-18],[114,-22]],
-  // Greenland
-  [[-44,60],[-20,60],[-18,65],[-20,75],[-30,83],[-45,83],[-55,76],[-50,66],[-44,60]],
-  // Iceland
-  [[-24,63],[-14,63],[-13,65],[-14,66],[-22,66],[-24,64],[-24,63]],
-  // Great Britain
-  [[-5,50],[-6,52],[-6,54],[-2,57],[0,58],[-3,58],[0,54],[1,51],[-3,50],[-5,50]],
-  // Japan (Honshu)
-  [[131,31],[134,34],[140,36],[141,40],[140,40],[136,35],[131,31]],
-  // Antarctica (northern edge)
-  [[-180,-68],[-150,-70],[-120,-68],[-90,-72],[-60,-72],[-30,-70],
-   [0,-68],[30,-68],[60,-70],[90,-68],[120,-68],[150,-70],[180,-68]],
-];
+// ── World map image (NASA Blue Marble, public domain) ────────────────────────
+const worldImg = new Image();
+worldImg.src = 'world_blue_marble.jpg';
+worldImg.onload = () => draw();
 
 // ── Translations ─────────────────────────────────────────────────────────────
 const T = {
@@ -331,7 +294,7 @@ he:{
   ex_li4:'משך הטוטאליות <strong>גדל בהדרגה</strong> ויגיע לשיא של 7:12 דק׳ ב-2522.',
   ex_li5:'קו הרוחב <strong>זז דרומה</strong> ממחזור למחזור — מהקוטב הצפוני (1639) לדרומי (3009).',
   foot:'הבט נא השמיימה — גדי איידלהייט',
-  foot_src:'נתונים: NASA Eclipse (Fred Espenak)',
+  foot_src:'נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל',
   dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} דק׳`,
   loc: (lat,lon) => `${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}`,
   exel: i => `#${Math.floor(i/3)+1} (${i%3===0?'Exeligmos':''})`,
@@ -357,7 +320,7 @@ en:{
   ex_li4:'Duration of totality <strong>grows gradually</strong>, peaking at 7m 12s in 2522.',
   ex_li5:'The latitude <strong>drifts southward</strong> each cycle — from North Pole (1639) to South Pole (3009).',
   foot:'Look Toward Heaven — Gadi Eidelheit',
-  foot_src:'Data: NASA Eclipse (Fred Espenak)',
+  foot_src:'Data: NASA Eclipse (Fred Espenak) · Map: NASA Blue Marble, public domain',
   dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}m ${s%60}s`,
   loc: (lat,lon) => `${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}`,
   exel: i => `Group #${Math.floor(i/3)+1}`,
@@ -422,23 +385,23 @@ function drawMap() {
   const dk = isDark();
   mctx.clearRect(0,0,W,H);
 
-  // Sea background
-  mctx.fillStyle = dk ? '#0a1830' : '#ccdff0';
-  mctx.fillRect(0,0,W,H);
+  // ── World map image background ────────────────────────────────────────
+  if (worldImg.complete && worldImg.naturalWidth > 0) {
+    // Desaturate in dark mode; slightly dim in light mode to pop the dots
+    mctx.filter = dk
+      ? 'saturate(0.25) brightness(0.45)'
+      : 'saturate(0.55) brightness(0.82)';
+    mctx.drawImage(worldImg, 0, 0, W, H);
+    mctx.filter = 'none';
+  } else {
+    // Fallback plain background while image loads
+    mctx.fillStyle = dk ? '#0a1830' : '#b8cfe0';
+    mctx.fillRect(0,0,W,H);
+  }
 
-  // Land
-  LAND.forEach(poly => {
-    mctx.beginPath();
-    poly.forEach(([lon,lat],i) => {
-      const x = lonToX(lon,W), y = latToY(lat,H);
-      i===0 ? mctx.moveTo(x,y) : mctx.lineTo(x,y);
-    });
-    mctx.closePath();
-    mctx.fillStyle = dk ? '#2a2814' : '#d4c890';
-    mctx.strokeStyle = dk ? '#3a3820' : '#b8a860';
-    mctx.lineWidth = 0.5;
-    mctx.fill(); mctx.stroke();
-  });
+  // Subtle dark overlay so dots stand out
+  mctx.fillStyle = dk ? 'rgba(0,0,15,0.30)' : 'rgba(0,0,0,0.06)';
+  mctx.fillRect(0,0,W,H);
 
   // Lat/Lon grid
   mctx.setLineDash([2,4]);
