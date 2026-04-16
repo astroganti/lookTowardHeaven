@@ -51,7 +51,6 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,1.9rem);margin:0 0 6px;}
 #nasa-frame{border-radius:12px;border:1px solid var(--bdr);overflow:hidden;
   background:#000;min-height:200px;display:flex;align-items:center;justify-content:center;}
 #nasa-img{width:100%;display:block;}
-#nasa-img.loading{opacity:0.4;}
 #nasa-unavail{color:var(--note);font-size:0.88rem;padding:20px;text-align:center;display:none;}
 
 /* Timeline strip */
@@ -375,20 +374,22 @@ function nasaGifUrl(ec) {
 }
 
 function updateNasaGif() {
-  const ec = S122[curIdx];
-  const img      = document.getElementById('nasa-img');
-  const unavail  = document.getElementById('nasa-unavail');
-  const url = nasaGifUrl(ec);
-  img.className = 'loading';
-  img.style.display = 'block';
-  unavail.style.display = 'none';
-  img.onload  = () => { img.className = ''; };
-  img.onerror = () => {
+  const ec      = S122[curIdx];
+  const img     = document.getElementById('nasa-img');
+  const unavail = document.getElementById('nasa-unavail');
+  const url     = nasaGifUrl(ec);
+  const pre = new Image();
+  pre.onload  = () => {
+    img.src = url;
+    img.style.display = 'block';
+    unavail.style.display = 'none';
+  };
+  pre.onerror = () => {
     img.style.display = 'none';
     unavail.style.display = 'block';
     unavail.textContent = T[lang].nasa_unavail;
   };
-  img.src = url;
+  pre.src = url;
 }
 
 // ── Draw timeline strip ───────────────────────────────────────────────────────

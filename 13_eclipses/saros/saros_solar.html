@@ -53,7 +53,6 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,1.9rem);margin:0 0 6px;}
   border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
 }
 #nasa-img{width:100%;display:block;background:#000;}
-#nasa-img.loading{min-height:130px;background:var(--card);}
 #nasa-caption{
   padding:6px 10px;font-size:0.78rem;color:var(--note);text-align:center;
   border-top:1px solid var(--bdr);
@@ -648,20 +647,22 @@ function updateInfo() {
   document.getElementById('val-exel').textContent = L.exel(curIdx);
   document.getElementById('eclCounter').textContent = `${curIdx+1}/77`;
 
-  // NASA eclipse map GIF
-  const img      = document.getElementById('nasa-img');
-  const unavail  = document.getElementById('nasa-unavail');
-  const url      = nasaGifUrl(ec);
-  img.className  = 'loading';
-  img.style.display = 'block';
-  unavail.style.display = 'none';
-  img.onload  = () => { img.className = ''; };
-  img.onerror = () => {
+  // NASA eclipse map GIF — preload to avoid blink on switch
+  const img     = document.getElementById('nasa-img');
+  const unavail = document.getElementById('nasa-unavail');
+  const url     = nasaGifUrl(ec);
+  const pre = new Image();
+  pre.onload  = () => {
+    img.src = url;
+    img.style.display = 'block';
+    unavail.style.display = 'none';
+  };
+  pre.onerror = () => {
     img.style.display = 'none';
     unavail.style.display = 'block';
     unavail.textContent = L.nasa_unavail;
   };
-  img.src = url;
+  pre.src = url;
 }
 
 // ── Full draw ─────────────────────────────────────────────────────────────────
