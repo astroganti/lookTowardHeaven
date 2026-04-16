@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תהליך ההיתוך בשמש - Sun Fusion and Structure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            color-scheme: light dark;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            font-size: clamp(1.05rem, 2vw, 1.1rem);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.light-mode {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        body.dark-mode {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid;
+        }
+
+        body.light-mode .header {
+            border-color: #ddd;
+        }
+
+        body.dark-mode .header {
+            border-color: #444;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: clamp(1.15rem, 2.5vw, 1.3rem);
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.6rem 1.2rem;
+            font-size: clamp(0.95rem, 1.5vw, 1rem);
+            border: 2px solid;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        body.light-mode button {
+            background-color: #fff;
+            color: #333;
+            border-color: #333;
+        }
+
+        body.dark-mode button {
+            background-color: #333;
+            color: #e0e0e0;
+            border-color: #e0e0e0;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.8;
+        }
+
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        body.light-mode .panel {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body.dark-mode .panel {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .panel-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        canvas {
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+
+        body.light-mode canvas {
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+        }
+
+        body.dark-mode canvas {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+        }
+
+        .panel-controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .panel-controls button {
+            padding: 0.5rem 1rem;
+            font-size: clamp(0.9rem, 1.2vw, 0.95rem);
+        }
+
+        .description {
+            font-size: clamp(0.92rem, 1.5vw, 1rem);
+            line-height: 1.7;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        body.light-mode .description {
+            background-color: #f9f9f9;
+            border-left: 4px solid #2196F3;
+        }
+
+        body.dark-mode .description {
+            background-color: #333;
+            border-left: 4px solid #64B5F6;
+        }
+
+        .step-indicator {
+            text-align: center;
+            font-weight: 600;
+            font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        body.light-mode .step-indicator {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        body.dark-mode .step-indicator {
+            background-color: #1a237e;
+            color: #81d4fa;
+        }
+
+        .info-box {
+            font-size: 0.88rem;
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+
+        body.light-mode .info-box {
+            background-color: #fffde7;
+            border: 1px solid #f9a825;
+        }
+
+        body.dark-mode .info-box {
+            background-color: #332701;
+            border: 1px solid #f9a825;
+        }
+
+        .attribution {
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid;
+        }
+
+        body.light-mode .attribution {
+            border-color: #ddd;
+        }
+
+        body.dark-mode .attribution {
+            border-color: #444;
+        }
+
+        .attribution a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .attribution a:hover {
+            text-decoration: underline;
+        }
+
+        .energy-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+            font-size: 0.92rem;
+        }
+
+        .energy-item {
+            padding: 0.6rem;
+            border-radius: 4px;
+        }
+
+        body.light-mode .energy-item {
+            background-color: #e8f5e9;
+            border: 1px solid #4caf50;
+        }
+
+        body.dark-mode .energy-item {
+            background-color: #1b5e20;
+            border: 1px solid #4caf50;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+        }
+
+        body.light-mode .legend {
+            background-color: #f0f7ff;
+            border: 1px solid #b3d9f2;
+        }
+
+        body.dark-mode .legend {
+            background-color: #0d1b2a;
+            border: 1px solid #1a3a4a;
+        }
+
+        .legend-title {
+            grid-column: 1 / -1;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 1.3vw, 0.95rem);
+            margin-bottom: 0.3rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: clamp(0.85rem, 1.2vw, 0.9rem);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 2px solid;
+        }
+
+        body.light-mode .legend-color {
+            border-color: #333;
+        }
+
+        body.dark-mode .legend-color {
+            border-color: #e0e0e0;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="container">
+        <div class="header">
+            <h1>תהליך ההיתוך בשמש | Sun's Fusion Process</h1>
+            <p class="subtitle">שרשרת פרוטון-פרוטון ומבנה השמש | Proton-Proton Chain & Solar Structure</p>
+        </div>
+
+        <div class="controls">
+            <button id="languageBtn">English | עברית</button>
+            <button id="modeBtn">🌙</button>
+        </div>
+
+        <div class="panels">
+            <!-- Panel 1: Fusion Process -->
+            <div class="panel">
+                <h2 id="fusionTitle">תהליך ההיתוך | Fusion Process</h2>
+                <div class="panel-content">
+                    <div class="legend" id="fusionLegend">
+                        <div class="legend-title" id="legendTitle">Legend | מקרא</div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #FF6B6B;"></div>
+                            <span id="legendProton">Proton (p)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #4ECDC4;"></div>
+                            <span id="legendDeuteron">Deuteron (d)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #FFA502;"></div>
+                            <span id="legendHe3">Helium-3 (³He)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #45B7D1;"></div>
+                            <span id="legendHe4">Helium-4 (⁴He)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #FFE66D;"></div>
+                            <span id="legendPositron">Positron (e⁺)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #95E1D3;"></div>
+                            <span id="legendNeutrino">Antineutrino (ν)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #FFD700;"></div>
+                            <span id="legendPhoton">Photon (γ)</span>
+                        </div>
+                    </div>
+                    <canvas id="fusionCanvas" width="400" height="400"></canvas>
+                    <div class="step-indicator">
+                        <span id="stepText">שלב 1 | Step 1</span>
+                    </div>
+                    <div class="description" id="fusionDesc"></div>
+                    <div class="panel-controls">
+                        <button id="prevBtn">← הקודם</button>
+                        <button id="playBtn">▶ הפעל</button>
+                        <button id="nextBtn">הבא →</button>
+                    </div>
+                    <div class="energy-info">
+                        <div class="energy-item">
+                            <strong id="tempLabel">טמפרטורה</strong>: 15 MK
+                        </div>
+                        <div class="energy-item">
+                            <strong id="pressureLabel">לחץ</strong>: 250 Ga Pa
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Solar Structure -->
+            <div class="panel">
+                <h2 id="structureTitle">מבנה השמש | Solar Structure</h2>
+                <div class="panel-content">
+                    <canvas id="structureCanvas" width="400" height="500"></canvas>
+                    <div class="description" id="structureDesc"></div>
+                    <div class="panel-controls">
+                        <button id="journeyBtn">🔆 מסע הפוטון | Photon Journey</button>
+                    </div>
+                    <div class="info-box" id="photonInfo"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="attribution">
+            <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven | הבט נא השמיימה</a> —
+            CC BY-NC 4.0 | Chapter 12: The Sun | פרק 12: השמש
+        </div>
+    </div>
+
+    <script>
+        // Language and Theme Management
+        const langBtn = document.getElementById('languageBtn');
+        const modeBtn = document.getElementById('modeBtn');
+        let isHebrew = true;
+        let isDarkMode = false;
+
+        const texts = {
+            he: {
+                fusionTitle: 'תהליך ההיתוך | Fusion Process',
+                structureTitle: 'מבנה השמש | Solar Structure',
+                prevBtn: '← הקודם',
+                nextBtn: 'הבא →',
+                playBtn: '▶ הפעל',
+                pauseBtn: '⏸ עצור',
+                journeyBtn: '🔆 מסע הפוטון | Photon Journey',
+                stopBtn: '⏹ עצור',
+                tempLabel: 'טמפרטורה',
+                pressureLabel: 'לחץ',
+                photonLabel: 'מסע הפוטון:',
+                legendTitle: 'מקרא | Legend',
+                legendProton: 'פרוטון (p) | Proton',
+                legendDeuteron: 'דויטרון (d) | Deuteron',
+                legendHe3: 'הליום-3 (³He) | Helium-3',
+                legendHe4: 'הליום-4 (⁴He) | Helium-4',
+                legendPositron: 'פוזיטרון (e⁺) | Positron',
+                legendNeutrino: 'אנטי-נוטרינו (ν) | Antineutrino',
+                legendPhoton: 'פוטון (γ) | Photon',
+                step1: 'שלב 1 | Step 1: פרוטון + פרוטון',
+                step1Desc: 'שני פרוטונים מתקרבים בטמפרטורה גבוהה ובלחץ עצום בליבת השמש. הם מתמזגים ויוצרים דויטרון (גרעין הידרוגן כבד), פוזיטרון, ונוטרינו.',
+                step2: 'שלב 2 | Step 2: דויטרון + פרוטון',
+                step2Desc: 'הדויטרון שנוצר בשלב הראשון מתמזג עם פרוטון נוסף, יוצר גרעין הליום-3 ופוטון. הפוטון יישא אנרגיה שתעבור דרך שכבות השמש.',
+                step3: 'שלב 3 | Step 3: שני הליום-3',
+                step3Desc: 'שני גרעיני הליום-3 מתמזגים ויוצרים הליום-4 (גרעין יציב) ושני פרוטונים. זה משחרר כמות ענקית של אנרגיה (26.7 MeV)!',
+                structureDesc: 'השמש מורכבת משכבות שונות. באליבה עם טמפרטורה של 15 מיליון קלווין מתרחשת תהליך ההיתוך. האנרגיה המיוצרת נוסעת כקרינה דרך האזור הרדיאטיבי, ואז דרך אזור הקונווקציה כזרימת חומר חם. בפוטוספירה (הפנים הנראה), הפוטון מיוצא לחלל. מחלל, הפוטון מגיע לארץ בכ-8 דקות!',
+                photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים דרך קרינה → 2 שבועות בקונווקציה → יוצא מהפוטוספירה → 8 דקות לארץ',
+                core: 'ליבה',
+                radiative: 'אזור רדיאטיבי',
+                convection: 'אזור קונווקציה',
+                photosphere: 'פוטוספירה',
+                chromosphere: 'כרומוספירה',
+                corona: 'קורונה'
+            },
+            en: {
+                fusionTitle: 'Fusion Process | תהליך ההיתוך',
+                structureTitle: 'Solar Structure | מבנה השמש',
+                prevBtn: 'Previous ← ',
+                nextBtn: '→ Next',
+                playBtn: '▶ Play',
+                pauseBtn: '⏸ Pause',
+                journeyBtn: '🔆 Photon Journey | מסע הפוטון',
+                stopBtn: '⏹ Stop',
+                tempLabel: 'Temperature',
+                pressureLabel: 'Pressure',
+                photonLabel: 'Photon Journey:',
+                legendTitle: 'Legend | מקרא',
+                legendProton: 'Proton (p) | פרוטון',
+                legendDeuteron: 'Deuteron (d) | דויטרון',
+                legendHe3: 'Helium-3 (³He) | הליום-3',
+                legendHe4: 'Helium-4 (⁴He) | הליום-4',
+                legendPositron: 'Positron (e⁺) | פוזיטרון',
+                legendNeutrino: 'Antineutrino (ν) | אנטי-נוטרינו',
+                legendPhoton: 'Photon (γ) | פוטון',
+                step1: 'Step 1 | שלב 1: Proton + Proton',
+                step1Desc: 'Two protons approach each other at extreme temperature and pressure in the Sun\'s core. They fuse to create a deuteron (heavy hydrogen nucleus), a positron, and an antineutrino.',
+                step2: 'Step 2 | שלב 2: Deuteron + Proton',
+                step2Desc: 'The deuteron from step 1 fuses with another proton, creating a Helium-3 nucleus and releasing a photon. This photon will carry energy through the Sun\'s layers.',
+                step3: 'Step 3 | שלב 3: Two Helium-3',
+                step3Desc: 'Two Helium-3 nuclei fuse to form Helium-4 (stable nucleus) and release two protons. This releases an enormous amount of energy (26.7 MeV)!',
+                structureDesc: 'The Sun consists of different layers. In the core, at 15 million Kelvin, fusion occurs. The energy produced travels as radiation through the radiative zone, then through the convection zone as hot matter flows. At the photosphere (visible surface), photons escape to space. From space, a photon reaches Earth in about 8 minutes!',
+                photonJourney: 'Photon leaves core → travels 170,000 years through radiation → 2 weeks in convection → escapes photosphere → 8 minutes to Earth',
+                core: 'Core',
+                radiative: 'Radiative Zone',
+                convection: 'Convection Zone',
+                photosphere: 'Photosphere',
+                chromosphere: 'Chromosphere',
+                corona: 'Corona'
+            }
+        };
+
+        function getText(key) {
+            return texts[isHebrew ? 'he' : 'en'][key];
+        }
+
+        langBtn.addEventListener('click', () => {
+            isHebrew = !isHebrew;
+            document.documentElement.lang = isHebrew ? 'he' : 'en';
+            document.documentElement.dir = isHebrew ? 'rtl' : 'ltr';
+            updateUI();
+            drawFusion(currentStep);
+            drawStructure();
+        });
+
+        modeBtn.addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+            document.body.classList.toggle('light-mode');
+            modeBtn.textContent = isDarkMode ? '☀️' : '🌙';
+            drawFusion(currentStep);
+            drawStructure();
+        });
+
+        function updateUI() {
+            document.getElementById('stepText').textContent =
+                currentStep === 0 ? getText('step1') :
+                currentStep === 1 ? getText('step2') :
+                getText('step3');
+            updateFusionDesc();
+            document.getElementById('structureDesc').textContent = getText('structureDesc');
+            document.getElementById('tempLabel').textContent = getText('tempLabel');
+            document.getElementById('pressureLabel').textContent = getText('pressureLabel');
+            document.getElementById('legendTitle').textContent = getText('legendTitle');
+            document.getElementById('legendProton').textContent = getText('legendProton');
+            document.getElementById('legendDeuteron').textContent = getText('legendDeuteron');
+            document.getElementById('legendHe3').textContent = getText('legendHe3');
+            document.getElementById('legendHe4').textContent = getText('legendHe4');
+            document.getElementById('legendPositron').textContent = getText('legendPositron');
+            document.getElementById('legendNeutrino').textContent = getText('legendNeutrino');
+            document.getElementById('legendPhoton').textContent = getText('legendPhoton');
+        }
+
+        // Fusion Process Animation
+        let currentStep = 0;
+        let isPlaying = false;
+        let animationFrame = 0;
+        let animationPhase = 0; // 0: approaching, 1: merging, 2: final
+        const fusionCanvas = document.getElementById('fusionCanvas');
+        const fusionCtx = fusionCanvas.getContext('2d');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const playBtn = document.getElementById('playBtn');
+
+        function drawFusion(step) {
+            const w = fusionCanvas.width;
+            const h = fusionCanvas.height;
+            const theme = isDarkMode ? {bg: '#1a1a1a', fg: '#e0e0e0', accent: '#64B5F6'} :
+                          {bg: '#fafafa', fg: '#333', accent: '#2196F3'};
+
+            fusionCtx.fillStyle = theme.bg;
+            fusionCtx.fillRect(0, 0, w, h);
+
+            // Animation progress (0-1), loops continuously
+            const progress = (animationFrame % 120) / 120;
+
+            // Divide animation into phases:
+            // 0-0.4: approach
+            // 0.4-0.8: merging (hold)
+            // 0.8-1.0: show products
+            let phaseProgress = 0;
+            let phase = 0; // 0=approach, 1=merge, 2=products
+
+            if (progress < 0.4) {
+                phase = 0;
+                phaseProgress = progress / 0.4;
+            } else if (progress < 0.7) {
+                phase = 1;
+                phaseProgress = (progress - 0.4) / 0.3;
+            } else {
+                phase = 2;
+                phaseProgress = (progress - 0.7) / 0.3;
+            }
+
+            // Draw labels and headers
+            fusionCtx.fillStyle = theme.fg;
+            fusionCtx.font = `bold 12px Arial`;
+            fusionCtx.textAlign = 'center';
+            const reactantsLabel = isHebrew ? 'מגיבים →' : '← Reactants';
+            const productsLabel = isHebrew ? 'תוצרים →' : '← Products';
+            fusionCtx.fillText(reactantsLabel, w/3, 30);
+            fusionCtx.fillText(productsLabel, 2*w/3, 30);
+
+            // Draw step-specific visualization
+            if (step === 0) {
+                // Step 1: Proton + Proton → Deuteron + Positron + Antineutrino
+                const p1StartX = w/3 - 60, p1StartY = h/2 - 15;
+                const p1EndX = w/3 - 25, p1EndY = h/2 - 10;
+                const p2StartX = w/3 + 60, p2StartY = h/2 + 15;
+                const p2EndX = w/3 + 25, p2EndY = h/2 + 10;
+
+                // Approach phase
+                const approach = phase === 0 ? phaseProgress : (phase === 1 ? 1 : 1);
+                const p1X = p1StartX + (p1EndX - p1StartX) * approach;
+                const p1Y = p1StartY + (p1EndY - p1StartY) * approach;
+                const p2X = p2StartX + (p2EndX - p2StartX) * approach;
+                const p2Y = p2StartY + (p2EndY - p2StartY) * approach;
+
+                // Draw reactants
+                drawParticle(p1X, p1Y, 11, '#FF6B6B', 'p', fusionCtx);
+                drawParticle(p2X, p2Y, 11, '#FF6B6B', 'p', fusionCtx);
+                if (phase < 2) drawApproachArrows(p1X, p1Y, p2X, p2Y, theme.accent, fusionCtx);
+
+                // Main arrow
+                fusionCtx.strokeStyle = theme.accent;
+                fusionCtx.lineWidth = 2;
+                fusionCtx.beginPath();
+                fusionCtx.moveTo(w/3 + 85, h/2);
+                fusionCtx.lineTo(2*w/3 - 40, h/2);
+                fusionCtx.stroke();
+                drawArrowhead(2*w/3 - 40, h/2, 0, theme.accent, fusionCtx);
+
+                // Reactant labels
+                fusionCtx.fillStyle = theme.fg;
+                fusionCtx.font = `bold 13px Arial`;
+                fusionCtx.fillText('p + p', w/3, h - 25);
+
+                // Products (appear and stay visible)
+                const productAlpha = phase >= 1 ? 1 : 0;
+                fusionCtx.globalAlpha = productAlpha;
+                drawParticle(2*w/3 - 15, h/2 - 20, 16, '#4ECDC4', 'd', fusionCtx);
+                drawParticle(2*w/3 + 30, h/2 + 25, 8, '#FFE66D', 'e⁺', fusionCtx);
+                drawParticle(2*w/3 - 45, h/2 + 25, 6, '#95E1D3', 'ν', fusionCtx);
+                fusionCtx.globalAlpha = 1;
+
+                // Product labels
+                if (productAlpha > 0) {
+                    fusionCtx.fillStyle = theme.fg;
+                    fusionCtx.font = `bold 13px Arial`;
+                    fusionCtx.fillText('d + e⁺ + ν', 2*w/3, h - 25);
+                }
+            } else if (step === 1) {
+                // Step 2: Deuteron + Proton → Helium-3 + Photon
+                const dStartX = w/3 - 50, dStartY = h/2 - 15;
+                const dEndX = w/3 - 25, dEndY = h/2 - 10;
+                const pStartX = w/3 + 50, pStartY = h/2 + 15;
+                const pEndX = w/3 + 25, pEndY = h/2 + 10;
+
+                const approach = phase === 0 ? phaseProgress : (phase === 1 ? 1 : 1);
+                const dX = dStartX + (dEndX - dStartX) * approach;
+                const dY = dStartY + (dEndY - dStartY) * approach;
+                const pX = pStartX + (pEndX - pStartX) * approach;
+                const pY = pStartY + (pEndY - pStartY) * approach;
+
+                drawParticle(dX, dY, 16, '#4ECDC4', 'd', fusionCtx);
+                drawParticle(pX, pY, 11, '#FF6B6B', 'p', fusionCtx);
+                if (phase < 2) drawApproachArrows(dX, dY, pX, pY, theme.accent, fusionCtx);
+
+                // Main arrow
+                fusionCtx.strokeStyle = theme.accent;
+                fusionCtx.lineWidth = 2;
+                fusionCtx.beginPath();
+                fusionCtx.moveTo(w/3 + 85, h/2);
+                fusionCtx.lineTo(2*w/3 - 40, h/2);
+                fusionCtx.stroke();
+                drawArrowhead(2*w/3 - 40, h/2, 0, theme.accent, fusionCtx);
+
+                // Reactant labels
+                fusionCtx.fillStyle = theme.fg;
+                fusionCtx.font = `bold 13px Arial`;
+                fusionCtx.fillText('d + p', w/3, h - 25);
+
+                // Products
+                const productAlpha = phase >= 1 ? 1 : 0;
+                fusionCtx.globalAlpha = productAlpha;
+                drawParticle(2*w/3, h/2 - 5, 18, '#FFA502', '³He', fusionCtx);
+                drawParticle(2*w/3 + 55, h/2 - 50, 4, '#FFD700', 'γ', fusionCtx);
+                fusionCtx.globalAlpha = 1;
+
+                if (productAlpha > 0) {
+                    fusionCtx.fillStyle = theme.fg;
+                    fusionCtx.font = `bold 13px Arial`;
+                    fusionCtx.fillText('³He + γ', 2*w/3, h - 25);
+                }
+            } else {
+                // Step 3: Helium-3 + Helium-3 → Helium-4 + 2 Protons
+                const he3_1StartX = w/3 - 60, he3_1StartY = h/2 - 15;
+                const he3_1EndX = w/3 - 25, he3_1EndY = h/2 - 10;
+                const he3_2StartX = w/3 + 60, he3_2StartY = h/2 + 15;
+                const he3_2EndX = w/3 + 25, he3_2EndY = h/2 + 10;
+
+                const approach = phase === 0 ? phaseProgress : (phase === 1 ? 1 : 1);
+                const he3_1X = he3_1StartX + (he3_1EndX - he3_1StartX) * approach;
+                const he3_1Y = he3_1StartY + (he3_1EndY - he3_1StartY) * approach;
+                const he3_2X = he3_2StartX + (he3_2EndX - he3_2StartX) * approach;
+                const he3_2Y = he3_2StartY + (he3_2EndY - he3_2StartY) * approach;
+
+                drawParticle(he3_1X, he3_1Y, 18, '#FFA502', '³He', fusionCtx);
+                drawParticle(he3_2X, he3_2Y, 18, '#FFA502', '³He', fusionCtx);
+                if (phase < 2) drawApproachArrows(he3_1X, he3_1Y, he3_2X, he3_2Y, theme.accent, fusionCtx);
+
+                // Main arrow
+                fusionCtx.strokeStyle = theme.accent;
+                fusionCtx.lineWidth = 2;
+                fusionCtx.beginPath();
+                fusionCtx.moveTo(w/3 + 85, h/2);
+                fusionCtx.lineTo(2*w/3 - 40, h/2);
+                fusionCtx.stroke();
+                drawArrowhead(2*w/3 - 40, h/2, 0, theme.accent, fusionCtx);
+
+                // Reactant labels
+                fusionCtx.fillStyle = theme.fg;
+                fusionCtx.font = `bold 13px Arial`;
+                fusionCtx.fillText('³He + ³He', w/3, h - 25);
+
+                // Products
+                const productAlpha = phase >= 1 ? 1 : 0;
+                fusionCtx.globalAlpha = productAlpha;
+                drawParticle(2*w/3, h/2, 20, '#45B7D1', '⁴He', fusionCtx);
+                drawParticle(2*w/3 + 55, h/2 - 30, 11, '#FF6B6B', 'p', fusionCtx);
+                drawParticle(2*w/3 + 55, h/2 + 30, 11, '#FF6B6B', 'p', fusionCtx);
+                fusionCtx.globalAlpha = 1;
+
+                if (productAlpha > 0) {
+                    fusionCtx.fillStyle = theme.fg;
+                    fusionCtx.font = `bold 13px Arial`;
+                    fusionCtx.fillText('⁴He + 2p', 2*w/3, h - 25);
+
+                    // Energy burst
+                    fusionCtx.fillStyle = '#FFD700';
+                    fusionCtx.font = `bold 14px Arial`;
+                    fusionCtx.fillText('+ 26.7 MeV', 2*w/3, h - 5);
+                }
+            }
+        }
+
+        function drawApproachArrows(x1, y1, x2, y2, color, ctx) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+
+            // Arrow from left particle to center
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 + (x2 - x1) * 0.3, y1 + (y2 - y1) * 0.3);
+            ctx.stroke();
+
+            // Arrow from right particle to center
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - (x2 - x1) * 0.3, y2 - (y2 - y1) * 0.3);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+        }
+
+        function drawArrowhead(x, y, angle, color, ctx) {
+            const size = 8;
+            ctx.fillStyle = color;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-size, -size/2);
+            ctx.lineTo(-size, size/2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawParticle(x, y, r, color, label, ctx) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isDarkMode ? '#fff' : '#000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = isDarkMode ? '#000' : '#fff';
+            ctx.font = `bold 12px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, x, y);
+        }
+
+        function updateFusionDesc() {
+            const desc = currentStep === 0 ? getText('step1Desc') :
+                         currentStep === 1 ? getText('step2Desc') :
+                         getText('step3Desc');
+            document.getElementById('fusionDesc').textContent = desc;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            isPlaying = false;
+            playBtn.textContent = getText('playBtn');
+            currentStep = (currentStep - 1 + 3) % 3;
+            animationFrame = 0;
+            drawFusion(currentStep);
+            updateFusionDesc();
+            document.getElementById('stepText').textContent =
+                currentStep === 0 ? getText('step1') :
+                currentStep === 1 ? getText('step2') :
+                getText('step3');
+        });
+
+        nextBtn.addEventListener('click', () => {
+            isPlaying = false;
+            playBtn.textContent = getText('playBtn');
+            currentStep = (currentStep + 1) % 3;
+            animationFrame = 0;
+            drawFusion(currentStep);
+            updateFusionDesc();
+            document.getElementById('stepText').textContent =
+                currentStep === 0 ? getText('step1') :
+                currentStep === 1 ? getText('step2') :
+                getText('step3');
+        });
+
+        function animateFusion() {
+            if (isPlaying) {
+                animationFrame++;
+            } else {
+                // Reset to show full animation when paused
+                animationFrame = animationFrame % 120;
+            }
+            drawFusion(currentStep);
+            requestAnimationFrame(animateFusion);
+        }
+
+        playBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            playBtn.textContent = isPlaying ? getText('pauseBtn') : getText('playBtn');
+            animationFrame = 0;
+        });
+
+        // Solar Structure Visualization
+        const structureCanvas = document.getElementById('structureCanvas');
+        const structureCtx = structureCanvas.getContext('2d');
+        let photonAnimating = false;
+
+        function drawStructure() {
+            const w = structureCanvas.width;
+            const h = structureCanvas.height;
+            const centerX = w / 2;
+            const centerY = h / 2 - 30;
+            const theme = isDarkMode ? {bg: '#1a1a1a', fg: '#e0e0e0', accent: '#64B5F6'} :
+                          {bg: '#fafafa', fg: '#333', accent: '#2196F3'};
+
+            structureCtx.fillStyle = theme.bg;
+            structureCtx.fillRect(0, 0, w, h);
+
+            // Draw layers
+            const layers = [
+                {name: getText('corona'), radius: 200, color: '#FFB6C1', alpha: 0.3},
+                {name: getText('chromosphere'), radius: 180, color: '#FFA07A', alpha: 0.5},
+                {name: getText('photosphere'), radius: 160, color: '#FFD700', alpha: 0.8},
+                {name: getText('convection'), radius: 120, color: '#FF6B6B', alpha: 0.6},
+                {name: getText('radiative'), radius: 70, color: '#4ECDC4', alpha: 0.7},
+                {name: getText('core'), radius: 30, color: '#FFA502', alpha: 1}
+            ];
+
+            layers.forEach(layer => {
+                structureCtx.fillStyle = layer.color;
+                structureCtx.globalAlpha = layer.alpha;
+                structureCtx.beginPath();
+                structureCtx.arc(centerX, centerY, layer.radius, 0, Math.PI * 2);
+                structureCtx.fill();
+                structureCtx.globalAlpha = 1;
+            });
+
+            // Draw layer boundaries
+            structureCtx.strokeStyle = theme.accent;
+            structureCtx.lineWidth = 2;
+            layers.forEach(layer => {
+                structureCtx.beginPath();
+                structureCtx.arc(centerX, centerY, layer.radius, 0, Math.PI * 2);
+                structureCtx.stroke();
+            });
+
+            // Draw labels
+            structureCtx.fillStyle = theme.fg;
+            structureCtx.font = `bold 11px Arial`;
+            structureCtx.textAlign = 'center';
+            structureCtx.textBaseline = 'middle';
+
+            layers.forEach(layer => {
+                structureCtx.fillText(layer.name, centerX, centerY - layer.radius + 15);
+            });
+
+            // Draw arrow showing journey path
+            if (photonAnimating) {
+                structureCtx.strokeStyle = '#FFD700';
+                structureCtx.lineWidth = 3;
+                structureCtx.setLineDash([5, 5]);
+                structureCtx.beginPath();
+                structureCtx.arc(centerX, centerY, 50, 0, Math.PI * 2);
+                structureCtx.stroke();
+                structureCtx.setLineDash([]);
+            }
+
+            // Draw Earth
+            structureCtx.fillStyle = '#4169E1';
+            structureCtx.beginPath();
+            structureCtx.arc(centerX + 250, centerY - 80, 15, 0, Math.PI * 2);
+            structureCtx.fill();
+            structureCtx.strokeStyle = theme.accent;
+            structureCtx.lineWidth = 2;
+            structureCtx.stroke();
+
+            // Label Earth
+            structureCtx.fillStyle = theme.fg;
+            structureCtx.font = `bold 10px Arial`;
+            structureCtx.fillText('Earth | ארץ', centerX + 250, centerY - 105);
+        }
+
+        // Photon animation with multiple particles
+        const photonColors = ['#FFD700', '#FFA500', '#FF6B6B', '#FF8C00', '#FFB347', '#FFDAB9', '#FFAA00', '#FF9500'];
+        let photons = [];
+        let photonFrameCount = 0;
+
+        function animatePhotonJourney() {
+            if (photonAnimating) return;
+            photonAnimating = true;
+
+            const journeyBtn = document.getElementById('journeyBtn');
+            journeyBtn.textContent = getText('stopBtn');
+            journeyBtn.id = 'stopBtn';
+
+            photons = [];
+            photonFrameCount = 0;
+
+            function updatePhotons() {
+                if (!photonAnimating) return;
+
+                drawStructure();
+                photonFrameCount++;
+
+                // Add new photons at intervals
+                if (photonFrameCount % 15 === 0 && photons.length < 8) {
+                    photons.push({
+                        progress: 0,
+                        phase: 0,
+                        color: photonColors[photons.length % photonColors.length],
+                        x: 0,
+                        y: 0
+                    });
+                }
+
+                const w = structureCanvas.width;
+                const h = structureCanvas.height;
+                const centerX = w / 2;
+                const centerY = h / 2 - 30;
+
+                // Update and draw all photons
+                for (let i = photons.length - 1; i >= 0; i--) {
+                    const photon = photons[i];
+                    photon.progress += 0.015;
+
+                    let shouldRemove = false;
+
+                    if (photon.phase === 0) {
+                        // In core - random movement
+                        if (photon.progress < 0.3) {
+                            photon.x = centerX + Math.random() * 20 - 10;
+                            photon.y = centerY + Math.random() * 20 - 10;
+                        } else {
+                            photon.phase = 1;
+                            photon.progress = 0;
+                        }
+                    } else if (photon.phase === 1) {
+                        // Through radiative zone
+                        const maxR = 70;
+                        const t = Math.min(photon.progress, 1);
+                        const r = 30 + (maxR - 30) * t;
+                        const angle = Math.random() * Math.PI * 2;
+                        photon.x = centerX + Math.cos(angle) * r;
+                        photon.y = centerY + Math.sin(angle) * r;
+                        if (photon.progress >= 1) {
+                            photon.phase = 2;
+                            photon.progress = 0;
+                        }
+                    } else if (photon.phase === 2) {
+                        // Through convection zone
+                        const maxR = 120;
+                        const t = Math.min(photon.progress, 1);
+                        const r = 70 + (maxR - 70) * t;
+                        const angle = Math.random() * Math.PI * 2;
+                        photon.x = centerX + Math.cos(angle) * r;
+                        photon.y = centerY + Math.sin(angle) * r;
+                        if (photon.progress >= 1) {
+                            photon.phase = 3;
+                            photon.progress = 0;
+                        }
+                    } else if (photon.phase === 3) {
+                        // Exit photosphere to edge
+                        const maxR = 160;
+                        const t = Math.min(photon.progress, 1);
+                        const r = 120 + (maxR - 120) * t;
+                        const angle = 0.3; // Upper right
+                        photon.x = centerX + Math.cos(angle) * r;
+                        photon.y = centerY + Math.sin(angle) * r;
+                        if (photon.progress >= 1) {
+                            photon.phase = 4;
+                            photon.progress = 0;
+                        }
+                    } else if (photon.phase === 4) {
+                        // Travel from sun surface to Earth
+                        const exitX = centerX + Math.cos(0.3) * 160;
+                        const exitY = centerY + Math.sin(0.3) * 160;
+                        const earthX = centerX + 250;
+                        const earthY = centerY - 80;
+
+                        const t = Math.min(photon.progress, 1);
+                        photon.x = exitX + (earthX - exitX) * t;
+                        photon.y = exitY + (earthY - exitY) * t;
+
+                        if (photon.progress >= 1) {
+                            shouldRemove = true;
+                        }
+                    }
+
+                    // Draw photon
+                    structureCtx.fillStyle = photon.color;
+                    structureCtx.beginPath();
+                    structureCtx.arc(photon.x, photon.y, 5, 0, Math.PI * 2);
+                    structureCtx.fill();
+                    structureCtx.strokeStyle = isDarkMode ? '#fff' : '#333';
+                    structureCtx.lineWidth = 1;
+                    structureCtx.stroke();
+
+                    // Remove photon if journey complete
+                    if (shouldRemove) {
+                        photons.splice(i, 1);
+                    }
+                }
+
+                // Update info text
+                if (photons.length > 0) {
+                    updatePhotonInfo(photons[0].phase);
+                } else {
+                    updatePhotonInfo();
+                }
+
+                // Stop if no photons and enough time passed
+                if (photons.length === 0 && photonFrameCount > 300) {
+                    photonAnimating = false;
+                    journeyBtn.textContent = getText('journeyBtn');
+                    journeyBtn.id = 'journeyBtn';
+                    updatePhotonInfo();
+                    return;
+                }
+
+                requestAnimationFrame(updatePhotons);
+            }
+
+            updatePhotons();
+        }
+
+        function updatePhotonInfo(phase = -1) {
+            const photonInfo = document.getElementById('photonInfo');
+            // Show full journey at once
+            const fullJourney = isHebrew ?
+                '1️⃣ ליבה (0 דקות) → 2️⃣ אזור רדיאטיבי (170,000 שנים!) → 3️⃣ אזור קונווקציה (2 שבועות) → 4️⃣ פוטוספירה (יציאה) → 5️⃣ ארץ (8 דקות)' :
+                '1️⃣ Core (0 min) → 2️⃣ Radiative Zone (170,000 years!) → 3️⃣ Convection Zone (2 weeks) → 4️⃣ Photosphere (escape) → 5️⃣ Earth (8 minutes)';
+
+            photonInfo.textContent = fullJourney;
+        }
+
+        function handlePhotonButtonClick() {
+            if (photonAnimating) {
+                photonAnimating = false;
+                const journeyBtn = document.getElementById('journeyBtn');
+                if (!journeyBtn) {
+                    const stopBtn = document.getElementById('stopBtn');
+                    if (stopBtn) {
+                        stopBtn.textContent = getText('journeyBtn');
+                        stopBtn.id = 'journeyBtn';
+                        stopBtn.addEventListener('click', handlePhotonButtonClick);
+                    }
+                } else {
+                    journeyBtn.textContent = getText('journeyBtn');
+                }
+            } else {
+                animatePhotonJourney();
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (e.target && (e.target.id === 'journeyBtn' || e.target.id === 'stopBtn')) {
+                handlePhotonButtonClick();
+            }
+        });
+
+        // Initial draw
+        drawFusion(currentStep);
+        updateFusionDesc();
+        drawStructure();
+        updatePhotonInfo();
+
+        // Start animation loop
+        animateFusion();
+    </script>
+</body>
+</html>

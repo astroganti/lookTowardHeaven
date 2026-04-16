@@ -1,0 +1,429 @@
+<div id="app" style="font-family:var(--font-sans);padding:1rem 0;position:relative;">
+
+<style>
+#app input[type=text],#app input[type=number],#app textarea{padding:0 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;outline:none;}
+#app input[type=text]:focus,#app input[type=number]:focus,#app textarea:focus{border-color:var(--color-border-primary);box-shadow:0 0 0 2px rgba(55,138,221,0.15);}
+#app input[type=text],#app input[type=number]{height:36px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:34px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;cursor:pointer;}
+.btn:hover{background:var(--color-background-secondary);}
+.btn-primary{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);}
+.btn-danger{color:var(--color-text-danger);border-color:var(--color-border-danger);}
+.btn-sm{height:26px;padding:0 10px;font-size:12px;}
+.iBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:16px;cursor:pointer;line-height:1;}
+.iBtn:hover{background:var(--color-background-secondary);}
+tr:hover td{background:var(--color-background-secondary);}
+</style>
+
+<!-- Toolbar -->
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+  <button class="btn" onclick="document.getElementById('imgInput').click()">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1.5"/><circle cx="5.5" cy="7" r="1.2"/><path d="M1 11l4-3 3 2.5 2.5-2 4.5 4"/></svg>
+    Upload image
+  </button>
+  <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="loadImage(this)">
+  <button class="btn" onclick="showImportBox()">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2H4a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V6M9 2l4 4M9 2v4h4"/></svg>
+    Import CSV
+  </button>
+  <button class="btn" onclick="exportCSV()">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>
+    Export CSV
+  </button>
+  <button class="btn btn-danger" onclick="clearRecords()">Clear points</button>
+  <span id="status" style="font-size:12px;color:var(--color-text-secondary);margin-left:auto;"></span>
+</div>
+
+<!-- Main layout: image left, table right -->
+<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;">
+
+  <!-- Image panel -->
+  <div>
+    <!-- Zoom controls -->
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+      <button class="iBtn" onclick="zoomBy(-0.25)" title="Zoom out">−</button>
+      <button class="iBtn" onclick="zoomBy(0.25)" title="Zoom in">+</button>
+      <button class="btn" style="height:30px;font-size:12px;" onclick="resetView()">Fit</button>
+      <span id="zoomLabel" style="font-size:12px;color:var(--color-text-secondary);margin-left:4px;">100%</span>
+      <span style="font-size:12px;color:var(--color-text-secondary);margin-left:auto;" id="coordLabel"></span>
+    </div>
+    <div id="canvasWrap" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;background:var(--color-background-secondary);height:560px;position:relative;">
+      <canvas id="mainCanvas" style="position:absolute;top:0;left:0;"></canvas>
+      <div id="noImg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:13px;pointer-events:none;">Upload an image to begin</div>
+    </div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin:5px 0 0;">
+      Scroll to zoom · Drag to pan · Click to record a point
+    </p>
+  </div>
+
+  <!-- Table panel -->
+  <div style="padding-top:36px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:14px;font-weight:500;" id="recordCount">0 points</span>
+    </div>
+    <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;">
+      <div style="overflow-y:auto;max-height:520px;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;">
+          <colgroup><col style="width:32px"><col style="width:48px"><col style="width:48px"><col><col style="width:80px"></colgroup>
+          <thead style="position:sticky;top:0;background:var(--color-background-secondary);z-index:1;">
+            <tr>
+              <th style="text-align:left;padding:8px;color:var(--color-text-secondary);font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary);">#</th>
+              <th style="text-align:right;padding:8px;color:var(--color-text-secondary);font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary);">X</th>
+              <th style="text-align:right;padding:8px;color:var(--color-text-secondary);font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary);">Y</th>
+              <th style="text-align:left;padding:8px;color:var(--color-text-secondary);font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary);">Value</th>
+              <th style="border-bottom:0.5px solid var(--color-border-tertiary);"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New point modal -->
+<div id="modalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
+  <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;min-width:280px;max-width:340px;box-sizing:border-box;position:relative;top:-60px;">
+    <p style="font-weight:500;margin:0 0 4px;font-size:15px;" id="modalTitle">New point</p>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 1.25rem;" id="modalCoords"></p>
+    <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Value</label>
+    <input type="text" id="valueInput" style="width:100%;box-sizing:border-box;margin-bottom:1.25rem;" placeholder="Enter a value…">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" onclick="cancelPoint()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePoint()">Save point</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit modal -->
+<div id="editModalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
+  <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;min-width:280px;max-width:340px;box-sizing:border-box;position:relative;top:-60px;">
+    <p style="font-weight:500;margin:0 0 1rem;font-size:15px;">Edit point <span id="editIdLabel" style="color:var(--color-text-secondary);font-weight:400;font-size:13px;"></span></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div><label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">X (px)</label><input type="number" id="editX" style="width:100%;box-sizing:border-box;"></div>
+      <div><label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Y (px)</label><input type="number" id="editY" style="width:100%;box-sizing:border-box;"></div>
+    </div>
+    <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Value</label>
+    <input type="text" id="editValue" style="width:100%;box-sizing:border-box;margin-bottom:1.25rem;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export modal -->
+<div id="exportModalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
+  <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;width:440px;max-width:95%;box-sizing:border-box;position:relative;top:-60px;">
+    <p style="font-weight:500;margin:0 0 6px;font-size:15px;">Export CSV</p>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 12px;">Click the download link, or copy the text below into a <code>.csv</code> file.</p>
+    <a id="exportLink" href="#" download="points.csv" style="display:inline-block;margin-bottom:10px;font-size:13px;color:var(--color-text-info);">Download points.csv</a>
+    <textarea id="csvText" style="width:100%;box-sizing:border-box;height:160px;font-family:var(--font-mono);font-size:12px;padding:8px;resize:vertical;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);" readonly></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button class="btn" onclick="copyCSV()">Copy to clipboard</button>
+      <button class="btn btn-primary" onclick="hideModal('exportModalBg')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import modal -->
+<div id="importModalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
+  <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;width:440px;max-width:95%;box-sizing:border-box;position:relative;top:-60px;">
+    <p style="font-weight:500;margin:0 0 6px;font-size:15px;">Import CSV</p>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 12px;">Paste CSV below or pick a file. Header must be <code>id,x,y,value</code>.</p>
+    <button class="btn" style="margin-bottom:10px;" onclick="document.getElementById('csvInput').click()">Choose file…</button>
+    <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="importCSVFile(this)">
+    <textarea id="importText" style="width:100%;box-sizing:border-box;height:140px;font-family:var(--font-mono);font-size:12px;padding:8px;resize:vertical;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);" placeholder="id,x,y,value&#10;1,100,200,myvalue"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button class="btn" onclick="hideModal('importModalBg')">Cancel</button>
+      <button class="btn btn-primary" onclick="importCSVText()">Import</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var records=[],nextId=1,pendingPoint=null,editingId=null;
+var img=new Image();
+var imgLoaded=false;
+
+var canvas=document.getElementById('mainCanvas');
+var ctx=canvas.getContext('2d');
+var wrap=document.getElementById('canvasWrap');
+
+var scale=1,offX=0,offY=0;
+var dragging=false,dragStartX,dragStartY,dragOffX,dragOffY;
+var MARKER_R=8;
+
+function wrapW(){return wrap.clientWidth;}
+function wrapH(){return wrap.clientHeight;}
+
+function fitView(){
+  if(!imgLoaded)return;
+  var sw=wrapW()/img.naturalWidth, sh=wrapH()/img.naturalHeight;
+  scale=Math.min(sw,sh,1);
+  offX=(wrapW()-img.naturalWidth*scale)/2;
+  offY=(wrapH()-img.naturalHeight*scale)/2;
+  updateZoomLabel();
+  render();
+}
+
+function resetView(){fitView();}
+
+function updateZoomLabel(){
+  document.getElementById('zoomLabel').textContent=Math.round(scale*100)+'%';
+}
+
+function zoomBy(delta){
+  if(!imgLoaded)return;
+  var cx=wrapW()/2, cy=wrapH()/2;
+  var newScale=Math.max(0.1,Math.min(20,scale+delta));
+  offX=cx-(cx-offX)*(newScale/scale);
+  offY=cy-(cy-offY)*(newScale/scale);
+  scale=newScale;
+  updateZoomLabel();render();
+}
+
+function zoomAtPoint(cx,cy,delta){
+  var newScale=Math.max(0.1,Math.min(20,scale+delta));
+  offX=cx-(cx-offX)*(newScale/scale);
+  offY=cy-(cy-offY)*(newScale/scale);
+  scale=newScale;
+  updateZoomLabel();render();
+}
+
+function canvasToImg(cx,cy){
+  return {x:(cx-offX)/scale, y:(cy-offY)/scale};
+}
+
+function imgToCanvas(ix,iy){
+  return {x:ix*scale+offX, y:iy*scale+offY};
+}
+
+function render(){
+  canvas.width=wrapW(); canvas.height=wrapH();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!imgLoaded)return;
+  ctx.drawImage(img,offX,offY,img.naturalWidth*scale,img.naturalHeight*scale);
+
+  var markerR=Math.max(6,Math.min(MARKER_R,14));
+  var fontSize=Math.max(9,Math.min(11,markerR-1));
+
+  records.forEach(function(r){
+    var p=imgToCanvas(r.x,r.y);
+    ctx.beginPath();ctx.arc(p.x,p.y,markerR,0,Math.PI*2);
+    ctx.fillStyle='rgba(55,138,221,0.22)';ctx.fill();
+    ctx.strokeStyle='#378ADD';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#185FA5';ctx.font='bold '+fontSize+'px sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(r.id,p.x,p.y);
+  });
+}
+
+canvas.addEventListener('mousedown',function(e){
+  dragging=false;
+  dragStartX=e.offsetX; dragStartY=e.offsetY;
+  dragOffX=offX; dragOffY=offY;
+  canvas.style.cursor='grabbing';
+});
+
+canvas.addEventListener('mousemove',function(e){
+  var dx=e.offsetX-dragStartX, dy=e.offsetY-dragStartY;
+  if(Math.abs(dx)>3||Math.abs(dy)>3) dragging=true;
+  if(e.buttons===1&&dragging){
+    offX=dragOffX+dx; offY=dragOffY+dy;
+    render();
+  }
+  if(imgLoaded){
+    var p=canvasToImg(e.offsetX,e.offsetY);
+    var ix=Math.round(p.x), iy=Math.round(p.y);
+    var nw=img.naturalWidth, nh=img.naturalHeight;
+    if(ix>=0&&ix<nw&&iy>=0&&iy<nh){
+      document.getElementById('coordLabel').textContent='X: '+ix+'  Y: '+iy;
+    } else {
+      document.getElementById('coordLabel').textContent='';
+    }
+  }
+});
+
+canvas.addEventListener('mouseup',function(e){
+  canvas.style.cursor='crosshair';
+  if(dragging){dragging=false;return;}
+  if(!imgLoaded)return;
+  var p=canvasToImg(e.offsetX,e.offsetY);
+  var ix=Math.round(p.x), iy=Math.round(p.y);
+  var nw=img.naturalWidth, nh=img.naturalHeight;
+  if(ix<0||ix>=nw||iy<0||iy>=nh)return;
+  pendingPoint={x:ix,y:iy};
+  document.getElementById('modalTitle').textContent='Point #'+nextId;
+  document.getElementById('modalCoords').textContent='X: '+ix+' px   Y: '+iy+' px';
+  document.getElementById('valueInput').value='';
+  showModal('modalBg');
+  setTimeout(function(){document.getElementById('valueInput').focus();},60);
+});
+
+canvas.addEventListener('mouseleave',function(){
+  dragging=false;
+  canvas.style.cursor='crosshair';
+  document.getElementById('coordLabel').textContent='';
+});
+
+canvas.addEventListener('wheel',function(e){
+  e.preventDefault();
+  var delta=e.deltaY<0?0.15:-0.15;
+  zoomAtPoint(e.offsetX,e.offsetY,delta*scale);
+},{passive:false});
+
+canvas.style.cursor='crosshair';
+
+function loadImage(inp){
+  var file=inp.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    img.onload=function(){
+      imgLoaded=true;
+      document.getElementById('noImg').style.display='none';
+      fitView();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);inp.value='';
+}
+
+window.addEventListener('resize',function(){if(imgLoaded)render();});
+
+function showModal(id){document.getElementById(id).style.display='flex';}
+function hideModal(id){document.getElementById(id).style.display='none';}
+function cancelPoint(){pendingPoint=null;hideModal('modalBg');}
+
+function savePoint(){
+  if(!pendingPoint)return;
+  records.push({id:nextId++,x:pendingPoint.x,y:pendingPoint.y,value:document.getElementById('valueInput').value.trim()});
+  pendingPoint=null;hideModal('modalBg');renderTable();render();
+  setStatus(records.length+' point'+(records.length!==1?'s':'')+' recorded');
+}
+
+function deleteRecord(id){
+  records=records.filter(function(r){return r.id!==id;});
+  renderTable();render();
+}
+
+function openEditModal(id){
+  var rec=records.find(function(r){return r.id===id;});if(!rec)return;
+  editingId=id;
+  document.getElementById('editIdLabel').textContent='#'+rec.id;
+  document.getElementById('editX').value=rec.x;
+  document.getElementById('editY').value=rec.y;
+  document.getElementById('editValue').value=rec.value;
+  showModal('editModalBg');
+  setTimeout(function(){document.getElementById('editValue').focus();},60);
+}
+
+function closeEditModal(){editingId=null;hideModal('editModalBg');}
+
+function saveEdit(){
+  var rec=records.find(function(r){return r.id===editingId;});if(!rec)return;
+  var nx=parseInt(document.getElementById('editX').value);
+  var ny=parseInt(document.getElementById('editY').value);
+  if(!isNaN(nx))rec.x=Math.max(0,nx);
+  if(!isNaN(ny))rec.y=Math.max(0,ny);
+  rec.value=document.getElementById('editValue').value.trim();
+  closeEditModal();renderTable();render();
+  setStatus('Point #'+rec.id+' updated');
+}
+
+function buildCSV(){
+  var lines=['id,x,y,value'];
+  records.forEach(function(r){
+    var v=String(r.value);
+    if(v.includes(',')||v.includes('"')||v.includes('\n'))v='"'+v.replace(/"/g,'""')+'"';
+    lines.push(r.id+','+r.x+','+r.y+','+v);
+  });
+  return lines.join('\n');
+}
+
+function exportCSV(){
+  if(records.length===0){setStatus('No points to export');return;}
+  var csv=buildCSV();
+  var uri='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  document.getElementById('exportLink').href=uri;
+  document.getElementById('csvText').value=csv;
+  showModal('exportModalBg');
+}
+
+function copyCSV(){
+  var ta=document.getElementById('csvText');ta.select();
+  try{document.execCommand('copy');setStatus('Copied!');}
+  catch(e){setStatus('Select all text and copy manually');}
+}
+
+function showImportBox(){document.getElementById('importText').value='';showModal('importModalBg');}
+
+function importCSVFile(inp){
+  var file=inp.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){document.getElementById('importText').value=e.target.result;};
+  reader.readAsText(file);inp.value='';
+}
+
+function importCSVText(){
+  var text=document.getElementById('importText').value.trim();
+  if(!text){setStatus('Nothing to import');return;}
+  var lines=text.split(/\r?\n/).filter(function(l){return l.trim();});
+  if(lines.length<2){setStatus('CSV seems empty');return;}
+  var imported=[],maxId=0;
+  for(var i=1;i<lines.length;i++){
+    var parts=parseCSVLine(lines[i]);
+    if(parts.length<4)continue;
+    var id=parseInt(parts[0]),x=parseInt(parts[1]),y=parseInt(parts[2]);
+    if(isNaN(id)||isNaN(x)||isNaN(y))continue;
+    imported.push({id:id,x:x,y:y,value:parts[3]});
+    if(id>maxId)maxId=id;
+  }
+  records=imported;nextId=maxId+1;
+  hideModal('importModalBg');renderTable();render();
+  setStatus('Imported '+records.length+' record'+(records.length!==1?'s':''));
+}
+
+function parseCSVLine(line){
+  var result=[],cur='',inQ=false;
+  for(var i=0;i<line.length;i++){
+    if(line[i]==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}
+    else if(line[i]===','&&!inQ){result.push(cur);cur='';}
+    else cur+=line[i];
+  }
+  result.push(cur);return result;
+}
+
+function clearRecords(){
+  if(records.length===0)return;
+  records=[];nextId=1;renderTable();render();setStatus('All points cleared');
+}
+
+function renderTable(){
+  var tbody=document.getElementById('tableBody');
+  document.getElementById('recordCount').textContent=records.length+' point'+(records.length!==1?'s':'');
+  if(records.length===0){
+    tbody.innerHTML='<tr><td colspan="5" style="padding:16px 8px;color:var(--color-text-secondary);font-size:13px;text-align:center;">No points yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML=records.map(function(r){
+    return '<tr style="border-bottom:0.5px solid var(--color-border-tertiary);">'
+      +'<td style="padding:7px 8px;">'+r.id+'</td>'
+      +'<td style="padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums;">'+r.x+'</td>'
+      +'<td style="padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums;">'+r.y+'</td>'
+      +'<td style="padding:7px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+esc(r.value)+'">'+esc(r.value)+'</td>'
+      +'<td style="padding:7px 8px;white-space:nowrap;">'
+        +'<button class="btn btn-sm" onclick="openEditModal('+r.id+')">Edit</button> '
+        +'<button class="btn btn-sm btn-danger" onclick="deleteRecord('+r.id+')">Del</button>'
+      +'</td></tr>';
+  }).join('');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function setStatus(msg){var el=document.getElementById('status');el.textContent=msg;setTimeout(function(){if(el.textContent===msg)el.textContent='';},3000);}
+
+document.getElementById('valueInput').addEventListener('keydown',function(e){if(e.key==='Enter')savePoint();if(e.key==='Escape')cancelPoint();});
+document.getElementById('editValue').addEventListener('keydown',function(e){if(e.key==='Enter')saveEdit();if(e.key==='Escape')closeEditModal();});
+
+renderTable();
+</script>
+</div>
