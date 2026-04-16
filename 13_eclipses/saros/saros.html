@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחזור הסארוס — חיזוי ליקויים</title>
+<style>
+:root {
+    --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
+    --card:#f8f9fa; --bdr:#dee2e6; --accent:#3498db;
+    --btn:#2c3e50; --btntxt:#ffffff; --note:#6c757d;
+    --solar:#e67e22; --lunar:#8855cc; --saros:#27ae60;
+}
+body.dark {
+    --bg:#080c18; --text:#e0f7fa; --heading:#ffffff;
+    --card:#101828; --bdr:#1e3050; --accent:#00e5ff;
+    --btn:#00e5ff; --btntxt:#080c18; --note:#7fb8d0;
+    --solar:#ffc040; --lunar:#bb88ff; --saros:#44ee88;
+}
+*{box-sizing:border-box;}
+body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+    line-height:1.65; margin:0; padding:20px;
+    transition:background .4s,color .4s; font-size:1.08rem;
+}
+header{text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--bdr);}
+h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 7px;}
+.subtitle{color:var(--note);font-size:0.95rem;margin:0 0 10px;}
+.btn{background:var(--btn);color:var(--btntxt);border:none;padding:8px 18px;
+    font-size:15px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
+.btn:hover{opacity:.88;transform:scale(1.04);}
+.btn.sec{background:transparent;color:var(--text);border:2px solid var(--bdr);}
+.btn.sec:hover{border-color:var(--accent);color:var(--accent);}
+#wrap{max-width:960px;margin:0 auto;}
+
+/* Orbit canvas */
+#orbit-wrap{margin-bottom:10px;}
+.panel-lbl{text-align:center;font-size:0.88rem;color:var(--note);font-weight:600;margin-bottom:4px;}
+#orbitCanvas{width:100%;aspect-ratio:2/1;border-radius:12px;border:1px solid var(--bdr);display:block;}
+
+/* Three dials */
+#dials-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
+.dial-wrap{display:flex;flex-direction:column;align-items:center;}
+.dial-title{font-size:0.85rem;color:var(--note);font-weight:600;margin-bottom:4px;text-align:center;}
+.dial-canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:50%;}
+
+/* Eclipse log */
+#eclipse-log{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+    padding:12px 16px;margin-bottom:10px;font-size:0.88rem;}
+#eclipse-log .log-title{font-weight:700;color:var(--accent);margin-bottom:8px;font-size:0.92rem;}
+#eclipse-list{display:flex;flex-direction:column;gap:3px;max-height:140px;overflow-y:auto;}
+.eclipse-entry{display:flex;gap:10px;align-items:center;padding:2px 0;border-bottom:1px solid var(--bdr);}
+.eclipse-entry:last-child{border-bottom:none;}
+.eclipse-entry .day{color:var(--note);min-width:70px;font-variant-numeric:tabular-nums;}
+.eclipse-entry .type{font-weight:700;min-width:80px;}
+.eclipse-entry .type.solar{color:var(--solar);}
+.eclipse-entry .type.lunar{color:var(--lunar);}
+.eclipse-entry .saros-tag{font-size:0.80rem;color:var(--saros);}
+#saros-counter{margin-top:7px;font-size:0.90rem;color:var(--note);}
+#saros-counter strong{color:var(--saros);}
+
+/* Controls */
+#controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+    padding:11px 16px;margin-bottom:14px;}
+.swrap{display:flex;align-items:center;gap:8px;font-size:0.9rem;color:var(--note);}
+input[type=range]{width:90px;cursor:pointer;accent-color:var(--accent);}
+#day-disp{font-weight:700;min-width:80px;font-variant-numeric:tabular-nums;}
+
+/* Explanation */
+#expl{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+    padding:18px 22px;font-size:0.95rem;line-height:1.78;}
+#expl h2{color:var(--accent);font-size:clamp(1.05rem,2.5vw,1.18rem);margin:0 0 10px;}
+#expl ul{margin:8px 0 0;padding-inline-start:22px;}
+#expl li{margin-bottom:6px;}
+.saros-eq{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;
+    padding:10px 16px;margin:10px 0;font-family:monospace;font-size:0.90rem;
+    line-height:2; color:var(--text);}
+footer{text-align:center;margin-top:28px;padding-top:12px;
+    border-top:1px solid var(--bdr);font-size:.8rem;opacity:.6;}
+footer a{color:var(--accent);}
+@media(max-width:560px){
+    #dials-row{grid-template-columns:1fr 1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<header>
+    <h1 id="ttl">מחזור הסארוס</h1>
+    <p class="subtitle" id="sub">שלושה מחזורי ירח שמצטלבים כל 18 שנה — ומנבאים ליקויים</p>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    &nbsp;
+    <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
+</header>
+
+<div id="wrap">
+    <!-- Orbit geometry -->
+    <div id="orbit-wrap">
+        <div class="panel-lbl" id="orbit-lbl">גאומטריית ליקויים — הירח, כדור הארץ, קשרים וקליפטיקה</div>
+        <canvas id="orbitCanvas"></canvas>
+    </div>
+
+    <!-- Three cycle dials -->
+    <div id="dials-row">
+        <div class="dial-wrap">
+            <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.78rem;font-weight:400;">29.53 ימים</span></div>
+            <canvas id="dialSyn" class="dial-canvas"></canvas>
+        </div>
+        <div class="dial-wrap">
+            <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.78rem;font-weight:400;">27.21 ימים</span></div>
+            <canvas id="dialDrac" class="dial-canvas"></canvas>
+        </div>
+        <div class="dial-wrap">
+            <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.78rem;font-weight:400;">27.55 ימים</span></div>
+            <canvas id="dialAnom" class="dial-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Eclipse log -->
+    <div id="eclipse-log">
+        <div class="log-title" id="log-title">יומן ליקויים</div>
+        <div id="eclipse-list"><div style="color:var(--note);font-size:0.88rem;" id="no-eclipse-yet">הסימולציה מתחילה — ממתין לליקוי ראשון…</div></div>
+        <div id="saros-counter"></div>
+    </div>
+
+    <!-- Controls -->
+    <div id="controls">
+        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
+        <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
+        <div class="swrap">
+            <span id="spd-lbl">מהירות:</span>
+            <input type="range" id="speedSlider" min="1" max="20" value="8" oninput="onSpeed()">
+            <span id="spdVal">×8</span>
+        </div>
+        <div class="swrap" style="margin-inline-start:8px;">
+            <span id="day-lbl">יום:</span>
+            <span id="day-disp">0.0</span>
+        </div>
+    </div>
+
+    <!-- Explanation -->
+    <div id="expl">
+        <h2 id="ex-ttl">מהו מחזור הסארוס?</h2>
+        <p id="ex-p1">ליקוי שמש או ירח מתרחש רק כאשר <strong>שני תנאים</strong> מתקיימים בו זמנית: הירח צריך להיות בירח חדש (ליקוי שמש) או ירח מלא (ליקוי ירח), <em>וגם</em> להימצא קרוב לאחד ה<strong>קשרים</strong> — הנקודות שבהן מסלול הירח חוצה את הקליפטיקה. רוב החודשים, שני התנאים לא מתקיימים בו זמנית, ואין ליקוי.</p>
+        <p id="ex-p2">הסארוס (כ-6585 ימים = 18 שנה 11 יום ו-8 שעות) הוא הפרק הזמן שאחריו שלושת המחזורים הירחיים חוזרים כמעט לאותה נקודת ההתחלה:</p>
+        <div class="saros-eq" id="saros-eq">
+223 × 29.530 = 6585.32 יום  (מחזור סינודי — המופע)<br>
+242 × 27.212 = 6585.36 יום  (מחזור דרקוני — הקשר)<br>
+239 × 27.555 = 6585.54 יום  (מחזור אנומליסטי — המרחק)
+        </div>
+        <ul>
+            <li id="ex-li1"><strong>המחזור הסינודי (29.53 יום):</strong> הזמן בין ירח חדש לירח חדש. קובע את מופע הירח ואת התנאי הראשון לליקוי.</li>
+            <li id="ex-li2"><strong>המחזור הדרקוני (27.21 יום):</strong> הזמן שבו הירח חוזר לאותו קשר. קובע את קרבתו של הירח לקליפטיקה — התנאי השני.</li>
+            <li id="ex-li3"><strong>המחזור האנומליסטי (27.55 יום):</strong> הזמן שבו הירח חוזר לפריג'י. קובע את גודלו הנראה — האם הליקוי יהיה כולל, קשתי, או חלקי.</li>
+            <li id="ex-li4"><strong>ה-Exeligmos:</strong> שלושה סארוסים (≈54 שנה) מחזירים את הליקוי כמעט לאותו מקום גאוגרפי בכדור הארץ.</li>
+        </ul>
+    </div>
+</div>
+
+<footer>
+    <a id="foot-lnk" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+// ── Physical constants ───────────────────────────────────────────────────────
+const DEG    = Math.PI / 180;
+const T_SYN  = 29.530589;   // synodic month (days)
+const T_DRAC = 27.212221;   // draconic month
+const T_ANOM = 27.554551;   // anomalistic month
+const SAROS  = 6585.3211;   // Saros period (days)
+const INCL   = 14 * DEG;    // orbital inclination, exaggerated for visibility (real 5.14°)
+
+// Eclipse limits: ecliptic latitude (degrees) where eclipse occurs
+const SOL_TOT = 0.80;   // solar total or annular
+const SOL_ALL = 1.55;   // any solar eclipse
+const LUN_TOT = 0.89;   // lunar total
+const LUN_ALL = 1.45;   // any lunar eclipse (partial)
+
+// ── Simulation state ─────────────────────────────────────────────────────────
+let simT    = 0;
+let playing = true;
+let speed   = 8;
+const DT_BASE = 0.12;   // days per frame at speed=1
+
+// ── Derived cycle angles (degrees, 0–360) ─────────────────────────────────────
+const ang = t => a => ((t / a * 360) % 360 + 360) % 360;
+function synAng(t)  { return ang(t)(T_SYN); }   // 0=new moon, 180=full moon
+function dracAng(t) { return ang(t)(T_DRAC); }  // 0/180=at node
+function anomAng(t) { return ang(t)(T_ANOM); }  // 0=perigee
+
+function eclLat(t)  { return 5.14 * Math.sin(dracAng(t) * DEG); } // degrees
+
+// ── Eclipse detection ────────────────────────────────────────────────────────
+function getEclipse(t) {
+    const syn  = synAng(t);
+    const lat  = Math.abs(eclLat(t));
+    const anom = anomAng(t);
+    // Moon angular size factor: larger at perigee
+    const sizeFactor = 1 + 0.055 * Math.cos(anom * DEG);
+
+    const nearNew  = syn < 4.5 || syn > 355.5;
+    const nearFull = syn > 175.5 && syn < 184.5;
+
+    if (nearNew) {
+        if (lat < SOL_TOT / sizeFactor) return { type:'solar', sub: sizeFactor > 1.01 ? 'total' : 'annular' };
+        if (lat < SOL_ALL)              return { type:'solar', sub:'partial' };
+    }
+    if (nearFull) {
+        if (lat < LUN_TOT) return { type:'lunar', sub:'total' };
+        if (lat < LUN_ALL) return { type:'lunar', sub:'partial' };
+    }
+    return null;
+}
+
+// ── Eclipse log ──────────────────────────────────────────────────────────────
+const MAX_LOG = 30;
+let eclipseLog = [];       // { day, type, sub }
+let lastEclipseState = null;
+let flashTimer = 0;        // countdown frames for eclipse flash
+let flashType  = null;
+
+function checkEclipse() {
+    const ec = getEclipse(simT);
+    const key = ec ? ec.type + ec.sub : null;
+    if (ec && key !== lastEclipseState) {
+        eclipseLog.unshift({ day: simT, type: ec.type, sub: ec.sub });
+        if (eclipseLog.length > MAX_LOG) eclipseLog.pop();
+        flashTimer = 35;
+        flashType  = ec;
+        updateEclipseLog();
+    }
+    lastEclipseState = key;
+}
+
+// ── Translations ─────────────────────────────────────────────────────────────
+const T = {
+he:{
+    ttl:'מחזור הסארוס', sub:'שלושה מחזורי ירח שמצטלבים כל 18 שנה — ומנבאים ליקויים',
+    thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
+    orbit_lbl:'גאומטריית ליקויים — הירח, כדור הארץ, קשרים וקליפטיקה',
+    d1:'מחזור סינודי', d2:'מחזור דרקוני', d3:'מחזור אנומליסטי',
+    d1sub:'29.53 ימים', d2sub:'27.21 ימים', d3sub:'27.55 ימים',
+    log_title:'יומן ליקויים', no_eclipse:'הסימולציה מתחילה — ממתין לליקוי ראשון…',
+    play:'▶ הפעל', pause:'⏸ עצור', reset:'↺ אתחול', spd:'מהירות:', day_lbl:'יום:',
+    solar:'ליקוי שמש', lunar:'ליקוי ירח',
+    total:'כולל', annular:'קשתי', partial:'חלקי',
+    saros_tag: n => `סארוס מס׳ ${n}`,
+    saros_count: (n, d) => `סדרת סארוס חוזרת כל <strong>${SAROS.toFixed(1)}</strong> ימים (~18 שנה 11 יום). מחזורים שהושלמו: <strong>${n}</strong>.`,
+    c_earth:'כדור הארץ', c_sun:'שמש', c_node_asc:'קשר עולה', c_node_desc:'קשר יורד',
+    c_ecliptic:'קליפטיקה', c_eclipse_zone:'אזור ליקוי', c_new:'ח׳', c_full:'מ׳',
+    c_peri:'פריג׳י', c_apo:'אפוג׳י',
+    ex_ttl:'מהו מחזור הסארוס?',
+    ex_p1:'ליקוי שמש או ירח מתרחש רק כאשר <strong>שני תנאים</strong> מתקיימים בו זמנית: הירח צריך להיות בירח חדש (ליקוי שמש) או ירח מלא (ליקוי ירח), <em>וגם</em> להימצא קרוב לאחד ה<strong>קשרים</strong> — הנקודות שבהן מסלול הירח חוצה את הקליפטיקה. רוב החודשים שני התנאים לא מתקיימים בו זמנית, ואין ליקוי.',
+    ex_p2:'הסארוס (~6585 ימים = 18 שנה 11 יום ו-8 שעות) הוא הפרק שאחריו שלושת המחזורים הירחיים חוזרים כמעט לאותה נקודת ההתחלה:',
+    saros_eq:'223 × 29.530 = 6585.32 יום  (מחזור סינודי — המופע)\n242 × 27.212 = 6585.36 יום  (מחזור דרקוני — הקשר)\n239 × 27.555 = 6585.54 יום  (מחזור אנומליסטי — המרחק)',
+    ex_li1:'<strong>המחזור הסינודי (29.53 יום):</strong> הזמן בין ירח חדש לירח חדש. קובע את מופע הירח ואת התנאי הראשון לליקוי.',
+    ex_li2:'<strong>המחזור הדרקוני (27.21 יום):</strong> הזמן שבו הירח חוזר לאותו קשר. קובע את קרבתו לקליפטיקה — התנאי השני.',
+    ex_li3:'<strong>המחזור האנומליסטי (27.55 יום):</strong> הזמן שבו הירח חוזר לפריג׳י. קובע את גודלו הנראה — האם הליקוי כולל, קשתי, או חלקי.',
+    ex_li4:'<strong>ה-Exeligmos:</strong> שלושה סארוסים (≈54 שנה) מחזירים את הליקוי כמעט לאותו מקום גאוגרפי.',
+    foot:'הבט נא השמיימה — גדי איידלהייט',
+},
+en:{
+    ttl:'The Saros Cycle', sub:'Three lunar cycles that realign every 18 years — predicting eclipses',
+    thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'עברית',
+    orbit_lbl:'Eclipse geometry — Moon, Earth, nodes and ecliptic',
+    d1:'Synodic cycle', d2:'Draconic cycle', d3:'Anomalistic cycle',
+    d1sub:'29.53 days', d2sub:'27.21 days', d3sub:'27.55 days',
+    log_title:'Eclipse log', no_eclipse:'Simulation starting — waiting for first eclipse…',
+    play:'▶ Play', pause:'⏸ Pause', reset:'↺ Reset', spd:'Speed:', day_lbl:'Day:',
+    solar:'Solar eclipse', lunar:'Lunar eclipse',
+    total:'total', annular:'annular', partial:'partial',
+    saros_tag: n => `Saros #${n}`,
+    saros_count: (n, d) => `The Saros repeats every <strong>${SAROS.toFixed(1)}</strong> days (~18 yr 11 d). Completed cycles: <strong>${n}</strong>.`,
+    c_earth:'Earth', c_sun:'Sun', c_node_asc:'Asc. node', c_node_desc:'Desc. node',
+    c_ecliptic:'Ecliptic', c_eclipse_zone:'Eclipse zone', c_new:'N', c_full:'F',
+    c_peri:'Perigee', c_apo:'Apogee',
+    ex_ttl:'What is the Saros cycle?',
+    ex_p1:'A solar or lunar eclipse can only occur when <strong>two conditions</strong> are met simultaneously: the Moon must be at new moon (solar) or full moon (lunar), <em>and</em> it must be near one of the <strong>nodes</strong> — the points where the Moon\'s orbit crosses the ecliptic. Most months the two conditions don\'t coincide, so there is no eclipse.',
+    ex_p2:'The Saros (~6585 days = 18 years 11 days 8 hours) is the period after which all three lunar cycles return almost exactly to their starting alignment:',
+    saros_eq:'223 × 29.530 = 6585.32 days  (synodic — phase)\n242 × 27.212 = 6585.36 days  (draconic — node)\n239 × 27.555 = 6585.54 days  (anomalistic — distance)',
+    ex_li1:'<strong>Synodic month (29.53 d):</strong> New moon to new moon. Sets the Moon\'s phase — the first eclipse condition.',
+    ex_li2:'<strong>Draconic month (27.21 d):</strong> Node to node. Sets the Moon\'s proximity to the ecliptic — the second eclipse condition.',
+    ex_li3:'<strong>Anomalistic month (27.55 d):</strong> Perigee to perigee. Sets the Moon\'s apparent size — determines total, annular, or partial.',
+    ex_li4:'<strong>Exeligmos:</strong> Three Saros cycles (≈54 years) return the eclipse to nearly the same geographic location.',
+    foot:'Look Toward Heaven — Gadi Eidelheit',
+},
+};
+let lang = 'he';
+
+// ── Canvas setup ─────────────────────────────────────────────────────────────
+const oc  = document.getElementById('orbitCanvas');
+const d1c = document.getElementById('dialSyn');
+const d2c = document.getElementById('dialDrac');
+const d3c = document.getElementById('dialAnom');
+const octx  = oc.getContext('2d');
+const d1ctx = d1c.getContext('2d');
+const d2ctx = d2c.getContext('2d');
+const d3ctx = d3c.getContext('2d');
+
+function isDark() { return document.body.classList.contains('dark'); }
+
+function resize() {
+    const ow = oc.clientWidth; oc.width = ow; oc.height = Math.round(ow/2);
+    [d1c,d2c,d3c].forEach(c => { const w = c.clientWidth; c.width=w; c.height=w; });
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── Deterministic background stars ───────────────────────────────────────────
+const STARS = Array.from({length:120},(_,i)=>({
+    x:Math.sin(i*137.508)*0.5+0.5, y:Math.cos(i*97.317)*0.5+0.5,
+    r:0.35+(i%3)*0.28, a:0.15+0.55*(i%2)
+}));
+
+// ── Orbit diagram ─────────────────────────────────────────────────────────────
+function drawOrbit() {
+    const W = oc.width, H = oc.height;
+    const cx = W/2, cy = H/2;
+    const dk = isDark();
+    const L  = T[lang];
+
+    const R    = Math.min(W*0.36, H*0.72);   // orbit radius
+    const Ry   = R * Math.sin(INCL);          // vertical semi-axis (inclined view)
+
+    octx.clearRect(0,0,W,H);
+    octx.fillStyle = dk ? '#060a18' : '#eef2f8';
+    octx.fillRect(0,0,W,H);
+
+    // Stars
+    if (dk) STARS.forEach(s => {
+        octx.beginPath(); octx.arc(s.x*W, s.y*H, s.r, 0, 2*Math.PI);
+        octx.fillStyle = `rgba(210,220,255,${s.a})`; octx.fill();
+    });
+
+    // ── Ecliptic band ──────────────────────────────────────────────────────
+    const bandH = Math.max(4, H*0.018);
+    const grad = octx.createLinearGradient(0, cy-bandH*3, 0, cy+bandH*3);
+    grad.addColorStop(0,   'rgba(0,0,0,0)');
+    grad.addColorStop(0.35, dk ? 'rgba(80,160,255,0.18)' : 'rgba(60,120,220,0.14)');
+    grad.addColorStop(0.5,  dk ? 'rgba(80,160,255,0.32)' : 'rgba(60,120,220,0.22)');
+    grad.addColorStop(0.65, dk ? 'rgba(80,160,255,0.18)' : 'rgba(60,120,220,0.14)');
+    grad.addColorStop(1,   'rgba(0,0,0,0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, cy-bandH*3, W, bandH*6);
+
+    octx.beginPath(); octx.moveTo(0,cy); octx.lineTo(W,cy);
+    octx.strokeStyle = dk ? 'rgba(80,160,255,0.45)' : 'rgba(40,100,200,0.35)';
+    octx.lineWidth = 1.2; octx.setLineDash([6,5]); octx.stroke(); octx.setLineDash([]);
+
+    // Ecliptic label
+    octx.fillStyle = dk ? 'rgba(80,160,255,0.55)' : 'rgba(40,100,200,0.50)';
+    octx.font = `${Math.max(10,Math.round(W*0.018))}px sans-serif`;
+    octx.textAlign = lang==='he' ? 'right' : 'left';
+    octx.textBaseline = 'top';
+    octx.fillText(L.c_ecliptic, lang==='he' ? W-8 : 8, cy+4);
+
+    // ── Eclipse zones (near nodes, ascending lon=0 and descending lon=180) ──
+    // Eclipse season: Moon within ~15° of node = draconic angle within ±15° of 0 or 180
+    const ZONE_DEG = 18;
+    function eclZoneArc(nodeAngle, col) {
+        // Draw arc on the ellipse around the node
+        const steps = 40;
+        octx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+            const a = (nodeAngle - ZONE_DEG + 2*ZONE_DEG * i/steps) * DEG;
+            const x = cx + R * Math.cos(a);
+            const y = cy + Ry * Math.sin(a);
+            i === 0 ? octx.moveTo(x,y) : octx.lineTo(x,y);
+        }
+        octx.strokeStyle = col;
+        octx.lineWidth = 4.5; octx.stroke();
+    }
+    const zoneCol = dk ? 'rgba(60,220,100,0.38)' : 'rgba(20,160,60,0.32)';
+    eclZoneArc(0,   zoneCol);
+    eclZoneArc(180, zoneCol);
+
+    // "Eclipse zone" label on one zone
+    const zp = { x: cx + R * 1.06, y: cy };
+    octx.fillStyle = dk ? 'rgba(60,220,100,0.60)' : 'rgba(20,140,50,0.60)';
+    octx.font = `${Math.max(9,Math.round(W*0.016))}px sans-serif`;
+    octx.textAlign = 'left'; octx.textBaseline = 'middle';
+    octx.fillText(L.c_eclipse_zone, zp.x+2, zp.y);
+
+    // ── Orbit back half (dashed) ───────────────────────────────────────────
+    octx.beginPath();
+    octx.ellipse(cx, cy, R, Ry, 0, 0, Math.PI, false); // bottom arc = back
+    octx.strokeStyle = dk ? 'rgba(200,180,140,0.25)' : 'rgba(140,110,60,0.22)';
+    octx.lineWidth = 1.5; octx.setLineDash([4,6]); octx.stroke(); octx.setLineDash([]);
+
+    // ── Node markers ──────────────────────────────────────────────────────
+    // Ascending node at lon=0 (right), descending at lon=180 (left)
+    const nodeR = Math.max(5, W*0.010);
+    [[0, L.c_node_asc,'top'], [180, L.c_node_desc,'bottom']].forEach(([lon, lbl, side]) => {
+        const nx = cx + R * Math.cos(lon*DEG);
+        const ny = cy + Ry * Math.sin(lon*DEG);
+        octx.beginPath(); octx.arc(nx, ny, nodeR, 0, 2*Math.PI);
+        octx.fillStyle = dk ? 'rgba(60,220,100,0.85)' : 'rgba(20,160,60,0.85)'; octx.fill();
+        octx.fillStyle = dk ? 'rgba(60,220,100,0.65)' : 'rgba(20,140,50,0.60)';
+        octx.font = `${Math.max(9,Math.round(W*0.016))}px sans-serif`;
+        octx.textAlign = lon===0 ? 'left' : 'right';
+        octx.textBaseline = 'middle';
+        octx.fillText(lbl, nx + (lon===0 ? nodeR+3 : -nodeR-3), ny);
+    });
+
+    // ── Eclipse flash ──────────────────────────────────────────────────────
+    if (flashTimer > 0) {
+        const alpha = Math.min(1, flashTimer / 20) * 0.55;
+        const col = flashType?.type === 'solar'
+            ? `rgba(255,200,50,${alpha})`
+            : `rgba(180,100,255,${alpha})`;
+        const glow = octx.createRadialGradient(cx,cy, 0, cx,cy, W*0.35);
+        glow.addColorStop(0, col);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = glow; octx.fillRect(0,0,W,H);
+        flashTimer--;
+    }
+
+    // ── Moon ──────────────────────────────────────────────────────────────
+    const drac = dracAng(simT);
+    const syn  = synAng(simT);
+    const anom = anomAng(simT);
+    // Moon's position on the inclined orbit (parameterized by draconic angle)
+    const moonAngle = drac * DEG;
+    const moonX = cx + R * Math.cos(moonAngle);
+    const moonY = cy + Ry * Math.sin(moonAngle);
+    const depth = Math.sin(moonAngle); // >0=back, <0=front
+
+    // Size: larger at perigee
+    const moonSize = Math.max(7, W*0.024) * (1 + 0.055 * Math.cos(anom * DEG));
+    const depthAlpha = 1 - 0.35 * Math.max(0, depth);
+
+    octx.save(); octx.globalAlpha = depthAlpha;
+
+    // Phase disc (terminator based on synodic angle)
+    const tn  = syn * DEG;
+    const wax = tn < Math.PI;
+    const cosT = Math.cos(tn);
+    const eR   = Math.abs(cosT) * moonSize;
+    octx.save();
+    octx.beginPath(); octx.arc(moonX, moonY, moonSize, 0, 2*Math.PI); octx.clip();
+    octx.fillStyle = dk ? '#111' : '#334';
+    octx.fillRect(moonX-moonSize, moonY-moonSize, moonSize*2, moonSize*2);
+    octx.fillStyle = dk ? '#e8e8e8' : '#f0f0f0';
+    octx.beginPath();
+    octx.arc(moonX, moonY, moonSize, -Math.PI/2, Math.PI/2, !wax);
+    octx.closePath(); octx.fill();
+    if (eR > 0.5) {
+        octx.fillStyle = cosT > 0 ? (dk?'#111':'#334') : (dk?'#e8e8e8':'#f0f0f0');
+        octx.beginPath();
+        octx.ellipse(moonX, moonY, eR, moonSize, 0, -Math.PI/2, Math.PI/2, wax ? cosT<0 : cosT>0);
+        octx.closePath(); octx.fill();
+    }
+    octx.restore();
+    octx.beginPath(); octx.arc(moonX, moonY, moonSize, 0, 2*Math.PI);
+    octx.strokeStyle = 'rgba(180,180,160,0.35)'; octx.lineWidth = 0.8; octx.stroke();
+    octx.restore();
+
+    // ── Orbit front half (solid, drawn over Moon if Moon is behind) ────────
+    octx.beginPath();
+    octx.ellipse(cx, cy, R, Ry, 0, Math.PI, 2*Math.PI, false); // top arc = front
+    octx.strokeStyle = dk ? 'rgba(220,200,150,0.55)' : 'rgba(140,110,60,0.45)';
+    octx.lineWidth = 1.5; octx.stroke();
+
+    // If Moon is in front (depth < 0), draw it again on top
+    if (depth < 0) {
+        octx.save(); octx.globalAlpha = depthAlpha;
+        octx.save();
+        octx.beginPath(); octx.arc(moonX, moonY, moonSize, 0, 2*Math.PI); octx.clip();
+        octx.fillStyle = dk ? '#111' : '#334';
+        octx.fillRect(moonX-moonSize, moonY-moonSize, moonSize*2, moonSize*2);
+        octx.fillStyle = dk ? '#e8e8e8' : '#f0f0f0';
+        octx.beginPath();
+        octx.arc(moonX, moonY, moonSize, -Math.PI/2, Math.PI/2, !wax);
+        octx.closePath(); octx.fill();
+        if (eR > 0.5) {
+            octx.fillStyle = cosT > 0 ? (dk?'#111':'#334') : (dk?'#e8e8e8':'#f0f0f0');
+            octx.beginPath();
+            octx.ellipse(moonX, moonY, eR, moonSize, 0, -Math.PI/2, Math.PI/2, wax ? cosT<0 : cosT>0);
+            octx.closePath(); octx.fill();
+        }
+        octx.restore();
+        octx.beginPath(); octx.arc(moonX, moonY, moonSize, 0, 2*Math.PI);
+        octx.strokeStyle = 'rgba(180,180,160,0.35)'; octx.lineWidth = 0.8; octx.stroke();
+        octx.restore();
+    }
+
+    // Moon phase label near Moon
+    const phLbl = syn < 5 || syn > 355 ? L.c_new : (syn > 175 && syn < 185 ? L.c_full : '');
+    if (phLbl) {
+        octx.fillStyle = dk ? 'rgba(255,255,180,0.85)' : 'rgba(80,60,0,0.75)';
+        octx.font = `bold ${Math.max(10,Math.round(W*0.018))}px sans-serif`;
+        octx.textAlign = 'center'; octx.textBaseline = 'bottom';
+        octx.fillText(phLbl, moonX, moonY - moonSize - 3);
+    }
+
+    // ── Sun (direction arrow, right side) ─────────────────────────────────
+    const sunX = W - Math.max(18, W*0.045);
+    const sunR = Math.max(16, W*0.038);
+    const sg = octx.createRadialGradient(sunX-sunR*0.3, cy-sunR*0.3, sunR*0.1, sunX, cy, sunR);
+    sg.addColorStop(0, dk ? '#fff8a0' : '#fffce0');
+    sg.addColorStop(0.5, dk ? '#ffd040' : '#ffb820');
+    sg.addColorStop(1,   dk ? '#e07800' : '#cc6000');
+    octx.beginPath(); octx.arc(sunX, cy, sunR, 0, 2*Math.PI);
+    octx.fillStyle = sg; octx.fill();
+    const sunGlow = octx.createRadialGradient(sunX, cy, sunR, sunX, cy, sunR*2.4);
+    sunGlow.addColorStop(0, dk ? 'rgba(255,200,50,0.40)' : 'rgba(255,180,30,0.30)');
+    sunGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    octx.beginPath(); octx.arc(sunX, cy, sunR*2.4, 0, 2*Math.PI);
+    octx.fillStyle = sunGlow; octx.fill();
+    octx.fillStyle = dk ? 'rgba(255,215,60,0.70)' : 'rgba(180,90,0,0.75)';
+    octx.font = `bold ${Math.max(10,Math.round(W*0.018))}px sans-serif`;
+    octx.textAlign = 'center'; octx.textBaseline = 'top';
+    octx.fillText(L.c_sun, sunX, cy + sunR + 3);
+
+    // ── Earth ─────────────────────────────────────────────────────────────
+    const earthR = Math.max(8, W*0.022);
+    const eg = octx.createRadialGradient(cx-earthR*0.3, cy-earthR*0.3, earthR*0.1, cx, cy, earthR);
+    eg.addColorStop(0,'#80c8f8'); eg.addColorStop(0.6,'#2080c0'); eg.addColorStop(1,'#104060');
+    octx.beginPath(); octx.arc(cx, cy, earthR, 0, 2*Math.PI);
+    octx.fillStyle = eg; octx.fill();
+    octx.fillStyle = dk ? 'rgba(100,180,240,0.70)' : 'rgba(20,80,160,0.70)';
+    octx.font = `${Math.max(10,Math.round(W*0.018))}px sans-serif`;
+    octx.textAlign = 'center'; octx.textBaseline = 'top';
+    octx.fillText(L.c_earth, cx, cy + earthR + 3);
+
+    // ── Day counter ────────────────────────────────────────────────────────
+    octx.fillStyle = dk ? 'rgba(180,200,230,0.45)' : 'rgba(60,80,140,0.38)';
+    octx.font = `bold ${Math.max(11,Math.round(W*0.026))}px sans-serif`;
+    octx.textAlign = lang==='he' ? 'right' : 'left';
+    octx.textBaseline = 'top';
+    octx.fillText(`${L.day_lbl} ${simT.toFixed(0)}`, lang==='he' ? W-8 : 8, 8);
+}
+
+// ── Draw a single cycle dial ─────────────────────────────────────────────────
+// angleVal: current angle 0–360
+// markerAngles: where the "alignment" positions are (eclipse-relevant)
+// isAligned: glow green
+function drawDial(ctx, angleVal, markerAngles, label, color, isAligned) {
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    const cx = W/2, cy = H/2;
+    const R  = W * 0.38;
+    const dk = isDark();
+
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = dk ? '#080c18' : '#f0f4f8';
+    ctx.fillRect(0,0,W,H);
+
+    // Outer glow if aligned
+    if (isAligned) {
+        const glow = ctx.createRadialGradient(cx,cy, R*0.5, cx,cy, R*1.3);
+        glow.addColorStop(0, color.replace(')',',0.35)').replace('rgb','rgba'));
+        glow.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+    }
+
+    // Clock face
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2*Math.PI);
+    ctx.strokeStyle = dk ? 'rgba(140,160,210,0.40)' : 'rgba(60,80,150,0.30)';
+    ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = dk ? 'rgba(10,14,30,0.60)' : 'rgba(240,244,248,0.80)';
+    ctx.fill();
+
+    // Tick marks every 30°
+    for (let i = 0; i < 12; i++) {
+        const a = i * 30 * DEG;
+        const inner = i % 3 === 0 ? R*0.80 : R*0.88;
+        ctx.beginPath();
+        ctx.moveTo(cx + inner*Math.cos(a-Math.PI/2),     cy + inner*Math.sin(a-Math.PI/2));
+        ctx.lineTo(cx + R*0.96*Math.cos(a-Math.PI/2),    cy + R*0.96*Math.sin(a-Math.PI/2));
+        ctx.strokeStyle = dk ? 'rgba(160,175,220,0.35)' : 'rgba(60,80,150,0.28)';
+        ctx.lineWidth = i%3===0 ? 1.5 : 0.8; ctx.stroke();
+    }
+
+    // Alignment markers (green arcs at marker positions)
+    markerAngles.forEach(ma => {
+        const a = (ma - 90) * DEG;  // -90° so 0° is at top
+        const spread = 12 * DEG;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R*0.92, a - spread, a + spread);
+        ctx.strokeStyle = isAligned
+            ? (dk ? 'rgba(60,240,110,0.95)' : 'rgba(20,160,60,0.90)')
+            : (dk ? 'rgba(60,200,80,0.40)'  : 'rgba(20,140,50,0.35)');
+        ctx.lineWidth = 3; ctx.stroke();
+    });
+
+    // Hand
+    const handAngle = (angleVal - 90) * DEG;  // 0° at top
+    const handLen = R * 0.70;
+    ctx.beginPath();
+    ctx.moveTo(cx - R*0.08*Math.cos(handAngle + Math.PI),
+               cy - R*0.08*Math.sin(handAngle + Math.PI));
+    ctx.lineTo(cx + handLen*Math.cos(handAngle),
+               cy + handLen*Math.sin(handAngle));
+    ctx.strokeStyle = isAligned
+        ? (dk ? '#44ff88' : '#00aa44')
+        : color;
+    ctx.lineWidth = 2.5; ctx.stroke();
+    // Hand tip
+    ctx.beginPath(); ctx.arc(cx + handLen*Math.cos(handAngle), cy + handLen*Math.sin(handAngle), 3, 0, 2*Math.PI);
+    ctx.fillStyle = isAligned ? (dk?'#44ff88':'#00aa44') : color; ctx.fill();
+    // Center dot
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 2*Math.PI);
+    ctx.fillStyle = dk ? 'rgba(200,210,240,0.70)' : 'rgba(60,80,150,0.60)'; ctx.fill();
+
+    // Center label
+    ctx.font = `bold ${Math.max(9,Math.round(W*0.085))}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = isAligned
+        ? (dk?'rgba(60,255,110,0.90)':'rgba(10,130,40,0.90)')
+        : (dk?'rgba(200,210,240,0.55)':'rgba(60,80,150,0.45)');
+    ctx.fillText(isAligned ? '✓' : '', cx, cy);
+}
+
+// ── Update eclipse log ────────────────────────────────────────────────────────
+function updateEclipseLog() {
+    const L = T[lang];
+    const list = document.getElementById('eclipse-list');
+    const noEc = document.getElementById('no-eclipse-yet');
+    if (noEc) noEc.remove();
+    list.innerHTML = '';
+    eclipseLog.slice(0, 10).forEach((e, i) => {
+        const div = document.createElement('div');
+        div.className = 'eclipse-entry';
+        const typeStr = `${L[e.type]} ${L[e.sub]}`;
+        const sarosN  = Math.floor(e.day / SAROS);
+        // Find if this is a Saros repeat of an earlier entry
+        const prevMatch = eclipseLog.find((p,pi) => pi > i && Math.abs((e.day - p.day) - SAROS) < 10);
+        div.innerHTML =
+            `<span class="day">${L.day_lbl} ${Math.round(e.day)}</span>` +
+            `<span class="type ${e.type}">${typeStr}</span>` +
+            (prevMatch ? `<span class="saros-tag">↺ ${L.saros_tag(sarosN)}</span>` : '');
+        list.appendChild(div);
+    });
+    const sarosDone = Math.floor(simT / SAROS);
+    document.getElementById('saros-counter').innerHTML = L.saros_count(sarosDone, simT);
+}
+
+// ── Main draw ─────────────────────────────────────────────────────────────────
+function draw() {
+    const syn  = synAng(simT);
+    const drac = dracAng(simT);
+    const anom = anomAng(simT);
+    const ec   = getEclipse(simT);
+
+    drawOrbit();
+
+    // Synodic dial: aligned at new (0°) or full (180°)
+    const synAligned = syn < 6 || syn > 354 || (syn > 174 && syn < 186);
+    drawDial(d1ctx, syn, [0, 180], '', '#e8a020', synAligned);
+
+    // Draconic dial: aligned at 0° or 180° (at a node)
+    const dracAligned = drac < 6 || drac > 354 || (drac > 174 && drac < 186);
+    drawDial(d2ctx, drac, [0, 180], '', '#20c060', dracAligned);
+
+    // Anomalistic dial: show perigee (0°) and apogee (180°)
+    const anomAtPeri = anom < 10 || anom > 350;
+    drawDial(d3ctx, anom, [0, 180], '', '#8855cc', anomAtPeri);
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+function togglePlay() {
+    playing = !playing;
+    document.getElementById('playBtn').textContent = playing ? T[lang].pause : T[lang].play;
+}
+function resetSim() {
+    simT = 0; playing = true; eclipseLog = []; lastEclipseState = null; flashTimer = 0;
+    document.getElementById('playBtn').textContent = T[lang].pause;
+    document.getElementById('eclipse-list').innerHTML =
+        `<div style="color:var(--note);font-size:0.88rem;" id="no-eclipse-yet">${T[lang].no_eclipse}</div>`;
+    document.getElementById('saros-counter').textContent = '';
+}
+function onSpeed() {
+    speed = parseInt(document.getElementById('speedSlider').value);
+    document.getElementById('spdVal').textContent = `×${speed}`;
+}
+function toggleTheme() {
+    document.body.classList.toggle('dark');
+    document.getElementById('themeBtn').textContent = isDark() ? T[lang].thm_lt : T[lang].thm_dk;
+}
+
+// ── Language ──────────────────────────────────────────────────────────────────
+function applyLang(l) {
+    lang = l;
+    const L = T[l], he = l==='he';
+    document.documentElement.lang = he ? 'he' : 'en';
+    document.documentElement.dir  = he ? 'rtl' : 'ltr';
+    document.title = L.ttl;
+    document.getElementById('ttl').textContent          = L.ttl;
+    document.getElementById('sub').textContent          = L.sub;
+    document.getElementById('langBtn').textContent      = L.lang;
+    document.getElementById('themeBtn').textContent     = isDark() ? L.thm_lt : L.thm_dk;
+    document.getElementById('orbit-lbl').textContent    = L.orbit_lbl;
+    document.getElementById('d1-title').innerHTML       = `${L.d1}<br><span style="font-size:0.78rem;font-weight:400;">${L.d1sub}</span>`;
+    document.getElementById('d2-title').innerHTML       = `${L.d2}<br><span style="font-size:0.78rem;font-weight:400;">${L.d2sub}</span>`;
+    document.getElementById('d3-title').innerHTML       = `${L.d3}<br><span style="font-size:0.78rem;font-weight:400;">${L.d3sub}</span>`;
+    document.getElementById('log-title').textContent    = L.log_title;
+    document.getElementById('playBtn').textContent      = playing ? L.pause : L.play;
+    document.getElementById('resetBtn').textContent     = L.reset;
+    document.getElementById('spd-lbl').textContent      = L.spd;
+    document.getElementById('day-lbl').textContent      = L.day_lbl;
+    document.getElementById('ex-ttl').textContent       = L.ex_ttl;
+    document.getElementById('ex-p1').innerHTML          = L.ex_p1;
+    document.getElementById('ex-p2').textContent        = L.ex_p2;
+    document.getElementById('saros-eq').textContent     = L.saros_eq;
+    document.getElementById('ex-li1').innerHTML         = L.ex_li1;
+    document.getElementById('ex-li2').innerHTML         = L.ex_li2;
+    document.getElementById('ex-li3').innerHTML         = L.ex_li3;
+    document.getElementById('ex-li4').innerHTML         = L.ex_li4;
+    document.getElementById('foot-lnk').textContent     = L.foot;
+    if (eclipseLog.length === 0) {
+        const el = document.getElementById('no-eclipse-yet');
+        if (el) el.textContent = L.no_eclipse;
+    } else {
+        updateEclipseLog();
+    }
+}
+function toggleLang() { applyLang(lang==='he'?'en':'he'); }
+
+// ── Main loop ──────────────────────────────────────────────────────────────────
+function loop() {
+    if (playing) {
+        simT += DT_BASE * speed;
+        checkEclipse();
+        document.getElementById('day-disp').textContent = simT.toFixed(0);
+    }
+    draw();
+    requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
