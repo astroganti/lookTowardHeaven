@@ -39,11 +39,35 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,1.9rem);margin:0 0 6px;}
 .btn.sec:hover{border-color:var(--accent);color:var(--accent);}
 #wrap{max-width:980px;margin:0 auto;}
 
-/* Map */
-#map-section{margin-bottom:8px;}
+/* Map + NASA GIF row */
+#map-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+#map-section{flex:1;min-width:0;}
 .panel-lbl{text-align:center;font-size:0.87rem;color:var(--note);font-weight:600;margin-bottom:4px;}
 #mapCanvas{width:100%;aspect-ratio:2/1;display:block;border-radius:12px;
   border:1px solid var(--bdr);cursor:crosshair;}
+
+/* NASA GIF panel */
+#nasa-section{width:260px;flex-shrink:0;}
+#nasa-frame{
+  width:100%;background:var(--card);border:1px solid var(--bdr);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
+}
+#nasa-img{width:100%;display:block;background:#000;}
+#nasa-img.loading{min-height:130px;background:var(--card);}
+#nasa-caption{
+  padding:6px 10px;font-size:0.78rem;color:var(--note);text-align:center;
+  border-top:1px solid var(--bdr);
+}
+#nasa-caption a{color:var(--accent);text-decoration:none;}
+#nasa-caption a:hover{text-decoration:underline;}
+#nasa-unavail{
+  display:none;padding:20px 10px;text-align:center;font-size:0.82rem;color:var(--note);
+}
+@media(max-width:700px){
+  #map-row{flex-direction:column;}
+  #nasa-section{width:100%;}
+  #nasa-img{max-height:200px;object-fit:contain;}
+}
 
 /* Gamma chart */
 #gamma-section{margin-bottom:8px;}
@@ -112,10 +136,23 @@ footer a{color:var(--accent);}
 </header>
 
 <div id="wrap">
-  <!-- World map -->
-  <div id="map-section">
-    <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים</div>
-    <canvas id="mapCanvas"></canvas>
+  <!-- World map + NASA GIF side by side -->
+  <div id="map-row">
+    <div id="map-section">
+      <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים</div>
+      <canvas id="mapCanvas"></canvas>
+    </div>
+    <div id="nasa-section">
+      <div class="panel-lbl" id="nasa-lbl">מפת הליקוי — NASA</div>
+      <div id="nasa-frame">
+        <img id="nasa-img" class="loading" alt="" />
+        <div id="nasa-unavail" id="nasa-unavail">אין מפה זמינה</div>
+        <div id="nasa-caption">
+          <a id="nasa-link" href="https://eclipse.gsfc.nasa.gov/SEsaros/SEsaros145.html"
+             target="_blank" rel="noopener">eclipse.gsfc.nasa.gov ↗</a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Gamma evolution chart -->
@@ -293,6 +330,7 @@ he:{
   ex_li3:'ב-<strong>1999</strong> חצה את אירופה; ב-<strong>2017</strong> "הליקוי האמריקאי הגדול" — ב-<strong>2035</strong> יהיה מעל סין/יפן.',
   ex_li4:'משך הטוטאליות <strong>גדל בהדרגה</strong> ויגיע לשיא של 7:12 דק׳ ב-2522.',
   ex_li5:'קו הרוחב <strong>זז דרומה</strong> ממחזור למחזור — מהקוטב הצפוני (1639) לדרומי (3009).',
+  nasa_lbl:'מפת הליקוי — NASA', nasa_unavail:'אין מפה זמינה לתאריך זה',
   foot:'הבט נא השמיימה — גדי איידלהייט',
   foot_src:'נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל',
   dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} דק׳`,
@@ -319,6 +357,7 @@ en:{
   ex_li3:'The <strong>1999</strong> eclipse crossed Europe; <strong>2017</strong> "Great American Eclipse" — next in series: <strong>2035</strong> over China/Japan.',
   ex_li4:'Duration of totality <strong>grows gradually</strong>, peaking at 7m 12s in 2522.',
   ex_li5:'The latitude <strong>drifts southward</strong> each cycle — from North Pole (1639) to South Pole (3009).',
+  nasa_lbl:'Eclipse map — NASA', nasa_unavail:'No map available for this date',
   foot:'Look Toward Heaven — Gadi Eidelheit',
   foot_src:'Data: NASA Eclipse (Fred Espenak) · Map: NASA Blue Marble, public domain',
   dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}m ${s%60}s`,
@@ -580,7 +619,17 @@ function drawGamma() {
   gctx.fillText('γ', 0, 0); gctx.restore();
 }
 
-// ── Update info card ──────────────────────────────────────────────────────────
+// ── NASA eclipse map GIF URL ──────────────────────────────────────────────────
+function nasaGifUrl(ec) {
+  const [yr, mo, dy] = ec;
+  const centStart = Math.floor((yr - 1) / 100) * 100 + 1;
+  const folder    = `${centStart}-${centStart + 99}`;
+  const mm = String(mo).padStart(2, '0');
+  const dd = String(dy).padStart(2, '0');
+  return `https://eclipse.gsfc.nasa.gov/5MCSEmap/${folder}/${yr}-${mm}-${dd}.gif`;
+}
+
+// ── Update info card + NASA GIF ───────────────────────────────────────────────
 function updateInfo() {
   const L = T[lang];
   const ec = S145[curIdx];
@@ -598,6 +647,21 @@ function updateInfo() {
   document.getElementById('val-gam').textContent = gam.toFixed(4);
   document.getElementById('val-exel').textContent = L.exel(curIdx);
   document.getElementById('eclCounter').textContent = `${curIdx+1}/77`;
+
+  // NASA eclipse map GIF
+  const img      = document.getElementById('nasa-img');
+  const unavail  = document.getElementById('nasa-unavail');
+  const url      = nasaGifUrl(ec);
+  img.className  = 'loading';
+  img.style.display = 'block';
+  unavail.style.display = 'none';
+  img.onload  = () => { img.className = ''; };
+  img.onerror = () => {
+    img.style.display = 'none';
+    unavail.style.display = 'block';
+    unavail.textContent = L.nasa_unavail;
+  };
+  img.src = url;
 }
 
 // ── Full draw ─────────────────────────────────────────────────────────────────
@@ -676,6 +740,7 @@ function applyLang(l) {
   document.getElementById('nav').querySelector('a').textContent = L.nav_back;
   document.getElementById('nav-lunar').textContent = L.nav_lunar;
   document.getElementById('map-lbl').textContent = L.map_lbl;
+  document.getElementById('nasa-lbl').textContent = L.nasa_lbl;
   document.getElementById('gamma-lbl').textContent = L.gamma_lbl;
   document.getElementById('leg-p').textContent = L.leg_p;
   document.getElementById('leg-a').textContent = L.leg_a;
