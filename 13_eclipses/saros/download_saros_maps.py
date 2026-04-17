@@ -8,6 +8,8 @@ Usage:
     python3 download_saros_maps.py --type solar --saros 145 --out /path/to/maps --delay 1.0
     python3 download_saros_maps.py --type solar --saros 145 --movie
     python3 download_saros_maps.py --type solar --saros 145 --movie --fps 3
+    python3 download_saros_maps.py --type solar --saros 145 --movie --format mp4 --fps 5
+    python3 download_saros_maps.py --type lunar --saros 122 --movie --format avi
 
 The script fetches the NASA Saros catalog page, extracts every GIF link
 already embedded there, and downloads each map. Files already present are
@@ -18,9 +20,10 @@ Output directory defaults to  saros_{type}_{number}/  next to this script.
 To keep images out of the repo, pass --out to a directory outside it, or
 add the default output folder to .gitignore.
 
-With --movie the script assembles all downloaded frames into an animated GIF
-named  saros_{type}_{saros}.gif  inside the output directory.  Requires Pillow
-(pip install Pillow).  Use --fps to control playback speed (default: 2).
+With --movie the script assembles all downloaded frames into a movie file named
+saros_{type}_{saros}.{ext} inside the output directory.  Use --format to choose
+gif (default, requires Pillow), mp4, or avi (both require imageio + imageio-ffmpeg
++ numpy).  Use --fps to control playback speed (default: 2).
 
 GIF base URLs used:
   Solar  https://eclipse.gsfc.nasa.gov/5MCSEmap/{century}/{YYYY}-{MM}-{DD}.gif
@@ -95,8 +98,8 @@ def download_one(base_url: str, path: str, dest: Path, delay: float) -> str:
         return "err"
 
 
-def make_movie(out_dir: Path, label: str, fps: float) -> None:
-    """Assemble all GIF frames in out_dir into a single animated GIF."""
+def load_frames(out_dir: Path) -> list:
+    """Return sorted list of PIL Images from all individual GIF frames in out_dir."""
     try:
         from PIL import Image  # type: ignore
     except ImportError:
@@ -107,16 +110,16 @@ def make_movie(out_dir: Path, label: str, fps: float) -> None:
         )
         sys.exit(1)
 
-    frames_paths = sorted(f for f in out_dir.glob("*.gif") if not f.name.startswith("saros_"))
-    if not frames_paths:
+    frame_paths = sorted(f for f in out_dir.glob("*.gif") if not f.name.startswith("saros_"))
+    if not frame_paths:
         print("No frames found to assemble.", file=sys.stderr)
         sys.exit(1)
 
-    frames: list[Image.Image] = []
-    for fp in frames_paths:
+    frames = []
+    for fp in frame_paths:
         try:
-            img = Image.open(fp).convert("RGBA")
-            frames.append(img)
+            from PIL import Image  # type: ignore
+            frames.append(Image.open(fp).convert("RGBA"))
         except Exception as exc:  # noqa: BLE001
             print(f"  warn  skipping {fp.name}: {exc}")
 
@@ -124,17 +127,46 @@ def make_movie(out_dir: Path, label: str, fps: float) -> None:
         print("Could not open any frames.", file=sys.stderr)
         sys.exit(1)
 
-    duration_ms = int(1000 / fps)
-    out_file = out_dir / f"{label}.gif"
-    frames[0].save(
-        out_file,
-        format="GIF",
-        save_all=True,
-        append_images=frames[1:],
-        loop=0,
-        duration=duration_ms,
-        optimize=False,
-    )
+    return frames
+
+
+def make_movie(out_dir: Path, label: str, fps: float, fmt: str) -> None:
+    """Assemble all GIF frames in out_dir into a movie file."""
+    frames = load_frames(out_dir)
+    out_file = out_dir / f"{label}.{fmt}"
+
+    if fmt == "gif":
+        duration_ms = int(1000 / fps)
+        frames[0].save(
+            out_file,
+            format="GIF",
+            save_all=True,
+            append_images=frames[1:],
+            loop=0,
+            duration=duration_ms,
+            optimize=False,
+        )
+    else:
+        try:
+            import imageio  # type: ignore
+            import numpy as np  # type: ignore
+        except ImportError:
+            print(
+                f"\nSaving as {fmt.upper()} requires imageio and numpy.  Install with:\n"
+                "  pip install imageio imageio-ffmpeg numpy",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
+        codec = "libx264" if fmt == "mp4" else "mjpeg"
+        writer_kwargs: dict = {"fps": fps, "codec": codec}
+        if fmt == "mp4":
+            writer_kwargs["output_params"] = ["-pix_fmt", "yuv420p"]
+
+        with imageio.get_writer(str(out_file), **writer_kwargs) as writer:
+            for img in frames:
+                writer.append_data(np.array(img.convert("RGB")))
+
     size_kb = out_file.stat().st_size // 1024
     print(f"\nMovie : {out_file.resolve()}  ({size_kb} KB, {len(frames)} frames @ {fps} fps)")
 
@@ -163,7 +195,11 @@ def main() -> None:
     )
     parser.add_argument(
         "--movie", action="store_true",
-        help="After downloading, assemble frames into an animated GIF (requires Pillow)",
+        help="After downloading, assemble frames into a movie (requires Pillow)",
+    )
+    parser.add_argument(
+        "--format", dest="movie_format", default="gif", choices=["gif", "mp4", "avi"],
+        help="Movie output format: gif (default), mp4, or avi. mp4/avi also require imageio + imageio-ffmpeg + numpy",
     )
     parser.add_argument(
         "--fps", type=float, default=2.0,
@@ -213,7 +249,7 @@ def main() -> None:
 
     if args.movie:
         label = f"saros_{args.type}_{args.saros}"
-        make_movie(out_dir, label, args.fps)
+        make_movie(out_dir, label, args.fps, args.movie_format)
 
 
 if __name__ == "__main__":
