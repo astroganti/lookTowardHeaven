@@ -6,6 +6,8 @@ Usage:
     python3 download_saros_maps.py --type solar --saros 145
     python3 download_saros_maps.py --type lunar  --saros 122
     python3 download_saros_maps.py --type solar --saros 145 --out /path/to/maps --delay 1.0
+    python3 download_saros_maps.py --type solar --saros 145 --movie
+    python3 download_saros_maps.py --type solar --saros 145 --movie --fps 3
 
 The script fetches the NASA Saros catalog page, extracts every GIF link
 already embedded there, and downloads each map. Files already present are
@@ -15,6 +17,10 @@ published map return 404 and are reported but not treated as errors.
 Output directory defaults to  saros_{type}_{number}/  next to this script.
 To keep images out of the repo, pass --out to a directory outside it, or
 add the default output folder to .gitignore.
+
+With --movie the script assembles all downloaded frames into an animated GIF
+named  saros_{type}_{saros}.gif  inside the output directory.  Requires Pillow
+(pip install Pillow).  Use --fps to control playback speed (default: 2).
 
 GIF base URLs used:
   Solar  https://eclipse.gsfc.nasa.gov/5MCSEmap/{century}/{YYYY}-{MM}-{DD}.gif
@@ -89,6 +95,50 @@ def download_one(base_url: str, path: str, dest: Path, delay: float) -> str:
         return "err"
 
 
+def make_movie(out_dir: Path, label: str, fps: float) -> None:
+    """Assemble all GIF frames in out_dir into a single animated GIF."""
+    try:
+        from PIL import Image  # type: ignore
+    except ImportError:
+        print(
+            "\nMovie creation requires Pillow.  Install it with:\n"
+            "  pip install Pillow",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    frames_paths = sorted(f for f in out_dir.glob("*.gif") if not f.name.startswith("saros_"))
+    if not frames_paths:
+        print("No frames found to assemble.", file=sys.stderr)
+        sys.exit(1)
+
+    frames: list[Image.Image] = []
+    for fp in frames_paths:
+        try:
+            img = Image.open(fp).convert("RGBA")
+            frames.append(img)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  warn  skipping {fp.name}: {exc}")
+
+    if not frames:
+        print("Could not open any frames.", file=sys.stderr)
+        sys.exit(1)
+
+    duration_ms = int(1000 / fps)
+    out_file = out_dir / f"{label}.gif"
+    frames[0].save(
+        out_file,
+        format="GIF",
+        save_all=True,
+        append_images=frames[1:],
+        loop=0,
+        duration=duration_ms,
+        optimize=False,
+    )
+    size_kb = out_file.stat().st_size // 1024
+    print(f"\nMovie : {out_file.resolve()}  ({size_kb} KB, {len(frames)} frames @ {fps} fps)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Download NASA Saros eclipse GIF maps",
@@ -111,10 +161,17 @@ def main() -> None:
         "--delay", type=float, default=0.5,
         help="Seconds between requests — be polite to NASA (default: 0.5)",
     )
+    parser.add_argument(
+        "--movie", action="store_true",
+        help="After downloading, assemble frames into an animated GIF (requires Pillow)",
+    )
+    parser.add_argument(
+        "--fps", type=float, default=2.0,
+        help="Frames per second for the movie (default: 2)",
+    )
     args = parser.parse_args()
 
-    script_dir = Path(__file__).parent
-    out_dir = Path(args.out) if args.out else script_dir / f"saros_{args.type}_{args.saros}"
+    out_dir = Path(args.out) if args.out else Path.cwd() / f"saros_{args.type}_{args.saros}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     catalog_url = (SOLAR_CATALOG if args.type == "solar" else LUNAR_CATALOG).format(n=args.saros)
@@ -153,6 +210,10 @@ def main() -> None:
     )
     if counts["err"]:
         sys.exit(1)
+
+    if args.movie:
+        label = f"saros_{args.type}_{args.saros}"
+        make_movie(out_dir, label, args.fps)
 
 
 if __name__ == "__main__":
