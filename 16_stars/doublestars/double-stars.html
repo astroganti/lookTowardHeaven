@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>כוכבים כפולים | Look Toward Heaven</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080818;
+      color: #dde0f0;
+      font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+      font-size: 1.07rem;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    body.light { background: #f0f0f8; color: #1a1a2e; }
+
+    header {
+      text-align: center;
+      padding: 1.3rem 1rem 0.5rem;
+      border-bottom: 1px solid #1e1e3e;
+    }
+    body.light header { border-color: #c0c0d8; }
+    header h1 { font-size: clamp(1.3rem,3vw,1.85rem); color: #6688ff; margin-bottom: 0.1rem; }
+    body.light header h1 { color: #3344cc; }
+    header .subtitle { font-size: 0.92rem; color: #7070a0; }
+
+    .top-bar {
+      display: flex; justify-content: center; gap: 0.7rem; padding: 0.6rem;
+    }
+    button {
+      background: #0f0f24; border: 1px solid #2a2a4a; color: #dde0f0;
+      padding: 0.3rem 0.85rem; border-radius: 4px; cursor: pointer;
+      font-size: 0.92rem; font-family: inherit; transition: background 0.15s;
+    }
+    body.light button { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
+    button:hover { background: #2a2a4a; }
+    body.light button:hover { background: #e0e0f0; }
+    button.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+
+    .star-tabs {
+      display: flex; justify-content: center; gap: 0.45rem;
+      padding: 0.3rem 1rem 0.7rem; flex-wrap: wrap;
+    }
+    .tab-btn { font-size: 0.95rem; padding: 0.38rem 1.1rem; border-radius: 20px; }
+    .tab-btn.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+
+    .main-area {
+      display: flex; gap: 1.1rem; padding: 0 1rem 0.8rem;
+      justify-content: center; flex-wrap: wrap;
+    }
+
+    /* ── EYEPIECE ── */
+    .eyepiece-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+    }
+    .eyepiece-wrap h2 { font-size: clamp(1rem,2vw,1.2rem); text-align: center; }
+    .panel-desc {
+      font-size: 0.88rem; color: #8080aa; text-align: center;
+      line-height: 1.5; max-width: 380px; padding: 0 0.2rem;
+    }
+    body.light .panel-desc { color: #5555aa; }
+    canvas { display: block; max-width: 100%; }
+    .eyepiece-ctrl {
+      display: flex; gap: 0.5rem; align-items: center;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .eyepiece-ctrl label {
+      font-size: 0.9rem; color: #7070a0; display: flex; align-items: center; gap: 0.3rem;
+    }
+    body.light .eyepiece-ctrl label { color: #5555aa; }
+    select {
+      background: #0f0f24; border: 1px solid #2a2a4a; color: #dde0f0;
+      padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.88rem; font-family: inherit;
+    }
+    body.light select { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
+
+    /* ── ORBIT DIAGRAM ── */
+    .orbit-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+    }
+    .orbit-wrap h2 { font-size: clamp(1rem,2vw,1.2rem); text-align: center; }
+    .year-ctrl {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.3rem; width: 100%;
+    }
+    .year-ctrl label { font-size: 0.9rem; color: #7070a0; }
+    body.light .year-ctrl label { color: #5555aa; }
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 6px;
+      border-radius: 3px; background: #2a2a4a; outline: none; cursor: pointer;
+    }
+    body.light input[type=range] { background: #c0c0d8; }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%;
+      background: #fff; border: 2px solid #5577ff; cursor: pointer;
+    }
+    .year-readout { font-size: 1rem; font-weight: bold; color: #aabbff; }
+    body.light .year-readout { color: #3344cc; }
+
+    /* ── INFO CARD ── */
+    .info-card {
+      margin: 0 1rem 1.3rem; background: #0c0c20; border: 1px solid #1e1e3e;
+      border-radius: 8px; padding: 0.9rem 1.1rem;
+    }
+    body.light .info-card { background: #fff; border-color: #c0c0d8; }
+    .info-grid {
+      display: flex; gap: 0.8rem 2.5rem; flex-wrap: wrap; margin-bottom: 0.6rem;
+    }
+    .info-grid .item { font-size: 0.92rem; }
+    .info-grid .lbl { color: #7070a0; margin-left: 0.3rem; }
+    body.light .info-grid .lbl { color: #5555aa; }
+    .info-grid .val { font-weight: bold; }
+    #star-desc { font-size: 0.92rem; color: #a0a0c0; line-height: 1.6; }
+    body.light #star-desc { color: #444466; }
+
+    footer {
+      text-align: center; padding: 0.9rem; font-size: 0.88rem;
+      color: #7070a0; border-top: 1px solid #1e1e3e;
+    }
+    body.light footer { border-color: #c0c0d8; }
+    footer a { color: #6688ff; text-decoration: none; }
+    body.light footer a { color: #3344cc; }
+    @media (max-width: 600px) {
+      .info-card { margin: 0 0.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="ttl-main">כוכבים כפולים</h1>
+    <div class="subtitle" id="ttl-sub">מיזר ואלכור · אלבירו · קסטור · 61 ברבור — עינית טלסקופ ומסלולים</div>
+  </header>
+
+  <div class="top-bar">
+    <button id="langBtn">EN</button>
+    <button id="modeBtn">☀️ בהיר</button>
+  </div>
+
+  <div class="star-tabs">
+    <button class="tab-btn active" data-star="mizar"    id="tab-mizar">מיזר ואלכור</button>
+    <button class="tab-btn"        data-star="albireo"  id="tab-albireo">אלבירו (β ברבור)</button>
+    <button class="tab-btn"        data-star="castor"   id="tab-castor">קסטור (α תאומים)</button>
+    <button class="tab-btn"        data-star="cygni61"  id="tab-cygni">61 ברבור</button>
+  </div>
+
+  <div class="main-area">
+    <!-- Eyepiece -->
+    <div class="eyepiece-wrap">
+      <h2 id="eye-ttl">עינית טלסקופ</h2>
+      <p class="panel-desc" id="eye-desc"></p>
+      <canvas id="eyeC" width="360" height="360"></canvas>
+      <div class="eyepiece-ctrl">
+        <label id="zoomLbl">הגדלה:
+          <select id="zoomSel">
+            <option value="1">1×</option>
+            <option value="2" selected>2×</option>
+            <option value="4">4×</option>
+            <option value="8">8×</option>
+          </select>
+        </label>
+        <div id="fovReadout" style="font-size:0.85rem;color:#7070a0;"></div>
+      </div>
+    </div>
+
+    <!-- Orbit diagram (shown only for orbital stars) -->
+    <div class="orbit-wrap" id="orbitWrap">
+      <h2 id="orb-ttl">מסלול הכוכב המשני</h2>
+      <p class="panel-desc" id="orb-desc"></p>
+      <canvas id="orbC" width="320" height="300"></canvas>
+      <div class="year-ctrl">
+        <label id="yearLbl">שנה: <span class="year-readout" id="yearVal">2024</span></label>
+        <input type="range" id="yearSlider" min="1800" max="2200" value="2024" step="1">
+        <div style="display:flex;gap:0.5rem;margin-top:0.2rem">
+          <button id="animYrBtn">▶ הנפש</button>
+          <button id="resetYrBtn">↺ 2024</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-grid">
+      <div class="item"><span class="lbl" id="lbl-type">סוג:</span><span class="val" id="val-type"></span></div>
+      <div class="item"><span class="lbl" id="lbl-sep">הפרדה:</span><span class="val" id="val-sep"></span></div>
+      <div class="item"><span class="lbl" id="lbl-mags">בהירויות:</span><span class="val" id="val-mags"></span></div>
+      <div class="item"><span class="lbl" id="lbl-dist">מרחק:</span><span class="val" id="val-dist"></span></div>
+    </div>
+    <p id="star-desc"></p>
+  </div>
+
+  <footer>
+    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven</a> — גדי איידלהייט
+  </footer>
+
+<script>
+// ── UTILITIES ────────────────────────────────────────────────────────────────
+function hexAlpha(hex, a) {
+  return hex + Math.round(a*255).toString(16).padStart(2,'0');
+}
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function deg2rad(d){ return d*Math.PI/180; }
+
+// ── ORBITAL MECHANICS ────────────────────────────────────────────────────────
+function solveKepler(M, e) {
+  // Newton–Raphson solution of Kepler's equation M = E - e·sin(E)
+  let E = M;
+  for (let i = 0; i < 60; i++) {
+    const dE = (M - E + e*Math.sin(E)) / (1 - e*Math.cos(E));
+    E += dE;
+    if (Math.abs(dE) < 1e-10) break;
+  }
+  return E;
+}
+
+// Given Campbell orbital elements, return projected sky position for a given year.
+// Returns { dE_as, dN_as, rho_as, pa_deg }
+// dE = East offset (arcsec, positive East)
+// dN = North offset (arcsec, positive North)
+function orbitPosition(el, year) {
+  const { P, a, e, i_deg, Omega_deg, omega_deg, T0 } = el;
+  const i = deg2rad(i_deg), Omega = deg2rad(Omega_deg), omega = deg2rad(omega_deg);
+
+  // Mean anomaly (normalised to [0, 2π))
+  const M = ((2*Math.PI*(year - T0)/P) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+  const E = solveKepler(M, e);
+  const nu = 2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2), Math.sqrt(1-e)*Math.cos(E/2));
+
+  // Thiele–Innes constants (arcsec)
+  const A = a*( Math.cos(Omega)*Math.cos(omega) - Math.sin(Omega)*Math.sin(omega)*Math.cos(i));
+  const B = a*( Math.sin(Omega)*Math.cos(omega) + Math.cos(Omega)*Math.sin(omega)*Math.cos(i));
+  const F = a*(-Math.cos(Omega)*Math.sin(omega) - Math.sin(Omega)*Math.cos(omega)*Math.cos(i));
+  const G = a*(-Math.sin(Omega)*Math.sin(omega) + Math.cos(Omega)*Math.cos(omega)*Math.cos(i));
+
+  const X = Math.cos(nu), Y = Math.sin(nu);
+  const dN = A*X + F*Y;   // North
+  const dE = B*X + G*Y;   // East
+
+  const rho = Math.sqrt(dN*dN + dE*dE);
+  const pa  = ((Math.atan2(dE, dN)*180/Math.PI) + 360) % 360;
+  return { dE, dN, rho, pa };
+}
+
+// Colour from spectral class
+function spColor(sp) {
+  const c = { O:'#9bb0ff', B:'#aabfff', A:'#e8eeff', F:'#fdfcff',
+               G:'#fff4ea', K:'#ffd2a1', M:'#ff9966' };
+  return c[(sp||'A')[0].toUpperCase()] || '#ffffff';
+}
+
+// ── STAR CONFIGS ─────────────────────────────────────────────────────────────
+const DOUBLES = {
+  mizar: {
+    tabHe: 'מיזר ואלכור', tabEn: 'Mizar & Alcor',
+    typeHe: 'כפול בעין + זוג אופטי/פיזי', typeEn: 'Naked-eye + visual pair',
+    distHe: '83 שנות אור', distEn: '83 ly',
+    constHe: 'דב גדול', constEn: 'Ursa Major',
+    hasOrbit: false,
+    baseField: 820,   // arcsec for zoom-1 (wide — shows Alcor at 11.8')
+    descHe: 'מיזר (ζ Ursae Majoris) ואלכור הם זוג הנראה לעין בשר בזנב הדב הגדול. אלכור נמצא כ-12 ראשית קשת ממיזר — מבחן ראייה ידוע עתיק. בעזרת טלסקופ קטן ניתן לפצל את מיזר לשני רכיבים: מיזר A ומיזר B, המופרדים בכ-14.4 ראשית קשת. ביחד, המערכת כוללת לפחות 6 כוכבים — כל "רכיב" הוא עצמו בינארית ספקטרלית.',
+    descEn: 'Mizar (ζ UMa) and Alcor are naked-eye companions in the handle of the Big Dipper, separated by about 12 arcminutes — a traditional eyesight test. A small telescope splits Mizar into two components (A & B) at ~14.4", slowly shifting in position angle. The full system contains at least six stars, each resolved pair being a spectroscopic binary.',
+    eyeTtlHe: 'עינית — מיזר ואלכור', eyeTtlEn: 'Eyepiece — Mizar & Alcor',
+    eyeDescHe: 'הגדלה נמוכה מראה את מיזר ואלכור; הגדלה גבוהה (8×) מפצלת את מיזר A ו-B.',
+    eyeDescEn: 'Low zoom shows Mizar & Alcor; zoom 8× splits Mizar A & B.',
+    components: [
+      { nameHe:'מיזר A', nameEn:'Mizar A', mag:2.27, sp:'A2V', dE:0,    dN:0    },
+      { nameHe:'מיזר B', nameEn:'Mizar B', mag:3.95, sp:'A1V', dE:-9.2, dN:-11.1 }, // ~14.4" PA152°
+      { nameHe:'אלכור',  nameEn:'Alcor',   mag:3.99, sp:'A5V', dE: 613, dN: 353  }, // ~708" PA60°
+    ],
+    magsStr: '2.3 + 4.0 + 4.0',
+    sepStr:  '14.4″ (AB) · 11.8′ (Alcor)',
+  },
+  albireo: {
+    tabHe: 'אלבירו (β ברבור)', tabEn: 'Albireo (β Cygni)',
+    typeHe: 'כפול חזותי — ניגוד צבעים', typeEn: 'Visual double — colour contrast',
+    distHe: '430 שנות אור', distEn: '430 ly',
+    constHe: 'ברבור', constEn: 'Cygnus',
+    hasOrbit: false,
+    baseField: 140,
+    descHe: 'אלבירו (β ברבורי) נחשב לאחת הזוגות הצבעוניות הפתות ביותר בשמים. הרכיב הבהיר (A) הוא ענק כתום-זהוב (K3II, מגניטודה 3.1), ואחיו (B) — כוכב כחול צעיר (B8Ve, מגניטודה 5.1). ההפרש הצבעוני נגרם מהפרש טמפרטורות: ~4300K לעומת ~11500K. עדיין לא ידוע בוודאות אם הם כפול פיזי אמיתי או סך-כוכב אופטי.',
+    descEn: 'Albireo (β Cygni) is considered one of the finest colour-contrast doubles in the sky. The bright primary (A) is a warm golden-orange giant (K3II, mag 3.1); its companion (B) is a hot blue star (B8Ve, mag 5.1). The colour difference reflects their temperature contrast: ~4300 K vs ~11500 K. Whether the pair is a true gravitational binary or a chance optical alignment is still debated.',
+    eyeTtlHe: 'עינית — אלבירו', eyeTtlEn: 'Eyepiece — Albireo',
+    eyeDescHe: 'ניגוד הצבעים כתום–כחול הוא מהיפים ביותר לטלסקופ. הפרדה: 34.4 ראשית קשת, זווית מיקום 54°.',
+    eyeDescEn: 'The orange–blue colour contrast is among the finest telescopic showpieces. Separation 34.4″, PA 54°.',
+    components: [
+      { nameHe:'אלבירו A', nameEn:'Albireo A', mag:3.09, sp:'K3', dE:0,     dN:0     },
+      { nameHe:'אלבירו B', nameEn:'Albireo B', mag:5.11, sp:'B',  dE: 27.9, dN:-19.4 }, // 34.4" PA54.5°
+    ],
+    magsStr: '3.1 + 5.1',
+    sepStr:  '34.4″ · PA 54°',
+  },
+  castor: {
+    tabHe: 'קסטור (α תאומים)', tabEn: 'Castor (α Geminorum)',
+    typeHe: 'בינארית חזותית — מסלול מוכר', typeEn: 'Visual binary — known orbit',
+    distHe: '51 שנות אור', distEn: '51 ly',
+    constHe: 'תאומים', constEn: 'Gemini',
+    hasOrbit: true,
+    baseField: 22,
+    orbitScaleAs: 10,   // half-range of orbit diagram (arcsec)
+    elements: { P:445.6, a:6.0, e:0.494, i_deg:115.9, Omega_deg:43.2, omega_deg:255.3, T0:1965.4 },
+    descHe: 'קסטור (α Geminorum) הוא אחד מהזוגות החזותיים הידועים ביותר. שני הרכיבים הלבנים-כחלחלים (A1V ו-A2Vm) מקיפים את מרכז המסה אחת ל-445 שנה, כשההפרדה הנצפית משתנה בין 1.8 לכ-7 ראשית קשת. בפועל, מדובר במערכת של 6 כוכבים: כל רכיב הוא בינארית ספקטרלית, ובנוסף קיים הזוג האדום-גמד YY Geminorum במרחק.',
+    descEn: 'Castor (α Geminorum) is one of the most observed visual binaries. The two blue-white components (A1V and A2Vm) orbit their common centre of mass every 445 years, with the apparent separation ranging from 1.8″ to about 7″. In reality, Castor is a 6-star system: each visual component is itself a close spectroscopic binary, and the red-dwarf pair YY Geminorum is a distant third member.',
+    eyeTtlHe: 'עינית — קסטור', eyeTtlEn: 'Eyepiece — Castor',
+    eyeDescHe: 'שני כוכבים לבנים-כחלחלים הנראים כמעט זהים. ההפרדה משתנה עם השנים — ראה את המסלול מימין.',
+    eyeDescEn: 'Two nearly identical blue-white stars. Separation changes over decades — see the orbit diagram on the right.',
+    components: [
+      { nameHe:'קסטור A', nameEn:'Castor A', mag:1.93, sp:'A', dE:0, dN:0 },
+      { nameHe:'קסטור B', nameEn:'Castor B', mag:2.97, sp:'A', dE:0, dN:0 }, // updated per year
+    ],
+    magsStr: '1.9 + 3.0',
+    sepStr:  '2″ – 7″ (משתנה / variable)',
+    orbTtlHe: 'מסלול קסטור B סביב A', orbTtlEn: 'Orbit of Castor B around A',
+    orbDescHe: 'ההפרדה הנראית משתנה בין 1.8" (1966, פריצ׳ן) ל-8.9" (מקסימום). הנקודה מציינת את מיקום B בשנה הנבחרת.',
+    orbDescEn: 'The projected separation ranges from 1.8″ at periastron (1966) to 8.9″ at apastron. The dot marks Castor B\'s position in the selected year.',
+  },
+  cygni61: {
+    tabHe: '61 ברבור', tabEn: '61 Cygni',
+    typeHe: 'בינארית תנועה משותפת — מסלול ידוע', typeEn: 'Common-proper-motion binary',
+    distHe: '11.4 שנות אור', distEn: '11.4 ly',
+    constHe: 'ברבור', constEn: 'Cygnus',
+    hasOrbit: true,
+    baseField: 80,
+    orbitScaleAs: 30,
+    elements: { P:659, a:24.3, e:0.40, i_deg:50, Omega_deg:178, omega_deg:149, T0:1820 },
+    descHe: '61 ברבור (61 Cyg) הוא זוג ידוע של ננסים כתומים (K5V + K7V), שניהם ממדרגת כוכבי שכנים קרובים שלנו — רק 11.4 שנות אור. בשנת 1838 מדד פרידריך בסל לראשונה בהיסטוריה את הפרלקס של כוכב (מלבד השמש), ו-61 ברבור היה המטרה. ניתן לצפות בזוג בקלות בטלסקופ קטן, כשההפרדה הנראית משתנה לאורך 659 שנות המסלול.',
+    descEn: '61 Cygni is a pair of orange dwarf stars (K5V + K7V), one of our nearest neighbours at just 11.4 light-years. In 1838, Friedrich Bessel became the first person to measure a stellar parallax (other than the Sun), choosing 61 Cygni as his target because of its large proper motion. The pair is easily split in a small telescope, with the apparent separation slowly varying over its 659-year orbit.',
+    eyeTtlHe: 'עינית — 61 ברבור', eyeTtlEn: 'Eyepiece — 61 Cygni',
+    eyeDescHe: 'שני כוכבים כתומים (K5V, K7V) — הכוכבים הכתומים הנראים לעין הבשר הקרובים ביותר לשמש.',
+    eyeDescEn: 'Two orange dwarf stars (K5V, K7V) — our closest naked-eye orange neighbours. Both visibly orange in a telescope.',
+    components: [
+      { nameHe:'61 Cyg A', nameEn:'61 Cyg A', mag:5.21, sp:'K', dE:0, dN:0 },
+      { nameHe:'61 Cyg B', nameEn:'61 Cyg B', mag:6.03, sp:'M', dE:0, dN:0 }, // updated per year
+    ],
+    magsStr: '5.2 + 6.0',
+    sepStr:  '~28″ (2024) · PA ~150°',
+    orbTtlHe: 'מסלול 61 Cyg B סביב A', orbTtlEn: 'Orbit of 61 Cyg B around A',
+    orbDescHe: 'מסלול של 659 שנה. הנקודה מציינת את מיקום הרכיב B בשנה הנבחרת.',
+    orbDescEn: '659-year orbit. The dot marks component B\'s sky position in the selected year.',
+  },
+};
+
+// ── I18N ─────────────────────────────────────────────────────────────────────
+const I18N = {
+  he: {
+    main:'כוכבים כפולים',
+    sub:'מיזר ואלכור · אלבירו · קסטור · 61 ברבור — עינית טלסקופ ומסלולים',
+    light:'☀️ בהיר', dark:'🌙 כהה',
+    lblType:'סוג:', lblSep:'הפרדה:', lblMags:'בהירויות:', lblDist:'מרחק:',
+    zoomLbl:'הגדלה:', fovPfx:'שדה ראייה:',
+    yearLbl:'שנה:', animBtn:'▶ הנפש', stopBtn:'⏸ עצור', resetBtn:'↺ 2024',
+    northLbl:'צ׳', eastLbl:'מ׳',
+    sepAs:'ראשית קשת', paLbl:'זווית מיקום',
+    orbitNorth:'צ׳', orbitEast:'מ׳(E)',
+  },
+  en: {
+    main:'Double Stars',
+    sub:'Mizar & Alcor · Albireo · Castor · 61 Cygni — Telescope Views and Orbits',
+    light:'☀️ Light', dark:'🌙 Dark',
+    lblType:'Type:', lblSep:'Separation:', lblMags:'Magnitudes:', lblDist:'Distance:',
+    zoomLbl:'Zoom:', fovPfx:'Field of view:',
+    yearLbl:'Year:', animBtn:'▶ Animate', stopBtn:'⏸ Stop', resetBtn:'↺ 2024',
+    northLbl:'N', eastLbl:'E',
+    sepAs:'arcsec', paLbl:'PA',
+    orbitNorth:'N', orbitEast:'E',
+  },
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let lang = 'he', dark = true;
+let currentStar = 'mizar';
+let zoom = 2;       // zoom multiplier
+let year = 2024;
+let animYr = false, animYrId = null;
+
+// ── CANVAS REFS ───────────────────────────────────────────────────────────────
+const eyeC  = document.getElementById('eyeC');
+const orbC  = document.getElementById('orbC');
+const eCtx  = eyeC.getContext('2d');
+const oCtx  = orbC.getContext('2d');
+
+// ── DRAW: EYEPIECE ────────────────────────────────────────────────────────────
+function starRadius(mag) {
+  return Math.max(1.6, 7 * Math.pow(10, -0.18 * mag));
+}
+
+function drawStar(ctx, x, y, mag, sp, highlight) {
+  const r  = starRadius(mag);
+  const col = spColor(sp);
+  const glowR = r * (5 - mag * 0.25);
+
+  // Outer glow
+  const g = ctx.createRadialGradient(x, y, r*0.3, x, y, glowR);
+  g.addColorStop(0, hexAlpha(col, 0.55));
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, glowR, 0, Math.PI*2); ctx.fill();
+
+  // Core
+  const b = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 0, x, y, r);
+  b.addColorStop(0, '#ffffff');
+  b.addColorStop(0.4, col);
+  b.addColorStop(1, hexAlpha(col, 0.85));
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fillStyle = b; ctx.fill();
+
+  if (highlight) {
+    ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(200,220,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+}
+
+function drawEyepiece() {
+  const w = eyeC.width, h = eyeC.height;
+  const cx = w/2, cy = h/2, R = w/2 - 10;
+  eCtx.clearRect(0,0,w,h);
+
+  // Circular vignette background
+  const bg = eCtx.createRadialGradient(cx,cy,R*0.6,cx,cy,R);
+  bg.addColorStop(0, dark?'#010108':'#1a1a28');
+  bg.addColorStop(1, '#000000');
+  eCtx.fillStyle = dark?'#000000':'#0a0a18';
+  eCtx.beginPath(); eCtx.arc(cx,cy,R,0,Math.PI*2); eCtx.fill();
+  eCtx.fillStyle = bg; eCtx.beginPath(); eCtx.arc(cx,cy,R,0,Math.PI*2); eCtx.fill();
+
+  // Field circle border
+  eCtx.beginPath(); eCtx.arc(cx,cy,R,0,Math.PI*2);
+  eCtx.strokeStyle = dark?'rgba(80,80,160,0.5)':'rgba(60,60,140,0.5)';
+  eCtx.lineWidth = 1.5; eCtx.stroke();
+
+  // Clip to circle
+  eCtx.save();
+  eCtx.beginPath(); eCtx.arc(cx,cy,R,0,Math.PI*2); eCtx.clip();
+
+  // Scale: arcsec per pixel
+  const cfg = DOUBLES[currentStar];
+  const fieldHalfAs = cfg.baseField / (2 * zoom);   // arcsec at half-canvas
+  const scale = R / fieldHalfAs;                     // px per arcsec
+
+  // Get components (possibly with orbital position)
+  const comps = getComponents();
+
+  // Draw stars (brightest last for rendering order)
+  const sorted = [...comps].sort((a,b) => b.mag - a.mag);
+  for (const c of sorted) {
+    const sx = cx + c.dE * scale;
+    const sy = cy - c.dN * scale;   // North up
+    // Skip if outside circle
+    if ((sx-cx)**2+(sy-cy)**2 > (R+20)**2) continue;
+    drawStar(eCtx, sx, sy, c.mag, c.sp, false);
+
+    // Label for secondary (dim)
+    eCtx.fillStyle = dark?'rgba(170,180,220,0.5)':'rgba(40,40,120,0.5)';
+    eCtx.font = '10px Arial'; eCtx.textAlign = 'left';
+    if (c.dE !== 0 || c.dN !== 0) eCtx.fillText(lang==='he'?c.nameHe:c.nameEn, sx+starRadius(c.mag)+3, sy+3);
+  }
+
+  // Separation line (primary → secondary)
+  if (comps.length >= 2) {
+    const s1 = comps[0], s2 = comps[1];
+    const x1=cx+s1.dE*scale, y1=cy-s1.dN*scale;
+    const x2=cx+s2.dE*scale, y2=cy-s2.dN*scale;
+    eCtx.beginPath(); eCtx.moveTo(x1,y1); eCtx.lineTo(x2,y2);
+    eCtx.strokeStyle='rgba(100,120,200,0.2)'; eCtx.lineWidth=0.7; eCtx.setLineDash([3,4]); eCtx.stroke();
+    eCtx.setLineDash([]);
+  }
+
+  eCtx.restore();
+
+  // North / East indicators
+  const t = I18N[lang];
+  const indR = R + 5;
+  eCtx.fillStyle = dark?'rgba(160,170,220,0.7)':'rgba(50,50,140,0.7)';
+  eCtx.font = 'bold 12px Arial'; eCtx.textAlign = 'center';
+  eCtx.fillText(t.northLbl, cx, cy-indR-2);  // North = up
+  eCtx.textAlign = 'right';
+  eCtx.fillText(t.eastLbl, cx-indR-2, cy+4); // East = left (astronomical convention)
+
+  // Separation & PA readout
+  if (comps.length >= 2) {
+    const s1=comps[0], s2=comps[1];
+    const dE=s2.dE-s1.dE, dN=s2.dN-s1.dN;
+    const rho=Math.sqrt(dE*dE+dN*dN);
+    const pa=((Math.atan2(dE,dN)*180/Math.PI)+360)%360;
+    const rhoStr = rho >= 60 ? (rho/60).toFixed(1)+"'" : rho.toFixed(1)+'"';
+    eCtx.fillStyle = dark?'rgba(180,190,230,0.75)':'rgba(30,30,110,0.75)';
+    eCtx.font = '11px Arial'; eCtx.textAlign = 'left';
+    eCtx.fillText(`${rhoStr}  PA ${pa.toFixed(0)}°`, 14, h-14);
+  }
+
+  // FOV readout
+  const fovStr = fieldHalfAs*2 >= 60 ? ((fieldHalfAs*2)/60).toFixed(1)+"'" : (fieldHalfAs*2).toFixed(0)+'"';
+  const tI = I18N[lang];
+  document.getElementById('fovReadout').textContent = `${tI.fovPfx} ${fovStr}`;
+}
+
+// ── DRAW: ORBIT DIAGRAM ───────────────────────────────────────────────────────
+function drawOrbit() {
+  const cfg = DOUBLES[currentStar];
+  if (!cfg.hasOrbit) return;
+  const w = orbC.width, h = orbC.height;
+  const cx = w/2, cy = h*0.5;
+  const halfAs = cfg.orbitScaleAs;
+  const scale = Math.min(cx-30, cy-30) / halfAs;  // px per arcsec
+  const D = dark;
+  const t = I18N[lang];
+
+  oCtx.clearRect(0,0,w,h);
+  oCtx.fillStyle = D?'#04040e':'#e8e8f5';
+  oCtx.fillRect(0,0,w,h);
+
+  // Grid circles
+  oCtx.strokeStyle = D?'rgba(80,80,130,0.25)':'rgba(140,140,200,0.35)';
+  oCtx.lineWidth = 0.5;
+  for (const as of [5,10,15,20,25].filter(v=>v<=halfAs)) {
+    oCtx.beginPath(); oCtx.arc(cx,cy,as*scale,0,Math.PI*2); oCtx.stroke();
+    oCtx.fillStyle = D?'rgba(100,100,160,0.45)':'rgba(80,80,140,0.5)';
+    oCtx.font='9px Arial'; oCtx.textAlign='left';
+    oCtx.fillText(as+'"', cx+as*scale+2, cy+3);
+  }
+
+  // Axis lines
+  oCtx.strokeStyle = D?'rgba(80,80,130,0.3)':'rgba(140,140,200,0.4)';
+  oCtx.beginPath(); oCtx.moveTo(cx,cy-cy+10); oCtx.lineTo(cx,cy+cy-10); oCtx.stroke();
+  oCtx.beginPath(); oCtx.moveTo(cx-cx+10,cy); oCtx.lineTo(cx+cx-10,cy); oCtx.stroke();
+
+  // Axis labels
+  const lC = D?'rgba(130,140,200,0.6)':'rgba(60,70,160,0.6)';
+  oCtx.fillStyle=lC; oCtx.font='11px Arial';
+  oCtx.textAlign='center'; oCtx.fillText(t.orbitNorth, cx, 14);
+  oCtx.textAlign='right';  oCtx.fillText(t.orbitEast,  w-8, cy-4);
+
+  // Full orbit path
+  const el = cfg.elements;
+  oCtx.beginPath();
+  let first=true;
+  for (let dy=0; dy<=el.P; dy += el.P/360) {
+    const pos = orbitPosition(el, el.T0 + dy);
+    const px = cx + pos.dE * scale;
+    const py = cy - pos.dN * scale;
+    if (first){ oCtx.moveTo(px,py); first=false; } else oCtx.lineTo(px,py);
+  }
+  oCtx.closePath();
+  oCtx.strokeStyle = D?'rgba(100,130,220,0.4)':'rgba(60,90,200,0.4)';
+  oCtx.setLineDash([4,4]); oCtx.lineWidth=1.2; oCtx.stroke(); oCtx.setLineDash([]);
+
+  // Primary star at origin
+  oCtx.beginPath(); oCtx.arc(cx,cy,5,0,Math.PI*2);
+  oCtx.fillStyle='#d0d8ff'; oCtx.fill();
+  const gA = oCtx.createRadialGradient(cx,cy,1,cx,cy,12);
+  gA.addColorStop(0,'rgba(200,220,255,0.4)'); gA.addColorStop(1,'transparent');
+  oCtx.fillStyle=gA; oCtx.beginPath(); oCtx.arc(cx,cy,12,0,Math.PI*2); oCtx.fill();
+
+  // Secondary at selected year
+  const pos = orbitPosition(el, year);
+  const bx = cx + pos.dE * scale;
+  const by = cy - pos.dN * scale;
+  const colB = cfg===DOUBLES.cygni61 ? '#ff9966' : '#c8d8ff';
+  const gB = oCtx.createRadialGradient(bx,by,0,bx,by,10);
+  gB.addColorStop(0,'rgba(255,255,255,0.6)'); gB.addColorStop(0.5,hexAlpha(colB,0.5)); gB.addColorStop(1,'transparent');
+  oCtx.fillStyle=gB; oCtx.beginPath(); oCtx.arc(bx,by,10,0,Math.PI*2); oCtx.fill();
+  oCtx.beginPath(); oCtx.arc(bx,by,4,0,Math.PI*2);
+  oCtx.fillStyle=colB; oCtx.fill();
+
+  // Dashed line: primary → secondary
+  oCtx.beginPath(); oCtx.moveTo(cx,cy); oCtx.lineTo(bx,by);
+  oCtx.strokeStyle=D?'rgba(140,160,220,0.35)':'rgba(60,80,180,0.3)';
+  oCtx.setLineDash([3,5]); oCtx.lineWidth=0.8; oCtx.stroke(); oCtx.setLineDash([]);
+
+  // Readout: rho, PA
+  oCtx.fillStyle=D?'rgba(190,200,240,0.85)':'rgba(20,20,100,0.85)';
+  oCtx.font='bold 11px Arial'; oCtx.textAlign='center';
+  oCtx.fillText(`ρ = ${pos.rho.toFixed(2)}″   PA = ${pos.pa.toFixed(0)}°`, cx, h-8);
+
+  // Periastron marker (T0)
+  const posT = orbitPosition(el, el.T0);
+  const tx=cx+posT.dE*scale, ty=cy-posT.dN*scale;
+  oCtx.beginPath(); oCtx.arc(tx,ty,3,0,Math.PI*2);
+  oCtx.fillStyle=D?'rgba(255,200,80,0.6)':'rgba(200,140,0,0.6)'; oCtx.fill();
+  oCtx.fillStyle=D?'rgba(220,190,100,0.5)':'rgba(160,120,0,0.5)';
+  oCtx.font='9px Arial'; oCtx.textAlign='left';
+  oCtx.fillText('π '+el.T0, tx+5, ty-3);
+}
+
+// ── GET COMPONENTS (with orbital update for binaries) ─────────────────────────
+function getComponents() {
+  const cfg = DOUBLES[currentStar];
+  if (!cfg.hasOrbit) return cfg.components;
+  const pos = orbitPosition(cfg.elements, year);
+  return [
+    cfg.components[0],
+    { ...cfg.components[1], dE: pos.dE, dN: pos.dN },
+  ];
+}
+
+// ── FULL DRAW ─────────────────────────────────────────────────────────────────
+function drawAll() {
+  drawEyepiece();
+  if (DOUBLES[currentStar].hasOrbit) drawOrbit();
+}
+
+// ── SELECT STAR ───────────────────────────────────────────────────────────────
+function selectStar(key) {
+  currentStar = key;
+  const cfg = DOUBLES[key];
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.star===key));
+
+  // Orbit panel visibility
+  document.getElementById('orbitWrap').style.display = cfg.hasOrbit ? '' : 'none';
+
+  // Eye title/desc
+  document.getElementById('eye-ttl').textContent = lang==='he' ? cfg.eyeTtlHe : cfg.eyeTtlEn;
+  document.getElementById('eye-desc').textContent = lang==='he' ? cfg.eyeDescHe : cfg.eyeDescEn;
+
+  // Orbit title/desc
+  if (cfg.hasOrbit) {
+    document.getElementById('orb-ttl').textContent  = lang==='he' ? cfg.orbTtlHe  : cfg.orbTtlEn;
+    document.getElementById('orb-desc').textContent = lang==='he' ? cfg.orbDescHe : cfg.orbDescEn;
+  }
+
+  // Info card
+  const t = I18N[lang];
+  document.getElementById('val-type').textContent  = lang==='he' ? cfg.typeHe : cfg.typeEn;
+  document.getElementById('val-sep').textContent   = cfg.sepStr;
+  document.getElementById('val-mags').textContent  = cfg.magsStr;
+  document.getElementById('val-dist').textContent  = lang==='he' ? cfg.distHe : cfg.distEn;
+  document.getElementById('star-desc').textContent = lang==='he' ? cfg.descHe : cfg.descEn;
+
+  // Reset zoom to a sensible default
+  const zoomSel = document.getElementById('zoomSel');
+  zoomSel.value = key==='mizar' ? '1' : key==='castor' ? '2' : '2';
+  zoom = +zoomSel.value;
+
+  drawAll();
+}
+
+// ── APPLY UI ──────────────────────────────────────────────────────────────────
+function applyUI() {
+  const t = I18N[lang];
+  document.getElementById('ttl-main').textContent = t.main;
+  document.getElementById('ttl-sub').textContent  = t.sub;
+  document.getElementById('modeBtn').textContent  = dark ? t.light : t.dark;
+  document.getElementById('langBtn').textContent  = lang==='he' ? 'EN' : 'עב';
+  document.getElementById('lbl-type').textContent = t.lblType;
+  document.getElementById('lbl-sep').textContent  = t.lblSep;
+  document.getElementById('lbl-mags').textContent = t.lblMags;
+  document.getElementById('lbl-dist').textContent = t.lblDist;
+  document.getElementById('zoomLbl').childNodes[0].textContent = t.zoomLbl + ' ';
+  document.getElementById('yearLbl').childNodes[0].textContent = t.yearLbl + ' ';
+  document.getElementById('animYrBtn').textContent = animYr ? t.stopBtn : t.animBtn;
+  document.getElementById('resetYrBtn').textContent = t.resetBtn;
+
+  // Tab labels
+  ['mizar','albireo','castor','cygni61'].forEach(k=>{
+    const cfg=DOUBLES[k];
+    const id = {mizar:'tab-mizar',albireo:'tab-albireo',castor:'tab-castor',cygni61:'tab-cygni'}[k];
+    document.getElementById(id).textContent = lang==='he'?cfg.tabHe:cfg.tabEn;
+  });
+
+  selectStar(currentStar);
+}
+
+// ── YEAR ANIMATION ────────────────────────────────────────────────────────────
+function tickYear() {
+  year = year >= 2200 ? 1800 : year + 1;
+  document.getElementById('yearSlider').value = year;
+  document.getElementById('yearVal').textContent = year;
+  drawAll();
+  if (animYr) animYrId = setTimeout(tickYear, 60);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  applyUI();
+
+  document.getElementById('langBtn').addEventListener('click', () => {
+    lang = lang==='he' ? 'en' : 'he';
+    document.documentElement.lang = lang;
+    document.documentElement.dir  = lang==='he' ? 'rtl' : 'ltr';
+    applyUI(); drawAll();
+  });
+
+  document.getElementById('modeBtn').addEventListener('click', () => {
+    dark = !dark;
+    document.body.classList.toggle('light', !dark);
+    applyUI(); drawAll();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.star===currentStar) return;
+      currentStar = btn.dataset.star;
+      applyUI();
+    });
+  });
+
+  document.getElementById('zoomSel').addEventListener('change', e => {
+    zoom = +e.target.value; drawAll();
+  });
+
+  document.getElementById('yearSlider').addEventListener('input', e => {
+    year = +e.target.value;
+    document.getElementById('yearVal').textContent = year;
+    drawAll();
+  });
+
+  document.getElementById('animYrBtn').addEventListener('click', () => {
+    animYr = !animYr;
+    document.getElementById('animYrBtn').textContent = animYr ? I18N[lang].stopBtn : I18N[lang].animBtn;
+    document.getElementById('animYrBtn').classList.toggle('active', animYr);
+    if (animYr) tickYear();
+    else clearTimeout(animYrId);
+  });
+
+  document.getElementById('resetYrBtn').addEventListener('click', () => {
+    year = 2024;
+    document.getElementById('yearSlider').value = 2024;
+    document.getElementById('yearVal').textContent = 2024;
+    drawAll();
+  });
+});
+</script>
+</body>
+</html>

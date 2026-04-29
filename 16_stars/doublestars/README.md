@@ -1,12 +1,43 @@
-# Double Stars
+# Double Stars / כוכבים כפולים
 
-Guide to observing binary and multiple star systems.
+Interactive simulation for observing binary and multiple star systems through a virtual telescope eyepiece, with orbital mechanics for visual binaries.
 
-## Coming Soon
+## File
 
-- Catalog of observable double stars
-- Separation and position angle calculations
-- Observation techniques
-- Color contrasts
+**[double-stars.html](double-stars.html)** — open directly in any modern browser, no server needed.
 
-**Status:** Planned
+## Systems
+
+### Mizar & Alcor
+- Three-level multiple system in Ursa Major
+- Naked-eye pair: Mizar + Alcor (708″ separation)
+- Telescope pair: Mizar A + Mizar B (14.4″ separation)
+- Different zoom levels reveal each pair
+
+### Albireo (β Cygni)
+- Showpiece color-contrast double at the foot of Cygnus
+- Gold (K3 giant) + blue-green (B9 dwarf) pair, 34.3″ separation
+- No orbital solution — chance alignment or very wide orbit
+
+### Castor (α Geminorum)
+- Visual binary with full orbital solution, period ≈ 446 years
+- Kepler equation solver + Thiele-Innes sky-projection
+- Year slider 1800–2200 with animation; orbit diagram with arcsec rings
+
+### 61 Cygni
+- First star with measured parallax (Bessel, 1838)
+- Visual binary, period ≈ 659 years
+- Year slider + animated orbit diagram
+
+## Features
+
+- Virtual telescope eyepiece with 1×/2×/4×/8× zoom
+- Radial-gradient star glow colored by spectral type
+- N/E orientation arrows; separation and position-angle readout
+- Orbit diagram: full ellipse path, periastron marker, concentric arcsec rings
+- Bilingual Hebrew/English toggle
+- Dark mode (default) and light mode
+
+## Technology
+
+JavaScript ES6+, HTML5 Canvas — no framework or build step required.
