@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>כוכבים משתנים | Look Toward Heaven</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080818;
+      color: #dde0f0;
+      font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+      font-size: 1.07rem;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    body.light { background: #f0f0f8; color: #1a1a2e; }
+
+    header {
+      text-align: center;
+      padding: 1.3rem 1rem 0.5rem;
+      border-bottom: 1px solid #1e1e3e;
+    }
+    body.light header { border-color: #c0c0d8; }
+    header h1 { font-size: clamp(1.3rem,3vw,1.85rem); color: #6688ff; margin-bottom: 0.1rem; }
+    body.light header h1 { color: #3344cc; }
+    header .subtitle { font-size: 0.92rem; color: #7070a0; }
+
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.6rem;
+    }
+    button {
+      background: #0f0f24;
+      border: 1px solid #2a2a4a;
+      color: #dde0f0;
+      padding: 0.3rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    body.light button { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
+    button:hover { background: #2a2a4a; }
+    body.light button:hover { background: #e0e0f0; }
+    button.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+
+    /* ── STAR TABS ── */
+    .star-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.3rem 1rem 0.7rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-size: 1rem;
+      padding: 0.4rem 1.3rem;
+      border-radius: 20px;
+    }
+    .tab-btn.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+
+    /* ── VIZ ROW ── */
+    .viz-row {
+      display: flex;
+      gap: 1rem;
+      padding: 0 1rem 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .v-panel {
+      background: #0c0c20;
+      border: 1px solid #1e1e3e;
+      border-radius: 8px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    body.light .v-panel { background: #ffffff; border-color: #c0c0d8; }
+    .v-panel h2 { font-size: clamp(1rem,2vw,1.2rem); text-align: center; }
+    .panel-desc {
+      font-size: 0.88rem;
+      color: #8080aa;
+      text-align: center;
+      line-height: 1.5;
+      max-width: 370px;
+      padding: 0 0.2rem;
+    }
+    body.light .panel-desc { color: #5555aa; }
+    canvas { display: block; border-radius: 5px; max-width: 100%; }
+
+    /* ── CONTROLS BAR ── */
+    .ctrl-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.5rem 1rem 0.7rem;
+      flex-wrap: wrap;
+    }
+    .ctrl-bar label {
+      font-size: 0.9rem;
+      color: #7070a0;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    body.light .ctrl-bar label { color: #5555aa; }
+    select {
+      background: #0f0f24;
+      border: 1px solid #2a2a4a;
+      color: #dde0f0;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    body.light select { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
+    .phase-readout {
+      font-size: 0.88rem;
+      color: #7070a0;
+      min-width: 90px;
+      text-align: center;
+    }
+    body.light .phase-readout { color: #5555aa; }
+
+    /* ── INFO CARD ── */
+    .info-card {
+      margin: 0 1rem 1.3rem;
+      background: #0c0c20;
+      border: 1px solid #1e1e3e;
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+    }
+    body.light .info-card { background: #fff; border-color: #c0c0d8; }
+    .info-grid {
+      display: flex;
+      gap: 1.2rem 2.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+    .info-grid .item { font-size: 0.92rem; }
+    .info-grid .lbl { color: #7070a0; margin-left: 0.3rem; }
+    body.light .info-grid .lbl { color: #5555aa; }
+    .info-grid .val { font-weight: bold; }
+    #star-desc {
+      font-size: 0.92rem;
+      color: #a0a0c0;
+      line-height: 1.6;
+    }
+    body.light #star-desc { color: #444466; }
+
+    footer {
+      text-align: center;
+      padding: 0.9rem;
+      font-size: 0.88rem;
+      color: #7070a0;
+      border-top: 1px solid #1e1e3e;
+    }
+    body.light footer { border-color: #c0c0d8; }
+    footer a { color: #6688ff; text-decoration: none; }
+    body.light footer a { color: #3344cc; }
+    @media (max-width: 600px) {
+      .v-panel { padding: 0.6rem; }
+      .info-card { margin: 0 0.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="ttl-main">כוכבים משתנים</h1>
+    <div class="subtitle" id="ttl-sub">אלגול · δ צפאי · מירה — עקומות אור ומנגנוני השינוי</div>
+  </header>
+
+  <div class="top-bar">
+    <button id="langBtn">EN</button>
+    <button id="modeBtn">☀️ בהיר</button>
+  </div>
+
+  <div class="star-tabs">
+    <button class="tab-btn active" data-star="algol"    id="tab-algol">אלגול (β פרסאוס)</button>
+    <button class="tab-btn"        data-star="deltacep" id="tab-dcep">δ צפאי</button>
+    <button class="tab-btn"        data-star="mira"     id="tab-mira">מירה (ο לווייתן)</button>
+  </div>
+
+  <div class="viz-row">
+    <div class="v-panel">
+      <h2 id="vis-ttl">מערכת הכוכב</h2>
+      <p class="panel-desc" id="vis-desc"></p>
+      <canvas id="starC" width="370" height="270"></canvas>
+    </div>
+    <div class="v-panel">
+      <h2 id="curve-ttl">עקומת האור</h2>
+      <p class="panel-desc" id="curve-desc">הגרף מראה את שינוי הבהירות לאורך מחזור אחד. נקודה בהירה מסמנת את המיקום הנוכחי; עקבת הנקודות מראה את המסלול שעברנו.</p>
+      <canvas id="curveC" width="420" height="270"></canvas>
+    </div>
+  </div>
+
+  <div class="ctrl-bar">
+    <button id="playBtn">▶ הפעל</button>
+    <label id="spdLbl">מהירות:
+      <select id="spdSel">
+        <option value="0.025">איטי</option>
+        <option value="0.07" selected>רגיל</option>
+        <option value="0.2">מהיר</option>
+        <option value="0.5">מהיר מאוד</option>
+      </select>
+    </label>
+    <button id="resetBtn" title="אפס">↺</button>
+    <div class="phase-readout" id="phaseDisp">פאזה: 0.000</div>
+    <div class="phase-readout" id="timeDisp">יום 0.00</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-grid">
+      <div class="item"><span class="lbl" id="lbl-type">סוג:</span><span class="val" id="val-type"></span></div>
+      <div class="item"><span class="lbl" id="lbl-period">מחזור:</span><span class="val" id="val-period"></span></div>
+      <div class="item"><span class="lbl" id="lbl-range">טווח בהירות:</span><span class="val" id="val-range"></span></div>
+      <div class="item"><span class="lbl" id="lbl-const">קבוצת כוכבים:</span><span class="val" id="val-const"></span></div>
+    </div>
+    <p id="star-desc"></p>
+  </div>
+
+  <footer>
+    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven</a> — גדי איידלהייט
+  </footer>
+
+<script>
+// ── UTILITIES ────────────────────────────────────────────────────────────────
+function hexAlpha(hex, a) {
+  return hex + Math.round(a * 255).toString(16).padStart(2,'0');
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ── LIGHT CURVE FUNCTIONS ────────────────────────────────────────────────────
+
+// Algol: eclipsing binary. Primary minimum (deep) at ph=0, secondary at ph=0.5.
+function algolMag(ph) {
+  const p = ((ph % 1) + 1) % 1;
+  const d0  = Math.min(p, 1 - p);     // distance from primary min
+  const d05 = Math.abs(p - 0.5);      // distance from secondary min
+  const prim = 1.28 * Math.exp(-0.5 * (d0  / 0.042) ** 2);
+  const sec  = 0.07 * Math.exp(-0.5 * (d05 / 0.042) ** 2);
+  return 2.12 + prim + sec;
+}
+
+// δ Cephei: Cepheid. Rapid rise to max brightness (~ph=0), slow decline to min (~ph=0.62).
+function deltaCepMag(ph) {
+  const p = ((ph % 1) + 1) % 1;
+  const x = 2 * Math.PI * p;
+  // Fourier approximation giving asymmetric shape with max near p=0
+  return 3.93
+    - 0.440 * Math.cos(x)
+    - 0.100 * Math.cos(2 * x + 0.90)
+    - 0.032 * Math.cos(3 * x + 1.60);
+}
+
+// Mira: long-period variable. Max brightness (~2.0) near ph=0.1, min (~10.1) near ph=0.6.
+function miraMag(ph) {
+  const p = ((ph % 1) + 1) % 1;
+  // Slightly asymmetric: faster rise than decline
+  const x = 2 * Math.PI * (p - 0.08);
+  return 6.05
+    - 3.90 * Math.cos(x)
+    - 0.60 * Math.cos(2 * x + 0.4);
+}
+
+// ── STAR CONFIG ──────────────────────────────────────────────────────────────
+const STARS = {
+  algol: {
+    nameHe: 'אלגול (β פרסאוס)', nameEn: 'Algol (β Persei)',
+    typeHe: 'בינארית מכסה', typeEn: 'Eclipsing Binary',
+    period: 2.867, periodUnit: 'ימים', periodUnitEn: 'days',
+    magBright: 2.12, magFaint: 3.40,
+    constHe: 'פרסאוס', constEn: 'Perseus',
+    lightCurve: algolMag,
+    descHe: 'אלגול (ראש השטן בערבית) הוא זוג כוכבים הסובבים זה את זה כל 2.87 ימים, כמעט בקו ראייה. בכל מחזור, הכוכב הקר והגדול יותר (K2IV) עובר לפני הכוכב החם והבהיר (B8V) ומכסה חלק ממנו — מה שגורם לירידת בהירות חדה ביותר ממגניטודה אחת. זהו אחד מכוכבי המשתנה הראשונים שנצפו ותועדו, כבר בשנת 1783.',
+    descEn: 'Algol ("Demon\'s Head" in Arabic) is a pair of stars orbiting each other every 2.87 days in a plane nearly aligned with our line of sight. Each cycle the cooler, larger companion (K2IV) passes in front of the hotter, brighter primary (B8V), blocking part of its light and causing a sharp drop of over one magnitude. It was one of the first variable stars recorded, documented in 1783.',
+    visTtlHe: 'המסלול המקוצר — מבט כמעט מהצד',
+    visTtlEn: 'Foreshortened Orbit — Nearly Edge-On View',
+    visDescHe: 'שני הכוכבים מסתובבים ב"מסלול שטוח" כמעט מקו הראייה שלנו. כאשר הכוכב הכתום עובר לפנינו (שלב 0), אנו רואים ירידת בהירות חדה.',
+    visDescEn: 'The two stars orbit in a plane nearly in our line of sight. When the orange star crosses in front (phase 0), we see the sharp brightness drop.',
+  },
+  deltacep: {
+    nameHe: 'δ צפאי (Delta Cephei)', nameEn: 'δ Cephei (Delta Cephei)',
+    typeHe: 'כוכב צפאיד (פולסר)', typeEn: 'Cepheid Variable',
+    period: 5.366, periodUnit: 'ימים', periodUnitEn: 'days',
+    magBright: 3.48, magFaint: 4.37,
+    constHe: 'צפאוס', constEn: 'Cepheus',
+    lightCurve: deltaCepMag,
+    descHe: 'דלתא צפאי הוא הכוכב שנתן את שמו לקבוצת הכוכבים הצפאידים — פולסרים מהסוג הנפוץ ביותר. הכוכב מתכווץ ומתרחב כל 5.37 ימים: הוא עולה לבהירותו המרבית במהירות (כ-10% מהמחזור) ואז יורד לאט. עקומת האור הא-סימטרית האופיינית הפכה אותו לאמת מידה לחישוב מרחקים קוסמיים — ה"נר הסטנדרטי" של האסטרונומיה.',
+    descEn: 'Delta Cephei gave its name to the entire class of Cepheid pulsating variables. The star expands and contracts every 5.37 days: it brightens rapidly (roughly 10% of the period) then slowly fades. This characteristic asymmetric light curve made Cepheids the standard candles of cosmology, used to measure distances across the universe.',
+    visTtlHe: 'הכוכב הפולס', visTtlEn: 'The Pulsating Star',
+    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. בהירות המרבית מגיעה כשהכוכב מתכווץ ומתחמם — לא בנקודת הגודל המרבי.',
+    visDescEn: 'The star alternately expands and contracts. Maximum brightness occurs as it contracts and heats up — not at its largest size.',
+  },
+  mira: {
+    nameHe: 'מירה (ο לווייתן)', nameEn: 'Mira (ο Ceti)',
+    typeHe: 'משתנה ענק אדום (LPV)', typeEn: 'Long-Period Variable (LPV)',
+    period: 332, periodUnit: 'ימים', periodUnitEn: 'days',
+    magBright: 2.0, magFaint: 10.1,
+    constHe: 'לווייתן', constEn: 'Cetus',
+    lightCurve: miraMag,
+    descHe: 'מירה ("הנפלאה") היא ענק אדום קדום הנמצא בשלבי הסיום של חייו. כל ~332 יום היא עוברת שינוי בהירות דרמטי של כ-8 מגניטודות — פי 1500 בעוצמת האור! בשיא בהירותה ניתן לראותה בעין בשר, ובמינימום היא נסתרת לחלוטין ממבט עירום. השינוי נגרם בעיקר מפעימות שמשנות את טמפרטורת הפוטוספרה ואת אטימות האטמוספרה.',
+    descEn: 'Mira ("the Wonderful") is an aged red giant nearing the end of its life. Every ~332 days it changes brightness by about 8 magnitudes — a factor of 1500 in light output! At maximum it is easily visible to the naked eye; at minimum it disappears entirely from unaided view. The variation is driven by pulsations that change both the photosphere temperature and the opacity of the overlying atmosphere.',
+    visTtlHe: 'הענק האדום הפולס', visTtlEn: 'The Pulsating Red Giant',
+    visDescHe: 'מירה מתנפחת ומתקררת עד לאדום עמוק בזמן המינימום, ומתכווצת ומתחממת מעט בזמן המקסימום.',
+    visDescEn: 'Mira swells and cools to deep red at minimum, then contracts and warms slightly at maximum — but even at maximum it remains a cool red giant.',
+  },
+};
+
+// ── I18N ─────────────────────────────────────────────────────────────────────
+const I18N = {
+  he: {
+    main: 'כוכבים משתנים',
+    sub:  'אלגול · δ צפאי · מירה — עקומות אור ומנגנוני השינוי',
+    curveTtl: 'עקומת האור',
+    curveDesc: 'הגרף מראה את שינוי הבהירות לאורך מחזור אחד. נקודה בהירה מסמנת את המיקום הנוכחי; עקבת הנקודות מראה את המסלול שעברנו.',
+    play: '▶ הפעל', pause: '⏸ עצור',
+    spd: 'מהירות', reset: '↺',
+    slow: 'איטי', normal: 'רגיל', fast: 'מהיר', vfast: 'מהיר מאוד',
+    light: '☀️ בהיר', dark: '🌙 כהה',
+    lblType: 'סוג:', lblPer: 'מחזור:', lblRange: 'טווח:', lblConst: 'קבוצה:',
+    phase: 'פאזה', day: 'יום', year: 'שנה',
+    primaryEcl: 'מכסה ראשי', secondaryEcl: 'מכסה משני',
+    expanding: 'מתרחב', contracting: 'מתכווץ',
+    visibleNaked: 'גלוי לעין', binoOnly: 'נדרשת משקפת', cameraOnly: 'מצלמה בלבד',
+    curveAxisX: 'פאזה', curveAxisY: 'מגניטודה',
+    tabAlgol: 'אלגול (β פרסאוס)', tabDcep: 'δ צפאי', tabMira: 'מירה (ο לווייתן)',
+  },
+  en: {
+    main: 'Variable Stars',
+    sub:  'Algol · δ Cephei · Mira — Light Curves and Variability Mechanisms',
+    curveTtl: 'Light Curve',
+    curveDesc: 'The graph shows brightness change over one complete cycle. The bright dot marks the current position; the trail shows where we have been.',
+    play: '▶ Play', pause: '⏸ Pause',
+    spd: 'Speed', reset: '↺',
+    slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast',
+    light: '☀️ Light', dark: '🌙 Dark',
+    lblType: 'Type:', lblPer: 'Period:', lblRange: 'Range:', lblConst: 'Constellation:',
+    phase: 'Phase', day: 'Day', year: 'Year',
+    primaryEcl: 'Primary eclipse', secondaryEcl: 'Secondary eclipse',
+    expanding: 'Expanding', contracting: 'Contracting',
+    visibleNaked: 'Naked-eye visible', binoOnly: 'Binoculars needed', cameraOnly: 'Camera only',
+    curveAxisX: 'Phase', curveAxisY: 'Magnitude',
+    tabAlgol: 'Algol (β Persei)', tabDcep: 'δ Cephei', tabMira: 'Mira (ο Ceti)',
+  },
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let lang = 'he';
+let dark = true;
+let currentStar = 'algol';
+let phase = 0;          // 0 – 1
+let animating = false;
+let speed = 0.07;       // phase-units per second
+let animId = null;
+let lastTs = null;
+let trail = [];         // [{ph, mag}]
+const TRAIL_LEN = 180;
+
+// ── DRAW: ALGOL ───────────────────────────────────────────────────────────────
+function drawAlgol(ctx, ph, w, h, dark) {
+  const cx = w * 0.5, cy = h * 0.44;
+  // Orbital radii (px)
+  const rA_orb = 22, rB_orb = 90;
+  const ry = 16;   // vertical semi-axis (foreshortening of ~10° from edge-on)
+  // Star display radii
+  const rA = 13, rB = 16;
+
+  const theta = 2 * Math.PI * ph;
+  // B position (sin so that at ph=0, Bx=cx and B is in front)
+  const Bx = cx + rB_orb * Math.sin(theta);
+  const By = cy - ry * Math.cos(theta);
+  const Bz = rB_orb * Math.cos(theta);          // + = in front
+  // A position (opposite)
+  const Ax = cx - rA_orb * Math.sin(theta);
+  const Ay = cy + (ry * rA_orb / rB_orb) * Math.cos(theta);
+  const Az = -rA_orb * Math.cos(theta);
+
+  const colA = '#c8e0ff';   // B8V — blue-white
+  const colB = '#ffaa66';   // K2IV — orange
+
+  // Background
+  ctx.fillStyle = dark ? '#03030c' : '#d8d8f0';
+  ctx.fillRect(0, 0, w, h);
+
+  // Faint background stars (decorative)
+  if (dark) {
+    const rng = (s) => { let x=s; x=Math.sin(x*127.1)*43758.5453; return x-Math.floor(x); };
+    for (let i = 0; i < 40; i++) {
+      const sx = rng(i*3.1) * w, sy = rng(i*7.3) * h;
+      const sr = rng(i*2.7) * 1.2 + 0.3;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(200,210,255,${0.15 + rng(i*5.9)*0.25})`; ctx.fill();
+    }
+  }
+
+  // Orbit ellipses (dashed)
+  ctx.save();
+  ctx.setLineDash([4, 5]);
+  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = dark ? 'rgba(100,110,180,0.3)' : 'rgba(80,90,160,0.3)';
+  ctx.beginPath(); ctx.ellipse(cx, cy, rA_orb, ry * rA_orb / rB_orb, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, cy, rB_orb, ry, 0, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+
+  // Draw farther star first
+  const drawStar = (sx, sy, sr, col, label) => {
+    const g = ctx.createRadialGradient(sx - sr*0.3, sy - sr*0.3, 0, sx, sy, sr*2.5);
+    g.addColorStop(0, hexAlpha(col, 0.35)); g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, sr*2.5, 0, Math.PI*2); ctx.fill();
+    const b = ctx.createRadialGradient(sx - sr*0.3, sy - sr*0.3, 0, sx, sy, sr);
+    b.addColorStop(0, '#ffffff'); b.addColorStop(0.3, col); b.addColorStop(1, hexAlpha(col, 0.8));
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI*2);
+    ctx.fillStyle = b; ctx.fill();
+  };
+
+  if (Bz > Az) {
+    drawStar(Ax, Ay, rA, colA, 'A'); drawStar(Bx, By, rB, colB, 'B');
+  } else {
+    drawStar(Bx, By, rB, colB, 'B'); drawStar(Ax, Ay, rA, colA, 'A');
+  }
+
+  // Barycenter dot
+  ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI*2);
+  ctx.fillStyle = dark ? 'rgba(150,160,220,0.5)' : 'rgba(80,90,160,0.4)'; ctx.fill();
+
+  // Eclipse state indicator
+  const phN = ((ph % 1) + 1) % 1;
+  const d0  = Math.min(phN, 1 - phN);
+  const d05 = Math.abs(phN - 0.5);
+  const txtC = dark ? 'rgba(220,225,255,0.85)' : 'rgba(30,30,100,0.85)';
+  ctx.fillStyle = txtC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  const t = I18N[lang];
+  if (d0 < 0.048)  ctx.fillText(t.primaryEcl,   cx, h - 14);
+  else if (d05 < 0.048) ctx.fillText(t.secondaryEcl, cx, h - 14);
+
+  // Star labels
+  const lbl = dark ? 'rgba(190,200,255,0.6)' : 'rgba(40,40,120,0.6)';
+  ctx.fillStyle = lbl; ctx.font = '11px Arial';
+  ctx.textAlign = 'left';  ctx.fillText('A (B8V)', Ax + rA + 4, Ay + 4);
+  ctx.textAlign = 'right'; ctx.fillText('B (K2IV)', Bx - rB - 4, By + 4);
+
+  // Observer arrow at bottom
+  const arrowY = h - 38;
+  ctx.fillStyle = dark ? 'rgba(140,150,210,0.5)' : 'rgba(80,90,160,0.5)';
+  ctx.font = '10px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(lang === 'he' ? '← צופה' : 'Observer ←', cx, arrowY);
+}
+
+// ── DRAW: DELTA CEPHEI ────────────────────────────────────────────────────────
+function drawDeltaCep(ctx, ph, w, h, dark) {
+  const cx = w / 2, cy = h * 0.45;
+  const mag = deltaCepMag(ph);
+  const magNorm = clamp((mag - 3.48) / (4.37 - 3.48), 0, 1); // 0=max brightness, 1=min
+
+  // Radius: smaller at max brightness (contracting to hottest), larger at min
+  const starR = lerp(26, 42, magNorm);
+  // Color: F5 white at max → G3 yellowish at min
+  const colR = Math.round(lerp(248, 255, magNorm));
+  const colG = Math.round(lerp(247, 235, magNorm));
+  const colB = Math.round(lerp(255, 180, magNorm));
+  const col = `rgb(${colR},${colG},${colB})`;
+  const colHex = '#' + [colR,colG,colB].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('');
+
+  // Phase progress: contracting (0→0.38) or expanding (0.38→1)
+  const isContracting = magNorm < 0.5 && ph > 0.02;
+
+  // Background
+  ctx.fillStyle = dark ? '#03030c' : '#d8d8f0';
+  ctx.fillRect(0, 0, w, h);
+
+  if (dark) {
+    const rng = (s) => { let x=s; x=Math.sin(x*127.1)*43758.5453; return x-Math.floor(x); };
+    for (let i = 0; i < 35; i++) {
+      ctx.beginPath(); ctx.arc(rng(i*3.1)*w, rng(i*7.3)*h, rng(i*2.7)*1.1+0.2, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(200,210,255,${0.1+rng(i*5.9)*0.2})`; ctx.fill();
+    }
+  }
+
+  // Reference circle (average size, dashed)
+  const avgR = 34;
+  ctx.save();
+  ctx.setLineDash([3, 4]);
+  ctx.beginPath(); ctx.arc(cx, cy, avgR, 0, Math.PI*2);
+  ctx.strokeStyle = dark ? 'rgba(120,120,180,0.25)' : 'rgba(80,80,160,0.2)';
+  ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.restore();
+
+  // Glow layers
+  for (let i = 3; i >= 1; i--) {
+    const gr = starR * (1 + i * 0.5);
+    const g = ctx.createRadialGradient(cx, cy, starR*0.5, cx, cy, gr);
+    g.addColorStop(0, hexAlpha(colHex, 0.15 / i));
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Star body
+  const pulse = 1 + 0.025 * Math.sin(Date.now() / 1200);
+  const bg = ctx.createRadialGradient(cx - starR*0.35, cy - starR*0.35, 0, cx, cy, starR*pulse);
+  bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.25, col); bg.addColorStop(1, hexAlpha(colHex, 0.8));
+  ctx.beginPath(); ctx.arc(cx, cy, starR*pulse, 0, Math.PI*2);
+  ctx.fillStyle = bg; ctx.fill();
+
+  // State label
+  const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
+  const t = I18N[lang];
+  ctx.fillStyle = txtC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(isContracting ? t.contracting : t.expanding, cx, h - 14);
+
+  // Avg size label
+  const lblC = dark ? 'rgba(140,140,200,0.5)' : 'rgba(80,80,160,0.5)';
+  ctx.fillStyle = lblC; ctx.font = '10px Arial';
+  ctx.fillText(lang === 'he' ? '— גודל ממוצע' : '— average size', cx + avgR + 5, cy + 3);
+}
+
+// ── DRAW: MIRA ────────────────────────────────────────────────────────────────
+function drawMira(ctx, ph, w, h, dark) {
+  const cx = w / 2, cy = h * 0.44;
+  const mag = miraMag(ph);
+  const magNorm = clamp((mag - 2.0) / (10.1 - 2.0), 0, 1); // 0=max bright, 1=min bright
+
+  // Physical: at min (faint), star is larger and cooler (redder)
+  const starR = lerp(30, 72, magNorm);
+  // Color: at max (bright) slightly less red; at min very deep red
+  const colR = Math.round(lerp(255, 170, magNorm));
+  const colG = Math.round(lerp(100, 20,  magNorm));
+  const colB2 = Math.round(lerp(30,  0,   magNorm));
+  const colHex = '#' + [colR, colG, colB2].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('');
+
+  // Background
+  ctx.fillStyle = dark ? '#03030c' : '#d8d8f0';
+  ctx.fillRect(0, 0, w, h);
+
+  if (dark) {
+    const rng = (s) => { let x=s; x=Math.sin(x*127.1)*43758.5453; return x-Math.floor(x); };
+    for (let i = 0; i < 40; i++) {
+      ctx.beginPath(); ctx.arc(rng(i*3.1)*w, rng(i*7.3)*h, rng(i*2.7)*1.2+0.2, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(200,210,255,${0.12+rng(i*5.9)*0.22})`; ctx.fill();
+    }
+  }
+
+  // Glow (stronger at max)
+  const glowAlpha = lerp(0.45, 0.08, magNorm);
+  for (let i = 3; i >= 1; i--) {
+    const gr = starR * (1 + i * 0.55);
+    const g = ctx.createRadialGradient(cx, cy, starR*0.5, cx, cy, gr);
+    g.addColorStop(0, hexAlpha(colHex, glowAlpha / i));
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Star body (very dim at minimum — low overall alpha)
+  const bodyAlpha = lerp(1.0, 0.45, magNorm);
+  const bg = ctx.createRadialGradient(cx - starR*0.3, cy - starR*0.3, 0, cx, cy, starR);
+  bg.addColorStop(0, `rgba(255,220,180,${bodyAlpha})`);
+  bg.addColorStop(0.3, `rgba(${colR},${colG},${colB2},${bodyAlpha})`);
+  bg.addColorStop(1, `rgba(${Math.round(colR*0.5)},0,0,${bodyAlpha*0.7})`);
+  ctx.beginPath(); ctx.arc(cx, cy, starR, 0, Math.PI*2);
+  ctx.fillStyle = bg; ctx.fill();
+
+  // Naked-eye / binoculars / camera label
+  const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
+  const t = I18N[lang];
+  ctx.fillStyle = txtC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  let visLabel;
+  if (mag < 6.5)       visLabel = t.visibleNaked;
+  else if (mag < 9.5)  visLabel = t.binoOnly;
+  else                 visLabel = t.cameraOnly;
+  ctx.fillText(visLabel, cx, h - 14);
+
+  // Magnitude readout on canvas
+  const lblC = dark ? 'rgba(200,210,240,0.7)' : 'rgba(40,40,120,0.7)';
+  ctx.fillStyle = lblC; ctx.font = 'bold 13px Arial';
+  ctx.fillText(`m = ${mag.toFixed(1)}`, cx, 22);
+}
+
+// ── DRAW: LIGHT CURVE ─────────────────────────────────────────────────────────
+function drawLightCurve(ctx, ph, w, h, dark, starKey) {
+  const cfg = STARS[starKey];
+  const fn  = cfg.lightCurve;
+  const t   = I18N[lang];
+
+  const mg = { t:22, r:22, b:46, l:54 };
+  const pw = w - mg.l - mg.r, pph = h - mg.t - mg.b;
+
+  const magLo = cfg.magBright - 0.25;
+  const magHi = cfg.magFaint  + 0.25;
+
+  const toX = (p) => mg.l + ((p % 1 + 1) % 1) * pw;
+  const toY = (m) => mg.t + (m - magLo) / (magHi - magLo) * pph;
+
+  // Background
+  ctx.fillStyle = dark ? '#04040e' : '#e8e8f5';
+  ctx.fillRect(0, 0, w, h);
+
+  // Grid
+  ctx.strokeStyle = dark ? 'rgba(80,80,130,0.28)' : 'rgba(140,140,200,0.35)';
+  ctx.lineWidth = 0.5;
+  for (const p of [0.2,0.4,0.6,0.8]){
+    const x = toX(p);
+    ctx.beginPath(); ctx.moveTo(x, mg.t); ctx.lineTo(x, mg.t+pph); ctx.stroke();
+  }
+  // Magnitude grid lines (step 0.5 or 1 depending on range)
+  const step = (magHi - magLo) > 5 ? 2 : 0.5;
+  const mStart = Math.ceil(magLo / step) * step;
+  for (let m = mStart; m <= magHi; m += step) {
+    const y = toY(m);
+    ctx.beginPath(); ctx.moveTo(mg.l, y); ctx.lineTo(mg.l+pw, y); ctx.stroke();
+  }
+
+  // Theoretical curve (full)
+  const N = 300;
+  const axC = dark ? 'rgba(160,160,200,0.75)' : 'rgba(80,80,140,0.85)';
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const p = i / N;
+    const x = mg.l + p * pw, y = toY(fn(p));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = dark ? 'rgba(100,120,220,0.35)' : 'rgba(80,100,200,0.35)';
+  ctx.lineWidth = 1.8; ctx.stroke();
+
+  // Trail
+  ctx.lineWidth = 1;
+  for (let i = 1; i < trail.length; i++) {
+    const a = (i / trail.length) * 0.75;
+    ctx.beginPath();
+    ctx.moveTo(toX(trail[i-1].ph), toY(trail[i-1].mag));
+    ctx.lineTo(toX(trail[i].ph),   toY(trail[i].mag));
+    ctx.strokeStyle = dark ? `rgba(160,200,255,${a})` : `rgba(40,80,200,${a})`;
+    ctx.stroke();
+  }
+
+  // Current position dot
+  const curPh = ((ph % 1) + 1) % 1;
+  const curMag = fn(curPh);
+  const cx2 = toX(curPh), cy2 = toY(curMag);
+  const dotG = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, 9);
+  dotG.addColorStop(0, '#ffffff'); dotG.addColorStop(0.4, '#aaddff'); dotG.addColorStop(1, 'transparent');
+  ctx.fillStyle = dotG; ctx.beginPath(); ctx.arc(cx2, cy2, 9, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx2, cy2, 4, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+
+  // Axes
+  ctx.fillStyle = axC; ctx.font = '11px Arial';
+  // X ticks
+  ctx.textAlign = 'center';
+  for (const p of [0, 0.2, 0.4, 0.6, 0.8, 1.0]) {
+    const x = mg.l + p * pw;
+    ctx.fillText(p.toFixed(1), x, mg.t + pph + 14);
+  }
+  // Y ticks (magnitude, inverted label)
+  ctx.textAlign = 'right';
+  for (let m = mStart; m <= magHi; m += step) {
+    ctx.fillText(m.toFixed(step < 1 ? 1 : 0), mg.l - 5, toY(m) + 4);
+  }
+  // Axis labels
+  ctx.fillStyle = axC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(t.curveAxisX, mg.l + pw/2, h - 4);
+  ctx.save(); ctx.translate(13, mg.t + pph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText(t.curveAxisY, 0, 0); ctx.restore();
+
+  // Magnitude readout next to dot
+  ctx.fillStyle = dark ? 'rgba(210,230,255,0.9)' : 'rgba(20,20,100,0.9)';
+  ctx.font = 'bold 11px Arial';
+  const lblX = cx2 + (cx2 > mg.l + pw * 0.75 ? -8 : 8);
+  ctx.textAlign = cx2 > mg.l + pw * 0.75 ? 'right' : 'left';
+  ctx.fillText(`m=${curMag.toFixed(2)}`, lblX, cy2 - 10);
+}
+
+// ── MAIN DRAW CALL ────────────────────────────────────────────────────────────
+const starCanvas  = document.getElementById('starC');
+const curveCanvas = document.getElementById('curveC');
+const sCtx = starCanvas.getContext('2d');
+const cCtx = curveCanvas.getContext('2d');
+
+function drawAll() {
+  const drawFns = { algol: drawAlgol, deltacep: drawDeltaCep, mira: drawMira };
+  drawFns[currentStar](sCtx, phase, starCanvas.width, starCanvas.height, dark);
+  drawLightCurve(cCtx, phase, curveCanvas.width, curveCanvas.height, dark, currentStar);
+}
+
+// ── ANIMATION ─────────────────────────────────────────────────────────────────
+function tick(ts) {
+  if (lastTs !== null) {
+    const dt = (ts - lastTs) / 1000;
+    phase = (phase + dt * speed) % 1;
+    const curPh = ((phase % 1) + 1) % 1;
+    trail.push({ ph: curPh, mag: STARS[currentStar].lightCurve(curPh) });
+    if (trail.length > TRAIL_LEN) trail.shift();
+  }
+  lastTs = ts;
+  drawAll();
+  updateReadout();
+  if (animating) animId = requestAnimationFrame(tick);
+}
+
+function toggleAnim() {
+  animating = !animating;
+  if (animating) { lastTs = null; animId = requestAnimationFrame(tick); }
+  else { cancelAnimationFrame(animId); }
+  return animating;
+}
+
+// ── READOUT ───────────────────────────────────────────────────────────────────
+function updateReadout() {
+  const t = I18N[lang];
+  const cfg = STARS[currentStar];
+  const curPh = ((phase % 1) + 1) % 1;
+  document.getElementById('phaseDisp').textContent = `${t.phase}: ${curPh.toFixed(3)}`;
+  const days = curPh * cfg.period;
+  const timeStr = cfg.period >= 100
+    ? `${(days / 365.25).toFixed(2)} ${t.year}`
+    : `${t.day} ${days.toFixed(2)}`;
+  document.getElementById('timeDisp').textContent = timeStr;
+}
+
+// ── STAR SELECTION ────────────────────────────────────────────────────────────
+function selectStar(key) {
+  currentStar = key;
+  phase = 0;
+  trail = [];
+  lastTs = null;
+  updateInfoCard();
+  drawAll();
+  updateReadout();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.star === key));
+}
+
+function updateInfoCard() {
+  const cfg = STARS[currentStar];
+  const t   = I18N[lang];
+  document.getElementById('val-type').textContent   = lang==='he' ? cfg.typeHe    : cfg.typeEn;
+  document.getElementById('val-period').textContent = `${cfg.period} ${lang==='he' ? cfg.periodUnit : cfg.periodUnitEn}`;
+  document.getElementById('val-range').textContent  = `${cfg.magBright} – ${cfg.magFaint}`;
+  document.getElementById('val-const').textContent  = lang==='he' ? cfg.constHe   : cfg.constEn;
+  document.getElementById('star-desc').textContent  = lang==='he' ? cfg.descHe    : cfg.descEn;
+  document.getElementById('vis-ttl').textContent    = lang==='he' ? cfg.visTtlHe  : cfg.visTtlEn;
+  document.getElementById('vis-desc').textContent   = lang==='he' ? cfg.visDescHe : cfg.visDescEn;
+}
+
+// ── APPLY UI ──────────────────────────────────────────────────────────────────
+function applyUI() {
+  const t = I18N[lang];
+  document.getElementById('ttl-main').textContent    = t.main;
+  document.getElementById('ttl-sub').textContent     = t.sub;
+  document.getElementById('curve-ttl').textContent   = t.curveTtl;
+  document.getElementById('curve-desc').textContent  = t.curveDesc;
+  document.getElementById('playBtn').textContent     = animating ? t.pause : t.play;
+  document.getElementById('modeBtn').textContent     = dark ? t.light : t.dark;
+  document.getElementById('langBtn').textContent     = lang === 'he' ? 'EN' : 'עב';
+  document.getElementById('lbl-type').textContent    = t.lblType;
+  document.getElementById('lbl-period').textContent  = t.lblPer;
+  document.getElementById('lbl-range').textContent   = t.lblRange;
+  document.getElementById('lbl-const').textContent   = t.lblConst;
+  document.getElementById('spdLbl').childNodes[0].textContent = t.spd + ': ';
+  const spdOpts = document.getElementById('spdSel').options;
+  spdOpts[0].text=t.slow; spdOpts[1].text=t.normal; spdOpts[2].text=t.fast; spdOpts[3].text=t.vfast;
+  // tab labels
+  document.getElementById('tab-algol').textContent = t.tabAlgol;
+  document.getElementById('tab-dcep').textContent  = t.tabDcep;
+  document.getElementById('tab-mira').textContent  = t.tabMira;
+  updateInfoCard();
+  updateReadout();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  selectStar('algol');
+  applyUI();
+  drawAll();
+
+  document.getElementById('langBtn').addEventListener('click', () => {
+    lang = lang === 'he' ? 'en' : 'he';
+    document.documentElement.lang = lang;
+    document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
+    applyUI(); drawAll();
+  });
+
+  document.getElementById('modeBtn').addEventListener('click', () => {
+    dark = !dark;
+    document.body.classList.toggle('light', !dark);
+    applyUI(); drawAll();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    const playing = toggleAnim();
+    document.getElementById('playBtn').textContent = playing ? I18N[lang].pause : I18N[lang].play;
+    document.getElementById('playBtn').classList.toggle('active', playing);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    phase = 0; trail = []; lastTs = null;
+    drawAll(); updateReadout();
+  });
+
+  document.getElementById('spdSel').addEventListener('change', e => {
+    speed = parseFloat(e.target.value);
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.star === currentStar) return;
+      selectStar(btn.dataset.star);
+      applyUI();
+    });
+  });
+
+  // Draw loop even when paused (for subtle pulse animations)
+  function idleLoop() {
+    if (!animating) drawAll();
+    requestAnimationFrame(idleLoop);
+  }
+  requestAnimationFrame(idleLoop);
+});
+</script>
+</body>
+</html>
