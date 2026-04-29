@@ -21,6 +21,8 @@
       --sec-col:  #8899cc;
       --toggle-bg:#1e1e3a;
       --toggle-fg:#aab4cc;
+      --xlat-act: #c8a84a;
+      --xlat-bg:  #1e1e3a;
     }
     body.light {
       --bg:       #f7f3ec;
@@ -36,6 +38,8 @@
       --sec-col:  #4a5888;
       --toggle-bg:#e8e0cc;
       --toggle-fg:#5a5040;
+      --xlat-act: #8a6010;
+      --xlat-bg:  #e8e0cc;
     }
 
     body {
@@ -72,6 +76,7 @@
       left: 1.2rem;
       display: flex;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
     .ctrl-btn {
       background: var(--toggle-bg);
@@ -85,10 +90,47 @@
     }
     .ctrl-btn:hover { filter: brightness(1.15); }
 
+    /* ── Translation selector ── */
+    .xlat-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 0 auto 2rem;
+      max-width: 820px;
+      padding: 0 1rem;
+    }
+    .xlat-bar label {
+      font-size: 0.92rem;
+      color: var(--en-text);
+      margin-left: 0.6rem; /* RTL: appears on right */
+      align-self: center;
+      white-space: nowrap;
+    }
+    .xlat-btn {
+      background: var(--xlat-bg);
+      color: var(--toggle-fg);
+      border: 1px solid var(--border);
+      padding: 0.35rem 1rem;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border-radius: 0;
+    }
+    .xlat-btn:first-of-type { border-radius: 6px 0 0 6px; }
+    .xlat-btn:last-of-type  { border-radius: 0 6px 6px 0; }
+    .xlat-btn.active {
+      background: var(--src-bg);
+      color: var(--xlat-act);
+      border-color: var(--src-text);
+      font-weight: 600;
+      z-index: 1;
+    }
+    .xlat-btn:not(.active):hover { filter: brightness(1.12); }
+
     /* ── Intro ── */
     .intro {
       max-width: 820px;
-      margin: 0 auto 2.5rem;
+      margin: 0 auto 2rem;
       padding: 1.2rem 1.5rem;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -147,7 +189,6 @@
       padding: 0.18rem 0.7rem;
       margin-bottom: 0.85rem;
       letter-spacing: 0.04em;
-      font-style: normal;
     }
     .src-badge .he-src { }
     .src-badge .en-src { display: none; direction: ltr; }
@@ -175,7 +216,9 @@
       padding-top: 0.6rem;
       border-top: 1px solid var(--divider);
     }
-    .en-verse em { font-style: normal; color: var(--he-text); }
+    /* each named translation hidden by default; JS shows the active one */
+    .en-verse.jps, .en-verse.njps, .en-verse.koren { display: none; }
+    .en-verse.talmud-en { display: block; } /* Talmud: always show single translation */
 
     /* ── Footer ── */
     footer {
@@ -209,6 +252,14 @@
     <div class="en">Jewish sources — Bible, Talmud, Midrashim, works of Aggadah, Kabbalah, and Halacha — are filled and replete with matters of astronomy and the stars. We bring here but a small selection.</div>
   </div>
 
+  <!-- Translation selector -->
+  <div class="xlat-bar">
+    <button class="xlat-btn active" id="btn-jps"   onclick="setXlat('jps')">JPS 1917</button>
+    <button class="xlat-btn"        id="btn-njps"  onclick="setXlat('njps')">NJPS 1985</button>
+    <button class="xlat-btn"        id="btn-koren" onclick="setXlat('koren')">Koren</button>
+    <label id="xlat-label">תרגום</label>
+  </div>
+
   <!-- ══════════════════════════════
        תנ"ך / Bible
   ══════════════════════════════ -->
@@ -218,85 +269,112 @@
     <hr>
   </div>
 
+  <!-- Genesis 1:1 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">בראשית א א</span>
       <span class="en-src">Genesis 1:1</span>
     </div>
     <div class="he-verse">בְּרֵאשִׁית בָּרָא אֱלֹקִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ</div>
-    <div class="en-verse">In the beginning God created the heaven and the earth.</div>
+    <div class="en-verse jps">In the beginning God created the heaven and the earth.</div>
+    <div class="en-verse njps">When God began to create heaven and earth—</div>
+    <div class="en-verse koren">In the beginning God created the heavens and the earth.</div>
   </div>
 
+  <!-- Genesis 1:16 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">בראשית א טז</span>
       <span class="en-src">Genesis 1:16</span>
     </div>
     <div class="he-verse">וַיַּעַשׂ אֱלֹקִים אֶת שְׁנֵי הַמְּאֹרֹת הַגְּדֹלִים אֶת הַמָּאוֹר הַגָּדֹל לְמֶמְשֶׁלֶת הַיּוֹם וְאֶת הַמָּאוֹר הַקָּטֹן לְמֶמְשֶׁלֶת הַלַּיְלָה וְאֵת הַכּוֹכָבִים</div>
-    <div class="en-verse">And God made the two great lights: the greater light to rule the day, and the lesser light to rule the night; and the stars.</div>
+    <div class="en-verse jps">And God made the two great lights: the greater light to rule the day, and the lesser light to rule the night; and the stars.</div>
+    <div class="en-verse njps">God made the two great lights, the greater light to dominate the day and the lesser light to dominate the night, and the stars.</div>
+    <div class="en-verse koren">God made the two great lights — the greater light to rule the day and the lesser light to rule the night — and the stars.</div>
   </div>
 
+  <!-- Genesis 15:5 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">בראשית טו ה</span>
       <span class="en-src">Genesis 15:5</span>
     </div>
     <div class="he-verse">וַיּוֹצֵא אֹתוֹ הַחוּצָה וַיֹּאמֶר הַבֶּט נָא הַשָּׁמַיְמָה וּסְפֹר הַכּוֹכָבִים אִם תּוּכַל לִסְפֹּר אֹתָם וַיֹּאמֶר לוֹ כֹּה יִהְיֶה זַרְעֶךָ</div>
-    <div class="en-verse">And He brought him forth abroad, and said: 'Look now toward heaven, and count the stars, if thou be able to count them'; and He said unto him: 'So shall thy seed be.'</div>
+    <div class="en-verse jps">And He brought him forth abroad, and said: 'Look now toward heaven, and count the stars, if thou be able to count them'; and He said unto him: 'So shall thy seed be.'</div>
+    <div class="en-verse njps">He took him outside and said, "Look toward heaven and count the stars, if you are able to count them." And He added, "So shall your offspring be."</div>
+    <div class="en-verse koren">He brought him outside and said, "Look up at the sky and count the stars — if indeed you can count them." And He said to him, "So shall your offspring be."</div>
   </div>
 
+  <!-- Genesis 37:9 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">בראשית לז ט</span>
       <span class="en-src">Genesis 37:9</span>
     </div>
     <div class="he-verse">וַיַּחֲלֹם עוֹד חֲלוֹם אַחֵר וַיְסַפֵּר אֹתוֹ לְאֶחָיו וַיֹּאמֶר הִנֵּה חָלַמְתִּי חֲלוֹם עוֹד וְהִנֵּה הַשֶּׁמֶשׁ וְהַיָּרֵחַ וְאַחַד עָשָׂר כּוֹכָבִים מִשְׁתַּחֲוִים לִי</div>
-    <div class="en-verse">And he dreamed yet another dream, and told it to his brethren, and said: 'Behold, I have dreamed yet a dream; and, behold, the sun and the moon and eleven stars bowed down to me.'</div>
+    <div class="en-verse jps">And he dreamed yet another dream, and told it to his brethren, and said: 'Behold, I have dreamed yet a dream; and, behold, the sun and the moon and eleven stars bowed down to me.'</div>
+    <div class="en-verse njps">He dreamed another dream and told it to his brothers, saying, "Look, I have had another dream: And this time, the sun, the moon, and eleven stars were bowing down to me."</div>
+    <div class="en-verse koren">He had another dream, and told it to his brothers. "Look," he said, "I had another dream, and this time the sun, moon and eleven stars were bowing down to me."</div>
   </div>
 
+  <!-- Exodus 12:2 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">שמות יב ב</span>
       <span class="en-src">Exodus 12:2</span>
     </div>
     <div class="he-verse">הַחֹדֶשׁ הַזֶּה לָכֶם רֹאשׁ חֳדָשִׁים רִאשׁוֹן הוּא לָכֶם לְחָדְשֵׁי הַשָּׁנָה</div>
-    <div class="en-verse">This month shall be unto you the beginning of months; it shall be the first month of the year to you.</div>
+    <div class="en-verse jps">This month shall be unto you the beginning of months; it shall be the first month of the year to you.</div>
+    <div class="en-verse njps">This month shall mark for you the beginning of the months; it shall be the first of the months of the year for you.</div>
+    <div class="en-verse koren">This month shall be for you the first of months; it shall be for you the first month of the year.</div>
   </div>
 
+  <!-- Joel 3:4 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">יואל ג ד</span>
       <span class="en-src">Joel 3:4</span>
     </div>
     <div class="he-verse">הַשֶּׁמֶשׁ יֵהָפֵךְ לְחֹשֶׁךְ וְהַיָּרֵחַ לְדָם לִפְנֵי בּוֹא יוֹם ה' הַגָּדוֹל וְהַנּוֹרָא</div>
-    <div class="en-verse">The sun shall be turned into darkness, and the moon into blood, before the great and terrible day of the LORD come.</div>
+    <div class="en-verse jps">The sun shall be turned into darkness, and the moon into blood, before the great and terrible day of the LORD come.</div>
+    <div class="en-verse njps">The sun shall turn into darkness and the moon into blood, before the great and terrible day of the LORD comes.</div>
+    <div class="en-verse koren">The sun shall be turned to darkness, and the moon to blood, before the great and awesome day of the LORD comes.</div>
   </div>
 
+  <!-- Isaiah 40:26 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">ישעיהו מ כו</span>
       <span class="en-src">Isaiah 40:26</span>
     </div>
     <div class="he-verse">שְׂאוּ מָרוֹם עֵינֵיכֶם וּרְאוּ מִי בָרָא אֵלֶּה הַמּוֹצִיא בְמִסְפָּר צְבָאָם לְכֻלָּם בְּשֵׁם יִקְרָא מֵרֹב אוֹנִים וְאַמִּיץ כֹּחַ אִישׁ לֹא נֶעְדָּר</div>
-    <div class="en-verse">Lift up your eyes on high, and see: who hath created these? He that bringeth out their host by number, He calleth them all by name; by the greatness of His might, and for that He is strong in power, not one faileth.</div>
+    <div class="en-verse jps">Lift up your eyes on high, and see: who hath created these? He that bringeth out their host by number, He calleth them all by name; by the greatness of His might, and for that He is strong in power, not one faileth.</div>
+    <div class="en-verse njps">Lift high your eyes and see: Who created these? He who sends out their host by count, Who calls them each by name: Because of His great might and vast power, not one fails to appear.</div>
+    <div class="en-verse koren">Lift up your eyes on high and see who has created these things, who brings out their host by number; He calls them all by name; by the greatness of His might and the strength of His power, not one fails to appear.</div>
   </div>
 
+  <!-- Job 9:9 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">איוב ט ט</span>
       <span class="en-src">Job 9:9</span>
     </div>
     <div class="he-verse">עֹשֶׂה עָשׁ כְּסִיל וְכִימָה וְחַדְרֵי תֵמָן</div>
-    <div class="en-verse">Who maketh the Bear, Orion, and the Pleiades, and the chambers of the south.</div>
+    <div class="en-verse jps">Who maketh the Bear, Orion, and the Pleiades, and the chambers of the south.</div>
+    <div class="en-verse njps">He made the Bear and Orion, the Pleiades, and the chambers of the south wind.</div>
+    <div class="en-verse koren">Who made the Bear, Orion, and the Pleiades, and the chambers of the south.</div>
   </div>
 
+  <!-- Daniel 12:3 -->
   <div class="quote-card">
     <div class="src-badge">
       <span class="he-src">דניאל יב ג</span>
       <span class="en-src">Daniel 12:3</span>
     </div>
     <div class="he-verse">וְהַמַּשְׂכִּלִים יַזְהִרוּ כְּזֹהַר הָרָקִיעַ וּמַצְדִּיקֵי הָרַבִּים כַּכּוֹכָבִים לְעוֹלָם וָעֶד</div>
-    <div class="en-verse">And they that are wise shall shine as the brightness of the firmament; and they that turn the many to righteousness as the stars for ever and ever.</div>
+    <div class="en-verse jps">And they that are wise shall shine as the brightness of the firmament; and they that turn the many to righteousness as the stars for ever and ever.</div>
+    <div class="en-verse njps">And the knowledgeable will be radiant like the bright expanse of sky, and those who lead the many to righteousness will be like the stars for ever and ever.</div>
+    <div class="en-verse koren">The wise shall shine like the brightness of the sky, and those who lead the many to righteousness shall be like the stars for ever and ever.</div>
   </div>
 
   <!-- ══════════════════════════════
@@ -314,7 +392,7 @@
       <span class="en-src">Mishnah Yoma 3:2</span>
     </div>
     <div class="he-verse">פַּעַם אַחַת עָלָה מְאוֹר הַלְּבָנָה וְדִמּוּ שֶׁהֵאִיר מִזְרָח</div>
-    <div class="en-verse">Once the light of the moon rose and they thought that the eastern sky had grown light [with dawn].</div>
+    <div class="en-verse talmud-en">Once the light of the moon rose and they thought that the eastern sky had grown light [with dawn].</div>
   </div>
 
   <div class="quote-card">
@@ -323,45 +401,70 @@
       <span class="en-src">Horayot 10a</span>
     </div>
     <div class="he-verse">כּוֹכָב אֶחָד לְשִׁבְעִים שָׁנָה עוֹלֶה וּמַתְעֶה אֶת הַסַּפָּנִים</div>
-    <div class="en-verse">A star rises once in seventy years and leads the sailors astray.</div>
+    <div class="en-verse talmud-en">A star rises once in seventy years and leads the sailors astray.</div>
   </div>
 
 </main>
 
-<footer>
+<footer id="footer-line">
   <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" rel="noopener">הבט נא השמיימה / Look Toward Heaven</a>
   &nbsp;·&nbsp; גדי איידלהייט / Gadi Eidelheit
-  &nbsp;·&nbsp; תרגום אנגלי: JPS 1917
+  &nbsp;·&nbsp; <span id="footer-xlat">תרגום: JPS 1917</span>
 </footer>
 
 <script>
   let lang  = 'he';
   let theme = 'dark';
+  let xlat  = 'jps';
+
+  const XLAT_LABELS = {
+    jps:   { he: 'תרגום: JPS 1917',  en: 'Translation: JPS 1917'  },
+    njps:  { he: 'תרגום: NJPS 1985', en: 'Translation: NJPS 1985' },
+    koren: { he: 'תרגום: קורן',       en: 'Translation: Koren'     },
+  };
 
   const STRINGS = {
     he: {
-      main:   'מהמקורות',
-      sub:    'מקורות יהודים על השמיים והכוכבים',
-      tanakh: 'תנ"ך',
-      talmud: 'תלמוד',
-      langBtn:'EN',
+      main:    'מהמקורות',
+      sub:     'מקורות יהודים על השמיים והכוכבים',
+      tanakh:  'תנ"ך',
+      talmud:  'תלמוד',
+      langBtn: 'EN',
+      xlatLbl: 'תרגום',
     },
     en: {
-      main:   'From the Sources',
-      sub:    'Jewish Sources on the Heavens and Stars',
-      tanakh: 'Bible',
-      talmud: 'Talmud',
-      langBtn:'עב',
+      main:    'From the Sources',
+      sub:     'Jewish Sources on the Heavens and Stars',
+      tanakh:  'Bible',
+      talmud:  'Talmud',
+      langBtn: 'עב',
+      xlatLbl: 'Translation',
     }
   };
 
+  function setXlat(v) {
+    xlat = v;
+    // hide all named translations, show selected
+    document.querySelectorAll('.en-verse.jps, .en-verse.njps, .en-verse.koren').forEach(el => {
+      el.style.display = el.classList.contains(v) ? 'block' : 'none';
+    });
+    // update button states
+    ['jps','njps','koren'].forEach(k => {
+      document.getElementById('btn-' + k).classList.toggle('active', k === v);
+    });
+    // update footer label
+    document.getElementById('footer-xlat').textContent = XLAT_LABELS[v][lang];
+  }
+
   function applyLang() {
     const s = STRINGS[lang];
-    document.getElementById('ttl-main').textContent  = s.main;
-    document.getElementById('ttl-sub').textContent   = s.sub;
-    document.getElementById('sec-tanakh').textContent = s.tanakh;
-    document.getElementById('sec-talmud').textContent = s.talmud;
-    document.getElementById('lang-btn').textContent  = s.langBtn;
+    document.getElementById('ttl-main').textContent   = s.main;
+    document.getElementById('ttl-sub').textContent    = s.sub;
+    document.getElementById('sec-tanakh').textContent  = s.tanakh;
+    document.getElementById('sec-talmud').textContent  = s.talmud;
+    document.getElementById('lang-btn').textContent   = s.langBtn;
+    document.getElementById('xlat-label').textContent = s.xlatLbl;
+    document.getElementById('footer-xlat').textContent = XLAT_LABELS[xlat][lang];
     document.documentElement.lang = lang;
     document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
     document.body.classList.toggle('en', lang === 'en');
@@ -378,6 +481,8 @@
     document.getElementById('theme-btn').textContent = theme === 'dark' ? '☀' : '☾';
   }
 
+  // init
+  setXlat('jps');
   applyLang();
 </script>
 </body>
