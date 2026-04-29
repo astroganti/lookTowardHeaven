@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>צבעי כוכבים ושבילי כוכבים | Look Toward Heaven</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080818;
+      color: #dde0f0;
+      font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+      font-size: 1.07rem;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    body.light { background: #f0f0f8; color: #1a1a2e; }
+    header {
+      text-align: center;
+      padding: 1.4rem 1rem 0.6rem;
+      border-bottom: 1px solid #1e1e3e;
+    }
+    body.light header { border-color: #c0c0d8; }
+    header h1 {
+      font-size: clamp(1.3rem, 3vw, 1.85rem);
+      color: #6688ff;
+      margin-bottom: 0.15rem;
+    }
+    body.light header h1 { color: #3344cc; }
+    header .subtitle { font-size: 0.92rem; color: #7070a0; }
+    .top-controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.7rem;
+    }
+    button {
+      background: #0f0f24;
+      border: 1px solid #2a2a4a;
+      color: #dde0f0;
+      padding: 0.3rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    body.light button { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
+    button:hover { background: #2a2a4a; }
+    body.light button:hover { background: #e0e0f0; }
+    button.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+    .viz-container {
+      display: flex;
+      gap: 1.2rem;
+      padding: 0.8rem 1rem 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .panel {
+      background: #0c0c20;
+      border: 1px solid #1e1e3e;
+      border-radius: 8px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    body.light .panel { background: #ffffff; border-color: #c0c0d8; }
+    .panel h2 { font-size: clamp(1.05rem, 2.2vw, 1.25rem); text-align: center; }
+    canvas { display: block; border-radius: 5px; max-width: 100%; }
+    .info-box {
+      min-height: 3.8rem;
+      background: #0f0f24;
+      border: 1px solid #1e1e3e;
+      border-radius: 5px;
+      padding: 0.45rem 0.7rem;
+      width: 100%;
+      font-size: 0.92rem;
+    }
+    body.light .info-box { background: #f8f8ff; border-color: #c0c0d8; }
+    .info-box .star-name { font-weight: bold; font-size: 0.98rem; }
+    .info-box .dim { color: #7070a0; margin-top: 0.15rem; font-size: 0.88rem; }
+    body.light .info-box .dim { color: #5555aa; }
+    .ctrl-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      align-items: center;
+    }
+    .ctrl-row label { font-size: 0.9rem; color: #7070a0; display: flex; align-items: center; gap: 0.3rem; }
+    body.light .ctrl-row label { color: #5555aa; }
+    select {
+      background: #0f0f24;
+      border: 1px solid #2a2a4a;
+      color: #dde0f0;
+      padding: 0.2rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    body.light select { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
+
+    /* ── MAIN-SEQUENCE PANEL ── */
+    .ms-panel {
+      margin: 0 1rem 1.5rem;
+      background: #0c0c20;
+      border: 1px solid #1e1e3e;
+      border-radius: 8px;
+      padding: 1rem 1.2rem 1.2rem;
+    }
+    body.light .ms-panel { background: #ffffff; border-color: #c0c0d8; }
+    .ms-panel > h2 {
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      text-align: center;
+      margin-bottom: 0.9rem;
+    }
+    .ms-inner {
+      display: flex;
+      gap: 1.4rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .ms-col { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .ms-col.ctrl { min-width: 190px; max-width: 230px; width: 100%; }
+    .ms-col.props { min-width: 190px; max-width: 250px; width: 100%; }
+    .ms-mass-display {
+      font-size: 1.45rem;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .ms-mass-lbl { font-size: 0.88rem; color: #7070a0; }
+    body.light .ms-mass-lbl { color: #5555aa; }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: linear-gradient(to left,
+        #9bb0ff 0%, #aabfff 14%, #d0d8ff 28%, #f8f7ff 42%,
+        #fff4ea 57%, #ffd2a1 72%, #ff9966 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #5577ff;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(85,119,255,0.6);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #5577ff;
+      cursor: pointer;
+    }
+    .ms-sp-badge {
+      font-size: 1.7rem;
+      font-weight: bold;
+      padding: 0.25rem 1rem;
+      border-radius: 7px;
+      text-align: center;
+      letter-spacing: 0.06em;
+      transition: background 0.35s, color 0.35s;
+      min-width: 90px;
+    }
+    .ms-presets {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .ms-presets button { font-size: 0.8rem; padding: 0.2rem 0.55rem; }
+    .ms-prop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.8rem;
+      font-size: 0.92rem;
+      padding: 0.25rem 0;
+      border-bottom: 1px solid #1e1e3e;
+      width: 100%;
+    }
+    body.light .ms-prop-row { border-color: #e0e0f0; }
+    .ms-prop-row .lbl { color: #7070a0; white-space: nowrap; }
+    body.light .ms-prop-row .lbl { color: #5555aa; }
+    .ms-prop-row .val { font-weight: bold; font-size: 0.98rem; white-space: nowrap; }
+
+    footer {
+      text-align: center;
+      padding: 0.9rem;
+      font-size: 0.88rem;
+      color: #7070a0;
+      border-top: 1px solid #1e1e3e;
+    }
+    body.light footer { border-color: #c0c0d8; }
+    footer a { color: #6688ff; text-decoration: none; }
+    body.light footer a { color: #3344cc; }
+    .panel-desc {
+      font-size: 0.88rem;
+      color: #8080aa;
+      text-align: center;
+      line-height: 1.55;
+      max-width: 390px;
+      padding: 0 0.3rem;
+    }
+    body.light .panel-desc { color: #5555aa; }
+    .panel-desc a, .ms-desc a { color: #6688ff; text-decoration: none; }
+    .panel-desc a:hover, .ms-desc a:hover { text-decoration: underline; }
+    body.light .panel-desc a, body.light .ms-desc a { color: #3344cc; }
+    .ms-desc {
+      font-size: 0.88rem;
+      color: #8080aa;
+      line-height: 1.55;
+      max-width: 800px;
+      margin: -0.2rem auto 0.4rem;
+      text-align: center;
+      padding: 0 0.5rem;
+    }
+    body.light .ms-desc { color: #5555aa; }
+    @media (max-width: 580px) {
+      .panel { padding: 0.65rem; }
+      .ms-panel { margin: 0 0.5rem 1.2rem; padding: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="ttl-main">צבעי כוכבים ושבילי כוכבים</h1>
+    <div class="subtitle" id="ttl-sub">דיאגרמת הרצשפרונג–ראסל · שבילי כוכבים סביב הצפון השמיימי</div>
+  </header>
+
+  <div class="top-controls">
+    <button id="langBtn">EN</button>
+    <button id="modeBtn">☀️ בהיר</button>
+  </div>
+
+  <div class="viz-container">
+    <div class="panel">
+      <h2 id="hr-ttl">דיאגרמת הרצשפרונג–ראסל</h2>
+      <p class="panel-desc" id="hr-desc">הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחץ על כוכב לפרטיו.</p>
+      <canvas id="hrC" width="420" height="420"></canvas>
+      <div class="info-box" id="hrInfo"><div class="dim" id="hrHint">לחץ על כוכב לפרטים</div></div>
+    </div>
+
+    <div class="panel">
+      <h2 id="tr-ttl">שבילי כוכבים</h2>
+      <p class="panel-desc" id="tr-desc">בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני מצלמים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולריס מציירים קשתות קצרות, הרחוקים — ארוכות.</p>
+      <canvas id="trC" width="420" height="420"></canvas>
+      <div class="info-box" id="trInfo">
+        <div class="dim" id="lstDisp">זמן כוכבים מקומי: --:--</div>
+      </div>
+      <div class="ctrl-row">
+        <label id="expLbl">חשיפה:
+          <select id="expSel">
+            <option value="1">שעה אחת</option>
+            <option value="2">2 שעות</option>
+            <option value="4" selected>4 שעות</option>
+            <option value="8">8 שעות</option>
+          </select>
+        </label>
+        <button id="playBtn">▶ הפעל</button>
+        <label id="spdLbl">מהירות:
+          <select id="spdSel">
+            <option value="100">100×</option>
+            <option value="500" selected>500×</option>
+            <option value="1500">1500×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN-SEQUENCE SIMULATOR ── -->
+  <div class="ms-panel">
+    <h2 id="ms-ttl">כוכב בסדרה הראשית — שנה את המסה</h2>
+    <p class="ms-desc" id="ms-desc">כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גרור את המחוון לשינוי המסה וראה כיצד טמפרטורה, זוהר, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלך ממוקם בסדרה.</p>
+    <div class="ms-inner">
+
+      <!-- slider column -->
+      <div class="ms-col ctrl">
+        <div class="ms-mass-lbl" id="ms-mass-lbl">מסה (יחידות מסת השמש):</div>
+        <div class="ms-mass-display"><span id="ms-mass-num">1.00</span> M<sub>☉</sub></div>
+        <input type="range" id="msSlider" min="0" max="1000" value="382" step="1">
+        <div class="ms-sp-badge" id="ms-sp-badge">G2V</div>
+        <div class="ms-presets" id="ms-presets">
+          <button data-mass="0.12">פרוקסימה</button>
+          <button data-mass="0.5">61 Cyg</button>
+          <button data-mass="1" id="pre-sun">השמש ☉</button>
+          <button data-mass="2.1">סיריוס</button>
+          <button data-mass="17">ריגל</button>
+        </div>
+      </div>
+
+      <!-- star canvas -->
+      <canvas id="msC" width="340" height="230"></canvas>
+
+      <!-- properties column -->
+      <div class="ms-col props">
+        <div class="ms-prop-row">
+          <span class="lbl" id="ms-lbl-t">טמפרטורה</span>
+          <span class="val" id="ms-val-t">—</span>
+        </div>
+        <div class="ms-prop-row">
+          <span class="lbl" id="ms-lbl-l">זוהר</span>
+          <span class="val" id="ms-val-l">—</span>
+        </div>
+        <div class="ms-prop-row">
+          <span class="lbl" id="ms-lbl-r">רדיוס</span>
+          <span class="val" id="ms-val-r">—</span>
+        </div>
+        <div class="ms-prop-row">
+          <span class="lbl" id="ms-lbl-life">אורך חיים</span>
+          <span class="val" id="ms-val-life">—</span>
+        </div>
+        <div class="ms-prop-row">
+          <span class="lbl" id="ms-lbl-mv">Mv</span>
+          <span class="val" id="ms-val-mv">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven</a> — גדי איידלהייט
+  </footer>
+
+<script>
+// ── I18N ────────────────────────────────────────────────────────────────────
+const T = {
+  he: {
+    main:'צבעי כוכבים ושבילי כוכבים',
+    sub:'דיאגרמת הרצשפרונג–ראסל · שבילי כוכבים סביב הצפון השמיימי',
+    hrTtl:'דיאגרמת הרצשפרונג–ראסל',
+    trTtl:'שבילי כוכבים',
+    msTtl:'כוכב בסדרה הראשית — שנה את המסה',
+    hint:'לחץ על כוכב לפרטים',
+    lst:'זמן כוכבים מקומי',
+    exp:'חשיפה', play:'▶ הפעל', pause:'⏸ עצור', spd:'מהירות',
+    light:'☀️ בהיר', dark:'🌙 כהה',
+    temp:'טמפ׳', mv:'בהירות מוחלטת', dist:'מרחק',
+    lum:'זוהר', sp:'סוג ספקטרלי', ly:'שנות אור', lsun:'L☉',
+    mainseq:'סדרה ראשית', giants:'ענקים', supergiants:'ספר-ענקים', wd:'ננסים לבנים',
+    exp1:'שעה אחת', exp2:'2 שעות', exp4:'4 שעות', exp8:'8 שעות',
+    msMassLbl:'מסה (יחידות מסת השמש):',
+    msTemp:'טמפרטורה', msLum:'זוהר', msRad:'רדיוס', msLife:'אורך חיים', msMv:'Mv',
+    preSun:'השמש ☉', preProx:'פרוקסימה', preSir:'סיריוס', preRig:'ריגל',
+    notToScale:'(לא לפי קנה מידה)',
+    markerLbl:'הכוכב שלך',
+    hrDesc:'הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחץ על כוכב לפרטיו. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">קרא עוד על הסדרה הראשית ←</a>',
+    trDesc:'בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני מצלמים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולריס מציירים קשתות קצרות, הרחוקים — ארוכות.',
+    msDesc:'כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גרור את המחוון לשינוי המסה וראה כיצד טמפרטורה, זוהר, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלך ממוקם בסדרה.',
+  },
+  en: {
+    main:'Star Colors and Star Trails',
+    sub:'Hertzsprung–Russell Diagram · Star Trails around the North Celestial Pole',
+    hrTtl:'Hertzsprung–Russell Diagram',
+    trTtl:'Star Trails',
+    msTtl:'Main-Sequence Star — Change the Mass',
+    hint:'Click a star for details',
+    lst:'Local Sidereal Time',
+    exp:'Exposure', play:'▶ Play', pause:'⏸ Pause', spd:'Speed',
+    light:'☀️ Light', dark:'🌙 Dark',
+    temp:'Temp', mv:'Abs. Magnitude', dist:'Distance',
+    lum:'Luminosity', sp:'Spectral Type', ly:'ly', lsun:'L☉',
+    mainseq:'Main Sequence', giants:'Giants', supergiants:'Supergiants', wd:'White Dwarfs',
+    exp1:'1 hour', exp2:'2 hours', exp4:'4 hours', exp8:'8 hours',
+    msMassLbl:'Mass (solar masses):',
+    msTemp:'Temperature', msLum:'Luminosity', msRad:'Radius', msLife:'Lifetime', msMv:'Mv',
+    preSun:'Sun ☉', preProx:'Proxima', preSir:'Sirius', preRig:'Rigel',
+    notToScale:'(not to scale)',
+    markerLbl:'Your star',
+    hrDesc:'The diagram plots each star\'s temperature (x-axis, hot on left) against its absolute brightness (y-axis, bright at top). Most stars fall along the Main Sequence diagonal — hot, luminous blue stars at top-left; cool, faint red dwarfs at bottom-right. Click any star for details. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">Read more about the Main Sequence →</a>',
+    trDesc:'In a long-exposure photo, stars near the North Celestial Pole trace circular arcs of light — star trails — caused by Earth\'s rotation. Stars close to Polaris draw short arcs; stars farther from the pole draw longer ones.',
+    msDesc:'Main-sequence stars fuse hydrogen in their cores. More massive stars burn hotter and far brighter — but exhaust their fuel faster, giving them much shorter lives. Drag the slider to change mass and watch temperature, luminosity, radius, and spectral type update. The diamond marker on the H-R diagram tracks the star\'s exact position.',
+  }
+};
+
+// ── SPECTRAL COLOR ───────────────────────────────────────────────────────────
+function spColor(sp) {
+  const c = { O:'#9bb0ff', B:'#aabfff', A:'#d0d8ff', F:'#f8f7ff',
+               G:'#fff4ea', K:'#ffd2a1', M:'#ff9966', D:'#ccddff' };
+  return c[sp[0].toUpperCase()] || '#ffffff';
+}
+
+// ── STAR DATA ────────────────────────────────────────────────────────────────
+const HR = [
+  {he:'השמש',          en:'Sun',            sp:'G2V',    T:5778,  Mv:4.83,  dist:0},
+  {he:'סיריוס',        en:'Sirius',          sp:'A1V',    T:9940,  Mv:1.42,  dist:8.6},
+  {he:'וגה',           en:'Vega',            sp:'A0V',    T:9600,  Mv:0.58,  dist:25},
+  {he:'אלטאיר',        en:'Altair',          sp:'A7V',    T:7550,  Mv:2.20,  dist:17},
+  {he:'פרוקציון',      en:'Procyon',         sp:'F5IV',   T:6530,  Mv:2.66,  dist:11},
+  {he:'פומלהאוט',      en:'Fomalhaut',       sp:'A3V',    T:8590,  Mv:1.74,  dist:25},
+  {he:'קסטור',         en:'Castor',          sp:'A1V',    T:8840,  Mv:0.59,  dist:52},
+  {he:'α קנטאורי A',   en:'α Cen A',         sp:'G2V',    T:5790,  Mv:4.38,  dist:4.4},
+  {he:'טאו קיטוס',     en:'Tau Ceti',        sp:'G8V',    T:5344,  Mv:5.68,  dist:11.9},
+  {he:'61 ברבור A',    en:'61 Cyg A',        sp:'K5V',    T:4526,  Mv:7.49,  dist:11.4},
+  {he:'ארקטורוס',      en:'Arcturus',        sp:'K1III',  T:4290,  Mv:-0.30, dist:37},
+  {he:'קפלה',          en:'Capella',         sp:'G5III',  T:4940,  Mv:-0.48, dist:43},
+  {he:'פולוקס',        en:'Pollux',          sp:'K0III',  T:4865,  Mv:1.09,  dist:34},
+  {he:'אלדברן',        en:'Aldebaran',       sp:'K5III',  T:3910,  Mv:-0.63, dist:65},
+  {he:'מירה',          en:'Mira',            sp:'M7III',  T:3150,  Mv:0.9,   dist:420},
+  {he:'ריגל',          en:'Rigel',           sp:'B8Ia',   T:12100, Mv:-7.84, dist:860},
+  {he:'בלטריקס',       en:'Bellatrix',       sp:'B2III',  T:21700, Mv:-2.72, dist:240},
+  {he:'ספיקה',         en:'Spica',           sp:'B1V',    T:25300, Mv:-3.55, dist:250},
+  {he:'רגולוס',        en:'Regulus',         sp:'B7V',    T:12460, Mv:-0.52, dist:79},
+  {he:'אקרנר',         en:'Achernar',        sp:'B6V',    T:14000, Mv:-2.77, dist:140},
+  {he:'אלניטק',        en:'Alnitak',         sp:'O9Ib',   T:29500, Mv:-5.26, dist:800},
+  {he:'מינטקה',        en:'Mintaka',         sp:'O9II',   T:32000, Mv:-4.99, dist:900},
+  {he:'אלנילאם',       en:'Alnilam',         sp:'B0Ia',   T:27500, Mv:-6.37, dist:1340},
+  {he:'קנופוס',        en:'Canopus',         sp:'F0Ib',   T:7400,  Mv:-5.71, dist:310},
+  {he:'דנב',           en:'Deneb',           sp:'A2Ia',   T:8525,  Mv:-8.73, dist:2600},
+  {he:'בטלגוז',        en:'Betelgeuse',      sp:'M1Ia',   T:3500,  Mv:-5.14, dist:700},
+  {he:'אנטרס',         en:'Antares',         sp:'M1Ib',   T:3400,  Mv:-5.28, dist:550},
+  {he:'כוכב ברנרד',    en:"Barnard's Star",  sp:'M4V',    T:3134,  Mv:13.22, dist:5.96},
+  {he:'פרוקסימה',      en:'Proxima Cen',     sp:'M5V',    T:2900,  Mv:15.49, dist:4.24},
+  {he:'סיריוס B',      en:'Sirius B',        sp:'DA',     T:25200, Mv:11.18, dist:8.6, wd:true},
+];
+
+const HR_LABELED = new Set(['Sun','Sirius','Vega','Betelgeuse','Rigel','Antares',
+  'Deneb',"Barnard's Star",'Sirius B','Canopus','Arcturus','Procyon']);
+
+const TRAIL = [
+  {he:'פולריס',   en:'Polaris',   ra:37.95,  dec:89.26, mag:1.97, sp:'F7'},
+  {he:'כוכב',     en:'Kochab',    ra:222.68, dec:74.16, mag:2.08, sp:'K4'},
+  {he:'פרקד',     en:'Pherkad',   ra:230.18, dec:71.83, mag:3.05, sp:'A3'},
+  {he:'שדר',      en:'Schedar',   ra:10.13,  dec:56.54, mag:2.23, sp:'K0'},
+  {he:'קפ',       en:'Caph',      ra:2.29,   dec:59.15, mag:2.27, sp:'F2'},
+  {he:'נבי',      en:'Navi',      ra:14.18,  dec:60.72, mag:2.47, sp:'B0'},
+  {he:'רוחבה',    en:'Ruchbah',   ra:21.45,  dec:60.24, mag:2.68, sp:'A5'},
+  {he:'סגין',     en:'Segin',     ra:28.60,  dec:63.67, mag:3.38, sp:'B3'},
+  {he:'דובהה',    en:'Dubhe',     ra:165.93, dec:61.75, mag:1.79, sp:'K0'},
+  {he:'מרק',      en:'Merak',     ra:165.46, dec:56.38, mag:2.37, sp:'A1'},
+  {he:'פקדה',     en:'Phecda',    ra:178.46, dec:53.69, mag:2.44, sp:'A0'},
+  {he:'מגרז',     en:'Megrez',    ra:183.86, dec:57.03, mag:3.31, sp:'A3'},
+  {he:'אליות',    en:'Alioth',    ra:193.51, dec:55.96, mag:1.77, sp:'A0'},
+  {he:'מיזר',     en:'Mizar',     ra:200.98, dec:54.93, mag:2.27, sp:'A2'},
+  {he:'אלקאיד',   en:'Alkaid',    ra:206.89, dec:49.31, mag:1.86, sp:'B3'},
+  {he:'מירפק',    en:'Mirfak',    ra:51.08,  dec:49.86, mag:1.79, sp:'F5'},
+  {he:'קפלה',     en:'Capella',   ra:79.17,  dec:45.99, mag:0.08, sp:'G5'},
+  {he:'דנב',      en:'Deneb',     ra:310.36, dec:45.28, mag:1.25, sp:'A2'},
+  {he:'וגה',      en:'Vega',      ra:279.23, dec:38.78, mag:0.03, sp:'A0'},
+  {he:'ארקטורוס', en:'Arcturus',  ra:213.92, dec:19.18, mag:-0.05,sp:'K1'},
+  {he:'רגולוס',   en:'Regulus',   ra:152.09, dec:11.97, mag:1.35, sp:'B7'},
+  {he:'פרוקציון', en:'Procyon',   ra:114.83, dec:5.23,  mag:0.34, sp:'F5'},
+];
+
+// ── UTILITIES ────────────────────────────────────────────────────────────────
+function hexAlpha(hex, alpha) {
+  return hex + Math.round(alpha * 255).toString(16).padStart(2,'0');
+}
+
+function computeLST() {
+  const lon = 34.78;
+  const days = (Date.now() - Date.UTC(2000,0,1,12)) / 86400000;
+  const gmst = (280.46061837 + 360.98564724 * days) % 360;
+  return ((gmst + lon) % 360 + 360) % 360;
+}
+
+// ── MAIN-SEQUENCE PHYSICS ────────────────────────────────────────────────────
+function massToProps(M) {
+  // Luminosity (L/Lsun) — piecewise power law
+  let L;
+  if      (M < 0.43) L = 0.23 * Math.pow(M, 2.3);
+  else if (M < 2)    L = Math.pow(M, 4);
+  else if (M < 20)   L = 1.4 * Math.pow(M, 3.5);
+  else               L = 32000 * M;
+
+  // Radius (R/Rsun)
+  const R = M < 1 ? Math.pow(M, 0.8) : Math.pow(M, 0.57);
+
+  // Effective temperature from Stefan-Boltzmann: T = T☉ × L^0.25 / R^0.5
+  const Teff = 5778 * Math.pow(L, 0.25) / Math.pow(R, 0.5);
+
+  // Absolute visual magnitude
+  const Mv = 4.83 - 2.5 * Math.log10(L);
+
+  // Main-sequence lifetime ≈ 10 Gyr × M / L
+  const life = 10 * M / L;
+
+  return { L, R, Teff, Mv, life };
+}
+
+function tempToSpType(Teff) {
+  // Returns e.g. "G2V"
+  const bands = [
+    ['O', 30000, 52000],
+    ['B', 10000, 30000],
+    ['A', 7500,  10000],
+    ['F', 6000,  7500],
+    ['G', 5200,  6000],
+    ['K', 3700,  5200],
+    ['M', 2400,  3700],
+  ];
+  for (const [cls, lo, hi] of bands) {
+    if (Teff >= lo) {
+      const sub = Math.min(9, Math.max(0, Math.round(9 * (hi - Teff) / (hi - lo))));
+      return cls + sub + 'V';
+    }
+  }
+  return 'M9V';
+}
+
+// Logarithmic slider ↔ mass conversion (0.08 – 60 Msun)
+const MS_MIN = 0.08, MS_MAX = 60;
+function sliderToMass(v) { return MS_MIN * Math.pow(MS_MAX / MS_MIN, v / 1000); }
+function massToSlider(M) { return Math.round(1000 * Math.log(M / MS_MIN) / Math.log(MS_MAX / MS_MIN)); }
+
+// ── H-R DIAGRAM ──────────────────────────────────────────────────────────────
+class HRDiagram {
+  constructor(canvas) {
+    this.c = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.lang = 'he';
+    this.dark = true;
+    this.selected = null;
+    this.hovered = null;
+    this.massMarker = null;  // {T, Mv} set by MainSequenceSim
+    this.mg = {t:22, r:18, b:52, l:52};
+    this.Tlo = 2200; this.Thi = 42000;
+    this.Mlo = -10;  this.Mhi = 16;
+    this._buildPos();
+    this._events();
+    this.draw();
+  }
+
+  _buildPos() {
+    const {t,r,b,l} = this.mg;
+    const pw = this.c.width-l-r, ph = this.c.height-t-b;
+    this.stars = HR.map(s => {
+      const xf = 1-(Math.log10(s.T)-Math.log10(this.Tlo))/(Math.log10(this.Thi)-Math.log10(this.Tlo));
+      const yf = (s.Mv-this.Mlo)/(this.Mhi-this.Mlo);
+      const x = l + xf*pw, y = t + yf*ph;
+      const lum = Math.pow(10,(4.83-s.Mv)/2.5);
+      const rad = s.wd ? 3 : Math.max(3, Math.min(11, 2.5+2*Math.log10(lum+1)));
+      return {...s, x, y, rad, lum};
+    });
+  }
+
+  _tx(Tv){ const {l,r}=this.mg; const pw=this.c.width-l-r;
+    return l+(1-(Math.log10(Tv)-Math.log10(this.Tlo))/(Math.log10(this.Thi)-Math.log10(this.Tlo)))*pw; }
+  _ty(Mv){ const {t,b}=this.mg; const ph=this.c.height-t-b;
+    return t+(Mv-this.Mlo)/(this.Mhi-this.Mlo)*ph; }
+
+  _events() {
+    this.c.addEventListener('mousemove', e => {
+      const {mx,my} = this._mouse(e);
+      const h = this._hit(mx,my);
+      if (h !== this.hovered) { this.hovered=h; this.c.style.cursor=h?'pointer':'default'; this.draw(); }
+    });
+    this.c.addEventListener('click', e => {
+      const {mx,my} = this._mouse(e);
+      const h = this._hit(mx,my);
+      this.selected = h===this.selected ? null : h;
+      this.draw(); this._info();
+    });
+    this.c.addEventListener('mouseleave', () => { this.hovered=null; this.c.style.cursor='default'; this.draw(); });
+  }
+  _mouse(e){ const rc=this.c.getBoundingClientRect();
+    return {mx:(e.clientX-rc.left)*(this.c.width/rc.width), my:(e.clientY-rc.top)*(this.c.height/rc.height)}; }
+  _hit(mx,my){ for(const s of this.stars){ const d=(s.x-mx)**2+(s.y-my)**2; if(d<=(s.rad+5)**2) return s; } return null; }
+
+  setMassMarker(Teff, Mv) {
+    this.massMarker = { T: Teff, Mv };
+    this.draw();
+  }
+
+  _info() {
+    const el = document.getElementById('hrInfo');
+    const t = T[this.lang];
+    if (!this.selected) { el.innerHTML=`<div class="dim">${t.hint}</div>`; return; }
+    const s = this.selected;
+    const nm = this.lang==='he' ? s.he : s.en;
+    const lum = s.lum >= 1000 ? (s.lum/1000).toFixed(0)+'k '+t.lsun
+      : s.lum >= 1 ? s.lum.toFixed(s.lum<10?2:1)+' '+t.lsun
+      : s.lum.toExponential(1)+' '+t.lsun;
+    const dst = s.dist < 0.01 ? '—' : s.dist.toFixed(s.dist<10?1:0)+' '+t.ly;
+    el.innerHTML = `
+      <div class="star-name">${nm} <span style="color:${spColor(s.sp)}">${s.sp}</span></div>
+      <div class="dim">${t.temp}: ${s.T.toLocaleString()} K &nbsp;|&nbsp; Mv = ${s.Mv.toFixed(2)}</div>
+      <div class="dim">${t.lum}: ${lum} &nbsp;|&nbsp; ${t.dist}: ${dst}</div>`;
+  }
+
+  setLang(l){ this.lang=l; this.draw(); this._info(); }
+  setDark(d){ this.dark=d; this.draw(); }
+
+  draw() {
+    const ctx=this.ctx, w=this.c.width, h=this.c.height;
+    const {t,r,b,l}=this.mg, pw=w-l-r, ph=h-t-b;
+    const D=this.dark;
+    const bg=D?'#04040e':'#e8e8f5';
+    const gridC=D?'rgba(80,80,130,0.3)':'rgba(150,150,200,0.4)';
+    const axC=D?'rgba(160,160,200,0.7)':'rgba(80,80,140,0.85)';
+    const regC=D?'rgba(70,70,160,0.1)':'rgba(120,120,220,0.1)';
+    const lblC=D?'rgba(150,150,200,0.55)':'rgba(80,80,160,0.55)';
+
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(l,t,pw,ph); ctx.clip();
+
+    // Main sequence band
+    const msP=[[40000,-5.8],[25000,-3.0],[15000,-1.5],[10000,0.6],[7500,2.1],
+               [6000,4.5],[5000,6.0],[4000,8.0],[3000,11.5],[2500,14.5]];
+    ctx.beginPath();
+    for(let i=0;i<msP.length;i++){
+      const x=this._tx(msP[i][0]), y=this._ty(msP[i][1]-1.2);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    for(let i=msP.length-1;i>=0;i--){
+      ctx.lineTo(this._tx(msP[i][0]), this._ty(msP[i][1]+1.2));
+    }
+    ctx.closePath();
+    ctx.fillStyle=regC; ctx.fill();
+    ctx.restore();
+
+    // Grid
+    ctx.strokeStyle=gridC; ctx.lineWidth=0.5;
+    for(const Tv of [40000,20000,10000,7000,5000,3500]){
+      const x=this._tx(Tv);
+      ctx.beginPath(); ctx.moveTo(x,t); ctx.lineTo(x,t+ph); ctx.stroke();
+    }
+    for(const Mv of [-10,-5,0,5,10,15]){
+      const y=this._ty(Mv);
+      ctx.beginPath(); ctx.moveTo(l,y); ctx.lineTo(l+pw,y); ctx.stroke();
+    }
+
+    // Tick labels
+    ctx.fillStyle=axC; ctx.font='11px Arial'; ctx.textAlign='center';
+    for(const [Tv,lbl] of [[40000,'40k'],[20000,'20k'],[10000,'10k'],[7000,'7k'],[5000,'5k'],[3500,'3.5k']]){
+      ctx.fillText(lbl, this._tx(Tv), t+ph+14);
+    }
+    ctx.font='bold 12px Arial';
+    for(const [Tv,sp] of [[35000,'O'],[18000,'B'],[9000,'A'],[6700,'F'],[5500,'G'],[4200,'K'],[3200,'M']]){
+      ctx.fillStyle=spColor(sp); ctx.fillText(sp, this._tx(Tv), t+ph+29);
+    }
+    ctx.fillStyle=axC; ctx.font='11px Arial'; ctx.textAlign='right';
+    for(const Mv of [-10,-5,0,5,10,15]){
+      ctx.fillText(Mv, l-5, this._ty(Mv)+4);
+    }
+
+    // Axis labels
+    ctx.fillStyle=axC; ctx.font='12px Arial'; ctx.textAlign='center';
+    ctx.fillText(this.lang==='he'?'טמפרטורה (K)':'Temperature (K)', l+pw/2, h-4);
+    ctx.save(); ctx.translate(13,t+ph/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText(this.lang==='he'?'בהירות מוחלטת (Mv)':'Absolute Magnitude (Mv)', 0,0);
+    ctx.restore();
+
+    // Region labels
+    ctx.font='10px Arial'; ctx.fillStyle=lblC;
+    ctx.save(); ctx.translate(this._tx(8000),this._ty(5.5)); ctx.rotate(-0.58);
+    ctx.textAlign='center'; ctx.fillText(T[this.lang].mainseq, 0,0); ctx.restore();
+    ctx.textAlign='center';
+    ctx.fillText(T[this.lang].giants,      this._tx(5000), this._ty(-0.5));
+    ctx.fillText(T[this.lang].supergiants, this._tx(12000),this._ty(-7.5));
+    ctx.fillText(T[this.lang].wd,          this._tx(18000),this._ty(12.5));
+
+    // Catalog stars
+    for(const s of this.stars){
+      const col=spColor(s.sp);
+      if(s.lum>20){
+        const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.rad*2.8);
+        g.addColorStop(0,hexAlpha(col,0.55)); g.addColorStop(1,'transparent');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(s.x,s.y,s.rad*2.8,0,Math.PI*2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.rad,0,Math.PI*2);
+      ctx.fillStyle=col; ctx.fill();
+      if(s===this.selected){
+        ctx.beginPath(); ctx.arc(s.x,s.y,s.rad+4.5,0,Math.PI*2);
+        ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.5; ctx.stroke();
+      } else if(s===this.hovered){
+        ctx.beginPath(); ctx.arc(s.x,s.y,s.rad+3,0,Math.PI*2);
+        ctx.strokeStyle='#aaaaff'; ctx.lineWidth=1; ctx.stroke();
+      }
+    }
+
+    // Star name labels
+    ctx.font='11px Arial'; ctx.fillStyle=D?'rgba(200,200,225,0.7)':'rgba(60,60,120,0.8)';
+    for(const s of this.stars){
+      if(!HR_LABELED.has(s.en)) continue;
+      const nm=this.lang==='he'?s.he:s.en;
+      const rightSide = s.x < l+pw*0.55;
+      ctx.textAlign = rightSide ? 'left' : 'right';
+      ctx.fillText(nm, s.x + (rightSide ? s.rad+4 : -(s.rad+4)), s.y+4);
+    }
+
+    // ── Mass marker (from main-sequence sim) ──
+    if (this.massMarker) {
+      const mx = this._tx(this.massMarker.T);
+      const my = this._ty(this.massMarker.Mv);
+
+      // Clamp to plot area for display
+      const cx = Math.max(l+2, Math.min(l+pw-2, mx));
+      const cy2 = Math.max(t+2, Math.min(t+ph-2, my));
+
+      // Glow halo
+      const col = spColor(tempToSpType(this.massMarker.T));
+      const glow = ctx.createRadialGradient(cx, cy2, 0, cx, cy2, 18);
+      glow.addColorStop(0, hexAlpha(col, 0.5));
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy2, 18, 0, Math.PI*2); ctx.fill();
+
+      // Diamond marker
+      const ds = 6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy2-ds); ctx.lineTo(cx+ds, cy2);
+      ctx.lineTo(cx, cy2+ds); ctx.lineTo(cx-ds, cy2); ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Label
+      ctx.font = 'bold 11px Arial';
+      ctx.fillStyle = D ? 'rgba(255,255,200,0.9)' : 'rgba(80,60,0,0.9)';
+      ctx.textAlign = mx > l+pw*0.6 ? 'right' : 'left';
+      const ox = mx > l+pw*0.6 ? -(ds+5) : (ds+5);
+      ctx.fillText(T[this.lang].markerLbl, cx+ox, cy2+4);
+    }
+  }
+}
+
+// ── STAR TRAILS ──────────────────────────────────────────────────────────────
+class StarTrails {
+  constructor(canvas) {
+    this.c = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.lang = 'he';
+    this.dark = true;
+    this.lst = computeLST();
+    this.exposure = 4;
+    this.speed = 500;
+    this.animating = false;
+    this.animId = null;
+    this.lastTs = null;
+    this.hovered = null;
+    this.cx = canvas.width/2;
+    this.cy = canvas.height/2;
+    this.maxDeg = 72;
+    this.scale = (canvas.width/2 - 28) / this.maxDeg;
+    this._events();
+    this.draw();
+    this._infoUpdate();
+  }
+
+  _starXY(star, lst) {
+    const d = 90 - star.dec;
+    if (d > this.maxDeg) return null;
+    const ha = ((lst - star.ra) % 360 + 360) % 360;
+    const r = d * this.scale;
+    const a = ha * Math.PI / 180;
+    return { x: this.cx + r*Math.sin(a), y: this.cy - r*Math.cos(a), r };
+  }
+
+  _events() {
+    this.c.addEventListener('mousemove', e => {
+      const rc=this.c.getBoundingClientRect();
+      const mx=(e.clientX-rc.left)*(this.c.width/rc.width);
+      const my=(e.clientY-rc.top)*(this.c.height/rc.height);
+      let hit=null;
+      for(const s of TRAIL){
+        const p=this._starXY(s,this.lst); if(!p) continue;
+        const dr=Math.max(5,4.5-s.mag*0.8)+5;
+        if((p.x-mx)**2+(p.y-my)**2<=dr*dr){ hit=s; break; }
+      }
+      if(hit!==this.hovered){ this.hovered=hit; this.c.style.cursor=hit?'pointer':'default';
+        if(!this.animating) this.draw(); this._infoUpdate(); }
+    });
+    this.c.addEventListener('mouseleave',()=>{
+      this.hovered=null; this.c.style.cursor='default';
+      if(!this.animating) this.draw(); this._infoUpdate();
+    });
+  }
+
+  _infoUpdate() {
+    const el=document.getElementById('lstDisp');
+    const t=T[this.lang];
+    const lh=Math.floor(this.lst/15), lm=Math.floor((this.lst/15-lh)*60);
+    const lstStr=`${String(lh).padStart(2,'0')}:${String(lm).padStart(2,'0')}`;
+    if(this.hovered){
+      const s=this.hovered, nm=this.lang==='he'?s.he:s.en;
+      const ha=((this.lst-s.ra)%360+360)%360;
+      el.innerHTML=`<strong>${nm}</strong> (${s.sp}) · HA ${ha.toFixed(1)}° · ${t.lst}: ${lstStr}`;
+    } else {
+      el.textContent=`${t.lst}: ${lstStr}`;
+    }
+  }
+
+  setLang(l){ this.lang=l; this._infoUpdate(); if(!this.animating) this.draw(); }
+  setDark(d){ this.dark=d; if(!this.animating) this.draw(); }
+  setExposure(h){ this.exposure=h; if(!this.animating) this.draw(); }
+  setSpeed(s){ this.speed=s; }
+
+  toggleAnim() {
+    this.animating=!this.animating;
+    if(this.animating){ this.lastTs=null; this._tick(); }
+    else cancelAnimationFrame(this.animId);
+    return this.animating;
+  }
+
+  _tick() {
+    this.animId=requestAnimationFrame(ts=>{
+      if(this.lastTs!==null){
+        const dt=(ts-this.lastTs)/1000;
+        this.lst=(this.lst+dt*(360/86400)*this.speed+360)%360;
+      }
+      this.lastTs=ts;
+      this.draw(); this._infoUpdate();
+      if(this.animating) this._tick();
+    });
+  }
+
+  draw() {
+    const ctx=this.ctx, w=this.c.width, h=this.c.height;
+    const D=this.dark;
+
+    const bg=ctx.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,this.cx);
+    if(D){ bg.addColorStop(0,'#0c0c22'); bg.addColorStop(1,'#020208'); }
+    else { bg.addColorStop(0,'#d0d0f0'); bg.addColorStop(1,'#b0b0e0'); }
+    ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+
+    const gridC=D?'rgba(80,80,130,0.28)':'rgba(100,100,180,0.3)';
+    const txtC=D?'rgba(130,130,190,0.55)':'rgba(80,80,160,0.7)';
+    ctx.strokeStyle=gridC; ctx.lineWidth=0.5;
+    for(const deg of [20,40,60]){
+      const r=deg*this.scale;
+      ctx.beginPath(); ctx.arc(this.cx,this.cy,r,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle=txtC; ctx.font='10px Arial'; ctx.textAlign='center';
+      ctx.fillText(`Dec ${90-deg}°`, this.cx, this.cy-r-3);
+    }
+    ctx.strokeStyle=gridC;
+    for(let ha=0;ha<360;ha+=30){
+      const a=ha*Math.PI/180, rm=this.maxDeg*this.scale;
+      ctx.beginPath(); ctx.moveTo(this.cx,this.cy);
+      ctx.lineTo(this.cx+rm*Math.sin(a), this.cy-rm*Math.cos(a)); ctx.stroke();
+    }
+    ctx.fillStyle=D?'rgba(180,180,220,0.65)':'rgba(60,60,140,0.75)';
+    ctx.font='bold 13px Arial';
+    const edge=this.maxDeg*this.scale+16;
+    ctx.textAlign='center';
+    ctx.fillText(this.lang==='he'?'צ':'N', this.cx, this.cy-edge);
+    ctx.fillText(this.lang==='he'?'ד':'S', this.cx, this.cy+edge+12);
+    ctx.textAlign='left';  ctx.fillText(this.lang==='he'?'מ':'E', this.cx+edge, this.cy+4);
+    ctx.textAlign='right'; ctx.fillText(this.lang==='he'?'מ':'W', this.cx-edge, this.cy+4);
+
+    for(const s of TRAIL){
+      const d=90-s.dec; if(d>this.maxDeg||d<0.3) continue;
+      const r=d*this.scale;
+      const haEnd=((this.lst-s.ra)%360+360)%360;
+      const haStart=haEnd-this.exposure*15;
+      const aStart=-Math.PI/2+haStart*Math.PI/180;
+      const aEnd  =-Math.PI/2+haEnd  *Math.PI/180;
+      const alpha=Math.max(0.08, Math.min(0.75, 0.8-s.mag*0.18));
+      ctx.beginPath(); ctx.arc(this.cx,this.cy,r,aStart,aEnd,false);
+      ctx.strokeStyle=hexAlpha(spColor(s.sp),alpha);
+      ctx.lineWidth=Math.max(0.6, 1.8-s.mag*0.35);
+      ctx.stroke();
+    }
+
+    for(const s of TRAIL){
+      const p=this._starXY(s,this.lst); if(!p) continue;
+      const col=spColor(s.sp);
+      const sr=Math.max(1.5,4.5-s.mag*0.8);
+      if(s.mag<1.5){
+        const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,sr*3.5);
+        g.addColorStop(0,hexAlpha(col,0.6)); g.addColorStop(1,'transparent');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,sr*3.5,0,Math.PI*2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,sr,0,Math.PI*2);
+      ctx.fillStyle=col; ctx.fill();
+      if(s===this.hovered){
+        ctx.beginPath(); ctx.arc(p.x,p.y,sr+4,0,Math.PI*2);
+        ctx.strokeStyle='#aaaaff'; ctx.lineWidth=1; ctx.stroke();
+      }
+    }
+
+    const pol=this._starXY(TRAIL[0],this.lst);
+    if(pol){
+      ctx.fillStyle=D?'rgba(200,200,255,0.7)':'rgba(60,60,150,0.8)';
+      ctx.font='13px Arial'; ctx.textAlign='right';
+      ctx.fillText(this.lang==='he'?'פולריס':'Polaris', pol.x-8, pol.y+4);
+    }
+  }
+}
+
+// ── MAIN-SEQUENCE SIMULATOR ──────────────────────────────────────────────────
+class MainSequenceSim {
+  constructor(canvas) {
+    this.c = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.lang = 'he';
+    this.dark = true;
+    this.mass = 1.0;
+    this.phase = 0;
+    this._animate();
+    this._update();
+  }
+
+  setMass(M) {
+    this.mass = M;
+    this._update();
+  }
+
+  _update() {
+    const p = massToProps(this.mass);
+    const spType = tempToSpType(p.Teff);
+    const col = spColor(spType);
+
+    // HR diagram marker
+    if (hr) hr.setMassMarker(p.Teff, p.Mv);
+
+    // Mass display
+    document.getElementById('ms-mass-num').textContent =
+      this.mass < 10 ? this.mass.toFixed(2) : this.mass.toFixed(1);
+
+    // Spectral badge
+    const badge = document.getElementById('ms-sp-badge');
+    badge.textContent = spType;
+    badge.style.background = col;
+    badge.style.color = this._contrastColor(col);
+
+    // Properties
+    document.getElementById('ms-val-t').textContent =
+      Math.round(p.Teff).toLocaleString() + ' K';
+
+    const lumStr = p.L >= 1000 ? (p.L/1000).toFixed(p.L<1e4?1:0)+'k L☉'
+      : p.L >= 0.1 ? p.L.toFixed(p.L<1?3:p.L<10?2:1)+' L☉'
+      : p.L.toExponential(2)+' L☉';
+    document.getElementById('ms-val-l').textContent = lumStr;
+
+    document.getElementById('ms-val-r').textContent = p.R.toFixed(2)+' R☉';
+
+    const lifeStr = p.life >= 0.1 ? p.life.toFixed(p.life<1?2:1)+' Gyr'
+      : (p.life*1000).toFixed(0)+' Myr';
+    document.getElementById('ms-val-life').textContent = lifeStr;
+
+    document.getElementById('ms-val-mv').textContent = p.Mv.toFixed(2);
+  }
+
+  _contrastColor(hex) {
+    const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    return (0.299*r + 0.587*g + 0.114*b) > 155 ? '#1a1a2e' : '#ffffff';
+  }
+
+  setLang(l) { this.lang = l; this._update(); }
+  setDark(d) { this.dark = d; }
+
+  _animate() {
+    requestAnimationFrame(ts => {
+      this.phase = (ts / 2200) * Math.PI * 2;
+      this._drawCanvas();
+      this._animate();
+    });
+  }
+
+  _drawCanvas() {
+    const ctx = this.ctx, w = this.c.width, h = this.c.height;
+    const D = this.dark;
+    const p = massToProps(this.mass);
+    const spType = tempToSpType(p.Teff);
+    const col = spColor(spType);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = D ? '#04040e' : '#dcdcf0';
+    ctx.fillRect(0, 0, w, h);
+
+    // Layout: star on left, sun reference on right
+    const cy = h / 2;
+    const starCX = w * 0.37;
+    const sunCX  = w * 0.80;
+    const SUN_REF = 26;                                   // sun always 26px radius
+    const starR = Math.min(86, SUN_REF * p.R);            // scale star to sun
+
+    // ── Outer glow ──
+    const pulse = 1 + 0.038 * Math.sin(this.phase);
+    for (let i = 3; i >= 1; i--) {
+      const gr = starR * (1 + i * 0.5) * pulse;
+      const a  = 0.1 / i;
+      const g  = ctx.createRadialGradient(starCX, cy, starR * 0.6, starCX, cy, gr);
+      g.addColorStop(0, hexAlpha(col, a * 2.5));
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(starCX, cy, gr, 0, Math.PI*2); ctx.fill();
+    }
+
+    // ── Star body ──
+    const bodyG = ctx.createRadialGradient(
+      starCX - starR * 0.35, cy - starR * 0.35, 0,
+      starCX, cy, starR
+    );
+    bodyG.addColorStop(0, '#ffffff');
+    bodyG.addColorStop(0.25, col);
+    bodyG.addColorStop(1, hexAlpha(col, 0.75));
+    ctx.beginPath(); ctx.arc(starCX, cy, starR * pulse, 0, Math.PI*2);
+    ctx.fillStyle = bodyG; ctx.fill();
+
+    // ── Sun reference ──
+    const sunPulse = 1 + 0.012 * Math.sin(this.phase * 0.8);
+    const sunCol = spColor('G');
+    const sunGlow = ctx.createRadialGradient(sunCX, cy, SUN_REF * 0.5, sunCX, cy, SUN_REF * 2.2);
+    sunGlow.addColorStop(0, hexAlpha(sunCol, 0.28));
+    sunGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath(); ctx.arc(sunCX, cy, SUN_REF * 2.5, 0, Math.PI*2); ctx.fill();
+
+    const sunG = ctx.createRadialGradient(sunCX - 7, cy - 7, 0, sunCX, cy, SUN_REF);
+    sunG.addColorStop(0, '#ffffff');
+    sunG.addColorStop(0.3, sunCol);
+    sunG.addColorStop(1, hexAlpha(sunCol, 0.7));
+    ctx.beginPath(); ctx.arc(sunCX, cy, SUN_REF * sunPulse, 0, Math.PI*2);
+    ctx.fillStyle = sunG; ctx.fill();
+
+    // ── Dashed separator ──
+    ctx.strokeStyle = D ? 'rgba(80,80,130,0.3)' : 'rgba(140,140,200,0.35)';
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(w * 0.605, 14); ctx.lineTo(w * 0.605, h - 14); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── Labels ──
+    const txtC = D ? 'rgba(210,210,240,0.9)' : 'rgba(30,30,90,0.9)';
+    const dimC = D ? 'rgba(140,140,180,0.65)' : 'rgba(80,80,140,0.65)';
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = txtC;
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText(spType, starCX, cy + starR + 20);
+
+    ctx.font = '11px Arial';
+    ctx.fillStyle = dimC;
+    ctx.fillText(p.R.toFixed(2) + ' R☉', starCX, cy + starR + 35);
+
+    ctx.fillStyle = txtC;
+    ctx.font = 'bold 13px Arial';
+    ctx.fillText('☉', sunCX, cy + SUN_REF + 19);
+
+    ctx.font = '11px Arial';
+    ctx.fillStyle = dimC;
+    ctx.fillText('1 R☉', sunCX, cy + SUN_REF + 33);
+
+    // "not to scale" note when star hits cap
+    if (p.R * SUN_REF > 86) {
+      ctx.fillStyle = dimC;
+      ctx.font = 'italic 10px Arial';
+      ctx.fillText(T[this.lang].notToScale, starCX, h - 6);
+    }
+  }
+}
+
+// ── APP ──────────────────────────────────────────────────────────────────────
+let lang = 'he', dark = true;
+let hr, tr, ms;
+
+function applyUI() {
+  const t = T[lang];
+  document.getElementById('ttl-main').textContent = t.main;
+  document.getElementById('ttl-sub').textContent  = t.sub;
+  document.getElementById('hr-ttl').textContent   = t.hrTtl;
+  document.getElementById('tr-ttl').textContent   = t.trTtl;
+  document.getElementById('ms-ttl').textContent   = t.msTtl;
+  document.getElementById('langBtn').textContent  = lang === 'he' ? 'EN' : 'עב';
+  document.getElementById('modeBtn').textContent  = dark ? t.light : t.dark;
+  document.getElementById('playBtn').textContent  = tr?.animating ? t.pause : t.play;
+
+  // exposure options
+  const eo = document.getElementById('expSel').options;
+  eo[0].text=t.exp1; eo[1].text=t.exp2; eo[2].text=t.exp4; eo[3].text=t.exp8;
+  document.getElementById('expLbl').childNodes[0].textContent = t.exp + ': ';
+  document.getElementById('spdLbl').childNodes[0].textContent = t.spd + ': ';
+
+  // ms panel labels
+  document.getElementById('ms-mass-lbl').textContent = t.msMassLbl;
+  document.getElementById('ms-lbl-t').textContent    = t.msTemp;
+  document.getElementById('ms-lbl-l').textContent    = t.msLum;
+  document.getElementById('ms-lbl-r').textContent    = t.msRad;
+  document.getElementById('ms-lbl-life').textContent = t.msLife;
+  document.getElementById('ms-lbl-mv').textContent   = t.msMv;
+  document.getElementById('pre-sun').textContent     = t.preSun;
+  document.getElementById('hr-desc').innerHTML       = t.hrDesc;
+  document.getElementById('tr-desc').textContent     = t.trDesc;
+  document.getElementById('ms-desc').textContent     = t.msDesc;
+
+  if (!document.getElementById('hrInfo').querySelector('.star-name'))
+    document.getElementById('hrInfo').innerHTML = `<div class="dim">${t.hint}</div>`;
+}
+
+window.addEventListener('load', () => {
+  hr = new HRDiagram(document.getElementById('hrC'));
+  tr = new StarTrails(document.getElementById('trC'));
+  ms = new MainSequenceSim(document.getElementById('msC'));
+  applyUI();
+
+  document.getElementById('langBtn').addEventListener('click', () => {
+    lang = lang === 'he' ? 'en' : 'he';
+    document.documentElement.lang = lang;
+    document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
+    hr.setLang(lang); tr.setLang(lang); ms.setLang(lang);
+    applyUI();
+  });
+
+  document.getElementById('modeBtn').addEventListener('click', () => {
+    dark = !dark;
+    document.body.classList.toggle('light', !dark);
+    hr.setDark(dark); tr.setDark(dark); ms.setDark(dark);
+    applyUI();
+  });
+
+  document.getElementById('playBtn').addEventListener('click', () => {
+    const playing = tr.toggleAnim();
+    document.getElementById('playBtn').textContent = playing ? T[lang].pause : T[lang].play;
+    document.getElementById('playBtn').classList.toggle('active', playing);
+  });
+
+  document.getElementById('expSel').addEventListener('change', e => tr.setExposure(+e.target.value));
+  document.getElementById('spdSel').addEventListener('change', e => tr.setSpeed(+e.target.value));
+
+  // Mass slider
+  const slider = document.getElementById('msSlider');
+  slider.addEventListener('input', () => {
+    ms.setMass(sliderToMass(+slider.value));
+  });
+
+  // Preset buttons
+  document.querySelectorAll('#ms-presets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const M = parseFloat(btn.dataset.mass);
+      slider.value = massToSlider(M);
+      ms.setMass(M);
+    });
+  });
+
+  // Initial marker
+  ms.setMass(1.0);
+});
+</script>
+</body>
+</html>
