@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שקיעה — מערכת לאגאש בת שש השמשות</title>
+    <style>
+        :root {
+            --bg:      #ffffff;
+            --text:    #2c3e50;
+            --heading: #1a252f;
+            --sec-bg:  #f8f9fa;
+            --sec-bdr: #dee2e6;
+            --glow:    none;
+            --accent:  #3498db;
+            --btn-bg:  #2c3e50;
+            --btn-txt: #ffffff;
+            --note:    #6c757d;
+            --canv-bg: #eef2f7;
+        }
+        body.dark {
+            --bg:      #080c14;
+            --text:    #d8eaf5;
+            --heading: #ffffff;
+            --sec-bg:  #101828;
+            --sec-bdr: #1e3450;
+            --glow:    0 0 18px rgba(52,152,219,.3);
+            --accent:  #00d4ff;
+            --btn-bg:  #00d4ff;
+            --btn-txt: #080c14;
+            --note:    #7fb8d0;
+            --canv-bg: #0b1220;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            margin: 0;
+            padding: 16px;
+            transition: background .4s, color .4s;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--sec-bdr);
+        }
+        h1 {
+            color: var(--heading);
+            font-size: clamp(1.3rem, 4vw, 2rem);
+            margin: 0 0 6px;
+        }
+        .subtitle {
+            color: var(--note);
+            font-size: clamp(.9rem, 2vw, 1rem);
+            margin: 0 0 16px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .ctrl-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            padding: 9px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all .25s;
+            box-shadow: var(--glow);
+            white-space: nowrap;
+        }
+        .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        .ctrl-btn.active { outline: 3px solid var(--accent); outline-offset: 2px; }
+        #langBtn {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 7px 16px;
+        }
+        #langBtn:hover { background: var(--accent); color: var(--btn-txt); }
+
+        .speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 14px;
+        }
+        .speed-wrap label { color: var(--note); white-space: nowrap; }
+        #speedSlider {
+            width: 100px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+        #speedDisplay {
+            color: var(--accent);
+            font-weight: bold;
+            min-width: 70px;
+            text-align: start;
+            font-size: 13px;
+        }
+
+        /* ── Layout ── */
+        #wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .panels {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .panel {
+            flex: 1;
+            min-width: min(100%, 440px);
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--glow);
+        }
+        .panel h2 {
+            color: var(--accent);
+            font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+            margin: 0 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--sec-bdr);
+        }
+
+        /* ── Canvas wrappers ── */
+        .cw {
+            background: var(--canv-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .cw canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        /* ── Canvas controls ── */
+        .canv-ctrl {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--canv-bg);
+            border-radius: 0 0 10px 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .time-lbl {
+            font-size: 13px;
+            color: var(--note);
+            white-space: nowrap;
+        }
+        .zoom-btns { display: flex; gap: 5px; }
+        .zoom-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            border-radius: 12px;
+            padding: 4px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .zoom-btn:hover { opacity: .85; }
+        .zoom-btn.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+        /* ── Info strip ── */
+        .info-strip {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 10px;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.94rem;
+        }
+        .info-item { color: var(--note); }
+        .info-value { color: var(--accent); font-weight: bold; }
+        #nightfallWarn {
+            color: #ff4444;
+            font-weight: bold;
+            animation: blink 1s infinite;
+            display: none;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* ── Star legend ── */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin-top: 10px;
+            font-size: 0.88rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* ── Speed presets ── */
+        .speed-presets { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+        .preset-btn {
+            background: transparent;
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+            border-radius: 14px;
+            padding: 5px 13px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+        .preset-btn:hover, .preset-btn.active {
+            background: var(--accent);
+            color: var(--btn-txt);
+        }
+
+        /* ── Navigation bar ── */
+        .nav-bar {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            justify-content: center;
+            align-items: center;
+        }
+        .nav-group { display: flex; gap: 6px; align-items: center; }
+        .nav-btn {
+            background: var(--btn-bg);
+            color: var(--btn-txt);
+            border: none;
+            border-radius: 18px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            box-shadow: var(--glow);
+        }
+        .nav-btn:hover { opacity: .85; }
+        .nav-btn.nightfall-btn { background: #8B1A1A; color: #ffd0d0; }
+        .nav-btn.nightfall-btn:hover { background: #c0392b; color: #fff; }
+        .nav-label {
+            font-size: 0.88rem;
+            color: var(--note);
+            padding: 0 6px;
+            text-align: center;
+        }
+        #searchStatus {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-style: italic;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px solid var(--sec-bdr);
+            font-size: .88rem;
+            color: var(--note);
+            max-width: 1280px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        footer a { color: var(--accent); }
+    </style>
+</head>
+<body class="dark">
+
+<header>
+    <h1 id="mainTitle"></h1>
+    <p class="subtitle" id="mainSubtitle"></p>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
+        <div class="speed-wrap">
+            <label id="speedLabel" for="speedSlider"></label>
+            <input type="range" id="speedSlider" min="0" max="100" value="50"
+                   oninput="updateSpeed()">
+            <span id="speedDisplay"></span>
+        </div>
+        <div class="speed-presets">
+            <button class="preset-btn" id="presetDayBtn"  onclick="setPreset(0.1)"></button>
+            <button class="preset-btn" id="presetYrBtn"   onclick="setPreset(16)"></button>
+            <button class="preset-btn" id="presetFastBtn" onclick="setPreset(480)"></button>
+        </div>
+        <button class="ctrl-btn" id="langBtn"   onclick="toggleLang()"></button>
+    </div>
+</header>
+
+<div id="wrap">
+
+    <div class="panels">
+
+        <!-- Orrery panel -->
+        <section class="panel" id="orreryPanel">
+            <h2 id="orreryTitle"></h2>
+            <div class="cw">
+                <canvas id="orreryCanvas" width="700" height="700"></canvas>
+            </div>
+            <div class="canv-ctrl">
+                <span class="time-lbl" id="simTimeLbl"></span>
+                <div class="zoom-btns">
+                    <button class="zoom-btn active" id="z0" onclick="setZoom(0)"></button>
+                    <button class="zoom-btn"        id="z1" onclick="setZoom(1)"></button>
+                    <button class="zoom-btn"        id="z2" onclick="setZoom(2)"></button>
+                </div>
+            </div>
+            <div class="legend" id="orrLegend"></div>
+        </section>
+
+        <!-- Sky panel -->
+        <section class="panel" id="skyPanel">
+            <h2 id="skyTitle"></h2>
+            <div class="cw">
+                <canvas id="skyCanvas" width="700" height="420"></canvas>
+            </div>
+            <div class="canv-ctrl">
+                <span class="time-lbl" id="localTimeLbl"></span>
+                <span class="time-lbl" id="sunsAboveLbl"></span>
+            </div>
+            <div class="legend" id="skyLegend"></div>
+        </section>
+
+    </div>
+
+    <!-- Navigation bar -->
+    <div class="nav-bar">
+        <div class="nav-group">
+            <button class="nav-btn" id="prevOneSunBtn" onclick="jumpToOneSun(-1)"></button>
+            <span class="nav-label" id="oneSunLabel"></span>
+            <button class="nav-btn" id="nextOneSunBtn" onclick="jumpToOneSun(+1)"></button>
+        </div>
+        <button class="nav-btn nightfall-btn" id="jumpNightfallBtn" onclick="jumpToNightfall()"></button>
+        <span id="searchStatus"></span>
+    </div>
+
+    <!-- Info strip -->
+    <div class="info-strip">
+        <span class="info-item" id="nightfallLbl"></span>
+        <span id="nightfallWarn"></span>
+    </div>
+
+</div>
+
+<footer>
+    <span id="attrText"></span>
+    &nbsp;·&nbsp;
+    <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven"
+       target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════
+   TRANSLATIONS
+════════════════════════════════════════════════ */
+const T = {
+  he: {
+    dir: 'rtl', lang: 'he',
+    title:    '"שקיעה" — מערכת לאגאש בת שש השמשות',
+    subtitle: 'סימולציה של מערכת הכוכבים הבדיונית מסיפורו של אייזק אסימוב',
+    themeDark:  '🌙 תצוגת מסך',
+    themeLight: '☀️ תצוגת הדפסה',
+    langBtn: '🌐 English',
+    pause:   '⏸ עצור',
+    resume:  '▶ המשך',
+    speedLabel: 'מהירות:',
+    orreryTitle: 'מבנה מערכת לאגאש',
+    skyTitle:    'שמי לאגאש — גובה שמשות לאורך יום',
+    zoomFull:  'מלא',
+    zoomMid:   'אמצע',
+    zoomInner: 'פנימי',
+    simTime:   t => `זמן: ${(t/480).toFixed(1)} שנות לאגאש`,
+    localTime: h => `שעה מקומית: ${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`,
+    sunsAbove: n => `שמשות מעל האופק: ${n}/6`,
+    nightfallIn: d => `ימים עד "הלילה" הבא: ${Math.round(d).toLocaleString()}`,
+    nightfallWarn: '⚠ "שקיעה" קרובה!',
+    altLabel:  'גובה (°)',
+    timeLabel: 'שעות לאגאש',
+    footer:    'הבט נא השמיימה — גדי איידלהייט',
+    attr:      'מבוסס על "שקיעה" מאת אייזק אסימוב ורוברט סילברברג',
+    sunNames: {
+      onos:'עונוס', dovim:'דובים', trey:'טריי', patru:'פטרו', tano:'טאנו', sitha:'סיתה'
+    },
+    sunTypes: {
+      onos:'כוכב G צהוב', dovim:'ננס אדום M', trey:'כוכב A/F לבן', patru:'כוכב A/F לבן',
+      tano:'כוכב B כחול', sitha:'כוכב B כחול'
+    },
+    lagash: 'לאגאש',
+    horizonLabel: 'אופק',
+    zenithLabel:  'זנית',
+    presetDay:  '▷ יום איטי',
+    presetYr:   '▷▷ שנה',
+    presetFast: '⚡ מהיר',
+    prevOneSun:    '◀ שמש אחת קודמת',
+    nextOneSun:    'שמש אחת הבאה ▶',
+    oneSunLabel:   'ניווט — שמש אחת בשמיים',
+    jumpNightfall: '🌑 קפוץ לפני חשכה',
+    notFound: 'לא נמצא בטווח',
+    foundAt:  t => `נמצא: שנת לאגאש ${(t/480).toFixed(1)}`,
+    moonEclipse: '🌑 ליקוי ירח — שמש אחת בשמיים',
+    sunsAboveEclipse: '🌑 ליקוי: 1/6',
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    title:    'Nightfall — The Six-Sun System of Lagash',
+    subtitle: 'Interactive simulation of the fictional star system from Asimov\'s story',
+    themeDark:  '🌙 Dark mode',
+    themeLight: '☀️ Light mode',
+    langBtn: '🌐 עברית',
+    pause:   '⏸ Pause',
+    resume:  '▶ Resume',
+    speedLabel: 'Speed:',
+    orreryTitle: 'The Lagash System',
+    skyTitle:    'Lagash Sky — Sun Altitudes During the Day',
+    zoomFull:  'Full',
+    zoomMid:   'Mid',
+    zoomInner: 'Inner',
+    simTime:   t => `Time: ${(t/480).toFixed(1)} Lagash years`,
+    localTime: h => `Local time: ${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`,
+    sunsAbove: n => `Suns above horizon: ${n}/6`,
+    nightfallIn: d => `Days to next Nightfall: ${Math.round(d).toLocaleString()}`,
+    nightfallWarn: '⚠ Nightfall approaching!',
+    altLabel:  'Altitude (°)',
+    timeLabel: 'Lagash hours',
+    footer:    'Look Toward Heaven — Gadi Eidelheit',
+    attr:      'Based on "Nightfall" by Isaac Asimov and Robert Silverberg',
+    sunNames: {
+      onos:'Onos', dovim:'Dovim', trey:'Trey', patru:'Patru', tano:'Tano', sitha:'Sitha'
+    },
+    sunTypes: {
+      onos:'G-type yellow', dovim:'M red dwarf', trey:'A/F white', patru:'A/F white',
+      tano:'B-type blue', sitha:'B-type blue'
+    },
+    lagash: 'Lagash',
+    horizonLabel: 'Horizon',
+    zenithLabel:  'Zenith',
+    presetDay:  '▷ Slow day',
+    presetYr:   '▷▷ 1 year',
+    presetFast: '⚡ Fast',
+    prevOneSun:    '◀ Prev 1-sun',
+    nextOneSun:    'Next 1-sun ▶',
+    oneSunLabel:   'Navigate — one sun in sky',
+    jumpNightfall: '🌑 Jump to darkness',
+    notFound: 'Not found in range',
+    foundAt:  t => `Found: Lagash year ${(t/480).toFixed(1)}`,
+    moonEclipse: '🌑 Moon eclipse — one sun in sky',
+    sunsAboveEclipse: '🌑 Eclipse: 1/6',
+  },
+};
+
+/* ════════════════════════════════════════════════
+   ORBITAL PARAMETERS  (all periods in Earth days)
+   Radii in AU.  Kepler-consistent circular orbits.
+════════════════════════════════════════════════ */
+const ORB = {
+  lagash: { r: 1.20,  T: 480,   phase: 0.00   },  // planet orbiting Onos
+  dovim:  { r: 5.28,  T: 4431,  phase: 0.0    },  // red dwarf — 180° from Onos (opposite)
+  tpCtr:  { r: 13.4,  T: 17916, phase: 1.6570 },  // Trey-Patru center — 100° from Lagash
+  tsCtr:  { r: 13.2,  T: 17517, phase: 4.6275 },  // Tano-Sitha center — 260° from Lagash
+  trey:   { r: 0.50,  T: 74,    phase: 0.20  },   // relative to tpCtr
+  patru:  { r: 0.50,  T: 74,    phase: 0.20 + Math.PI },
+  tano:   { r: 0.80,  T: 151,   phase: 0.50  },   // relative to tsCtr
+  sitha:  { r: 0.80,  T: 151,   phase: 0.50 + Math.PI },
+};
+
+const SUN_KEYS   = ['onos','dovim','trey','patru','tano','sitha'];
+const SUN_COLORS = {
+  onos:  '#FFD700',
+  dovim: '#FF5530',
+  trey:  '#D8E8FF',
+  patru: '#C0D8FF',
+  tano:  '#5588FF',
+  sitha: '#88AAFF',
+};
+const SUN_SIZES = { onos:14, dovim:8, trey:7, patru:7, tano:9, sitha:9 };
+
+/* Lagash rotation: 50 hours = 50/24 Earth days */
+const ROT_PERIOD = 50 / 24;
+
+/* Nightfall cycle: ~2049 Lagash years */
+const NIGHTFALL_CYCLE = 2049 * 480;   // ≈ 983,520 sim days
+const LAST_NIGHTFALL  = -480;         // sim day of the last nightfall (before epoch)
+
+/* Epoch: Jan 1 2000 UTC */
+const EPOCH_MS = Date.UTC(2000, 0, 1);
+const DAY_MS   = 86400000;
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+let currentLang  = 'he';
+let paused       = false;
+let zoomLevel    = 0;          // 0=full, 1=mid, 2=inner
+let speedFactor  = 10;         // sim days per real second (default)
+let simTime           = (Date.now() - EPOCH_MS) / DAY_MS;
+let lastTS            = null;
+let moonEclipseActive = false;
+
+/* ════════════════════════════════════════════════
+   ORBITAL CALCULATIONS
+════════════════════════════════════════════════ */
+function angle(T, phase, t) {
+  return 2 * Math.PI * t / T + phase;
+}
+
+function computePositions(t) {
+  const tpA = angle(ORB.tpCtr.T, ORB.tpCtr.phase, t);
+  const tsA = angle(ORB.tsCtr.T, ORB.tsCtr.phase, t);
+  const tpX = ORB.tpCtr.r * Math.cos(tpA);
+  const tpY = ORB.tpCtr.r * Math.sin(tpA);
+  const tsX = ORB.tsCtr.r * Math.cos(tsA);
+  const tsY = ORB.tsCtr.r * Math.sin(tsA);
+
+  const lagA  = angle(ORB.lagash.T, ORB.lagash.phase, t);
+  const dovA  = angle(ORB.dovim.T,  ORB.dovim.phase,  t);
+  const treyA = angle(ORB.trey.T,   ORB.trey.phase,   t);
+  const patrA = angle(ORB.patru.T,  ORB.patru.phase,  t);
+  const tanoA = angle(ORB.tano.T,   ORB.tano.phase,   t);
+  const sitA  = angle(ORB.sitha.T,  ORB.sitha.phase,  t);
+
+  return {
+    lagash: { x: ORB.lagash.r * Math.cos(lagA),  y: ORB.lagash.r * Math.sin(lagA) },
+    onos:   { x: 0, y: 0 },
+    dovim:  { x: ORB.dovim.r  * Math.cos(dovA),  y: ORB.dovim.r  * Math.sin(dovA) },
+    trey:   { x: tpX + ORB.trey.r  * Math.cos(treyA), y: tpY + ORB.trey.r  * Math.sin(treyA) },
+    patru:  { x: tpX + ORB.patru.r * Math.cos(patrA), y: tpY + ORB.patru.r * Math.sin(patrA) },
+    tano:   { x: tsX + ORB.tano.r  * Math.cos(tanoA), y: tsY + ORB.tano.r  * Math.sin(tanoA) },
+    sitha:  { x: tsX + ORB.sitha.r * Math.cos(sitA),  y: tsY + ORB.sitha.r * Math.sin(sitA)  },
+    tpCtr:  { x: tpX, y: tpY },
+    tsCtr:  { x: tsX, y: tsY },
+  };
+}
+
+/* Altitude of a sun (in radians) as seen from Lagash at local sidereal time psi */
+function sunAlt(sunPos, lagPos, psi) {
+  const dx = sunPos.x - lagPos.x;
+  const dy = sunPos.y - lagPos.y;
+  const d  = Math.sqrt(dx*dx + dy*dy);
+  if (d < 1e-9) return 0;
+  return Math.asin(Math.max(-1, Math.min(1, (dx * Math.cos(psi) + dy * Math.sin(psi)) / d)));
+}
+
+/* Local sidereal time (rotation angle) at sim time t */
+function localSidereal(t) { return 2 * Math.PI * t / ROT_PERIOD; }
+
+/* ════════════════════════════════════════════════
+   DRAWING HELPERS
+════════════════════════════════════════════════ */
+function isDark() { return document.body.classList.contains('dark'); }
+
+function pal(key) {
+  const dark = {
+    bg:     '#090d18', orbit: 'rgba(255,255,255,0.13)', orbitBin: 'rgba(255,255,255,0.22)',
+    grid:   'rgba(255,255,255,0.12)', horiz: 'rgba(255,255,255,0.45)',
+    below:  'rgba(0,0,0,0.45)', text: '#c8dff0', zenith: 'rgba(255,255,255,0.18)',
+    connLine: 'rgba(255,255,255,0.20)',
+  };
+  const light = {
+    bg:     '#e8eef5', orbit: 'rgba(0,0,0,0.18)', orbitBin: 'rgba(0,0,0,0.28)',
+    grid:   'rgba(0,0,0,0.12)', horiz: 'rgba(0,0,0,0.6)',
+    below:  'rgba(0,0,0,0.07)', text: '#2c3e50', zenith: 'rgba(0,0,0,0.18)',
+    connLine: 'rgba(0,0,0,0.25)',
+  };
+  return (isDark() ? dark : light)[key];
+}
+
+function drawGlowStar(ctx, x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+  g.addColorStop(0,   color);
+  g.addColorStop(0.35, color);
+  g.addColorStop(1,   'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 3, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/* ════════════════════════════════════════════════
+   ORRERY (CANVAS 1)
+════════════════════════════════════════════════ */
+const ZOOM_EXTENTS = [16, 8, 3]; // AU shown from center at each zoom level
+
+function drawOrrery() {
+  const canvas = document.getElementById('orreryCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const ext = ZOOM_EXTENTS[zoomLevel];
+  const s   = (W / 2 - 30) / ext;  // px per AU
+
+  function toX(au) { return cx + au * s; }
+  function toY(au) { return cy - au * s; }
+
+  /* Background */
+  ctx.fillStyle = pal('bg');
+  ctx.fillRect(0, 0, W, H);
+
+  /* Background star field */
+  const starfield = getStarfield(W, H);
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)';
+  for (const [sx, sy, sr] of starfield) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const pos = computePositions(simTime);
+
+  /* Orbit rings */
+  ctx.setLineDash([6, 6]);
+  ctx.lineWidth = 1;
+
+  function drawOrbitRing(rAU, cx_, cy_) {
+    const rpx = rAU * s;
+    if (rpx < 3) return;
+    ctx.beginPath();
+    ctx.arc(cx_, cy_, rpx, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = pal('orbit');
+  drawOrbitRing(ORB.lagash.r, cx, cy);
+  drawOrbitRing(ORB.dovim.r,  cx, cy);
+  if (ext >= 8) {
+    drawOrbitRing(ORB.tpCtr.r, cx, cy);
+  }
+  if (ext >= 16) {
+    drawOrbitRing(ORB.tsCtr.r, cx, cy);
+  }
+
+  /* Binary mutual orbits */
+  ctx.strokeStyle = pal('orbitBin');
+  drawOrbitRing(ORB.trey.r,  toX(pos.tpCtr.x), toY(pos.tpCtr.y));
+  if (ext >= 16) {
+    drawOrbitRing(ORB.tano.r, toX(pos.tsCtr.x), toY(pos.tsCtr.y));
+  }
+  ctx.setLineDash([]);
+
+  /* Binary connection lines */
+  ctx.strokeStyle = pal('connLine');
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(toX(pos.trey.x), toY(pos.trey.y));
+  ctx.lineTo(toX(pos.patru.x), toY(pos.patru.y));
+  ctx.stroke();
+  if (ext >= 16) {
+    ctx.beginPath();
+    ctx.moveTo(toX(pos.tano.x), toY(pos.tano.y));
+    ctx.lineTo(toX(pos.sitha.x), toY(pos.sitha.y));
+    ctx.stroke();
+  }
+
+  /* Lagash orbit trail */
+  ctx.strokeStyle = 'rgba(68,136,255,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 360; i += 2) {
+    const a = i * Math.PI / 180;
+    const lx = toX(ORB.lagash.r * Math.cos(a));
+    const ly = toY(ORB.lagash.r * Math.sin(a));
+    if (i === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+  }
+  ctx.stroke();
+
+  /* Stars — Onos drawn separately with larger radius */
+  const lang = T[currentLang];
+  const DRAW_SIZES = { ...SUN_SIZES, onos: 17 };
+  for (const key of SUN_KEYS) {
+    const p = pos[key];
+    const px = toX(p.x), py = toY(p.y);
+    const inView = Math.abs(p.x) <= ext * 1.1 && Math.abs(p.y) <= ext * 1.1;
+    if (!inView) continue;
+    const r = DRAW_SIZES[key];
+    drawGlowStar(ctx, px, py, r, SUN_COLORS[key]);
+    ctx.font = `bold 13px "Segoe UI", sans-serif`;
+    ctx.fillStyle = SUN_COLORS[key];
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(lang.sunNames[key], px + r * 3 + 4, py - 2);
+  }
+
+  /* Lagash planet */
+  const lx = toX(pos.lagash.x), ly = toY(pos.lagash.y);
+  const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 10);
+  g.addColorStop(0, '#88ccff');
+  g.addColorStop(0.4, '#3366cc');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = `13px "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#aaddff';
+  ctx.textAlign = 'start';
+  ctx.fillText(lang.lagash, lx + 12, ly - 2);
+
+  /* Scale bar */
+  const barAU = ext <= 3 ? 1 : ext <= 8 ? 2 : 5;
+  const barPx = barAU * s;
+  const bx = W - 30, by = H - 22;
+  ctx.strokeStyle = pal('text');
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(bx - barPx, by); ctx.lineTo(bx, by);
+  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - barPx, by - 5); ctx.lineTo(bx - barPx, by + 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by + 5); ctx.stroke();
+  ctx.font = '12px "Segoe UI", sans-serif';
+  ctx.fillStyle = pal('text');
+  ctx.textAlign = 'center';
+  ctx.fillText(`${barAU} AU`, bx - barPx / 2, by + 16);
+}
+
+/* Stable pseudo-random star field (seeded, recreated only on resize) */
+let _starfield = null;
+function getStarfield(W, H) {
+  if (_starfield) return _starfield;
+  _starfield = [];
+  let seed = 42;
+  function rand() { seed = (seed * 1664525 + 1013904223) & 0xffffffff; return (seed >>> 0) / 0xffffffff; }
+  for (let i = 0; i < 160; i++) {
+    _starfield.push([rand() * W, rand() * H, 0.5 + rand() * 1.0]);
+  }
+  return _starfield;
+}
+
+/* ════════════════════════════════════════════════
+   SKY ALTITUDE CHART (CANVAS 2)
+════════════════════════════════════════════════ */
+function drawSkyChart() {
+  const canvas = document.getElementById('skyCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const lang = T[currentLang];
+
+  const mL = 48, mR = 78, mT = 28, mB = 46;
+  const cW = W - mL - mR, cH = H - mT - mB;
+
+  function altToY(deg) { return mT + cH * (1 - (deg + 20) / 110); }  // -20° to 90°
+  function hourToX(h)  { return mL + (h / 50) * cW; }
+
+  /* Background */
+  ctx.fillStyle = pal('bg');
+  ctx.fillRect(0, 0, W, H);
+
+  /* Below-horizon shading */
+  const y0 = altToY(0);
+  ctx.fillStyle = pal('below');
+  ctx.fillRect(mL, y0, cW, mT + cH - y0);
+
+  /* Grid */
+  ctx.strokeStyle = pal('grid');
+  ctx.lineWidth = 1;
+  for (let alt = -20; alt <= 90; alt += 30) {
+    const y = altToY(alt);
+    ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + cW, y); ctx.stroke();
+  }
+  for (let h = 0; h <= 50; h += 10) {
+    const x = hourToX(h);
+    ctx.beginPath(); ctx.moveTo(x, mT); ctx.lineTo(x, mT + cH); ctx.stroke();
+  }
+
+  /* Horizon line */
+  ctx.strokeStyle = pal('horiz');
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(mL, y0); ctx.lineTo(mL + cW, y0); ctx.stroke();
+
+  /* Zenith line */
+  const yZ = altToY(90);
+  ctx.strokeStyle = pal('zenith');
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.moveTo(mL, yZ); ctx.lineTo(mL + cW, yZ); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Compute fixed orbital positions at simTime */
+  const pos = computePositions(simTime);
+  const lag = pos.lagash;
+
+  /* Current Lagash day start */
+  const t_day_start = Math.floor(simTime / ROT_PERIOD) * ROT_PERIOD;
+  const local_hour  = (simTime - t_day_start) * 24;  // 0–50 hours
+
+  /* Draw altitude curves for each sun */
+  const STEPS = 250;
+  for (const key of SUN_KEYS) {
+    const sunP = pos[key];
+    ctx.strokeStyle = SUN_COLORS[key];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= STEPS; i++) {
+      const h = (i / STEPS) * 50;
+      const t_h = t_day_start + h / 24;
+      const psi = localSidereal(t_h);
+      const alt = sunAlt(sunP, lag, psi) * 180 / Math.PI;
+      const x = hourToX(h);
+      const y = altToY(alt);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  /* Current time marker */
+  const xNow = hourToX(local_hour);
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.65)' : 'rgba(0,0,0,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(xNow, mT); ctx.lineTo(xNow, mT + cH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Dots at current time + labels — with moon-eclipse floor */
+  const psiNow = localSidereal(simTime);
+  let sunsUp = 0;
+  let eclipseKey = null;
+  let eclipseAltMax = -Infinity;
+  const alts = {};
+  for (const key of SUN_KEYS) {
+    const altDeg = sunAlt(pos[key], lag, psiNow) * 180 / Math.PI;
+    alts[key] = altDeg;
+    if (altDeg >= 0) sunsUp++;
+    else if (altDeg > eclipseAltMax) { eclipseAltMax = altDeg; eclipseKey = key; }
+  }
+  moonEclipseActive = (sunsUp === 0);
+  if (moonEclipseActive) sunsUp = 1;
+
+  for (const key of SUN_KEYS) {
+    const altDeg = alts[key];
+    const isEclipsed = moonEclipseActive && key === eclipseKey;
+    const visible = altDeg >= 0 || isEclipsed;
+    const yDot = altToY(isEclipsed ? 0 : altDeg);
+
+    if (isEclipsed) {
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#FF8800';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(xNow, yDot, 14, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.font = '15px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🌑', xNow + 26, yDot);
+    }
+
+    ctx.globalAlpha = visible ? 1 : 0.35;
+    ctx.fillStyle = SUN_COLORS[key];
+    ctx.beginPath();
+    ctx.arc(xNow, yDot, visible ? 7 : 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    /* Label at curve endpoint (right margin) */
+    const altLast = sunAlt(pos[key], lag, localSidereal(t_day_start + 50/24)) * 180 / Math.PI;
+    const yLabel  = altToY(altLast);
+    if (yLabel >= mT - 4 && yLabel <= mT + cH + 4) {
+      ctx.font = `bold 12px "Segoe UI", sans-serif`;
+      ctx.fillStyle = SUN_COLORS[key];
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lang.sunNames[key], mL + cW + 3, yLabel);
+    }
+  }
+
+  /* Axis labels */
+  ctx.fillStyle = pal('text');
+  ctx.font = `12px "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let h = 0; h <= 50; h += 10) {
+    ctx.fillText(h, hourToX(h), mT + cH + 6);
+  }
+  ctx.textAlign = 'end';
+  ctx.textBaseline = 'middle';
+  for (let alt = -20; alt <= 90; alt += 30) {
+    ctx.fillText(alt + '°', mL - 5, altToY(alt));
+  }
+
+  /* Axis labels */
+  ctx.fillStyle = pal('text');
+  ctx.font = `12px "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(lang.timeLabel, mL + cW / 2, H - 2);
+
+  /* Horizon label */
+  ctx.fillStyle = pal('horiz');
+  ctx.font = `11px "Segoe UI", sans-serif`;
+  ctx.textAlign = 'start';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(lang.horizonLabel, mL + 4, y0 - 3);
+
+  /* Zenith label */
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)';
+  ctx.fillText(lang.zenithLabel, mL + 4, yZ - 3);
+
+  /* Update labels */
+  document.getElementById('localTimeLbl').textContent = lang.localTime(local_hour);
+  document.getElementById('sunsAboveLbl').textContent =
+    moonEclipseActive ? lang.sunsAboveEclipse : lang.sunsAbove(sunsUp);
+
+  return sunsUp;
+}
+
+/* ════════════════════════════════════════════════
+   SEARCH & NAVIGATION
+════════════════════════════════════════════════ */
+function countSunsAbove(t) {
+  const pos = computePositions(t);
+  const psi = localSidereal(t);
+  let n = 0;
+  for (const key of SUN_KEYS) {
+    if (sunAlt(pos[key], pos.lagash, psi) > 0) n++;
+  }
+  return n;
+}
+
+/* Scan forward (dir=+1) or backward (dir=-1) to find first moment with exactly
+   `target` suns above horizon. Returns a time just before the window, or null. */
+function findNextMoment(tStart, target, dir) {
+  const STEP_1SUN = 0.08;    // ~2 hours between checks — 1-sun windows avg ~5h
+  const STEP_0SUN = 0.025;   // ~36 min between checks — 0-sun windows can be short
+  const step = target === 0 ? STEP_0SUN : STEP_1SUN;
+  const MAX  = target === 0 ? 120000 : 4000;  // covers 3000 / 320 sim-days
+  for (let i = 1; i <= MAX; i++) {
+    const t = tStart + dir * step * i;
+    if (countSunsAbove(t) === target) {
+      return t - dir * step * 3;  // land a few steps before the window
+    }
+  }
+  return null;
+}
+
+function jumpToOneSun(dir) {
+  const t = findNextMoment(simTime, 1, dir);
+  if (t === null) { showStatus(T[currentLang].notFound); return; }
+  simTime = t;
+  setPreset(0.1);   // slow-day speed to watch the transition
+  paused = false;
+  lastTS = null;
+  document.getElementById('pauseBtn').textContent = T[currentLang].pause;
+  showStatus(T[currentLang].foundAt(t));
+}
+
+function jumpToNightfall() {
+  // Search forward for a 0-sun window from current time
+  let t = findNextMoment(simTime, 0, +1);
+  if (t === null) {
+    showStatus(T[currentLang].notFound);
+    return;
+  }
+  simTime = t;
+  setPreset(0.1);
+  paused = false;
+  lastTS = null;
+  document.getElementById('pauseBtn').textContent = T[currentLang].pause;
+  showStatus(T[currentLang].foundAt(t));
+}
+
+function showStatus(msg) {
+  const el = document.getElementById('searchStatus');
+  el.textContent = msg;
+  el.style.display = 'inline';
+  clearTimeout(showStatus._tid);
+  showStatus._tid = setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
+function setPreset(daysPerSec) {
+  speedFactor = Math.max(0.1, daysPerSec);
+  const v = Math.max(0, Math.min(100, Math.round((Math.log10(speedFactor) + 1) * 25)));
+  document.getElementById('speedSlider').value = v;
+  updateSpeedDisplay();
+}
+
+/* ════════════════════════════════════════════════
+   ANIMATION LOOP
+════════════════════════════════════════════════ */
+function loop(ts) {
+  if (lastTS !== null && !paused) {
+    const dt = (ts - lastTS) / 1000;  // real seconds
+    simTime += dt * speedFactor;
+  }
+  lastTS = ts;
+
+  drawOrrery();
+  const sunsUp = drawSkyChart();
+  updateInfoStrip(sunsUp);
+  requestAnimationFrame(loop);
+}
+
+function updateInfoStrip(sunsUp) {
+  const lang  = T[currentLang];
+  const cyclesSince = Math.floor((simTime - LAST_NIGHTFALL) / NIGHTFALL_CYCLE);
+  const nextNF = LAST_NIGHTFALL + (cyclesSince + 1) * NIGHTFALL_CYCLE;
+  const daysToNF = nextNF - simTime;
+
+  document.getElementById('nightfallLbl').textContent = lang.nightfallIn(daysToNF);
+
+  const warn = document.getElementById('nightfallWarn');
+  if (daysToNF < 2 * 480) {  // within 2 Lagash years
+    warn.style.display = 'inline';
+    warn.textContent = lang.nightfallWarn;
+  } else {
+    warn.style.display = 'none';
+  }
+
+  document.getElementById('simTimeLbl').textContent = lang.simTime(simTime);
+}
+
+/* ════════════════════════════════════════════════
+   CONTROLS
+════════════════════════════════════════════════ */
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  _starfield = null;
+  applyLang(currentLang);
+}
+
+function togglePause() {
+  paused = !paused;
+  if (!paused) lastTS = null;
+  document.getElementById('pauseBtn').textContent =
+    paused ? T[currentLang].resume : T[currentLang].pause;
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'he' ? 'en' : 'he';
+  applyLang(currentLang);
+}
+
+function setZoom(z) {
+  zoomLevel = z;
+  document.querySelectorAll('.zoom-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === z);
+  });
+}
+
+function updateSpeed() {
+  const v = +document.getElementById('speedSlider').value;
+  speedFactor = Math.pow(10, v / 25 - 1);  // 0.1 – 1000 days/sec
+  updateSpeedDisplay();
+}
+
+function updateSpeedDisplay() {
+  const v = speedFactor;
+  let txt;
+  if (v < 1)        txt = `×${v.toFixed(1)} d/s`;
+  else if (v < 100) txt = `×${Math.round(v)} d/s`;
+  else              txt = `×${Math.round(v/480)} yr/s`;
+  document.getElementById('speedDisplay').textContent = txt;
+}
+
+/* ════════════════════════════════════════════════
+   APPLY LANGUAGE
+════════════════════════════════════════════════ */
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+
+  document.getElementById('mainTitle').textContent    = t.title;
+  document.getElementById('mainSubtitle').textContent = t.subtitle;
+  document.getElementById('orreryTitle').textContent  = t.orreryTitle;
+  document.getElementById('skyTitle').textContent     = t.skyTitle;
+  document.getElementById('footerLink').textContent   = t.footer;
+  document.getElementById('attrText').textContent     = t.attr;
+
+  const dark = isDark();
+  document.getElementById('themeBtn').textContent  = dark ? t.themeLight : t.themeDark;
+  document.getElementById('pauseBtn').textContent  = paused ? t.resume : t.pause;
+  document.getElementById('langBtn').textContent   = t.langBtn;
+  document.getElementById('speedLabel').textContent = t.speedLabel;
+
+  document.getElementById('z0').textContent = t.zoomFull;
+  document.getElementById('z1').textContent = t.zoomMid;
+  document.getElementById('z2').textContent = t.zoomInner;
+
+  document.getElementById('presetDayBtn').textContent  = t.presetDay;
+  document.getElementById('presetYrBtn').textContent   = t.presetYr;
+  document.getElementById('presetFastBtn').textContent = t.presetFast;
+
+  document.getElementById('prevOneSunBtn').textContent  = t.prevOneSun;
+  document.getElementById('nextOneSunBtn').textContent  = t.nextOneSun;
+  document.getElementById('oneSunLabel').textContent    = t.oneSunLabel;
+  document.getElementById('jumpNightfallBtn').textContent = t.jumpNightfall;
+
+  /* Legends */
+  buildLegend('orrLegend', lang, t);
+  buildLegend('skyLegend', lang, t);
+
+  updateSpeedDisplay();
+}
+
+function buildLegend(id, lang, t) {
+  const el = document.getElementById(id);
+  el.innerHTML = SUN_KEYS.map(key => `
+    <span class="legend-item">
+      <span class="legend-dot" style="background:${SUN_COLORS[key]}"></span>
+      <span style="color:${SUN_COLORS[key]};font-weight:bold">${t.sunNames[key]}</span>
+      <span style="color:var(--note);font-size:0.82rem">(${t.sunTypes[key]})</span>
+    </span>`).join('');
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+applyLang(currentLang);
+updateSpeed();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
