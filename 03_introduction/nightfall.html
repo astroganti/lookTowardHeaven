@@ -290,6 +290,44 @@
             display: none;
         }
 
+        /* ── Info panel ── */
+        .info-panel {
+            background: var(--sec-bg);
+            border: 1px solid var(--sec-bdr);
+            border-radius: 10px;
+            padding: 14px 18px;
+        }
+        .info-panel summary {
+            cursor: pointer;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 0.98rem;
+            padding: 4px 0;
+            user-select: none;
+        }
+        .info-panel table {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        .info-panel th, .info-panel td {
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--sec-bdr);
+            text-align: start;
+        }
+        .info-panel th {
+            color: var(--note);
+            font-weight: bold;
+            font-size: 0.88rem;
+        }
+        .info-source {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--note);
+            font-style: italic;
+        }
+
         footer {
             text-align: center;
             margin-top: 24px;
@@ -371,6 +409,7 @@
             <button class="nav-btn" id="nextOneSunBtn" onclick="jumpToOneSun(+1)"></button>
         </div>
         <button class="nav-btn nightfall-btn" id="jumpNightfallBtn" onclick="jumpToNightfall()"></button>
+        <button class="nav-btn" id="resetNowBtn" onclick="resetToNow()"></button>
         <span id="searchStatus"></span>
     </div>
 
@@ -379,6 +418,13 @@
         <span class="info-item" id="nightfallLbl"></span>
         <span id="nightfallWarn"></span>
     </div>
+
+    <!-- Canonical-data info panel -->
+    <details class="info-panel" id="infoPanel">
+        <summary id="infoTitle"></summary>
+        <div id="infoTable"></div>
+        <div class="info-source" id="infoSource"></div>
+    </details>
 
 </div>
 
@@ -392,6 +438,21 @@
 
 <script>
 'use strict';
+
+/* ════════════════════════════════════════════════
+   SIMULATION SCOPE — KNOWN SIMPLIFICATIONS
+   ────────────────────────────────────────────────
+   • 2D coplanar circular orbits (no eccentricity, no inclination)
+   • Onos treated as the system barycenter (no mutual perturbations)
+   • Equatorial observer on Lagash with zero axial tilt
+   • Periods follow Kepler's 3rd law (T² = r³ in solar units, M ≈ 1 M☉)
+   • Orbital radii and stellar taxonomy from Deshmukh & Murthy (2014)
+   • Initial phases engineered so 4 coverage groups span 100°/80°/80°/100°
+     (Dovim, Trey-Patru, Onos, Tano-Sitha) → max angular gap < 180°
+     → at least one sun always above the horizon by geometry alone
+   • Moon eclipse floor catches residual drift-induced 0-sun moments
+   • Nightfall cycle = 2049 Lagash years (story-canonical recurrence)
+════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════
    TRANSLATIONS
@@ -438,10 +499,16 @@ const T = {
     nextOneSun:    'שמש אחת הבאה ▶',
     oneSunLabel:   'ניווט — שמש אחת בשמיים',
     jumpNightfall: '🌑 קפוץ לפני חשכה',
+    resetNow:  '⌖ חזרה לזמן נוכחי',
     notFound: 'לא נמצא בטווח',
     foundAt:  t => `נמצא: שנת לאגאש ${(t/480).toFixed(1)}`,
     moonEclipse: '🌑 ליקוי ירח — שמש אחת בשמיים',
     sunsAboveEclipse: '🌑 ליקוי: 1/6',
+    moonName: 'ירח קלגש שתיים',
+    moonType: 'ירח בעל צפיפות נמוכה',
+    infoTitle: 'נתוני מערכת לאגאש (קנוניים)',
+    infoSource: 'מקור: Deshmukh & Murthy (2014), arXiv:1407.4895',
+    infoCols: { body:'גוף', type:'סוג', mass:'מסה', radius:'מסלול', period:'מחזור' },
   },
   en: {
     dir: 'ltr', lang: 'en',
@@ -484,10 +551,16 @@ const T = {
     nextOneSun:    'Next 1-sun ▶',
     oneSunLabel:   'Navigate — one sun in sky',
     jumpNightfall: '🌑 Jump to darkness',
+    resetNow:  '⌖ Reset to now',
     notFound: 'Not found in range',
     foundAt:  t => `Found: Lagash year ${(t/480).toFixed(1)}`,
     moonEclipse: '🌑 Moon eclipse — one sun in sky',
     sunsAboveEclipse: '🌑 Eclipse: 1/6',
+    moonName: 'Kalgash Two',
+    moonType: 'low-density gas moon',
+    infoTitle: 'Canonical Lagash System Parameters',
+    infoSource: 'Source: Deshmukh & Murthy (2014), arXiv:1407.4895',
+    infoCols: { body:'Body', type:'Type', mass:'Mass', radius:'Orbit', period:'Period' },
   },
 };
 
@@ -504,6 +577,10 @@ const ORB = {
   patru:  { r: 0.50,  T: 74,    phase: 0.20 + Math.PI },
   tano:   { r: 0.80,  T: 151,   phase: 0.50  },   // relative to tsCtr
   sitha:  { r: 0.80,  T: 151,   phase: 0.50 + Math.PI },
+  /* Kalgash Two: low-density gas moon, 3.04 × 10⁶ km ≈ 0.0203 AU from Lagash,
+     period ≈ 607 days (Kepler around Earth-mass planet). Phase computed below
+     so the moon aligns with Dovim's direction at LAST_NIGHTFALL. */
+  kalgashTwo: { r: 0.0203, T: 607, phase: 0 },
 };
 
 const SUN_KEYS   = ['onos','dovim','trey','patru','tano','sitha'];
@@ -560,9 +637,13 @@ function computePositions(t) {
   const patrA = angle(ORB.patru.T,  ORB.patru.phase,  t);
   const tanoA = angle(ORB.tano.T,   ORB.tano.phase,   t);
   const sitA  = angle(ORB.sitha.T,  ORB.sitha.phase,  t);
+  const moonA = angle(ORB.kalgashTwo.T, ORB.kalgashTwo.phase, t);
+
+  const lagX  = ORB.lagash.r * Math.cos(lagA);
+  const lagY  = ORB.lagash.r * Math.sin(lagA);
 
   return {
-    lagash: { x: ORB.lagash.r * Math.cos(lagA),  y: ORB.lagash.r * Math.sin(lagA) },
+    lagash: { x: lagX,  y: lagY },
     onos:   { x: 0, y: 0 },
     dovim:  { x: ORB.dovim.r  * Math.cos(dovA),  y: ORB.dovim.r  * Math.sin(dovA) },
     trey:   { x: tpX + ORB.trey.r  * Math.cos(treyA), y: tpY + ORB.trey.r  * Math.sin(treyA) },
@@ -571,8 +652,15 @@ function computePositions(t) {
     sitha:  { x: tsX + ORB.sitha.r * Math.cos(sitA),  y: tsY + ORB.sitha.r * Math.sin(sitA)  },
     tpCtr:  { x: tpX, y: tpY },
     tsCtr:  { x: tsX, y: tsY },
+    kalgashTwo: {
+      x: lagX + ORB.kalgashTwo.r * Math.cos(moonA),
+      y: lagY + ORB.kalgashTwo.r * Math.sin(moonA),
+    },
   };
 }
+
+/* Local sidereal time (rotation angle) at sim time t */
+function localSidereal(t) { return 2 * Math.PI * t / ROT_PERIOD; }
 
 /* Altitude of a sun (in radians) as seen from Lagash at local sidereal time psi */
 function sunAlt(sunPos, lagPos, psi) {
@@ -582,9 +670,6 @@ function sunAlt(sunPos, lagPos, psi) {
   if (d < 1e-9) return 0;
   return Math.asin(Math.max(-1, Math.min(1, (dx * Math.cos(psi) + dy * Math.sin(psi)) / d)));
 }
-
-/* Local sidereal time (rotation angle) at sim time t */
-function localSidereal(t) { return 2 * Math.PI * t / ROT_PERIOD; }
 
 /* ════════════════════════════════════════════════
    DRAWING HELPERS
@@ -619,6 +704,22 @@ function drawGlowStar(ctx, x, y, r, color) {
 }
 
 /* ════════════════════════════════════════════════
+   HIDPI CANVAS SETUP — call once at init for each canvas
+════════════════════════════════════════════════ */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const logicalW = parseInt(canvas.getAttribute('width'),  10);
+  const logicalH = parseInt(canvas.getAttribute('height'), 10);
+  canvas.dataset.logicalW = logicalW;
+  canvas.dataset.logicalH = logicalH;
+  canvas.width  = logicalW * dpr;
+  canvas.height = logicalH * dpr;
+  canvas.style.width  = logicalW + 'px';
+  canvas.style.height = logicalH + 'px';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+/* ════════════════════════════════════════════════
    ORRERY (CANVAS 1)
 ════════════════════════════════════════════════ */
 const ZOOM_EXTENTS = [16, 8, 3]; // AU shown from center at each zoom level
@@ -626,7 +727,7 @@ const ZOOM_EXTENTS = [16, 8, 3]; // AU shown from center at each zoom level
 function drawOrrery() {
   const canvas = document.getElementById('orreryCanvas');
   const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
+  const W = +canvas.dataset.logicalW, H = +canvas.dataset.logicalH;
   const cx = W / 2, cy = H / 2;
   const ext = ZOOM_EXTENTS[zoomLevel];
   const s   = (W / 2 - 30) / ext;  // px per AU
@@ -697,12 +798,7 @@ function drawOrrery() {
   ctx.strokeStyle = 'rgba(68,136,255,0.35)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  for (let i = 0; i <= 360; i += 2) {
-    const a = i * Math.PI / 180;
-    const lx = toX(ORB.lagash.r * Math.cos(a));
-    const ly = toY(ORB.lagash.r * Math.sin(a));
-    if (i === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
-  }
+  ctx.arc(cx, cy, ORB.lagash.r * s, 0, Math.PI * 2);
   ctx.stroke();
 
   /* Stars — Onos drawn separately with larger radius */
@@ -736,6 +832,36 @@ function drawOrrery() {
   ctx.fillStyle = '#aaddff';
   ctx.textAlign = 'start';
   ctx.fillText(lang.lagash, lx + 12, ly - 2);
+
+  /* Kalgash Two (the moon) — only visible at inner zoom, scale exaggerated ×15
+     because real moon orbit (0.0203 AU) is sub-pixel even at 3 AU extent */
+  if (zoomLevel === 2) {
+    const moonExag = 15;
+    const moonOffX = (pos.kalgashTwo.x - pos.lagash.x) * moonExag;
+    const moonOffY = (pos.kalgashTwo.y - pos.lagash.y) * moonExag;
+    const mPx = lx + moonOffX * s;
+    const mPy = ly - moonOffY * s;
+    /* Moon orbit ring (also exaggerated) */
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = pal('orbitBin');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(lx, ly, ORB.kalgashTwo.r * moonExag * s, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* Moon disc */
+    ctx.fillStyle = isDark() ? '#2a2a2a' : '#555';
+    ctx.beginPath();
+    ctx.arc(mPx, mPy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = isDark() ? '#666' : '#333';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    /* Moon label */
+    ctx.font = `11px "Segoe UI", sans-serif`;
+    ctx.fillStyle = pal('text');
+    ctx.fillText(lang.moonName + ' (×15)', mPx + 7, mPy - 2);
+  }
 
   /* Scale bar */
   const barAU = ext <= 3 ? 1 : ext <= 8 ? 2 : 5;
@@ -773,7 +899,7 @@ function getStarfield(W, H) {
 function drawSkyChart() {
   const canvas = document.getElementById('skyCanvas');
   const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
+  const W = +canvas.dataset.logicalW, H = +canvas.dataset.logicalH;
   const lang = T[currentLang];
 
   const mL = 48, mR = 78, mT = 28, mB = 46;
@@ -824,22 +950,27 @@ function drawSkyChart() {
   const t_day_start = Math.floor(simTime / ROT_PERIOD) * ROT_PERIOD;
   const local_hour  = (simTime - t_day_start) * 24;  // 0–50 hours
 
-  /* Draw altitude curves for each sun */
+  /* Cache altitudes once per frame: altCache[i] = { sunKey: altDeg, ... } */
   const STEPS = 250;
+  const altCache = new Array(STEPS + 1);
+  for (let i = 0; i <= STEPS; i++) {
+    const h = (i / STEPS) * 50;
+    const psi = localSidereal(t_day_start + h / 24);
+    const row = {};
+    for (const key of SUN_KEYS) row[key] = sunAlt(pos[key], lag, psi) * 180 / Math.PI;
+    altCache[i] = row;
+  }
+
+  /* Draw altitude curves using cached values */
   for (const key of SUN_KEYS) {
-    const sunP = pos[key];
     ctx.strokeStyle = SUN_COLORS[key];
     ctx.lineWidth = 2;
     ctx.beginPath();
-    let started = false;
     for (let i = 0; i <= STEPS; i++) {
       const h = (i / STEPS) * 50;
-      const t_h = t_day_start + h / 24;
-      const psi = localSidereal(t_h);
-      const alt = sunAlt(sunP, lag, psi) * 180 / Math.PI;
       const x = hourToX(h);
-      const y = altToY(alt);
-      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      const y = altToY(altCache[i][key]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
@@ -865,11 +996,38 @@ function drawSkyChart() {
     else if (altDeg > eclipseAltMax) { eclipseAltMax = altDeg; eclipseKey = key; }
   }
   moonEclipseActive = (sunsUp === 0);
-  if (moonEclipseActive) sunsUp = 1;
+  if (moonEclipseActive) {
+    /* Story-accurate: the moon eclipses Dovim. Prefer Dovim if it's within 10°
+       of the highest below-horizon sun; otherwise keep the geometric choice. */
+    if (alts.dovim >= eclipseAltMax - 10) eclipseKey = 'dovim';
+    sunsUp = 1;
+  }
+
+  /* Moon-transit detection: check which (if any) visible sun is being
+     occluded by Kalgash Two. The moon subtends ~2° from Lagash — use a
+     1.5° threshold for "transit" status. */
+  const moonDx = pos.kalgashTwo.x - lag.x;
+  const moonDy = pos.kalgashTwo.y - lag.y;
+  const moonDir = Math.atan2(moonDy, moonDx);
+  const moonAlt = sunAlt(pos.kalgashTwo, lag, psiNow) * 180 / Math.PI;
+  const MOON_TRANSIT_DEG = 1.5;
+  let moonTransitKey = null;
+  if (moonAlt >= 0) {
+    let bestDiff = MOON_TRANSIT_DEG;
+    for (const key of SUN_KEYS) {
+      if (alts[key] < 0) continue;
+      const sx = pos[key].x - lag.x, sy = pos[key].y - lag.y;
+      const sunDir = Math.atan2(sy, sx);
+      let diff = Math.abs(((sunDir - moonDir + Math.PI) % (2 * Math.PI)) - Math.PI);
+      diff = diff * 180 / Math.PI;
+      if (diff < bestDiff) { bestDiff = diff; moonTransitKey = key; }
+    }
+  }
 
   for (const key of SUN_KEYS) {
     const altDeg = alts[key];
     const isEclipsed = moonEclipseActive && key === eclipseKey;
+    const isMoonTransit = key === moonTransitKey;
     const visible = altDeg >= 0 || isEclipsed;
     const yDot = altToY(isEclipsed ? 0 : altDeg);
 
@@ -892,9 +1050,19 @@ function drawSkyChart() {
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    /* Label at curve endpoint (right margin) */
-    const altLast = sunAlt(pos[key], lag, localSidereal(t_day_start + 50/24)) * 180 / Math.PI;
-    const yLabel  = altToY(altLast);
+    /* Moon disc occluding this sun (true geometric transit) */
+    if (isMoonTransit) {
+      ctx.fillStyle = isDark() ? '#0a0a0a' : '#222';
+      ctx.beginPath();
+      ctx.arc(xNow, yDot, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FF8800';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    /* Label at curve endpoint (right margin) — reuse cached altitude */
+    const yLabel  = altToY(altCache[STEPS][key]);
     if (yLabel >= mT - 4 && yLabel <= mT + cH + 4) {
       ctx.font = `bold 12px "Segoe UI", sans-serif`;
       ctx.fillStyle = SUN_COLORS[key];
@@ -984,19 +1152,39 @@ function jumpToOneSun(dir) {
   showStatus(T[currentLang].foundAt(t));
 }
 
-function jumpToNightfall() {
-  // Search forward for a 0-sun window from current time
-  let t = findNextMoment(simTime, 0, +1);
-  if (t === null) {
-    showStatus(T[currentLang].notFound);
-    return;
-  }
-  simTime = t;
-  setPreset(0.1);
+function resetToNow() {
+  simTime = (Date.now() - EPOCH_MS) / DAY_MS;
+  setPreset(10);
   paused = false;
   lastTS = null;
   document.getElementById('pauseBtn').textContent = T[currentLang].pause;
-  showStatus(T[currentLang].foundAt(t));
+}
+
+/* Re-align the moon's orbital phase so it transits Dovim at sim time `t`.
+   Our 2D coplanar model cannot represent the real story's nodal precession;
+   we model it by stamping the moon's phase per-jump so the eclipse always
+   occurs when the user expects it. */
+function alignMoonPhaseAt(t) {
+  const lagA = angle(ORB.lagash.T, ORB.lagash.phase, t);
+  const dovA = angle(ORB.dovim.T,  ORB.dovim.phase,  t);
+  const lx = ORB.lagash.r * Math.cos(lagA), ly = ORB.lagash.r * Math.sin(lagA);
+  const dx = ORB.dovim.r  * Math.cos(dovA), dy = ORB.dovim.r  * Math.sin(dovA);
+  const dir = Math.atan2(dy - ly, dx - lx);
+  ORB.kalgashTwo.phase = dir - 2 * Math.PI * t / ORB.kalgashTwo.T;
+}
+
+function jumpToNightfall() {
+  /* Jump to the next deterministic NIGHTFALL_CYCLE event, landing ~1 Lagash year
+     before the eclipse so the user can watch the approach and the eclipse unfold. */
+  const cyclesSince = Math.floor((simTime - LAST_NIGHTFALL) / NIGHTFALL_CYCLE);
+  const nextNF = LAST_NIGHTFALL + (cyclesSince + 1) * NIGHTFALL_CYCLE;
+  alignMoonPhaseAt(nextNF);
+  simTime = nextNF - 480;
+  setPreset(16);  // 1 Lagash year per real second — approach unfolds in ~1 sec
+  paused = false;
+  lastTS = null;
+  document.getElementById('pauseBtn').textContent = T[currentLang].pause;
+  showStatus(T[currentLang].foundAt(simTime));
 }
 
 function showStatus(msg) {
@@ -1054,7 +1242,6 @@ function updateInfoStrip(sunsUp) {
 ════════════════════════════════════════════════ */
 function toggleTheme() {
   document.body.classList.toggle('dark');
-  _starfield = null;
   applyLang(currentLang);
 }
 
@@ -1125,10 +1312,16 @@ function applyLang(lang) {
   document.getElementById('nextOneSunBtn').textContent  = t.nextOneSun;
   document.getElementById('oneSunLabel').textContent    = t.oneSunLabel;
   document.getElementById('jumpNightfallBtn').textContent = t.jumpNightfall;
+  document.getElementById('resetNowBtn').textContent      = t.resetNow;
 
   /* Legends */
   buildLegend('orrLegend', lang, t);
   buildLegend('skyLegend', lang, t);
+
+  /* Info panel */
+  document.getElementById('infoTitle').textContent  = t.infoTitle;
+  document.getElementById('infoSource').textContent = t.infoSource;
+  buildInfoTable(t);
 
   updateSpeedDisplay();
 }
@@ -1143,9 +1336,54 @@ function buildLegend(id, lang, t) {
     </span>`).join('');
 }
 
+/* Canonical Deshmukh & Murthy (2014) parameters table */
+const CANONICAL_ROWS = [
+  { key:'onos',   mass:'1.00 M☉',  radius:'(center)',  period:'—'      },
+  { key:'dovim',  mass:'0.62 M☉',  radius:'5.28 AU',   period:'12.1 yr'},
+  { key:'tpCtr',  mass:'1.00 M☉',  radius:'13.4 AU',   period:'49.1 yr'},
+  { key:'tsCtr',  mass:'1.96 M☉',  radius:'13.2 AU',   period:'48.0 yr'},
+  { key:'moon',   mass:'≈ 1 M⊕',   radius:'3.04 × 10⁶ km',  period:'≈ 607 d' },
+];
+
+function buildInfoTable(t) {
+  const names = {
+    onos:  t.sunNames.onos,
+    dovim: t.sunNames.dovim,
+    tpCtr: t.sunNames.trey + '–' + t.sunNames.patru,
+    tsCtr: t.sunNames.tano + '–' + t.sunNames.sitha,
+    moon:  t.moonName,
+  };
+  const types = {
+    onos:  t.sunTypes.onos,
+    dovim: t.sunTypes.dovim,
+    tpCtr: t.sunTypes.trey,
+    tsCtr: t.sunTypes.tano,
+    moon:  t.moonType,
+  };
+  const c = t.infoCols;
+  const rows = CANONICAL_ROWS.map(r => `
+    <tr>
+      <td style="font-weight:bold">${names[r.key]}</td>
+      <td>${types[r.key]}</td>
+      <td>${r.mass}</td>
+      <td>${r.radius}</td>
+      <td>${r.period}</td>
+    </tr>`).join('');
+  document.getElementById('infoTable').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>${c.body}</th><th>${c.type}</th><th>${c.mass}</th><th>${c.radius}</th><th>${c.period}</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
 /* ════════════════════════════════════════════════
    INIT
 ════════════════════════════════════════════════ */
+fitCanvasDPR(document.getElementById('orreryCanvas'));
+fitCanvasDPR(document.getElementById('skyCanvas'));
+alignMoonPhaseAt(LAST_NIGHTFALL);  // anchor moon-Dovim alignment to last canonical eclipse
 applyLang(currentLang);
 updateSpeed();
 requestAnimationFrame(loop);
