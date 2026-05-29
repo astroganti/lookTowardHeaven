@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מופעי נוגה וכוכב חמה — מרחק זוויתי מרבי מהשמש</title>
+  <style>
+    :root {
+      --bg:#ffffff; --text:#2c3e50; --heading:#1a252f; --sec-bg:#f8f9fa;
+      --sec-bdr:#dee2e6; --accent:#3498db; --note:#6c757d;
+      --btn-bg:#2c3e50; --btn-txt:#ffffff; --glow:none; --canv-bg:#eef2f7;
+    }
+    body.dark {
+      --bg:#080c14; --text:#d8eaf5; --heading:#ffffff; --sec-bg:#101828;
+      --sec-bdr:#1e3450; --accent:#00d4ff; --note:#7fb8d0;
+      --btn-bg:#00d4ff; --btn-txt:#080c14; --glow:0 0 18px rgba(52,152,219,.3);
+      --canv-bg:#0b1220;
+    }
+    * { box-sizing: border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif;
+           font-size:1.08rem; line-height:1.6; margin:0; padding:16px;
+           transition:background .4s, color .4s; }
+    header { text-align:center; margin-bottom:24px; padding-bottom:14px;
+             border-bottom:2px solid var(--sec-bdr); }
+    h1 { color:var(--heading); font-size:clamp(1.2rem,4vw,1.9rem); margin:0 0 6px; }
+    .subtitle { color:var(--note); font-size:clamp(.85rem,2vw,.97rem); margin:0 0 14px; }
+    .controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; align-items:center; }
+    .ctrl-btn { background:var(--btn-bg); color:var(--btn-txt); border:none;
+                padding:8px 18px; font-size:15px; font-weight:bold; border-radius:20px;
+                cursor:pointer; transition:all .2s; white-space:nowrap; box-shadow:var(--glow); }
+    .ctrl-btn:hover { opacity:.88; transform:scale(1.04); }
+    #langBtn { background:transparent; color:var(--accent); border:2px solid var(--accent); padding:7px 14px; }
+    #langBtn:hover { background:var(--accent); color:var(--btn-txt); }
+    .speed-wrap { display:flex; align-items:center; gap:8px; background:var(--sec-bg);
+                  border:1px solid var(--sec-bdr); border-radius:20px; padding:6px 14px; font-size:14px; }
+    .speed-wrap label { color:var(--note); white-space:nowrap; }
+    #speedSlider { width:90px; accent-color:var(--accent); cursor:pointer; }
+    #speedDisplay { color:var(--accent); font-weight:bold; min-width:62px; font-size:13px; text-align:start; }
+    .speed-presets { display:flex; gap:4px; }
+    .preset-btn { background:transparent; color:var(--accent); border:1.5px solid var(--accent);
+                  border-radius:13px; padding:4px 11px; font-size:13px; cursor:pointer; transition:all .2s; }
+    .preset-btn:hover { background:var(--accent); color:var(--btn-txt); }
+
+    #wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+    .panels { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+    .panel { flex:1; min-width:min(100%,420px); background:var(--sec-bg); border:1px solid var(--sec-bdr);
+             border-radius:14px; padding:16px; box-shadow:var(--glow); }
+    .panel h2 { color:var(--accent); font-size:clamp(1rem,2.5vw,1.2rem); margin:0 0 10px;
+                padding-bottom:7px; border-bottom:1px solid var(--sec-bdr); }
+    .cw { background:var(--canv-bg); border-radius:10px; overflow:hidden; }
+    .cw canvas { display:block; width:100%; height:auto; }
+
+    .info-strip { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:10px;
+                  padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px;
+                  justify-content:center; align-items:center; font-size:.94rem; }
+    .info-item { color:var(--note); }
+    .info-val  { color:var(--accent); font-weight:bold; }
+    .planet-stats { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
+    .pstat { background:var(--bg); border:1px solid var(--sec-bdr); border-radius:8px;
+             padding:8px 16px; text-align:center; min-width:130px; }
+    .pstat-name { font-weight:bold; font-size:1rem; }
+    .pstat-row  { font-size:.88rem; color:var(--note); margin-top:2px; }
+    .pstat-val  { color:var(--accent); }
+
+    .explanation { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:10px;
+                   padding:16px 22px; font-size:.95rem; line-height:1.75; }
+    .explanation h3 { color:var(--accent); margin:0 0 10px; font-size:1rem; }
+    .explanation p  { margin:0 0 10px; color:var(--text); }
+    .explanation p:last-child { margin-bottom:0; }
+    .explanation strong { color:var(--heading); }
+
+    footer { text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid var(--sec-bdr);
+             font-size:.88rem; color:var(--note); max-width:1180px; margin-left:auto; margin-right:auto; }
+    footer a { color:var(--accent); }
+  </style>
+</head>
+<body class="dark">
+
+<header>
+  <h1 id="mainTitle"></h1>
+  <p class="subtitle" id="mainSub"></p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
+    <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
+    <div class="speed-wrap">
+      <label id="speedLabel" for="speedSlider"></label>
+      <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="updateSpeed()">
+      <span id="speedDisplay"></span>
+    </div>
+    <div class="speed-presets">
+      <button class="preset-btn" id="pSlowBtn"  onclick="setPreset(0.5)"></button>
+      <button class="preset-btn" id="pFastBtn"  onclick="setPreset(60)"></button>
+    </div>
+    <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
+  </div>
+</header>
+
+<div id="wrap">
+  <div class="panels">
+
+    <section class="panel" id="orrPanel">
+      <h2 id="orrTitle"></h2>
+      <div class="cw">
+        <canvas id="orrCanvas" width="520" height="520"></canvas>
+      </div>
+    </section>
+
+    <section class="panel" id="phasePanel">
+      <h2 id="phaseTitle"></h2>
+      <div class="cw">
+        <canvas id="phaseCanvas" width="520" height="520"></canvas>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="planet-stats">
+    <div class="pstat" id="mercStat">
+      <div class="pstat-name" id="mercName"></div>
+      <div class="pstat-row"><span id="mercElong"></span></div>
+      <div class="pstat-row"><span id="mercPhase"></span></div>
+      <div class="pstat-row"><span id="mercVis"></span></div>
+      <div class="pstat-row"><span id="mercSize"></span></div>
+    </div>
+    <div class="pstat" id="venStat">
+      <div class="pstat-name" id="venName"></div>
+      <div class="pstat-row"><span id="venElong"></span></div>
+      <div class="pstat-row"><span id="venPhase"></span></div>
+      <div class="pstat-row"><span id="venVis"></span></div>
+      <div class="pstat-row"><span id="venSize"></span></div>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <span class="info-item" id="simTimeLbl"></span>
+  </div>
+
+  <div class="explanation">
+    <h3 id="expTitle"></h3>
+    <div id="expBody"></div>
+  </div>
+
+</div>
+
+<footer>
+  <span id="footAttr"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════
+   SIMULATION SCOPE
+   2D circular-orbit model, Kepler-consistent periods.
+   Orbital phases anchored to J2000.0 mean longitudes
+   (Mercury 252.25°, Venus 181.98°, Earth 100.46°).
+   Sun at origin. Observer on Earth (equatorial, 0° lat).
+   Angular sizes via small-angle formula (physical diam / AU-distance).
+══════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════
+   TRANSLATIONS
+══════════════════════════════════════════════════════ */
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:    'מופעי נוגה וכוכב חמה — מרחק זוויתי מרבי מהשמש',
+    subtitle: 'מדוע כוכבים פנימיים לא יכולים להתרחק יותר מדי מהשמש?',
+    themeDark: '🌙 תצוגת מסך', themeLight: '☀️ תצוגת הדפסה',
+    pause:'⏸ עצור', resume:'▶ המשך',
+    speedLabel:'מהירות:', langBtn:'🌐 English',
+    presetSlow:'▷ אטי', presetFast:'⚡ מהיר',
+    orrTitle:   'מבט מלמעלה — מבנה הסיבוב',
+    phaseTitle: 'מופעי האור מנקודת מבט כדור הארץ',
+    mercury:'כוכב חמה', venus:'נוגה', earth:'כדור הארץ', sun:'שמש',
+    elongLabel: t => `מרחק זוויתי: ${t}`,
+    phaseLabel: t => `שלב: ${t}`,
+    visEvening:'⭐ כוכב ערב', visMorning:'⭐ כוכב בוקר', visConj:'☀ קרוב לשמש',
+    angSizeLabel: t => `גודל זוויתי: ${t}`,
+    simTime: t => `זמן: שנת ${(t/365.25 + 2000).toFixed(1)}`,
+    maxElong: a => `מרחק זוויתי מרבי: ${a}°`,
+    east:'מזרח', west:'מערב',
+    superiorConj:'מציאות עליון', inferiorConj:'מציאות תחתון',
+    full:'מלא', gibbous:'גיבוס', quarter:'רבע', crescent:'סהר', newPhase:'חדש',
+    footAttr:'מבוסס על מנגנוני מסלול סולאריים — הסימולציה פדגוגית',
+    footLink:'Look Toward Heaven — גדי איידלהייט',
+    expTitle: 'על הסימולציה',
+    expBody: '<p><strong>כוכב חמה ונוגה הם "כוכבים פנימיים"</strong> — מסלולם סביב השמש נמצא <em>בתוך</em> מסלול כדור הארץ. בגלל מיקומם, הם לעולם אינם נראים רחוק מהשמש בשמים: כוכב חמה (כחול) עד כ־23° מהשמש, ונוגה (כתום) עד כ־46°.</p><p><strong>הקו המרכזי המקוטע</strong> הוא קו כדור הארץ–שמש. הכוכב הפנימי מתנדנד לאיטו <em>לסירוגין</em> משני צידי קו זה: תחילה הוא מתרחק לצד אחד עד לזווית המרבית שלו (קו המשיק), חוזר, עובר ליד השמש, ממשיך לצד השני עד לזווית המרבית — ואז חוזר שוב. בכל רגע נתון הוא נמצא <em>רק בצד אחד</em>, מזרח או מערב, בתוך הזווית המרבית שלו. <strong>הקווים המקוטעים הצדדיים</strong> (קווי משיק) מראים עד היכן הוא יכול להגיע לכל כיוון — מעבר להם הכוכב לא ייראה לעולם.</p><p><strong>כוכב ערב / כוכב בוקר:</strong> כשהכוכב ממזרח לשמש הוא שוקע אחריה — נראה בשמי הערב במערב. כשהוא ממערב לשמש הוא זורח לפניה — נראה בשמי הבוקר במזרח.</p><p><strong>שינוי גודל הדיסק ומופע האור:</strong> הכוכב נראה גדול יותר כשהוא קרוב לכדור הארץ. בו בזמן, המופע (חלק הדיסק המואר) משתנה — הכוכב נראה "מלא" כשהוא רחוק, מאחורי השמש, וסהר דק כשהוא קרוב מצידנו.</p>',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:    'Venus & Mercury Phases — Maximum Angular Distance from the Sun',
+    subtitle: 'Why can\'t inferior planets stray too far from the Sun?',
+    themeDark: '🌙 Dark mode', themeLight: '☀️ Light mode',
+    pause:'⏸ Pause', resume:'▶ Resume',
+    speedLabel:'Speed:', langBtn:'🌐 עברית',
+    presetSlow:'▷ Slow', presetFast:'⚡ Fast',
+    orrTitle:   'Top View — Orbital Structure',
+    phaseTitle: 'Phase Appearance as Seen from Earth',
+    mercury:'Mercury', venus:'Venus', earth:'Earth', sun:'Sun',
+    elongLabel: t => `Elongation: ${t}`,
+    phaseLabel: t => `Phase: ${t}`,
+    visEvening:'⭐ Evening star', visMorning:'⭐ Morning star', visConj:'☀ Near Sun',
+    angSizeLabel: t => `Angular size: ${t}`,
+    simTime: t => `Time: year ${(t/365.25 + 2000).toFixed(1)}`,
+    maxElong: a => `Max elongation: ${a}°`,
+    east:'East', west:'West',
+    superiorConj:'Superior conj.', inferiorConj:'Inferior conj.',
+    full:'Full', gibbous:'Gibbous', quarter:'Quarter', crescent:'Crescent', newPhase:'New',
+    footAttr:'Pedagogical simulation based on Solar System orbital mechanics',
+    footLink:'Look Toward Heaven — Gadi Eidelheit',
+    expTitle: 'About this simulation',
+    expBody: '<p><strong>Mercury and Venus are "inferior planets"</strong> — their orbits lie <em>inside</em> Earth\'s orbit. Because of this, they are never seen far from the Sun: Mercury (blue) can reach at most ~23° from the Sun, and Venus (orange) up to ~46°.</p><p><strong>The central dashed line</strong> is the Earth–Sun direction. An inferior planet swings <em>alternately</em> to each side of this line: it moves away from it toward one side up to its maximum angle (the tangent line), then swings back, passes close to the Sun, continues to the other side up to its maximum angle — and so on. At any given moment the planet is on <em>one side only</em>, east or west, never exceeding its limit. <strong>The two side dashed lines</strong> (tangent lines) show exactly how far it can go in each direction — the planet is never seen beyond them.</p><p><strong>Evening star / Morning star:</strong> When the planet is east of the Sun it sets after it — visible in the western evening sky. When it is west of the Sun it rises before it — visible in the eastern morning sky.</p><p><strong>Disc size and phase:</strong> The planet appears larger when close to Earth and smaller when far. Its phase also changes — it looks "full" when far away (behind the Sun) and shows a thin crescent when it is close on our side.</p>',
+  },
+};
+
+/* ══════════════════════════════════════════════════════
+   ORBITAL PARAMETERS
+   a: semi-major axis (AU)  T: sidereal period (days)
+   phase0: mean longitude relative to Earth at J2000.0 (radians)
+   rgb: colour for drawing   diamKm: physical diameter
+══════════════════════════════════════════════════════ */
+const MERC = { a:0.387, T:87.97,  phase0:2.6500, rgb:[130,196,228], color:'#82C4E4', diamKm:4879  };
+const VEN  = { a:0.723, T:224.70, phase0:1.4231, rgb:[240,168,40],  color:'#F0A828', diamKm:12104 };
+const EARTH= { a:1.000, T:365.25, phase0:0.0000, rgb:[80,170,255],  color:'#50AAFF', diamKm:12742 };
+
+/* Canonical maximum elongation (circular orbit, arcsin(a/1 AU)) */
+const MERC_MAX_ELONG = Math.asin(MERC.a) * 180 / Math.PI;  // ≈ 22.8°
+const VEN_MAX_ELONG  = Math.asin(VEN.a)  * 180 / Math.PI;  // ≈ 46.3°
+
+const EPOCH_MS = Date.UTC(2000, 0, 1);
+const DAY_MS   = 86400000;
+
+/* ══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+let simTime     = (Date.now() - EPOCH_MS) / DAY_MS;
+let speedFactor = 10;
+let currentLang = 'he';
+let paused      = false;
+let lastTS      = null;
+
+/* ══════════════════════════════════════════════════════
+   ORBITAL MECHANICS
+══════════════════════════════════════════════════════ */
+function orbAngle(planet, t) {
+  return 2 * Math.PI * t / planet.T + planet.phase0;
+}
+function orbPos(planet, t) {
+  const a = orbAngle(planet, t);
+  return { x: planet.a * Math.cos(a), y: planet.a * Math.sin(a) };
+}
+
+/* Signed elongation in degrees: + = east (evening star), − = west (morning star)
+   Convention verified: Venus after superior conjunction gains positive (east) elongation */
+function signedElongation(pPos, ePos) {
+  const sx = -ePos.x, sy = -ePos.y;             // Earth → Sun
+  const px = pPos.x - ePos.x, py = pPos.y - ePos.y; // Earth → Planet
+  const cross = sx * py - sy * px;
+  const dot   = sx * px + sy * py;
+  const mag   = Math.sqrt(sx*sx + sy*sy) * Math.sqrt(px*px + py*py);
+  const ang   = Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180 / Math.PI;
+  return (cross > 0 ? 1 : -1) * ang;  // cross>0 → east (planet CCW of Sun-direction from Earth)
+}
+
+/* Phase angle at planet (0° = superior conj / full, 180° = inferior conj / new) */
+function phaseAngle(pPos, ePos) {
+  const sx = -pPos.x, sy = -pPos.y;               // Planet → Sun
+  const ex = ePos.x - pPos.x, ey = ePos.y - pPos.y; // Planet → Earth
+  const dot = sx*ex + sy*ey;
+  const mag = Math.sqrt(sx*sx+sy*sy) * Math.sqrt(ex*ex+ey*ey);
+  return Math.acos(Math.max(-1, Math.min(1, dot/mag))) * 180 / Math.PI;
+}
+
+/* Illuminated fraction [0,1] from phase angle */
+function illumination(phiDeg) {
+  return (1 + Math.cos(phiDeg * Math.PI / 180)) / 2;
+}
+
+/* Angular diameter in arcseconds */
+function angSizeArcsec(pPos, ePos, diamKm) {
+  const dx = pPos.x - ePos.x, dy = pPos.y - ePos.y;
+  const distAU = Math.sqrt(dx*dx + dy*dy);
+  return (diamKm / (distAU * 149597871)) * 206265;
+}
+
+/* Sun direction angle (canvas coords, y-down) from planet toward Sun */
+function sunDirAngle(pPos) {
+  // Sun at (0,0), planet at pPos; in canvas y is inverted
+  return Math.atan2(pPos.y, -pPos.x);  // y not negated: canvas y points down = math y inverted
+  // Actually: canvas toY(y) = cy - y*s, so canvas-y = -math-y
+  // Sun in canvas relative to planet: (cx - (cx+pPos.x*s), cy - (cy-pPos.y*s)) = (-pPos.x*s, +pPos.y*s)
+  // atan2(pPos.y*s, -pPos.x*s) = atan2(pPos.y, -pPos.x)
+}
+
+/* Phase name */
+function phaseName(illuminFrac, lang) {
+  const t = T[lang];
+  const i = illuminFrac;
+  if (i > 0.95) return t.full;
+  if (i > 0.55) return t.gibbous;
+  if (i > 0.45) return t.quarter;
+  if (i > 0.05) return t.crescent;
+  return t.newPhase;
+}
+
+/* ══════════════════════════════════════════════════════
+   HIDPI CANVAS
+══════════════════════════════════════════════════════ */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const lW  = parseInt(canvas.getAttribute('width'),  10);
+  const lH  = parseInt(canvas.getAttribute('height'), 10);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.width  = lW + 'px'; canvas.style.height = lH + 'px';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+/* ══════════════════════════════════════════════════════
+   DRAWING HELPERS
+══════════════════════════════════════════════════════ */
+function isDark() { return document.body.classList.contains('dark'); }
+
+function pal(key) {
+  const D = { bg:'#0b1220', orbit:'rgba(255,255,255,.15)', orbitHi:'rgba(255,255,255,.35)',
+              text:'#d8eaf5', grid:'rgba(255,255,255,.08)', sunGlow:'rgba(255,200,0,.18)',
+              earthOrbit:'rgba(80,170,255,.35)' };
+  const L = { bg:'#e8eef5', orbit:'rgba(0,0,0,.15)', orbitHi:'rgba(0,0,0,.30)',
+              text:'#2c3e50', grid:'rgba(0,0,0,.08)', sunGlow:'rgba(255,180,0,.15)',
+              earthOrbit:'rgba(30,100,200,.35)' };
+  return (isDark() ? D : L)[key];
+}
+
+function drawGlow(ctx, x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.5);
+  g.addColorStop(0, color); g.addColorStop(0.4, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r * 2.5, 0, 2*Math.PI); ctx.fill();
+}
+
+/* Pixel-accurate phase disc — rendered at device resolution so it's sharp on HiDPI screens.
+   putImageData() bypasses the canvas transform, so we work in device pixels throughout.
+   illuminFrac: 0=new, 1=full
+   sunDirA: angle in canvas coords of direction FROM PLANET TO SUN */
+function drawPhaseDisc(ctx, cx, cy, r, illuminFrac, rgb, sunDirA) {
+  const dpr  = window.devicePixelRatio || 1;
+  const devR = Math.ceil(r * dpr);
+  const size = 2 * devR;
+  const imgData = ctx.createImageData(size, size);
+  const d    = imgData.data;
+  const k    = 2 * illuminFrac - 1;  // -1=new, 0=quarter, 1=full
+  const cA   = Math.cos(sunDirA), sA = Math.sin(sunDirA);
+
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      const dx = px - devR + 0.5;
+      const dy = py - devR + 0.5;
+      if (dx*dx + dy*dy > devR*devR) continue;
+
+      /* Rotate so Sun direction is along +x */
+      const lx = dx * cA + dy * sA;
+      const ly = -dx * sA + dy * cA;
+
+      /* Lit condition: lx > −k · √(devR²−ly²) */
+      const thresh = -k * Math.sqrt(Math.max(0, devR*devR - ly*ly));
+      const isLit  = lx > thresh;
+
+      const idx = (py * size + px) * 4;
+      d[idx]   = isLit ? rgb[0] : 12;
+      d[idx+1] = isLit ? rgb[1] : 12;
+      d[idx+2] = isLit ? rgb[2] : 12;
+      d[idx+3] = 255;
+    }
+  }
+  /* Place at device-pixel coordinates (cx,cy are logical; multiply by dpr) */
+  ctx.putImageData(imgData, Math.round(cx * dpr - devR), Math.round(cy * dpr - devR));
+
+  /* Limb outline — drawn via ctx which respects the DPR transform */
+  ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},.5)`;
+  ctx.lineWidth   = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2*Math.PI); ctx.stroke();
+}
+
+/* ══════════════════════════════════════════════════════
+   ORRERY  (top-down orbital view)
+══════════════════════════════════════════════════════ */
+function drawOrrery(pos) {
+  const canvas = document.getElementById('orrCanvas');
+  const ctx    = canvas.getContext('2d');
+  const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
+  const cx = W/2, cy = H/2;
+  const EXTENT = 1.18;            // AU shown from center
+  const s = (W/2 - 28) / EXTENT; // px per AU
+  const lang = T[currentLang];
+
+  function toX(x) { return cx + x * s; }
+  function toY(y) { return cy - y * s; }
+
+  /* Background */
+  ctx.fillStyle = pal('bg');
+  ctx.fillRect(0, 0, W, H);
+
+  /* Sun glow */
+  drawGlow(ctx, cx, cy, 22, isDark() ? '#FFD700' : '#FFAA00');
+  ctx.fillStyle = '#FFD700';
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2*Math.PI); ctx.fill();
+  ctx.font = `bold 12px "Segoe UI",sans-serif`;
+  ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(lang.sun, cx, cy + 12);
+
+  /* Orbit rings */
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 1;
+
+  // Earth orbit (blue dashed)
+  ctx.strokeStyle = pal('earthOrbit');
+  ctx.beginPath(); ctx.arc(cx, cy, EARTH.a * s, 0, 2*Math.PI); ctx.stroke();
+
+  // Mercury orbit
+  ctx.strokeStyle = `rgba(130,196,228,${isDark()?.35:.25})`;
+  ctx.beginPath(); ctx.arc(cx, cy, MERC.a * s, 0, 2*Math.PI); ctx.stroke();
+
+  // Venus orbit
+  ctx.strokeStyle = `rgba(240,168,40,${isDark()?.35:.25})`;
+  ctx.beginPath(); ctx.arc(cx, cy, VEN.a * s, 0, 2*Math.PI); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Max-elongation tangent lines from Earth */
+  function drawMaxElongLines(planet, color) {
+    const ex = toX(pos.earth.x), ey = toY(pos.earth.y);
+    const maxA = Math.asin(planet.a / EARTH.a); // angle at Earth
+    // Direction Earth → Sun
+    const sunA = Math.atan2(pos.earth.y, -pos.earth.x); // canvas: y-down inverts math-y
+    const lineLen = 2.5 * s; // long enough to show context
+
+    for (const sign of [-1, 1]) {
+      const a = sunA + sign * maxA;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex + lineLen * Math.cos(a), ey + lineLen * Math.sin(a));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  drawMaxElongLines(MERC, `rgba(130,196,228,${isDark()?.55:.45})`);
+  drawMaxElongLines(VEN,  `rgba(240,168,40,${isDark()?.55:.45})`);
+
+  /* Lines from Earth to planets (elongation visualisation) */
+  const ex = toX(pos.earth.x), ey = toY(pos.earth.y);
+  const sx = toX(0), sy = toY(0);
+
+  // Earth-Sun line — bolder, separates east/west elongation regions
+  ctx.strokeStyle = isDark() ? 'rgba(255,200,0,.55)' : 'rgba(180,120,0,.55)';
+  ctx.lineWidth = 2; ctx.setLineDash([6,4]);
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(sx, sy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Earth-Mercury
+  ctx.strokeStyle = `rgba(130,196,228,${isDark()?.5:.4})`;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(toX(pos.merc.x), toY(pos.merc.y)); ctx.stroke();
+
+  // Earth-Venus
+  ctx.strokeStyle = `rgba(240,168,40,${isDark()?.5:.4})`;
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(toX(pos.ven.x), toY(pos.ven.y)); ctx.stroke();
+
+  /* Elongation arc at Earth */
+  const elongMercRad = Math.abs(pos.mercElong) * Math.PI / 180;
+  const elongVenRad  = Math.abs(pos.venElong)  * Math.PI / 180;
+  const sunDirCanvas = Math.atan2(pos.earth.y, -pos.earth.x); // canvas: y-down inverts math-y
+  const arcR = 34;
+
+  function drawElongArc(elongRad, signE, color) {
+    if (elongRad < 0.02) return;
+    const a0 = sunDirCanvas;
+    const a1 = sunDirCanvas + (signE > 0 ? -elongRad : elongRad); // canvas is CW
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(ex, ey, arcR, Math.min(a0,a1), Math.max(a0,a1));
+    ctx.stroke();
+  }
+
+  drawElongArc(elongMercRad, pos.mercElong > 0 ? 1 : -1, 'rgba(130,196,228,.7)');
+  drawElongArc(elongVenRad,  pos.venElong  > 0 ? 1 : -1, 'rgba(240,168,40,.7)');
+
+  /* Planet bodies */
+  function drawPlanet(pPos, r, gColor, label) {
+    const px = toX(pPos.x), py = toY(pPos.y);
+    drawGlow(ctx, px, py, r, gColor);
+    ctx.fillStyle = gColor;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, 2*Math.PI); ctx.fill();
+    ctx.font = `12px "Segoe UI",sans-serif`;
+    ctx.fillStyle = gColor; ctx.textAlign = 'start'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, px + r + 5, py - 2);
+  }
+
+  drawPlanet(pos.merc,  5, MERC.color, lang.mercury);
+  drawPlanet(pos.ven,   7, VEN.color,  lang.venus);
+  drawPlanet(pos.earth, 6, EARTH.color, lang.earth);
+
+  /* Scale bar */
+  const barAU = 0.5;
+  const bPx   = barAU * s;
+  const bx = W - 28, by = H - 18;
+  ctx.strokeStyle = pal('text'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bx - bPx, by); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - bPx, by-4); ctx.lineTo(bx - bPx, by+4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx, by-4); ctx.lineTo(bx, by+4); ctx.stroke();
+  ctx.font = '11px "Segoe UI",sans-serif';
+  ctx.fillStyle = pal('text'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(`${barAU} AU`, bx - bPx/2, by + 6);
+}
+
+/* ══════════════════════════════════════════════════════
+   PHASE PANEL  (disc views + elongation bar)
+══════════════════════════════════════════════════════ */
+function drawPhasePanel(pos) {
+  const canvas = document.getElementById('phaseCanvas');
+  const ctx    = canvas.getContext('2d');
+  const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
+  const lang = T[currentLang];
+
+  ctx.fillStyle = pal('bg');
+  ctx.fillRect(0, 0, W, H);
+
+  /* ── Phase discs ── */
+  const discY  = 155;
+  const discLx = 135, discRx = 385;  // mercury left, venus right
+  const mercR  = 55, venR = 72;
+
+  // Max angular size for scaling: Venus at inferior conj ≈ 64"
+  // We show the disc size proportional to current angular size, capped for display
+  const MERC_REF_ARCSEC = 11;  // Mercury max ≈ 11" at inferior conj (4879 km / 0.613 AU)
+  const VEN_REF_ARCSEC  = 64;  // Venus max ≈ 64" at inferior conj (12104 km / 0.277 AU)
+  const mercDispR = Math.round(mercR * Math.min(1, pos.mercAngSize / MERC_REF_ARCSEC));
+  const venDispR  = Math.round(venR  * Math.min(1, pos.venAngSize  / VEN_REF_ARCSEC));
+  const mercDispR2 = Math.max(12, mercDispR);
+  const venDispR2  = Math.max(15, venDispR);
+
+  // Mercury
+  drawGlow(ctx, discLx, discY, mercDispR2 * 1.3, MERC.color);
+  drawPhaseDisc(ctx, discLx, discY, mercDispR2,
+                pos.mercIllum, MERC.rgb, sunDirAngle(pos.merc));
+
+  // Venus
+  drawGlow(ctx, discRx, discY, venDispR2 * 1.3, VEN.color);
+  drawPhaseDisc(ctx, discRx, discY, venDispR2,
+                pos.venIllum, VEN.rgb, sunDirAngle(pos.ven));
+
+  /* Disc labels */
+  ctx.font = `bold 14px "Segoe UI",sans-serif`;
+  ctx.textBaseline = 'bottom'; ctx.textAlign = 'center';
+  ctx.fillStyle = MERC.color;
+  ctx.fillText(lang.mercury, discLx, discY - mercDispR2 - 10);
+  ctx.fillStyle = VEN.color;
+  ctx.fillText(lang.venus, discRx, discY - venDispR2 - 10);
+
+  /* Angular size reference circles */
+  ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(discLx, discY, mercR,  0, 2*Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.arc(discRx, discY, venR,   0, 2*Math.PI); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Phase text below discs */
+  const txtY = discY + 90;
+  ctx.font = '12px "Segoe UI",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)';
+  ctx.fillText(`${(pos.mercIllum*100).toFixed(0)}%`, discLx, txtY);
+  ctx.fillText(`${(pos.venIllum*100).toFixed(0)}%`, discRx, txtY);
+
+  /* ── Elongation bar ── */
+  const barY  = 330;
+  const barX0 = 50, barX1 = W - 50;
+  const barW  = barX1 - barX0;
+  const RANGE = 50;  // ° each side
+
+  function elongToX(eDeg) { return barX0 + (eDeg + RANGE) / (2 * RANGE) * barW; }
+  const sunX = elongToX(0);
+
+  // Bar background
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)';
+  ctx.fillRect(barX0, barY - 16, barW, 32);
+
+  // West/East labels
+  ctx.font = `12px "Segoe UI",sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = pal('text');
+  ctx.textAlign = 'start';
+  ctx.fillText(`← ${lang.west}`, barX0, barY - 26);
+  ctx.textAlign = 'end';
+  ctx.fillText(`${lang.east} →`, barX1, barY - 26);
+
+  // Tick marks every 10°
+  ctx.strokeStyle = pal('grid'); ctx.lineWidth = 1;
+  for (let deg = -50; deg <= 50; deg += 10) {
+    const x = elongToX(deg);
+    ctx.beginPath(); ctx.moveTo(x, barY - 10); ctx.lineTo(x, barY + 10); ctx.stroke();
+    ctx.fillStyle = isDark() ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
+    ctx.font = '10px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(Math.abs(deg), x, barY + 13);
+  }
+
+  // Max elongation boundary lines
+  function drawMaxBoundary(maxDeg, color, label) {
+    for (const sign of [-1, 1]) {
+      const x = elongToX(sign * maxDeg);
+      ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x, barY - 22); ctx.lineTo(x, barY + 22); ctx.stroke();
+      ctx.setLineDash([]);
+      if (sign > 0) {
+        ctx.fillStyle = color; ctx.font = 'bold 11px "Segoe UI",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`${maxDeg.toFixed(0)}°`, x, barY - 24);
+      }
+    }
+  }
+
+  drawMaxBoundary(MERC_MAX_ELONG, 'rgba(130,196,228,.7)', lang.mercury);
+  drawMaxBoundary(VEN_MAX_ELONG,  'rgba(240,168,40,.7)', lang.venus);
+
+  // Sun icon on bar
+  drawGlow(ctx, sunX, barY, 10, isDark() ? '#FFD70080' : '#FFAA0060');
+  ctx.fillStyle = '#FFD700';
+  ctx.beginPath(); ctx.arc(sunX, barY, 6, 0, 2*Math.PI); ctx.fill();
+
+  // Constrained zone shading (between planet's max elongation lines)
+  ctx.fillStyle = `rgba(255,165,0,${isDark()?.05:.04})`;
+  const mx = elongToX(MERC_MAX_ELONG);
+  ctx.fillRect(elongToX(-MERC_MAX_ELONG), barY - 16, mx - elongToX(-MERC_MAX_ELONG), 32);
+
+  // Mercury dot on bar
+  const mercX = elongToX(Math.max(-RANGE, Math.min(RANGE, pos.mercElong)));
+  drawGlow(ctx, mercX, barY, 8, MERC.color);
+  ctx.fillStyle = MERC.color;
+  ctx.beginPath(); ctx.arc(mercX, barY, 5, 0, 2*Math.PI); ctx.fill();
+
+  // Venus dot on bar
+  const venX = elongToX(Math.max(-RANGE, Math.min(RANGE, pos.venElong)));
+  drawGlow(ctx, venX, barY, 9, VEN.color);
+  ctx.fillStyle = VEN.color;
+  ctx.beginPath(); ctx.arc(venX, barY, 6, 0, 2*Math.PI); ctx.fill();
+
+  // Legend below bar
+  ctx.font = '12px "Segoe UI",sans-serif'; ctx.textBaseline = 'top';
+  const legY = barY + 40;
+  ctx.fillStyle = MERC.color; ctx.textAlign = 'start';
+  ctx.fillText(`● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`, barX0, legY);
+  ctx.fillStyle = VEN.color; ctx.textAlign = 'end';
+  ctx.fillText(`${lang.maxElong(VEN_MAX_ELONG.toFixed(0))}  ${lang.venus} ●`, barX1, legY);
+
+  /* ── Note about angular size ── */
+  const noteY = barY + 70;
+  ctx.font = `italic 11px "Segoe UI",sans-serif`;
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const noteText = currentLang === 'he'
+    ? 'גודל הדיסק משקף את הגודל הזוויתי האמיתי (גדול יותר = קרוב יותר לכדור הארץ)'
+    : 'Disc size reflects real angular size (larger = closer to Earth)';
+  ctx.fillText(noteText, W/2, noteY);
+
+  /* ── +-label: morning/evening ── */
+  ctx.font = `11px "Segoe UI",sans-serif`;
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
+  ctx.textAlign = 'start'; ctx.textBaseline = 'top';
+  ctx.fillText(lang.visMorning, barX0, barY + 23);
+  ctx.textAlign = 'end';
+  ctx.fillText(lang.visEvening, barX1, barY + 23);
+}
+
+/* ══════════════════════════════════════════════════════
+   COMPUTE CURRENT POSITIONS & DERIVED QUANTITIES
+══════════════════════════════════════════════════════ */
+function computeState(t) {
+  const earth = orbPos(EARTH, t);
+  const merc  = orbPos(MERC,  t);
+  const ven   = orbPos(VEN,   t);
+
+  const mercElong = signedElongation(merc, earth);
+  const venElong  = signedElongation(ven,  earth);
+
+  const mercPhiDeg = phaseAngle(merc, earth);
+  const venPhiDeg  = phaseAngle(ven,  earth);
+
+  return {
+    earth, merc, ven,
+    mercElong, venElong,
+    mercPhiDeg, venPhiDeg,
+    mercIllum:   illumination(mercPhiDeg),
+    venIllum:    illumination(venPhiDeg),
+    mercAngSize: angSizeArcsec(merc, earth, MERC.diamKm),
+    venAngSize:  angSizeArcsec(ven,  earth, VEN.diamKm),
+  };
+}
+
+/* ══════════════════════════════════════════════════════
+   UPDATE INFO STATS
+══════════════════════════════════════════════════════ */
+function updateStats(pos) {
+  const lang = T[currentLang];
+
+  function visStatus(elong) {
+    if (Math.abs(elong) < 12) return lang.visConj;
+    return elong > 0 ? lang.visEvening : lang.visMorning;
+  }
+
+  function elongStr(eDeg) {
+    const side = eDeg > 0 ? lang.east : lang.west;
+    return `${Math.abs(eDeg).toFixed(1)}° ${side}`;
+  }
+
+  const mE = pos.mercElong, vE = pos.venElong;
+
+  document.getElementById('mercElong').innerHTML =
+    `<span class="info-val">${lang.elongLabel(elongStr(mE))}</span>`;
+  document.getElementById('mercPhase').innerHTML =
+    `<span class="info-val">${lang.phaseLabel(phaseName(pos.mercIllum, currentLang))} (${(pos.mercIllum*100).toFixed(0)}%)</span>`;
+  document.getElementById('mercVis').innerHTML =
+    `<span class="info-val">${visStatus(mE)}</span>`;
+  document.getElementById('mercSize').innerHTML =
+    `<span class="info-val">${lang.angSizeLabel(pos.mercAngSize.toFixed(1) + '"')}</span>`;
+
+  document.getElementById('venElong').innerHTML =
+    `<span class="info-val">${lang.elongLabel(elongStr(vE))}</span>`;
+  document.getElementById('venPhase').innerHTML =
+    `<span class="info-val">${lang.phaseLabel(phaseName(pos.venIllum, currentLang))} (${(pos.venIllum*100).toFixed(0)}%)</span>`;
+  document.getElementById('venVis').innerHTML =
+    `<span class="info-val">${visStatus(vE)}</span>`;
+  document.getElementById('venSize').innerHTML =
+    `<span class="info-val">${lang.angSizeLabel(pos.venAngSize.toFixed(1) + '"')}</span>`;
+
+  document.getElementById('mercStat').style.borderColor = MERC.color;
+  document.getElementById('venStat').style.borderColor  = VEN.color;
+  document.getElementById('mercName').style.color = MERC.color;
+  document.getElementById('venName').style.color  = VEN.color;
+
+  document.getElementById('simTimeLbl').textContent = lang.simTime(simTime);
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIMATION LOOP
+══════════════════════════════════════════════════════ */
+function loop(ts) {
+  if (lastTS !== null && !paused) {
+    simTime += (ts - lastTS) / 1000 * speedFactor;
+  }
+  lastTS = ts;
+
+  const pos = computeState(simTime);
+  drawOrrery(pos);
+  drawPhasePanel(pos);
+  updateStats(pos);
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════════════════
+   CONTROLS
+══════════════════════════════════════════════════════ */
+function toggleTheme() { document.body.classList.toggle('dark'); applyLang(currentLang); }
+function togglePause() {
+  paused = !paused;
+  if (!paused) lastTS = null;
+  document.getElementById('pauseBtn').textContent = paused ? T[currentLang].resume : T[currentLang].pause;
+}
+function toggleLang() { currentLang = currentLang === 'he' ? 'en' : 'he'; applyLang(currentLang); }
+
+function setPreset(daysPerSec) {
+  speedFactor = daysPerSec;
+  const v = Math.max(0, Math.min(100, Math.round((Math.log10(daysPerSec) + 1) * 25)));
+  document.getElementById('speedSlider').value = v;
+  updateSpeedDisplay();
+}
+function updateSpeed() {
+  speedFactor = Math.pow(10, +document.getElementById('speedSlider').value / 25 - 1);
+  updateSpeedDisplay();
+}
+function updateSpeedDisplay() {
+  const v = speedFactor;
+  document.getElementById('speedDisplay').textContent =
+    v < 1 ? `×${v.toFixed(1)} d/s` : v < 100 ? `×${Math.round(v)} d/s` : `×${(v/365.25).toFixed(0)} yr/s`;
+}
+
+/* ══════════════════════════════════════════════════════
+   APPLY LANGUAGE
+══════════════════════════════════════════════════════ */
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+
+  document.getElementById('mainTitle').textContent   = t.title;
+  document.getElementById('mainSub').textContent     = t.subtitle;
+  document.getElementById('themeBtn').textContent    = isDark() ? t.themeLight : t.themeDark;
+  document.getElementById('pauseBtn').textContent    = paused ? t.resume : t.pause;
+  document.getElementById('langBtn').textContent     = t.langBtn;
+  document.getElementById('speedLabel').textContent  = t.speedLabel;
+  document.getElementById('pSlowBtn').textContent    = t.presetSlow;
+  document.getElementById('pFastBtn').textContent    = t.presetFast;
+  document.getElementById('orrTitle').textContent    = t.orrTitle;
+  document.getElementById('phaseTitle').textContent  = t.phaseTitle;
+  document.getElementById('mercName').textContent    = t.mercury;
+  document.getElementById('venName').textContent     = t.venus;
+  document.getElementById('footAttr').textContent    = t.footAttr;
+  document.getElementById('footLink').textContent    = t.footLink;
+  document.getElementById('expTitle').textContent    = t.expTitle;
+  document.getElementById('expBody').innerHTML       = t.expBody;
+}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+fitCanvasDPR(document.getElementById('orrCanvas'));
+fitCanvasDPR(document.getElementById('phaseCanvas'));
+applyLang(currentLang);
+updateSpeed();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
