@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>המרחק בין כדור הארץ למאדים</title>
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --text:    #2c3e50;
+      --heading: #1a252f;
+      --sec-bg:  #f8f9fa;
+      --sec-bdr: #dee2e6;
+      --glow:    none;
+      --accent:  #c0392b;
+      --accent2: #3498db;
+      --btn-bg:  #2c3e50;
+      --btn-txt: #ffffff;
+      --canv-bg: #eef2f7;
+      --note:    #6c757d;
+    }
+    body.dark {
+      --bg:      #0b0f19;
+      --text:    #e0f7fa;
+      --heading: #ffffff;
+      --sec-bg:  #131b2a;
+      --sec-bdr: #2a4a6a;
+      --glow:    0 0 18px rgba(192,57,43,.25);
+      --accent:  #ff6b6b;
+      --accent2: #00e5ff;
+      --btn-bg:  #ff6b6b;
+      --btn-txt: #0b0f19;
+      --canv-bg: #0d1520;
+      --note:    #7fb8d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0;
+      padding: 16px;
+      transition: background-color .4s, color .4s;
+    }
+    body.dark {
+      background-image:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.03) 1px, transparent 1px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--sec-bdr);
+    }
+    h1 {
+      color: var(--heading);
+      font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+      margin: 0 0 4px;
+    }
+    .subtitle {
+      color: var(--note);
+      font-size: clamp(.88rem, 2vw, 1.0rem);
+      margin: 0 0 14px;
+    }
+    .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .ctrl-btn {
+      background: var(--btn-bg);
+      color: var(--btn-txt);
+      border: none;
+      padding: 9px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: all .2s;
+      box-shadow: var(--glow);
+    }
+    .ctrl-btn:hover { opacity: .85; transform: scale(1.04); }
+    #langBtn {
+      background: transparent;
+      color: var(--accent2);
+      border: 2px solid var(--accent2);
+      padding: 7px 18px;
+    }
+    #langBtn:hover { background: var(--accent2); color: var(--btn-txt); }
+
+    /* ── Main layout ── */
+    #mainWrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    #orreryCol { flex: 0 0 auto; width: min(100%, 500px); }
+    #infoCol   { flex: 1; min-width: 200px; }
+
+    @media (max-width: 760px) {
+      #mainWrap { flex-direction: column; }
+      #orreryCol { width: 100%; }
+    }
+
+    /* ── Canvas ── */
+    .cw { background: var(--canv-bg); border-radius: 12px; overflow: hidden; }
+    .cw canvas { width: 100%; display: block; }
+
+    /* ── Orrery controls ── */
+    .canv-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--canv-bg);
+      border-top: 1px solid var(--sec-bdr);
+      border-radius: 0 0 12px 12px;
+      flex-wrap: wrap;
+    }
+    .pause-btn {
+      background: var(--btn-bg);
+      color: var(--btn-txt);
+      border: none;
+      border-radius: 16px;
+      padding: 5px 15px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 120px;
+    }
+    .speed-wrap label { font-size: 13px; color: var(--note); white-space: nowrap; }
+    .speed-wrap input[type=range] { flex: 1; accent-color: var(--accent); }
+
+    /* ── Info panel ── */
+    #infoPanel {
+      background: var(--sec-bg);
+      border: 1px solid var(--sec-bdr);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--glow);
+    }
+    .dist-display {
+      text-align: center;
+      padding: 14px 0 10px;
+      border-bottom: 1px solid var(--sec-bdr);
+      margin-bottom: 14px;
+    }
+    .dist-label { font-size: 0.92rem; color: var(--note); margin-bottom: 2px; }
+    .dist-number {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: bold;
+      color: var(--accent);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .dist-unit { font-size: 1rem; color: var(--note); }
+    .dist-bar-wrap {
+      margin: 8px 0 4px;
+      position: relative;
+      height: 14px;
+      background: var(--sec-bdr);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .dist-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #27ae60, #f39c12, #c0392b);
+      border-radius: 7px;
+      transition: width .3s ease;
+    }
+    .dist-range {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--note);
+      margin-bottom: 4px;
+    }
+    .info-rows { margin-top: 10px; }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--sec-bdr);
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-key { color: var(--note); white-space: nowrap; }
+    .info-val { font-weight: bold; color: var(--heading); text-align: start; }
+    .light-time { color: var(--accent2) !important; }
+    .opp-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--btn-txt);
+      font-size: 0.82rem;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+    .conj-badge {
+      display: inline-block;
+      background: var(--note);
+      color: var(--btn-txt);
+      font-size: 0.82rem;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+
+    /* ── Timeline section ── */
+    #timelineSection {
+      max-width: 1100px;
+      margin: 20px auto 0;
+      background: var(--sec-bg);
+      border: 1px solid var(--sec-bdr);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    #timelineSection h2 {
+      color: var(--accent);
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      margin: 0 0 10px;
+    }
+    #timelineCanvas {
+      width: 100%;
+      height: 120px;
+      display: block;
+      cursor: pointer;
+    }
+    .tl-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--note);
+    }
+    .leg-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-inline-end: 4px;
+      vertical-align: middle;
+    }
+
+    /* ── Explanation cards ── */
+    .explain-card {
+      flex: 1;
+      min-width: min(100%, 300px);
+      background: var(--sec-bg);
+      border: 1px solid var(--sec-bdr);
+      border-radius: 12px;
+      padding: 18px 22px;
+      box-shadow: var(--glow);
+    }
+    .exp-title {
+      color: var(--accent);
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      margin: 0 0 10px;
+    }
+    .explain-card p {
+      margin: 0;
+      font-size: 0.97rem;
+      line-height: 1.75;
+      color: var(--text);
+    }
+    .explain-card strong {
+      color: var(--heading);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 16px;
+      border-top: 1px solid var(--sec-bdr);
+      color: var(--note);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--accent2); }
+  </style>
+</head>
+<body class="dark">
+
+<header>
+  <h1 id="mainTitle">המרחק בין כדור הארץ למאדים</h1>
+  <p class="subtitle" id="mainSubtitle">המרחק משתנה בין 55 ל-400 מיליון ק״מ — למה?</p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="langBtn" onclick="toggleLang()">🌐 English</button>
+  </div>
+</header>
+
+<div id="mainWrap">
+  <!-- Orrery -->
+  <div id="orreryCol">
+    <div class="cw">
+      <canvas id="orrery" width="500" height="500"></canvas>
+    </div>
+    <div class="canv-ctrl">
+      <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
+      <div class="speed-wrap">
+        <label id="speedLabel">מהירות:</label>
+        <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
+        <span id="speedDisp" style="font-size:13px;color:var(--note);min-width:60px">30 יום/ש׳</span>
+      </div>
+      <button class="pause-btn" id="todayBtn" onclick="jumpToToday()" style="font-size:13px;">📅</button>
+    </div>
+  </div>
+
+  <!-- Info panel -->
+  <div id="infoCol">
+    <div id="infoPanel">
+      <div class="dist-display">
+        <div class="dist-label" id="distLabel">מרחק כדור הארץ–מאדים</div>
+        <div class="dist-number" id="distNum">—</div>
+        <div class="dist-unit" id="distUnitLabel">מיליון ק״מ</div>
+        <div style="margin-top:8px">
+          <div class="dist-range">
+            <span id="minLabel">55 מיל׳ ק״מ (מינימום)</span>
+            <span id="maxLabel">400 מיל׳ ק״מ (מקסימום)</span>
+          </div>
+          <div class="dist-bar-wrap"><div class="dist-bar" id="distBar"></div></div>
+        </div>
+        <div id="badgeArea" style="margin-top:6px;min-height:24px"></div>
+      </div>
+      <div class="info-rows">
+        <div class="info-row">
+          <span class="info-key" id="dateKey">תאריך</span>
+          <span class="info-val" id="dateVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="lightKey">זמן מעבר אור</span>
+          <span class="info-val light-time" id="lightVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="earthSunKey">כדה״א ↔ שמש</span>
+          <span class="info-val" id="earthSunVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="marsSunKey">מאדים ↔ שמש</span>
+          <span class="info-val" id="marsSunVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="nextOppKey">ניגוד הבא</span>
+          <span class="info-val" id="nextOppVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="nearestOppKey">ניגוד קרוב ביותר</span>
+          <span class="info-val" id="nearestOppVal">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Timeline -->
+<div id="timelineSection">
+  <h2 id="tlTitle">ניגודי מאדים 1950–2070 — לחץ על ניגוד לדילוג לתאריך</h2>
+  <div class="cw" style="background:transparent;border-radius:0">
+    <canvas id="timelineCanvas"></canvas>
+  </div>
+  <div class="tl-legend">
+    <span><span class="leg-dot" style="background:#27ae60"></span><span id="leg1">קרוב מאוד (מתחת ל-60 מיל׳ ק״מ)</span></span>
+    <span><span class="leg-dot" style="background:#f1c40f"></span><span id="leg2">קרוב (60–80 מיל׳ ק״מ)</span></span>
+    <span><span class="leg-dot" style="background:#e67e22"></span><span id="leg3">בינוני (80–100 מיל׳ ק״מ)</span></span>
+    <span><span class="leg-dot" style="background:#e74c3c"></span><span id="leg4">רחוק (מעל 100 מיל׳ ק״מ)</span></span>
+  </div>
+</div>
+
+<!-- ── Explanation section ── -->
+<div id="explainSection" style="max-width:1100px;margin:20px auto 0;display:flex;gap:20px;flex-wrap:wrap">
+
+  <div class="explain-card" id="exp1">
+    <h3 class="exp-title" id="exp1Title">מדוע המרחק כל כך משתנה?</h3>
+    <p id="exp1Body">
+      כדור הארץ ומאדים אינם מקיפים את השמש במסלולים עגולים מושלמים — מסלוליהם הם אליפסות.
+      מאדים, שנמצא כ-1.52 יחידות אסטרונומיות (י״א) מהשמש בממוצע, נע לפעמים קרוב יותר לשמש (פריהליון — 1.38 י״א)
+      ולפעמים רחוק יותר (אפהליון — 1.67 י״א). כך גם כדור הארץ, אך בשינויים קטנים יותר (0.98–1.02 י״א).
+      כשכוכבי הלכת נמצאים בצדדים מנוגדים של השמש (התקבצות עליונה), סכום מרחקיהם מהשמש נותן את המרחק הגדול ביותר —
+      עד כ-400 מיליון ק״מ. כשכדור הארץ ממש "עובר" בין השמש למאדים (ניגוד),
+      המרחק ביניהם קטן מאוד — לפעמים פחות מ-60 מיליון ק״מ.
+    </p>
+  </div>
+
+  <div class="explain-card" id="exp2">
+    <h3 class="exp-title" id="exp2Title">מדוע מרחק הניגוד משתנה כל כך?</h3>
+    <p id="exp2Body">
+      ניגוד מתרחש כל ~780 יום (הזמן שחולף בין שני ניגודים עוקבים).
+      אולם 780 הימים אינם כפולה שלמה של הקפת מאדים (686 יום),
+      כך שכל ניגוד מתרחש בנקודה שונה לגמרי במסלולו של מאדים —
+      לפעמים קרוב לפריהליון (הנקודה הקרובה ביותר לשמש) ולפעמים קרוב לאפהליון.
+      <strong>ניגוד בסביבת הפריהליון</strong>, כמו זה של אוגוסט 2003, מתרחש כשמאדים נמצא בסמוך לפריהליון שלו —
+      רק 1.38 י״א מהשמש. המרחק מכדור הארץ יכול להגיע אז לפחות מ-56 מיליון ק״מ.
+      <strong>ניגוד בסביבת האפהליון</strong>, כמו פברואר 1995 או פברואר 2027, מתרחש כשמאדים באפהליון שלו —
+      1.67 י״א מהשמש — ומרחקו מכדור הארץ עולה על 100 מיליון ק״מ.
+      ההפרש בין שני הקצוות הוא פי 2 — הבדל עצום לכוכב הלכת השכן!
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  <span id="attrText">גדי איידלהייט — הבט נא השמיימה</span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">GitHub</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  BILINGUAL TEXT
+// ══════════════════════════════════════════════════════════
+const T = {
+  he: {
+    dir: 'rtl', lang: 'he',
+    title: 'המרחק בין כדור הארץ למאדים',
+    subtitle: 'המרחק משתנה בין 55 ל-400 מיליון ק״מ — למה?',
+    theme_dark: '🌙 תצוגת מסך', theme_light: '☀️ תצוגת הדפסה',
+    lang_btn: '🌐 English',
+    distLabel: 'מרחק כדור הארץ–מאדים',
+    distUnit: 'מיליון ק״מ',
+    minLabel: '55 מיל׳ ק״מ (מינימום)',
+    maxLabel: '400 מיל׳ ק״מ (מקסימום)',
+    dateKey: 'תאריך',
+    lightKey: 'זמן מסע האור',
+    earthSunKey: 'כדה״א ↔ שמש',
+    marsSunKey: 'מאדים ↔ שמש',
+    nextOppKey: 'ניגוד הבא',
+    nearestOppKey: 'ניגוד קרוב ביותר',
+    speedLabel: 'מהירות:',
+    tlTitle: 'ניגודי מאדים 1950–2070 — לחץ על ניגוד לדילוג לתאריך',
+    pausePlay: '▶ הפעל', pausePause: '⏸ עצור',
+    opp: 'ניגוד', conj: 'צימוד',
+    oppBadge: '🔴 ניגוד — מאדים בנקודה הקרובה לכדור הארץ!',
+    oppCloseBadge: '🟠 קרוב לניגוד',
+    conjBadge: '⚫ צימוד — מאדים מאחורי השמש',
+    conjCloseBadge: '⚫ קרוב לצימוד',
+    leg1: 'קרוב מאוד (מתחת ל-60 מיל׳ ק״מ)',
+    leg2: 'קרוב (60–80 מיל׳ ק״מ)',
+    leg3: 'בינוני (80–100 מיל׳ ק״מ)',
+    leg4: 'רחוק (מעל 100 מיל׳ ק״מ)',
+    au: 'י״א',
+    min: 'דקות', sec: 'שניות',
+    daysUnit: 'ימים',
+    inLabel: 'בעוד',
+    agoLabel: 'לפני',
+    atDist: 'במרחק',
+    daySpeed: 'יום/ש׳',
+    attrText: 'גדי איידלהייט — הבט נא השמיימה',
+    todayTip: 'קפוץ להיום',
+    opposition_lbl: 'ניגוד',
+    conjunction_lbl: 'צימוד',
+    exp1Title: 'מדוע המרחק כל כך משתנה?',
+    exp1Body: `כדור הארץ ומאדים אינם מקיפים את השמש במסלולים עגולים מושלמים — מסלוליהם הם אליפסות.
+מאדים, שנמצא כ-1.52 יחידות אסטרונומיות (י״א) מהשמש בממוצע, נע לפעמים קרוב יותר לשמש (פריהליון — 1.38 י״א)
+ולפעמים רחוק יותר (אפהליון — 1.67 י״א). כך גם כדור הארץ, אך בשינויים קטנים יותר (0.98–1.02 י״א).
+כשכוכבי הלכת נמצאים בצדדים מנוגדים של השמש (התקבצות עליונה), סכום מרחקיהם מהשמש נותן את המרחק הגדול ביותר —
+עד כ-400 מיליון ק״מ. כשכדור הארץ ממש "עובר" בין השמש למאדים (ניגוד),
+המרחק ביניהם קטן מאוד — לפעמים פחות מ-60 מיליון ק״מ.`,
+    exp2Title: 'מדוע מרחק הניגוד משתנה כל כך?',
+    exp2Body: `ניגוד מתרחש כל ~780 יום (הזמן שחולף בין שני ניגודים עוקבים).
+אולם 780 הימים אינם כפולה שלמה של הקפת מאדים (686 יום),
+כך שכל ניגוד מתרחש בנקודה שונה לגמרי במסלולו של מאדים —
+לפעמים קרוב לפריהליון (הנקודה הקרובה ביותר לשמש) ולפעמים קרוב לאפהליון.
+<strong>ניגוד בסביבת הפריהליון</strong>, כמו זה של אוגוסט 2003, מתרחש כשמאדים נמצא בסמוך לפריהליון שלו —
+רק 1.38 י״א מהשמש. המרחק מכדור הארץ יכול להגיע אז לפחות מ-56 מיליון ק״מ.
+<strong>ניגוד בסביבת האפהליון</strong>, כמו פברואר 1995 או פברואר 2027, מתרחש כשמאדים באפהליון שלו —
+1.67 י״א מהשמש — ומרחקו מכדור הארץ עולה על 100 מיליון ק״מ.
+ההפרש בין שני הקצוות הוא פי 2 — הבדל עצום לכוכב הלכת השכן!`,
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    title: 'Earth–Mars Distance',
+    subtitle: 'Distance ranges from 55 to 400 million km — why?',
+    theme_dark: '🌙 Dark mode', theme_light: '☀️ Light mode',
+    lang_btn: '🌐 עברית',
+    distLabel: 'Earth–Mars Distance',
+    distUnit: 'million km',
+    minLabel: '55M km (minimum)',
+    maxLabel: '400M km (maximum)',
+    dateKey: 'Date',
+    lightKey: 'Light travel time',
+    earthSunKey: 'Earth ↔ Sun',
+    marsSunKey: 'Mars ↔ Sun',
+    nextOppKey: 'Next opposition',
+    nearestOppKey: 'Closest opposition',
+    speedLabel: 'Speed:',
+    tlTitle: 'Mars Oppositions 1950–2070 — click an opposition to jump to that date',
+    pausePlay: '▶ Play', pausePause: '⏸ Pause',
+    opp: 'Opposition', conj: 'Conjunction',
+    oppBadge: '🔴 Opposition — Mars closest to Earth!',
+    oppCloseBadge: '🟠 Near opposition',
+    conjBadge: '⚫ Conjunction — Mars behind the Sun',
+    conjCloseBadge: '⚫ Near conjunction',
+    leg1: 'Very close (below 60M km)',
+    leg2: 'Close (60–80M km)',
+    leg3: 'Medium (80–100M km)',
+    leg4: 'Far (above 100M km)',
+    au: 'AU',
+    min: 'min', sec: 'sec',
+    daysUnit: 'days',
+    inLabel: 'in',
+    agoLabel: 'ago',
+    atDist: 'at',
+    daySpeed: 'd/s',
+    attrText: 'Gadi Eidelheit — Look Toward Heaven',
+    todayTip: 'Jump to today',
+    opposition_lbl: 'Opposition',
+    conjunction_lbl: 'Conjunction',
+    exp1Title: 'Why does the distance vary so much?',
+    exp1Body: `Earth and Mars do not orbit the Sun in perfect circles — their orbits are ellipses.
+Mars, averaging about 1.52 AU from the Sun, swings between perihelion (1.38 AU, closest to the Sun)
+and aphelion (1.67 AU, farthest). Earth varies less (0.98–1.02 AU).
+When the two planets are on opposite sides of the Sun (superior conjunction),
+the sum of their solar distances gives the largest possible separation — up to ~400 million km.
+When Earth passes directly between the Sun and Mars (opposition), the distance shrinks dramatically —
+sometimes below 60 million km.`,
+    exp2Title: 'Why does the opposition distance vary so much?',
+    exp2Body: `An opposition occurs every ~780 days — the time it takes Earth to "lap" Mars.
+But 780 days does not divide evenly into Mars's 687-day orbit, so each opposition falls
+at a completely different point in Mars's orbit around the Sun.
+A <strong>perihelic opposition</strong> — like August 2003 — occurs when Mars is near its perihelion,
+only 1.38 AU from the Sun. The Earth–Mars distance can then drop below 56 million km,
+making Mars appear roughly twice as large and six times brighter than at a distant opposition.
+An <strong>aphelic opposition</strong> — like February 1995 or February 2027 — occurs when Mars is near aphelion
+at 1.67 AU, pushing the distance above 100 million km.
+The factor-of-two range between perihelic and aphelic oppositions is entirely due to
+Mars's relatively high orbital eccentricity (0.093, vs. Earth's mere 0.017).`,
+  }
+};
+
+let lang = 'he';
+function toggleLang() {
+  lang = lang === 'he' ? 'en' : 'he';
+  applyLang();
+}
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang  = t.lang;
+  document.documentElement.dir   = t.dir;
+  document.getElementById('mainTitle').textContent    = t.title;
+  document.getElementById('mainSubtitle').textContent = t.subtitle;
+  document.getElementById('distLabel').textContent    = t.distLabel;
+  document.getElementById('distUnitLabel').textContent= t.distUnit;
+  document.getElementById('minLabel').textContent     = t.minLabel;
+  document.getElementById('maxLabel').textContent     = t.maxLabel;
+  document.getElementById('dateKey').textContent      = t.dateKey;
+  document.getElementById('lightKey').textContent     = t.lightKey;
+  document.getElementById('earthSunKey').textContent  = t.earthSunKey;
+  document.getElementById('marsSunKey').textContent   = t.marsSunKey;
+  document.getElementById('nextOppKey').textContent   = t.nextOppKey;
+  document.getElementById('nearestOppKey').textContent= t.nearestOppKey;
+  document.getElementById('speedLabel').textContent   = t.speedLabel;
+  document.getElementById('tlTitle').textContent      = t.tlTitle;
+  document.getElementById('langBtn').textContent      = t.lang_btn;
+  document.getElementById('leg1').textContent         = t.leg1;
+  document.getElementById('leg2').textContent         = t.leg2;
+  document.getElementById('leg3').textContent         = t.leg3;
+  document.getElementById('leg4').textContent         = t.leg4;
+  document.getElementById('attrText').textContent     = t.attrText;
+  document.getElementById('exp1Title').textContent    = t.exp1Title;
+  document.getElementById('exp1Body').innerHTML       = t.exp1Body.replace(/\n/g, ' ');
+  document.getElementById('exp2Title').textContent    = t.exp2Title;
+  document.getElementById('exp2Body').innerHTML       = t.exp2Body.replace(/\n/g, ' ');
+  updateThemeBtn();
+  onSpeedChange();
+  drawTimeline();
+}
+
+// ══════════════════════════════════════════════════════════
+//  THEME
+// ══════════════════════════════════════════════════════════
+let dark = true;
+function toggleTheme() {
+  dark = !dark;
+  document.body.classList.toggle('dark', dark);
+  updateThemeBtn();
+  drawTimeline();
+}
+function updateThemeBtn() {
+  const t = T[lang];
+  document.getElementById('themeBtn').textContent = dark ? t.theme_light : t.theme_dark;
+}
+
+// ══════════════════════════════════════════════════════════
+//  ORBITAL MECHANICS — Keplerian elements (J2000.0)
+// ══════════════════════════════════════════════════════════
+// Elements from Meeus "Astronomical Algorithms" Table 31.a
+const EARTH = {
+  a: 1.000001018,   // AU, semi-major axis
+  e: 0.01670862,    // eccentricity
+  w: 102.94719,     // longitude of perihelion (deg)
+  L0: 100.46435,    // mean longitude at J2000 (deg)
+  n: 0.98560912     // mean motion (deg/day)
+};
+const MARS = {
+  a: 1.523679342,   // AU
+  e: 0.09340065,
+  w: 336.04084,     // longitude of perihelion (deg)
+  L0: 355.45332,    // mean longitude at J2000 (deg)
+  n: 0.52403840     // deg/day
+};
+
+const J2000 = 2451545.0; // JD of J2000.0 (2000-Jan-1.5)
+const AU_KM = 149597870.7;
+const C_KM_S = 299792.458;
+
+function dateToJD(date) {
+  // Unix ms to JD
+  return date / 86400000 + 2440587.5;
+}
+function jdToDate(jd) {
+  return new Date((jd - 2440587.5) * 86400000);
+}
+
+function solveKepler(M_rad, e) {
+  let E = M_rad;
+  for (let i = 0; i < 50; i++) {
+    const dE = (M_rad - E + e * Math.sin(E)) / (1 - e * Math.cos(E));
+    E += dE;
+    if (Math.abs(dE) < 1e-10) break;
+  }
+  return E;
+}
+
+function getPlanetPos(planet, jd) {
+  const T = jd - J2000;
+  const L = ((planet.L0 + planet.n * T) % 360 + 360) % 360;
+  const M_deg = ((L - planet.w) % 360 + 360) % 360;
+  const M_rad = M_deg * Math.PI / 180;
+  const E = solveKepler(M_rad, planet.e);
+  const v = 2 * Math.atan2(
+    Math.sqrt(1 + planet.e) * Math.sin(E / 2),
+    Math.sqrt(1 - planet.e) * Math.cos(E / 2)
+  );
+  const r = planet.a * (1 - planet.e * Math.cos(E));
+  const lon = v + planet.w * Math.PI / 180;
+  return { x: r * Math.cos(lon), y: r * Math.sin(lon), r };
+}
+
+function getDistance(jd) {
+  const e = getPlanetPos(EARTH, jd);
+  const m = getPlanetPos(MARS,  jd);
+  const dx = m.x - e.x, dy = m.y - e.y;
+  return Math.sqrt(dx * dx + dy * dy); // AU
+}
+
+// ══════════════════════════════════════════════════════════
+//  REAL OPPOSITION DATA (1950–2070)
+//  Dates from published astronomical tables / NASA
+// ══════════════════════════════════════════════════════════
+const OPPOSITIONS_RAW = [
+  // [year, month (1-based), day]
+  [1950,  3, 23],
+  [1952,  5, 12],
+  [1954,  6, 24],
+  [1956,  9, 10],
+  [1958, 11, 16],
+  [1960, 12, 30],
+  [1963,  2,  4],
+  [1965,  3,  9],
+  [1967,  4, 15],
+  [1969,  5, 31],
+  [1971,  8, 10],
+  [1973, 10, 25],
+  [1975, 12, 15],
+  [1978,  1, 22],
+  [1980,  2, 25],
+  [1982,  3, 31],
+  [1984,  5, 11],
+  [1986,  7, 10],
+  [1988,  9, 22],
+  [1990, 11, 27],
+  [1993,  1,  7],
+  [1995,  2, 12],
+  [1997,  3, 17],
+  [1999,  5,  1],
+  [2001,  6, 13],
+  [2003,  8, 28],
+  [2005, 11,  7],
+  [2007, 12, 24],
+  [2010,  1, 29],
+  [2012,  3,  3],
+  [2014,  4,  8],
+  [2016,  5, 22],
+  [2018,  7, 27],
+  [2020, 10, 13],
+  [2022, 12,  8],
+  [2025,  1, 16],
+  [2027,  2, 19],
+  [2029,  3, 25],
+  [2031,  5,  4],
+  [2033,  6, 28],
+  [2035,  9, 15],
+  [2037, 11, 19],
+  [2040,  1,  2],
+  [2042,  2,  6],
+  [2044,  3, 11],
+  [2046,  4, 17],
+  [2048,  6,  3],
+  [2050,  8, 14],
+  [2052, 10, 31],
+  [2054, 12, 21],
+  [2057,  1, 27],
+  [2059,  3,  1],
+  [2061,  4,  7],
+  [2063,  5, 21],
+  [2065,  7, 26],
+  [2067, 10, 14],
+  [2069, 12,  7],
+];
+
+// Build opposition objects with computed distances
+const OPPOSITIONS = OPPOSITIONS_RAW.map(([y, m, d]) => {
+  const date = new Date(Date.UTC(y, m - 1, d, 12));
+  const jd   = dateToJD(date);
+  // Find minimum distance within ±15 days (closest approach near opposition)
+  let minDist = Infinity, minJD = jd;
+  for (let dt = -15; dt <= 15; dt += 0.5) {
+    const dist = getDistance(jd + dt);
+    if (dist < minDist) { minDist = dist; minJD = jd + dt; }
+  }
+  const distMkm = minDist * AU_KM / 1e6;
+  return { year: y, month: m, day: d, jd, minJD, distAU: minDist, distMkm };
+});
+
+function oppColor(distMkm) {
+  if (distMkm < 60)  return '#27ae60';
+  if (distMkm < 80)  return '#f1c40f';
+  if (distMkm < 100) return '#e67e22';
+  return '#e74c3c';
+}
+
+// ══════════════════════════════════════════════════════════
+//  SIMULATION STATE
+// ══════════════════════════════════════════════════════════
+let simJD = dateToJD(new Date());
+let paused = false;
+let speedFactor = 30;   // days/second
+let lastTS = null;
+
+function jumpToToday() {
+  simJD = dateToJD(new Date());
+}
+
+function togglePause() {
+  paused = !paused;
+  lastTS = null;
+  const t = T[lang];
+  document.getElementById('pauseBtn').textContent = paused ? t.pausePlay : t.pausePause;
+}
+
+function onSpeedChange() {
+  const v = +document.getElementById('speedSlider').value;
+  speedFactor = Math.pow(10, v / 25 - 1); // 0.1 … 1000 days/sec
+  const t = T[lang];
+  const disp = speedFactor < 1
+    ? speedFactor.toFixed(2) + ' ' + t.daySpeed
+    : Math.round(speedFactor) + ' ' + t.daySpeed;
+  document.getElementById('speedDisp').textContent = disp;
+}
+
+// ══════════════════════════════════════════════════════════
+//  HiDPI CANVAS
+// ══════════════════════════════════════════════════════════
+function fitDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const lw = +canvas.getAttribute('width');
+  const lh = +canvas.getAttribute('height');
+  canvas.dataset.lw = lw; canvas.dataset.lh = lh;
+  canvas.width  = lw * dpr;
+  canvas.height = lh * dpr;
+  canvas.style.width  = lw + 'px';
+  canvas.style.height = lh + 'px';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// ══════════════════════════════════════════════════════════
+//  ORRERY DRAWING
+// ══════════════════════════════════════════════════════════
+const orreyCanvas = document.getElementById('orrery');
+fitDPR(orreyCanvas);
+const octx = orreyCanvas.getContext('2d');
+
+function drawOrrery() {
+  const lw = +orreyCanvas.dataset.lw;
+  const lh = +orreyCanvas.dataset.lh;
+  const cx = lw / 2, cy = lh / 2;
+
+  // Scale: fit Mars orbit (1.67 AU) with some padding
+  const scale = (lw * 0.44) / 1.7; // px per AU
+
+  octx.clearRect(0, 0, lw, lh);
+
+  // Background
+  const bg = getComputedStyle(document.body).getPropertyValue('--canv-bg').trim() || '#0d1520';
+  octx.fillStyle = bg;
+  octx.fillRect(0, 0, lw, lh);
+
+  // Stars (static, dark-mode only)
+  if (dark) {
+    octx.fillStyle = 'rgba(255,255,255,0.5)';
+    const stars = [[42,35],[97,80],[150,20],[210,45],[280,18],[380,55],[450,30],
+                   [30,200],[470,190],[480,400],[25,420],[130,460],[400,445],
+                   [350,480],[60,480],[490,470],[310,15],[440,480],[15,300]];
+    stars.forEach(([sx,sy]) => { octx.beginPath(); octx.arc(sx,sy,0.8,0,Math.PI*2); octx.fill(); });
+  }
+
+  // Draw orbit ellipse
+  function drawOrbit(planet, color) {
+    const a = planet.a * scale;
+    // Approximate ellipse (eccentricity small enough for visual)
+    const f = planet.a * planet.e * scale; // focal distance
+    const b = Math.sqrt(a*a - f*f);
+    const wRad = planet.w * Math.PI / 180;
+
+    octx.save();
+    octx.translate(cx, cy);
+    octx.rotate(-wRad); // perihelion direction
+    octx.beginPath();
+    octx.ellipse(-f, 0, a, b, 0, 0, Math.PI * 2);
+    octx.strokeStyle = color;
+    octx.lineWidth = 1;
+    octx.setLineDash([4, 4]);
+    octx.stroke();
+    octx.setLineDash([]);
+    octx.restore();
+  }
+
+  drawOrbit(EARTH, dark ? 'rgba(52,152,219,0.4)'  : 'rgba(52,152,219,0.5)');
+  drawOrbit(MARS,  dark ? 'rgba(192,57,43,0.4)'   : 'rgba(192,57,43,0.5)');
+
+  // Get current positions
+  const ep = getPlanetPos(EARTH, simJD);
+  const mp = getPlanetPos(MARS,  simJD);
+
+  const ex = cx + ep.x * scale;
+  const ey = cy - ep.y * scale;
+  const mx = cx + mp.x * scale;
+  const my = cy - mp.y * scale;
+
+  const dx = mp.x - ep.x, dy = mp.y - ep.y;
+  const distAU = Math.sqrt(dx*dx + dy*dy);
+  const distMkm = distAU * AU_KM / 1e6;
+
+  // Distance line
+  const lineColor = distToColor(distMkm);
+  octx.beginPath();
+  octx.moveTo(ex, ey);
+  octx.lineTo(mx, my);
+  octx.strokeStyle = lineColor;
+  octx.lineWidth = 2;
+  octx.setLineDash([6, 4]);
+  octx.stroke();
+  octx.setLineDash([]);
+
+  // Distance label on line midpoint
+  const mlx = (ex + mx) / 2, mly = (ey + my) / 2;
+  const t = T[lang];
+  const labelText = distMkm.toFixed(1) + (lang === 'he' ? ' מיל׳ ק״מ' : 'M km');
+  octx.font = 'bold 13px sans-serif';
+  const tw = octx.measureText(labelText).width;
+  octx.fillStyle = dark ? 'rgba(20,30,50,0.75)' : 'rgba(255,255,255,0.8)';
+  octx.fillRect(mlx - tw/2 - 5, mly - 11, tw + 10, 18);
+  octx.fillStyle = lineColor;
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText(labelText, mlx, mly);
+
+  // Sun
+  const sunGrad = octx.createRadialGradient(cx, cy, 0, cx, cy, 18);
+  sunGrad.addColorStop(0, '#fff7a0');
+  sunGrad.addColorStop(0.4, '#ffd700');
+  sunGrad.addColorStop(1, 'rgba(255,140,0,0)');
+  octx.beginPath();
+  octx.arc(cx, cy, 18, 0, Math.PI * 2);
+  octx.fillStyle = sunGrad;
+  octx.fill();
+  if (dark) {
+    const glow = octx.createRadialGradient(cx, cy, 8, cx, cy, 35);
+    glow.addColorStop(0, 'rgba(255,220,50,0.3)');
+    glow.addColorStop(1, 'rgba(255,200,0,0)');
+    octx.beginPath();
+    octx.arc(cx, cy, 35, 0, Math.PI * 2);
+    octx.fillStyle = glow;
+    octx.fill();
+  }
+
+  // Earth
+  drawPlanet(octx, ex, ey, 7, '#3498db', '#2980b9', '🌍', dark);
+  // Label
+  drawPlanetLabel(octx, ex, ey, t.lang === 'he' ? 'כדה"א' : 'Earth', '#3498db');
+
+  // Mars
+  drawPlanet(octx, mx, my, 5.5, '#e74c3c', '#c0392b', '', dark);
+  drawPlanetLabel(octx, mx, my, t.lang === 'he' ? 'מאדים' : 'Mars', '#e74c3c');
+
+  // Orbit direction arrows (subtle)
+  // Earth arrow
+  const ea = getPlanetPos(EARTH, simJD + 1);
+  const arrowAngle = Math.atan2(-(ea.y - ep.y), ea.x - ep.x);
+  drawArrow(octx, ex, ey, arrowAngle, 'rgba(52,152,219,0.5)');
+
+  return distMkm;
+}
+
+function drawPlanet(ctx, x, y, r, col1, col2, emoji, dark) {
+  const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 0, x, y, r);
+  g.addColorStop(0, col1);
+  g.addColorStop(1, col2);
+  if (dark) {
+    ctx.shadowColor = col1;
+    ctx.shadowBlur = 10;
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function drawPlanetLabel(ctx, x, y, text, color) {
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y + 9);
+}
+
+function drawArrow(ctx, x, y, angle, color) {
+  const r = 15;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(r, 0);
+  ctx.lineTo(r - 6, -4);
+  ctx.lineTo(r - 6, 4);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function distToColor(mkm) {
+  if (mkm < 60)  return '#27ae60';
+  if (mkm < 80)  return '#f1c40f';
+  if (mkm < 120) return '#e67e22';
+  if (mkm < 200) return '#e74c3c';
+  return '#9b59b6';
+}
+
+// ══════════════════════════════════════════════════════════
+//  TIMELINE DRAWING
+// ══════════════════════════════════════════════════════════
+const tlCanvas = document.getElementById('timelineCanvas');
+const tlctx = tlCanvas.getContext('2d');
+let tlLastW = 0;
+
+function resizeTlCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const displayW = tlCanvas.clientWidth || 800;
+  const displayH = 120;
+  if (displayW === tlLastW) return;
+  tlLastW = displayW;
+  tlCanvas.dataset.lw = displayW;
+  tlCanvas.dataset.lh = displayH;
+  tlCanvas.width  = displayW * dpr;
+  tlCanvas.height = displayH * dpr;
+  tlctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+const TL_YEAR_START = 1950;
+const TL_YEAR_END   = 2070;
+
+function yearToX(year, lw, pad) {
+  return pad + (year - TL_YEAR_START) / (TL_YEAR_END - TL_YEAR_START) * (lw - 2 * pad);
+}
+
+function drawTimeline() {
+  resizeTlCanvas();
+  const lw = +tlCanvas.dataset.lw;
+  const lh = +tlCanvas.dataset.lh;
+  const pad = 30;
+  const midY = lh / 2;
+
+  tlctx.clearRect(0, 0, lw, lh);
+
+  const bg = getComputedStyle(document.body).getPropertyValue('--sec-bg').trim() || '#131b2a';
+  const lineClr = getComputedStyle(document.body).getPropertyValue('--sec-bdr').trim() || '#2a4a6a';
+  const textClr = getComputedStyle(document.body).getPropertyValue('--note').trim() || '#7fb8d0';
+
+  tlctx.fillStyle = bg;
+  tlctx.fillRect(0, 0, lw, lh);
+
+  // Axis line
+  tlctx.beginPath();
+  tlctx.moveTo(pad, midY);
+  tlctx.lineTo(lw - pad, midY);
+  tlctx.strokeStyle = lineClr;
+  tlctx.lineWidth = 2;
+  tlctx.stroke();
+
+  // Decade tick marks + labels
+  tlctx.font = '12px sans-serif';
+  tlctx.textAlign = 'center';
+  tlctx.textBaseline = 'top';
+  tlctx.fillStyle = textClr;
+  for (let y = TL_YEAR_START; y <= TL_YEAR_END; y += 10) {
+    const x = yearToX(y, lw, pad);
+    tlctx.beginPath();
+    tlctx.moveTo(x, midY - 6);
+    tlctx.lineTo(x, midY + 6);
+    tlctx.strokeStyle = lineClr;
+    tlctx.lineWidth = 1.5;
+    tlctx.stroke();
+    tlctx.fillText(y, x, midY + 10);
+  }
+
+  // Opposition dots
+  OPPOSITIONS.forEach(opp => {
+    const x = yearToX(opp.year + (opp.month - 1) / 12, lw, pad);
+    const col = oppColor(opp.distMkm);
+    // Dot size by closeness
+    const r = opp.distMkm < 60 ? 8 : opp.distMkm < 80 ? 6 : 5;
+
+    // Spike above the line
+    const spikeH = 20 * (1 - (opp.distMkm - 55) / 60); // taller = closer
+    const spikeClipped = Math.max(4, Math.min(22, spikeH));
+    tlctx.beginPath();
+    tlctx.moveTo(x, midY);
+    tlctx.lineTo(x, midY - spikeClipped - r);
+    tlctx.strokeStyle = col;
+    tlctx.lineWidth = 1.5;
+    tlctx.stroke();
+
+    if (dark) { tlctx.shadowColor = col; tlctx.shadowBlur = 8; }
+    tlctx.beginPath();
+    tlctx.arc(x, midY - spikeClipped - r, r, 0, Math.PI * 2);
+    tlctx.fillStyle = col;
+    tlctx.fill();
+    tlctx.shadowBlur = 0;
+
+    // Distance label for notable ones
+    if (opp.distMkm < 58 || opp.distMkm > 100) {
+      tlctx.font = 'bold 10px sans-serif';
+      tlctx.textAlign = 'center';
+      tlctx.textBaseline = 'bottom';
+      tlctx.fillStyle = col;
+      tlctx.fillText(opp.distMkm.toFixed(0), x, midY - spikeClipped - r - r - 1);
+    }
+  });
+
+  // Current time indicator
+  const nowYear = jdToDate(simJD).getUTCFullYear()
+    + (jdToDate(simJD).getUTCMonth()) / 12
+    + (jdToDate(simJD).getUTCDate() - 1) / 365;
+  if (nowYear >= TL_YEAR_START && nowYear <= TL_YEAR_END) {
+    const nx = yearToX(nowYear, lw, pad);
+    tlctx.beginPath();
+    tlctx.moveTo(nx, 4);
+    tlctx.lineTo(nx, lh - 4);
+    tlctx.strokeStyle = dark ? '#ffffff' : '#333333';
+    tlctx.lineWidth = 2;
+    tlctx.setLineDash([4, 3]);
+    tlctx.stroke();
+    tlctx.setLineDash([]);
+    // Arrowhead at top
+    tlctx.beginPath();
+    tlctx.moveTo(nx - 6, 14);
+    tlctx.lineTo(nx, 4);
+    tlctx.lineTo(nx + 6, 14);
+    tlctx.strokeStyle = dark ? '#ffffff' : '#333333';
+    tlctx.lineWidth = 2;
+    tlctx.stroke();
+  }
+}
+
+// Click on timeline → jump to opposition date
+tlCanvas.addEventListener('click', function(e) {
+  const rect = tlCanvas.getBoundingClientRect();
+  const lw = +tlCanvas.dataset.lw;
+  const lh = +tlCanvas.dataset.lh;
+  const pad = 30;
+  const sx = (e.clientX - rect.left) * (lw / rect.width);
+  const sy = (e.clientY - rect.top)  * (lh / rect.height);
+  const midY = lh / 2;
+
+  let best = null, bestDist = 30;
+  OPPOSITIONS.forEach(opp => {
+    const ox = yearToX(opp.year + (opp.month - 1) / 12, lw, pad);
+    const spikeH = Math.max(4, Math.min(22, 20 * (1 - (opp.distMkm - 55) / 60)));
+    const r = opp.distMkm < 60 ? 8 : opp.distMkm < 80 ? 6 : 5;
+    const oy = midY - spikeH - r;
+    const d = Math.sqrt((sx - ox) ** 2 + (sy - oy) ** 2);
+    if (d < bestDist) { bestDist = d; best = opp; }
+  });
+  if (best) {
+    simJD = best.minJD;
+    lastTS = null;
+  }
+});
+
+// ══════════════════════════════════════════════════════════
+//  INFO PANEL UPDATE
+// ══════════════════════════════════════════════════════════
+function updateInfo() {
+  const ep = getPlanetPos(EARTH, simJD);
+  const mp = getPlanetPos(MARS,  simJD);
+  const dx = mp.x - ep.x, dy = mp.y - ep.y;
+  const distAU = Math.sqrt(dx*dx + dy*dy);
+  const distMkm = distAU * AU_KM / 1e6;
+
+  // Distance display
+  document.getElementById('distNum').textContent = distMkm.toFixed(2);
+  // Bar: map 55–400 to 0–100%
+  const pct = Math.max(0, Math.min(100, (distMkm - 55) / (400 - 55) * 100));
+  document.getElementById('distBar').style.width = pct + '%';
+
+  // Date
+  const d = jdToDate(simJD);
+  const dateStr = d.toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-US', {
+    year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+  });
+  document.getElementById('dateVal').textContent = dateStr;
+
+  // Light travel time
+  const lightSec = distAU * AU_KM / C_KM_S;
+  const t = T[lang];
+  const lightStr = lightSec < 120
+    ? lightSec.toFixed(0) + ' ' + t.sec
+    : (lightSec / 60).toFixed(1) + ' ' + t.min;
+  document.getElementById('lightVal').textContent = lightStr;
+
+  // Earth-Sun, Mars-Sun
+  document.getElementById('earthSunVal').textContent =
+    ep.r.toFixed(4) + ' ' + t.au + '  (' + (ep.r * AU_KM / 1e6).toFixed(1) + ' מיל׳ ק״מ)'.replace('מיל׳ ק״מ', lang === 'he' ? 'מיל׳ ק״מ' : 'M km');
+  document.getElementById('marsSunVal').textContent =
+    mp.r.toFixed(4) + ' ' + t.au + '  (' + (mp.r * AU_KM / 1e6).toFixed(1) + (lang === 'he' ? ' מיל׳ ק״מ)' : ' M km)');
+
+  // Opposition/conjunction badge
+  // Check elongation: angle at Earth between Sun and Mars
+  // Sun direction from Earth: -ep direction
+  const sunDirX = -ep.x / ep.r, sunDirY = -ep.y / ep.r;
+  const marsRelX = mp.x - ep.x, marsRelY = mp.y - ep.y;
+  const marsRelLen = Math.sqrt(marsRelX**2 + marsRelY**2);
+  const marsRelUX = marsRelX / marsRelLen, marsRelUY = marsRelY / marsRelLen;
+  const cosElong = sunDirX * marsRelUX + sunDirY * marsRelUY;
+  const elong = Math.acos(Math.max(-1, Math.min(1, cosElong))) * 180 / Math.PI;
+  // elong=180 → opposition, elong=0 → conjunction
+
+  const badge = document.getElementById('badgeArea');
+  if (elong > 165) {
+    badge.innerHTML = `<span class="opp-badge">${t.oppBadge}</span>`;
+  } else if (elong > 140) {
+    badge.innerHTML = `<span class="opp-badge" style="background:var(--note)">${t.oppCloseBadge}</span>`;
+  } else if (elong < 15) {
+    badge.innerHTML = `<span class="conj-badge">${t.conjBadge}</span>`;
+  } else if (elong < 35) {
+    badge.innerHTML = `<span class="conj-badge">${t.conjCloseBadge}</span>`;
+  } else {
+    badge.innerHTML = '';
+  }
+
+  // Next opposition
+  const nowJD = simJD;
+  let nextOpp = OPPOSITIONS.find(o => o.minJD > nowJD);
+  let prevOpp = null;
+  for (let i = OPPOSITIONS.length - 1; i >= 0; i--) {
+    if (OPPOSITIONS[i].minJD <= nowJD) { prevOpp = OPPOSITIONS[i]; break; }
+  }
+
+  if (nextOpp) {
+    const daysTo = nextOpp.minJD - nowJD;
+    const nextDate = jdToDate(nextOpp.minJD).toLocaleDateString(
+      lang === 'he' ? 'he-IL' : 'en-US',
+      { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }
+    );
+    const prefix = lang === 'he' ? 'בעוד ' : 'in ';
+    const suffix = lang === 'he' ? ' ימים' : ' days';
+    document.getElementById('nextOppVal').textContent =
+      nextDate + ' (' + prefix + Math.round(daysTo) + suffix + ')';
+  } else {
+    document.getElementById('nextOppVal').textContent = '—';
+  }
+
+  // Closest opposition (ever, 1950-2070)
+  const closest = OPPOSITIONS.reduce((a, b) => a.distMkm < b.distMkm ? a : b);
+  const closestDate = jdToDate(closest.jd).toLocaleDateString(
+    lang === 'he' ? 'he-IL' : 'en-US',
+    { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }
+  );
+  document.getElementById('nearestOppVal').textContent =
+    closestDate + ' — ' + closest.distMkm.toFixed(2) + (lang === 'he' ? ' מיל׳ ק״מ' : 'M km');
+}
+
+// ══════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ══════════════════════════════════════════════════════════
+function loop(ts) {
+  if (lastTS !== null && !paused) {
+    simJD += (ts - lastTS) / 1000 * speedFactor;
+    // Clamp to 1950–2070 range and bounce
+    const minJD = dateToJD(new Date(Date.UTC(1950, 0, 1)));
+    const maxJD = dateToJD(new Date(Date.UTC(2070, 11, 31)));
+    if (simJD > maxJD) simJD = minJD;
+    if (simJD < minJD) simJD = minJD;
+  }
+  lastTS = ts;
+
+  drawOrrery();
+  updateInfo();
+  drawTimeline();
+
+  requestAnimationFrame(loop);
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+onSpeedChange();
+applyLang();
+updateThemeBtn();
+document.getElementById('pauseBtn').textContent = T[lang].pausePause;
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

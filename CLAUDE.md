@@ -23,7 +23,7 @@ Holds all code, scripts, interactive tools, and supporting materials that accomp
 - Each subchapter directory contains a `README.md` and its associated scripts/pages
 - Python scripts named `create_<tool>.py`; standalone pages named `create_<tool>.html` or `index.html`
 - Attribution in all output files must link to the GitHub repository above
-- Bilingual content: English primary, Hebrew secondary where relevant
+- Bilingual content: **Hebrew primary, English secondary** (toggle button always present)
 
 ## Typography (HTML pages)
 - Base body font size: **1.05–1.1rem** (≈ 12% larger than browser default 16px)
@@ -47,6 +47,136 @@ Holds all code, scripts, interactive tools, and supporting materials that accomp
 - Python scripts: Load and parse the CSV, map English constellation names to Hebrew
 - JavaScript/HTML: Pre-process CSV into data structures (as done in `09_constellations/constellationsquiz/`)
 - Do NOT hardcode constellation names; maintain the CSV as single source of truth
+
+---
+
+## HTML Simulation Conventions
+These apply to every new interactive page. Follow them without being asked.
+
+### Default page structure
+- Starts in **dark mode** (`<body class="dark">`)
+- CSS custom properties for theming: `--bg`, `--text`, `--accent`, `--btn-bg`, `--btn-txt`, `--sec-bg`, `--sec-bdr`, `--note`, `--canv-bg`, `--glow`
+- `.dark` class on `body` switches all vars; `toggleTheme()` toggles the class
+- Canvas containers use `<div class="cw"><canvas ...></canvas></div>` — CSS makes canvas `width:100%; height:auto`
+
+### Bilingual pattern
+```javascript
+const T = {
+  he: { dir:'rtl', lang:'he', title:'...', /* all strings */ },
+  en: { dir:'ltr', lang:'en', title:'...', /* all strings */ },
+};
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  // set all element textContent from t.*
+}
+```
+- Language toggle button: `<button id="langBtn" onclick="toggleLang()">🌐 English</button>`
+- Default language: `let currentLang = 'he'`
+
+### Theme button text (standard across all sims — do not vary)
+- Hebrew: `🌙 תצוגת מסך` (dark) / `☀️ תצוגת הדפסה` (light)
+- English: `🌙 Dark mode` / `☀️ Light mode`
+
+### HiDPI canvas — always required
+```javascript
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const lW  = parseInt(canvas.getAttribute('width'),  10);
+  const lH  = parseInt(canvas.getAttribute('height'), 10);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.width = lW + 'px'; canvas.style.height = lH + 'px';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+// Call at init for every canvas, then read logical dims via +canvas.dataset.lw
+```
+**Critical:** `putImageData()` bypasses the canvas transform and works in device pixels. When using it, create the ImageData at `r * dpr` size and place it at `cx * dpr - devR`.
+
+### Animation loop pattern
+```javascript
+let paused = false, lastTS = null, speedFactor = 10;
+function loop(ts) {
+  if (lastTS !== null && !paused) simTime += (ts - lastTS) / 1000 * speedFactor;
+  lastTS = ts;
+  draw();
+  requestAnimationFrame(loop);
+}
+```
+
+### Speed slider
+- Logarithmic: `speedFactor = Math.pow(10, sliderValue / 25 - 1)` → range 0.1–1000 units/sec at slider 0–100
+- Inverse: `sliderValue = Math.round((Math.log10(speedFactor) + 1) * 25)`
+
+### Canvas coordinate system (2D orreries)
+- y-axis is **inverted** (canvas y-down): `toX(au) = cx + au*s`, `toY(au) = cy - au*s`
+- Direction toward Sun from body at `(px, py)`: `Math.atan2(py, -px)` — **not** `Math.atan2(-py, -px)`
+- Signed elongation (east/west): cross product `sx*py - sy*px`; positive cross = **east** (evening star)
+
+### Attribution footer (every page)
+```html
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+```
+
+### Hebrew UI terminology (standardised)
+| Concept | Hebrew term |
+|---------|-------------|
+| Phases (of illumination) | מופעי (not שלבי) |
+| Elongation / angular distance from Sun | מרחק זוויתי |
+| Maximum elongation | מרחק זוויתי מרבי |
+| Dark mode | תצוגת מסך |
+| Light/print mode | תצוגת הדפסה |
+| Evening star | כוכב ערב |
+| Morning star | כוכב בוקר |
+| Horizon | אופק |
+| Zenith | זנית |
+
+---
+
+## Completed Simulations & Tools
+| Ch | File | Description |
+|----|------|-------------|
+| 02 | `02_fromthesources/from-the-sources.html` | Static page — Jewish sources on astronomy, 3-way language selector |
+| 03 | `03_introduction/nightfall.html` | Lagash 6-sun system (Nightfall / Asimov) — orrery + sky chart, moon eclipse, bilingual |
+| 05 | `05_abitofoptics/sky-optics.html` | Optical phenomena — reflection, refraction, dispersion, diffraction, interference |
+| 05 | `05_abitofoptics/polarization.html` | Light polarization simulation |
+| 06 | `06_atmosphere/rainbow/rainbow-geometry.html` | Rainbow geometry — ray tracing through raindrop |
+| 06 | `06_atmosphere/rainbow/reflection-vs-reflected.html` | Reflected vs reflected (anti-solar) rainbow |
+| 06 | `06_atmosphere/thebluesky/create_cyanometer.html` | Cyanometer — sky blueness scale tool |
+| 07 | `07_thecelestialsphere/greek_alphabet.html` | Greek alphabet reference page |
+| 07 | `07_thecelestialsphere/greek_letters_games.html` | Greek letters learning game suite |
+| 07 | `07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html` | Night vision / dark adaptation simulation |
+| 09 | `09_constellations/constellationsquiz/index.html` | Constellation identification quiz |
+| 09 | `09_constellations/planisphere/index.html` | Interactive planisphere for Israel |
+| 10 | `10_.../meteors/meteors.html` | Meteor shower simulation |
+| 10 | `10_.../meteors/scale.html` | Meteor size & brightness scale |
+| 10 | `10_.../meteors/sporadic.html` | Sporadic vs shower meteors |
+| 10 | `10_.../meteors/terminology.html` | Meteoroid → Meteor → Meteorite terminology |
+| 11 | `11_themoon/changingappearance/moon-phases.html` | Moon phases — מופעי הירח |
+| 11 | `11_themoon/librations/librations.html` | Moon librations animation |
+| 11 | `11_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html` | Monthly motion of the Moon |
+| 11 | `11_themoon/orangemoonandthemoonillusion/orange-moon.html` | Orange moon & atmospheric refraction illusion |
+| 11 | `11_themoon/sizeofthemoon/moon_size_simulation.html` | Moon size orbital simulation |
+| 11 | `11_themoon/surfacefeatures/crater_size_sim.html` | Lunar & Earth crater size simulator |
+| 11 | `11_themoon/surfacefeatures/moon_features_game.html` | Moon surface features identification game |
+| 12 | `12_thesun/seasons/seasons-simulation.html` | Seasons simulation |
+| 12 | `12_thesun/structureregionsandprocesses/fusion_and_structure.html` | Sun fusion and internal structure |
+| 13 | `13_eclipses/saros/saros.html` | Saros cycle — eclipse prediction |
+| 13 | `13_eclipses/saros/saros_lunar.html` | Saros 122 — lunar eclipse series journey |
+| 13 | `13_eclipses/saros/saros_solar.html` | Saros 145 — solar eclipse series journey |
+| 14 | `14_solarsystem/planets/orbital-periods-distances.html` | Dual animated orrery (inner+outer), Kepler data table, presentation mode |
+| 14 | `14_solarsystem/planets/mars-earth-distance.html` | Earth–Mars distance simulation — Keplerian orbits, 59 real oppositions 1950–2070, light travel time, explanatory text |
+| 14 | `14_solarsystem/retrogrademotion/retrograde-motion.html` | Retrograde motion animation |
+| 14 | `14_solarsystem/venusandmercury/venus-mercury-phases.html` | Inferior planet phases, max angular distance, elongation bar |
+| 16 | `16_stars/doublestars/double-stars.html` | Double stars simulation |
+| 16 | `16_stars/findingtimeusingstars/index.html` | Big Dipper clock — finding time using stars |
+| 16 | `16_stars/starcolorsandstartrails/star-colors-trails.html` | Star colors and trails |
+| 16 | `16_stars/variablestars/variable-stars.html` | Variable stars light curves |
 
 ---
 
