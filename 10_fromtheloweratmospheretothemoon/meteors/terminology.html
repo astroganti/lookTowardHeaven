@@ -1,269 +1,221 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meteoroid → Meteor → Meteorite</title>
-    <style>
-        :root {
-            --bg: #ffffff;
-            --text: #2c3e50;
-            --heading: #1a252f;
-            --card-bg: #f8f9fa;
-            --card-bdr: #dee2e6;
-            --accent: #3498db;
-            --btn-bg: #2c3e50;
-            --btn-txt: #ffffff;
-            --note: #6c757d;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מטאורואיד → מטאור → מטאוריט</title>
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --text:    #2c3e50;
+      --heading: #1a252f;
+      --sec-bg:  #f8f9fa;
+      --sec-bdr: #dee2e6;
+      --glow:    none;
+      --accent:  #e67e22;
+      --accent2: #3498db;
+      --btn-bg:  #2c3e50;
+      --btn-txt: #ffffff;
+      --canv-bg: #eef2f7;
+      --note:    #6c757d;
+    }
+    body.dark {
+      --bg:      #0b0f19;
+      --text:    #e0f7fa;
+      --heading: #ffffff;
+      --sec-bg:  #131b2a;
+      --sec-bdr: #2a4a6a;
+      --glow:    0 0 16px rgba(230,126,34,.2);
+      --accent:  #f39c12;
+      --accent2: #00e5ff;
+      --btn-bg:  #f39c12;
+      --btn-txt: #0b0f19;
+      --canv-bg: #060912;
+      --note:    #7fb8d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0; padding: 16px;
+      transition: background-color .4s, color .4s;
+    }
+    body.dark {
+      background-image:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.03) 1px, transparent 1px);
+    }
 
-        body.dark {
-            --bg: #0b0f19;
-            --text: #e0f7fa;
-            --heading: #ffffff;
-            --card-bg: #131b2a;
-            --card-bdr: #2a4a6a;
-            --accent: #00e5ff;
-            --btn-bg: #00e5ff;
-            --btn-txt: #0b0f19;
-            --note: #7fb8d0;
-        }
+    header { text-align:center; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--sec-bdr); }
+    h1 { color:var(--heading); font-size:clamp(1.3rem,4.5vw,2rem); margin:0 0 4px; }
+    .subtitle { color:var(--note); font-size:clamp(.88rem,2vw,1rem); margin:0 0 14px; }
+    .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .ctrl-btn {
+      background:var(--btn-bg); color:var(--btn-txt); border:none;
+      padding:8px 20px; font-size:15px; font-weight:bold; border-radius:22px;
+      cursor:pointer; transition:all .2s; box-shadow:var(--glow);
+    }
+    .ctrl-btn:hover { opacity:.85; transform:scale(1.04); }
+    #langBtn {
+      background:transparent; color:var(--accent2); border:2px solid var(--accent2); padding:7px 18px;
+    }
+    #langBtn:hover { background:var(--accent2); color:var(--btn-txt); }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; height: 100%; overflow-x: hidden; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 1.08rem;
-            line-height: 1.6;
-            transition: background .3s, color .3s;
-        }
+    #wrap { max-width:1000px; margin:16px auto 0; }
 
-        header { text-align: center; padding: 2rem 1rem; background: var(--card-bg); border-bottom: 1px solid var(--card-bdr); }
-        h1 { font-size: clamp(1.3rem, 4vw, 2rem); color: var(--heading); margin-bottom: 0.5rem; }
-        .subtitle { font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--note); margin-bottom: 1rem; }
+    .term-container {
+      display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:stretch;
+      margin-bottom:18px;
+    }
+    .term-card {
+      background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:12px;
+      padding:1.4rem; text-align:center; flex:1 1 200px; max-width:250px;
+      display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:.7rem;
+      box-shadow:var(--glow);
+    }
+    .term-icon { font-size:3rem; line-height:1; }
+    .term-name { font-size:1.2rem; font-weight:bold; color:var(--accent); }
+    .term-en   { font-size:.95rem; color:var(--note); }
+    .term-desc { font-size:.92rem; line-height:1.55; color:var(--text); }
+    .arrow { font-size:1.8rem; color:var(--accent2); font-weight:bold; flex-shrink:0; align-self:center; }
 
-        #wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+    .explain-card {
+      background:var(--sec-bg); border:1px solid var(--sec-bdr);
+      border-radius:12px; padding:16px 20px; box-shadow:var(--glow);
+    }
+    .exp-title { color:var(--accent); font-size:clamp(1rem,2.5vw,1.15rem); margin:0 0 8px; }
+    .explain-card p { margin:0; font-size:.96rem; line-height:1.75; }
 
-        .term-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
+    footer {
+      text-align:center; margin-top:28px; padding-top:14px;
+      border-top:1px solid var(--sec-bdr); color:var(--note); font-size:.88rem;
+    }
+    footer a { color:var(--accent2); }
 
-        .term-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-bdr);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            flex: 1 1 200px;
-            max-width: 250px;
-            min-height: 280px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 0.8rem;
-        }
-
-        .term-icon {
-            font-size: 3rem;
-            line-height: 1;
-        }
-
-        .term-name {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--heading);
-        }
-
-        .term-en {
-            font-size: 0.95rem;
-            color: var(--note);
-        }
-
-        .term-desc {
-            font-size: 0.9rem;
-            line-height: 1.5;
-            color: var(--text);
-        }
-
-        .arrow {
-            font-size: 1.8rem;
-            color: var(--accent);
-            margin: 0 0.5rem;
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-
-        .info { background: var(--card-bg); border: 1px solid var(--card-bdr); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
-        .info h2 { font-size: clamp(1.0rem, 2.5vw, 1.15rem); color: var(--heading); margin-bottom: 1rem; }
-        .info p { margin-bottom: 0.8rem; line-height: 1.7; }
-
-        .top-controls { position: absolute; top: 1rem; left: 1rem; right: 1rem; display: flex; gap: 0.5rem; justify-content: flex-start; z-index: 10; }
-        .ctrl-btn {
-            background: var(--btn-bg); color: var(--btn-txt); border: none; padding: 9px 20px;
-            font-size: 15px; font-weight: bold; border-radius: 22px; cursor: pointer; transition: all .25s;
-        }
-        .ctrl-btn:hover { opacity: 0.88; transform: scale(1.04); }
-        .ctrl-btn.sec { background: transparent; color: var(--text); border: 2px solid var(--card-bdr); }
-        .ctrl-btn.sec:hover { border-color: var(--accent); }
-        .top-controls .ctrl-btn { font-size: 13px; padding: 6px 14px; }
-
-        footer { text-align: center; padding: 2rem 1rem; font-size: 0.85rem; color: var(--note); border-top: 1px solid var(--card-bdr); margin-top: 3rem; }
-
-        @media (max-width: 900px) {
-            .term-container {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            .arrow {
-                margin: 0.5rem 0;
-            }
-        }
-    </style>
+    @media (max-width:900px){
+      .term-container { flex-direction:column; align-items:center; }
+      .term-card { max-width:340px; width:100%; }
+      .arrow { transform:rotate(90deg); }
+    }
+  </style>
 </head>
-<body>
-    <div class="top-controls">
-        <button class="ctrl-btn sec" id="themeBtn"></button>
-        <button class="ctrl-btn sec" id="langBtn"></button>
+<body class="dark">
+
+<header>
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+    <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()"></button>
+  </div>
+</header>
+
+<div id="wrap">
+  <div class="term-container">
+    <div class="term-card">
+      <div class="term-icon">🪨</div>
+      <div class="term-name" id="name0"></div>
+      <div class="term-en" id="en0"></div>
+      <div class="term-desc" id="desc0"></div>
     </div>
-
-    <header>
-        <h1 id="title"></h1>
-        <p class="subtitle" id="subtitle"></p>
-    </header>
-
-    <div id="wrap">
-        <div class="term-container">
-            <div class="term-card" id="card0">
-                <div class="term-icon">🪨</div>
-                <div class="term-name" id="name0"></div>
-                <div class="term-en" id="en0"></div>
-                <div class="term-desc" id="desc0"></div>
-            </div>
-
-            <div class="arrow" id="arrow0"></div>
-
-            <div class="term-card" id="card1">
-                <div class="term-icon">✨</div>
-                <div class="term-name" id="name1"></div>
-                <div class="term-en" id="en1"></div>
-                <div class="term-desc" id="desc1"></div>
-            </div>
-
-            <div class="arrow" id="arrow1"></div>
-
-            <div class="term-card" id="card2">
-                <div class="term-icon">🌑</div>
-                <div class="term-name" id="name2"></div>
-                <div class="term-en" id="en2"></div>
-                <div class="term-desc" id="desc2"></div>
-            </div>
-        </div>
-
-        <div class="info">
-            <h2 id="explTitle"></h2>
-            <p id="explBody"></p>
-        </div>
+    <div class="arrow" id="arrow0"></div>
+    <div class="term-card">
+      <div class="term-icon">✨</div>
+      <div class="term-name" id="name1"></div>
+      <div class="term-en" id="en1"></div>
+      <div class="term-desc" id="desc1"></div>
     </div>
+    <div class="arrow" id="arrow1"></div>
+    <div class="term-card">
+      <div class="term-icon">🌑</div>
+      <div class="term-name" id="name2"></div>
+      <div class="term-en" id="en2"></div>
+      <div class="term-desc" id="desc2"></div>
+    </div>
+  </div>
 
-    <footer id="footerText"></footer>
+  <div class="explain-card">
+    <h3 class="exp-title" id="explTitle"></h3>
+    <p id="explBody"></p>
+  </div>
+</div>
 
-    <script>
-        const T = {
-            he: {
-                title: 'מטאורואיד → מטאור → מטאוריט',
-                subtitle: 'המסע של אבן מחלל החיצון לכדור הארץ',
-                btn_dark: '🌙 כהה',
-                btn_light: '☀️ בהיר',
-                term0_name: 'מטאורואיד',
-                term0_en: 'Meteoroid',
-                term0_desc: 'גוף סלעי קטן בחלל החיצון, לפני שנכנס לאטמוספרה',
-                term1_name: 'מטאור',
-                term1_en: 'Meteor',
-                term1_desc: 'הבזק הזוהר שנוצר כשהגוף נכנס לאטמוספרה ובוער',
-                term2_name: 'מטאוריט',
-                term2_en: 'Meteorite',
-                term2_desc: 'שארית של הגוף שהגיעה לפני כדור הארץ',
-                arrow: '←',
-                expl_title: 'המסע של אבן מחלל',
-                expl_body: 'כל מטאור מתחיל כמטאורואיד קטן בחלל החיצון. כשהוא נכנס לאטמוספרה של כדור הארץ, החיכוך מחממת אותו לטמפרטורות גבוהות מאוד והוא נמס ובוער, יוצר את הבזק הזוהר שאנחנו רואים בשמיים — זהו המטאור. אם הוא גדול מספיק כדי להישרד דרך האטמוספרה, החלקים הנתונים עשויים להגיע לפני כדור הארץ כמטאוריט.',
-                footer: 'הבט נא השמיימה — גדי איידלהייט'
-            },
-            en: {
-                title: 'Meteoroid → Meteor → Meteorite',
-                subtitle: 'The journey of a space rock to Earth',
-                btn_dark: '🌙 Dark',
-                btn_light: '☀️ Light',
-                term0_name: 'Meteoroid',
-                term0_en: 'מטאורואיד',
-                term0_desc: 'A small rocky body in outer space, before entering Earth\'s atmosphere',
-                term1_name: 'Meteor',
-                term1_en: 'מטאור',
-                term1_desc: 'The luminous streak created when the body enters the atmosphere and burns',
-                term2_name: 'Meteorite',
-                term2_en: 'מטאוריט',
-                term2_desc: 'A remnant of the body that has reached Earth\'s surface',
-                arrow: '→',
-                expl_title: 'The Journey of a Space Rock',
-                expl_body: 'Every meteor begins as a small meteoroid in outer space. When it enters Earth\'s atmosphere, friction heats it to extremely high temperatures and it melts and burns, creating the bright streak we see in the sky—this is the meteor. If it\'s large enough to survive the passage through the atmosphere, remnants may reach Earth\'s surface as a meteorite.',
-                footer: 'Look Toward Heaven — Gadi Eidelheit'
-            }
-        };
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footLink">GitHub</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
 
-        let currentLang = 'he';
-        function isDark() { return document.body.classList.contains('dark'); }
+<script>
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title: 'מטאורואיד → מטאור → מטאוריט',
+    subtitle: 'המסע של אבן מהחלל החיצון אל כדור הארץ',
+    theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
+    lang_btn:'🌐 English',
+    term0_name:'מטאורואיד', term0_en:'Meteoroid', term0_desc:'גוף סלעי קטן בחלל החיצון, לפני שנכנס לאטמוספרה',
+    term1_name:'מטאור', term1_en:'Meteor', term1_desc:'ההבזק הזוהר שנוצר כשהגוף נכנס לאטמוספרה ובוער',
+    term2_name:'מטאוריט', term2_en:'Meteorite', term2_desc:'שארית של הגוף שהגיעה אל פני כדור הארץ',
+    arrow: '←',
+    expl_title: 'המסע של אבן מהחלל',
+    expl_body: 'כל מטאור מתחיל כמטאורואיד קטן בחלל החיצון. כשהוא נכנס לאטמוספרת כדור הארץ, החיכוך מחמם אותו לטמפרטורות גבוהות מאוד והוא נמס ובוער, ויוצר את ההבזק הזוהר שאנו רואים בשמיים — זהו המטאור. אם הוא גדול מספיק כדי לשרוד את המעבר באטמוספרה, החלקים הנותרים עשויים להגיע אל פני כדור הארץ כמטאוריט.',
+    attrText: 'גדי איידלהייט — הבט נא השמיימה',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title: 'Meteoroid → Meteor → Meteorite',
+    subtitle: 'The journey of a space rock to Earth',
+    theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
+    lang_btn:'🌐 עברית',
+    term0_name:'Meteoroid', term0_en:'מטאורואיד', term0_desc:"A small rocky body in outer space, before entering Earth's atmosphere",
+    term1_name:'Meteor', term1_en:'מטאור', term1_desc:'The luminous streak created when the body enters the atmosphere and burns',
+    term2_name:'Meteorite', term2_en:'מטאוריט', term2_desc:"A remnant of the body that has reached Earth's surface",
+    arrow: '→',
+    expl_title: 'The Journey of a Space Rock',
+    expl_body: "Every meteor begins as a small meteoroid in outer space. When it enters Earth's atmosphere, friction heats it to extremely high temperatures and it melts and burns, creating the bright streak we see in the sky—this is the meteor. If it's large enough to survive the passage through the atmosphere, remnants may reach Earth's surface as a meteorite.",
+    attrText: 'Gadi Eidelheit — Look Toward Heaven',
+  },
+};
 
-        function applyLang(lang) {
-            currentLang = lang;
-            document.documentElement.lang = lang === 'he' ? 'he' : 'en';
-            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-            document.getElementById('title').textContent = T[lang].title;
-            document.getElementById('subtitle').textContent = T[lang].subtitle;
+let lang = 'he';
+let dark = true;
 
-            for (let i = 0; i < 3; i++) {
-                document.getElementById(`name${i}`).textContent = T[lang][`term${i}_name`];
-                document.getElementById(`en${i}`).textContent = T[lang][`term${i}_en`];
-                document.getElementById(`desc${i}`).textContent = T[lang][`term${i}_desc`];
-            }
+function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
+function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
 
-            document.getElementById('arrow0').textContent = T[lang].arrow;
-            document.getElementById('arrow1').textContent = T[lang].arrow;
+window.addEventListener('message', e => {
+  if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); }
+  if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
+  if (typeof e.data === 'string' && e.data.startsWith('lang:')) { lang = e.data.split(':')[1]; applyLang(); }
+});
 
-            document.getElementById('explTitle').textContent = T[lang].expl_title;
-            document.getElementById('explBody').textContent = T[lang].expl_body;
-            document.getElementById('footerText').textContent = T[lang].footer;
-            document.getElementById('themeBtn').textContent = isDark() ? T[lang].btn_light : T[lang].btn_dark;
-            document.getElementById('langBtn').textContent = lang === 'he' ? 'English' : 'עברית';
-        }
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.getElementById('title').textContent    = t.title;
+  document.getElementById('subtitle').textContent = t.subtitle;
+  document.getElementById('langBtn').textContent  = t.lang_btn;
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('name'+i).textContent = t['term'+i+'_name'];
+    document.getElementById('en'+i).textContent   = t['term'+i+'_en'];
+    document.getElementById('desc'+i).textContent = t['term'+i+'_desc'];
+  }
+  document.getElementById('arrow0').textContent = t.arrow;
+  document.getElementById('arrow1').textContent = t.arrow;
+  document.getElementById('explTitle').textContent = t.expl_title;
+  document.getElementById('explBody').textContent  = t.expl_body;
+  document.getElementById('attrText').textContent  = t.attrText;
+  updateThemeBtn();
+}
 
-        document.getElementById('themeBtn').addEventListener('click', () => {
-            document.body.classList.toggle('dark');
-            applyLang(currentLang);
-        });
-        document.getElementById('langBtn').addEventListener('click', () => {
-            applyLang(currentLang === 'he' ? 'en' : 'he');
-        });
-
-        // Listen for postMessage from wrapper
-        window.addEventListener('message', e => {
-            if (e.data === 'dark') document.body.classList.add('dark');
-            if (e.data === 'light') document.body.classList.remove('dark');
-            if (e.data.startsWith('lang:')) applyLang(e.data.split(':')[1]);
-        });
-
-        // Init
-        applyLang('he');
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.body.classList.add('dark');
-            applyLang('he');
-        }
-    </script>
+applyLang();
+updateThemeBtn();
+</script>
 </body>
 </html>

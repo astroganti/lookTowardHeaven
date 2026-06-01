@@ -1,291 +1,277 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sporadic vs Shower</title>
-    <style>
-        :root {
-            --bg: #ffffff;
-            --text: #2c3e50;
-            --heading: #1a252f;
-            --card-bg: #f8f9fa;
-            --card-bdr: #dee2e6;
-            --accent: #3498db;
-            --btn-bg: #2c3e50;
-            --btn-txt: #ffffff;
-            --note: #6c757d;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ספוראדים מול מטר מטאורים</title>
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --text:    #2c3e50;
+      --heading: #1a252f;
+      --sec-bg:  #f8f9fa;
+      --sec-bdr: #dee2e6;
+      --glow:    none;
+      --accent:  #e67e22;
+      --accent2: #3498db;
+      --btn-bg:  #2c3e50;
+      --btn-txt: #ffffff;
+      --canv-bg: #eef2f7;
+      --note:    #6c757d;
+    }
+    body.dark {
+      --bg:      #0b0f19;
+      --text:    #e0f7fa;
+      --heading: #ffffff;
+      --sec-bg:  #131b2a;
+      --sec-bdr: #2a4a6a;
+      --glow:    0 0 16px rgba(230,126,34,.2);
+      --accent:  #f39c12;
+      --accent2: #00e5ff;
+      --btn-bg:  #f39c12;
+      --btn-txt: #0b0f19;
+      --canv-bg: #060912;
+      --note:    #7fb8d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0; padding: 16px;
+      transition: background-color .4s, color .4s;
+    }
+    body.dark {
+      background-image:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.03) 1px, transparent 1px);
+    }
 
-        body.dark {
-            --bg: #0b0f19;
-            --text: #e0f7fa;
-            --heading: #ffffff;
-            --card-bg: #131b2a;
-            --card-bdr: #2a4a6a;
-            --accent: #00e5ff;
-            --btn-bg: #00e5ff;
-            --btn-txt: #0b0f19;
-            --note: #7fb8d0;
-        }
+    header { text-align:center; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--sec-bdr); }
+    h1 { color:var(--heading); font-size:clamp(1.3rem,4.5vw,2rem); margin:0 0 4px; }
+    .subtitle { color:var(--note); font-size:clamp(.88rem,2vw,1rem); margin:0 0 14px; }
+    .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .ctrl-btn {
+      background:var(--btn-bg); color:var(--btn-txt); border:none;
+      padding:8px 20px; font-size:15px; font-weight:bold; border-radius:22px;
+      cursor:pointer; transition:all .2s; box-shadow:var(--glow);
+    }
+    .ctrl-btn:hover { opacity:.85; transform:scale(1.04); }
+    #langBtn {
+      background:transparent; color:var(--accent2); border:2px solid var(--accent2); padding:7px 18px;
+    }
+    #langBtn:hover { background:var(--accent2); color:var(--btn-txt); }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; height: 100%; overflow-x: hidden; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 1.08rem;
-            line-height: 1.6;
-            transition: background .3s, color .3s;
-        }
+    #wrap { max-width:760px; margin:16px auto 0; }
+    .cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; margin-bottom:18px; }
+    .cw canvas { width:100%; height:auto; display:block; }
 
-        header { text-align: center; padding: 2rem 1rem; background: var(--card-bg); border-bottom: 1px solid var(--card-bdr); }
-        h1 { font-size: clamp(1.3rem, 4vw, 2rem); color: var(--heading); margin-bottom: 0.5rem; }
-        .subtitle { font-size: clamp(0.9rem, 2.5vw, 1.05rem); color: var(--note); margin-bottom: 1rem; }
+    .explain-card {
+      background:var(--sec-bg); border:1px solid var(--sec-bdr);
+      border-radius:12px; padding:16px 20px; box-shadow:var(--glow);
+    }
+    .exp-title { color:var(--accent); font-size:clamp(1rem,2.5vw,1.15rem); margin:0 0 8px; }
+    .explain-card p { margin:0; font-size:.96rem; line-height:1.75; }
 
-        #wrap { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
-
-        .canvas-wrapper { margin-bottom: 2rem; display: flex; justify-content: center; }
-        canvas { width: 100%; max-width: 700px; aspect-ratio: 700 / 300; display: block; border-radius: 12px; border: 1px solid var(--card-bdr); }
-
-        .info { background: var(--card-bg); border: 1px solid var(--card-bdr); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
-        .info h2 { font-size: clamp(1.0rem, 2.5vw, 1.15rem); color: var(--heading); margin-bottom: 1rem; }
-        .info p { margin-bottom: 0.8rem; line-height: 1.7; }
-
-        .top-controls { position: absolute; top: 1rem; left: 1rem; right: 1rem; display: flex; gap: 0.5rem; justify-content: flex-start; z-index: 10; }
-        .ctrl-btn {
-            background: var(--btn-bg); color: var(--btn-txt); border: none; padding: 9px 20px;
-            font-size: 15px; font-weight: bold; border-radius: 22px; cursor: pointer; transition: all .25s;
-        }
-        .ctrl-btn:hover { opacity: 0.88; transform: scale(1.04); }
-        .ctrl-btn.sec { background: transparent; color: var(--text); border: 2px solid var(--card-bdr); }
-        .ctrl-btn.sec:hover { border-color: var(--accent); }
-        .top-controls .ctrl-btn { font-size: 13px; padding: 6px 14px; }
-
-        footer { text-align: center; padding: 2rem 1rem; font-size: 0.85rem; color: var(--note); border-top: 1px solid var(--card-bdr); margin-top: 3rem; }
-    </style>
+    footer {
+      text-align:center; margin-top:28px; padding-top:14px;
+      border-top:1px solid var(--sec-bdr); color:var(--note); font-size:.88rem;
+    }
+    footer a { color:var(--accent2); }
+  </style>
 </head>
-<body>
-    <div class="top-controls">
-        <button class="ctrl-btn sec" id="themeBtn"></button>
-        <button class="ctrl-btn sec" id="langBtn"></button>
-    </div>
+<body class="dark">
 
-    <header>
-        <h1 id="title"></h1>
-        <p class="subtitle" id="subtitle"></p>
-    </header>
+<header>
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+    <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()"></button>
+  </div>
+</header>
 
-    <div id="wrap">
-        <div class="canvas-wrapper">
-            <canvas id="sporadicCanvas" width="700" height="300"></canvas>
-        </div>
+<div id="wrap">
+  <div class="cw">
+    <canvas id="sporadicCanvas" width="700" height="300"></canvas>
+  </div>
+  <div class="explain-card">
+    <h3 class="exp-title" id="explTitle"></h3>
+    <p id="explBody"></p>
+  </div>
+</div>
 
-        <div class="info">
-            <h2 id="explTitle"></h2>
-            <p id="explBody"></p>
-        </div>
-    </div>
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footLink">GitHub</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
 
-    <footer id="footerText"></footer>
+<script>
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title: 'ספוראדים מול מטר מטאורים',
+    subtitle: 'ההבדל בין מטאורים ספוראדיים לבין מטר מטאורים',
+    theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
+    lang_btn:'🌐 English',
+    sporadic_left: 'ספוראדים',
+    sporadic_right: 'מטר מטאורים',
+    expl_title: 'מה ההבדל?',
+    expl_body: 'מטאורים ספוראדיים מגיעים מכיוונים אקראיים ואינם קשורים למקור משותף. מטאורי מטר (shower) זורחים מנקודה אחת בשמיים — הרדיאנט — משום שכולם מקורם באותו גוף-אם מהחלל החיצון. בצד שמאל ספוראדים, בצד ימין מטר.',
+    attrText: 'גדי איידלהייט — הבט נא השמיימה',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title: 'Sporadics vs. Shower',
+    subtitle: 'The difference between sporadic and shower meteors',
+    theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
+    lang_btn:'🌐 עברית',
+    sporadic_left: 'Sporadics',
+    sporadic_right: 'Meteor shower',
+    expl_title: "What's the difference?",
+    expl_body: 'Sporadic meteors arrive from random directions with no common source. Shower meteors radiate from a single point in the sky—the radiant—because they all originated from the same parent body in space. On the left, see sporadics; on the right, a shower.',
+    attrText: 'Gadi Eidelheit — Look Toward Heaven',
+  },
+};
 
-    <script>
-        const T = {
-            he: {
-                title: 'ספוראדים מול גשם',
-                subtitle: 'הבדל בין מטאורים ספוראדיים לבין מטאורים משחר',
-                btn_dark: '🌙 כהה',
-                btn_light: '☀️ בהיר',
-                sporadic_left: 'ספוראדים',
-                sporadic_right: 'גשם מטאורים',
-                expl_title: 'מה הוא ההבדל?',
-                expl_body: 'מטאורים ספוראדיים מגיעים מכיוונים אקראיים ולא קשורים לשום מקור משותף. מטאורים משחר (shower) מתעוררים מנקודה אחת בשמיים, הרדיאנט, וזה משום שכולם מקורם באותו חפץ מחלל החיצון. בצד שמאל ראו את הספוראדים, בצד ימין ראו את הגשם.',
-                footer: 'הבט נא השמיימה — גדי איידלהייט'
-            },
-            en: {
-                title: 'Sporadics vs. Shower',
-                subtitle: 'The difference between sporadic and shower meteors',
-                btn_dark: '🌙 Dark',
-                btn_light: '☀️ Light',
-                sporadic_left: 'Sporadics',
-                sporadic_right: 'Meteor Shower',
-                expl_title: 'What\'s the difference?',
-                expl_body: 'Sporadic meteors arrive from random directions with no common source. Shower meteors radiate from a single point in the sky—the radiant—because they all originated from the same parent body in space. On the left, see sporadics; on the right, a shower.',
-                footer: 'Look Toward Heaven — Gadi Eidelheit'
-            }
-        };
+let lang = 'he';
+let dark = true;
 
-        let currentLang = 'he';
-        function isDark() { return document.body.classList.contains('dark'); }
+function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
+function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
 
-        function applyLang(lang) {
-            currentLang = lang;
-            document.documentElement.lang = lang === 'he' ? 'he' : 'en';
-            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-            document.getElementById('title').textContent = T[lang].title;
-            document.getElementById('subtitle').textContent = T[lang].subtitle;
-            document.getElementById('explTitle').textContent = T[lang].expl_title;
-            document.getElementById('explBody').textContent = T[lang].expl_body;
-            document.getElementById('footerText').textContent = T[lang].footer;
-            document.getElementById('themeBtn').textContent = isDark() ? T[lang].btn_light : T[lang].btn_dark;
-            document.getElementById('langBtn').textContent = lang === 'he' ? 'English' : 'עברית';
-        }
+window.addEventListener('message', e => {
+  if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); }
+  if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
+  if (typeof e.data === 'string' && e.data.startsWith('lang:')) { lang = e.data.split(':')[1]; applyLang(); }
+});
 
-        document.getElementById('themeBtn').addEventListener('click', () => {
-            document.body.classList.toggle('dark');
-            applyLang(currentLang);
-        });
-        document.getElementById('langBtn').addEventListener('click', () => {
-            applyLang(currentLang === 'he' ? 'en' : 'he');
-        });
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.getElementById('title').textContent    = t.title;
+  document.getElementById('subtitle').textContent = t.subtitle;
+  document.getElementById('langBtn').textContent  = t.lang_btn;
+  document.getElementById('explTitle').textContent = t.expl_title;
+  document.getElementById('explBody').textContent  = t.expl_body;
+  document.getElementById('attrText').textContent  = t.attrText;
+  updateThemeBtn();
+}
 
-        // Listen for postMessage from wrapper
-        window.addEventListener('message', e => {
-            if (e.data === 'dark') document.body.classList.add('dark');
-            if (e.data === 'light') document.body.classList.remove('dark');
-            if (e.data.startsWith('lang:')) applyLang(e.data.split(':')[1]);
-        });
+// ── HiDPI canvas ──
+const canvas = document.getElementById('sporadicCanvas');
+function fitCanvasDPR(c){
+  const dpr = window.devicePixelRatio || 1;
+  const lW = parseInt(c.getAttribute('width'), 10);
+  const lH = parseInt(c.getAttribute('height'), 10);
+  c.dataset.lw = lW; c.dataset.lh = lH;
+  c.width = lW * dpr; c.height = lH * dpr;
+  c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+fitCanvasDPR(canvas);
+const ctx = canvas.getContext('2d');
 
-        // Canvas animation
-        const canvas = document.getElementById('sporadicCanvas');
-        const ctx = canvas.getContext('2d');
+let sporadicMeteors = [];
+let showerMeteors = [];
 
-        let sporadicMeteors = [];
-        let showerMeteors = [];
+class Meteor {
+  constructor(isShower) {
+    this.isShower = isShower;
+    this.maxBrightness = 0.5 + Math.random() * 0.5;
+    this.invisibleDist = 15 + Math.random() * 20;
+    this.riseDist = 20 + Math.random() * 20;
+    this.fadeDist = 60 + Math.random() * 60;
+    this.maxWidth = this.maxBrightness * 3 + 0.3;
+    this.segments = [];
+    if (isShower) {
+      const radiant = { x: 525, y: 150 };   // logical coords
+      this.startX = radiant.x; this.startY = radiant.y;
+      this.angle = Math.random() * Math.PI * 2;
+    } else {
+      this.startX = Math.random() * 350;
+      this.startY = Math.random() * 300;
+      this.angle = Math.random() * Math.PI * 2;
+    }
+    this.speed = 180 + Math.random() * 120;
+    this.distanceTraveled = 0;
+  }
+  update(dt) {
+    const moveDist = this.speed * (dt / 1000);
+    const prevDist = this.distanceTraveled;
+    this.distanceTraveled += moveDist;
+    const x1 = this.startX + Math.cos(this.angle) * prevDist;
+    const y1 = this.startY + Math.sin(this.angle) * prevDist;
+    const x2 = this.startX + Math.cos(this.angle) * this.distanceTraveled;
+    const y2 = this.startY + Math.sin(this.angle) * this.distanceTraveled;
+    let brightness = 0;
+    const d = this.distanceTraveled;
+    if (d >= this.invisibleDist && d < this.invisibleDist + this.riseDist) {
+      const tt = (d - this.invisibleDist) / this.riseDist;
+      brightness = this.maxBrightness * Math.pow(tt, 0.7);
+    } else if (d >= this.invisibleDist + this.riseDist) {
+      const tt = (d - this.invisibleDist - this.riseDist) / this.fadeDist;
+      if (tt <= 1) brightness = this.maxBrightness * Math.pow(1 - tt, 1.5);
+    }
+    this.segments.push({ x1, y1, x2, y2, brightness });
+    return !(d > this.invisibleDist + this.riseDist + this.fadeDist);
+  }
+  draw(ctx) {
+    for (let seg of this.segments) {
+      if (seg.brightness <= 0) continue;
+      ctx.strokeStyle = dark ? `rgba(255,250,210,${seg.brightness})` : `rgba(100,150,255,${seg.brightness * 0.9})`;
+      ctx.lineWidth = seg.brightness * this.maxWidth + 0.3;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke();
+    }
+  }
+}
 
-        class Meteor {
-            constructor(isShower, canvasWidth, canvasHeight) {
-                this.isShower = isShower;
-                this.W = canvasWidth;
-                this.H = canvasHeight;
-                this.maxBrightness = 0.5 + Math.random() * 0.5;
-                this.invisibleDist = 15 + Math.random() * 20;
-                this.riseDist = 20 + Math.random() * 20;
-                this.fadeDist = 60 + Math.random() * 60;
-                this.maxWidth = this.maxBrightness * 3 + 0.3;
-                this.segments = [];
+let lastTime = Date.now();
+function loop() {
+  const now = Date.now();
+  const dt = now - lastTime;
+  lastTime = now;
+  const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
 
-                if (isShower) {
-                    // Shower: starts at radiant (right-center of right half)
-                    const radiant = { x: 525, y: 150 };
-                    this.angle = Math.random() * Math.PI * 2;
-                    this.x = radiant.x;
-                    this.y = radiant.y;
-                    this.startX = radiant.x;
-                    this.startY = radiant.y;
-                } else {
-                    // Sporadic: random position in left half
-                    this.x = Math.random() * 350;
-                    this.y = Math.random() * 300;
-                    this.startX = this.x;
-                    this.startY = this.y;
-                    this.angle = Math.random() * Math.PI * 2;
-                }
+  sporadicMeteors = sporadicMeteors.filter(m => m.update(dt));
+  showerMeteors   = showerMeteors.filter(m => m.update(dt));
+  while (sporadicMeteors.length < 8) sporadicMeteors.push(new Meteor(false));
+  while (showerMeteors.length < 8)   showerMeteors.push(new Meteor(true));
 
-                this.speed = 180 + Math.random() * 120;
-                this.distanceTraveled = 0;
-            }
+  ctx.fillStyle = dark ? '#060912' : '#eef2f7';
+  ctx.fillRect(0, 0, W, H);
 
-            update(dt) {
-                const moveDist = this.speed * (dt / 1000);
-                const prevDist = this.distanceTraveled;
-                this.distanceTraveled += moveDist;
+  for (let m of sporadicMeteors) m.draw(ctx);
+  for (let m of showerMeteors)   m.draw(ctx);
 
-                const dx = Math.cos(this.angle) * this.speed;
-                const dy = Math.sin(this.angle) * this.speed;
+  // dividing line
+  ctx.strokeStyle = dark ? 'rgba(127,184,208,0.4)' : 'rgba(150,150,150,0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
 
-                const x1 = this.startX + Math.cos(this.angle) * prevDist;
-                const y1 = this.startY + Math.sin(this.angle) * prevDist;
-                const x2 = this.startX + Math.cos(this.angle) * this.distanceTraveled;
-                const y2 = this.startY + Math.sin(this.angle) * this.distanceTraveled;
+  // radiant marker on the shower side
+  const mark = dark ? '#00e5ff' : '#e74c3c';
+  ctx.strokeStyle = mark; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(525, 150, 7, 0, Math.PI * 2); ctx.stroke();
 
-                let brightness = 0;
-                const d = this.distanceTraveled;
+  // labels
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = dark ? 'rgba(224,247,250,0.85)' : 'rgba(44,62,80,0.8)';
+  ctx.fillText(T[lang].sporadic_left, W / 4, 25);
+  ctx.fillText(T[lang].sporadic_right, (W / 4) * 3, 25);
 
-                if (d >= this.invisibleDist && d < this.invisibleDist + this.riseDist) {
-                    const t = (d - this.invisibleDist) / this.riseDist;
-                    brightness = this.maxBrightness * Math.pow(t, 0.7);
-                } else if (d >= this.invisibleDist + this.riseDist) {
-                    const t = (d - this.invisibleDist - this.riseDist) / this.fadeDist;
-                    if (t <= 1) {
-                        brightness = this.maxBrightness * Math.pow(1 - t, 1.5);
-                    }
-                }
+  requestAnimationFrame(loop);
+}
 
-                this.segments.push({ x1, y1, x2, y2, brightness });
-
-                const isDone = d > this.invisibleDist + this.riseDist + this.fadeDist;
-                return !isDone;
-            }
-
-            draw(ctx, isDark) {
-                for (let seg of this.segments) {
-                    if (seg.brightness <= 0) continue;
-                    const width = seg.brightness * this.maxWidth + 0.3;
-                    ctx.strokeStyle = isDark ? `rgba(255,255,200,${seg.brightness})` : `rgba(100,150,255,${seg.brightness * 0.9})`;
-                    ctx.lineWidth = width;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    ctx.beginPath();
-                    ctx.moveTo(seg.x1, seg.y1);
-                    ctx.lineTo(seg.x2, seg.y2);
-                    ctx.stroke();
-                }
-            }
-        }
-
-        let lastTime = Date.now();
-        function loop() {
-            const now = Date.now();
-            const dt = now - lastTime;
-            lastTime = now;
-
-            const dk = isDark();
-            const W = canvas.width, H = canvas.height;
-
-            // Update and filter
-            sporadicMeteors = sporadicMeteors.filter(m => m.update(dt));
-            showerMeteors = showerMeteors.filter(m => m.update(dt));
-
-            // Spawn new ones if needed
-            while (sporadicMeteors.length < 8) sporadicMeteors.push(new Meteor(false, W, H));
-            while (showerMeteors.length < 8) showerMeteors.push(new Meteor(true, W, H));
-
-            // Draw
-            ctx.fillStyle = dk ? '#0a0a10' : '#ffffff';
-            ctx.fillRect(0, 0, W, H);
-
-            // Draw meteors
-            for (let m of sporadicMeteors) m.draw(ctx, dk);
-            for (let m of showerMeteors) m.draw(ctx, dk);
-
-            // Draw dividing line
-            ctx.strokeStyle = dk ? 'rgba(100,100,100,0.5)' : 'rgba(150,150,150,0.5)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(W / 2, 0);
-            ctx.lineTo(W / 2, H);
-            ctx.stroke();
-
-            // Draw labels
-            ctx.font = 'bold 14px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = dk ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.6)';
-            ctx.fillText(T[currentLang].sporadic_left, W / 4, 25);
-            ctx.fillText(T[currentLang].sporadic_right, (W / 4) * 3, 25);
-
-            requestAnimationFrame(loop);
-        }
-
-        loop();
-
-        // Init
-        applyLang('he');
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.body.classList.add('dark');
-            applyLang('he');
-        }
-    </script>
+applyLang();
+updateThemeBtn();
+loop();
+</script>
 </body>
 </html>

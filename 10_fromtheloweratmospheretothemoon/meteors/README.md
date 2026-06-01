@@ -45,3 +45,39 @@ Interactive tool to explore the factors that set a meteor's brightness and color
 - Animated sky: meteors rendered with trail length, head glow and color scaled to the computed brightness; travel speed scaled to entry speed
 - Secondary factors (entry angle, ablation altitude, fragmentation, body density) listed but **not** given controls, since their effect on peak brightness is minor
 - Dark/light theme, bilingual (he/en)
+
+---
+
+## ספוראדים מול מטר / Sporadics vs. Shower
+
+**File:** `sporadic.html`
+
+Side-by-side animation contrasting **sporadic** meteors (random directions, left) with a **shower** radiating from a single point (right, marked radiant). Dark/light theme, bilingual (he/en).
+
+---
+
+## מטאורואיד → מטאור → מטאוריט / Terminology
+
+**File:** `terminology.html`
+
+Three-card explainer of the journey **meteoroid → meteor → meteorite** (space body → atmospheric streak → surviving fragment on the ground). Dark/light theme, bilingual (he/en).
+
+---
+
+## קנה מידה — גודל וזוהר / Size & Brightness Scale
+
+**File:** `scale.html`
+
+Reference table mapping meteoroid size to brightness (magnitude) and frequency, from meteoric dust through faint/typical meteors to fireballs and bolides. Dark/light theme, bilingual (he/en).
+
+---
+
+## מטאורים / Section index
+
+**File:** `index.html`
+
+Wrapper page that embeds `meteors.html`, `sporadic.html`, `terminology.html` and `scale.html` as auto-sized iframes, with a single theme/language control that broadcasts to all panels via `postMessage`.
+
+---
+
+> **Style note:** all pages in this folder follow the project's standard simulation look — dark-by-default, orange/cyan palette with glow, centered header with theme + language pills, `.explain-card` blocks, HiDPI canvases and the standard attribution footer.
