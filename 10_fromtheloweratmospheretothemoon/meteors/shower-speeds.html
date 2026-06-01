@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מהירות גשמי מטאורים</title>
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --text:    #2c3e50;
+      --heading: #1a252f;
+      --sec-bg:  #f8f9fa;
+      --sec-bdr: #dee2e6;
+      --glow:    none;
+      --accent:  #e67e22;
+      --accent2: #3498db;
+      --btn-bg:  #2c3e50;
+      --btn-txt: #ffffff;
+      --canv-bg: #eef2f7;
+      --note:    #6c757d;
+    }
+    body.dark {
+      --bg:      #0b0f19;
+      --text:    #e0f7fa;
+      --heading: #ffffff;
+      --sec-bg:  #131b2a;
+      --sec-bdr: #2a4a6a;
+      --glow:    0 0 16px rgba(230,126,34,.2);
+      --accent:  #f39c12;
+      --accent2: #00e5ff;
+      --btn-bg:  #f39c12;
+      --btn-txt: #0b0f19;
+      --canv-bg: #0d1520;
+      --note:    #7fb8d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0; padding: 16px;
+      transition: background-color .4s, color .4s;
+    }
+    body.dark {
+      background-image:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.03) 1px, transparent 1px);
+    }
+
+    header { text-align:center; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--sec-bdr); }
+    h1 { color:var(--heading); font-size:clamp(1.3rem,4.5vw,2rem); margin:0 0 4px; }
+    .subtitle { color:var(--note); font-size:clamp(.88rem,2vw,1rem); margin:0 0 14px; }
+    .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .ctrl-btn {
+      background:var(--btn-bg); color:var(--btn-txt); border:none;
+      padding:8px 20px; font-size:15px; font-weight:bold; border-radius:22px;
+      cursor:pointer; transition:all .2s; box-shadow:var(--glow);
+    }
+    .ctrl-btn:hover { opacity:.85; transform:scale(1.04); }
+    #langBtn {
+      background:transparent; color:var(--accent2); border:2px solid var(--accent2); padding:7px 18px;
+    }
+    #langBtn:hover { background:var(--accent2); color:var(--btn-txt); }
+
+    /* ── Preset shower buttons ── */
+    #presetRow {
+      display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+      max-width:1100px; margin:16px auto 0;
+    }
+    .preset-btn {
+      background:var(--sec-bg); border:2px solid var(--sec-bdr); color:var(--text);
+      padding:8px 16px; border-radius:20px; cursor:pointer; font-size:14px;
+      transition:all .2s; font-weight:bold;
+    }
+    .preset-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .preset-btn.active { background:var(--accent); border-color:var(--accent); color:var(--btn-txt); }
+
+    /* ── Main layout ── */
+    #mainWrap {
+      max-width:1100px; margin:16px auto 0;
+      display:flex; gap:18px; align-items:flex-start;
+    }
+    #orreryCol { flex:0 0 auto; width:min(100%,500px); }
+    #infoCol   { flex:1; min-width:200px; }
+    @media(max-width:750px) { #mainWrap{flex-direction:column;} #orreryCol{width:100%;} }
+
+    .cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; }
+    .cw canvas { width:100%; display:block; }
+
+    .canv-ctrl {
+      display:flex; align-items:center; gap:10px; padding:7px 12px;
+      background:var(--canv-bg); border-top:1px solid var(--sec-bdr);
+      border-radius:0 0 12px 12px; flex-wrap:wrap;
+    }
+    .pause-btn {
+      background:var(--btn-bg); color:var(--btn-txt); border:none;
+      border-radius:16px; padding:5px 14px; font-size:14px; cursor:pointer; font-weight:bold;
+    }
+    .speed-wrap { display:flex; align-items:center; gap:7px; flex:1; min-width:100px; }
+    .speed-wrap label { font-size:13px; color:var(--note); white-space:nowrap; }
+    .speed-wrap input[type=range] { flex:1; accent-color:var(--accent); }
+
+    /* ── Info panel ── */
+    #infoPanel {
+      background:var(--sec-bg); border:1px solid var(--sec-bdr);
+      border-radius:12px; padding:18px 20px; box-shadow:var(--glow);
+    }
+    .shower-name {
+      font-size:clamp(1.1rem,3vw,1.4rem); font-weight:bold; color:var(--accent);
+      text-align:center; margin-bottom:4px;
+    }
+    .shower-source { font-size:.88rem; color:var(--note); text-align:center; margin-bottom:14px; }
+
+    /* Speed gauge */
+    .gauge-wrap { text-align:center; padding:12px 0 10px; border-bottom:1px solid var(--sec-bdr); margin-bottom:12px; }
+    .gauge-label { font-size:.9rem; color:var(--note); margin-bottom:4px; }
+    .gauge-number {
+      font-size:clamp(2rem,6vw,3rem); font-weight:bold; color:var(--accent);
+      line-height:1.1; font-variant-numeric:tabular-nums;
+    }
+    .gauge-unit { font-size:.95rem; color:var(--note); }
+    .gauge-bar-wrap {
+      margin:8px 6px 3px; height:14px; background:var(--sec-bdr);
+      border-radius:7px; overflow:hidden; position:relative;
+    }
+    .gauge-bar { height:100%; border-radius:7px; transition:width .5s ease, background .5s; }
+    .gauge-range { display:flex; justify-content:space-between; font-size:.8rem; color:var(--note); margin:2px 6px 0; }
+    .speed-tier {
+      text-align:center; margin-top:8px; font-size:.92rem; font-weight:bold;
+      padding:3px 0; letter-spacing:.02em;
+    }
+
+    .info-rows { margin-top:10px; }
+    .info-row {
+      display:flex; justify-content:space-between; align-items:baseline;
+      padding:5px 0; border-bottom:1px solid var(--sec-bdr); font-size:.93rem; gap:8px;
+    }
+    .info-row:last-child { border-bottom:none; }
+    .info-key { color:var(--note); white-space:nowrap; }
+    .info-val { font-weight:bold; color:var(--heading); text-align:start; }
+
+    /* ── Explanation section ── */
+    #explainSection {
+      max-width:1100px; margin:18px auto 0;
+      display:flex; gap:18px; flex-wrap:wrap;
+    }
+    .explain-card {
+      flex:1; min-width:min(100%,280px); background:var(--sec-bg);
+      border:1px solid var(--sec-bdr); border-radius:12px; padding:16px 20px; box-shadow:var(--glow);
+    }
+    .exp-title { color:var(--accent); font-size:clamp(1rem,2.5vw,1.15rem); margin:0 0 8px; }
+    .explain-card p { margin:0; font-size:.96rem; line-height:1.75; }
+    .explain-card strong { color:var(--heading); }
+
+    footer {
+      text-align:center; margin-top:28px; padding-top:14px;
+      border-top:1px solid var(--sec-bdr); color:var(--note); font-size:.88rem;
+    }
+    footer a { color:var(--accent2); }
+  </style>
+</head>
+<body class="dark">
+
+<header>
+  <h1 id="mainTitle">מדוע יש גשמי מטאורים מהירים ואיטיים?</h1>
+  <p class="subtitle" id="mainSubtitle">הכל תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת</p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
+  </div>
+</header>
+
+<!-- Preset shower buttons -->
+<div id="presetRow">
+  <button class="preset-btn active" onclick="selectShower(0)" id="pb0">☄️ Leonids — 71 km/s</button>
+  <button class="preset-btn"        onclick="selectShower(1)" id="pb1">🌟 Perseids — 59 km/s</button>
+  <button class="preset-btn"        onclick="selectShower(2)" id="pb2">💎 Geminids — 35 km/s</button>
+  <button class="preset-btn"        onclick="selectShower(3)" id="pb3">🐂 Taurids — 28 km/s</button>
+  <button class="preset-btn"        onclick="selectShower(4)" id="pb4">🐉 Draconids — 20 km/s</button>
+</div>
+
+<div id="mainWrap">
+  <!-- Orrery -->
+  <div id="orreryCol">
+    <div class="cw">
+      <canvas id="orrery" width="500" height="500"></canvas>
+    </div>
+    <div class="canv-ctrl">
+      <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
+      <div class="speed-wrap">
+        <label id="speedLabel">מהירות:</label>
+        <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
+        <span id="speedDisp" style="font-size:13px;color:var(--note);min-width:55px"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info panel -->
+  <div id="infoCol">
+    <div id="infoPanel">
+      <div class="shower-name" id="showerName">Leonids — נהרות האריה</div>
+      <div class="shower-source" id="showerSource">שביט 55P/Tempel-Tuttle</div>
+      <div class="gauge-wrap">
+        <div class="gauge-label" id="impactLabel">מהירות פגיעה</div>
+        <div class="gauge-number" id="impactNum">71</div>
+        <div class="gauge-unit">km/s</div>
+        <div class="gauge-bar-wrap">
+          <div class="gauge-bar" id="gaugeBar"></div>
+        </div>
+        <div class="gauge-range">
+          <span id="gaugeMin">20 km/s</span>
+          <span id="gaugeMax">72 km/s</span>
+        </div>
+        <div class="speed-tier" id="speedTier"></div>
+      </div>
+      <div class="info-rows">
+        <div class="info-row">
+          <span class="info-key" id="kEarth">מהירות כדור הארץ</span>
+          <span class="info-val">29.8 km/s</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="kStream">מהירות הזרם ב-1 י״א</span>
+          <span class="info-val" id="vStreamVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="kAngle">זווית מפגש</span>
+          <span class="info-val" id="angleVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="kDirection">כיוון הזרם</span>
+          <span class="info-val" id="dirVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="kRelV">מהירות יחסית</span>
+          <span class="info-val" id="relVVal">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key" id="kMonth">חודש השיא</span>
+          <span class="info-val" id="monthVal">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Explanations -->
+<div id="explainSection">
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp1Title">המפגש הקדמי: זרם רטרוגרדי</h3>
+    <p id="exp1Body">כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שני מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. גשמי Leonids ו-Perseids הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות 59–71 km/s. מטאורים מהירים אלה מאירים חזק ומייצרים עקבות ארוכים.</p>
+  </div>
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp2Title">המפגש האחורי: זרם פרוגרדי</h3>
+    <p id="exp2Body">כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. גשמי Taurids ו-Draconids הם דוגמאות: הפסולת של שביט Encke ושביט Giacobini-Zinner נעה בכיוון דומה לכדור הארץ, והמפגש איטי (20–28 km/s). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.</p>
+  </div>
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp3Title">מהירות המסלול: מה קובע אותה?</h3>
+    <p id="exp3Body">מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט כלשהו במסלול פרבולי יגיע ל-42 km/s בנקודת 1 י״א — המהירות המרבית ממקור שמשי. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (כ-11 km/s), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה.</p>
+  </div>
+</div>
+
+<footer>
+  <span id="attrText">גדי איידלהייט — הבט נא השמיימה</span> &nbsp;·&nbsp;
+  <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footLink">GitHub</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  BILINGUAL TEXT
+// ══════════════════════════════════════════════════════════
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title: 'מדוע יש גשמי מטאורים מהירים ואיטיים?',
+    subtitle: 'הכל תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת',
+    theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
+    lang_btn:'🌐 English',
+    impactLabel: 'מהירות פגיעה',
+    kEarth:   'מהירות כדור הארץ',
+    kStream:  'מהירות הזרם ב-1 י״א',
+    kAngle:   'זווית מפגש',
+    kDirection:'כיוון הזרם',
+    kRelV:    'מהירות יחסית',
+    kMonth:   'חודש השיא',
+    speedLabel:'מהירות:',
+    daySpeed: 'יום/ש׳',
+    retrograde: 'רטרוגרדי (נגד כדה"א) ↩',
+    prograde:   'פרוגרדי (עם כדה"א) ↪',
+    mixed:      'מוטה חלקית',
+    tier0: '🔴 מהיר מאוד',
+    tier1: '🟠 מהיר',
+    tier2: '🟡 בינוני',
+    tier3: '🟢 איטי',
+    earthLbl:  'כדה"א',
+    streamLbl: 'זרם',
+    sunLbl:    'שמש',
+    relVLbl:   'מהירות יחסית',
+    arrowEarth:'כדה"א 29.8 km/s',
+    velAtCross:'בנקודת החציה',
+    pausePlay:'▶ הפעל', pausePause:'⏸ עצור',
+    attrText: 'גדי איידלהייט — הבט נא השמיימה',
+    exp1Title: 'המפגש הקדמי: זרם רטרוגרדי',
+    exp1Body: `כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שני מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. גשמי Leonids ו-Perseids הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות 59–71 km/s. מטאורים מהירים אלה מאירים חזק ומייצרים עקבות ארוכים.`,
+    exp2Title: 'המפגש האחורי: זרם פרוגרדי',
+    exp2Body: `כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. גשמי Taurids ו-Draconids הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (20–28 km/s). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.`,
+    exp3Title: 'מהירות המסלול: מה קובע אותה?',
+    exp3Body: `מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט במסלול פרבולי יגיע ל-42 km/s בנקודת 1 י״א — המהירות המרבית ממקור שמשי. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (כ-11 km/s), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה.`,
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title: 'Why are some meteor showers fast and others slow?',
+    subtitle: "It all depends on the angle at which Earth's path meets the debris stream",
+    theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
+    lang_btn:'🌐 עברית',
+    impactLabel: 'Impact speed',
+    kEarth:   "Earth's orbital speed",
+    kStream:  'Stream speed at 1 AU',
+    kAngle:   'Crossing angle',
+    kDirection:'Stream direction',
+    kRelV:    'Relative speed',
+    kMonth:   'Peak month',
+    speedLabel:'Speed:',
+    daySpeed: 'd/s',
+    retrograde: 'Retrograde (head-on) ↩',
+    prograde:   'Prograde (same dir.) ↪',
+    mixed:      'Partly inclined',
+    tier0: '🔴 Very fast',
+    tier1: '🟠 Fast',
+    tier2: '🟡 Medium',
+    tier3: '🟢 Slow',
+    earthLbl:  'Earth',
+    streamLbl: 'Stream',
+    sunLbl:    'Sun',
+    relVLbl:   'Relative velocity',
+    arrowEarth:'Earth 29.8 km/s',
+    velAtCross:'at crossing',
+    pausePlay:'▶ Play', pausePause:'⏸ Pause',
+    attrText: 'Gadi Eidelheit — Look Toward Heaven',
+    exp1Title: 'Head-on encounter: retrograde stream',
+    exp1Body: `When the debris stream moves <strong>in the opposite direction</strong> to Earth, the two meet head-on — like cars in opposing lanes. The relative speed is the <strong>sum</strong> of both speeds. The Leonids and Perseids are classic examples: debris arrives from highly inclined, retrograde orbits and strikes Earth at 59–71 km/s. These fast meteors burn bright and leave long trains.`,
+    exp2Title: 'Rear-end encounter: prograde stream',
+    exp2Body: `When debris moves <strong>in the same direction</strong> as Earth, Earth essentially catches up from behind. The relative speed is the <strong>difference</strong> between the two speeds — much smaller. The Taurids and Draconids are examples: their debris travels in a direction similar to Earth, making the encounter slow (20–28 km/s). These meteors are usually fainter, though they sometimes produce spectacular slow fireballs.`,
+    exp3Title: 'Stream speed: what determines it?',
+    exp3Body: `The debris speed at 1 AU is set by energy conservation: the longer the orbit (a long-period comet), the faster debris moves at the crossing point. A comet on a parabolic orbit reaches 42 km/s at 1 AU — the maximum possible for a solar-bound object. Earth's own gravity (~11 km/s escape velocity) then accelerates each meteoroid slightly further as it enters the atmosphere.`,
+  },
+};
+
+// ══════════════════════════════════════════════════════════
+//  SHOWER DATA
+//  theta: effective crossing angle (deg) between velocity vectors
+//  a:     stream orbit semi-major axis (AU)
+//  vStream: speed of debris at 1 AU (km/s), from vis-viva
+//  vRel:   relative speed (km/s) before Earth gravity
+//  vImpact: final impact speed (km/s) including escape vel
+// ══════════════════════════════════════════════════════════
+const V_EARTH = 29.78;  // km/s
+const V_ESC   = 11.2;   // km/s Earth escape velocity
+
+const SHOWERS = [
+  {
+    emoji: '☄️', nameHe: 'Leonids — נהרות האריה',     nameEn: 'Leonids',
+    sourceHe: 'שביט 55P/Tempel-Tuttle',               sourceEn: 'Comet 55P/Tempel-Tuttle',
+    monthHe: 'נובמבר',  monthEn: 'November',
+    a: 10.34, e: 0.906, theta: 162,
+    vStream: 41.1, vRel: 70.0, vImpact: 71.0,
+    orbitColor: '#e74c3c',
+    // Orbit drawn as: passes near Earth's orbit, retrograde (arrow pointing back)
+    // omega = angle of perihelion direction (deg, screen coords)
+    omega: 45, retrograde: true,
+  },
+  {
+    emoji: '🌟', nameHe: 'Perseids — נהרות פרסאוס',   nameEn: 'Perseids',
+    sourceHe: 'שביט 109P/Swift-Tuttle',               sourceEn: 'Comet 109P/Swift-Tuttle',
+    monthHe: 'אוגוסט', monthEn: 'August',
+    a: 26.09, e: 0.963, theta: 113,
+    vStream: 41.7, vRel: 57.9, vImpact: 59.0,
+    orbitColor: '#9b59b6',
+    omega: 130, retrograde: true,
+  },
+  {
+    emoji: '💎', nameHe: 'Geminids — נהרות התאומים',  nameEn: 'Geminids',
+    sourceHe: 'אסטרואיד 3200 Phaethon',               sourceEn: 'Asteroid 3200 Phaethon',
+    monthHe: 'דצמבר',  monthEn: 'December',
+    a: 1.27, e: 0.890, theta: 66,
+    vStream: 32.8, vRel: 33.2, vImpact: 35.0,
+    orbitColor: '#1abc9c',
+    omega: 220, retrograde: false,
+  },
+  {
+    emoji: '🐂', nameHe: 'Taurids — נהרות השור',      nameEn: 'Taurids',
+    sourceHe: 'שביט 2P/Encke',                        sourceEn: 'Comet 2P/Encke',
+    monthHe: 'נובמבר', monthEn: 'November',
+    a: 2.22, e: 0.830, theta: 43,
+    vStream: 37.1, vRel: 25.7, vImpact: 28.0,
+    orbitColor: '#e67e22',
+    omega: 290, retrograde: false,
+  },
+  {
+    emoji: '🐉', nameHe: 'Draconids — נהרות הדרקון',  nameEn: 'Draconids',
+    sourceHe: 'שביט 21P/Giacobini-Zinner',            sourceEn: 'Comet 21P/Giacobini-Zinner',
+    monthHe: 'אוקטובר',monthEn: 'October',
+    a: 3.52, e: 0.706, theta: 23,
+    vStream: 39.0, vRel: 16.6, vImpact: 20.0,
+    orbitColor: '#27ae60',
+    omega: 340, retrograde: false,
+  },
+];
+
+let currentShower = 0;
+let lang = 'he';
+let dark = true;
+let paused = false;
+let simAngle = 0;   // Earth angle (radians)
+let speedFactor = 0.4; // radians/sec
+let lastTS = null;
+
+// Meteors state
+const meteors = [];
+
+// ── Language / Theme ──
+function toggleLang()  { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
+function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.getElementById('mainTitle').textContent    = t.title;
+  document.getElementById('mainSubtitle').textContent = t.subtitle;
+  document.getElementById('langBtn').textContent      = t.lang_btn;
+  document.getElementById('impactLabel').textContent  = t.impactLabel;
+  document.getElementById('kEarth').textContent       = t.kEarth;
+  document.getElementById('kStream').textContent      = t.kStream;
+  document.getElementById('kAngle').textContent       = t.kAngle;
+  document.getElementById('kDirection').textContent   = t.kDirection;
+  document.getElementById('kRelV').textContent        = t.kRelV;
+  document.getElementById('kMonth').textContent       = t.kMonth;
+  document.getElementById('speedLabel').textContent   = t.speedLabel;
+  document.getElementById('attrText').textContent     = t.attrText;
+  document.getElementById('exp1Title').textContent    = t.exp1Title;
+  document.getElementById('exp1Body').innerHTML       = t.exp1Body;
+  document.getElementById('exp2Title').textContent    = t.exp2Title;
+  document.getElementById('exp2Body').innerHTML       = t.exp2Body;
+  document.getElementById('exp3Title').textContent    = t.exp3Title;
+  document.getElementById('exp3Body').innerHTML       = t.exp3Body;
+  updateThemeBtn();
+  updateInfoPanel();
+  onSpeedChange();
+}
+
+function updateThemeBtn() {
+  document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark;
+}
+
+function onSpeedChange() {
+  const v = +document.getElementById('speedSlider').value;
+  speedFactor = Math.pow(10, v / 25 - 1) * 0.04;
+  const dps = speedFactor * (180 / Math.PI);
+  const t = T[lang];
+  document.getElementById('speedDisp').textContent =
+    dps < 1 ? dps.toFixed(2) + '°/s' : Math.round(dps) + '°/s';
+}
+
+function togglePause() {
+  paused = !paused; lastTS = null;
+  document.getElementById('pauseBtn').textContent = paused ? T[lang].pausePlay : T[lang].pausePause;
+}
+
+// ── Shower selection ──
+function selectShower(i) {
+  currentShower = i;
+  document.querySelectorAll('.preset-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  meteors.length = 0;
+  updateInfoPanel();
+}
+
+function updateInfoPanel() {
+  const s = SHOWERS[currentShower];
+  const t = T[lang];
+  document.getElementById('showerName').textContent   = lang === 'he' ? s.nameHe : s.nameEn;
+  document.getElementById('showerSource').textContent = lang === 'he' ? s.sourceHe : s.sourceEn;
+  document.getElementById('impactNum').textContent    = s.vImpact.toFixed(0);
+  document.getElementById('impactNum').style.color    = speedColor(s.vImpact);
+
+  // Bar 20..72
+  const pct = (s.vImpact - 20) / (72 - 20) * 100;
+  const bar = document.getElementById('gaugeBar');
+  bar.style.width = pct + '%';
+  bar.style.background = speedColor(s.vImpact);
+
+  document.getElementById('speedTier').textContent  = speedTier(s.vImpact);
+  document.getElementById('speedTier').style.color  = speedColor(s.vImpact);
+  document.getElementById('vStreamVal').textContent = s.vStream.toFixed(1) + ' km/s';
+  document.getElementById('angleVal').textContent   = s.theta + '°';
+  document.getElementById('dirVal').textContent     =
+    s.theta > 120 ? t.retrograde : s.theta > 70 ? t.mixed : t.prograde;
+  document.getElementById('relVVal').textContent    = s.vRel.toFixed(1) + ' km/s';
+  document.getElementById('monthVal').textContent   = lang === 'he' ? s.monthHe : s.monthEn;
+}
+
+function speedColor(v) {
+  if (v >= 55) return '#e74c3c';
+  if (v >= 40) return '#e67e22';
+  if (v >= 30) return '#f1c40f';
+  return '#27ae60';
+}
+function speedTier(v) {
+  const t = T[lang];
+  if (v >= 55) return t.tier0;
+  if (v >= 40) return t.tier1;
+  if (v >= 30) return t.tier2;
+  return t.tier3;
+}
+
+// ══════════════════════════════════════════════════════════
+//  HiDPI CANVAS
+// ══════════════════════════════════════════════════════════
+const canvas = document.getElementById('orrery');
+function fitDPR() {
+  const dpr = window.devicePixelRatio || 1;
+  const lw = +canvas.getAttribute('width');
+  const lh = +canvas.getAttribute('height');
+  canvas.dataset.lw = lw; canvas.dataset.lh = lh;
+  canvas.width  = lw * dpr; canvas.height = lh * dpr;
+  canvas.style.width = lw + 'px'; canvas.style.height = lh + 'px';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+fitDPR();
+const ctx = canvas.getContext('2d');
+
+// ══════════════════════════════════════════════════════════
+//  ORBITAL GEOMETRY HELPERS
+// ══════════════════════════════════════════════════════════
+// For the orrery: Earth orbit is a circle of radius EARTH_R px.
+// Stream orbit is an ellipse scaled so it crosses Earth's orbit.
+// The crossing point is at angle CROSS_ANGLE from the center.
+
+const EARTH_R_AU = 1.0;
+
+// Get stream orbit semi-minor axis and position of crossing
+// We set the stream orbit so its semi-major axis passes through Earth's orbit
+// crossing at angle omega (deg).
+// The orbit is an ellipse with semi-major a (scaled) and eccentricity e,
+// with perihelion at angle omega from canvas x-axis.
+// We find where |r| = EARTH_R_AU from the focus (Sun).
+
+function getStreamOrbit(s, scale) {
+  const a = s.a * scale;
+  const e = s.e;
+  // We want the orbit to cross Earth's orbit (r=1 AU) at a specific angle.
+  // r(θ) = a(1-e²)/(1+e·cos(θ)) = 1·scale
+  // Solve for θ: cos(θ) = (a(1-e²)/scale - 1)/e = (p/scale - 1)/e
+  // where p = a(1-e²) is semi-latus rectum in AU
+  const p = s.a * (1 - e * e); // AU
+  // r = p/(1 + e*cos(θ)) = 1  →  cos(θ) = (p-1)/e
+  let cosTheta = (p - 1) / e;
+  cosTheta = Math.max(-1, Math.min(1, cosTheta));
+  const thetaCross = Math.acos(cosTheta); // radians from perihelion
+
+  return { a, e, p: p * scale, thetaCross };
+}
+
+// Compute heliocentric position on ellipse given true anomaly v (rad),
+// orbit semi-major axis a (px), eccentricity e, perihelion direction omega (rad),
+// retrograde flag. Returns {x,y} in screen coords relative to Sun.
+function orbitPoint(a, e, v, omega, retrograde) {
+  const r = a * (1 - e * e) / (1 + e * Math.cos(v));
+  const lon = (retrograde ? -v : v) + omega;
+  return { x: r * Math.cos(lon), y: -r * Math.sin(lon) };
+}
+
+// Velocity direction tangent to ellipse at true anomaly v, omega, retrograde
+// Returns unit vector {vx,vy} in screen coords
+function orbitVelDir(e, v, omega, retrograde) {
+  // In orbital frame: vr = e*sin(v), vt = (1+e*cos(v))
+  // Velocity direction in orbital frame: angle from r is atan2(vr, vt)
+  const phi = Math.atan2(e * Math.sin(v), 1 + e * Math.cos(v));
+  // Tangent direction (perpendicular to r, in direction of motion)
+  const rAngle = (retrograde ? -v : v) + omega;
+  const tangAngle = rAngle + Math.PI / 2 + phi;
+  const sign = retrograde ? -1 : 1;
+  return { vx: sign * Math.cos(tangAngle), vy: -sign * Math.sin(tangAngle) };
+}
+
+// ══════════════════════════════════════════════════════════
+//  DRAWING
+// ══════════════════════════════════════════════════════════
+function drawArrowHead(ctx, x, y, angle, size, color) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-size, -size * 0.45);
+  ctx.lineTo(-size * 0.25, 0);
+  ctx.lineTo(-size, size * 0.45);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, width, headSize) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+  drawArrowHead(ctx, x2, y2, angle, headSize, color);
+}
+
+function draw() {
+  const lw = +canvas.dataset.lw;
+  const lh = +canvas.dataset.lh;
+  const cx = lw / 2, cy = lh / 2;
+  const scale = lw * 0.38; // 1 AU = scale px
+
+  ctx.clearRect(0, 0, lw, lh);
+
+  // Background
+  const bg = getComputedStyle(document.body).getPropertyValue('--canv-bg').trim();
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, lw, lh);
+
+  // Stars (dark only)
+  if (dark) {
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    [[40,30],[100,75],[160,18],[220,48],[300,22],[390,60],[455,32],
+     [28,205],[475,195],[482,405],[22,425],[135,465],[405,450],[55,482],[495,472]
+    ].forEach(([sx,sy]) => {
+      ctx.beginPath(); ctx.arc(sx,sy,0.8,0,Math.PI*2); ctx.fill();
+    });
+  }
+
+  const s = SHOWERS[currentShower];
+  const omegaRad = s.omega * Math.PI / 180;
+
+  // ── Earth orbit (circle) ──
+  ctx.beginPath();
+  ctx.arc(cx, cy, scale * EARTH_R_AU, 0, Math.PI * 2);
+  ctx.strokeStyle = dark ? 'rgba(52,152,219,0.5)' : 'rgba(52,152,219,0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── Stream orbit ──
+  const { a: sa, e: se, p: sp, thetaCross } = getStreamOrbit(s, scale);
+  const sb = sa * Math.sqrt(1 - se * se);
+  // Focal offset
+  const sf = sa * se;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-omegaRad);
+  // Sun is at one focus; center of ellipse is offset from Sun by sf in perihelion direction
+  // In rotated frame: perihelion at (+a, 0), so center at (sf, 0) from focus
+  // i.e. translate by -sf so center is at origin for ellipse drawing
+  ctx.translate(-sf, 0);
+  ctx.beginPath();
+  if (s.retrograde) {
+    ctx.ellipse(0, 0, sa, sb, 0, 0, Math.PI * 2);
+  } else {
+    ctx.ellipse(0, 0, sa, sb, 0, 0, Math.PI * 2);
+  }
+  ctx.strokeStyle = s.orbitColor + (dark ? 'bb' : '99');
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // ── Find crossing point ──
+  // true anomaly at crossing
+  let vCross = thetaCross;
+  // Choose the crossing that is ahead of Earth's current position
+  // (use positive thetaCross)
+  const crossPt = orbitPoint(sa, se, vCross, omegaRad, s.retrograde);
+
+  const crossX = cx + crossPt.x;
+  const crossY = cy + crossPt.y;
+
+  // ── Highlight crossing zone ──
+  const grad = ctx.createRadialGradient(crossX, crossY, 0, crossX, crossY, 38);
+  grad.addColorStop(0, dark ? 'rgba(255,255,100,0.18)' : 'rgba(255,180,0,0.15)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.arc(crossX, crossY, 38, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // ── Earth position ──
+  const earthX = cx + scale * Math.cos(simAngle);
+  const earthY = cy - scale * Math.sin(simAngle);
+
+  // Earth velocity direction (tangent to circular orbit, CCW)
+  const eVelAngle = simAngle + Math.PI / 2;
+  const eVx = Math.cos(eVelAngle), eVy = -Math.sin(eVelAngle);
+
+  // ── Draw Earth ──
+  if (dark) { ctx.shadowColor = '#3498db'; ctx.shadowBlur = 12; }
+  const eg = ctx.createRadialGradient(earthX - 3, earthY - 3, 0, earthX, earthY, 8);
+  eg.addColorStop(0, '#74b9ff'); eg.addColorStop(1, '#2980b9');
+  ctx.beginPath(); ctx.arc(earthX, earthY, 8, 0, Math.PI * 2);
+  ctx.fillStyle = eg; ctx.fill();
+  ctx.shadowBlur = 0;
+
+  const t = T[lang];
+  ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#74b9ff';
+  ctx.fillText(t.earthLbl, earthX, earthY + 10);
+
+  // ── Sun ──
+  const sunG = ctx.createRadialGradient(cx, cy, 0, cx, cy, 20);
+  sunG.addColorStop(0, '#fff7a0'); sunG.addColorStop(0.5, '#ffd700'); sunG.addColorStop(1, 'rgba(255,140,0,0)');
+  if (dark) { ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 20; }
+  ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+  ctx.fillStyle = sunG; ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // ── Check if Earth is near crossing — spawn meteors ──
+  const dToCross = Math.hypot(earthX - crossX, earthY - crossY);
+  const CROSS_THRESH = 55;
+  const nearCross = dToCross < CROSS_THRESH;
+
+  if (nearCross && !paused && Math.random() < 0.35) {
+    // Stream velocity direction at crossing
+    const sVelDir = orbitVelDir(se, vCross, omegaRad, s.retrograde);
+    // Spawn meteor: from the stream direction, hitting Earth
+    const speed = 2.5 + Math.random() * 1.5;
+    const spread = (Math.random() - 0.5) * 0.4;
+    const perpX = -sVelDir.vy, perpY = sVelDir.vx;
+    meteors.push({
+      x: crossX + (Math.random() - 0.5) * 60,
+      y: crossY + (Math.random() - 0.5) * 60,
+      vx: -sVelDir.vx * speed + perpX * spread,
+      vy: -sVelDir.vy * speed + perpY * spread,
+      life: 1.0,
+      decay: 0.04 + Math.random() * 0.04,
+      color: s.orbitColor,
+    });
+  }
+
+  // Draw meteors
+  meteors.forEach(m => {
+    ctx.beginPath();
+    ctx.moveTo(m.x, m.y);
+    ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8);
+    ctx.strokeStyle = m.color + Math.round(m.life * 255).toString(16).padStart(2,'0');
+    ctx.lineWidth = 1.5 + m.life;
+    ctx.stroke();
+    // Head glow
+    ctx.beginPath(); ctx.arc(m.x, m.y, 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff' + Math.round(m.life * 200).toString(16).padStart(2,'0');
+    ctx.fill();
+  });
+
+  // ── Velocity arrows at crossing ──
+  const ARROW_SCALE = 60; // px per unit (Earth speed = 1 unit → ARROW_SCALE px)
+  const EV = V_EARTH;
+  const SV = s.vStream;
+  const norm = EV / EV; // normalized to Earth speed
+
+  // Earth velocity at crossing: tangent to Earth's orbit at crossX, crossY
+  const eCrossAngle = Math.atan2(-(crossY - cy), crossX - cx) + Math.PI / 2;
+  const eCvx = Math.cos(eCrossAngle), eCvy = Math.sin(eCrossAngle);
+
+  // Stream velocity direction at crossing
+  const sVelDir = orbitVelDir(se, vCross, omegaRad, s.retrograde);
+
+  const eLen = (EV / 30) * ARROW_SCALE;
+  const sLen = (SV / 30) * ARROW_SCALE;
+
+  // Earth velocity arrow (blue)
+  drawArrow(ctx,
+    crossX, crossY,
+    crossX + eCvx * eLen, crossY + eCvy * eLen,
+    '#3498db', 3, 11
+  );
+  // Stream velocity arrow (shower color)
+  drawArrow(ctx,
+    crossX, crossY,
+    crossX + sVelDir.vx * sLen, crossY + sVelDir.vy * sLen,
+    s.orbitColor, 3, 11
+  );
+
+  // Relative velocity arrow (white/light) from Earth's frame
+  const relVx = sVelDir.vx * SV - eCvx * EV;
+  const relVy = sVelDir.vy * SV - eCvy * EV;
+  const relLen = Math.hypot(relVx, relVy);
+  if (relLen > 0.01) {
+    const relScale = (relLen / 30) * ARROW_SCALE;
+    drawArrow(ctx,
+      crossX, crossY,
+      crossX + (relVx / relLen) * relScale, crossY + (relVy / relLen) * relScale,
+      dark ? 'rgba(255,255,255,0.85)' : 'rgba(50,50,50,0.85)', 2.5, 9
+    );
+  }
+
+  // Arrow labels
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#3498db';
+  ctx.textAlign = eCvx > 0 ? 'left' : 'right';
+  ctx.fillText('🌍 ' + EV.toFixed(0) + ' km/s',
+    crossX + eCvx * eLen + (eCvx > 0 ? 5 : -5), crossY + eCvy * eLen);
+
+  ctx.fillStyle = s.orbitColor;
+  ctx.textAlign = sVelDir.vx > 0 ? 'left' : 'right';
+  ctx.fillText('☄ ' + SV.toFixed(0) + ' km/s',
+    crossX + sVelDir.vx * sLen + (sVelDir.vx > 0 ? 5 : -5),
+    crossY + sVelDir.vy * sLen);
+
+  // Crossing angle arc
+  const angE = Math.atan2(eCvy, eCvx);
+  const angS = Math.atan2(sVelDir.vy, sVelDir.vx);
+  ctx.beginPath();
+  ctx.arc(crossX, crossY, 22, Math.min(angE, angS), Math.max(angE, angS));
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Angle label
+  const midAng = (angE + angS) / 2;
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(s.theta + '°', crossX + Math.cos(midAng) * 34, crossY + Math.sin(midAng) * 34);
+
+  // ── Label crossing point ──
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = dark ? 'rgba(255,255,200,0.7)' : 'rgba(80,60,0,0.7)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText(t.velAtCross, crossX, crossY - 40);
+
+  // ── Earth orbit direction arrow ──
+  const dirAngle = simAngle + Math.PI / 2 + 0.15;
+  drawArrow(ctx,
+    cx + scale * Math.cos(simAngle + 0.15),
+    cy - scale * Math.sin(simAngle + 0.15),
+    cx + scale * Math.cos(simAngle + 0.30),
+    cy - scale * Math.sin(simAngle + 0.30),
+    'rgba(52,152,219,0.5)', 1.5, 7
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ══════════════════════════════════════════════════════════
+function loop(ts) {
+  if (lastTS !== null && !paused) {
+    const dt = (ts - lastTS) / 1000;
+    simAngle += speedFactor * dt;
+    // Update meteors
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.x += m.vx; m.y += m.vy;
+      m.life -= m.decay;
+      if (m.life <= 0) meteors.splice(i, 1);
+    }
+  }
+  lastTS = ts;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+onSpeedChange();
+applyLang();
+updateThemeBtn();
+updateInfoPanel();
+document.getElementById('pauseBtn').textContent = T[lang].pausePause;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
