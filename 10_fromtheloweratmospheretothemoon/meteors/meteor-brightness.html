@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מה קובע את בהירות המטאור?</title>
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --text:    #2c3e50;
+      --heading: #1a252f;
+      --sec-bg:  #f8f9fa;
+      --sec-bdr: #dee2e6;
+      --glow:    none;
+      --accent:  #e67e22;
+      --accent2: #3498db;
+      --btn-bg:  #2c3e50;
+      --btn-txt: #ffffff;
+      --canv-bg: #eef2f7;
+      --note:    #6c757d;
+    }
+    body.dark {
+      --bg:      #0b0f19;
+      --text:    #e0f7fa;
+      --heading: #ffffff;
+      --sec-bg:  #131b2a;
+      --sec-bdr: #2a4a6a;
+      --glow:    0 0 16px rgba(230,126,34,.2);
+      --accent:  #f39c12;
+      --accent2: #00e5ff;
+      --btn-bg:  #f39c12;
+      --btn-txt: #0b0f19;
+      --canv-bg: #060912;
+      --note:    #7fb8d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin: 0; padding: 16px;
+      transition: background-color .4s, color .4s;
+    }
+    body.dark {
+      background-image:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.03) 1px, transparent 1px);
+    }
+
+    header { text-align:center; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--sec-bdr); }
+    h1 { color:var(--heading); font-size:clamp(1.3rem,4.5vw,2rem); margin:0 0 4px; }
+    .subtitle { color:var(--note); font-size:clamp(.88rem,2vw,1rem); margin:0 0 14px; }
+    .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .ctrl-btn {
+      background:var(--btn-bg); color:var(--btn-txt); border:none;
+      padding:8px 20px; font-size:15px; font-weight:bold; border-radius:22px;
+      cursor:pointer; transition:all .2s; box-shadow:var(--glow);
+    }
+    .ctrl-btn:hover { opacity:.85; transform:scale(1.04); }
+    #langBtn {
+      background:transparent; color:var(--accent2); border:2px solid var(--accent2); padding:7px 18px;
+    }
+    #langBtn:hover { background:var(--accent2); color:var(--btn-txt); }
+
+    /* ── Main layout ── */
+    #mainWrap {
+      max-width:1100px; margin:16px auto 0;
+      display:flex; gap:18px; align-items:flex-start;
+    }
+    #skyCol  { flex:1 1 520px; min-width:300px; }
+    #ctrlCol { flex:0 0 320px; min-width:280px; }
+    @media(max-width:800px){ #mainWrap{flex-direction:column;} #ctrlCol{flex-basis:auto;width:100%;} }
+
+    .cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; }
+    .cw canvas { width:100%; display:block; }
+
+    .canv-ctrl {
+      display:flex; align-items:center; gap:12px; padding:9px 14px;
+      background:var(--canv-bg); border-top:1px solid var(--sec-bdr);
+      border-radius:0 0 12px 12px; flex-wrap:wrap;
+    }
+    .launch-btn {
+      background:var(--accent); color:var(--btn-txt); border:none;
+      border-radius:18px; padding:7px 20px; font-size:15px; cursor:pointer; font-weight:bold;
+      box-shadow:var(--glow);
+    }
+    .launch-btn:hover { opacity:.88; transform:scale(1.03); }
+    .auto-wrap { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--note); }
+    .auto-wrap input { accent-color:var(--accent); width:16px; height:16px; }
+
+    /* ── Control / readout card ── */
+    .card {
+      background:var(--sec-bg); border:1px solid var(--sec-bdr);
+      border-radius:12px; padding:16px 18px; box-shadow:var(--glow); margin-bottom:16px;
+    }
+    .card h3 { color:var(--accent); font-size:1.02rem; margin:0 0 12px; }
+    .slider-row { margin-bottom:16px; }
+    .slider-row:last-child { margin-bottom:0; }
+    .slider-row label {
+      display:flex; justify-content:space-between; align-items:baseline;
+      font-size:.93rem; color:var(--note); margin-bottom:5px; gap:8px;
+    }
+    .slider-row label b { color:var(--heading); font-weight:bold; font-variant-numeric:tabular-nums; }
+    .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+    .sub-note { font-size:.82rem; color:var(--note); margin-top:3px; }
+    select {
+      width:100%; padding:8px 10px; font-size:.95rem; border-radius:8px;
+      border:1px solid var(--sec-bdr); background:var(--bg); color:var(--text); cursor:pointer;
+    }
+
+    /* ── Magnitude gauge ── */
+    .mag-wrap { text-align:center; padding:4px 0 6px; }
+    .mag-label { font-size:.9rem; color:var(--note); margin-bottom:2px; }
+    .mag-number {
+      font-size:clamp(2.2rem,7vw,3.2rem); font-weight:bold; line-height:1.05;
+      font-variant-numeric:tabular-nums;
+    }
+    .mag-class { font-size:1rem; font-weight:bold; margin-top:2px; }
+    .mag-bar-wrap {
+      margin:12px 4px 3px; height:16px; border-radius:8px; position:relative;
+      background:linear-gradient(90deg,#1b2838 0%,#5d6d7e 35%,#f1c40f 70%,#ffffff 100%);
+    }
+    .mag-marker {
+      position:absolute; top:-4px; width:4px; height:24px; border-radius:2px;
+      background:var(--accent2); box-shadow:0 0 6px var(--accent2); transition:left .25s ease;
+      transform:translateX(-2px);
+    }
+    .mag-range { display:flex; justify-content:space-between; font-size:.78rem; color:var(--note); margin:3px 4px 0; }
+
+    .info-row {
+      display:flex; justify-content:space-between; align-items:baseline;
+      padding:5px 0; border-bottom:1px solid var(--sec-bdr); font-size:.92rem; gap:8px;
+    }
+    .info-row:last-child { border-bottom:none; }
+    .info-key { color:var(--note); white-space:nowrap; }
+    .info-val { font-weight:bold; color:var(--heading); text-align:start; }
+
+    /* ── Explanations ── */
+    #explainSection { max-width:1100px; margin:18px auto 0; display:flex; gap:18px; flex-wrap:wrap; }
+    .explain-card {
+      flex:1; min-width:min(100%,260px); background:var(--sec-bg);
+      border:1px solid var(--sec-bdr); border-radius:12px; padding:16px 20px; box-shadow:var(--glow);
+    }
+    .exp-title { color:var(--accent); font-size:clamp(1rem,2.5vw,1.12rem); margin:0 0 8px; }
+    .explain-card p { margin:0; font-size:.95rem; line-height:1.7; }
+    .explain-card strong { color:var(--heading); }
+    .minor-list { margin:6px 0 0; padding-inline-start:18px; font-size:.92rem; }
+    .minor-list li { margin-bottom:5px; }
+
+    footer {
+      text-align:center; margin-top:28px; padding-top:14px;
+      border-top:1px solid var(--sec-bdr); color:var(--note); font-size:.88rem;
+    }
+    footer a { color:var(--accent2); }
+  </style>
+</head>
+<body class="dark">
+
+<header>
+  <h1 id="mainTitle">מה קובע את בהירות המטאור?</h1>
+  <p class="subtitle" id="mainSubtitle">שנו את המהירות, הגודל והרכב החומר — וראו כיצד משתנים הבהירות והצבע</p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
+  </div>
+</header>
+
+<div id="mainWrap">
+  <!-- Sky canvas -->
+  <div id="skyCol">
+    <div class="cw">
+      <canvas id="sky" width="600" height="420"></canvas>
+    </div>
+    <div class="canv-ctrl">
+      <button class="launch-btn" id="launchBtn" onclick="launchOne()">☄️ שגר מטאור</button>
+      <label class="auto-wrap">
+        <input type="checkbox" id="autoChk" checked onchange="toggleAuto()">
+        <span id="autoLabel">שיגור אוטומטי</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Controls + readout -->
+  <div id="ctrlCol">
+    <div class="card">
+      <h3 id="ctrlTitle">גורמים עיקריים</h3>
+
+      <div class="slider-row">
+        <label><span id="speedLabel">מהירות כניסה</span><b id="speedVal">59 km/s</b></label>
+        <input type="range" id="speedSlider" min="0" max="100" value="78" oninput="updatePreview()">
+        <div class="sub-note" id="speedNote"></div>
+      </div>
+
+      <div class="slider-row">
+        <label><span id="sizeLabel">מסה / גודל</span><b id="sizeVal">1 גרם</b></label>
+        <input type="range" id="sizeSlider" min="0" max="100" value="50" oninput="updatePreview()">
+        <div class="sub-note" id="sizeNote"></div>
+      </div>
+
+      <div class="slider-row">
+        <label><span id="matLabel">הרכב החומר (צבע)</span></label>
+        <select id="matSelect" onchange="updatePreview()"></select>
+        <div class="sub-note" id="matNote"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="mag-wrap">
+        <div class="mag-label" id="magLabel">בהירות נראית (מגניטודה)</div>
+        <div class="mag-number" id="magNum">0.0</div>
+        <div class="mag-class" id="magClass"></div>
+      </div>
+      <div class="mag-bar-wrap"><div class="mag-marker" id="magMarker"></div></div>
+      <div class="mag-range">
+        <span id="magBright">בהיר ‎−13</span>
+        <span id="magFaint">עמום +7</span>
+      </div>
+      <div class="info-row" style="margin-top:12px">
+        <span class="info-key" id="kCompare">דומה בבהירות ל־</span>
+        <span class="info-val" id="compareVal">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key" id="kDiam">קוטר משוער</span>
+        <span class="info-val" id="diamVal">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Explanations -->
+<div id="explainSection">
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp1Title">מהירות — הגורם החזק ביותר</h3>
+    <p id="exp1Body">הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 km/s) בוהק הרבה יותר ממטאור איטי (15 km/s) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.</p>
+  </div>
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp2Title">גודל ומסה</h3>
+    <p id="exp2Body">הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז כבר יוצר כדור אש, וגוף בגודל אגרוף — בוליד מסנוור.</p>
+  </div>
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp3Title">הרכב החומר — צבע</h3>
+    <p id="exp3Body">בעת ההתאדות פולטים אטומי החומר אור בצבעים אופייניים: <strong>נתרן</strong> כתום-צהוב, <strong>ברזל</strong> זהוב, <strong>מגנזיום</strong> כחול-ירוק ו<strong>סידן</strong> סגול. מטאורים מהירים מאוד מערבים גם חנקן וחמצן מהאטמוספרה ונוטים לגוון אדמדם-סגול. ההרכב משנה בעיקר את הצבע, ובמידה מתונה גם את הבהירות.</p>
+  </div>
+  <div class="explain-card">
+    <h3 class="exp-title" id="exp4Title">גורמים משניים</h3>
+    <p id="exp4Body" style="margin-bottom:6px">לגורמים הבאים השפעה קטנה יותר על הבהירות השיא, ולכן הם אינם ניתנים לשינוי כאן:</p>
+    <ul class="minor-list" id="minorList"></ul>
+  </div>
+</div>
+
+<footer>
+  <span id="attrText">גדי איידלהייט — הבט נא השמיימה</span> &nbsp;·&nbsp;
+  <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank" id="footLink">GitHub</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  MATERIALS — emission color from ablating elements
+//  rgb = dominant glow color
+// ══════════════════════════════════════════════════════════
+const MATERIALS = [
+  { he:'סלעי (כונדריט) — לבן-צהבהב', en:'Stony (chondrite) — yellow-white',
+    elHe:'נתרן + מגנזיום + ברזל', elEn:'Sodium + magnesium + iron', rgb:[255,244,214] },
+  { he:'ברזל-ניקל — זהוב', en:'Iron-nickel — gold',
+    elHe:'ברזל (Fe)', elEn:'Iron (Fe)', rgb:[255,210,96] },
+  { he:'עשיר בנתרן — כתום', en:'Sodium-rich — orange',
+    elHe:'נתרן (Na)', elEn:'Sodium (Na)', rgb:[255,158,66] },
+  { he:'עשיר במגנזיום — כחול-ירוק', en:'Magnesium-rich — blue-green',
+    elHe:'מגנזיום (Mg)', elEn:'Magnesium (Mg)', rgb:[110,255,205] },
+  { he:'עשיר בסידן — סגול', en:'Calcium-rich — violet',
+    elHe:'סידן (Ca)', elEn:'Calcium (Ca)', rgb:[196,150,255] },
+];
+
+// ══════════════════════════════════════════════════════════
+//  BILINGUAL TEXT
+// ══════════════════════════════════════════════════════════
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:'מה קובע את בהירות המטאור?',
+    subtitle:'שנו את המהירות, הגודל והרכב החומר — וראו כיצד משתנים הבהירות והצבע',
+    theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
+    lang_btn:'🌐 English',
+    ctrlTitle:'גורמים עיקריים',
+    speedLabel:'מהירות כניסה',
+    sizeLabel:'מסה / גודל',
+    matLabel:'הרכב החומר (צבע)',
+    launch:'☄️ שגר מטאור',
+    autoLabel:'שיגור אוטומטי',
+    magLabel:'בהירות נראית (מגניטודה)',
+    magBright:'בהיר ‎−13', magFaint:'עמום +7',
+    kCompare:'דומה בבהירות ל־',
+    kDiam:'קוטר משוער',
+    grams:'גרם', mg:'מ״ג', kg:'ק״ג',
+    speedNoteSlow:'איטי — מפגש "מאחור" (פרוגרדי)',
+    speedNoteFast:'מהיר — מפגש חזיתי (רטרוגרדי)',
+    speedNoteMed:'מהירות בינונית',
+    // size descriptors
+    sandGrain:'גרגר חול', riceGrain:'גרגר אורז', pea:'אפונה',
+    marble:'גולה', walnut:'אגוז', fist:'אגרוף', grapefruit:'אשכולית',
+    // magnitude classes
+    cls_invisible:'מתחת לסף הראייה', cls_faint:'מטאור עמום',
+    cls_normal:'מטאור רגיל', cls_bright:'מטאור בהיר',
+    cls_fireball:'כדור אש', cls_bolide:'בוליד מסנוור',
+    // comparison anchors
+    cmp_moon:'ירח מלא', cmp_halfmoon:'חצי ירח', cmp_venus:'כוכב נוגה', cmp_sirius:'סיריוס (הכוכב הבהיר)',
+    cmp_brightstar:'כוכב בהיר', cmp_medstar:'כוכב בינוני', cmp_faint:'כוכב עמום מאוד', cmp_none:'—',
+    minor:[
+      '<strong>זווית הכניסה</strong> — משנה את אורך המסלול ומשך המטאור, אך מעט את בהירות השיא.',
+      '<strong>גובה ההתאדות וצפיפות האטמוספרה</strong> — נקבעים ברובם מהמהירות והמסה.',
+      '<strong>התפצלות (פרגמנטציה)</strong> — עלולה ליצור הבזקים פתאומיים, אך באופן אקראי.',
+      '<strong>צפיפות ומבנה הגוף</strong> — משפיעים על קצב ההתאדות במידה מתונה.',
+    ],
+    exp1Title:'מהירות — הגורם החזק ביותר',
+    exp1Body:`הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 km/s) בוהק הרבה יותר ממטאור איטי (15 km/s) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.`,
+    exp2Title:'גודל ומסה',
+    exp2Body:`הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז כבר יוצר כדור אש, וגוף בגודל אגרוף — בוליד מסנוור.`,
+    exp3Title:'הרכב החומר — צבע',
+    exp3Body:`בעת ההתאדות פולטים אטומי החומר אור בצבעים אופייניים: <strong>נתרן</strong> כתום-צהוב, <strong>ברזל</strong> זהוב, <strong>מגנזיום</strong> כחול-ירוק ו<strong>סידן</strong> סגול. מטאורים מהירים מאוד מערבים גם חנקן וחמצן מהאטמוספרה ונוטים לגוון אדמדם-סגול. ההרכב משנה בעיקר את הצבע, ובמידה מתונה גם את הבהירות.`,
+    exp4Title:'גורמים משניים',
+    exp4Body:'לגורמים הבאים השפעה קטנה יותר על בהירות השיא, ולכן הם אינם ניתנים לשינוי כאן:',
+    attrText:'גדי איידלהייט — הבט נא השמיימה',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:'What makes a meteor bright?',
+    subtitle:'Change speed, size and composition — and watch the brightness and color change',
+    theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
+    lang_btn:'🌐 עברית',
+    ctrlTitle:'Main factors',
+    speedLabel:'Entry speed',
+    sizeLabel:'Mass / size',
+    matLabel:'Composition (color)',
+    launch:'☄️ Launch meteor',
+    autoLabel:'Auto-launch',
+    magLabel:'Apparent brightness (magnitude)',
+    magBright:'bright ‎−13', magFaint:'faint +7',
+    kCompare:'As bright as',
+    kDiam:'Approx. diameter',
+    grams:'g', mg:'mg', kg:'kg',
+    speedNoteSlow:'Slow — rear-end (prograde) encounter',
+    speedNoteFast:'Fast — head-on (retrograde) encounter',
+    speedNoteMed:'Medium speed',
+    sandGrain:'sand grain', riceGrain:'rice grain', pea:'pea',
+    marble:'marble', walnut:'walnut', fist:'fist', grapefruit:'grapefruit',
+    cls_invisible:'Below naked-eye limit', cls_faint:'Faint meteor',
+    cls_normal:'Typical meteor', cls_bright:'Bright meteor',
+    cls_fireball:'Fireball', cls_bolide:'Dazzling bolide',
+    cmp_moon:'the full Moon', cmp_halfmoon:'a half Moon', cmp_venus:'Venus', cmp_sirius:'Sirius (brightest star)',
+    cmp_brightstar:'a bright star', cmp_medstar:'a medium star', cmp_faint:'a very faint star', cmp_none:'—',
+    minor:[
+      '<strong>Entry angle</strong> — changes the path length and duration, but only slightly the peak brightness.',
+      '<strong>Ablation altitude & air density</strong> — mostly set by the speed and mass.',
+      '<strong>Fragmentation</strong> — can cause sudden flares, but unpredictably.',
+      '<strong>Body density & structure</strong> — moderately affect the ablation rate.',
+    ],
+    exp1Title:'Speed — the strongest factor',
+    exp1Body:`Brightness grows roughly as the <strong>cube of the speed</strong>: kinetic energy scales with velocity squared, and the efficiency of converting that energy into light also rises with velocity. So a fast meteor (70 km/s) shines far brighter than a slow one (15 km/s) of equal mass — doubling the speed boosts brightness about eight-fold.`,
+    exp2Title:'Size and mass',
+    exp2Body:`Brightness scales <strong>linearly with mass</strong>: a body ten times heavier shines ten times brighter (2.5 magnitudes). Most naked-eye meteors come from grains the size of a sand grain to a pea. A walnut-sized body already makes a fireball, and a fist-sized one a dazzling bolide.`,
+    exp3Title:'Composition — color',
+    exp3Body:`As it ablates, the material's atoms emit light at characteristic colors: <strong>sodium</strong> orange-yellow, <strong>iron</strong> gold, <strong>magnesium</strong> blue-green and <strong>calcium</strong> violet. Very fast meteors also excite atmospheric nitrogen and oxygen, tending toward a reddish-violet hue. Composition mainly changes the color, and only moderately the brightness.`,
+    exp4Title:'Secondary factors',
+    exp4Body:'The following factors have a smaller effect on peak brightness, so they cannot be changed here:',
+    attrText:'Gadi Eidelheit — Look Toward Heaven',
+  },
+};
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let lang = 'he';
+let dark = true;
+let auto = true;
+const meteors = [];
+let spawnAcc = 0;
+let lastTS = null;
+let curParams = null;   // params from current slider values
+
+// ── Slider mapping ──
+const V_MIN = 11, V_MAX = 72;          // km/s
+const LOGM_MIN = -3, LOGM_MAX = 3;     // log10 mass in grams (0.001 g .. 1000 g)
+
+function readSpeed() { return V_MIN + (+document.getElementById('speedSlider').value/100)*(V_MAX-V_MIN); }
+function readMass()  { return Math.pow(10, LOGM_MIN + (+document.getElementById('sizeSlider').value/100)*(LOGM_MAX-LOGM_MIN)); }
+
+// ── Physics: apparent magnitude ──
+// luminosity ∝ mass[g] · v[km/s]^3 ; calibrated: 1 g @ 59 km/s ≈ mag 0
+function computeMag(massG, vKms) {
+  const L = massG * Math.pow(vKms, 3);
+  return 13.3 - 2.5 * Math.log10(L);
+}
+
+// diameter (cm) assuming density 3 g/cm³
+function diameterCm(massG) {
+  const volCm3 = massG / 3;
+  return Math.cbrt(6 * volCm3 / Math.PI);
+}
+
+// ══════════════════════════════════════════════════════════
+//  LANG / THEME
+// ══════════════════════════════════════════════════════════
+function toggleLang()  { lang = lang==='he'?'en':'he'; buildMatOptions(); applyLang(); }
+function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark?T[lang].theme_light:T[lang].theme_dark; }
+
+function buildMatOptions() {
+  const sel = document.getElementById('matSelect');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  MATERIALS.forEach((m,i)=>{
+    const o = document.createElement('option');
+    o.value = i; o.textContent = lang==='he'?m.he:m.en;
+    sel.appendChild(o);
+  });
+  if (prev) sel.value = prev;
+}
+
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  const set = (id,v)=>document.getElementById(id).textContent=v;
+  set('mainTitle',t.title); set('mainSubtitle',t.subtitle);
+  set('langBtn',t.lang_btn);
+  set('ctrlTitle',t.ctrlTitle);
+  set('speedLabel',t.speedLabel); set('sizeLabel',t.sizeLabel); set('matLabel',t.matLabel);
+  set('launchBtn',t.launch); set('autoLabel',t.autoLabel);
+  set('magLabel',t.magLabel); set('magBright',t.magBright); set('magFaint',t.magFaint);
+  set('kCompare',t.kCompare); set('kDiam',t.kDiam);
+  set('exp1Title',t.exp1Title); document.getElementById('exp1Body').innerHTML=t.exp1Body;
+  set('exp2Title',t.exp2Title); document.getElementById('exp2Body').innerHTML=t.exp2Body;
+  set('exp3Title',t.exp3Title); document.getElementById('exp3Body').innerHTML=t.exp3Body;
+  set('exp4Title',t.exp4Title); document.getElementById('exp4Body').textContent=t.exp4Body;
+  set('attrText',t.attrText);
+  // minor factors list
+  const ul = document.getElementById('minorList'); ul.innerHTML='';
+  t.minor.forEach(s=>{ const li=document.createElement('li'); li.innerHTML=s; ul.appendChild(li); });
+  updateThemeBtn();
+  updatePreview();
+}
+
+// ══════════════════════════════════════════════════════════
+//  READOUT
+// ══════════════════════════════════════════════════════════
+function magClass(M) {
+  const t=T[lang];
+  if (M>6.5) return {txt:t.cls_invisible, color:'#7f8c8d'};
+  if (M>3)   return {txt:t.cls_faint,    color:'#5dade2'};
+  if (M>0)   return {txt:t.cls_normal,   color:'#58d68d'};
+  if (M>-4)  return {txt:t.cls_bright,   color:'#f4d03f'};
+  if (M>-8)  return {txt:t.cls_fireball, color:'#e67e22'};
+  return {txt:t.cls_bolide, color:'#e74c3c'};
+}
+function compareTxt(M) {
+  const t=T[lang];
+  const anchors=[
+    {m:-12.7,k:'cmp_moon'},{m:-10,k:'cmp_halfmoon'},{m:-4.5,k:'cmp_venus'},{m:-1.5,k:'cmp_sirius'},
+    {m:0.5,k:'cmp_brightstar'},{m:3,k:'cmp_medstar'},{m:5.5,k:'cmp_faint'},
+  ];
+  if (M>6.5) return t.cmp_none;
+  let best=anchors[0],bd=1e9;
+  anchors.forEach(a=>{const d=Math.abs(a.m-M); if(d<bd){bd=d;best=a;}});
+  return t[best.k];
+}
+function sizeDescriptor(massG){
+  const t=T[lang];
+  if (massG<0.01) return t.sandGrain;
+  if (massG<0.3)  return t.riceGrain;
+  if (massG<2)    return t.pea;
+  if (massG<10)   return t.marble;
+  if (massG<80)   return t.walnut;
+  if (massG<500)  return t.fist;
+  return t.grapefruit;
+}
+function fmtMass(massG){
+  const t=T[lang];
+  if (massG<1) return (massG*1000).toFixed(massG<0.01?2:0)+' '+t.mg;
+  if (massG>=1000) return (massG/1000).toFixed(2)+' '+t.kg;
+  return massG.toFixed(massG<10?1:0)+' '+t.grams;
+}
+function fmtDiam(cm){
+  if (cm<1) return (cm*10).toFixed(1)+' mm';
+  return cm.toFixed(1)+' cm';
+}
+
+function updatePreview() {
+  const t=T[lang];
+  const v = readSpeed();
+  const massG = readMass();
+  const matIdx = +document.getElementById('matSelect').value;
+  const M = computeMag(massG, v);
+
+  // labels
+  document.getElementById('speedVal').textContent = v.toFixed(0)+' km/s';
+  document.getElementById('speedNote').textContent =
+    v<28 ? t.speedNoteSlow : v>55 ? t.speedNoteFast : t.speedNoteMed;
+  document.getElementById('sizeVal').textContent = fmtMass(massG)+' · '+sizeDescriptor(massG);
+  document.getElementById('sizeNote').textContent = '';
+  const mat = MATERIALS[matIdx];
+  document.getElementById('matNote').textContent = lang==='he'?mat.elHe:mat.elEn;
+
+  // magnitude readout
+  document.getElementById('magNum').textContent = (M>=0?'+':'') + M.toFixed(1);
+  const cls = magClass(M);
+  document.getElementById('magNum').style.color = cls.color;
+  document.getElementById('magClass').textContent = cls.txt;
+  document.getElementById('magClass').style.color = cls.color;
+  // bar marker: +7 (left) .. -13 (right)
+  let pct = (7 - M) / (7 - (-13)) * 100;
+  pct = Math.max(0, Math.min(100, pct));
+  document.getElementById('magMarker').style.left = pct+'%';
+  document.getElementById('compareVal').textContent = compareTxt(M);
+  document.getElementById('diamVal').textContent = fmtDiam(diameterCm(massG));
+
+  curParams = { v, massG, M, rgb: mat.rgb };
+}
+
+// ══════════════════════════════════════════════════════════
+//  CANVAS
+// ══════════════════════════════════════════════════════════
+const canvas = document.getElementById('sky');
+function fitCanvasDPR(c){
+  const dpr=window.devicePixelRatio||1;
+  const lW=parseInt(c.getAttribute('width'),10), lH=parseInt(c.getAttribute('height'),10);
+  c.dataset.lw=lW; c.dataset.lh=lH;
+  c.width=lW*dpr; c.height=lH*dpr;
+  c.style.width=lW+'px'; c.style.height=lH+'px';
+  c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+fitCanvasDPR(canvas);
+const ctx = canvas.getContext('2d');
+
+// static starfield
+const STARS = [];
+(function(){ for(let i=0;i<90;i++){ STARS.push({x:Math.random(),y:Math.random(),r:Math.random()*1.1+0.3,a:Math.random()*0.6+0.3}); } })();
+
+// brightness 0..1 from magnitude for rendering scale
+function brightness01(M){ return Math.max(0.05, Math.min(1, (6.5 - M) / (6.5 - (-11)))); }
+
+function launchOne() {
+  if (!curParams) updatePreview();
+  const p = curParams;
+  const lw = +canvas.dataset.lw, lh = +canvas.dataset.lh;
+  const b = brightness01(p.M);
+  // travel speed across canvas scales with entry speed
+  const pxSpeed = 130 + (p.v - V_MIN)/(V_MAX-V_MIN) * 470;   // px/s
+  // direction: top toward lower-right, slight random
+  const ang = (28 + Math.random()*24) * Math.PI/180;
+  const startX = lw * (0.05 + Math.random()*0.35);
+  const startY = lh * (0.02 + Math.random()*0.12);
+  meteors.push({
+    x:startX, y:startY,
+    dx:Math.cos(ang), dy:Math.sin(ang),
+    speed:pxSpeed, b,
+    headR: 1.2 + b*7,
+    trail: 40 + b*230,
+    rgb: p.rgb,
+    life: 1.0,
+    fade: 0.0,            // grows after exit
+    distMax: Math.hypot(lw,lh)*0.95,
+    dist: 0,
+  });
+}
+
+function drawMeteor(m){
+  const r=m.rgb;
+  const tx = m.x - m.dx*m.trail, ty = m.y - m.dy*m.trail;
+  const alpha = m.life;
+  // trail gradient: white-hot head → material color → transparent
+  const g = ctx.createLinearGradient(m.x,m.y,tx,ty);
+  g.addColorStop(0, `rgba(255,255,255,${0.95*alpha})`);
+  g.addColorStop(0.25, `rgba(${r[0]},${r[1]},${r[2]},${0.85*alpha})`);
+  g.addColorStop(1, `rgba(${r[0]},${r[1]},${r[2]},0)`);
+  ctx.strokeStyle=g;
+  ctx.lineWidth = Math.max(1.2, m.headR*0.7);
+  ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(m.x,m.y); ctx.stroke();
+  // glow halo
+  const glow = ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.headR*3.5);
+  glow.addColorStop(0,`rgba(${r[0]},${r[1]},${r[2]},${0.5*alpha})`);
+  glow.addColorStop(1,`rgba(${r[0]},${r[1]},${r[2]},0)`);
+  ctx.fillStyle=glow;
+  ctx.beginPath(); ctx.arc(m.x,m.y,m.headR*3.5,0,Math.PI*2); ctx.fill();
+  // white core
+  ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+  ctx.beginPath(); ctx.arc(m.x,m.y,m.headR,0,Math.PI*2); ctx.fill();
+}
+
+function draw(){
+  const lw=+canvas.dataset.lw, lh=+canvas.dataset.lh;
+  // sky background gradient
+  const bg = ctx.createLinearGradient(0,0,0,lh);
+  if (dark){ bg.addColorStop(0,'#020308'); bg.addColorStop(1,'#0a1018'); }
+  else { bg.addColorStop(0,'#cdd9e8'); bg.addColorStop(1,'#e8eef5'); }
+  ctx.fillStyle=bg; ctx.fillRect(0,0,lw,lh);
+  // stars
+  if (dark){
+    STARS.forEach(s=>{ ctx.fillStyle=`rgba(255,255,255,${s.a})`;
+      ctx.beginPath(); ctx.arc(s.x*lw,s.y*lh,s.r,0,Math.PI*2); ctx.fill(); });
+  }
+  // meteors
+  meteors.forEach(drawMeteor);
+}
+
+// ══════════════════════════════════════════════════════════
+//  LOOP
+// ══════════════════════════════════════════════════════════
+function loop(ts){
+  if (lastTS===null) lastTS=ts;
+  const dt=(ts-lastTS)/1000; lastTS=ts;
+
+  // auto spawn
+  if (auto){
+    spawnAcc += dt;
+    if (spawnAcc > 1.5){ spawnAcc=0; launchOne(); }
+  }
+  // advance meteors
+  const lw=+canvas.dataset.lw, lh=+canvas.dataset.lh;
+  for (let i=meteors.length-1;i>=0;i--){
+    const m=meteors[i];
+    const step=m.speed*dt;
+    m.x+=m.dx*step; m.y+=m.dy*step; m.dist+=step;
+    if (m.dist>m.distMax || m.x>lw+m.trail || m.y>lh+m.trail){
+      m.life-=dt*3.5;            // fade out after travel
+      if (m.life<=0){ meteors.splice(i,1); }
+    }
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function toggleAuto(){ auto=document.getElementById('autoChk').checked; spawnAcc=0; }
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+buildMatOptions();
+applyLang();
+updateThemeBtn();
+launchOne();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

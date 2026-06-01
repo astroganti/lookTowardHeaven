@@ -157,6 +157,8 @@ function loop(ts) {
 | 10 | `10_.../meteors/scale.html` | Meteor size & brightness scale |
 | 10 | `10_.../meteors/sporadic.html` | Sporadic vs shower meteors |
 | 10 | `10_.../meteors/terminology.html` | Meteoroid → Meteor → Meteorite terminology |
+| 10 | `10_.../meteors/shower-speeds.html` | Why showers are fast/slow — Earth-orbit vs debris-stream crossing angle, velocity arrows, 5 real presets |
+| 10 | `10_.../meteors/meteor-brightness.html` | What makes a meteor bright — speed & size sliders, material→color, live magnitude, animated sky |
 | 11 | `11_themoon/changingappearance/moon-phases.html` | Moon phases — מופעי הירח |
 | 11 | `11_themoon/librations/librations.html` | Moon librations animation |
 | 11 | `11_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html` | Monthly motion of the Moon |
