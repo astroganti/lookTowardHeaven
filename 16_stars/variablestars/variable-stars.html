@@ -10,7 +10,7 @@
       background: #080818;
       color: #dde0f0;
       font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
-      font-size: 1.07rem;
+      font-size: 1.26rem;
       line-height: 1.5;
       min-height: 100vh;
     }
@@ -22,9 +22,9 @@
       border-bottom: 1px solid #1e1e3e;
     }
     body.light header { border-color: #c0c0d8; }
-    header h1 { font-size: clamp(1.3rem,3vw,1.85rem); color: #6688ff; margin-bottom: 0.1rem; }
+    header h1 { font-size: clamp(1.53rem,3vw,2.18rem); color: #6688ff; margin-bottom: 0.1rem; }
     body.light header h1 { color: #3344cc; }
-    header .subtitle { font-size: 0.92rem; color: #7070a0; }
+    header .subtitle { font-size: 1.09rem; color: #7070a0; }
 
     .top-bar {
       display: flex;
@@ -39,7 +39,7 @@
       padding: 0.3rem 0.85rem;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 1.09rem;
       font-family: inherit;
       transition: background 0.15s;
     }
@@ -57,7 +57,7 @@
       flex-wrap: wrap;
     }
     .tab-btn {
-      font-size: 1rem;
+      font-size: 1.18rem;
       padding: 0.4rem 1.3rem;
       border-radius: 20px;
     }
@@ -82,9 +82,9 @@
       gap: 0.5rem;
     }
     body.light .v-panel { background: #ffffff; border-color: #c0c0d8; }
-    .v-panel h2 { font-size: clamp(1rem,2vw,1.2rem); text-align: center; }
+    .v-panel h2 { font-size: clamp(1.18rem,2vw,1.42rem); text-align: center; }
     .panel-desc {
-      font-size: 0.88rem;
+      font-size: 1.04rem;
       color: #8080aa;
       text-align: center;
       line-height: 1.5;
@@ -104,7 +104,7 @@
       flex-wrap: wrap;
     }
     .ctrl-bar label {
-      font-size: 0.9rem;
+      font-size: 1.06rem;
       color: #7070a0;
       display: flex;
       align-items: center;
@@ -117,12 +117,12 @@
       color: #dde0f0;
       padding: 0.2rem 0.4rem;
       border-radius: 4px;
-      font-size: 0.88rem;
+      font-size: 1.04rem;
       font-family: inherit;
     }
     body.light select { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
     .phase-readout {
-      font-size: 0.88rem;
+      font-size: 1.04rem;
       color: #7070a0;
       min-width: 90px;
       text-align: center;
@@ -144,12 +144,12 @@
       flex-wrap: wrap;
       margin-bottom: 0.6rem;
     }
-    .info-grid .item { font-size: 0.92rem; }
+    .info-grid .item { font-size: 1.09rem; }
     .info-grid .lbl { color: #7070a0; margin-left: 0.3rem; }
     body.light .info-grid .lbl { color: #5555aa; }
     .info-grid .val { font-weight: bold; }
     #star-desc {
-      font-size: 0.92rem;
+      font-size: 1.09rem;
       color: #a0a0c0;
       line-height: 1.6;
     }
@@ -158,7 +158,7 @@
     footer {
       text-align: center;
       padding: 0.9rem;
-      font-size: 0.88rem;
+      font-size: 1.04rem;
       color: #7070a0;
       border-top: 1px solid #1e1e3e;
     }
@@ -437,21 +437,21 @@ function drawAlgol(ctx, ph, w, h, dark) {
   const d0  = Math.min(phN, 1 - phN);
   const d05 = Math.abs(phN - 0.5);
   const txtC = dark ? 'rgba(220,225,255,0.85)' : 'rgba(30,30,100,0.85)';
-  ctx.fillStyle = txtC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
   const t = I18N[lang];
   if (d0 < 0.048)  ctx.fillText(t.primaryEcl,   cx, h - 14);
   else if (d05 < 0.048) ctx.fillText(t.secondaryEcl, cx, h - 14);
 
   // Star labels
   const lbl = dark ? 'rgba(190,200,255,0.6)' : 'rgba(40,40,120,0.6)';
-  ctx.fillStyle = lbl; ctx.font = '11px Arial';
+  ctx.fillStyle = lbl; ctx.font = '13px Arial';
   ctx.textAlign = 'left';  ctx.fillText('A (B8V)', Ax + rA + 4, Ay + 4);
   ctx.textAlign = 'right'; ctx.fillText('B (K2IV)', Bx - rB - 4, By + 4);
 
   // Observer arrow at bottom
   const arrowY = h - 38;
   ctx.fillStyle = dark ? 'rgba(140,150,210,0.5)' : 'rgba(80,90,160,0.5)';
-  ctx.font = '10px Arial'; ctx.textAlign = 'center';
+  ctx.font = '12px Arial'; ctx.textAlign = 'center';
   ctx.fillText(lang === 'he' ? '← צופה' : 'Observer ←', cx, arrowY);
 }
 
@@ -513,12 +513,12 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   // State label
   const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
   const t = I18N[lang];
-  ctx.fillStyle = txtC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
   ctx.fillText(isContracting ? t.contracting : t.expanding, cx, h - 14);
 
   // Avg size label
   const lblC = dark ? 'rgba(140,140,200,0.5)' : 'rgba(80,80,160,0.5)';
-  ctx.fillStyle = lblC; ctx.font = '10px Arial';
+  ctx.fillStyle = lblC; ctx.font = '12px Arial';
   ctx.fillText(lang === 'he' ? '— גודל ממוצע' : '— average size', cx + avgR + 5, cy + 3);
 }
 
@@ -570,7 +570,7 @@ function drawMira(ctx, ph, w, h, dark) {
   // Naked-eye / binoculars / camera label
   const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
   const t = I18N[lang];
-  ctx.fillStyle = txtC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
   let visLabel;
   if (mag < 6.5)       visLabel = t.visibleNaked;
   else if (mag < 9.5)  visLabel = t.binoOnly;
@@ -579,7 +579,7 @@ function drawMira(ctx, ph, w, h, dark) {
 
   // Magnitude readout on canvas
   const lblC = dark ? 'rgba(200,210,240,0.7)' : 'rgba(40,40,120,0.7)';
-  ctx.fillStyle = lblC; ctx.font = 'bold 13px Arial';
+  ctx.fillStyle = lblC; ctx.font = 'bold 15px Arial';
   ctx.fillText(`m = ${mag.toFixed(1)}`, cx, 22);
 }
 
@@ -651,7 +651,7 @@ function drawLightCurve(ctx, ph, w, h, dark, starKey) {
   ctx.fillStyle = '#ffffff'; ctx.fill();
 
   // Axes
-  ctx.fillStyle = axC; ctx.font = '11px Arial';
+  ctx.fillStyle = axC; ctx.font = '13px Arial';
   // X ticks
   ctx.textAlign = 'center';
   for (const p of [0, 0.2, 0.4, 0.6, 0.8, 1.0]) {
@@ -664,14 +664,14 @@ function drawLightCurve(ctx, ph, w, h, dark, starKey) {
     ctx.fillText(m.toFixed(step < 1 ? 1 : 0), mg.l - 5, toY(m) + 4);
   }
   // Axis labels
-  ctx.fillStyle = axC; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = axC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
   ctx.fillText(t.curveAxisX, mg.l + pw/2, h - 4);
   ctx.save(); ctx.translate(13, mg.t + pph/2); ctx.rotate(-Math.PI/2);
   ctx.fillText(t.curveAxisY, 0, 0); ctx.restore();
 
   // Magnitude readout next to dot
   ctx.fillStyle = dark ? 'rgba(210,230,255,0.9)' : 'rgba(20,20,100,0.9)';
-  ctx.font = 'bold 11px Arial';
+  ctx.font = 'bold 13px Arial';
   const lblX = cx2 + (cx2 > mg.l + pw * 0.75 ? -8 : 8);
   ctx.textAlign = cx2 > mg.l + pw * 0.75 ? 'right' : 'left';
   ctx.fillText(`m=${curMag.toFixed(2)}`, lblX, cy2 - 10);

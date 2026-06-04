@@ -38,7 +38,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
-      font-size: 1.08rem;
+      font-size: 1.27rem;
       line-height: 1.65;
       margin: 0;
       padding: 16px;
@@ -58,12 +58,12 @@
     }
     h1 {
       color: var(--heading);
-      font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+      font-size: clamp(1.53rem, 4.5vw, 2.48rem);
       margin: 0 0 4px;
     }
     .subtitle {
       color: var(--note);
-      font-size: clamp(.88rem, 2vw, 1.0rem);
+      font-size: clamp(1.04rem, 2vw, 1.18rem);
       margin: 0 0 14px;
     }
     .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -72,7 +72,7 @@
       color: var(--btn-txt);
       border: none;
       padding: 9px 20px;
-      font-size: 15px;
+      font-size: 18px;
       font-weight: bold;
       border-radius: 22px;
       cursor: pointer;
@@ -125,7 +125,7 @@
       border: none;
       border-radius: 16px;
       padding: 5px 15px;
-      font-size: 14px;
+      font-size: 17px;
       cursor: pointer;
       font-weight: bold;
       white-space: nowrap;
@@ -137,7 +137,7 @@
       flex: 1;
       min-width: 120px;
     }
-    .speed-wrap label { font-size: 13px; color: var(--note); white-space: nowrap; }
+    .speed-wrap label { font-size: 15px; color: var(--note); white-space: nowrap; }
     .speed-wrap input[type=range] { flex: 1; accent-color: var(--accent); }
 
     /* ── Info panel ── */
@@ -154,15 +154,15 @@
       border-bottom: 1px solid var(--sec-bdr);
       margin-bottom: 14px;
     }
-    .dist-label { font-size: 0.92rem; color: var(--note); margin-bottom: 2px; }
+    .dist-label { font-size: 1.09rem; color: var(--note); margin-bottom: 2px; }
     .dist-number {
-      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-size: clamp(2.36rem, 6vw, 3.78rem);
       font-weight: bold;
       color: var(--accent);
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
-    .dist-unit { font-size: 1rem; color: var(--note); }
+    .dist-unit { font-size: 1.18rem; color: var(--note); }
     .dist-bar-wrap {
       margin: 8px 0 4px;
       position: relative;
@@ -180,7 +180,7 @@
     .dist-range {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.97rem;
       color: var(--note);
       margin-bottom: 4px;
     }
@@ -191,7 +191,7 @@
       align-items: baseline;
       padding: 5px 0;
       border-bottom: 1px solid var(--sec-bdr);
-      font-size: 0.95rem;
+      font-size: 1.12rem;
       gap: 8px;
     }
     .info-row:last-child { border-bottom: none; }
@@ -202,7 +202,7 @@
       display: inline-block;
       background: var(--accent);
       color: var(--btn-txt);
-      font-size: 0.82rem;
+      font-size: 0.97rem;
       font-weight: bold;
       padding: 2px 10px;
       border-radius: 10px;
@@ -212,7 +212,7 @@
       display: inline-block;
       background: var(--note);
       color: var(--btn-txt);
-      font-size: 0.82rem;
+      font-size: 0.97rem;
       font-weight: bold;
       padding: 2px 10px;
       border-radius: 10px;
@@ -230,7 +230,7 @@
     }
     #timelineSection h2 {
       color: var(--accent);
-      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      font-size: clamp(1.18rem, 2.5vw, 1.53rem);
       margin: 0 0 10px;
     }
     #timelineCanvas {
@@ -244,7 +244,7 @@
       gap: 14px;
       flex-wrap: wrap;
       margin-top: 8px;
-      font-size: 0.88rem;
+      font-size: 1.04rem;
       color: var(--note);
     }
     .leg-dot {
@@ -268,12 +268,12 @@
     }
     .exp-title {
       color: var(--accent);
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      font-size: clamp(1.18rem, 2.5vw, 1.42rem);
       margin: 0 0 10px;
     }
     .explain-card p {
       margin: 0;
-      font-size: 0.97rem;
+      font-size: 1.14rem;
       line-height: 1.75;
       color: var(--text);
     }
@@ -287,7 +287,7 @@
       padding-top: 16px;
       border-top: 1px solid var(--sec-bdr);
       color: var(--note);
-      font-size: 0.88rem;
+      font-size: 1.04rem;
     }
     footer a { color: var(--accent2); }
   </style>
@@ -314,9 +314,9 @@
       <div class="speed-wrap">
         <label id="speedLabel">מהירות:</label>
         <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
-        <span id="speedDisp" style="font-size:13px;color:var(--note);min-width:60px">30 יום/ש׳</span>
+        <span id="speedDisp" style="font-size:15px;color:var(--note);min-width:60px">30 יום/ש׳</span>
       </div>
-      <button class="pause-btn" id="todayBtn" onclick="jumpToToday()" style="font-size:13px;">📅</button>
+      <button class="pause-btn" id="todayBtn" onclick="jumpToToday()" style="font-size:15px;">📅</button>
     </div>
   </div>
 
@@ -870,7 +870,7 @@ function drawOrrery() {
   const mlx = (ex + mx) / 2, mly = (ey + my) / 2;
   const t = T[lang];
   const labelText = distMkm.toFixed(1) + (lang === 'he' ? ' מיל׳ ק״מ' : 'M km');
-  octx.font = 'bold 13px sans-serif';
+  octx.font = 'bold 15px sans-serif';
   const tw = octx.measureText(labelText).width;
   octx.fillStyle = dark ? 'rgba(20,30,50,0.75)' : 'rgba(255,255,255,0.8)';
   octx.fillRect(mlx - tw/2 - 5, mly - 11, tw + 10, 18);
@@ -932,7 +932,7 @@ function drawPlanet(ctx, x, y, r, col1, col2, emoji, dark) {
 }
 
 function drawPlanetLabel(ctx, x, y, text, color) {
-  ctx.font = '12px sans-serif';
+  ctx.font = '14px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = color;
@@ -1014,7 +1014,7 @@ function drawTimeline() {
   tlctx.stroke();
 
   // Decade tick marks + labels
-  tlctx.font = '12px sans-serif';
+  tlctx.font = '14px sans-serif';
   tlctx.textAlign = 'center';
   tlctx.textBaseline = 'top';
   tlctx.fillStyle = textClr;
@@ -1055,7 +1055,7 @@ function drawTimeline() {
 
     // Distance label for notable ones
     if (opp.distMkm < 58 || opp.distMkm > 100) {
-      tlctx.font = 'bold 10px sans-serif';
+      tlctx.font = 'bold 12px sans-serif';
       tlctx.textAlign = 'center';
       tlctx.textBaseline = 'bottom';
       tlctx.fillStyle = col;

@@ -50,7 +50,7 @@
         }
 
         h1 {
-            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-size: clamp(1.77rem, 5vw, 2.95rem);
             margin-bottom: 0.5rem;
         }
 
@@ -68,7 +68,7 @@
             color: white;
             border-radius: 0.5rem;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             transition: all 0.3s;
         }
 
@@ -94,7 +94,7 @@
 
         .language-toggle button {
             padding: 0.5rem 1rem;
-            font-size: 0.9rem;
+            font-size: 1.06rem;
         }
 
         .language-toggle button.active {
@@ -144,13 +144,13 @@
         }
 
         .simulation-title {
-            font-size: 1.25rem;
+            font-size: 1.47rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
         }
 
         .observer-desc {
-            font-size: 0.88rem;
+            font-size: 1.04rem;
             color: var(--text-color);
             opacity: 0.7;
             line-height: 1.5;
@@ -184,7 +184,7 @@
         }
 
         label {
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             font-weight: 500;
         }
 
@@ -196,7 +196,7 @@
             border-radius: 0.4rem;
             background: var(--bg-color);
             color: var(--text-color);
-            font-size: 0.95rem;
+            font-size: 1.12rem;
         }
 
         input[type="range"] {
@@ -208,7 +208,7 @@
             border: 1px solid var(--border-color);
             border-radius: 0.4rem;
             padding: 1rem;
-            font-size: 0.9rem;
+            font-size: 1.06rem;
             line-height: 1.6;
         }
 
@@ -275,12 +275,12 @@
             border-radius: 0.75rem;
             border-left: 4px solid var(--accent-color);
             line-height: 1.8;
-            font-size: 1rem;
+            font-size: 1.18rem;
         }
 
         .explanation h3 {
             margin-bottom: 0.75rem;
-            font-size: 1.1rem;
+            font-size: 1.3rem;
         }
 
         .explanation p {
@@ -309,7 +309,7 @@
             background: var(--canvas-bg);
             border: 1px solid var(--border-color);
             border-radius: 0.5rem;
-            font-size: 0.85rem;
+            font-size: 1rem;
             text-align: center;
         }
 
@@ -324,7 +324,7 @@
             }
 
             .simulation-title {
-                font-size: 1.1rem;
+                font-size: 1.3rem;
             }
 
             canvas {
@@ -699,7 +699,7 @@
                 ctx.stroke();
             }
             ctx.fillStyle = isDark ? '#FDB813' : '#cc8800';
-            ctx.font = 'bold 11px sans-serif';
+            ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(document.body.classList.contains('he') ? 'שמש' : 'Sun', cx, cy + 32);
 
@@ -758,7 +758,7 @@
                 // N label
                 const nLabel = earthToScreen(ex, ey, 0, -(R + 10), AXIS_TILT);
                 ctx.fillStyle = '#22c55e';
-                ctx.font = 'bold 10px sans-serif';
+                ctx.font = 'bold 12px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('N', nLabel.x, nLabel.y);
 
@@ -817,13 +817,13 @@
                 else                               { lbx = ex;           lby = ey - R - 30; }
 
                 ctx.textAlign = 'center';
-                ctx.font = 'bold 12px sans-serif';
+                ctx.font = 'bold 14px sans-serif';
                 ctx.fillStyle = phase.color;
                 ctx.fillText(mainLabel, lbx, lby);
-                ctx.font = '10px sans-serif';
+                ctx.font = '12px sans-serif';
                 ctx.fillStyle = isDark ? '#ccc' : '#444';
                 ctx.fillText(phase.date, lbx, lby + 14);
-                ctx.font = 'bold 11px sans-serif';
+                ctx.font = 'bold 13px sans-serif';
                 ctx.fillStyle = isDark ? '#FFD700' : '#cc7700';
                 const altLabel = isHe ? `גובה צהריים: ${alt.toFixed(1)}°` : `noon: ${alt.toFixed(1)}°`;
                 ctx.fillText(altLabel, lbx, lby + 27);
@@ -835,7 +835,7 @@
                 ? `צופה ב־${Math.abs(currentLatitude)}${latSym} — ציר כדור הארץ תמיד מצביע לאותו כיוון`
                 : `Observer at ${Math.abs(currentLatitude)}${latSym}  —  Earth's axis always points the same direction`;
             ctx.fillStyle = isDark ? '#777' : '#aaa';
-            ctx.font = '10px sans-serif';
+            ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(footer, W / 2, H - 10);
         }
@@ -899,7 +899,7 @@
                 ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + pW, y); ctx.stroke();
                 ctx.fillStyle = isDark ? '#505060' : '#99aacc';
-                ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+                ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
                 ctx.fillText(alt + '°', mL - 5, y + 4);
             });
             ctx.setLineDash([]);
@@ -918,7 +918,7 @@
                 ctx.beginPath(); ctx.moveTo(x, mT); ctx.lineTo(x, horizY); ctx.stroke();
                 ctx.setLineDash([]);
                 ctx.fillStyle = isDark ? '#aaa' : '#445';
-                ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+                ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(label, x, horizY + 18);
             });
 
@@ -931,7 +931,7 @@
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(mL, horizY); ctx.lineTo(mL + pW, horizY); ctx.stroke();
             ctx.fillStyle = isDark ? '#556' : '#aab';
-            ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+            ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(isHe ? 'אופק →' : 'Horizon →', mL + 4, horizY - 4);
 
             // ── Sun path arcs ──
@@ -989,7 +989,7 @@
                     // Label below the below-horizon arc
                     const ly = Math.min(toY(nAlt) + 16, H - mB + 4);
                     const label = isHe ? `${dateInfo.heLabel}: לילה קוטבי` : `${dateInfo.enLabel}: Polar Night`;
-                    ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+                    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillStyle = dateInfo.color;
                     ctx.globalAlpha = 0.75;
                     ctx.fillText(label, lx, ly);
@@ -997,7 +997,7 @@
                 } else if (nAlt > 2) {
                     // Label above the arc peak
                     const ly = toY(nAlt) - 9;
-                    ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
                     ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)';
                     ctx.lineWidth = 3;
                     ctx.strokeText(isHe ? dateInfo.heLabel : dateInfo.enLabel, lx, ly);
@@ -1012,7 +1012,7 @@
                             if (altitude < minAlt) { minAlt = altitude; minAz = azimuth; }
                         }
                         const mx = toX(minAz), my = toY(minAlt) + 13;
-                        ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+                        ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
                         ctx.fillStyle = dateInfo.color;
                         ctx.globalAlpha = 0.7;
                         ctx.fillText(isHe ? '☀ שמש חצות' : '☀ Midnight Sun', mx, my);
@@ -1039,13 +1039,13 @@
             ctx.translate(13, mT + pH / 2);
             ctx.rotate(-Math.PI / 2);
             ctx.fillStyle = isDark ? '#505060' : '#99aacc';
-            ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+            ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(isHe ? 'גובה' : 'Altitude', 0, 0);
             ctx.restore();
 
             // ── 0° horizon label ──
             ctx.fillStyle = isDark ? '#505060' : '#99aacc';
-            ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+            ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
             ctx.fillText('0°', mL - 5, horizY + 4);
         }
 

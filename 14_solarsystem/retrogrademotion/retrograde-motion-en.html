@@ -37,17 +37,17 @@
             font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
             line-height: 1.65; margin: 0; padding: 20px;
             transition: background-color .4s, color .4s;
-            font-size: 1.08rem;
+            font-size: 1.27rem;
         }
         header {
             text-align: center; margin-bottom: 22px;
             padding-bottom: 16px; border-bottom: 2px solid var(--card-bdr);
         }
-        h1 { color: var(--heading); font-size: clamp(1.3rem,4vw,2rem); margin: 0 0 10px; }
-        .subtitle { color: var(--note); font-size: 0.95rem; margin: 0 0 12px; }
+        h1 { color: var(--heading); font-size: clamp(1.53rem,4vw,2.36rem); margin: 0 0 10px; }
+        .subtitle { color: var(--note); font-size: 1.12rem; margin: 0 0 12px; }
         .ctrl-btn {
             background: var(--btn-bg); color: var(--btn-txt);
-            border: none; padding: 9px 20px; font-size: 15px;
+            border: none; padding: 9px 20px; font-size: 18px;
             font-weight: bold; border-radius: 22px; cursor: pointer;
             transition: all .25s;
         }
@@ -63,7 +63,7 @@
         /* Section titles */
         .sec-title {
             color: var(--accent);
-            font-size: clamp(1.0rem, 2.5vw, 1.15rem);
+            font-size: clamp(1.18rem, 2.5vw, 1.36rem);
             margin: 20px 0 8px;
             padding-bottom: 6px;
             border-bottom: 1px solid var(--card-bdr);
@@ -76,11 +76,11 @@
             border: 1px solid var(--card-bdr); margin-bottom: 14px;
         }
         #phase-label {
-            font-size: 1.15rem; font-weight: bold; transition: color .3s;
+            font-size: 1.36rem; font-weight: bold; transition: color .3s;
         }
         #phase-label.retro { color: var(--retro-c); }
         #phase-label.pro   { color: var(--accent); }
-        #time-info { font-size: 0.9rem; color: var(--note); margin-top: 3px; }
+        #time-info { font-size: 1.06rem; color: var(--note); margin-top: 3px; }
 
         /* Compare row — heliocentric & geocentric side by side */
         #compare-row {
@@ -91,7 +91,7 @@
         }
         .compare-panel { display: flex; flex-direction: column; }
         .panel-lbl {
-            text-align: center; font-size: 0.88rem;
+            text-align: center; font-size: 1.04rem;
             color: var(--note); font-weight: 600; margin-bottom: 5px;
         }
 
@@ -116,7 +116,7 @@
         }
         .speed-wrap {
             display: flex; align-items: center; gap: 8px;
-            font-size: 0.9rem; color: var(--note);
+            font-size: 1.06rem; color: var(--note);
         }
         input[type=range] { width: 90px; cursor: pointer; accent-color: var(--accent); }
 
@@ -124,10 +124,10 @@
         #expl {
             background: var(--card-bg); border: 1px solid var(--card-bdr);
             border-radius: 12px; padding: 18px 22px;
-            font-size: 0.95rem; line-height: 1.75;
+            font-size: 1.12rem; line-height: 1.75;
         }
         #expl h2 {
-            color: var(--accent); font-size: clamp(1.05rem,2.5vw,1.2rem);
+            color: var(--accent); font-size: clamp(1.24rem,2.5vw,1.42rem);
             margin: 0 0 10px;
         }
         #expl ul { margin: 8px 0 0; padding-inline-start: 22px; }
@@ -135,7 +135,7 @@
 
         footer {
             text-align: center; margin-top: 32px; padding-top: 14px;
-            border-top: 1px solid var(--card-bdr); font-size: .8rem; opacity: .6;
+            border-top: 1px solid var(--card-bdr); font-size: 0.94rem; opacity: .6;
         }
         footer a { color: var(--accent); }
 
@@ -448,7 +448,7 @@ function drawOrbital() {
     octx.beginPath(); octx.arc(ex,ey,7,0,Math.PI*2); octx.fillStyle=earthC; octx.fill();
     octx.beginPath(); octx.arc(mx,my,6,0,Math.PI*2); octx.fillStyle=marsC; octx.fill();
 
-    octx.font=`bold 14px 'Segoe UI', sans-serif`;
+    octx.font=`bold 17px 'Segoe UI', sans-serif`;
     octx.fillStyle=sunC; octx.textAlign='center'; octx.fillText('Sun', cx, cy+26);
     function lbl(text,px,py,c) {
         octx.fillStyle=c; octx.textAlign=px>cx?'left':'right';
@@ -456,7 +456,7 @@ function drawOrbital() {
     }
     lbl('Earth', ex, ey, earthC);
     lbl('Mars',  mx, my, marsC);
-    octx.fillStyle=starC; octx.font='12px sans-serif'; octx.textAlign='center';
+    octx.fillStyle=starC; octx.font='14px sans-serif'; octx.textAlign='center';
     octx.fillText('Distant stars', cx, cy-bgR+15);
 
     phasePill(octx, W, H, dk);
@@ -496,7 +496,7 @@ function drawGeo() {
     gctx.setLineDash([5,6]); gctx.stroke(); gctx.setLineDash([]);
 
     // Deferent label
-    gctx.fillStyle=defC; gctx.font='11px sans-serif'; gctx.textAlign='center';
+    gctx.fillStyle=defC; gctx.font='13px sans-serif'; gctx.textAlign='center';
     gctx.fillText('Deferent', cx, cy - R_M*geoScale + 13);
 
     // Geo trail
@@ -538,7 +538,7 @@ function drawGeo() {
     // Epicycle label (placed outside the circle away from centre)
     const eAngleLabel = Math.atan2(epicY-cy, epicX-cx);
     const eLblR = R_E*geoScale + 14;
-    gctx.fillStyle=epicC; gctx.font='11px sans-serif'; gctx.textAlign='center';
+    gctx.fillStyle=epicC; gctx.font='13px sans-serif'; gctx.textAlign='center';
     gctx.fillText('Epicycle',
         epicX + Math.cos(eAngleLabel)*eLblR,
         epicY + Math.sin(eAngleLabel)*eLblR + 4);
@@ -557,7 +557,7 @@ function drawGeo() {
     gctx.beginPath(); gctx.arc(marsX, marsY, 6.5, 0, Math.PI*2); gctx.fillStyle=marsC; gctx.fill();
 
     // Labels
-    gctx.font=`bold 13px 'Segoe UI', sans-serif`;
+    gctx.font=`bold 15px 'Segoe UI', sans-serif`;
     gctx.fillStyle=lblC; gctx.textAlign='center'; gctx.fillText('Earth', cx, cy+24);
     gctx.fillStyle=marsC;
     gctx.textAlign = marsX>cx ? 'left' : 'right';
@@ -582,7 +582,7 @@ function drawSky() {
     sctx.strokeStyle=axisC; sctx.lineWidth=1; sctx.stroke();
 
     if (trail.length < 2) {
-        sctx.fillStyle=lblC; sctx.font='13px sans-serif';
+        sctx.fillStyle=lblC; sctx.font='15px sans-serif';
         sctx.textAlign='right'; sctx.fillText('East ◄', W-10, H/2-8);
         sctx.textAlign='left';  sctx.fillText('► West', 10, H/2-8);
         return;
@@ -644,7 +644,7 @@ function drawSky() {
         }
     }
 
-    sctx.fillStyle=marsC; sctx.font='bold 13px sans-serif';
+    sctx.fillStyle=marsC; sctx.font='bold 15px sans-serif';
     sctx.textAlign='center'; sctx.fillText('Mars', marsX, marsY+22);
 
     if (isRetro) {
@@ -653,12 +653,12 @@ function drawSky() {
         sctx.textAlign='center'; sctx.fillText('⟵ Retrograde', marsX, H*0.18);
     }
 
-    sctx.shadowBlur=0; sctx.fillStyle=lblC; sctx.font='13px sans-serif';
+    sctx.shadowBlur=0; sctx.fillStyle=lblC; sctx.font='15px sans-serif';
     sctx.textAlign='right'; sctx.fillText('East ◄', W-10, H-8);
     sctx.textAlign='left';  sctx.fillText('► West', 10, H-8);
-    sctx.fillStyle=axisC; sctx.font='11px sans-serif';
+    sctx.fillStyle=axisC; sctx.font='13px sans-serif';
     sctx.fillText('Ecliptic', 8, H/2-5);
-    sctx.fillStyle=lblC; sctx.font='13px sans-serif';
+    sctx.fillStyle=lblC; sctx.font='15px sans-serif';
     sctx.textAlign='right'; sctx.fillText('Apparent position of Mars against background stars', W-10, 16);
 
     const ly=H-22;

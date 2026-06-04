@@ -30,7 +30,7 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: var(--bg);
             color: var(--text);
-            font-size: 1.05rem;
+            font-size: 1.24rem;
             padding: 1rem;
             transition: background 0.3s, color 0.3s;
         }
@@ -50,8 +50,8 @@
             flex-wrap: wrap;
             gap: 0.75rem;
         }
-        h1 { font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1.2; }
-        .subtitle { font-size: 0.92rem; color: var(--muted); margin-top: 0.25rem; }
+        h1 { font-size: clamp(1.53rem, 4vw, 2.36rem); line-height: 1.2; }
+        .subtitle { font-size: 1.09rem; color: var(--muted); margin-top: 0.25rem; }
         .header-btns { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 
         /* ── Buttons ── */
@@ -60,7 +60,7 @@
             border: 2px solid var(--accent);
             border-radius: 0.45rem;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             transition: all 0.2s;
             background: transparent;
             color: var(--accent);
@@ -85,7 +85,7 @@
             padding: 0.9rem 1rem 0.75rem;
         }
         .panel-title {
-            font-size: clamp(1rem, 2vw, 1.15rem);
+            font-size: clamp(1.18rem, 2vw, 1.36rem);
             font-weight: 600;
             margin-bottom: 0.6rem;
         }
@@ -112,7 +112,7 @@
         }
         .slider-row:last-of-type { margin-bottom: 0.75rem; }
         .slabel {
-            font-size: 0.9rem;
+            font-size: 1.06rem;
             color: var(--muted);
             white-space: nowrap;
             min-width: 70px;
@@ -123,7 +123,7 @@
             cursor: pointer;
         }
         .sval {
-            font-size: 0.9rem;
+            font-size: 1.06rem;
             font-weight: 600;
             min-width: 52px;
             text-align: right;
@@ -146,8 +146,8 @@
             padding: 0.65rem 0.9rem;
             text-align: center;
         }
-        .info-lbl { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.25rem; }
-        .info-val { font-size: 1.25rem; font-weight: 700; }
+        .info-lbl { font-size: 1.04rem; color: var(--muted); margin-bottom: 0.25rem; }
+        .info-val { font-size: 1.47rem; font-weight: 700; }
 
         /* ── Explanation ── */
         .explanation {
@@ -155,17 +155,17 @@
             border: 1px solid var(--border);
             border-radius: 0.75rem;
             padding: 1.25rem 1.5rem;
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             line-height: 1.75;
             margin-bottom: 1.5rem;
         }
-        .explanation h3 { font-size: clamp(1rem, 2vw, 1.15rem); margin-bottom: 0.6rem; }
+        .explanation h3 { font-size: clamp(1.18rem, 2vw, 1.36rem); margin-bottom: 0.6rem; }
         .explanation p { margin-bottom: 0.65rem; }
         .explanation p:last-child { margin-bottom: 0; }
 
         footer {
             text-align: center;
-            font-size: 0.88rem;
+            font-size: 1.04rem;
             color: var(--muted);
             margin-top: 0.5rem;
         }
@@ -231,7 +231,7 @@
             <span class="en">↺ Reset</span>
             <span class="he">↺ אפס</span>
         </button>
-        <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.92rem;cursor:pointer;color:var(--text);">
+        <label style="display:flex;align-items:center;gap:0.4rem;font-size:1.09rem;cursor:pointer;color:var(--text);">
             <input type="checkbox" id="zenithCheck" onchange="render()" style="accent-color:var(--accent);width:15px;height:15px;cursor:pointer;">
             <span class="en">Show zenith line</span>
             <span class="he">הצג קו זניט</span>
@@ -417,7 +417,7 @@ function drawSky() {
 
     // Horizon label
     ctx.fillStyle = 'rgba(120,160,210,0.50)';
-    ctx.font = '11px sans-serif';
+    ctx.font = '13px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(lang === 'he' ? 'אופק' : 'Horizon', W - 10, horizY - 4);
 
@@ -457,7 +457,7 @@ function drawSky() {
         // Altitude label next to moon
         if (alt > 0.5) {
             ctx.fillStyle = `rgba(${mc.r},${mc.g},${mc.b},0.85)`;
-            ctx.font = 'bold 13px sans-serif';
+            ctx.font = 'bold 15px sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText(`${alt.toFixed(1)}°`, moonX + moonR + 7, moonY + 5);
 
@@ -529,7 +529,7 @@ function drawSky() {
             ctx.setLineDash([]);
             // "1×" label
             ctx.fillStyle = 'rgba(220,235,255,0.70)';
-            ctx.font = '9px sans-serif';
+            ctx.font = '11px sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText('1×', obsX + 3, (obsY + Cy - Ra) / 2 + 3);
         }
@@ -556,7 +556,7 @@ function drawSky() {
 
         // Caption
         ctx.fillStyle = 'rgba(160,185,230,0.70)';
-        ctx.font = '10px sans-serif';
+        ctx.font = '12px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(lang === 'he' ? 'מסלול דרך האטמוספרה' : 'Path through atmosphere', Cx, Cy + Ra + 16);
 
@@ -567,7 +567,7 @@ function drawSky() {
     const mins = Math.floor(currentTime);
     const secs = Math.floor((currentTime - mins) * 60);
     ctx.fillStyle = 'rgba(180,200,255,0.65)';
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`+${mins}:${String(secs).padStart(2,'0')}`, 12, 20);
 }
@@ -665,7 +665,7 @@ function drawZoom() {
         ctx.stroke();
         // Label at exit point
         ctx.fillStyle = 'rgba(160,175,220,0.35)';
-        ctx.font = '10px sans-serif';
+        ctx.font = '12px sans-serif';
         ctx.textAlign = gx < cx ? 'right' : 'left';
         ctx.fillText(lbl, gx + (gx < cx ? -4 : 4), gy - 4);
     });
@@ -682,7 +682,7 @@ function drawZoom() {
     ctx.setLineDash([]);
     // "1×" and "Zenith" labels
     ctx.fillStyle = 'rgba(200,220,255,0.65)';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('1×', obsX - 4, obsY - zenT / 2 + 4);
     ctx.fillText(lang === 'he' ? 'זניט' : 'Zenith', obsX - 4, obsY - zenT - 4);
@@ -719,7 +719,7 @@ function drawZoom() {
         const midX = (obsX + exitX) / 2 + 6;
         const midY = (obsY + exitY) / 2 - 8;
         ctx.fillStyle = css(mc);
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 15px sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(`${am.toFixed(1)}×`, midX, midY);
 
@@ -733,7 +733,7 @@ function drawZoom() {
         // Angle label
         const midA = Math.PI - altRad / 2;
         ctx.fillStyle = 'rgba(255,255,200,0.80)';
-        ctx.font = '11px sans-serif';
+        ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`${alt.toFixed(1)}°`,
             obsX + (arcR + 12) * Math.cos(midA),
@@ -747,7 +747,7 @@ function drawZoom() {
     ctx.beginPath(); ctx.arc(obsX, obsY, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     // ── Static labels ──
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
 
     // Space label (top-right)
     ctx.fillStyle = 'rgba(180,200,255,0.40)';
@@ -767,11 +767,11 @@ function drawZoom() {
 
     // Airmass readout (top-left)
     ctx.fillStyle = 'rgba(180,200,255,0.60)';
-    ctx.font = '12px sans-serif';
+    ctx.font = '14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(lang === 'he' ? 'מסת אוויר:' : 'Airmass:', 10, 22);
     ctx.fillStyle = css(mc);
-    ctx.font = 'bold 26px sans-serif';
+    ctx.font = 'bold 31px sans-serif';
     ctx.fillText(alt >= 0.15 ? `${am.toFixed(1)}×` : '—', 10, 48);
 
     // ── Comparison bars ──
@@ -786,7 +786,7 @@ function drawZoom() {
 
     // Title
     ctx.fillStyle = 'rgba(180,200,255,0.60)';
-    ctx.font = '11px sans-serif';
+    ctx.font = '13px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(lang === 'he' ? 'השוואת מסלול:' : 'Path comparison:', barX, barsTop + 13);
 
@@ -795,7 +795,7 @@ function drawZoom() {
     ctx.fillStyle = 'rgba(200,215,255,0.50)';
     ctx.fillRect(barX, zenBarY, unit, barHt);
     ctx.fillStyle = 'rgba(200,215,255,0.75)';
-    ctx.font = '11px sans-serif';
+    ctx.font = '13px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(lang === 'he' ? 'זניט (1×)' : 'Zenith (1×)', barX + unit + 6, zenBarY + 12);
 
@@ -812,7 +812,7 @@ function drawZoom() {
         ? `כעת (${am.toFixed(1)}×)${overLabel}`
         : `Now (${am.toFixed(1)}×)${overLabel}`;
     ctx.fillStyle = css(mc);
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(currLbl, barX + Math.min(currBarW, barMaxW - 95) + 6, currBarY + 12);
 
@@ -822,7 +822,7 @@ function drawZoom() {
             ? `המסלול ארוך פי ${am.toFixed(1)} מהזניט`
             : `Path is ${am.toFixed(1)}× longer than zenith`;
         ctx.fillStyle = css(mc);
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 14px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(callout, W / 2, currBarY + barHt + 16);
     }

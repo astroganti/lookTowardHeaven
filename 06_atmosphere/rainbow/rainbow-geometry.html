@@ -36,12 +36,12 @@
   header h1 {
     font-family: 'Spectral', serif;
     font-weight: 300;
-    font-size: 1.9rem;
+    font-size: 2.24rem;
     letter-spacing: 0.04em;
     color: #e8f4ff;
   }
   header h1 span { font-style: italic; color: var(--accent); }
-  header p { margin-top: 5px; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; }
+  header p { margin-top: 5px; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; }
 
   .lang-toggle {
     position: absolute;
@@ -55,7 +55,7 @@
     border: 1px solid var(--border);
     color: var(--muted);
     font-family: 'Space Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.89rem;
     padding: 6px 12px;
     border-radius: 5px;
     cursor: pointer;
@@ -83,7 +83,7 @@
     border-radius: 8px;
     padding: 10px 18px;
   }
-  .slider-wrap label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.07em; white-space: nowrap; }
+  .slider-wrap label { font-size: 0.83rem; color: var(--muted); letter-spacing: 0.07em; white-space: nowrap; }
   input[type=range] {
     -webkit-appearance: none;
     width: 220px; height: 4px;
@@ -95,7 +95,7 @@
     background: var(--accent); cursor: pointer;
     box-shadow: 0 0 8px rgba(246,166,35,0.5);
   }
-  #alt-display { font-size: 1.05rem; font-weight: 700; color: var(--accent); min-width: 48px; text-align: center; }
+  #alt-display { font-size: 1.24rem; font-weight: 700; color: var(--accent); min-width: 48px; text-align: center; }
 
   .zoom-wrap {
     display: flex;
@@ -106,7 +106,7 @@
     border-radius: 8px;
     padding: 10px 14px;
   }
-  .zoom-wrap span { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; margin-right: 4px; }
+  .zoom-wrap span { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; margin-right: 4px; }
   body.he .zoom-wrap span { margin-right: 0; margin-left: 4px; }
 
   .zbtn {
@@ -114,7 +114,7 @@
     border: 1px solid var(--border);
     color: var(--muted);
     font-family: 'Space Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.85rem;
     padding: 4px 10px;
     border-radius: 4px;
     cursor: pointer;
@@ -135,7 +135,7 @@
     border: 1px solid var(--border);
     border-radius: 5px;
     padding: 5px 12px;
-    font-size: 0.67rem;
+    font-size: 0.79rem;
     letter-spacing: 0.05em;
     color: var(--muted);
   }
@@ -166,7 +166,7 @@
     overflow: hidden;
   }
   .panel-title {
-    font-size: 0.62rem;
+    font-size: 0.73rem;
     letter-spacing: 0.11em;
     text-transform: uppercase;
     color: var(--muted);
@@ -192,7 +192,7 @@
   }
 
   .explanation-section h3 {
-    font-size: 0.8rem;
+    font-size: 0.94rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--accent);
@@ -201,7 +201,7 @@
   }
 
   .explanation-section p {
-    font-size: 0.75rem;
+    font-size: 0.89rem;
     color: #a8c8d8;
     margin-bottom: 10px;
     font-family: 'Noto Sans Hebrew', 'Space Mono', monospace;
@@ -220,7 +220,7 @@
   footer {
     text-align: center;
     margin-top: 28px;
-    font-size: 0.6rem;
+    font-size: 0.71rem;
     color: var(--muted);
     letter-spacing: 0.08em;
   }
@@ -536,7 +536,7 @@ function drawObserverSmall(ctx, x, y) {
   ctx.moveTo(x, y - 6); ctx.lineTo(x - 3, y);
   ctx.moveTo(x, y - 6); ctx.lineTo(x + 3, y);
   ctx.stroke();
-  ctx.fillStyle = '#6a8aaa'; ctx.font = '8px Space Mono';
+  ctx.fillStyle = '#6a8aaa'; ctx.font = '9px Space Mono';
   ctx.textAlign = 'center';
   ctx.fillText(currentLang === 'he' ? 'צופה' : 'observer', x, y + 7);
   ctx.textAlign = 'left';
@@ -585,14 +585,14 @@ function drawScene(sunAltDeg) {
     ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.15)';
-    ctx.font = '9px Space Mono';
+    ctx.font = '11px Space Mono';
     ctx.fillText(a + '°', 5, y - 2);
   }
   ctx.setLineDash([]);
 
   ctx.strokeStyle = '#4a7a4a'; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(W, HY); ctx.stroke();
-  ctx.fillStyle = '#6aaa6a'; ctx.font = 'bold 11px Space Mono';
+  ctx.fillStyle = '#6aaa6a'; ctx.font = 'bold 13px Space Mono';
   ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, HY - 6);
   ctx.strokeStyle = '#4a7a4a'; ctx.lineWidth = 2;
   for (let x = 0; x < W; x += 40) {
@@ -617,7 +617,7 @@ function drawScene(sunAltDeg) {
   ctx.fillStyle = '#ffffe0';
   ctx.beginPath(); ctx.arc(SX, SY, 8, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = '#f6a623'; ctx.font = '10px Space Mono';
+  ctx.fillStyle = '#f6a623'; ctx.font = '12px Space Mono';
   ctx.fillText('☉ ' + sunAltDeg.toFixed(1) + '°', SX - 18, SY - 14);
 
   const axEnd = 200;
@@ -637,7 +637,7 @@ function drawScene(sunAltDeg) {
   ctx.moveTo(asPX, asPY - 5); ctx.lineTo(asPX, asPY + 5);
   ctx.stroke();
   if (asPY < H - 10) {
-    ctx.fillStyle = 'rgba(100,150,255,0.5)'; ctx.font = '9px Space Mono';
+    ctx.fillStyle = 'rgba(100,150,255,0.5)'; ctx.font = '11px Space Mono';
     ctx.fillText(currentLang === 'he' ? 'נקודת מול השמש' : 'anti-solar', asPX + 7, asPY + 3);
   }
 
@@ -719,13 +719,13 @@ function drawScene(sunAltDeg) {
     ctx.setLineDash([2, 5]);
     ctx.beginPath(); ctx.moveTo(rcx, topY); ctx.lineTo(rcx + 70, topY); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#f6a623'; ctx.font = '9px Space Mono';
+    ctx.fillStyle = '#f6a623'; ctx.font = '11px Space Mono';
     ctx.fillText((currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + topAlt.toFixed(1) + '°', rcx + 73, topY + 3);
   }
 
   ctx.save();
   ctx.fillStyle = 'rgba(120,160,200,0.55)';
-  ctx.font = '8px Space Mono';
+  ctx.font = '9px Space Mono';
   ctx.textAlign = 'center';
   if (currentLang === 'he') {
     ctx.fillText('הערה: זווית הקשת (42° מנקודת מול השמש) קבועה בפיזיקה.',W / 2, H - 28);
@@ -773,7 +773,7 @@ function drawScene(sunAltDeg) {
   ctx.setLineDash([]);
   if (topAlt > 5) {
     const midA = (clipA1 + clipA2) / 2;
-    ctx.fillStyle = 'rgba(246,166,35,0.6)'; ctx.font = '9px Space Mono';
+    ctx.fillStyle = 'rgba(246,166,35,0.6)'; ctx.font = '11px Space Mono';
     ctx.fillText('42° (primary)', OX + (arcR + 7) * Math.cos(midA) - 30, OY + (arcR + 7) * Math.sin(midA) + 3);
   }
 
@@ -788,7 +788,7 @@ function drawScene(sunAltDeg) {
       const clipA2_sec = Math.min(0, a2_sec);
       if (clipA1_sec < clipA2_sec) {
         const midA_sec = (clipA1_sec + clipA2_sec) / 2;
-        ctx.fillStyle = 'rgba(200,150,100,0.7)'; ctx.font = '8px Space Mono';
+        ctx.fillStyle = 'rgba(200,150,100,0.7)'; ctx.font = '9px Space Mono';
         ctx.fillText('52° (secondary)', OX + (arcR + 50) * Math.cos(midA_sec) - 40, OY + (arcR + 50) * Math.sin(midA_sec) + 3);
       }
     }
@@ -802,7 +802,7 @@ function drawScene(sunAltDeg) {
   ctx.setLineDash([]); ctx.globalAlpha = 1;
   if (sunAltDeg > 3) {
     const ma = -Math.PI - sunAlt / 2;
-    ctx.fillStyle = '#f6a623'; ctx.font = '9px Space Mono';
+    ctx.fillStyle = '#f6a623'; ctx.font = '11px Space Mono';
     ctx.fillText(sunAltDeg.toFixed(0) + '°', OX + 48 * Math.cos(ma) - 10, OY + 48 * Math.sin(ma));
   }
 
@@ -814,31 +814,31 @@ function drawScene(sunAltDeg) {
   ctx.moveTo(OX, OY - 8); ctx.lineTo(OX - 4, OY);
   ctx.moveTo(OX, OY - 8); ctx.lineTo(OX + 4, OY);
   ctx.stroke();
-  ctx.fillStyle = '#5a7090'; ctx.font = '9px Space Mono';
+  ctx.fillStyle = '#5a7090'; ctx.font = '11px Space Mono';
   ctx.textAlign = 'center';
   ctx.fillText(currentLang === 'he' ? 'צופה' : 'observer', OX, OY + 11);
   ctx.textAlign = 'left';
 
   if (!visible) {
     ctx.fillStyle = 'rgba(220,80,80,0.95)';
-    ctx.font = 'bold 13px Space Mono';
+    ctx.font = 'bold 15px Space Mono';
     ctx.textAlign = 'center';
     if (currentLang === 'he') {
       ctx.fillText('☼ השמש גבוהה מדי! ☼', W / 2, H * 0.28);
       ctx.fillStyle = 'rgba(220,60,60,0.85)';
-      ctx.font = 'bold 11px Space Mono';
+      ctx.font = 'bold 13px Space Mono';
       ctx.fillText('קשת הגשם היא לחלוטין מתחת לאופק', W / 2, H * 0.28 + 22);
       ctx.fillText('הצופה לא יכול לראות אותה מרמת הקרקע', W / 2, H * 0.28 + 37);
-      ctx.font = '9px Space Mono';
+      ctx.font = '11px Space Mono';
       ctx.fillStyle = 'rgba(180,100,100,0.8)';
       ctx.fillText('(כדי לראות קשת גשם כאשר שמש גבוהה, הצופה היה צריך להיות בבור עמוק)', W / 2, H * 0.28 + 52);
     } else {
       ctx.fillText('☼ Sun too high!  ☼', W / 2, H * 0.28);
       ctx.fillStyle = 'rgba(220,60,60,0.85)';
-      ctx.font = 'bold 11px Space Mono';
+      ctx.font = 'bold 13px Space Mono';
       ctx.fillText('Rainbow is entirely BELOW the horizon', W / 2, H * 0.28 + 22);
       ctx.fillText('Observer cannot see it from ground level', W / 2, H * 0.28 + 37);
-      ctx.font = '9px Space Mono';
+      ctx.font = '11px Space Mono';
       ctx.fillStyle = 'rgba(180,100,100,0.8)';
       ctx.fillText('(To see rainbow when sun is high, observer would need to be in a deep pit)', W / 2, H * 0.28 + 52);
     }
@@ -884,7 +884,7 @@ function drawDroplet(sunAltDeg) {
   ctx.lineTo(W, GROUND_Y);
   ctx.stroke();
   ctx.fillStyle = '#6aaa6a';
-  ctx.font = 'bold 10px Space Mono';
+  ctx.font = 'bold 12px Space Mono';
   ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, GROUND_Y - 5);
 
   const OBS_X = W * 0.15;
@@ -1018,7 +1018,7 @@ function drawDroplet(sunAltDeg) {
     const incAngle = vecAngle(-rayDX, -rayDY);
     angleArc(ctx, eX, eY, 22, inNormAngle_e, incAngle, '#f6a623');
     const ia = (inNormAngle_e + incAngle) / 2;
-    ctx.fillStyle = '#f6a623'; ctx.font = 'bold 9px Space Mono'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#f6a623'; ctx.font = 'bold 11px Space Mono'; ctx.textAlign = 'center';
     ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', eX + 33*Math.cos(ia), eY + 33*Math.sin(ia) + 3);
 
     const rfAngle = vecAngle(rfX, rfY);
@@ -1047,13 +1047,13 @@ function drawDroplet(sunAltDeg) {
     const dSec = traces[DES_IDX_SEC];
 
     // Labels for primary Descartes ray (yellow highlight)
-    ctx.fillStyle = '#ffe080'; ctx.font = 'bold 8px Space Mono';
+    ctx.fillStyle = '#ffe080'; ctx.font = 'bold 9px Space Mono';
     ctx.textAlign = 'center';
     ctx.fillText('PRIMARY', dPrim.eX - 12, dPrim.eY - 8);
     ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 12, dPrim.eY + 3);
 
     // Labels for secondary Descartes ray (orange highlight)
-    ctx.fillStyle = '#ff8844'; ctx.font = 'bold 8px Space Mono';
+    ctx.fillStyle = '#ff8844'; ctx.font = 'bold 9px Space Mono';
     ctx.fillText('SECONDARY', dSec.eX + 14, dSec.eY - 8);
     ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 14, dSec.eY + 3);
 
@@ -1091,7 +1091,7 @@ function drawDroplet(sunAltDeg) {
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = '#80b8d8'; ctx.font = '9px Space Mono';
+    ctx.fillStyle = '#80b8d8'; ctx.font = '11px Space Mono';
     ctx.fillText('↑ ' + Math.max(0, viewAngle).toFixed(1) + '° ' + (currentLang === 'he' ? 'גובה' : 'altitude'), OBS_X + arcR + 10, OBS_EYE_Y - 8);
 
     const obsLen = 70;
@@ -1103,7 +1103,7 @@ function drawDroplet(sunAltDeg) {
     ctx.beginPath(); ctx.moveTo(desTr.xX, desTr.xY); ctx.lineTo(obsEndX, obsEndY); ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#90d8e8'; ctx.font = 'bold 9px Space Mono';
+    ctx.fillStyle = '#90d8e8'; ctx.font = 'bold 11px Space Mono';
     ctx.textAlign = 'center';
     if (currentLang === 'he') {
       ctx.fillText('האור יוצא לכיוון', obsEndX, obsEndY - 8);
@@ -1130,7 +1130,7 @@ function drawDroplet(sunAltDeg) {
     ctx.globalAlpha = 0.7;
     arrow(ctx, rx, ry, ex2, ey2, '#ffe080', 1.5, 7);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#a0b8c8'; ctx.font = '9px Space Mono';
+    ctx.fillStyle = '#a0b8c8'; ctx.font = '11px Space Mono';
     ctx.save();
     ctx.translate(rx - 6, ry - 4);
     ctx.rotate(-sunAlt);
@@ -1142,20 +1142,20 @@ function drawDroplet(sunAltDeg) {
     ctx.restore();
   }
 
-  ctx.fillStyle = 'rgba(120,180,255,0.6)'; ctx.font = '9px Space Mono';
+  ctx.fillStyle = 'rgba(120,180,255,0.6)'; ctx.font = '11px Space Mono';
   ctx.textAlign = 'center';
   ctx.fillText(currentLang === 'he' ? 'טיפת מים (n = ' + N_WATER.toFixed(4) + ')' : 'Water droplet (n = ' + N_WATER.toFixed(4) + ')', CX, CY + R + 16);
 
-  ctx.fillStyle = 'rgba(200,220,240,0.65)'; ctx.font = '9px Space Mono';
+  ctx.fillStyle = 'rgba(200,220,240,0.65)'; ctx.font = '11px Space Mono';
   if (currentLang === 'he') {
     if (advancedMode) {
       ctx.fillText('קרן דקארט ראשית (PRIMARY, b/R≈0.862): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
       ctx.fillText('קרן דקארט משנית (SECONDARY, b/R≈0.97): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
-      ctx.font = '8px Space Mono';
+      ctx.font = '9px Space Mono';
       ctx.fillText('שתי קרניים שונות בגובהים שונים! הראשית: השתקפות אחת. המשנית: שתי השתקפויות = בהירה פי 10-100 פחות, צבעים הפוכים!', CX, H - 35);
     } else {
       ctx.fillText('קרן דקארט  i=' + (I_DES*RAD).toFixed(1) + '°  r=' + (R_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  זווית הקשת ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 50);
-      ctx.font = '8px Space Mono';
+      ctx.font = '9px Space Mono';
       ctx.fillText('זווית צפייה: צופה על הקרקע מסתכל כלפי מעלה על הטיפה. כיוון היציאה משתנה עם גובה השמש.', CX, H - 35);
       ctx.fillText('רק קרניים קרובות לזווית דקארט יוצאות לכיוון הצופה. קרניים אחרות הן לצופים בזוויות אחרות.', CX, H - 24);
     }
@@ -1163,11 +1163,11 @@ function drawDroplet(sunAltDeg) {
     if (advancedMode) {
       ctx.fillText('PRIMARY Descartes ray (b/R≈0.862, 1 reflection): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
       ctx.fillText('SECONDARY Descartes ray (b/R≈0.97, 2 reflections): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
-      ctx.font = '8px Space Mono';
+      ctx.font = '9px Space Mono';
       ctx.fillText('Two DIFFERENT rays at different heights on same droplet! Secondary is 10-100× fainter (light loss at each reflection), colors reversed!', CX, H - 35);
     } else {
       ctx.fillText('Descartes ray  i=' + (I_DES*RAD).toFixed(1) + '°  r=' + (R_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  rainbow angle ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 50);
-      ctx.font = '8px Space Mono';
+      ctx.font = '9px Space Mono';
       ctx.fillText('Viewing angle: Observer on ground looks UP at droplet. Exit ray direction changes with sun altitude.', CX, H - 35);
       ctx.fillText('Only rays near Descartes angle exit toward observer. Other rays go to observers at different angles.', CX, H - 24);
     }
@@ -1175,7 +1175,7 @@ function drawDroplet(sunAltDeg) {
 
   if (!visible) {
     ctx.fillStyle = 'rgba(220,80,80,0.85)';
-    ctx.font = 'bold 11px Space Mono';
+    ctx.font = 'bold 13px Space Mono';
     if (currentLang === 'he') {
       ctx.fillText('שמש > 42° — קרן היציאה של קשת הגשם מצביעה מעל האופק — לא נראית', CX, H - 56);
     } else {

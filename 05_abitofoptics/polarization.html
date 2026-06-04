@@ -25,7 +25,7 @@
             background-color: var(--bg);
             color: var(--text);
             font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
-            font-size: 1.08rem;
+            font-size: 1.27rem;
             line-height: 1.65;
             transition: background-color .4s, color .4s;
         }
@@ -59,7 +59,7 @@
         }
 
         h1 {
-            font-size: clamp(1.3rem, 4.5vw, 2.1rem);
+            font-size: clamp(1.53rem, 4.5vw, 2.48rem);
             color: var(--heading);
             margin: 0;
         }
@@ -74,7 +74,7 @@
             color: var(--btn-txt);
             border: none;
             padding: 10px 22px;
-            font-size: 15px;
+            font-size: 18px;
             font-weight: bold;
             border-radius: 22px;
             cursor: pointer;
@@ -115,7 +115,7 @@
         }
 
         h2 {
-            font-size: clamp(1.12rem, 3vw, 1.5rem);
+            font-size: clamp(1.32rem, 3vw, 1.77rem);
             color: var(--accent);
             margin-bottom: 20px;
         }
@@ -170,7 +170,7 @@
         }
 
         label {
-            font-size: 0.92rem;
+            font-size: 1.09rem;
             font-weight: 600;
             min-width: 120px;
         }
@@ -186,7 +186,7 @@
         }
 
         .readout {
-            font-size: 0.92rem;
+            font-size: 1.09rem;
             font-weight: 600;
             color: var(--accent);
             min-width: 140px;
@@ -203,7 +203,7 @@
             color: var(--btn-txt);
             border: none;
             padding: 8px 16px;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: bold;
             border-radius: 16px;
             cursor: pointer;
@@ -240,24 +240,24 @@
         }
 
         .card-icon {
-            font-size: 2.5rem;
+            font-size: 2.95rem;
             margin-bottom: 12px;
         }
 
         .card h3 {
-            font-size: clamp(1rem, 2.2vw, 1.2rem);
+            font-size: clamp(1.18rem, 2.2vw, 1.42rem);
             color: var(--accent);
             margin-bottom: 12px;
         }
 
         .card p {
-            font-size: clamp(0.88rem, 2vw, 1rem);
+            font-size: clamp(1.04rem, 2vw, 1.18rem);
             line-height: 1.6;
             color: var(--text);
         }
 
         .card ul {
-            font-size: clamp(0.85rem, 1.9vw, 0.95rem);
+            font-size: clamp(1rem, 1.9vw, 1.12rem);
             line-height: 1.6;
             margin: 12px 0 0 20px;
             color: var(--text);
@@ -278,7 +278,7 @@
 
         .nav-section p {
             margin-bottom: 16px;
-            font-size: clamp(0.92rem, 1.9vw, 1.05rem);
+            font-size: clamp(1.09rem, 1.9vw, 1.24rem);
             line-height: 1.7;
             text-align: start;
         }
@@ -289,7 +289,7 @@
             padding: 16px;
             margin-bottom: 16px;
             border-radius: 6px;
-            font-size: clamp(0.88rem, 1.8vw, 1rem);
+            font-size: clamp(1.04rem, 1.8vw, 1.18rem);
             line-height: 1.65;
             color: var(--text);
         }
@@ -299,7 +299,7 @@
             margin-top: 48px;
             padding-top: 20px;
             border-top: 1px solid var(--sec-bdr);
-            font-size: .9rem;
+            font-size: 1.06rem;
             opacity: .6;
             max-width: 1080px;
             margin-left: auto;
@@ -383,11 +383,11 @@
                     <input type="range" id="malusAngleSlider" min="0" max="90" value="0" onchange="updateMalusAngle()">
                     <span class="readout" id="malusAngleReadout">0° → 100%</span>
                 </div>
-                <div id="malusNote" style="font-size: 0.88rem; color: var(--note);"></div>
+                <div id="malusNote" style="font-size: 1.04rem; color: var(--note);"></div>
             </div>
             <div style="text-align: center; margin-top: 24px;">
                 <canvas class="graph-canvas" id="graphCanvas" width="400" height="200"></canvas>
-                <p style="font-size: 0.88rem; color: var(--note); margin-top: 8px;" id="graphNote"></p>
+                <p style="font-size: 1.04rem; color: var(--note); margin-top: 8px;" id="graphNote"></p>
             </div>
         </section>
 
@@ -402,7 +402,7 @@
                     <input type="range" id="thirdAngleSlider" min="0" max="90" value="45" onchange="updateThirdAngle()">
                     <span class="readout" id="thirdAngleReadout">45° → 25%</span>
                 </div>
-                <div id="thirdNote" style="font-size: 0.88rem; color: var(--note); margin-top: 12px; font-style: italic;"></div>
+                <div id="thirdNote" style="font-size: 1.04rem; color: var(--note); margin-top: 12px; font-style: italic;"></div>
             </div>
         </section>
 
@@ -414,7 +414,7 @@
             <p id="navP3"></p>
             <div class="info-box">
                 <canvas class="nav-canvas" id="navCanvas" width="600" height="220"></canvas>
-                <p style="font-size: 0.88rem; color: var(--note); margin-top: 12px;" id="navNote"></p>
+                <p style="font-size: 1.04rem; color: var(--note); margin-top: 12px;" id="navNote"></p>
             </div>
         </section>
 
@@ -770,7 +770,7 @@
 
                 // Labels
                 ctx.fillStyle = p.label;
-                ctx.font = '14px Segoe UI';
+                ctx.font = '17px Segoe UI';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'top';
 
@@ -904,13 +904,13 @@
 
                 // Labels
                 ctx.fillStyle = p.label;
-                ctx.font = 'bold 14px Segoe UI';
+                ctx.font = 'bold 17px Segoe UI';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
                 ctx.fillText(`I = I₀ cos²(θ)`, barX + barW / 2, centerY + 90);
 
-                ctx.font = '13px Segoe UI';
+                ctx.font = '15px Segoe UI';
                 ctx.fillStyle = p.label;
                 ctx.fillText(`θ = ${Math.round(angle)}°`, centerX / 2, discY + 120);
 
@@ -990,7 +990,7 @@
 
                 // Labels
                 ctx.fillStyle = p.label;
-                ctx.font = '12px Segoe UI';
+                ctx.font = '14px Segoe UI';
                 ctx.textAlign = 'center';
                 ctx.fillText('0°', marginX, H - 10);
                 ctx.fillText('90°', W - marginX, H - 10);
@@ -1105,14 +1105,14 @@
 
                 // Labels
                 ctx.fillStyle = p.label;
-                ctx.font = 'bold 13px Segoe UI';
+                ctx.font = 'bold 15px Segoe UI';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'bottom';
                 ctx.fillText(`${Math.round(intensityPct)}%`, barX + barW / 2, centerY + 70);
 
                 if (angle === 45) {
                     ctx.fillStyle = p.beam_bright;
-                    ctx.font = 'bold 14px Segoe UI';
+                    ctx.font = 'bold 17px Segoe UI';
                     ctx.fillText('⚡ MAX!', barX + barW / 2, centerY - 80);
                 }
             }
@@ -1184,7 +1184,7 @@
 
                 // Label "sky"
                 ctx.fillStyle = p.label;
-                ctx.font = '11px Segoe UI';
+                ctx.font = '13px Segoe UI';
                 ctx.textAlign = 'center';
                 ctx.fillText('Overcast', skyX, H - 10);
 
@@ -1228,12 +1228,12 @@
                 ctx.setLineDash([]);
 
                 // Labels
-                ctx.font = '11px Segoe UI';
+                ctx.font = '13px Segoe UI';
                 ctx.fillStyle = p.label;
                 ctx.textAlign = 'center';
                 ctx.fillText('Crystal', crystalX, H - 10);
 
-                ctx.font = '9px Segoe UI';
+                ctx.font = '11px Segoe UI';
                 ctx.fillStyle = p.label;
                 ctx.textAlign = 'left';
                 ctx.fillText('Equal brightness\n→ Sun found!', crystalX + 35, crystalY - 10);

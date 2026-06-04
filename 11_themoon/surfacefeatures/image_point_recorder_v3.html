@@ -1,15 +1,15 @@
 <div id="app" style="font-family:var(--font-sans);padding:1rem 0;position:relative;">
 
 <style>
-#app input[type=text],#app input[type=number],#app textarea{padding:0 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;outline:none;}
+#app input[type=text],#app input[type=number],#app textarea{padding:0 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:17px;outline:none;}
 #app input[type=text]:focus,#app input[type=number]:focus,#app textarea:focus{border-color:var(--color-border-primary);box-shadow:0 0 0 2px rgba(55,138,221,0.15);}
 #app input[type=text],#app input[type=number]{height:36px;}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:34px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;cursor:pointer;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:34px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:15px;cursor:pointer;}
 .btn:hover{background:var(--color-background-secondary);}
 .btn-primary{background:var(--color-background-info);color:var(--color-text-info);border-color:var(--color-border-info);}
 .btn-danger{color:var(--color-text-danger);border-color:var(--color-border-danger);}
-.btn-sm{height:26px;padding:0 10px;font-size:12px;}
-.iBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:16px;cursor:pointer;line-height:1;}
+.btn-sm{height:26px;padding:0 10px;font-size:14px;}
+.iBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:19px;cursor:pointer;line-height:1;}
 .iBtn:hover{background:var(--color-background-secondary);}
 tr:hover td{background:var(--color-background-secondary);}
 </style>
@@ -30,7 +30,7 @@ tr:hover td{background:var(--color-background-secondary);}
     Export CSV
   </button>
   <button class="btn btn-danger" onclick="clearRecords()">Clear points</button>
-  <span id="status" style="font-size:12px;color:var(--color-text-secondary);margin-left:auto;"></span>
+  <span id="status" style="font-size:14px;color:var(--color-text-secondary);margin-left:auto;"></span>
 </div>
 
 <!-- Main layout: image left, table right -->
@@ -42,15 +42,15 @@ tr:hover td{background:var(--color-background-secondary);}
     <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
       <button class="iBtn" onclick="zoomBy(-0.25)" title="Zoom out">−</button>
       <button class="iBtn" onclick="zoomBy(0.25)" title="Zoom in">+</button>
-      <button class="btn" style="height:30px;font-size:12px;" onclick="resetView()">Fit</button>
-      <span id="zoomLabel" style="font-size:12px;color:var(--color-text-secondary);margin-left:4px;">100%</span>
-      <span style="font-size:12px;color:var(--color-text-secondary);margin-left:auto;" id="coordLabel"></span>
+      <button class="btn" style="height:30px;font-size:14px;" onclick="resetView()">Fit</button>
+      <span id="zoomLabel" style="font-size:14px;color:var(--color-text-secondary);margin-left:4px;">100%</span>
+      <span style="font-size:14px;color:var(--color-text-secondary);margin-left:auto;" id="coordLabel"></span>
     </div>
     <div id="canvasWrap" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;background:var(--color-background-secondary);height:560px;position:relative;">
       <canvas id="mainCanvas" style="position:absolute;top:0;left:0;"></canvas>
-      <div id="noImg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:13px;pointer-events:none;">Upload an image to begin</div>
+      <div id="noImg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:15px;pointer-events:none;">Upload an image to begin</div>
     </div>
-    <p style="font-size:12px;color:var(--color-text-secondary);margin:5px 0 0;">
+    <p style="font-size:14px;color:var(--color-text-secondary);margin:5px 0 0;">
       Scroll to zoom · Drag to pan · Click to record a point
     </p>
   </div>
@@ -58,11 +58,11 @@ tr:hover td{background:var(--color-background-secondary);}
   <!-- Table panel -->
   <div style="padding-top:36px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="font-size:14px;font-weight:500;" id="recordCount">0 points</span>
+      <span style="font-size:17px;font-weight:500;" id="recordCount">0 points</span>
     </div>
     <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;">
       <div style="overflow-y:auto;max-height:520px;">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;">
+        <table style="width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed;">
           <colgroup><col style="width:32px"><col style="width:48px"><col style="width:48px"><col><col style="width:80px"></colgroup>
           <thead style="position:sticky;top:0;background:var(--color-background-secondary);z-index:1;">
             <tr>
@@ -83,9 +83,9 @@ tr:hover td{background:var(--color-background-secondary);}
 <!-- New point modal -->
 <div id="modalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
   <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;min-width:280px;max-width:340px;box-sizing:border-box;position:relative;top:-60px;">
-    <p style="font-weight:500;margin:0 0 4px;font-size:15px;" id="modalTitle">New point</p>
-    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 1.25rem;" id="modalCoords"></p>
-    <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Value</label>
+    <p style="font-weight:500;margin:0 0 4px;font-size:18px;" id="modalTitle">New point</p>
+    <p style="font-size:15px;color:var(--color-text-secondary);margin:0 0 1.25rem;" id="modalCoords"></p>
+    <label style="font-size:15px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Value</label>
     <input type="text" id="valueInput" style="width:100%;box-sizing:border-box;margin-bottom:1.25rem;" placeholder="Enter a value…">
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn" onclick="cancelPoint()">Cancel</button>
@@ -97,12 +97,12 @@ tr:hover td{background:var(--color-background-secondary);}
 <!-- Edit modal -->
 <div id="editModalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
   <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;min-width:280px;max-width:340px;box-sizing:border-box;position:relative;top:-60px;">
-    <p style="font-weight:500;margin:0 0 1rem;font-size:15px;">Edit point <span id="editIdLabel" style="color:var(--color-text-secondary);font-weight:400;font-size:13px;"></span></p>
+    <p style="font-weight:500;margin:0 0 1rem;font-size:18px;">Edit point <span id="editIdLabel" style="color:var(--color-text-secondary);font-weight:400;font-size:15px;"></span></p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-      <div><label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">X (px)</label><input type="number" id="editX" style="width:100%;box-sizing:border-box;"></div>
-      <div><label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Y (px)</label><input type="number" id="editY" style="width:100%;box-sizing:border-box;"></div>
+      <div><label style="font-size:15px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">X (px)</label><input type="number" id="editX" style="width:100%;box-sizing:border-box;"></div>
+      <div><label style="font-size:15px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Y (px)</label><input type="number" id="editY" style="width:100%;box-sizing:border-box;"></div>
     </div>
-    <label style="font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Value</label>
+    <label style="font-size:15px;color:var(--color-text-secondary);display:block;margin-bottom:5px;">Value</label>
     <input type="text" id="editValue" style="width:100%;box-sizing:border-box;margin-bottom:1.25rem;">
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn" onclick="closeEditModal()">Cancel</button>
@@ -114,10 +114,10 @@ tr:hover td{background:var(--color-background-secondary);}
 <!-- Export modal -->
 <div id="exportModalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
   <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;width:440px;max-width:95%;box-sizing:border-box;position:relative;top:-60px;">
-    <p style="font-weight:500;margin:0 0 6px;font-size:15px;">Export CSV</p>
-    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 12px;">Click the download link, or copy the text below into a <code>.csv</code> file.</p>
-    <a id="exportLink" href="#" download="points.csv" style="display:inline-block;margin-bottom:10px;font-size:13px;color:var(--color-text-info);">Download points.csv</a>
-    <textarea id="csvText" style="width:100%;box-sizing:border-box;height:160px;font-family:var(--font-mono);font-size:12px;padding:8px;resize:vertical;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);" readonly></textarea>
+    <p style="font-weight:500;margin:0 0 6px;font-size:18px;">Export CSV</p>
+    <p style="font-size:15px;color:var(--color-text-secondary);margin:0 0 12px;">Click the download link, or copy the text below into a <code>.csv</code> file.</p>
+    <a id="exportLink" href="#" download="points.csv" style="display:inline-block;margin-bottom:10px;font-size:15px;color:var(--color-text-info);">Download points.csv</a>
+    <textarea id="csvText" style="width:100%;box-sizing:border-box;height:160px;font-family:var(--font-mono);font-size:14px;padding:8px;resize:vertical;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);" readonly></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
       <button class="btn" onclick="copyCSV()">Copy to clipboard</button>
       <button class="btn btn-primary" onclick="hideModal('exportModalBg')">Done</button>
@@ -128,11 +128,11 @@ tr:hover td{background:var(--color-background-secondary);}
 <!-- Import modal -->
 <div id="importModalBg" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;min-height:300px;">
   <div style="background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;width:440px;max-width:95%;box-sizing:border-box;position:relative;top:-60px;">
-    <p style="font-weight:500;margin:0 0 6px;font-size:15px;">Import CSV</p>
-    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 12px;">Paste CSV below or pick a file. Header must be <code>id,x,y,value</code>.</p>
+    <p style="font-weight:500;margin:0 0 6px;font-size:18px;">Import CSV</p>
+    <p style="font-size:15px;color:var(--color-text-secondary);margin:0 0 12px;">Paste CSV below or pick a file. Header must be <code>id,x,y,value</code>.</p>
     <button class="btn" style="margin-bottom:10px;" onclick="document.getElementById('csvInput').click()">Choose file…</button>
     <input type="file" id="csvInput" accept=".csv" style="display:none" onchange="importCSVFile(this)">
-    <textarea id="importText" style="width:100%;box-sizing:border-box;height:140px;font-family:var(--font-mono);font-size:12px;padding:8px;resize:vertical;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);" placeholder="id,x,y,value&#10;1,100,200,myvalue"></textarea>
+    <textarea id="importText" style="width:100%;box-sizing:border-box;height:140px;font-family:var(--font-mono);font-size:14px;padding:8px;resize:vertical;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);" placeholder="id,x,y,value&#10;1,100,200,myvalue"></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
       <button class="btn" onclick="hideModal('importModalBg')">Cancel</button>
       <button class="btn btn-primary" onclick="importCSVText()">Import</button>
@@ -402,7 +402,7 @@ function renderTable(){
   var tbody=document.getElementById('tableBody');
   document.getElementById('recordCount').textContent=records.length+' point'+(records.length!==1?'s':'');
   if(records.length===0){
-    tbody.innerHTML='<tr><td colspan="5" style="padding:16px 8px;color:var(--color-text-secondary);font-size:13px;text-align:center;">No points yet</td></tr>';
+    tbody.innerHTML='<tr><td colspan="5" style="padding:16px 8px;color:var(--color-text-secondary);font-size:15px;text-align:center;">No points yet</td></tr>';
     return;
   }
   tbody.innerHTML=records.map(function(r){

@@ -23,17 +23,17 @@
             font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
             line-height: 1.65; margin: 0; padding: 20px;
             transition: background-color .4s, color .4s;
-            font-size: 1.08rem;
+            font-size: 1.27rem;
         }
         header {
             text-align: center; margin-bottom: 22px;
             padding-bottom: 16px; border-bottom: 2px solid var(--card-bdr);
         }
-        h1 { color: var(--heading); font-size: clamp(1.3rem,4vw,2rem); margin: 0 0 10px; }
-        .subtitle { color: var(--note); font-size: 0.95rem; margin: 0 0 12px; }
+        h1 { color: var(--heading); font-size: clamp(1.53rem,4vw,2.36rem); margin: 0 0 10px; }
+        .subtitle { color: var(--note); font-size: 1.12rem; margin: 0 0 12px; }
         .ctrl-btn {
             background: var(--btn-bg); color: var(--btn-txt);
-            border: none; padding: 9px 20px; font-size: 15px;
+            border: none; padding: 9px 20px; font-size: 18px;
             font-weight: bold; border-radius: 22px; cursor: pointer;
             transition: all .25s;
         }
@@ -45,7 +45,7 @@
         .ctrl-btn.sec:hover { border-color: var(--accent); color: var(--accent); }
         #wrap { max-width: 1000px; margin: 0 auto; }
         .sec-title {
-            color: var(--accent); font-size: clamp(1.0rem,2.5vw,1.15rem);
+            color: var(--accent); font-size: clamp(1.18rem,2.5vw,1.36rem);
             margin: 20px 0 8px; padding-bottom: 6px;
             border-bottom: 1px solid var(--card-bdr);
         }
@@ -54,15 +54,15 @@
             border-radius: 12px; background: var(--card-bg);
             border: 1px solid var(--card-bdr); margin-bottom: 14px;
         }
-        #phase-name { font-size: 1.25rem; font-weight: bold; color: var(--accent); transition: color .3s; }
-        #phase-info { font-size: 0.9rem; color: var(--note); margin-top: 3px; }
+        #phase-name { font-size: 1.47rem; font-weight: bold; color: var(--accent); transition: color .3s; }
+        #phase-info { font-size: 1.06rem; color: var(--note); margin-top: 3px; }
         #panel-row {
             display: grid; grid-template-columns: 1fr 1fr;
             gap: 14px; margin-bottom: 6px;
         }
         .panel { display: flex; flex-direction: column; }
         .panel-lbl {
-            text-align: center; font-size: 0.88rem;
+            text-align: center; font-size: 1.04rem;
             color: var(--note); font-weight: 600; margin-bottom: 5px;
         }
         #orbCanvas, #moonCanvas {
@@ -78,19 +78,19 @@
             background: var(--card-bg); border: 1px solid var(--card-bdr);
             border-radius: 12px; padding: 13px 18px; margin-bottom: 16px;
         }
-        .speed-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--note); }
+        .speed-wrap { display: flex; align-items: center; gap: 8px; font-size: 1.06rem; color: var(--note); }
         input[type=range] { width: 90px; cursor: pointer; accent-color: var(--accent); }
         #expl {
             background: var(--card-bg); border: 1px solid var(--card-bdr);
             border-radius: 12px; padding: 18px 22px;
-            font-size: 0.95rem; line-height: 1.75;
+            font-size: 1.12rem; line-height: 1.75;
         }
-        #expl h2 { color: var(--accent); font-size: clamp(1.05rem,2.5vw,1.2rem); margin: 0 0 10px; }
+        #expl h2 { color: var(--accent); font-size: clamp(1.24rem,2.5vw,1.42rem); margin: 0 0 10px; }
         #expl ul { margin: 8px 0 0; padding-inline-start: 22px; }
         #expl li { margin-bottom: 5px; }
         footer {
             text-align: center; margin-top: 32px; padding-top: 14px;
-            border-top: 1px solid var(--card-bdr); font-size: .8rem; opacity: .6;
+            border-top: 1px solid var(--card-bdr); font-size: 0.94rem; opacity: .6;
         }
         footer a { color: var(--accent); }
         @media (max-width: 660px) { #panel-row { grid-template-columns: 1fr; } }
@@ -334,7 +334,7 @@ function drawOrbital() {
     const sunX2 = W - sunR2 - 4;
     octx.beginPath(); octx.arc(sunX2, cy, sunR2, 0, 2 * Math.PI);
     octx.fillStyle = '#ff4422'; octx.fill();
-    octx.font = `bold 13px 'Segoe UI', sans-serif`;
+    octx.font = `bold 15px 'Segoe UI', sans-serif`;
     octx.fillStyle = '#ff4422'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
     octx.fillText(L.c_sun, sunX2, cy - sunR2 - 5);
 
@@ -404,11 +404,11 @@ function drawOrbital() {
 
     // Labels
     octx.textBaseline = 'alphabetic';
-    octx.font = `bold 13px 'Segoe UI', sans-serif`;
+    octx.font = `bold 15px 'Segoe UI', sans-serif`;
     octx.fillStyle = earthC; octx.textAlign = 'center';
     octx.fillText(L.c_earth, cx, cy + 26);
 
-    octx.font = '11px sans-serif'; octx.fillStyle = lblC;
+    octx.font = '13px sans-serif'; octx.fillStyle = lblC;
     // Moon label: offset away from center
     const lblAngle = Math.atan2(my - cy, mx - cx);
     const lx = mx + Math.cos(lblAngle) * (mR + 16);
@@ -418,7 +418,7 @@ function drawOrbital() {
 
     // Drag hint (subtle, bottom of canvas)
     octx.fillStyle = dk ? 'rgba(140,180,220,0.45)' : 'rgba(60,100,160,0.40)';
-    octx.font = '11px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
+    octx.font = '13px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
     octx.fillText(L.c_drag_hint, cx, H - 10);
 }
 
@@ -459,10 +459,10 @@ function drawMoonFace() {
     const phaseName = L.phases[getPhaseIndex(theta)];
     mctx.textAlign = 'center'; mctx.textBaseline = 'alphabetic';
     mctx.fillStyle = dk ? '#b8ccd8' : '#6080a0';
-    mctx.font = `bold 14px 'Segoe UI', sans-serif`;
+    mctx.font = `bold 17px 'Segoe UI', sans-serif`;
     mctx.fillText(phaseName, cx, cy + R + 26);
     mctx.fillStyle = dk ? '#607888' : '#5070a0';
-    mctx.font = '12px sans-serif';
+    mctx.font = '14px sans-serif';
     mctx.fillText(`${Math.round(fraction * 100)}%`, cx, cy + R + 44);
 }
 

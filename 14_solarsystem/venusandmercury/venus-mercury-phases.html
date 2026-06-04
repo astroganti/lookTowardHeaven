@@ -18,59 +18,59 @@
     }
     * { box-sizing: border-box; }
     body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif;
-           font-size:1.08rem; line-height:1.6; margin:0; padding:16px;
+           font-size:1.27rem; line-height:1.6; margin:0; padding:16px;
            transition:background .4s, color .4s; }
     header { text-align:center; margin-bottom:24px; padding-bottom:14px;
              border-bottom:2px solid var(--sec-bdr); }
-    h1 { color:var(--heading); font-size:clamp(1.2rem,4vw,1.9rem); margin:0 0 6px; }
-    .subtitle { color:var(--note); font-size:clamp(.85rem,2vw,.97rem); margin:0 0 14px; }
+    h1 { color:var(--heading); font-size:clamp(1.42rem,4vw,2.24rem); margin:0 0 6px; }
+    .subtitle { color:var(--note); font-size:clamp(1rem,2vw,1.14rem); margin:0 0 14px; }
     .controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; align-items:center; }
     .ctrl-btn { background:var(--btn-bg); color:var(--btn-txt); border:none;
-                padding:8px 18px; font-size:15px; font-weight:bold; border-radius:20px;
+                padding:8px 18px; font-size:18px; font-weight:bold; border-radius:20px;
                 cursor:pointer; transition:all .2s; white-space:nowrap; box-shadow:var(--glow); }
     .ctrl-btn:hover { opacity:.88; transform:scale(1.04); }
     #langBtn { background:transparent; color:var(--accent); border:2px solid var(--accent); padding:7px 14px; }
     #langBtn:hover { background:var(--accent); color:var(--btn-txt); }
     .speed-wrap { display:flex; align-items:center; gap:8px; background:var(--sec-bg);
-                  border:1px solid var(--sec-bdr); border-radius:20px; padding:6px 14px; font-size:14px; }
+                  border:1px solid var(--sec-bdr); border-radius:20px; padding:6px 14px; font-size:17px; }
     .speed-wrap label { color:var(--note); white-space:nowrap; }
     #speedSlider { width:90px; accent-color:var(--accent); cursor:pointer; }
-    #speedDisplay { color:var(--accent); font-weight:bold; min-width:62px; font-size:13px; text-align:start; }
+    #speedDisplay { color:var(--accent); font-weight:bold; min-width:62px; font-size:15px; text-align:start; }
     .speed-presets { display:flex; gap:4px; }
     .preset-btn { background:transparent; color:var(--accent); border:1.5px solid var(--accent);
-                  border-radius:13px; padding:4px 11px; font-size:13px; cursor:pointer; transition:all .2s; }
+                  border-radius:13px; padding:4px 11px; font-size:15px; cursor:pointer; transition:all .2s; }
     .preset-btn:hover { background:var(--accent); color:var(--btn-txt); }
 
     #wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
     .panels { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
     .panel { flex:1; min-width:min(100%,420px); background:var(--sec-bg); border:1px solid var(--sec-bdr);
              border-radius:14px; padding:16px; box-shadow:var(--glow); }
-    .panel h2 { color:var(--accent); font-size:clamp(1rem,2.5vw,1.2rem); margin:0 0 10px;
+    .panel h2 { color:var(--accent); font-size:clamp(1.18rem,2.5vw,1.42rem); margin:0 0 10px;
                 padding-bottom:7px; border-bottom:1px solid var(--sec-bdr); }
     .cw { background:var(--canv-bg); border-radius:10px; overflow:hidden; }
     .cw canvas { display:block; width:100%; height:auto; }
 
     .info-strip { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:10px;
                   padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px;
-                  justify-content:center; align-items:center; font-size:.94rem; }
+                  justify-content:center; align-items:center; font-size:1.11rem; }
     .info-item { color:var(--note); }
     .info-val  { color:var(--accent); font-weight:bold; }
     .planet-stats { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; }
     .pstat { background:var(--bg); border:1px solid var(--sec-bdr); border-radius:8px;
              padding:8px 16px; text-align:center; min-width:130px; }
-    .pstat-name { font-weight:bold; font-size:1rem; }
-    .pstat-row  { font-size:.88rem; color:var(--note); margin-top:2px; }
+    .pstat-name { font-weight:bold; font-size:1.18rem; }
+    .pstat-row  { font-size:1.04rem; color:var(--note); margin-top:2px; }
     .pstat-val  { color:var(--accent); }
 
     .explanation { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:10px;
-                   padding:16px 22px; font-size:.95rem; line-height:1.75; }
-    .explanation h3 { color:var(--accent); margin:0 0 10px; font-size:1rem; }
+                   padding:16px 22px; font-size:1.12rem; line-height:1.75; }
+    .explanation h3 { color:var(--accent); margin:0 0 10px; font-size:1.18rem; }
     .explanation p  { margin:0 0 10px; color:var(--text); }
     .explanation p:last-child { margin-bottom:0; }
     .explanation strong { color:var(--heading); }
 
     footer { text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid var(--sec-bdr);
-             font-size:.88rem; color:var(--note); max-width:1180px; margin-left:auto; margin-right:auto; }
+             font-size:1.04rem; color:var(--note); max-width:1180px; margin-left:auto; margin-right:auto; }
     footer a { color:var(--accent); }
   </style>
 </head>
@@ -407,7 +407,7 @@ function drawOrrery(pos) {
   drawGlow(ctx, cx, cy, 22, isDark() ? '#FFD700' : '#FFAA00');
   ctx.fillStyle = '#FFD700';
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2*Math.PI); ctx.fill();
-  ctx.font = `bold 12px "Segoe UI",sans-serif`;
+  ctx.font = `bold 14px "Segoe UI",sans-serif`;
   ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(lang.sun, cx, cy + 12);
 
@@ -496,7 +496,7 @@ function drawOrrery(pos) {
     drawGlow(ctx, px, py, r, gColor);
     ctx.fillStyle = gColor;
     ctx.beginPath(); ctx.arc(px, py, r, 0, 2*Math.PI); ctx.fill();
-    ctx.font = `12px "Segoe UI",sans-serif`;
+    ctx.font = `14px "Segoe UI",sans-serif`;
     ctx.fillStyle = gColor; ctx.textAlign = 'start'; ctx.textBaseline = 'middle';
     ctx.fillText(label, px + r + 5, py - 2);
   }
@@ -513,7 +513,7 @@ function drawOrrery(pos) {
   ctx.beginPath(); ctx.moveTo(bx - bPx, by); ctx.lineTo(bx, by); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx - bPx, by-4); ctx.lineTo(bx - bPx, by+4); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx, by-4); ctx.lineTo(bx, by+4); ctx.stroke();
-  ctx.font = '11px "Segoe UI",sans-serif';
+  ctx.font = '13px "Segoe UI",sans-serif';
   ctx.fillStyle = pal('text'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(`${barAU} AU`, bx - bPx/2, by + 6);
 }
@@ -555,7 +555,7 @@ function drawPhasePanel(pos) {
                 pos.venIllum, VEN.rgb, sunDirAngle(pos.ven));
 
   /* Disc labels */
-  ctx.font = `bold 14px "Segoe UI",sans-serif`;
+  ctx.font = `bold 17px "Segoe UI",sans-serif`;
   ctx.textBaseline = 'bottom'; ctx.textAlign = 'center';
   ctx.fillStyle = MERC.color;
   ctx.fillText(lang.mercury, discLx, discY - mercDispR2 - 10);
@@ -572,7 +572,7 @@ function drawPhasePanel(pos) {
 
   /* Phase text below discs */
   const txtY = discY + 90;
-  ctx.font = '12px "Segoe UI",sans-serif';
+  ctx.font = '14px "Segoe UI",sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)';
   ctx.fillText(`${(pos.mercIllum*100).toFixed(0)}%`, discLx, txtY);
@@ -592,7 +592,7 @@ function drawPhasePanel(pos) {
   ctx.fillRect(barX0, barY - 16, barW, 32);
 
   // West/East labels
-  ctx.font = `12px "Segoe UI",sans-serif`;
+  ctx.font = `14px "Segoe UI",sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = pal('text');
   ctx.textAlign = 'start';
@@ -606,7 +606,7 @@ function drawPhasePanel(pos) {
     const x = elongToX(deg);
     ctx.beginPath(); ctx.moveTo(x, barY - 10); ctx.lineTo(x, barY + 10); ctx.stroke();
     ctx.fillStyle = isDark() ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
-    ctx.font = '10px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.font = '12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(Math.abs(deg), x, barY + 13);
   }
 
@@ -619,7 +619,7 @@ function drawPhasePanel(pos) {
       ctx.beginPath(); ctx.moveTo(x, barY - 22); ctx.lineTo(x, barY + 22); ctx.stroke();
       ctx.setLineDash([]);
       if (sign > 0) {
-        ctx.fillStyle = color; ctx.font = 'bold 11px "Segoe UI",sans-serif';
+        ctx.fillStyle = color; ctx.font = 'bold 13px "Segoe UI",sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(`${maxDeg.toFixed(0)}°`, x, barY - 24);
       }
@@ -652,7 +652,7 @@ function drawPhasePanel(pos) {
   ctx.beginPath(); ctx.arc(venX, barY, 6, 0, 2*Math.PI); ctx.fill();
 
   // Legend below bar
-  ctx.font = '12px "Segoe UI",sans-serif'; ctx.textBaseline = 'top';
+  ctx.font = '14px "Segoe UI",sans-serif'; ctx.textBaseline = 'top';
   const legY = barY + 40;
   ctx.fillStyle = MERC.color; ctx.textAlign = 'start';
   ctx.fillText(`● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`, barX0, legY);
@@ -661,7 +661,7 @@ function drawPhasePanel(pos) {
 
   /* ── Note about angular size ── */
   const noteY = barY + 70;
-  ctx.font = `italic 11px "Segoe UI",sans-serif`;
+  ctx.font = `italic 13px "Segoe UI",sans-serif`;
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   const noteText = currentLang === 'he'
@@ -670,7 +670,7 @@ function drawPhasePanel(pos) {
   ctx.fillText(noteText, W/2, noteY);
 
   /* ── +-label: morning/evening ── */
-  ctx.font = `11px "Segoe UI",sans-serif`;
+  ctx.font = `13px "Segoe UI",sans-serif`;
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
   ctx.textAlign = 'start'; ctx.textBaseline = 'top';
   ctx.fillText(lang.visMorning, barX0, barY + 23);

@@ -36,7 +36,7 @@
             background: var(--bg);
             color: var(--text);
             font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
-            font-size: 1.08rem;
+            font-size: 1.27rem;
             line-height: 1.65;
             margin: 0;
             padding: 16px;
@@ -52,12 +52,12 @@
         }
         h1 {
             color: var(--heading);
-            font-size: clamp(1.3rem, 4vw, 2rem);
+            font-size: clamp(1.53rem, 4vw, 2.36rem);
             margin: 0 0 6px;
         }
         .subtitle {
             color: var(--note);
-            font-size: clamp(.9rem, 2vw, 1rem);
+            font-size: clamp(1.06rem, 2vw, 1.18rem);
             margin: 0 0 16px;
         }
         .controls {
@@ -72,7 +72,7 @@
             color: var(--btn-txt);
             border: none;
             padding: 9px 20px;
-            font-size: 15px;
+            font-size: 18px;
             font-weight: bold;
             border-radius: 20px;
             cursor: pointer;
@@ -98,7 +98,7 @@
             border: 1px solid var(--sec-bdr);
             border-radius: 20px;
             padding: 6px 14px;
-            font-size: 14px;
+            font-size: 17px;
         }
         .speed-wrap label { color: var(--note); white-space: nowrap; }
         #speedSlider {
@@ -111,7 +111,7 @@
             font-weight: bold;
             min-width: 70px;
             text-align: start;
-            font-size: 13px;
+            font-size: 15px;
         }
 
         /* ── Layout ── */
@@ -139,7 +139,7 @@
         }
         .panel h2 {
             color: var(--accent);
-            font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+            font-size: clamp(1.24rem, 2.5vw, 1.53rem);
             margin: 0 0 12px;
             padding-bottom: 8px;
             border-bottom: 1px solid var(--sec-bdr);
@@ -169,7 +169,7 @@
             flex-wrap: wrap;
         }
         .time-lbl {
-            font-size: 13px;
+            font-size: 15px;
             color: var(--note);
             white-space: nowrap;
         }
@@ -180,7 +180,7 @@
             border: none;
             border-radius: 12px;
             padding: 4px 12px;
-            font-size: 13px;
+            font-size: 15px;
             cursor: pointer;
             transition: all .2s;
         }
@@ -198,7 +198,7 @@
             gap: 16px;
             justify-content: center;
             align-items: center;
-            font-size: 0.94rem;
+            font-size: 1.11rem;
         }
         .info-item { color: var(--note); }
         .info-value { color: var(--accent); font-weight: bold; }
@@ -216,7 +216,7 @@
             flex-wrap: wrap;
             gap: 10px 18px;
             margin-top: 10px;
-            font-size: 0.88rem;
+            font-size: 1.04rem;
         }
         .legend-item {
             display: flex;
@@ -238,7 +238,7 @@
             border: 1.5px solid var(--accent);
             border-radius: 14px;
             padding: 5px 13px;
-            font-size: 13px;
+            font-size: 15px;
             cursor: pointer;
             transition: all .2s;
             white-space: nowrap;
@@ -267,7 +267,7 @@
             border: none;
             border-radius: 18px;
             padding: 8px 18px;
-            font-size: 14px;
+            font-size: 17px;
             font-weight: bold;
             cursor: pointer;
             transition: all .2s;
@@ -278,13 +278,13 @@
         .nav-btn.nightfall-btn { background: #8B1A1A; color: #ffd0d0; }
         .nav-btn.nightfall-btn:hover { background: #c0392b; color: #fff; }
         .nav-label {
-            font-size: 0.88rem;
+            font-size: 1.04rem;
             color: var(--note);
             padding: 0 6px;
             text-align: center;
         }
         #searchStatus {
-            font-size: 0.85rem;
+            font-size: 1rem;
             color: var(--accent);
             font-style: italic;
             display: none;
@@ -301,7 +301,7 @@
             cursor: pointer;
             color: var(--accent);
             font-weight: bold;
-            font-size: 0.98rem;
+            font-size: 1.16rem;
             padding: 4px 0;
             user-select: none;
         }
@@ -309,7 +309,7 @@
             width: 100%;
             margin-top: 12px;
             border-collapse: collapse;
-            font-size: 0.92rem;
+            font-size: 1.09rem;
         }
         .info-panel th, .info-panel td {
             padding: 6px 10px;
@@ -319,11 +319,11 @@
         .info-panel th {
             color: var(--note);
             font-weight: bold;
-            font-size: 0.88rem;
+            font-size: 1.04rem;
         }
         .info-source {
             margin-top: 10px;
-            font-size: 0.85rem;
+            font-size: 1rem;
             color: var(--note);
             font-style: italic;
         }
@@ -333,7 +333,7 @@
             margin-top: 24px;
             padding-top: 12px;
             border-top: 1px solid var(--sec-bdr);
-            font-size: .88rem;
+            font-size: 1.04rem;
             color: var(--note);
             max-width: 1280px;
             margin-left: auto;
@@ -811,7 +811,7 @@ function drawOrrery() {
     if (!inView) continue;
     const r = DRAW_SIZES[key];
     drawGlowStar(ctx, px, py, r, SUN_COLORS[key]);
-    ctx.font = `bold 13px "Segoe UI", sans-serif`;
+    ctx.font = `bold 15px "Segoe UI", sans-serif`;
     ctx.fillStyle = SUN_COLORS[key];
     ctx.textAlign = 'start';
     ctx.textBaseline = 'middle';
@@ -828,7 +828,7 @@ function drawOrrery() {
   ctx.beginPath();
   ctx.arc(lx, ly, 10, 0, Math.PI * 2);
   ctx.fill();
-  ctx.font = `13px "Segoe UI", sans-serif`;
+  ctx.font = `15px "Segoe UI", sans-serif`;
   ctx.fillStyle = '#aaddff';
   ctx.textAlign = 'start';
   ctx.fillText(lang.lagash, lx + 12, ly - 2);
@@ -858,7 +858,7 @@ function drawOrrery() {
     ctx.lineWidth = 1;
     ctx.stroke();
     /* Moon label */
-    ctx.font = `11px "Segoe UI", sans-serif`;
+    ctx.font = `13px "Segoe UI", sans-serif`;
     ctx.fillStyle = pal('text');
     ctx.fillText(lang.moonName + ' (×15)', mPx + 7, mPy - 2);
   }
@@ -874,7 +874,7 @@ function drawOrrery() {
   ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx - barPx, by - 5); ctx.lineTo(bx - barPx, by + 5); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by + 5); ctx.stroke();
-  ctx.font = '12px "Segoe UI", sans-serif';
+  ctx.font = '14px "Segoe UI", sans-serif';
   ctx.fillStyle = pal('text');
   ctx.textAlign = 'center';
   ctx.fillText(`${barAU} AU`, bx - barPx / 2, by + 16);
@@ -1037,7 +1037,7 @@ function drawSkyChart() {
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(xNow, yDot, 14, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 1;
-      ctx.font = '15px serif';
+      ctx.font = '18px serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('🌑', xNow + 26, yDot);
@@ -1064,7 +1064,7 @@ function drawSkyChart() {
     /* Label at curve endpoint (right margin) — reuse cached altitude */
     const yLabel  = altToY(altCache[STEPS][key]);
     if (yLabel >= mT - 4 && yLabel <= mT + cH + 4) {
-      ctx.font = `bold 12px "Segoe UI", sans-serif`;
+      ctx.font = `bold 14px "Segoe UI", sans-serif`;
       ctx.fillStyle = SUN_COLORS[key];
       ctx.textAlign = 'start';
       ctx.textBaseline = 'middle';
@@ -1074,7 +1074,7 @@ function drawSkyChart() {
 
   /* Axis labels */
   ctx.fillStyle = pal('text');
-  ctx.font = `12px "Segoe UI", sans-serif`;
+  ctx.font = `14px "Segoe UI", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   for (let h = 0; h <= 50; h += 10) {
@@ -1088,14 +1088,14 @@ function drawSkyChart() {
 
   /* Axis labels */
   ctx.fillStyle = pal('text');
-  ctx.font = `12px "Segoe UI", sans-serif`;
+  ctx.font = `14px "Segoe UI", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
   ctx.fillText(lang.timeLabel, mL + cW / 2, H - 2);
 
   /* Horizon label */
   ctx.fillStyle = pal('horiz');
-  ctx.font = `11px "Segoe UI", sans-serif`;
+  ctx.font = `13px "Segoe UI", sans-serif`;
   ctx.textAlign = 'start';
   ctx.textBaseline = 'bottom';
   ctx.fillText(lang.horizonLabel, mL + 4, y0 - 3);
@@ -1332,7 +1332,7 @@ function buildLegend(id, lang, t) {
     <span class="legend-item">
       <span class="legend-dot" style="background:${SUN_COLORS[key]}"></span>
       <span style="color:${SUN_COLORS[key]};font-weight:bold">${t.sunNames[key]}</span>
-      <span style="color:var(--note);font-size:0.82rem">(${t.sunTypes[key]})</span>
+      <span style="color:var(--note);font-size:0.97rem">(${t.sunTypes[key]})</span>
     </span>`).join('');
 }
 

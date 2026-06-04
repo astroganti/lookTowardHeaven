@@ -20,18 +20,18 @@ body{
     background:var(--bg); color:var(--text);
     font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
     line-height:1.65; margin:0; padding:20px;
-    transition:background .4s,color .4s; font-size:1.08rem;
+    transition:background .4s,color .4s; font-size:1.27rem;
 }
 header{text-align:center;margin-bottom:22px;padding-bottom:16px;border-bottom:2px solid var(--bdr);}
-h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 8px;}
-.subtitle{color:var(--note);font-size:0.95rem;margin:0 0 12px;}
+h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.36rem);margin:0 0 8px;}
+.subtitle{color:var(--note);font-size:1.12rem;margin:0 0 12px;}
 .btn{background:var(--btn);color:var(--btntxt);border:none;padding:9px 20px;
-    font-size:15px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
+    font-size:18px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
 .btn:hover{opacity:.88;transform:scale(1.04);}
 .btn.sec{background:transparent;color:var(--text);border:2px solid var(--bdr);}
 .btn.sec:hover{border-color:var(--accent);color:var(--accent);}
 #wrap{max-width:960px;margin:0 auto;}
-.sec-title{color:var(--accent);font-size:clamp(1rem,2.5vw,1.15rem);
+.sec-title{color:var(--accent);font-size:clamp(1.18rem,2.5vw,1.36rem);
     margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--bdr);}
 
 /* Moon panel */
@@ -39,17 +39,17 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 8px;}
 #moonCanvas{width:100%;max-width:360px;aspect-ratio:1/1;display:block;border-radius:50%;}
 #lib-meters{width:100%;max-width:360px;margin:10px auto 0;display:flex;flex-direction:column;gap:7px;}
 .mrow{display:flex;align-items:center;gap:10px;}
-.mlbl{font-size:0.88rem;color:var(--note);min-width:110px;text-align:end;white-space:nowrap;}
+.mlbl{font-size:1.04rem;color:var(--note);min-width:110px;text-align:end;white-space:nowrap;}
 .mtrack{flex:1;height:12px;background:var(--card);border-radius:6px;border:1px solid var(--bdr);position:relative;overflow:hidden;}
 .mfill{position:absolute;top:0;height:100%;border-radius:6px;transition:left .05s,width .05s;}
 .mfill.lon{background:#e8901a;}
 .mfill.lat{background:#1a90e8;}
-.mval{font-size:0.88rem;color:var(--note);min-width:50px;font-variant-numeric:tabular-nums;}
+.mval{font-size:1.04rem;color:var(--note);min-width:50px;font-variant-numeric:tabular-nums;}
 
 /* Geometry panels */
 #geo-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
 .gpanel{display:flex;flex-direction:column;}
-.glbl{text-align:center;font-size:0.88rem;color:var(--note);font-weight:600;margin-bottom:5px;}
+.glbl{text-align:center;font-size:1.04rem;color:var(--note);font-weight:600;margin-bottom:5px;}
 .gcanvas{width:100%;aspect-ratio:3/2;border-radius:10px;border:1px solid var(--bdr);
     background:var(--card);display:block;}
 
@@ -57,17 +57,17 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 8px;}
 #controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
     background:var(--card);border:1px solid var(--bdr);border-radius:12px;
     padding:13px 18px;margin-bottom:16px;}
-.swrap{display:flex;align-items:center;gap:8px;font-size:0.9rem;color:var(--note);}
+.swrap{display:flex;align-items:center;gap:8px;font-size:1.06rem;color:var(--note);}
 input[type=range]{width:90px;cursor:pointer;accent-color:var(--accent);}
 
 /* Explainer */
 #expl{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
-    padding:18px 22px;font-size:0.95rem;line-height:1.75;}
-#expl h2{color:var(--accent);font-size:clamp(1.05rem,2.5vw,1.2rem);margin:0 0 10px;}
+    padding:18px 22px;font-size:1.12rem;line-height:1.75;}
+#expl h2{color:var(--accent);font-size:clamp(1.24rem,2.5vw,1.42rem);margin:0 0 10px;}
 #expl ul{margin:8px 0 0;padding-inline-start:22px;}
 #expl li{margin-bottom:6px;}
 footer{text-align:center;margin-top:32px;padding-top:14px;
-    border-top:1px solid var(--bdr);font-size:.8rem;opacity:.6;}
+    border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
 footer a{color:var(--accent);}
 @media(max-width:580px){
     #geo-row{grid-template-columns:1fr;}
@@ -336,7 +336,7 @@ function drawMoon() {
     if (cris.z > 0.15) {
         const L = T[lang];
         mctx.fillStyle = 'rgba(255,210,60,0.85)';
-        mctx.font = 'bold 11px sans-serif';
+        mctx.font = 'bold 13px sans-serif';
         mctx.textAlign  = lang === 'he' ? 'right' : 'left';
         mctx.textBaseline = 'middle';
         const tx = lang === 'he' ? cris.x - 5 : cris.x + 5;
@@ -391,7 +391,7 @@ function drawLon() {
     // Perigee / Apogee markers
     const perX = ecx + a, apoX = ecx - a;
     const lblC = dk ? '#7090a8' : '#5070a0';
-    lctx.fillStyle = lblC; lctx.font = '11px sans-serif'; lctx.textBaseline = 'top';
+    lctx.fillStyle = lblC; lctx.font = '13px sans-serif'; lctx.textBaseline = 'top';
 
     lctx.textAlign = 'center';
     lctx.fillText(L.c_perigee, perX, ecy + 6);
@@ -417,7 +417,7 @@ function drawLon() {
     lctx.beginPath(); lctx.arc(earthX, ecy, 7, 0, 2*Math.PI);
     lctx.fillStyle = '#4fc3f7'; lctx.fill();
     lctx.fillStyle = dk ? '#80bfd8' : '#1a5f8a';
-    lctx.font = '12px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'top';
+    lctx.font = '14px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'top';
     lctx.fillText(L.c_earth, earthX, ecy + 10);
 
     // Direction from Moon toward Earth (orange arrow)
@@ -476,7 +476,7 @@ function drawLon() {
     const ly1 = H - 18, ly2 = H - 4;
     const isRtl = lang === 'he';
     const lx = isRtl ? W - 6 : 6;
-    lctx.textBaseline = 'bottom'; lctx.font = '11px sans-serif';
+    lctx.textBaseline = 'bottom'; lctx.font = '13px sans-serif';
     lctx.textAlign = isRtl ? 'right' : 'left';
     lctx.fillStyle = '#ff8030'; lctx.fillText(L.c_earth_dir, lx, ly1);
     lctx.fillStyle = '#4488ff'; lctx.fillText(L.c_face,      lx, ly2);
@@ -512,7 +512,7 @@ function drawLat() {
     actx.beginPath(); actx.arc(cx, cy, 7, 0, 2*Math.PI);
     actx.fillStyle = '#4fc3f7'; actx.fill();
     actx.fillStyle = dk ? '#80bfd8' : '#1a5f8a';
-    actx.font = '12px sans-serif'; actx.textAlign = 'center'; actx.textBaseline = 'top';
+    actx.font = '14px sans-serif'; actx.textAlign = 'center'; actx.textBaseline = 'top';
     actx.fillText(L.c_earth, cx, cy + 10);
 
     // Ecliptic plane (horizontal dashed)
@@ -522,7 +522,7 @@ function drawLat() {
     actx.strokeStyle = dk ? 'rgba(100,160,220,0.40)' : 'rgba(60,100,160,0.35)';
     actx.lineWidth = 1.2; actx.setLineDash([5,5]); actx.stroke(); actx.setLineDash([]);
     actx.fillStyle = dk ? '#5080a8' : '#3060a0';
-    actx.font = '10px sans-serif'; actx.textAlign = 'left'; actx.textBaseline = 'bottom';
+    actx.font = '12px sans-serif'; actx.textAlign = 'left'; actx.textBaseline = 'bottom';
     actx.fillText(L.c_ecliptic, cx + orbitLen * 0.55, cy - 3);
 
     // Draconitic angle
@@ -549,7 +549,7 @@ function drawLat() {
 
     // Inclination label
     actx.fillStyle = dk ? '#b09040' : '#806010';
-    actx.font = '10px sans-serif'; actx.textBaseline = 'middle';
+    actx.font = '12px sans-serif'; actx.textBaseline = 'middle';
     actx.textAlign = lang === 'he' ? 'right' : 'left';
     // Label on orbit line near midpoint
     actx.fillText(L.c_orbit, lang === 'he' ? W - 4 : cx + 26, cy + H*0.28);
@@ -617,7 +617,7 @@ function drawLat() {
     // Over/Under label
     const hint = latLibDeg > 0 ? L.c_over : L.c_under;
     actx.fillStyle = dk ? '#a0b8c8' : '#406080';
-    actx.font = '11px sans-serif'; actx.textBaseline = 'top';
+    actx.font = '13px sans-serif'; actx.textBaseline = 'top';
     actx.textAlign = lang === 'he' ? 'right' : 'left';
     actx.fillText(hint, lang === 'he' ? W - 4 : 4, H - 18);
 }

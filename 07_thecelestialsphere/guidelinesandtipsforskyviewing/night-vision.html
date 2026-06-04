@@ -106,7 +106,7 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-size: clamp(1.77rem, 4vw, 2.36rem);
       font-weight: 600;
     }
 
@@ -124,7 +124,7 @@
       background: var(--bg-surface);
       color: var(--text-primary);
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 1.12rem;
       font-family: var(--font-body);
       transition: all 0.2s ease;
       min-height: 36px;
@@ -172,7 +172,7 @@
 
     .panel h2 {
       margin: 0 0 1rem 0;
-      font-size: clamp(1.15rem, 3vw, 1.4rem);
+      font-size: clamp(1.36rem, 3vw, 1.65rem);
       font-weight: 600;
       color: var(--accent);
     }
@@ -203,7 +203,7 @@
 
     .controls-section h3 {
       margin: 0 0 1rem 0;
-      font-size: 1rem;
+      font-size: 1.18rem;
       font-weight: 600;
     }
 
@@ -223,7 +223,7 @@
     }
 
     .slider-label {
-      font-size: 0.95rem;
+      font-size: 1.12rem;
       font-weight: 600;
       min-width: 80px;
     }
@@ -321,13 +321,13 @@
 
     .biology-section h3 {
       margin: 0 0 1rem 0;
-      font-size: 1rem;
+      font-size: 1.18rem;
       font-weight: 600;
       color: var(--accent);
     }
 
     .biology-text {
-      font-size: 0.95rem;
+      font-size: 1.12rem;
       line-height: 1.7;
       color: var(--text-secondary);
     }
@@ -353,13 +353,13 @@
 
     .info-section h3 {
       margin: 0 0 1rem 0;
-      font-size: 1rem;
+      font-size: 1.18rem;
       font-weight: 600;
       color: var(--accent);
     }
 
     .info-text {
-      font-size: 0.95rem;
+      font-size: 1.12rem;
       line-height: 1.7;
       color: var(--text-secondary);
     }
@@ -393,7 +393,7 @@
       text-align: center;
       padding: 2rem 1.5rem;
       color: var(--text-secondary);
-      font-size: 0.85rem;
+      font-size: 1rem;
       border-top: 1px solid var(--border-color);
       margin-top: 3rem;
     }
@@ -758,7 +758,7 @@
 
       // Draw label
       ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
-      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = 'bold 17px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
       const labelX = currentLang === 'he' ? canvas.width - 10 : 10;
       const text = currentLang === 'he' ? `כוכבים גלויים: ${Math.round(visibleCount)}` : `Visible stars: ${Math.round(visibleCount)}`;
@@ -799,7 +799,7 @@
 
       // Draw title
       ctx.fillStyle = isDark ? '#ffffff' : '#1a1a1a';
-      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = 'bold 17px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.textAlign = 'center';
       const titleText = currentLang === 'he' ? 'תאי קנים ומדוכים' : 'Rod and Cone Cells';
       ctx.fillText(titleText, canvas.width / 2, 25);
@@ -833,7 +833,7 @@
 
         // Label
         const label = currentLang === 'he' ? 'קנה' : 'Rod';
-        ctx.font = 'bold 11px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+        ctx.font = 'bold 13px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
         ctx.fillStyle = isDark ? '#ffffff' : '#000000';
         ctx.textAlign = 'center';
         ctx.fillText(label, x, 50 + rodHeight + 45);
@@ -869,7 +869,7 @@
         ctx.fillRect(cone.x - coneBaseWidth / 2, 50 + coneHeight, coneBaseWidth, 20);
 
         // Label with type indicator
-        ctx.font = 'bold 10px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+        ctx.font = 'bold 12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
         ctx.fillStyle = isDark ? '#ffffff' : '#000000';
         ctx.textAlign = 'center';
         const typeLabel = `${cone.label} (${cone.colorName})`;
@@ -880,7 +880,7 @@
       const rhodopsinPercent = Math.round(state.rhodopsinLevel * 100);
       const rhodopsinLabel = currentLang === 'he' ? `רודופסין: ${rhodopsinPercent}%` : `Rhodopsin: ${rhodopsinPercent}%`;
 
-      ctx.font = 'bold 13px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = 'bold 15px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.fillStyle = isDark ? '#ffffff' : '#1a1a1a';
       ctx.textAlign = 'center';
       ctx.fillText(rhodopsinLabel, canvas.width / 2, canvas.height - 10);
@@ -1041,7 +1041,7 @@
       ctx.stroke();
 
       // Y axis labels
-      ctx.font = '11px Noto Sans';
+      ctx.font = '13px Noto Sans';
       ctx.fillStyle = textColor;
       ctx.textAlign = 'right';
       [1, 10, 100, 1000, 10000].forEach(s => {
@@ -1136,7 +1136,7 @@
       ctx.stroke();
 
       // Phase labels
-      ctx.font = '11px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = '13px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.fillStyle = isDark ? '#ffbb44' : '#cc8800';
       ctx.textAlign = 'center';
       const coneLabel = currentLang === 'he' ? 'מדוכים' : 'Cones';
@@ -1241,7 +1241,7 @@
       ctx.stroke();
 
       // Labels
-      ctx.font = 'bold 12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
 
       // Left label - red light
       ctx.fillStyle = isDark ? '#ff9999' : '#cc4444';
@@ -1250,18 +1250,18 @@
       ctx.fillText(redLabel, halfW / 2, skyH + 15);
 
       const redSubLabel = currentLang === 'he' ? '(שומר על ראיית לילה)' : '(preserves night vision)';
-      ctx.font = '10px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = '12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
       ctx.fillText(redSubLabel, halfW / 2, skyH + 30);
 
       // Right label - white light
-      ctx.font = 'bold 12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.fillStyle = isDark ? '#ffffff' : '#888888';
       const whiteLabel = currentLang === 'he' ? 'אור לבן' : 'White Light';
       ctx.fillText(whiteLabel, halfW + halfW / 2, skyH + 15);
 
       const whiteSubLabel = currentLang === 'he' ? '(מאפס את ההתאמה)' : '(resets adaptation)';
-      ctx.font = '10px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = '12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
       ctx.fillText(whiteSubLabel, halfW + halfW / 2, skyH + 30);
     }

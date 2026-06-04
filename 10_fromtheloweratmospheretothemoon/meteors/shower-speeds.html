@@ -38,7 +38,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
-      font-size: 1.08rem;
+      font-size: 1.27rem;
       line-height: 1.65;
       margin: 0; padding: 16px;
       transition: background-color .4s, color .4s;
@@ -50,12 +50,12 @@
     }
 
     header { text-align:center; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--sec-bdr); }
-    h1 { color:var(--heading); font-size:clamp(1.3rem,4.5vw,2rem); margin:0 0 4px; }
-    .subtitle { color:var(--note); font-size:clamp(.88rem,2vw,1rem); margin:0 0 14px; }
+    h1 { color:var(--heading); font-size:clamp(1.53rem,4.5vw,2.36rem); margin:0 0 4px; }
+    .subtitle { color:var(--note); font-size:clamp(1.04rem,2vw,1.18rem); margin:0 0 14px; }
     .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
     .ctrl-btn {
       background:var(--btn-bg); color:var(--btn-txt); border:none;
-      padding:8px 20px; font-size:15px; font-weight:bold; border-radius:22px;
+      padding:8px 20px; font-size:18px; font-weight:bold; border-radius:22px;
       cursor:pointer; transition:all .2s; box-shadow:var(--glow);
     }
     .ctrl-btn:hover { opacity:.85; transform:scale(1.04); }
@@ -71,7 +71,7 @@
     }
     .preset-btn {
       background:var(--sec-bg); border:2px solid var(--sec-bdr); color:var(--text);
-      padding:8px 16px; border-radius:20px; cursor:pointer; font-size:14px;
+      padding:8px 16px; border-radius:20px; cursor:pointer; font-size:17px;
       transition:all .2s; font-weight:bold;
     }
     .preset-btn:hover { border-color:var(--accent); color:var(--accent); }
@@ -96,10 +96,10 @@
     }
     .pause-btn {
       background:var(--btn-bg); color:var(--btn-txt); border:none;
-      border-radius:16px; padding:5px 14px; font-size:14px; cursor:pointer; font-weight:bold;
+      border-radius:16px; padding:5px 14px; font-size:17px; cursor:pointer; font-weight:bold;
     }
     .speed-wrap { display:flex; align-items:center; gap:7px; flex:1; min-width:100px; }
-    .speed-wrap label { font-size:13px; color:var(--note); white-space:nowrap; }
+    .speed-wrap label { font-size:15px; color:var(--note); white-space:nowrap; }
     .speed-wrap input[type=range] { flex:1; accent-color:var(--accent); }
 
     /* ── Info panel ── */
@@ -108,34 +108,34 @@
       border-radius:12px; padding:18px 20px; box-shadow:var(--glow);
     }
     .shower-name {
-      font-size:clamp(1.1rem,3vw,1.4rem); font-weight:bold; color:var(--accent);
+      font-size:clamp(1.3rem,3vw,1.65rem); font-weight:bold; color:var(--accent);
       text-align:center; margin-bottom:4px;
     }
-    .shower-source { font-size:.88rem; color:var(--note); text-align:center; margin-bottom:14px; }
+    .shower-source { font-size:1.04rem; color:var(--note); text-align:center; margin-bottom:14px; }
 
     /* Speed gauge */
     .gauge-wrap { text-align:center; padding:12px 0 10px; border-bottom:1px solid var(--sec-bdr); margin-bottom:12px; }
-    .gauge-label { font-size:.9rem; color:var(--note); margin-bottom:4px; }
+    .gauge-label { font-size:1.06rem; color:var(--note); margin-bottom:4px; }
     .gauge-number {
-      font-size:clamp(2rem,6vw,3rem); font-weight:bold; color:var(--accent);
+      font-size:clamp(2.36rem,6vw,3.54rem); font-weight:bold; color:var(--accent);
       line-height:1.1; font-variant-numeric:tabular-nums;
     }
-    .gauge-unit { font-size:.95rem; color:var(--note); }
+    .gauge-unit { font-size:1.12rem; color:var(--note); }
     .gauge-bar-wrap {
       margin:8px 6px 3px; height:14px; background:var(--sec-bdr);
       border-radius:7px; overflow:hidden; position:relative;
     }
     .gauge-bar { height:100%; border-radius:7px; transition:width .5s ease, background .5s; }
-    .gauge-range { display:flex; justify-content:space-between; font-size:.8rem; color:var(--note); margin:2px 6px 0; }
+    .gauge-range { display:flex; justify-content:space-between; font-size:0.94rem; color:var(--note); margin:2px 6px 0; }
     .speed-tier {
-      text-align:center; margin-top:8px; font-size:.92rem; font-weight:bold;
+      text-align:center; margin-top:8px; font-size:1.09rem; font-weight:bold;
       padding:3px 0; letter-spacing:.02em;
     }
 
     .info-rows { margin-top:10px; }
     .info-row {
       display:flex; justify-content:space-between; align-items:baseline;
-      padding:5px 0; border-bottom:1px solid var(--sec-bdr); font-size:.93rem; gap:8px;
+      padding:5px 0; border-bottom:1px solid var(--sec-bdr); font-size:1.1rem; gap:8px;
     }
     .info-row:last-child { border-bottom:none; }
     .info-key { color:var(--note); white-space:nowrap; }
@@ -150,13 +150,13 @@
       flex:1; min-width:min(100%,280px); background:var(--sec-bg);
       border:1px solid var(--sec-bdr); border-radius:12px; padding:16px 20px; box-shadow:var(--glow);
     }
-    .exp-title { color:var(--accent); font-size:clamp(1rem,2.5vw,1.15rem); margin:0 0 8px; }
-    .explain-card p { margin:0; font-size:.96rem; line-height:1.75; }
+    .exp-title { color:var(--accent); font-size:clamp(1.18rem,2.5vw,1.36rem); margin:0 0 8px; }
+    .explain-card p { margin:0; font-size:1.13rem; line-height:1.75; }
     .explain-card strong { color:var(--heading); }
 
     footer {
       text-align:center; margin-top:28px; padding-top:14px;
-      border-top:1px solid var(--sec-bdr); color:var(--note); font-size:.88rem;
+      border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.04rem;
     }
     footer a { color:var(--accent2); }
   </style>
@@ -192,7 +192,7 @@
       <div class="speed-wrap">
         <label id="speedLabel">מהירות:</label>
         <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
-        <span id="speedDisp" style="font-size:13px;color:var(--note);min-width:55px"></span>
+        <span id="speedDisp" style="font-size:15px;color:var(--note);min-width:55px"></span>
       </div>
     </div>
   </div>
@@ -710,7 +710,7 @@ function draw() {
   ctx.shadowBlur = 0;
 
   const t = T[lang];
-  ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillStyle = '#74b9ff';
   ctx.fillText(t.earthLbl, earthX, earthY + 10);
 
@@ -812,7 +812,7 @@ function draw() {
   }
 
   // Arrow labels
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = 'bold 14px sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#3498db';
   ctx.textAlign = eCvx > 0 ? 'left' : 'right';
@@ -835,13 +835,13 @@ function draw() {
   ctx.stroke();
   // Angle label
   const midAng = (angE + angS) / 2;
-  ctx.font = '11px sans-serif';
+  ctx.font = '13px sans-serif';
   ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(s.theta + '°', crossX + Math.cos(midAng) * 34, crossY + Math.sin(midAng) * 34);
 
   // ── Label crossing point ──
-  ctx.font = '11px sans-serif';
+  ctx.font = '13px sans-serif';
   ctx.fillStyle = dark ? 'rgba(255,255,200,0.7)' : 'rgba(80,60,0,0.7)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillText(t.velAtCross, crossX, crossY - 40);

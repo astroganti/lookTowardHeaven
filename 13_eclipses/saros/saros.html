@@ -22,13 +22,13 @@ body{
     background:var(--bg); color:var(--text);
     font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
     line-height:1.65; margin:0; padding:20px;
-    transition:background .4s,color .4s; font-size:1.08rem;
+    transition:background .4s,color .4s; font-size:1.27rem;
 }
 header{text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--bdr);}
-h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 7px;}
-.subtitle{color:var(--note);font-size:0.95rem;margin:0 0 10px;}
+h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.36rem);margin:0 0 7px;}
+.subtitle{color:var(--note);font-size:1.12rem;margin:0 0 10px;}
 .btn{background:var(--btn);color:var(--btntxt);border:none;padding:8px 18px;
-    font-size:15px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
+    font-size:18px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
 .btn:hover{opacity:.88;transform:scale(1.04);}
 .btn.sec{background:transparent;color:var(--text);border:2px solid var(--bdr);}
 .btn.sec:hover{border-color:var(--accent);color:var(--accent);}
@@ -36,19 +36,19 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 7px;}
 
 /* Orbit canvas */
 #orbit-wrap{margin-bottom:10px;}
-.panel-lbl{text-align:center;font-size:0.88rem;color:var(--note);font-weight:600;margin-bottom:4px;}
+.panel-lbl{text-align:center;font-size:1.04rem;color:var(--note);font-weight:600;margin-bottom:4px;}
 #orbitCanvas{width:100%;aspect-ratio:2/1;border-radius:12px;border:1px solid var(--bdr);display:block;}
 
 /* Three dials */
 #dials-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
 .dial-wrap{display:flex;flex-direction:column;align-items:center;}
-.dial-title{font-size:0.85rem;color:var(--note);font-weight:600;margin-bottom:4px;text-align:center;}
+.dial-title{font-size:1rem;color:var(--note);font-weight:600;margin-bottom:4px;text-align:center;}
 .dial-canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:50%;}
 
 /* Eclipse log */
 #eclipse-log{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
-    padding:12px 16px;margin-bottom:10px;font-size:0.88rem;}
-#eclipse-log .log-title{font-weight:700;color:var(--accent);margin-bottom:8px;font-size:0.92rem;}
+    padding:12px 16px;margin-bottom:10px;font-size:1.04rem;}
+#eclipse-log .log-title{font-weight:700;color:var(--accent);margin-bottom:8px;font-size:1.09rem;}
 #eclipse-list{display:flex;flex-direction:column;gap:3px;max-height:140px;overflow-y:auto;}
 .eclipse-entry{display:flex;gap:10px;align-items:center;padding:2px 0;border-bottom:1px solid var(--bdr);}
 .eclipse-entry:last-child{border-bottom:none;}
@@ -56,29 +56,29 @@ h1{color:var(--heading);font-size:clamp(1.3rem,4vw,2rem);margin:0 0 7px;}
 .eclipse-entry .type{font-weight:700;min-width:80px;}
 .eclipse-entry .type.solar{color:var(--solar);}
 .eclipse-entry .type.lunar{color:var(--lunar);}
-.eclipse-entry .saros-tag{font-size:0.80rem;color:var(--saros);}
-#saros-counter{margin-top:7px;font-size:0.90rem;color:var(--note);}
+.eclipse-entry .saros-tag{font-size:0.94rem;color:var(--saros);}
+#saros-counter{margin-top:7px;font-size:1.06rem;color:var(--note);}
 #saros-counter strong{color:var(--saros);}
 
 /* Controls */
 #controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
     background:var(--card);border:1px solid var(--bdr);border-radius:12px;
     padding:11px 16px;margin-bottom:14px;}
-.swrap{display:flex;align-items:center;gap:8px;font-size:0.9rem;color:var(--note);}
+.swrap{display:flex;align-items:center;gap:8px;font-size:1.06rem;color:var(--note);}
 input[type=range]{width:90px;cursor:pointer;accent-color:var(--accent);}
 #day-disp{font-weight:700;min-width:80px;font-variant-numeric:tabular-nums;}
 
 /* Explanation */
 #expl{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
-    padding:18px 22px;font-size:0.95rem;line-height:1.78;}
-#expl h2{color:var(--accent);font-size:clamp(1.05rem,2.5vw,1.18rem);margin:0 0 10px;}
+    padding:18px 22px;font-size:1.12rem;line-height:1.78;}
+#expl h2{color:var(--accent);font-size:clamp(1.24rem,2.5vw,1.39rem);margin:0 0 10px;}
 #expl ul{margin:8px 0 0;padding-inline-start:22px;}
 #expl li{margin-bottom:6px;}
 .saros-eq{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;
-    padding:10px 16px;margin:10px 0;font-family:monospace;font-size:0.90rem;
+    padding:10px 16px;margin:10px 0;font-family:monospace;font-size:1.06rem;
     line-height:2; color:var(--text);}
 footer{text-align:center;margin-top:28px;padding-top:12px;
-    border-top:1px solid var(--bdr);font-size:.8rem;opacity:.6;}
+    border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
 footer a{color:var(--accent);}
 @media(max-width:560px){
     #dials-row{grid-template-columns:1fr 1fr 1fr;}
@@ -89,7 +89,7 @@ footer a{color:var(--accent);}
 <header>
     <h1 id="ttl">מחזור הסארוס</h1>
     <p class="subtitle" id="sub">שלושה מחזורי ירח שמצטלבים כל 18 שנה — ומנבאים ליקויים</p>
-    <div style="font-size:0.87rem;margin:6px 0 10px;">
+    <div style="font-size:1.03rem;margin:6px 0 10px;">
         <a id="nav-solar" href="saros_solar.html" style="color:var(--accent);text-decoration:none;">← סארוס 145: מסע ליקויי החמה</a>
         &nbsp;·&nbsp;
         <a id="nav-lunar" href="saros_lunar.html" style="color:var(--accent);text-decoration:none;">סארוס 122: מסע ליקויי הירח →</a>
@@ -109,15 +109,15 @@ footer a{color:var(--accent);}
     <!-- Three cycle dials -->
     <div id="dials-row">
         <div class="dial-wrap">
-            <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.78rem;font-weight:400;">29.53 ימים</span></div>
+            <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.92rem;font-weight:400;">29.53 ימים</span></div>
             <canvas id="dialSyn" class="dial-canvas"></canvas>
         </div>
         <div class="dial-wrap">
-            <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.78rem;font-weight:400;">27.21 ימים</span></div>
+            <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.92rem;font-weight:400;">27.21 ימים</span></div>
             <canvas id="dialDrac" class="dial-canvas"></canvas>
         </div>
         <div class="dial-wrap">
-            <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.78rem;font-weight:400;">27.55 ימים</span></div>
+            <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.92rem;font-weight:400;">27.55 ימים</span></div>
             <canvas id="dialAnom" class="dial-canvas"></canvas>
         </div>
     </div>
@@ -125,7 +125,7 @@ footer a{color:var(--accent);}
     <!-- Eclipse log -->
     <div id="eclipse-log">
         <div class="log-title" id="log-title">יומן ליקויים</div>
-        <div id="eclipse-list"><div style="color:var(--note);font-size:0.88rem;" id="no-eclipse-yet">הסימולציה מתחילה — ממתין לליקוי ראשון…</div></div>
+        <div id="eclipse-list"><div style="color:var(--note);font-size:1.04rem;" id="no-eclipse-yet">הסימולציה מתחילה — ממתין לליקוי ראשון…</div></div>
         <div id="saros-counter"></div>
     </div>
 
@@ -675,7 +675,7 @@ function resetSim() {
     simT = 0; playing = true; eclipseLog = []; lastEclipseState = null; flashTimer = 0;
     document.getElementById('playBtn').textContent = T[lang].pause;
     document.getElementById('eclipse-list').innerHTML =
-        `<div style="color:var(--note);font-size:0.88rem;" id="no-eclipse-yet">${T[lang].no_eclipse}</div>`;
+        `<div style="color:var(--note);font-size:1.04rem;" id="no-eclipse-yet">${T[lang].no_eclipse}</div>`;
     document.getElementById('saros-counter').textContent = '';
 }
 function onSpeed() {
@@ -699,9 +699,9 @@ function applyLang(l) {
     document.getElementById('langBtn').textContent      = L.lang;
     document.getElementById('themeBtn').textContent     = isDark() ? L.thm_lt : L.thm_dk;
     document.getElementById('orbit-lbl').textContent    = L.orbit_lbl;
-    document.getElementById('d1-title').innerHTML       = `${L.d1}<br><span style="font-size:0.78rem;font-weight:400;">${L.d1sub}</span>`;
-    document.getElementById('d2-title').innerHTML       = `${L.d2}<br><span style="font-size:0.78rem;font-weight:400;">${L.d2sub}</span>`;
-    document.getElementById('d3-title').innerHTML       = `${L.d3}<br><span style="font-size:0.78rem;font-weight:400;">${L.d3sub}</span>`;
+    document.getElementById('d1-title').innerHTML       = `${L.d1}<br><span style="font-size:0.92rem;font-weight:400;">${L.d1sub}</span>`;
+    document.getElementById('d2-title').innerHTML       = `${L.d2}<br><span style="font-size:0.92rem;font-weight:400;">${L.d2sub}</span>`;
+    document.getElementById('d3-title').innerHTML       = `${L.d3}<br><span style="font-size:0.92rem;font-weight:400;">${L.d3sub}</span>`;
     document.getElementById('log-title').textContent    = L.log_title;
     document.getElementById('playBtn').textContent      = playing ? L.pause : L.play;
     document.getElementById('resetBtn').textContent     = L.reset;

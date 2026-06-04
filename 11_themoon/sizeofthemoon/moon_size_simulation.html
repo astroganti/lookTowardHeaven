@@ -44,7 +44,7 @@
         }
 
         h1 {
-            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-size: clamp(2.12rem, 4vw, 2.95rem);
             margin: 0;
         }
 
@@ -60,7 +60,7 @@
             background: #555;
             color: white;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             transition: background 0.3s ease;
         }
 
@@ -104,7 +104,7 @@
         }
 
         .panel h2 {
-            font-size: clamp(1.15rem, 3vw, 1.4rem);
+            font-size: clamp(1.36rem, 3vw, 1.65rem);
             margin-bottom: 1rem;
             text-align: center;
         }
@@ -129,7 +129,7 @@
             background: #f9f9f9;
             border-radius: 0.5rem;
             border-left: 4px solid #0066cc;
-            font-size: 1rem;
+            font-size: 1.18rem;
         }
 
         html[lang="he"] .data-display {
@@ -147,7 +147,7 @@
             display: flex;
             justify-content: space-between;
             margin-bottom: 0.5rem;
-            font-size: 0.95rem;
+            font-size: 1.12rem;
         }
 
         html[lang="he"] .data-item {
@@ -181,7 +181,7 @@
         }
 
         .controls h3 {
-            font-size: 1.1rem;
+            font-size: 1.3rem;
             margin-bottom: 1rem;
         }
 
@@ -208,7 +208,7 @@
             background: #0066cc;
             color: white;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             transition: background 0.3s ease;
             font-weight: 500;
         }
@@ -239,7 +239,7 @@
         }
 
         .slider-label {
-            font-size: 0.9rem;
+            font-size: 1.06rem;
             font-weight: 500;
             min-width: 80px;
         }
@@ -263,12 +263,12 @@
         }
 
         .info-section h3 {
-            font-size: 1.15rem;
+            font-size: 1.36rem;
             margin-bottom: 0.8rem;
         }
 
         .info-section p {
-            font-size: 0.95rem;
+            font-size: 1.12rem;
             line-height: 1.6;
             margin-bottom: 0.6rem;
         }
@@ -295,7 +295,7 @@
         }
 
         .attribution {
-            font-size: 0.85rem;
+            font-size: 1rem;
             color: #666;
             margin-top: 2rem;
             text-align: center;
@@ -385,7 +385,7 @@
             <div class="control-group">
                 <label>
                     <input type="checkbox" id="speedCtrl" onchange="updateAnimationSpeed()">
-                    <span style="font-size: 0.95rem;" id="speed-label">2× Speed</span>
+                    <span style="font-size: 1.12rem;" id="speed-label">2× Speed</span>
                 </label>
             </div>
         </div>
@@ -614,7 +614,7 @@
             ctx.stroke();
 
             // Axis labels - show REAL values for education
-            ctx.font = 'bold 11px sans-serif';
+            ctx.font = 'bold 13px sans-serif';
             ctx.fillStyle = isDark ? '#ff6b6b' : '#d32f2f';
             ctx.textAlign = currentLanguage === 'he' ? 'right' : 'center';
             ctx.textBaseline = 'top';
@@ -669,7 +669,7 @@
             ctx.stroke();
 
             // Add note about visualization
-            ctx.font = 'italic 9px sans-serif';
+            ctx.font = 'italic 11px sans-serif';
             ctx.fillStyle = isDark ? '#999' : '#777';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
@@ -686,7 +686,7 @@
             ctx.stroke();
 
             ctx.fillStyle = isDark ? '#e0e0e0' : '#333';
-            ctx.font = 'bold 13px sans-serif';
+            ctx.font = 'bold 15px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
             const earthLabel = currentLanguage === 'he' ? 'כדור הארץ' : 'Earth';
@@ -704,12 +704,12 @@
             ctx.stroke();
 
             ctx.fillStyle = isDark ? '#88ff88' : '#00aa00';
-            ctx.font = '12px sans-serif';
+            ctx.font = '14px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             const perigeeLabel = currentLanguage === 'he' ? 'פריגיאום' : 'Perigee';
             ctx.fillText(perigeeLabel, perigeeX, perigeeY + 12);
-            ctx.font = '10px sans-serif';
+            ctx.font = '12px sans-serif';
             ctx.fillText(PERIGEE.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), perigeeX, perigeeY + 26);
 
             // Apogee
@@ -726,10 +726,10 @@
             ctx.fillStyle = isDark ? '#ff8888' : '#cc0000';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.font = '12px sans-serif';
+            ctx.font = '14px sans-serif';
             const apogeeLabel = currentLanguage === 'he' ? 'אפוגיאום' : 'Apogee';
             ctx.fillText(apogeeLabel, apogeeX, apogeeY + 12);
-            ctx.font = '10px sans-serif';
+            ctx.font = '12px sans-serif';
             ctx.fillText(APOGEE.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), apogeeX, apogeeY + 26);
 
             // Average distance points (on visualization ellipse)
@@ -745,10 +745,10 @@
             ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
-            ctx.font = '12px sans-serif';
+            ctx.font = '14px sans-serif';
             const avgLabel = currentLanguage === 'he' ? 'ממוצע (אמיתי)' : 'Average (real)';
             ctx.fillText(avgLabel, centerX, avgDistanceTop - 12);
-            ctx.font = '10px sans-serif';
+            ctx.font = '12px sans-serif';
             ctx.fillText(SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceTop - 26);
 
             const avgDistanceBottom = centerY + VIZ_SEMI_MINOR_AXIS * scale;
@@ -763,9 +763,9 @@
             ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.font = '12px sans-serif';
+            ctx.font = '14px sans-serif';
             ctx.fillText(avgLabel, centerX, avgDistanceBottom + 12);
-            ctx.font = '10px sans-serif';
+            ctx.font = '12px sans-serif';
             ctx.fillText(SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceBottom + 26);
 
             // Current Moon position
