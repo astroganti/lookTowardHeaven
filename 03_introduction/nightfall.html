@@ -327,6 +327,15 @@
             color: var(--note);
             font-style: italic;
         }
+        .about-body {
+            margin-top: 10px;
+            font-size: 1.12rem;
+            line-height: 1.7;
+        }
+        .about-body p { margin: 0 0 10px; }
+        .about-body ul { margin: 0 0 10px; padding-inline-start: 22px; }
+        .about-body li { margin-bottom: 8px; }
+        .about-body strong { color: var(--heading); }
 
         footer {
             text-align: center;
@@ -426,6 +435,12 @@
         <div class="info-source" id="infoSource"></div>
     </details>
 
+    <!-- About-Nightfall explanation panel -->
+    <details class="info-panel" id="aboutPanel">
+        <summary id="aboutTitle"></summary>
+        <div class="about-body" id="aboutBody"></div>
+    </details>
+
 </div>
 
 <footer>
@@ -445,13 +460,18 @@
    • 2D coplanar circular orbits (no eccentricity, no inclination)
    • Onos treated as the system barycenter (no mutual perturbations)
    • Equatorial observer on Lagash with zero axial tilt
-   • Periods follow Kepler's 3rd law (T² = r³ in solar units, M ≈ 1 M☉)
+   • Periods follow Kepler's 3rd law (T² = a³/M in solar units),
+     including the binary mutual orbits (sep 1.0 AU/1.0 M☉ → 365 d;
+     sep 1.6 AU/1.96 M☉ → 528 d)
    • Orbital radii and stellar taxonomy from Deshmukh & Murthy (2014)
-   • Initial phases engineered so 4 coverage groups span 100°/80°/80°/100°
-     (Dovim, Trey-Patru, Onos, Tano-Sitha) → max angular gap < 180°
-     → at least one sun always above the horizon by geometry alone
-   • Moon eclipse floor catches residual drift-induced 0-sun moments
-   • Nightfall cycle = 2049 Lagash years (story-canonical recurrence)
+   • The 4 direction groups seen from Lagash (Onos, Dovim, Trey-Patru,
+     Tano-Sitha) drift at different rates, so no choice of initial phases
+     can keep them spread < 180° forever — all suns end up on one side of
+     the sky ~0.6% of the time. The moon-eclipse floor covers those
+     moments, preserving the story's premise that darkness never falls.
+   • Nightfall cycle = 2049 Lagash years (story-canonical recurrence);
+     the jump button finds a true "only Dovim above the horizon" moment
+     near that date and stamps the moon's phase to eclipse Dovim then.
 ════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════
@@ -474,7 +494,7 @@ const T = {
     zoomMid:   'אמצע',
     zoomInner: 'פנימי',
     simTime:   t => `זמן: ${(t/480).toFixed(1)} שנות לאגאש`,
-    localTime: h => `שעה מקומית: ${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`,
+    localTime: h => { const m = Math.round(h * 60); return `שעה מקומית: ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
     sunsAbove: n => `שמשות מעל האופק: ${n}/6`,
     nightfallIn: d => `ימים עד "הלילה" הבא: ${Math.round(d).toLocaleString()}`,
     nightfallWarn: '⚠ "שקיעה" קרובה!',
@@ -493,8 +513,8 @@ const T = {
     horizonLabel: 'אופק',
     zenithLabel:  'זנית',
     presetDay:  '▷ יום איטי',
-    presetYr:   '▷▷ שנה',
-    presetFast: '⚡ מהיר',
+    presetYr:   '▷▷ שנה ב־30 שנ׳',
+    presetFast: '⚡ שנה לשנייה',
     prevOneSun:    '◀ שמש אחת קודמת',
     nextOneSun:    'שמש אחת הבאה ▶',
     oneSunLabel:   'ניווט — שמש אחת בשמיים',
@@ -509,6 +529,33 @@ const T = {
     infoTitle: 'נתוני מערכת לאגאש (קנוניים)',
     infoSource: 'מקור: Deshmukh & Murthy (2014), arXiv:1407.4895',
     infoCols: { body:'גוף', type:'סוג', mass:'מסה', radius:'מסלול', period:'מחזור' },
+    aboutTitle: 'על "שקיעה" — ולמה עולם כזה אינו אפשרי בפיזיקה שלנו',
+    aboutBody: `
+<p><strong>הסיפור.</strong> "שקיעה" (1941; הורחב לרומן עם רוברט סילברברג ב־1990) מתרחש בלאגאש —
+כוכב לכת הסובב שש שמשות, ולכן שורר בו אור יום תמידי. אחת ל־2,049 שנים נותרת בשמיים
+שמש אחת בלבד — דובים — וירח שבדרך כלל אינו נראה מסתיר גם אותה. החשכה יורדת, אלפי
+כוכבים מתגלים בבת אחת, והציוויליזציה — שמעולם לא ראתה לילה — קורסת.</p>
+<p><strong>למה אי אפשר לבנות עולם כזה בפיזיקה שלנו?</strong></p>
+<ul>
+<li><strong>יציבות מסלולית.</strong> שש שמשות הן בעיית N־גופים כאוטית. מסלולי כוכבי לכת יציבים
+קיימים רק בתצורות היררכיות פשוטות (זוג צמוד + בן לוויה רחוק). במערך הקנוני שני זוגות
+הכוכבים חגים ברדיוסים כמעט זהים — 13.2 ו־13.4 AU — תצורה שכבידה הדדית הייתה מפרקת
+בתוך זמן קצר אסטרונומית. הסימולציה פשוט מתעלמת מהכבידה ההדדית.</li>
+<li><strong>אור יום נצחי.</strong> גם אם המסלולים היו שורדים, ארבע קבוצות הכיוון (עונוס, דובים
+ושני הזוגות) נסחפות זו ביחס לזו בקצבים שונים, ולכן אין שום בחירת מופעים שתמנע מכל
+השמשות להתקבץ בצד אחד של השמיים. בסימולציה זה קורה כ־0.6% מהזמן — לילות "אסורים"
+שמוסתרים באמצעות רצפת ליקוי הירח, כדי לשמר את הנחת הסיפור.</li>
+<li><strong>אקלים.</strong> שמשות שמתקרבות ומתרחקות פירושן שטף קרינה שמשתנה בחדות — עולם
+אמיתי כזה היה נע בין קיפאון לרתיחה, לא שומר על אקלים נוח ויציב לאורך אלפי שנים.</li>
+<li><strong>הירח הנעלם.</strong> קלגש שתיים חייב להיות גדול דיו להסתיר שמש למשך שעות, ועם זאת
+קלוש דיו להישאר בלתי נראה בזוהר התמידי. ירח גז ענק בצפיפות נמוכה כזה הוא המצאה
+ספרותית יותר משהוא גוף אסטרונומי סביר.</li>
+</ul>
+<p><strong>ולכן — קירוב.</strong> הסימולציה משתמשת במסלולים מעגליים, מישוריים וקפלריים ללא כבידה
+הדדית; הרדיוסים והמסות לקוחים מהשחזור של Deshmukh & Murthy (2014). מחזור 2,049 השנים הוא
+תאריך קנוני מהסיפור, וכפתור הקפיצה מאתר בסביבתו רגע אמיתי שבו דובים לבדה מעל האופק
+והירח מסתיר אותה — "שקיעה" כפי שאסימוב תיאר אותה, בתוך מגבלותיה של מערכת שאינה יכולה
+להתקיים באמת.</p>`,
   },
   en: {
     dir: 'ltr', lang: 'en',
@@ -526,7 +573,7 @@ const T = {
     zoomMid:   'Mid',
     zoomInner: 'Inner',
     simTime:   t => `Time: ${(t/480).toFixed(1)} Lagash years`,
-    localTime: h => `Local time: ${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`,
+    localTime: h => { const m = Math.round(h * 60); return `Local time: ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
     sunsAbove: n => `Suns above horizon: ${n}/6`,
     nightfallIn: d => `Days to next Nightfall: ${Math.round(d).toLocaleString()}`,
     nightfallWarn: '⚠ Nightfall approaching!',
@@ -545,8 +592,8 @@ const T = {
     horizonLabel: 'Horizon',
     zenithLabel:  'Zenith',
     presetDay:  '▷ Slow day',
-    presetYr:   '▷▷ 1 year',
-    presetFast: '⚡ Fast',
+    presetYr:   '▷▷ Year in 30 s',
+    presetFast: '⚡ 1 yr/sec',
     prevOneSun:    '◀ Prev 1-sun',
     nextOneSun:    'Next 1-sun ▶',
     oneSunLabel:   'Navigate — one sun in sky',
@@ -561,6 +608,38 @@ const T = {
     infoTitle: 'Canonical Lagash System Parameters',
     infoSource: 'Source: Deshmukh & Murthy (2014), arXiv:1407.4895',
     infoCols: { body:'Body', type:'Type', mass:'Mass', radius:'Orbit', period:'Period' },
+    aboutTitle: 'About "Nightfall" — and why such a world is impossible in our physics',
+    aboutBody: `
+<p><strong>The story.</strong> "Nightfall" (1941; expanded into a novel with Robert Silverberg in 1990)
+is set on Lagash, a planet circling six suns and bathed in perpetual daylight. Once every
+2,049 years only one sun — Dovim — remains in the sky, and a normally invisible moon covers
+it too. Darkness falls, thousands of stars blaze out at once, and a civilization that has
+never seen night collapses.</p>
+<p><strong>Why can't our physics build such a world?</strong></p>
+<ul>
+<li><strong>Orbital stability.</strong> Six suns form a chaotic N-body problem. Stable planetary
+orbits exist only in simple hierarchical configurations (a tight pair plus a distant companion).
+In the canonical layout the two stellar pairs orbit at nearly identical radii — 13.2 and
+13.4 AU — a configuration that mutual gravity would tear apart on astronomically short
+timescales. The simulation simply ignores mutual gravity.</li>
+<li><strong>Perpetual daylight.</strong> Even if the orbits survived, the four direction groups
+(Onos, Dovim and the two pairs) drift relative to one another at different rates, so no choice
+of initial phases can keep the suns from bunching on one side of the sky. In this simulation
+that happens about 0.6% of the time — "forbidden" nights that are masked by the moon-eclipse
+floor to preserve the story's premise.</li>
+<li><strong>Climate.</strong> Suns that approach and recede mean a sharply varying radiation
+flux — a real world like this would swing between freezing and roasting rather than keep a
+mild, stable climate for millennia.</li>
+<li><strong>The invisible moon.</strong> Kalgash Two must be large enough to hide a sun for
+hours, yet faint enough to stay unseen in the eternal glare. A giant low-density gas moon of
+that kind is more a literary invention than a plausible astronomical body.</li>
+</ul>
+<p><strong>Hence — an approximation.</strong> The simulation uses circular, coplanar, Keplerian
+orbits with no mutual gravity; the radii and masses follow the reconstruction of
+Deshmukh & Murthy (2014). The 2,049-year cycle is a canonical date from the story, and the
+jump button finds, near it, a genuine moment when Dovim alone is above the horizon and the
+moon covers it — Nightfall as Asimov described it, within the limits of a system that could
+not truly exist.</p>`,
   },
 };
 
@@ -570,13 +649,13 @@ const T = {
 ════════════════════════════════════════════════ */
 const ORB = {
   lagash: { r: 1.20,  T: 480,   phase: 0.00   },  // planet orbiting Onos
-  dovim:  { r: 5.28,  T: 4431,  phase: 0.0    },  // red dwarf — 180° from Onos (opposite)
-  tpCtr:  { r: 13.4,  T: 17916, phase: 1.6570 },  // Trey-Patru center — 100° from Lagash
-  tsCtr:  { r: 13.2,  T: 17517, phase: 4.6275 },  // Tano-Sitha center — 260° from Lagash
-  trey:   { r: 0.50,  T: 74,    phase: 0.20  },   // relative to tpCtr
-  patru:  { r: 0.50,  T: 74,    phase: 0.20 + Math.PI },
-  tano:   { r: 0.80,  T: 151,   phase: 0.50  },   // relative to tsCtr
-  sitha:  { r: 0.80,  T: 151,   phase: 0.50 + Math.PI },
+  dovim:  { r: 5.28,  T: 4431,  phase: 0.0    },  // red dwarf — at t=0 opposite Onos in Lagash's sky
+  tpCtr:  { r: 13.4,  T: 17916, phase: 1.6570 },  // Trey-Patru center — ≈95° from Lagash at t=0
+  tsCtr:  { r: 13.2,  T: 17517, phase: 4.6275 },  // Tano-Sitha center — ≈265° from Lagash at t=0
+  trey:   { r: 0.50,  T: 365,   phase: 0.20  },   // relative to tpCtr (Kepler: sep 1.0 AU, 1.0 M☉)
+  patru:  { r: 0.50,  T: 365,   phase: 0.20 + Math.PI },
+  tano:   { r: 0.80,  T: 528,   phase: 0.50  },   // relative to tsCtr (Kepler: sep 1.6 AU, 1.96 M☉)
+  sitha:  { r: 0.80,  T: 528,   phase: 0.50 + Math.PI },
   /* Kalgash Two: low-density gas moon, 3.04 × 10⁶ km ≈ 0.0203 AU from Lagash,
      period ≈ 607 days (Kepler around Earth-mass planet). Phase computed below
      so the moon aligns with Dovim's direction at LAST_NIGHTFALL. */
@@ -615,6 +694,7 @@ let speedFactor  = 10;         // sim days per real second (default)
 let simTime           = (Date.now() - EPOCH_MS) / DAY_MS;
 let lastTS            = null;
 let moonEclipseActive = false;
+let nightfallStopT    = null;  // auto-pause target set by jumpToNightfall
 
 /* ════════════════════════════════════════════════
    ORBITAL CALCULATIONS
@@ -1104,10 +1184,13 @@ function drawSkyChart() {
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)';
   ctx.fillText(lang.zenithLabel, mL + 4, yZ - 3);
 
-  /* Update labels */
+  /* Update labels — the true story-nightfall (the moon transiting the only
+     sun above the horizon) gets its own label */
   document.getElementById('localTimeLbl').textContent = lang.localTime(local_hour);
   document.getElementById('sunsAboveLbl').textContent =
-    moonEclipseActive ? lang.sunsAboveEclipse : lang.sunsAbove(sunsUp);
+    moonEclipseActive ? lang.sunsAboveEclipse :
+    (sunsUp === 1 && moonTransitKey !== null) ? lang.moonEclipse :
+    lang.sunsAbove(sunsUp);
 
   return sunsUp;
 }
@@ -1125,35 +1208,46 @@ function countSunsAbove(t) {
   return n;
 }
 
-/* Scan forward (dir=+1) or backward (dir=-1) to find first moment with exactly
-   `target` suns above horizon. Returns a time just before the window, or null. */
-function findNextMoment(tStart, target, dir) {
-  const STEP_1SUN = 0.08;    // ~2 hours between checks — 1-sun windows avg ~5h
-  const STEP_0SUN = 0.025;   // ~36 min between checks — 0-sun windows can be short
-  const step = target === 0 ? STEP_0SUN : STEP_1SUN;
-  const MAX  = target === 0 ? 120000 : 4000;  // covers 3000 / 320 sim-days
+/* Scan forward (dir=+1) or backward (dir=-1) for the next window with exactly
+   one sun above the horizon, and return the window's CENTER (or null).
+   Measured stats: windows are short — median ~30 sim-minutes, max ~2 h —
+   so the scan step must stay well below that or windows get skipped. */
+function findNextMoment(tStart, dir) {
+  const STEP = 0.003;          // ~4.3 sim-minutes between checks
+  const MAX  = 160000;         // covers 480 sim-days
+  /* If we're already inside a 1-sun window, move past it first so repeated
+     presses advance to the NEXT window instead of re-finding this one. */
+  let t0 = tStart;
+  while (countSunsAbove(t0) === 1) t0 += dir * STEP;
   for (let i = 1; i <= MAX; i++) {
-    const t = tStart + dir * step * i;
-    if (countSunsAbove(t) === target) {
-      return t - dir * step * 3;  // land a few steps before the window
+    const t = t0 + dir * STEP * i;
+    if (countSunsAbove(t) === 1) {
+      let a = t, b = t;
+      while (countSunsAbove(a - STEP) === 1) a -= STEP;
+      while (countSunsAbove(b + STEP) === 1) b += STEP;
+      return (a + b) / 2;
     }
   }
   return null;
 }
 
 function jumpToOneSun(dir) {
-  const t = findNextMoment(simTime, 1, dir);
+  const t = findNextMoment(simTime, dir);
   if (t === null) { showStatus(T[currentLang].notFound); return; }
+  /* Land paused at the center of the window — these moments last minutes of
+     sim time, so at any playable speed they would flash by unseen. */
+  nightfallStopT = null;
   simTime = t;
-  setPreset(0.1);   // slow-day speed to watch the transition
-  paused = false;
+  setPreset(0.1);   // slow-day speed, so resuming plays the window's end gently
+  paused = true;
   lastTS = null;
-  document.getElementById('pauseBtn').textContent = T[currentLang].pause;
+  document.getElementById('pauseBtn').textContent = T[currentLang].resume;
   showStatus(T[currentLang].foundAt(t));
 }
 
 function resetToNow() {
   simTime = (Date.now() - EPOCH_MS) / DAY_MS;
+  nightfallStopT = null;
   setPreset(10);
   paused = false;
   lastTS = null;
@@ -1173,14 +1267,50 @@ function alignMoonPhaseAt(t) {
   ORB.kalgashTwo.phase = dir - 2 * Math.PI * t / ORB.kalgashTwo.T;
 }
 
+/* True iff Dovim is the only sun above the horizon at sim time t */
+function isDovimOnlyAbove(t) {
+  const pos = computePositions(t);
+  const psi = localSidereal(t);
+  if (sunAlt(pos.dovim, pos.lagash, psi) <= 0) return false;
+  for (const key of SUN_KEYS) {
+    if (key !== 'dovim' && sunAlt(pos[key], pos.lagash, psi) > 0) return false;
+  }
+  return true;
+}
+
+/* Search outward from tCenter for the nearest "only Dovim above the horizon"
+   window and return its center. These windows last only minutes of sim time
+   (the 50-hour rotation moves the horizon fast), so the scan step must be
+   ~2 sim-minutes. Returns null if none within ±range days. */
+function findDovimOnlyNear(tCenter, range) {
+  const STEP = 0.0015;
+  for (let off = 0; off <= range; off += STEP) {
+    for (const t of off === 0 ? [tCenter] : [tCenter + off, tCenter - off]) {
+      if (isDovimOnlyAbove(t)) {
+        let a = t, b = t;
+        while (isDovimOnlyAbove(a - STEP)) a -= STEP;
+        while (isDovimOnlyAbove(b + STEP)) b += STEP;
+        return (a + b) / 2;
+      }
+    }
+  }
+  return null;
+}
+
 function jumpToNightfall() {
-  /* Jump to the next deterministic NIGHTFALL_CYCLE event, landing ~1 Lagash year
-     before the eclipse so the user can watch the approach and the eclipse unfold. */
+  /* The canonical 2049-year cycle date is a calendar marker, not a geometric
+     event — the suns can be anywhere at that instant. Find the nearest TRUE
+     story-nightfall around it: Dovim alone above the horizon. Stamp the moon's
+     phase to eclipse Dovim exactly then, land 5 days earlier, and auto-pause
+     at the dark moment (the window itself lasts only minutes of sim time). */
   const cyclesSince = Math.floor((simTime - LAST_NIGHTFALL) / NIGHTFALL_CYCLE);
-  const nextNF = LAST_NIGHTFALL + (cyclesSince + 1) * NIGHTFALL_CYCLE;
-  alignMoonPhaseAt(nextNF);
-  simTime = nextNF - 480;
-  setPreset(16);  // 1 Lagash year per real second — approach unfolds in ~1 sec
+  const nominal = LAST_NIGHTFALL + (cyclesSince + 1) * NIGHTFALL_CYCLE;
+  const tDark = findDovimOnlyNear(nominal, 2400);
+  const target = tDark !== null ? tDark : nominal;
+  alignMoonPhaseAt(target);
+  nightfallStopT = target;
+  simTime = target - 5;
+  setPreset(2);   // 5-day approach ≈ 2.5 s, then the loop pauses at darkness
   paused = false;
   lastTS = null;
   document.getElementById('pauseBtn').textContent = T[currentLang].pause;
@@ -1207,18 +1337,27 @@ function setPreset(daysPerSec) {
 ════════════════════════════════════════════════ */
 function loop(ts) {
   if (lastTS !== null && !paused) {
-    const dt = (ts - lastTS) / 1000;  // real seconds
+    /* Clamp dt so a backgrounded tab doesn't fast-forward on resume */
+    const dt = Math.min((ts - lastTS) / 1000, 0.1);
     simTime += dt * speedFactor;
+    /* Nightfall auto-pause: freeze exactly at the dark moment, which lasts
+       only minutes of sim time and would otherwise flash by unseen */
+    if (nightfallStopT !== null && simTime >= nightfallStopT) {
+      simTime = nightfallStopT;
+      nightfallStopT = null;
+      paused = true;
+      document.getElementById('pauseBtn').textContent = T[currentLang].resume;
+    }
   }
   lastTS = ts;
 
   drawOrrery();
-  const sunsUp = drawSkyChart();
-  updateInfoStrip(sunsUp);
+  drawSkyChart();
+  updateInfoStrip();
   requestAnimationFrame(loop);
 }
 
-function updateInfoStrip(sunsUp) {
+function updateInfoStrip() {
   const lang  = T[currentLang];
   const cyclesSince = Math.floor((simTime - LAST_NIGHTFALL) / NIGHTFALL_CYCLE);
   const nextNF = LAST_NIGHTFALL + (cyclesSince + 1) * NIGHTFALL_CYCLE;
@@ -1322,6 +1461,10 @@ function applyLang(lang) {
   document.getElementById('infoTitle').textContent  = t.infoTitle;
   document.getElementById('infoSource').textContent = t.infoSource;
   buildInfoTable(t);
+
+  /* About-Nightfall panel */
+  document.getElementById('aboutTitle').textContent = t.aboutTitle;
+  document.getElementById('aboutBody').innerHTML    = t.aboutBody;
 
   updateSpeedDisplay();
 }
