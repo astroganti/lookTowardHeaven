@@ -43,5 +43,6 @@ ax.set_yticklabels([])
 ax.set_xticks([])
 ax.grid(False)
 
-# Display the plot
+# Save and display the plot
+plt.savefig('cyanometer.png', dpi=200, bbox_inches='tight')
 plt.show()

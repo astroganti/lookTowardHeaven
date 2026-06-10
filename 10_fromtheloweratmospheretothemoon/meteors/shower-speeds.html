@@ -416,6 +416,7 @@ let paused = false;
 let simAngle = 0;   // Earth angle (radians)
 let speedFactor = 0.4; // radians/sec
 let lastTS = null;
+let frameDt = 1 / 60; // seconds elapsed in the last frame (for spawn-rate compensation)
 
 // Meteors state
 const meteors = [];
@@ -423,6 +424,13 @@ const meteors = [];
 // ── Language / Theme ──
 function toggleLang()  { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
 function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+
+// Sync with parent wrapper (index.html) when embedded
+window.addEventListener('message', e => {
+  if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); }
+  if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
+  if (typeof e.data === 'string' && e.data.startsWith('lang:')) { lang = e.data.split(':')[1]; applyLang(); }
+});
 
 function applyLang() {
   const t = T[lang];
@@ -459,7 +467,6 @@ function onSpeedChange() {
   const v = +document.getElementById('speedSlider').value;
   speedFactor = Math.pow(10, v / 25 - 1) * 0.04;
   const dps = speedFactor * (180 / Math.PI);
-  const t = T[lang];
   document.getElementById('speedDisp').textContent =
     dps < 1 ? dps.toFixed(2) + '°/s' : Math.round(dps) + '°/s';
 }
@@ -649,7 +656,7 @@ function draw() {
   ctx.setLineDash([]);
 
   // ── Stream orbit ──
-  const { a: sa, e: se, p: sp, thetaCross } = getStreamOrbit(s, scale);
+  const { a: sa, e: se, thetaCross } = getStreamOrbit(s, scale);
   const sb = sa * Math.sqrt(1 - se * se);
   // Focal offset
   const sf = sa * se;
@@ -662,11 +669,7 @@ function draw() {
   // i.e. translate by -sf so center is at origin for ellipse drawing
   ctx.translate(-sf, 0);
   ctx.beginPath();
-  if (s.retrograde) {
-    ctx.ellipse(0, 0, sa, sb, 0, 0, Math.PI * 2);
-  } else {
-    ctx.ellipse(0, 0, sa, sb, 0, 0, Math.PI * 2);
-  }
+  ctx.ellipse(0, 0, sa, sb, 0, 0, Math.PI * 2);
   ctx.strokeStyle = s.orbitColor + (dark ? 'bb' : '99');
   ctx.lineWidth = 2;
   ctx.setLineDash([6, 4]);
@@ -710,7 +713,7 @@ function draw() {
   ctx.shadowBlur = 0;
 
   const t = T[lang];
-  ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillStyle = '#74b9ff';
   ctx.fillText(t.earthLbl, earthX, earthY + 10);
 
@@ -727,7 +730,8 @@ function draw() {
   const CROSS_THRESH = 55;
   const nearCross = dToCross < CROSS_THRESH;
 
-  if (nearCross && !paused && Math.random() < 0.35) {
+  // Spawn rate is per-second (frameDt-compensated) so it is frame-rate independent
+  if (nearCross && !paused && Math.random() < Math.min(1, 21 * frameDt)) {
     // Stream velocity direction at crossing (screen frame)
     const sVelDir = orbitVelDir(se, vCross, omegaRad, s.retrograde);
     // Earth velocity direction at crossing (screen frame)
@@ -740,14 +744,14 @@ function draw() {
     const rmag = Math.hypot(rvx, rvy) || 1;
     rvx /= rmag; rvy /= rmag;
     // Particle speed scales with impact speed → slow showers animate slower
-    const sp = (0.5 + (s.vImpact / 71) * 3.4) * (0.85 + Math.random() * 0.3);
+    const pSpeed = (0.5 + (s.vImpact / 71) * 3.4) * (0.85 + Math.random() * 0.3);
     const spread = (Math.random() - 0.5) * 0.4;
     const perpX = -rvy, perpY = rvx;
     meteors.push({
       x: crossX - rvx * 50 + (Math.random() - 0.5) * 50,
       y: crossY - rvy * 50 + (Math.random() - 0.5) * 50,
-      vx: rvx * sp + perpX * spread,
-      vy: rvy * sp + perpY * spread,
+      vx: rvx * pSpeed + perpX * spread,
+      vy: rvy * pSpeed + perpY * spread,
       life: 1.0,
       decay: 0.03 + Math.random() * 0.03,
       color: s.orbitColor,
@@ -772,7 +776,6 @@ function draw() {
   const ARROW_SCALE = 60; // px per unit (Earth speed = 1 unit → ARROW_SCALE px)
   const EV = V_EARTH;
   const SV = s.vStream;
-  const norm = EV / EV; // normalized to Earth speed
 
   // Earth velocity at crossing: tangent to Earth's orbit at crossX, crossY
   const eCrossAngle = Math.atan2(-(crossY - cy), crossX - cx) + Math.PI / 2;
@@ -812,7 +815,7 @@ function draw() {
   }
 
   // Arrow labels
-  ctx.font = 'bold 14px sans-serif';
+  ctx.font = 'bold 16px sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#3498db';
   ctx.textAlign = eCvx > 0 ? 'left' : 'right';
@@ -825,29 +828,32 @@ function draw() {
     crossX + sVelDir.vx * sLen + (sVelDir.vx > 0 ? 5 : -5),
     crossY + sVelDir.vy * sLen);
 
-  // Crossing angle arc
+  // Crossing angle arc — go the short way between the two directions,
+  // handling the atan2 wraparound at ±π
   const angE = Math.atan2(eCvy, eCvx);
   const angS = Math.atan2(sVelDir.vy, sVelDir.vx);
+  let dAng = angS - angE;
+  if (dAng > Math.PI)  dAng -= 2 * Math.PI;
+  if (dAng < -Math.PI) dAng += 2 * Math.PI;
   ctx.beginPath();
-  ctx.arc(crossX, crossY, 22, Math.min(angE, angS), Math.max(angE, angS));
+  ctx.arc(crossX, crossY, 22, angE, angE + dAng, dAng < 0);
   ctx.strokeStyle = dark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   // Angle label
-  const midAng = (angE + angS) / 2;
-  ctx.font = '13px sans-serif';
+  const midAng = angE + dAng / 2;
+  ctx.font = '15px sans-serif';
   ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(s.theta + '°', crossX + Math.cos(midAng) * 34, crossY + Math.sin(midAng) * 34);
 
   // ── Label crossing point ──
-  ctx.font = '13px sans-serif';
+  ctx.font = '15px sans-serif';
   ctx.fillStyle = dark ? 'rgba(255,255,200,0.7)' : 'rgba(80,60,0,0.7)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillText(t.velAtCross, crossX, crossY - 40);
 
   // ── Earth orbit direction arrow ──
-  const dirAngle = simAngle + Math.PI / 2 + 0.15;
   drawArrow(ctx,
     cx + scale * Math.cos(simAngle + 0.15),
     cy - scale * Math.sin(simAngle + 0.15),
@@ -862,13 +868,17 @@ function draw() {
 // ══════════════════════════════════════════════════════════
 function loop(ts) {
   if (lastTS !== null && !paused) {
-    const dt = (ts - lastTS) / 1000;
+    // Clamp dt so a backgrounded tab doesn't fast-forward on resume;
+    // meteor velocities/decay are tuned per 60fps frame, so scale by dt*60
+    const dt = Math.min((ts - lastTS) / 1000, 0.1);
+    frameDt = dt;
+    const f = dt * 60;
     simAngle += speedFactor * dt;
     // Update meteors
     for (let i = meteors.length - 1; i >= 0; i--) {
       const m = meteors[i];
-      m.x += m.vx; m.y += m.vy;
-      m.life -= m.decay;
+      m.x += m.vx * f; m.y += m.vy * f;
+      m.life -= m.decay * f;
       if (m.life <= 0) meteors.splice(i, 1);
     }
   }

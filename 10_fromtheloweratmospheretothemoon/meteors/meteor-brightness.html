@@ -405,6 +405,13 @@ function diameterCm(massG) {
 // ══════════════════════════════════════════════════════════
 function toggleLang()  { lang = lang==='he'?'en':'he'; buildMatOptions(); applyLang(); }
 function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+
+// Sync with parent wrapper (index.html) when embedded
+window.addEventListener('message', e => {
+  if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); }
+  if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
+  if (typeof e.data === 'string' && e.data.startsWith('lang:')) { lang = e.data.split(':')[1]; buildMatOptions(); applyLang(); }
+});
 function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark?T[lang].theme_light:T[lang].theme_dark; }
 
 function buildMatOptions() {
@@ -611,7 +618,8 @@ function draw(){
 // ══════════════════════════════════════════════════════════
 function loop(ts){
   if (lastTS===null) lastTS=ts;
-  const dt=(ts-lastTS)/1000; lastTS=ts;
+  // Clamp dt so a backgrounded tab doesn't teleport meteors on resume
+  const dt=Math.min((ts-lastTS)/1000, 0.1); lastTS=ts;
 
   // auto spawn
   if (auto){

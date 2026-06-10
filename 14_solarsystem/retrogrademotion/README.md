@@ -7,8 +7,6 @@ Interactive simulation explaining the retrograde motion of Mars.
 | File | Description |
 |------|-------------|
 | `retrograde-motion.html` | **Bilingual** — Hebrew/English toggle, starts in Hebrew |
-| `retrograde-motion-he.html` | Hebrew only |
-| `retrograde-motion-en.html` | English only |
 
 ## What the simulation shows
 

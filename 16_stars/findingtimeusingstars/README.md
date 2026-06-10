@@ -18,8 +18,9 @@ An interactive astronomical simulation that demonstrates the ancient technique o
 
 ### Time Animation
 - **Play/Pause controls** - Animate the passage of time
-- **Variable speed** - 1x, 10x, 50x, or 100x real-time speed
-- **Step controls** - Jump forward/backward by 1 hour increments
+- **Variable speed** - 720x–5760x real time (full day rotation in 2 min / 1 min / 30 sec / 15 sec)
+- **Step controls** - Jump forward/backward by 30-minute increments
+- **Manual rotation** - Drag the sky (mouse or touch) to rotate the stars; the clock updates to match
 - **Reset function** - Return to current real time
 
 ### Location Options
@@ -34,8 +35,18 @@ An interactive astronomical simulation that demonstrates the ancient technique o
 
 ## How to Use
 
+### Running locally
+The app uses ES6 modules and `fetch`, so it must be served over HTTP —
+opening `index.html` directly via `file://` will not work:
+
+```bash
+cd 16_stars/findingtimeusingstars
+./start_server.sh        # or: python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
 ### Basic Operation
-1. **Open** `index.html` in a modern web browser
+1. **Open** the page in a modern web browser (served over HTTP, see above)
 2. **Set location** - Use GPS button or manually enter coordinates
 3. **Set date/time** - Choose any date and time to simulate
 4. **Click Play** - Watch the constellations rotate around Polaris
@@ -131,7 +142,7 @@ findingtimeusingstars/
 4. Access at `https://username.github.io/repository-name/`
 
 ### Local Testing
-Simply open `index.html` in a browser. No build step required.
+Serve over HTTP (see "Running locally" above). No build step required.
 
 ### Other Hosts
 Deploy to any static hosting service (Netlify, Vercel, etc.). All files are static.
@@ -178,11 +189,12 @@ For questions about the astronomical calculations or implementation details, con
 ## Future Enhancements
 
 Potential additions:
+- Hebrew interface + language toggle (project standard — currently English only)
 - Additional constellations (Ursa Minor, Draco)
 - Star magnitude labels
 - Time estimation quiz/game
 - Export sky snapshots
-- Mobile touch controls
+- HiDPI (retina) canvas rendering
 - Dark mode toggle (currently always dark)
 
 ## Credits

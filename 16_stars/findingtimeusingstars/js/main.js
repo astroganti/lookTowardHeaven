@@ -1,5 +1,4 @@
 // Main application controller
-console.log('main.js loading...');
 import { CONFIG } from './config.js';
 import {
   loadStarData,
@@ -55,7 +54,6 @@ let loadingIndicator;
  * Initialize the application
  */
 async function init() {
-  console.log('init() starting...');
   try {
     showLoading(true);
 
@@ -105,16 +103,12 @@ async function init() {
     speedDisplay.textContent = `${initialSpeed}x`;
 
     // Set up event listeners
-    console.log('Setting up event listeners...');
     setupEventListeners();
-    console.log('Event listeners set up');
 
     // Initial render
-    console.log('Initial render...');
     updateVisualization();
 
     showLoading(false);
-    console.log('init() completed successfully!');
   } catch (error) {
     console.error('Initialization error:', error);
     showError('Failed to initialize application. Please refresh the page.');
@@ -147,10 +141,14 @@ function setupEventListeners() {
   stepForwardButton.addEventListener('click', () => onStepClick(1));
   stepBackwardButton.addEventListener('click', () => onStepClick(-1));
 
-  // Canvas mouse events for dragging (manual rotation)
-  canvas.addEventListener('mousedown', onCanvasMouseDown);
-  canvas.addEventListener('mousemove', onCanvasMouseMove);
-  canvas.addEventListener('mouseup', onCanvasMouseUp);
+  // Canvas pointer events for dragging (manual rotation).
+  // Pointer events cover mouse, touch and pen; touch-action:none stops the
+  // page from scrolling while dragging the sky on a touchscreen.
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', onCanvasMouseDown);
+  canvas.addEventListener('pointermove', onCanvasMouseMove);
+  canvas.addEventListener('pointerup', onCanvasMouseUp);
+  canvas.addEventListener('pointercancel', onCanvasMouseUp);
   canvas.addEventListener('mouseleave', onCanvasMouseUp);
 }
 
@@ -386,7 +384,6 @@ function rotationToTimeOffset(degrees) {
  */
 function applyRotationToTime() {
   const timeOffset = rotationToTimeOffset(state.rotationOffset);
-  console.log('Applying rotation - offset:', state.rotationOffset, 'deg, time offset:', timeOffset, 'ms');
   state.currentTime = new Date(state.baseTime.getTime() + timeOffset);
   animationController.setTime(state.currentTime);
   updateTimeInputs(state.currentTime);
@@ -412,10 +409,14 @@ function getMouseAngle(event) {
  * Handle canvas mouse down (start drag)
  */
 function onCanvasMouseDown(event) {
-  console.log('Canvas mouse down');
   state.isRotating = true;
   state.dragStartAngle = getMouseAngle(event);
   state.lastMouseAngle = state.dragStartAngle;
+
+  // Anchor the rotation at the time currently on screen — without this,
+  // dragging after the animation has played snaps back to a stale baseTime
+  state.baseTime = new Date(state.currentTime);
+  state.rotationOffset = 0;
 
   // Pause animation
   if (animationController.isAnimating()) {
@@ -433,7 +434,10 @@ function onCanvasMouseMove(event) {
   if (!state.isRotating) return;
 
   const currentAngle = getMouseAngle(event);
-  const angleDelta = currentAngle - state.lastMouseAngle;
+  let angleDelta = currentAngle - state.lastMouseAngle;
+  // Normalize to [-180, 180] — atan2 wraps at ±180°, and without this a drag
+  // across the wrap point jumps the time by a full sidereal day
+  angleDelta = ((angleDelta + 540) % 360) - 180;
 
   // Update rotation offset
   // INVERT: Dragging CW (positive angle) = stars move CW = time backward (negative)

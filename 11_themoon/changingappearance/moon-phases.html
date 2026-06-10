@@ -584,17 +584,22 @@ oc.addEventListener('touchend', () => {
 });
 
 // ─── Main loop ────────────────────────────────────────────────────────────────
-function loop() {
-    if (playing && !dragging) {
-        const dTheta = 2 * Math.PI * DT_BASE * speed / (SYNODIC_MONTH / 365.25);
+// DT_BASE was tuned per 60fps frame; advance by real elapsed time so the
+// animation speed is identical on 60Hz and 120Hz displays.
+let lastTS = null;
+function loop(ts) {
+    if (lastTS !== null && playing && !dragging) {
+        const dt = Math.min((ts - lastTS) / 1000, 0.1);
+        const dTheta = 2 * Math.PI * DT_BASE * speed / (SYNODIC_MONTH / 365.25) * dt * 60;
         theta = (theta + dTheta) % (2 * Math.PI);
     }
+    lastTS = ts;
     drawOrbital();
     drawMoonFace();
     updatePhaseUI();
     requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>

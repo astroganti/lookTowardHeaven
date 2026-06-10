@@ -37,15 +37,20 @@ def create_dark_mode_images():
             # Open and invert image
             img = Image.open(source_path)
 
-            # Convert to RGB if necessary (to handle PNG with alpha, etc.)
-            if img.mode != 'RGB':
-                img = img.convert('RGB')
+            # Invert colors; for images with transparency, invert only the
+            # color channels and keep the alpha channel intact
+            if img.mode == 'RGBA':
+                r, g, b, a = img.split()
+                rgb_inverted = ImageOps.invert(Image.merge('RGB', (r, g, b)))
+                inverted = Image.merge('RGBA', (*rgb_inverted.split(), a))
+            else:
+                inverted = ImageOps.invert(img.convert('RGB'))
 
-            # Invert colors
-            inverted = ImageOps.invert(img)
-
-            # Save to dark mode directory
-            inverted.save(target_path, quality=95)
+            # Save to dark mode directory (quality applies to JPEG only)
+            if filename.lower().endswith(('.jpg', '.jpeg')):
+                inverted.save(target_path, quality=95)
+            else:
+                inverted.save(target_path)
             print(f"  ✓ {filename}")
 
         except Exception as e:

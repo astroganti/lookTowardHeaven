@@ -550,6 +550,15 @@ function pal() {
     };
 }
 
+/* HiDPI: scale the backing store; display size stays governed by the
+   responsive CSS (width:100%; aspect-ratio:1/1), drawing stays in 700×700 */
+function fitDPR(cv) {
+    const dpr = window.devicePixelRatio || 1;
+    const lw = +cv.getAttribute('width'), lh = +cv.getAttribute('height');
+    cv.width = lw * dpr; cv.height = lh * dpr;
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 function drawSun(ctx, cx, cy, r) {
     if (isDark()) {
         ctx.save();
@@ -592,6 +601,7 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
 ════════════════════════════════════════════════ */
 (function () {
     const cv  = document.getElementById('innerCanvas');
+    fitDPR(cv);
     const ctx = cv.getContext('2d');
     const CX = 350, CY = 350, SCALE = 275 / 1.524;
     const omega  = INNER.map(p => Math.PI*2 / (p.days/365.25));
@@ -608,7 +618,7 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
             const r = pl.au * SCALE;
             ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI*2);
             ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
-            ctx.font = '14px Segoe UI'; ctx.textAlign = 'left';
+            ctx.font = '16px Segoe UI'; ctx.textAlign = 'left';
             ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
             ctx.fillText(`${pl.au.toFixed(2)} AU`, CX + r + 5, CY);
         });
@@ -625,14 +635,25 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
             T[currentLang].timeInner(dispT);
     }
 
-    (function loop() {
-        if (!paused.inner) {
-            const dt = sync.on ? sync.DT : DT_OWN;
-            INNER.forEach((_, i) => { angles[i] += omega[i] * dt; });
-            if (!sync.on) t += dt;
+    /* dt is real-time based (DT_OWN/sync.DT were tuned per 60fps frame),
+       so the animation runs at the same speed on 60Hz and 120Hz displays.
+       The shared sync clock is advanced here (once, for both orreries),
+       whenever at least one orrery is running. */
+    let lastTS = null;
+    function loop(ts) {
+        if (lastTS !== null) {
+            const f = Math.min((ts - lastTS) / 1000, 0.1) * 60;
+            if (!paused.inner) {
+                const dt = (sync.on ? sync.DT : DT_OWN) * f;
+                INNER.forEach((_, i) => { angles[i] += omega[i] * dt; });
+                if (!sync.on) t += dt;
+            }
+            if (sync.on && (!paused.inner || !paused.outer)) sync.t += sync.DT * f;
         }
+        lastTS = ts;
         draw(); requestAnimationFrame(loop);
-    })();
+    }
+    requestAnimationFrame(loop);
 })();
 
 /* ════════════════════════════════════════════════
@@ -640,6 +661,7 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
 ════════════════════════════════════════════════ */
 (function () {
     const cv  = document.getElementById('outerCanvas');
+    fitDPR(cv);
     const ctx = cv.getContext('2d');
     const CX = 350, CY = 350;
     const LOG_MIN = Math.log10(5.203), LOG_MAX = Math.log10(30.07);
@@ -658,7 +680,7 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
             const r = orbitR(pl.au);
             ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI*2);
             ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
-            ctx.font = '14px Segoe UI'; ctx.textAlign = 'left';
+            ctx.font = '16px Segoe UI'; ctx.textAlign = 'left';
             ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
             ctx.fillText(`${pl.au.toFixed(1)} AU`, CX + r + 5, CY);
         });
@@ -675,15 +697,19 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
             T[currentLang].timeOuter(dispT);
     }
 
-    (function loop() {
-        if (!paused.outer) {
-            const dt = sync.on ? sync.DT : DT_OWN;
+    /* sync.t is advanced by the inner orrery's loop (shared clock) */
+    let lastTS = null;
+    function loop(ts) {
+        if (lastTS !== null && !paused.outer) {
+            const f = Math.min((ts - lastTS) / 1000, 0.1) * 60;
+            const dt = (sync.on ? sync.DT : DT_OWN) * f;
             OUTER.forEach((_, i) => { angles[i] += omega[i] * dt; });
-            if (sync.on && !paused.inner) sync.t += sync.DT;
-            else if (!sync.on) t += dt;
+            if (!sync.on) t += dt;
         }
+        lastTS = ts;
         draw(); requestAnimationFrame(loop);
-    })();
+    }
+    requestAnimationFrame(loop);
 })();
 
 /* ════════════════════════════════════════════════

@@ -576,7 +576,7 @@ function applyLang() {
   document.getElementById('exp2Body').innerHTML       = t.exp2Body.replace(/\n/g, ' ');
   updateThemeBtn();
   onSpeedChange();
-  drawTimeline();
+  refreshPanels();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -587,7 +587,7 @@ function toggleTheme() {
   dark = !dark;
   document.body.classList.toggle('dark', dark);
   updateThemeBtn();
-  drawTimeline();
+  refreshPanels();
 }
 function updateThemeBtn() {
   const t = T[lang];
@@ -750,6 +750,16 @@ let simJD = dateToJD(new Date());
 let paused = false;
 let speedFactor = 30;   // days/second
 let lastTS = null;
+
+// Info panel + timeline are refreshed only when the sim date actually moved
+// (or on lang/theme change) — not on every animation frame, since
+// toLocaleDateString and the timeline redraw are relatively expensive.
+let lastInfoJD = null;
+function refreshPanels() {
+  updateInfo();
+  drawTimeline();
+  lastInfoJD = simJD;
+}
 
 function jumpToToday() {
   simJD = dateToJD(new Date());
@@ -932,7 +942,7 @@ function drawPlanet(ctx, x, y, r, col1, col2, emoji, dark) {
 }
 
 function drawPlanetLabel(ctx, x, y, text, color) {
-  ctx.font = '14px sans-serif';
+  ctx.font = '16px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.fillStyle = color;
@@ -1014,7 +1024,7 @@ function drawTimeline() {
   tlctx.stroke();
 
   // Decade tick marks + labels
-  tlctx.font = '14px sans-serif';
+  tlctx.font = '15px sans-serif';
   tlctx.textAlign = 'center';
   tlctx.textBaseline = 'top';
   tlctx.fillStyle = textClr;
@@ -1055,7 +1065,7 @@ function drawTimeline() {
 
     // Distance label for notable ones
     if (opp.distMkm < 58 || opp.distMkm > 100) {
-      tlctx.font = 'bold 12px sans-serif';
+      tlctx.font = 'bold 15px sans-serif';
       tlctx.textAlign = 'center';
       tlctx.textBaseline = 'bottom';
       tlctx.fillStyle = col;
@@ -1146,7 +1156,7 @@ function updateInfo() {
 
   // Earth-Sun, Mars-Sun
   document.getElementById('earthSunVal').textContent =
-    ep.r.toFixed(4) + ' ' + t.au + '  (' + (ep.r * AU_KM / 1e6).toFixed(1) + ' מיל׳ ק״מ)'.replace('מיל׳ ק״מ', lang === 'he' ? 'מיל׳ ק״מ' : 'M km');
+    ep.r.toFixed(4) + ' ' + t.au + '  (' + (ep.r * AU_KM / 1e6).toFixed(1) + (lang === 'he' ? ' מיל׳ ק״מ)' : ' M km)');
   document.getElementById('marsSunVal').textContent =
     mp.r.toFixed(4) + ' ' + t.au + '  (' + (mp.r * AU_KM / 1e6).toFixed(1) + (lang === 'he' ? ' מיל׳ ק״מ)' : ' M km)');
 
@@ -1212,7 +1222,7 @@ function updateInfo() {
 function loop(ts) {
   if (lastTS !== null && !paused) {
     simJD += (ts - lastTS) / 1000 * speedFactor;
-    // Clamp to 1950–2070 range and bounce
+    // Keep within 1950–2070; wrap back to the start when passing the end
     const minJD = dateToJD(new Date(Date.UTC(1950, 0, 1)));
     const maxJD = dateToJD(new Date(Date.UTC(2070, 11, 31)));
     if (simJD > maxJD) simJD = minJD;
@@ -1221,11 +1231,12 @@ function loop(ts) {
   lastTS = ts;
 
   drawOrrery();
-  updateInfo();
-  drawTimeline();
+  if (lastInfoJD === null || Math.abs(simJD - lastInfoJD) >= 0.1) refreshPanels();
 
   requestAnimationFrame(loop);
 }
+
+window.addEventListener('resize', drawTimeline);
 
 // ══════════════════════════════════════════════════════════
 //  INIT
