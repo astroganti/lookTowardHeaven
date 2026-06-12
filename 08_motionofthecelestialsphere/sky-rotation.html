@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תנועת כיפת השמיים — הסיבוב היומי</title>
+<style>
+    :root {
+        --bg:      #ffffff;
+        --text:    #2c3e50;
+        --heading: #1a252f;
+        --sec-bg:  #f8f9fa;
+        --sec-bdr: #dee2e6;
+        --glow:    none;
+        --accent:  #3498db;
+        --btn-bg:  #2c3e50;
+        --btn-txt: #ffffff;
+        --note:    #6c757d;
+        --canv-bg: #eef2f7;
+    }
+    body.dark {
+        --bg:      #080c14;
+        --text:    #d8eaf5;
+        --heading: #ffffff;
+        --sec-bg:  #101828;
+        --sec-bdr: #1e3450;
+        --glow:    0 0 18px rgba(52,152,219,.3);
+        --accent:  #00d4ff;
+        --btn-bg:  #00d4ff;
+        --btn-txt: #080c14;
+        --note:    #7fb8d0;
+        --canv-bg: #0b1220;
+    }
+    * { box-sizing: border-box; }
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+        font-size: 1.27rem;
+        line-height: 1.65;
+        margin: 0;
+        padding: 16px;
+        transition: background .4s, color .4s;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid var(--sec-bdr);
+    }
+    h1 {
+        color: var(--heading);
+        font-size: clamp(1.53rem, 4vw, 2.36rem);
+        margin: 0 0 6px;
+    }
+    .subtitle {
+        color: var(--note);
+        font-size: clamp(1.06rem, 2vw, 1.18rem);
+        margin: 0 0 16px;
+    }
+    .controls {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .ctrl-btn {
+        background: var(--btn-bg);
+        color: var(--btn-txt);
+        border: none;
+        padding: 9px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all .25s;
+        box-shadow: var(--glow);
+        white-space: nowrap;
+    }
+    .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+    #langBtn {
+        background: transparent;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+        padding: 7px 16px;
+    }
+    #langBtn:hover { background: var(--accent); color: var(--btn-txt); }
+
+    .speed-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--sec-bg);
+        border: 1px solid var(--sec-bdr);
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 17px;
+    }
+    .speed-wrap label { color: var(--note); white-space: nowrap; }
+    #speedSlider { width: 110px; accent-color: var(--accent); cursor: pointer; }
+    #speedDisplay {
+        color: var(--accent);
+        font-weight: bold;
+        min-width: 86px;
+        text-align: start;
+        font-size: 15px;
+    }
+
+    /* ── Latitude bar ── */
+    .lat-bar {
+        max-width: 1280px;
+        margin: 0 auto 20px;
+        background: var(--sec-bg);
+        border: 1px solid var(--sec-bdr);
+        border-radius: 10px;
+        padding: 12px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        justify-content: center;
+        align-items: center;
+    }
+    .lat-bar label { color: var(--note); font-size: 1.09rem; white-space: nowrap; }
+    #latSlider { width: min(340px, 60vw); accent-color: var(--accent); cursor: pointer; }
+    #latValue {
+        color: var(--accent);
+        font-weight: bold;
+        font-size: 1.18rem;
+        min-width: 64px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+    .preset-btn {
+        background: transparent;
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+        border-radius: 14px;
+        padding: 5px 13px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all .2s;
+        white-space: nowrap;
+    }
+    .preset-btn:hover, .preset-btn.active {
+        background: var(--accent);
+        color: var(--btn-txt);
+    }
+
+    /* ── Layout ── */
+    #wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .panels {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+    .panel {
+        flex: 1;
+        min-width: min(100%, 440px);
+        background: var(--sec-bg);
+        border: 1px solid var(--sec-bdr);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: var(--glow);
+    }
+    .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--sec-bdr);
+    }
+    .panel h2 {
+        color: var(--accent);
+        font-size: clamp(1.24rem, 2.5vw, 1.53rem);
+        margin: 0;
+    }
+    .cw {
+        background: var(--canv-bg);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .cw canvas { display: block; width: 100%; height: auto; }
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-top: 10px;
+        font-size: 1.05rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot {
+        width: 12px; height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .legend-line {
+        width: 22px; height: 4px;
+        border-radius: 2px;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    /* ── Info strip ── */
+    .info-strip {
+        background: var(--sec-bg);
+        border: 1px solid var(--sec-bdr);
+        border-radius: 10px;
+        padding: 12px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 28px;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.11rem;
+    }
+    .info-item { color: var(--note); white-space: nowrap; }
+    .info-item b { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* ── Explanation cards ── */
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+        gap: 16px;
+    }
+    .card {
+        background: var(--sec-bg);
+        border: 1px solid var(--sec-bdr);
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: var(--glow);
+    }
+    .card h3 {
+        color: var(--accent);
+        font-size: clamp(1.18rem, 2.5vw, 1.3rem);
+        margin: 0 0 8px;
+    }
+    .card p { margin: 0; font-size: 1.1rem; line-height: 1.7; }
+    .card strong { color: var(--heading); }
+
+    footer {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 12px;
+        border-top: 1px solid var(--sec-bdr);
+        font-size: 1.04rem;
+        color: var(--note);
+        max-width: 1280px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    footer a { color: var(--accent); }
+</style>
+</head>
+<body class="dark">
+
+<header>
+    <h1 id="mainTitle"></h1>
+    <p class="subtitle" id="mainSubtitle"></p>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
+        <button class="ctrl-btn" id="trailsBtn" onclick="toggleTrails()"></button>
+        <div class="speed-wrap">
+            <label id="speedLabel" for="speedSlider"></label>
+            <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeed()">
+            <span id="speedDisplay"></span>
+        </div>
+        <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
+    </div>
+</header>
+
+<div class="lat-bar">
+    <label id="latLabel" for="latSlider"></label>
+    <input type="range" id="latSlider" min="-90" max="90" value="32" step="1" oninput="onLat()">
+    <span id="latValue">32°</span>
+    <button class="preset-btn" id="pPole"  onclick="setLat(90)"></button>
+    <button class="preset-btn active" id="pIsrael" onclick="setLat(32)"></button>
+    <button class="preset-btn" id="pEquator" onclick="setLat(0)"></button>
+    <button class="preset-btn" id="pSouth" onclick="setLat(-32)"></button>
+</div>
+
+<div id="wrap">
+
+    <div class="panels">
+        <section class="panel">
+            <div class="panel-head">
+                <h2 id="skyTitle"></h2>
+                <span>
+                    <button class="preset-btn" id="orientBtn" onclick="toggleOrient()"></button>
+                    <button class="preset-btn" id="panoBtn" onclick="togglePano()"></button>
+                    <button class="preset-btn" id="horizonBtn" onclick="cycleHorizon()"></button>
+                </span>
+            </div>
+            <div class="cw"><canvas id="skyCanvas" width="700" height="700"></canvas></div>
+            <div class="legend" id="skyLegend"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2 id="sideTitle"></h2>
+            </div>
+            <div class="cw"><canvas id="sideCanvas" width="700" height="560"></canvas></div>
+            <div class="legend" id="sideLegend"></div>
+        </section>
+    </div>
+
+    <div class="info-strip">
+        <span class="info-item" id="clockItem"></span>
+        <span class="info-item" id="poleItem"></span>
+        <span class="info-item" id="circItem"></span>
+    </div>
+
+    <div class="cards">
+        <div class="card"><h3 id="c1t"></h3><p id="c1b"></p></div>
+        <div class="card"><h3 id="c2t"></h3><p id="c2b"></p></div>
+        <div class="card"><h3 id="c3t"></h3><p id="c3b"></p></div>
+        <div class="card"><h3 id="c4t"></h3><p id="c4b"></p></div>
+    </div>
+
+</div>
+
+<footer>
+    <span id="attrText"></span>
+    &nbsp;·&nbsp;
+    <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════
+   TRANSLATIONS
+════════════════════════════════════════════════ */
+const T = {
+  he: {
+    dir: 'rtl', lang: 'he',
+    title: 'תנועת כיפת השמיים — הסיבוב היומי',
+    subtitle: 'איך השמיים מסתובבים מעל ראשינו — ומה משתנה כשמשנים את קו הרוחב',
+    themeDark:  '🌙 תצוגת מסך',
+    themeLight: '☀️ תצוגת הדפסה',
+    langBtn: '🌐 English',
+    pause: '⏸ עצור', resume: '▶ המשך',
+    trailsOn: '✦ שבילי כוכבים: פועל', trailsOff: '✦ שבילי כוכבים: כבוי',
+    speedLabel: 'מהירות:',
+    speedHr:  h => h.toFixed(1) + ' שע׳/שנ׳',
+    speedMin: m => m.toFixed(0) + ' דק׳/שנ׳',
+    latLabel: 'קו רוחב:',
+    pPole: 'הקוטב הצפוני 90°', pIsrael: 'ישראל 32°',
+    pEquator: 'קו המשווה 0°',  pSouth: 'חצי הכדור הדרומי 32°−',
+    skyTitle:  'מבט לשמיים — כל כיפת השמיים בבת אחת',
+    sideTitle: 'הכדור השמיימי מהצד',
+    orientEast:  '🧭 כיוון: מזרח למטה',
+    orientNorth: '🧭 כיוון: צפון למעלה',
+    orientPano:  '🌄 מבט מזרחה — אופק ישר',
+    orientDome:  '⭕ חזרה לתצוגת הכיפה',
+    horHide: '⛰ מתחת לאופק: מוסתר',
+    horDim:  '⛰ מתחת לאופק: מעומעם',
+    horShow: '⛰ מתחת לאופק: גלוי',
+    clock: hm => `זמן כוכבים: ${hm}`,
+    poleN: a => `גובה כוכב הצפון: ${a}° (= קו הרוחב!)`,
+    poleS: a => `גובה הקוטב הדרומי: ${a}°`,
+    pole0: 'שני הקטבים מונחים על האופק',
+    circ: d => `סובבי־קוטב: כוכבים בנטייה מעל ${d}°`,
+    circNone: 'בקו המשווה אין כוכבים סובבי־קוטב',
+    circAll: 'בקוטב — כל הכוכבים הנראים סובבי־קוטב',
+    // sky view labels
+    north: 'צפון', south: 'דרום', east: 'מזרח', west: 'מערב',
+    zenith: 'זנית', horizon: 'אופק', observer: 'צופה',
+    poleLbl: 'הקוטב השמיימי', equatorLbl: 'משווה השמיים',
+    polaris: 'כוכב הצפון',
+    conNames: { uma: 'דובה גדולה', cas: 'קאסיופיאה', ori: 'אוריון', cru: 'צלב דרומי' },
+    legCirc:  'סובבי־קוטב — לעולם אינם שוקעים',
+    legRise:  'זורחים ושוקעים',
+    legPole:  'הקוטב השמיימי',
+    legAbove: 'מעל האופק', legBelow: 'מתחת לאופק',
+    legNever: 'לעולם אינם זורחים כאן',
+    c1t: 'למה הכול מסתובב?',
+    c1b: 'השמיים אינם זזים — <strong>כדור הארץ מסתובב</strong>. סיבוב אחד שלם ביחס לכוכבים אורך <strong>23 שעות ו־56 דקות</strong> (יממת כוכבים), ולכן כל כיפת השמיים נראית כמסתובבת סביב ציר אחד — הציר שעליו מסתובב כדור הארץ, המצביע אל <strong>הקוטב השמיימי</strong>.',
+    c2t: 'כוכבים סובבי־קוטב',
+    c2b: 'כוכבים הקרובים מספיק לקוטב השמיימי מסיימים את המעגל היומי שלהם <strong>בלי לרדת מתחת לאופק לעולם</strong>. מישראל (קו רוחב 32°) — כל כוכב בנטייה גבוהה מ־58° הוא סובב־קוטב: קאסיופיאה ורוב הדובה הגדולה כמעט לא שוקעות. ובאותה מידה — אזור סביב הקוטב הנגדי <strong>לעולם אינו נראה</strong>: הצלב הדרומי אינו זורח בישראל.',
+    c3t: 'גובה כוכב הצפון = קו הרוחב שלכם',
+    c3b: 'הזיזו את סרגל קו הרוחב ושימו לב: <strong>גובה הקוטב השמיימי מעל האופק שווה בדיוק לקו הרוחב</strong>. בישראל כוכב הצפון נמצא 32° מעל האופק הצפוני; בקוטב הוא בזנית; בקו המשווה — על האופק. זה הבסיס לניווט ימי במשך אלפי שנים: מדדו את גובה כוכב הצפון — וידעתם היכן אתם.',
+    c4t: 'שלושה עולמות שונים',
+    c4b: '<strong>בקוטב הצפוני</strong> הכוכבים נעים במעגלים מקבילים לאופק — שום כוכב אינו זורח או שוקע. <strong>בקו המשווה</strong> כולם זורחים ושוקעים אנכית, וכל כוכב בשמיים נראה במהלך השנה. <strong>בישראל</strong> — מצב ביניים: הכוכבים נעים בקשתות נטויות, חלקם סובבי־קוטב, חלקם זורחים ושוקעים, וחלקם נסתרים לעד.',
+    footer: 'הבט נא השמיימה — גדי איידלהייט',
+    attr: 'פרק 8 — תנועת כיפת השמיים',
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    title: 'The Turning Sky — Diurnal Motion',
+    subtitle: 'How the sky wheels overhead — and how latitude changes everything',
+    themeDark:  '🌙 Dark mode',
+    themeLight: '☀️ Light mode',
+    langBtn: '🌐 עברית',
+    pause: '⏸ Pause', resume: '▶ Resume',
+    trailsOn: '✦ Star trails: on', trailsOff: '✦ Star trails: off',
+    speedLabel: 'Speed:',
+    speedHr:  h => h.toFixed(1) + ' hr/s',
+    speedMin: m => m.toFixed(0) + ' min/s',
+    latLabel: 'Latitude:',
+    pPole: 'North Pole 90°', pIsrael: 'Israel 32°',
+    pEquator: 'Equator 0°',  pSouth: 'Southern hemisphere −32°',
+    skyTitle:  'All-sky view — the whole dome at once',
+    sideTitle: 'The celestial sphere from the side',
+    orientEast:  '🧭 Chart: east at bottom',
+    orientNorth: '🧭 Chart: north up',
+    orientPano:  '🌄 Facing east — flat horizon',
+    orientDome:  '⭕ Back to dome view',
+    horHide: '⛰ Below horizon: hidden',
+    horDim:  '⛰ Below horizon: dimmed',
+    horShow: '⛰ Below horizon: visible',
+    clock: hm => `Star time: ${hm}`,
+    poleN: a => `Polaris altitude: ${a}° (= your latitude!)`,
+    poleS: a => `South celestial pole altitude: ${a}°`,
+    pole0: 'Both poles sit on the horizon',
+    circ: d => `Circumpolar: stars with declination above ${d}°`,
+    circNone: 'At the equator no star is circumpolar',
+    circAll: 'At the pole every visible star is circumpolar',
+    north: 'North', south: 'South', east: 'East', west: 'West',
+    zenith: 'Zenith', horizon: 'Horizon', observer: 'Observer',
+    poleLbl: 'Celestial pole', equatorLbl: 'Celestial equator',
+    polaris: 'Polaris',
+    conNames: { uma: 'Ursa Major', cas: 'Cassiopeia', ori: 'Orion', cru: 'Crux' },
+    legCirc:  'Circumpolar — never set',
+    legRise:  'Rise and set',
+    legPole:  'Celestial pole',
+    legAbove: 'Above horizon', legBelow: 'Below horizon',
+    legNever: 'Never rise here',
+    c1t: 'Why does everything turn?',
+    c1b: 'The sky is not moving — <strong>Earth is rotating</strong>. One full turn relative to the stars takes <strong>23 hours 56 minutes</strong> (a sidereal day), so the whole dome appears to wheel around a single axis — Earth\'s own spin axis, pointing at the <strong>celestial pole</strong>.',
+    c2t: 'Circumpolar stars',
+    c2b: 'Stars close enough to the celestial pole complete their daily circle <strong>without ever dipping below the horizon</strong>. From Israel (latitude 32°), any star with declination above 58° is circumpolar: Cassiopeia and most of Ursa Major barely set. Equally — a region around the opposite pole <strong>never rises</strong>: the Southern Cross cannot be seen from Israel.',
+    c3t: 'Polaris altitude = your latitude',
+    c3b: 'Move the latitude slider and watch: <strong>the celestial pole\'s altitude above the horizon equals your latitude exactly</strong>. From Israel, Polaris stands 32° above the northern horizon; at the pole it is overhead; at the equator it sits on the horizon. This was the basis of marine navigation for millennia: measure Polaris — know where you are.',
+    c4t: 'Three different worlds',
+    c4b: '<strong>At the North Pole</strong> stars move in circles parallel to the horizon — nothing rises or sets. <strong>At the equator</strong> everything rises and sets vertically, and every star in the sky is visible at some point in the year. <strong>In Israel</strong> — in between: stars move on tilted arcs; some are circumpolar, some rise and set, and some stay hidden forever.',
+    footer: 'Look Toward Heaven — Gadi Eidelheit',
+    attr: 'Chapter 8 — Motion of the Celestial Sphere',
+  },
+};
+
+/* ════════════════════════════════════════════════
+   STAR CATALOG — [raDeg, decDeg, mag]
+   Real bright stars; constellation members grouped for stick figures.
+   Hebrew constellation names follow 09_constellations/constellations-heb.csv
+════════════════════════════════════════════════ */
+const CATALOG = {
+  uma: [ // Big Dipper (דובה גדולה)
+    [165.93, 61.75, 1.79], [165.46, 56.38, 2.37], [178.46, 53.69, 2.44],
+    [183.86, 57.03, 3.31], [193.51, 55.96, 1.77], [200.98, 54.93, 2.27],
+    [206.89, 49.31, 1.86],
+  ],
+  cas: [ // Cassiopeia W (קאסיופיאה)
+    [2.29, 59.15, 2.27], [10.13, 56.54, 2.23], [14.18, 60.72, 2.47],
+    [21.88, 60.37, 2.68], [29.08, 63.80, 3.38],
+  ],
+  ori: [ // Orion (אוריון): Betelgeuse, Bellatrix, Mintaka, Alnilam, Alnitak, Saiph, Rigel
+    [88.79, 7.41, 0.50], [81.28, 6.35, 1.64], [83.00, -0.30, 2.23],
+    [84.05, -1.20, 1.69], [85.19, -1.94, 1.77], [86.94, -9.67, 2.09],
+    [78.63, -8.20, 0.13],
+  ],
+  cru: [ // Crux (צלב דרומי): Acrux, Gacrux, Mimosa, Delta Cru
+    [186.65, -63.10, 0.77], [187.79, -57.11, 1.64],
+    [191.93, -59.69, 1.25], [183.79, -58.75, 2.79],
+  ],
+};
+const POLARIS = [37.95, 89.26, 1.98];
+const SINGLES = [ // bright anchor stars all over the sphere
+  [101.29, -16.72, -1.46], [95.99, -52.70, -0.74], [213.92, 19.18, -0.05],
+  [279.23, 38.78, 0.03],   [79.17, 45.99, 0.08],   [114.83, 5.22, 0.34],
+  [24.43, -57.24, 0.46],   [297.70, 8.87, 0.77],   [68.98, 16.51, 0.85],
+  [201.30, -11.16, 0.97],  [247.35, -26.43, 1.06], [116.33, 28.03, 1.14],
+  [344.41, -29.62, 1.16],  [310.36, 45.28, 1.25],  [152.09, 11.97, 1.36],
+  [113.65, 31.89, 1.58],
+];
+// Stick-figure lines as index pairs within each group
+const LINES = {
+  uma: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]],
+  cas: [[0,1],[1,2],[2,3],[3,4]],
+  ori: [[0,1],[1,2],[2,3],[3,4],[4,0],[4,5],[2,6]],
+  cru: [[0,1],[2,3]],
+};
+// Label anchors: group → member index whose position carries the name label
+const LABEL_ANCHOR = { uma: 3, cas: 1, ori: 3, cru: 1 };
+
+/* Filler stars — seeded random, uniform on the sphere */
+const FILLERS = (() => {
+  let seed = 7;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+    return (seed >>> 0) / 0xffffffff;
+  };
+  const out = [];
+  for (let i = 0; i < 150; i++) {
+    const ra  = rand() * 360;
+    const dec = Math.asin(2 * rand() - 1) * 180 / Math.PI;
+    const mag = 2.2 + rand() * 2.6;
+    out.push([ra, dec, mag]);
+  }
+  return out;
+})();
+
+/* Flat list of all stars for drawing dots & trails */
+const ALL_STARS = [
+  ...Object.values(CATALOG).flat(),
+  POLARIS,
+  ...SINGLES,
+  ...FILLERS,
+];
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+const D2R = Math.PI / 180;
+let currentLang = 'he';
+let paused      = false;
+let trails      = true;
+/* chart modes: 'east'  = fisheye, east at bottom (default — rising stars move UP)
+                'north' = fisheye, classic north-up
+                'pano'  = flat-horizon panorama facing east (N left → E center → S right) */
+let fisheyeMode = 'east';   // remembered fisheye orientation ('east' | 'north')
+let chartMode   = 'east';   // what is displayed now ('east' | 'north' | 'pano')
+let horizonMode = 'hide'; // 'hide' = visible sky only · 'dim'/'show' = below-horizon shown too
+let latDeg      = 32;
+let simHours    = 2.0;        // sidereal hours, 0–24 wrap
+let hoursPerSec = 1.0;        // sim speed
+let lastTS      = null;
+
+/* ════════════════════════════════════════════════
+   ASTRONOMY — equatorial → horizontal
+════════════════════════════════════════════════ */
+function altAz(raDeg, decDeg, lstRad, latRad) {
+  const dec = decDeg * D2R;
+  const HA  = lstRad - raDeg * D2R;
+  const sinAlt = Math.sin(dec) * Math.sin(latRad)
+               + Math.cos(dec) * Math.cos(latRad) * Math.cos(HA);
+  const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+  // azimuth from North, positive toward East
+  const az = Math.atan2(
+    -Math.cos(dec) * Math.sin(HA),
+    Math.sin(dec) * Math.cos(latRad) - Math.cos(dec) * Math.sin(latRad) * Math.cos(HA)
+  );
+  return { alt, az };
+}
+
+/* Visibility class of a star at latitude φ:
+   'circ' never sets, 'never' never rises, 'rise' rises & sets */
+function starClass(decDeg, lat) {
+  const a = Math.abs(lat);
+  if (lat >= 0) {
+    if (decDeg >  90 - a) return 'circ';
+    if (decDeg < -(90 - a)) return 'never';
+  } else {
+    if (decDeg < -(90 - a)) return 'circ';
+    if (decDeg >  90 - a) return 'never';
+  }
+  return 'rise';
+}
+
+const COL = {
+  circ:  '#f5c542',   // gold — never sets
+  rise:  '#6aa9e0',   // blue — rises and sets
+  never: '#777777',
+  pole:  '#ff6b6b',
+};
+
+/* ════════════════════════════════════════════════
+   HIDPI
+════════════════════════════════════════════════ */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const lW = parseInt(canvas.getAttribute('width'), 10);
+  const lH = parseInt(canvas.getAttribute('height'), 10);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function isDark() { return document.body.classList.contains('dark'); }
+
+/* ════════════════════════════════════════════════
+   SKY VIEW — all-sky fisheye (zenith center, horizon rim)
+   Both orientations are sky-correct (mirrored vs a map — we look UP):
+   • east-at-bottom (default): rising stars climb UP the screen, matching
+     how the motion feels outdoors. North left, west top, south right.
+   • north-up (classic chart): east on the LEFT.
+════════════════════════════════════════════════ */
+const skyCanvas = document.getElementById('skyCanvas');
+const skyCtx    = skyCanvas.getContext('2d');
+
+/* Radial distance for a given altitude (fisheye charts).
+   Horizon hidden: zenith→center, horizon→rim (equidistant over 90°).
+   Full-sphere modes: zenith→center, horizon→HALF radius, nadir→rim
+   (equidistant over 180° — the horizon circle sits mid-chart). */
+function rOfAlt(alt, R) {
+  if (horizonMode === 'hide') return (Math.PI / 2 - alt) / (Math.PI / 2) * R;
+  return (Math.PI / 2 - alt) / Math.PI * R;
+}
+
+/* Panorama chart geometry — recomputed by drawSky each frame.
+   1:1 angular aspect (az° and alt° use the same px scale) so the rising
+   angle of the stars reads true. */
+const PANO = { mL: 0, mT: 0, cW: 0, cH: 0, altMin: 0 };
+
+/* Project (alt, az) to canvas coords for the active chart mode.
+   Returns null when the point is outside the panorama's field of view. */
+/* Near the zenith the panorama's cylindrical projection smears motion into
+   long horizontal streaks. Fade stars out from 75° and remove them at 85°. */
+const PANO_FADE_START = 75, PANO_FADE_END = 85;
+function panoFade(altDeg) {
+  if (chartMode !== 'pano') return 1;
+  if (altDeg <= PANO_FADE_START) return 1;
+  if (altDeg >= PANO_FADE_END) return 0;
+  return (PANO_FADE_END - altDeg) / (PANO_FADE_END - PANO_FADE_START);
+}
+
+function skyXY(alt, az, cx, cy, R) {
+  if (chartMode === 'pano') {
+    const azN = ((az % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    if (azN > Math.PI + 0.002) return null;            // western half — behind us
+    const altDeg = alt / D2R;
+    if (altDeg < PANO.altMin - 0.5) return null;       // below the visible strip
+    if (altDeg > PANO_FADE_END + 0.5) return null;     // zenith zone — fully faded out
+    return {
+      x: PANO.mL + (azN / Math.PI) * PANO.cW,
+      y: PANO.mT + (90 - altDeg) / (90 - PANO.altMin) * PANO.cH,
+    };
+  }
+  const r = rOfAlt(alt, R);
+  if (chartMode === 'east') {
+    return { x: cx - r * Math.cos(az), y: cy + r * Math.sin(az) };
+  }
+  return { x: cx - r * Math.sin(az), y: cy - r * Math.cos(az) };
+}
+
+function drawSky() {
+  const W = +skyCanvas.dataset.lw, H = +skyCanvas.dataset.lh;
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 40;
+  const ctx = skyCtx;
+  const t = T[currentLang];
+  const lat = latDeg * D2R;
+  const lst = simHours / 24 * 2 * Math.PI;
+  const dark = isDark();
+
+  const full   = horizonMode !== 'hide';            // show below-horizon sky?
+  const bAlpha = horizonMode === 'show' ? 0.85 : 0.22;  // below-horizon brightness
+
+  ctx.fillStyle = dark ? '#0b1220' : '#eef2f7';
+  ctx.fillRect(0, 0, W, H);
+
+  if (chartMode === 'pano') {
+    /* ════ FLAT-HORIZON PANORAMA — facing east, N left → E center → S right ════ */
+    PANO.altMin = full ? -35 : 0;
+    PANO.mL = 34;
+    PANO.cW = W - 68;
+    PANO.cH = PANO.cW * (90 - PANO.altMin) / 180;   // 1:1 angular aspect
+    PANO.mT = Math.max(30, (H - PANO.cH) / 2);
+    const xL = PANO.mL, xR = PANO.mL + PANO.cW;
+    const yTop = PANO.mT, yBot = PANO.mT + PANO.cH;
+    const yHor = PANO.mT + 90 / (90 - PANO.altMin) * PANO.cH;
+
+    /* sky */
+    const g = ctx.createLinearGradient(0, yTop, 0, yHor);
+    if (dark) { g.addColorStop(0, '#0d1830'); g.addColorStop(1, '#091020'); }
+    else      { g.addColorStop(0, '#dce8f5'); g.addColorStop(1, '#c5d6ea'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(xL, yTop, PANO.cW, yHor - yTop);
+    /* ground strip (below horizon, only in dim/show modes) */
+    if (full) {
+      ctx.fillStyle = dark ? '#0a0e16' : '#ddd2c2';
+      ctx.fillRect(xL, yHor, PANO.cW, yBot - yHor);
+    }
+
+    /* grid: altitude lines 30°/60° + azimuth lines NE/E/SE */
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    for (const altC of [30, 60]) {
+      const y = PANO.mT + (90 - altC) / (90 - PANO.altMin) * PANO.cH;
+      ctx.beginPath(); ctx.moveTo(xL, y); ctx.lineTo(xR, y); ctx.stroke();
+    }
+    for (const azC of [45, 90, 135]) {
+      const x = xL + azC / 180 * PANO.cW;
+      ctx.beginPath(); ctx.moveTo(x, yTop); ctx.lineTo(x, yHor); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.45)';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (const altC of [30, 60]) {
+      const y = PANO.mT + (90 - altC) / (90 - PANO.altMin) * PANO.cH;
+      ctx.fillText(altC + '°', xL - 5, y);
+    }
+
+    /* horizon line — always drawn — with a small label */
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xL, yHor); ctx.lineTo(xR, yHor); ctx.stroke();
+    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText(t.horizon, xR - 5, yHor - 4);
+
+    /* frame */
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(xL, yTop, PANO.cW, PANO.cH);
+
+    /* cardinal labels below the chart + zenith on top */
+    ctx.font = 'bold 17px "Segoe UI", sans-serif';
+    ctx.fillStyle = dark ? '#9fc3dd' : '#3a566e';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(t.north, xL, yBot + 8);
+    ctx.fillText(t.east, (xL + xR) / 2, yBot + 8);
+    ctx.fillText(t.south, xR, yBot + 8);
+    ctx.textBaseline = 'bottom';
+    ctx.font = '15px "Segoe UI", sans-serif';
+    ctx.fillText(t.zenith, (xL + xR) / 2, yTop - 6);
+  } else {
+    /* ════ FISHEYE CHARTS (east-at-bottom / north-up) ════ */
+    const rHor = full ? R / 2 : R;                  // horizon circle radius
+
+    /* Sky disc */
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    if (dark) { g.addColorStop(0, '#0d1830'); g.addColorStop(1, '#091020'); }
+    else      { g.addColorStop(0, '#dce8f5'); g.addColorStop(1, '#c5d6ea'); }
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+    /* Below-horizon zone tint (annulus between horizon circle and nadir rim) */
+    if (full) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.arc(cx, cy, rHor, 0, Math.PI * 2, true);
+      ctx.fillStyle = dark
+        ? (horizonMode === 'dim' ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.15)')
+        : (horizonMode === 'dim' ? 'rgba(90,70,40,0.18)' : 'rgba(90,70,40,0.08)');
+      ctx.fill();
+    }
+
+    /* Altitude grid: 30°, 60° + cardinal cross */
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    for (const altC of [30, 60]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOfAlt(altC * D2R, R), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* Horizon line — always drawn, whatever the mode */
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, rHor, 0, Math.PI * 2); ctx.stroke();
+    if (full) {
+      /* faint nadir rim + a small label on the horizon circle */
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      const hp = skyXY(0, 135 * D2R, cx, cy, R);
+      const ux = (hp.x - cx) / rHor, uy = (hp.y - cy) / rHor;
+      ctx.font = '15px "Segoe UI", sans-serif';
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(t.horizon, cx + ux * (rHor + 13), cy + uy * (rHor + 13));
+    }
+
+    /* Cardinal labels — placed radially via skyXY so they follow the chart
+       orientation (canvas textAlign kept physical — avoids RTL flip) */
+    ctx.font = 'bold 17px "Segoe UI", sans-serif';
+    ctx.fillStyle = dark ? '#9fc3dd' : '#3a566e';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [azDeg, name] of [[0, t.north], [90, t.east], [180, t.south], [270, t.west]]) {
+      const p = skyXY(0, azDeg * D2R, cx, cy, R);
+      const ux = (p.x - cx) / R, uy = (p.y - cy) / R;
+      ctx.fillText(name, cx + ux * (R + 17), cy + uy * (R + 17));
+    }
+  }
+
+  /* Star trails — past 2 sidereal hours, color-coded by visibility class */
+  const TRAIL_H = 2.0, SAMPLES = 14;
+  if (trails) {
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    for (const [ra, dec, mag] of ALL_STARS) {
+      if (mag > 4.0) continue;               // trails only for brighter stars
+      const cls = starClass(dec, latDeg);
+      if (cls === 'never' && !full) continue;
+      const col = COL[cls];
+      let prev = null, prevAbove = false;
+      for (let k = SAMPLES; k >= 0; k--) {
+        const lstK = lst - (k / SAMPLES) * TRAIL_H / 24 * 2 * Math.PI;
+        const p = altAz(ra, dec, lstK, lat);
+        const above = p.alt >= 0;
+        const pt = (above || full) ? skyXY(p.alt, p.az, cx, cy, R) : null;
+        if (prev && pt) {
+          ctx.strokeStyle = col;
+          const fade = 0.12 + 0.45 * (1 - k / SAMPLES);
+          ctx.globalAlpha = ((above && prevAbove) ? fade : fade * bAlpha) * panoFade(p.alt / D2R);
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+        prev = pt; prevAbove = above;
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* Constellation stick figures */
+  ctx.lineWidth = 1.3;
+  for (const grp of Object.keys(CATALOG)) {
+    const stars = CATALOG[grp];
+    const pos = stars.map(([ra, dec]) => {
+      const p = altAz(ra, dec, lst, lat);
+      return { alt: p.alt, pt: skyXY(p.alt, p.az, cx, cy, R) };
+    });
+    ctx.strokeStyle = dark ? 'rgba(180,210,240,0.45)' : 'rgba(40,70,110,0.4)';
+    for (const [i, j] of LINES[grp]) {
+      if (!pos[i].pt || !pos[j].pt) continue;
+      const bothAbove = pos[i].alt >= 0 && pos[j].alt >= 0;
+      if (!bothAbove && !full) continue;
+      ctx.globalAlpha = (bothAbove ? 1 : bAlpha)
+        * Math.min(panoFade(pos[i].alt / D2R), panoFade(pos[j].alt / D2R));
+      ctx.beginPath();
+      ctx.moveTo(pos[i].pt.x, pos[i].pt.y);
+      ctx.lineTo(pos[j].pt.x, pos[j].pt.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    /* Constellation name near anchor star */
+    const a = pos[LABEL_ANCHOR[grp]];
+    if (a.pt && (a.alt > 3 * D2R || full)) {
+      ctx.font = '15px "Segoe UI", sans-serif';
+      ctx.fillStyle = dark ? 'rgba(180,210,240,0.75)' : 'rgba(40,70,110,0.7)';
+      ctx.globalAlpha = (a.alt >= 0 ? 1 : bAlpha) * panoFade(a.alt / D2R);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(t.conNames[grp], a.pt.x, a.pt.y - 8);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* Stars */
+  for (const [ra, dec, mag] of ALL_STARS) {
+    const p = altAz(ra, dec, lst, lat);
+    const above = p.alt >= 0;
+    if (!above && !full) continue;
+    const pt = skyXY(p.alt, p.az, cx, cy, R);
+    if (!pt) continue;
+    const r = Math.max(1.2, 3.8 - 0.55 * mag);
+    ctx.fillStyle = dark ? '#ffffff' : '#1a2c40';
+    ctx.globalAlpha = (above ? 1 : bAlpha) * panoFade(p.alt / D2R);
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  /* Celestial pole markers (+) — in full-sphere modes the anti-pole shows too,
+     with the never-rise stars circling it below the horizon */
+  for (const [pAlt, pAz] of [[lat, 0], [-lat, Math.PI]]) {
+    const above = pAlt >= 0;
+    if (!above && !full) continue;
+    const pp = skyXY(pAlt, pAz, cx, cy, R);
+    if (!pp) continue;
+    ctx.strokeStyle = COL.pole;
+    ctx.globalAlpha = (above ? 1 : 0.5) * panoFade(pAlt / D2R);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pp.x - 8, pp.y); ctx.lineTo(pp.x + 8, pp.y);
+    ctx.moveTo(pp.x, pp.y - 8); ctx.lineTo(pp.x, pp.y + 8);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  if (latDeg > 0 || full) {
+    const p = altAz(POLARIS[0], POLARIS[1], lst, lat);
+    if (p.alt >= 0 || full) {
+      const pt = skyXY(p.alt, p.az, cx, cy, R);
+      if (!pt) return;
+      ctx.font = '15px "Segoe UI", sans-serif';
+      ctx.fillStyle = COL.pole;
+      ctx.globalAlpha = (p.alt >= 0 ? 1 : bAlpha) * panoFade(p.alt / D2R);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(t.polaris, pt.x, pt.y + 9);
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════
+   SIDE VIEW — meridian cross-section of the celestial sphere
+   Observer at center, zenith up, NORTH on the right.
+════════════════════════════════════════════════ */
+const sideCanvas = document.getElementById('sideCanvas');
+const sideCtx    = sideCanvas.getContext('2d');
+
+/* pick the arc (from angle a1 to a2 on a circle) that passes through angle aMid */
+function arcThrough(ctx, cx, cy, R, a1, a2, aMid) {
+  const norm = a => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const ccwSpan = norm(a2 - a1);
+  const mid = norm(aMid - a1);
+  // canvas arc with anticlockwise=false sweeps increasing angle (CW on screen)
+  if (mid <= ccwSpan) ctx.arc(cx, cy, R, a1, a2, false);
+  else                ctx.arc(cx, cy, R, a1, a2, true);
+}
+
+function drawSide() {
+  const W = +sideCanvas.dataset.lw, H = +sideCanvas.dataset.lh;
+  const cx = W / 2, cy = H / 2 + 6, R = Math.min(W, H) / 2 - 50;
+  const ctx = sideCtx;
+  const t = T[currentLang];
+  const phi = latDeg * D2R;
+  const lst = simHours / 24 * 2 * Math.PI;
+  const dark = isDark();
+
+  /* axis unit vector A (toward north celestial pole) and equator direction E,
+     in screen coords (x right = geographic north, y down) */
+  const A = { x: Math.cos(phi), y: -Math.sin(phi) };
+  const E = { x: Math.sin(phi), y:  Math.cos(phi) };
+
+  ctx.fillStyle = dark ? '#0b1220' : '#eef2f7';
+  ctx.fillRect(0, 0, W, H);
+
+  /* sphere disc */
+  ctx.fillStyle = dark ? 'rgba(20,35,60,0.45)' : 'rgba(180,200,225,0.35)';
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+  /* ground shading (below horizon) */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = dark ? 'rgba(0,0,0,0.45)' : 'rgba(90,70,40,0.18)';
+  ctx.fillRect(cx - R - 2, cy, 2 * R + 4, R + 2);
+  ctx.restore();
+
+  /* circumpolar cap (gold) and never-rises cap (dim) */
+  const capDec = (90 - Math.abs(latDeg)) * D2R;
+  if (Math.abs(latDeg) > 0.5) {
+    const sd = Math.sin(capDec), cd = Math.cos(capDec);
+    const poleSign = latDeg >= 0 ? 1 : -1;  // which celestial pole is up
+    for (const [sign, color] of [
+      [ poleSign, dark ? 'rgba(245,197,66,0.14)' : 'rgba(200,150,20,0.15)'],
+      [-poleSign, dark ? 'rgba(120,120,120,0.16)' : 'rgba(80,80,80,0.12)'],
+    ]) {
+      const p1 = { x: cx + (A.x * sd * sign + E.x * cd) * R, y: cy + (A.y * sd * sign + E.y * cd) * R };
+      const p2 = { x: cx + (A.x * sd * sign - E.x * cd) * R, y: cy + (A.y * sd * sign - E.y * cd) * R };
+      const aP = Math.atan2(A.y * sign, A.x * sign);     // pole angle on the circle
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      arcThrough(ctx, cx, cy, R, Math.atan2(p1.y - cy, p1.x - cx), Math.atan2(p2.y - cy, p2.x - cx), aP);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+  }
+
+  /* horizon line */
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+
+  /* sphere outline */
+  ctx.strokeStyle = dark ? 'rgba(160,200,235,0.5)' : 'rgba(50,80,120,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+  /* polar axis (dashed) with pole marker */
+  ctx.strokeStyle = COL.pole;
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath();
+  ctx.moveTo(cx - A.x * R, cy - A.y * R);
+  ctx.lineTo(cx + A.x * R, cy + A.y * R);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const poleUp = latDeg >= 0 ? A : { x: -A.x, y: -A.y };
+  const pp = { x: cx + poleUp.x * R, y: cy + poleUp.y * R };
+  ctx.fillStyle = COL.pole;
+  ctx.beginPath(); ctx.arc(pp.x, pp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  /* celestial equator */
+  ctx.strokeStyle = dark ? 'rgba(120,220,170,0.8)' : 'rgba(20,140,90,0.8)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(cx - E.x * R, cy - E.y * R);
+  ctx.lineTo(cx + E.x * R, cy + E.y * R);
+  ctx.stroke();
+
+  /* diurnal circles (side view = chords parallel to the equator) + moving dots */
+  const sampleDecs = [70, 40, 0, -40, -70];
+  sampleDecs.forEach((dec, idx) => {
+    const d = dec * D2R;
+    const sd = Math.sin(d), cd = Math.cos(d);
+    const base = { x: cx + A.x * R * sd, y: cy + A.y * R * sd };
+    const cls = starClass(dec, latDeg);
+    const col = COL[cls];
+    if (dec === 0) { /* equator already drawn — dots only */ }
+    else {
+      /* split chord at horizon: y(s) = base.y + E.y*R*cd*s = cy → s* */
+      const denom = E.y * R * cd;
+      let sStar = denom !== 0 ? (cy - base.y) / denom : Infinity;
+      const segs = [];
+      if (sStar >= 1)       segs.push([-1, 1, true]);          // fully above
+      else if (sStar <= -1) segs.push([-1, 1, false]);         // fully below
+      else { segs.push([-1, sStar, true]); segs.push([sStar, 1, false]); }
+      for (const [s0, s1, above] of segs) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = above ? 2.2 : 1.2;
+        ctx.globalAlpha = above ? 0.95 : 0.35;
+        ctx.setLineDash(above ? [] : [4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(base.x + E.x * R * cd * s0, base.y + E.y * R * cd * s0);
+        ctx.lineTo(base.x + E.x * R * cd * s1, base.y + E.y * R * cd * s1);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    /* moving dot — each sample staggered in RA so dots aren't synchronized */
+    const HA = lst - idx * 72 * D2R;
+    const s = -Math.cos(HA);
+    const near = Math.sin(HA) < 0;     // eastern half faces the viewer
+    const dot = { x: base.x + E.x * R * cd * s, y: base.y + E.y * R * cd * s };
+    ctx.fillStyle = col;
+    ctx.globalAlpha = near ? 1 : 0.4;
+    ctx.beginPath(); ctx.arc(dot.x, dot.y, near ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  /* observer */
+  ctx.fillStyle = dark ? '#e8f4ff' : '#1a2c40';
+  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+
+  /* labels — physical textAlign only */
+  ctx.font = '15px "Segoe UI", sans-serif';
+  ctx.fillStyle = dark ? '#9fc3dd' : '#3a566e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(t.zenith, cx, cy - R - 8);
+  ctx.textBaseline = 'top';
+  ctx.fillText(t.observer, cx, cy + 8);
+  ctx.textAlign = 'left';  ctx.textBaseline = 'middle';
+  ctx.fillText(t.north, cx + R + 8, cy);
+  ctx.textAlign = 'right';
+  ctx.fillText(t.south, cx - R - 8, cy);
+
+  /* pole label */
+  ctx.fillStyle = COL.pole;
+  ctx.textAlign = pp.x >= cx ? 'left' : 'right';
+  ctx.textBaseline = pp.y <= cy ? 'bottom' : 'top';
+  ctx.fillText(t.poleLbl, pp.x + (pp.x >= cx ? 8 : -8), pp.y + (pp.y <= cy ? -6 : 6));
+
+  /* equator label — at the upper end of the equator line */
+  const eqEnd = E.y <= 0 ? E : { x: -E.x, y: -E.y };
+  const ep = { x: cx + eqEnd.x * (R + 8), y: cy + eqEnd.y * (R + 8) };
+  ctx.fillStyle = dark ? 'rgba(120,220,170,0.95)' : 'rgba(20,140,90,0.95)';
+  ctx.textAlign = ep.x >= cx ? 'left' : 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(t.equatorLbl, ep.x, ep.y);
+}
+
+/* ════════════════════════════════════════════════
+   INFO STRIP
+════════════════════════════════════════════════ */
+function fmtClock(h) {
+  const m = Math.round(((h % 24) + 24) % 24 * 60);
+  return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+function updateInfo() {
+  const t = T[currentLang];
+  document.getElementById('clockItem').textContent = t.clock(fmtClock(simHours));
+
+  const a = Math.abs(latDeg);
+  const poleEl = document.getElementById('poleItem');
+  if (latDeg > 0)      poleEl.textContent = t.poleN(latDeg);
+  else if (latDeg < 0) poleEl.textContent = t.poleS(a);
+  else                 poleEl.textContent = t.pole0;
+
+  const circEl = document.getElementById('circItem');
+  if (a === 0)        circEl.textContent = t.circNone;
+  else if (a === 90)  circEl.textContent = t.circAll;
+  else                circEl.textContent = t.circ(90 - a);
+}
+
+/* ════════════════════════════════════════════════
+   CONTROLS
+════════════════════════════════════════════════ */
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  applyLang(currentLang);
+}
+function togglePause() {
+  paused = !paused;
+  if (!paused) lastTS = null;
+  document.getElementById('pauseBtn').textContent =
+    paused ? T[currentLang].resume : T[currentLang].pause;
+}
+function toggleTrails() {
+  trails = !trails;
+  document.getElementById('trailsBtn').textContent =
+    trails ? T[currentLang].trailsOn : T[currentLang].trailsOff;
+}
+function updateChartBtns() {
+  const t = T[currentLang];
+  document.getElementById('orientBtn').textContent =
+    fisheyeMode === 'east' ? t.orientEast : t.orientNorth;
+  const pb = document.getElementById('panoBtn');
+  pb.textContent = chartMode === 'pano' ? t.orientDome : t.orientPano;
+  pb.classList.toggle('active', chartMode === 'pano');
+}
+function toggleOrient() {
+  /* toggles the fisheye orientation; if the panorama is showing, exit it */
+  if (chartMode === 'pano') chartMode = fisheyeMode;
+  else { fisheyeMode = fisheyeMode === 'east' ? 'north' : 'east'; chartMode = fisheyeMode; }
+  updateChartBtns();
+}
+function togglePano() {
+  chartMode = chartMode === 'pano' ? fisheyeMode : 'pano';
+  updateChartBtns();
+}
+function horizonBtnText() {
+  const t = T[currentLang];
+  return horizonMode === 'hide' ? t.horHide : horizonMode === 'dim' ? t.horDim : t.horShow;
+}
+function cycleHorizon() {
+  horizonMode = horizonMode === 'hide' ? 'dim' : horizonMode === 'dim' ? 'show' : 'hide';
+  document.getElementById('horizonBtn').textContent = horizonBtnText();
+}
+function toggleLang() {
+  currentLang = currentLang === 'he' ? 'en' : 'he';
+  applyLang(currentLang);
+}
+function onSpeed() {
+  const v = +document.getElementById('speedSlider').value;
+  hoursPerSec = Math.pow(10, v / 25 - 1) / 10;   // 0.01 – 100 hr/s, 1 hr/s at center
+  updateSpeedDisplay();
+}
+function updateSpeedDisplay() {
+  const t = T[currentLang];
+  document.getElementById('speedDisplay').textContent =
+    hoursPerSec < 1 ? t.speedMin(hoursPerSec * 60) : t.speedHr(hoursPerSec);
+}
+function onLat() {
+  latDeg = +document.getElementById('latSlider').value;
+  document.getElementById('latValue').textContent =
+    (latDeg < 0 ? '−' : '') + Math.abs(latDeg) + '°';
+  markPreset();
+  updateInfo();
+}
+function setLat(v) {
+  document.getElementById('latSlider').value = v;
+  onLat();
+}
+function markPreset() {
+  const map = { pPole: 90, pIsrael: 32, pEquator: 0, pSouth: -32 };
+  for (const [id, v] of Object.entries(map)) {
+    document.getElementById(id).classList.toggle('active', latDeg === v);
+  }
+}
+
+/* ════════════════════════════════════════════════
+   ANIMATION LOOP
+════════════════════════════════════════════════ */
+function loop(ts) {
+  if (lastTS !== null && !paused) {
+    /* clamp dt so a backgrounded tab doesn't fast-forward on resume */
+    const dt = Math.min((ts - lastTS) / 1000, 0.1);
+    simHours = (simHours + dt * hoursPerSec) % 24;
+  }
+  lastTS = ts;
+  drawSky();
+  drawSide();
+  updateInfo();
+  requestAnimationFrame(loop);
+}
+
+/* ════════════════════════════════════════════════
+   LANGUAGE
+════════════════════════════════════════════════ */
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+
+  document.getElementById('mainTitle').textContent    = t.title;
+  document.getElementById('mainSubtitle').textContent = t.subtitle;
+  document.getElementById('skyTitle').textContent     = t.skyTitle;
+  document.getElementById('sideTitle').textContent    = t.sideTitle;
+  document.getElementById('footerLink').textContent   = t.footer;
+  document.getElementById('attrText').textContent     = t.attr;
+
+  document.getElementById('themeBtn').textContent  = isDark() ? t.themeLight : t.themeDark;
+  document.getElementById('pauseBtn').textContent  = paused ? t.resume : t.pause;
+  document.getElementById('trailsBtn').textContent = trails ? t.trailsOn : t.trailsOff;
+  updateChartBtns();
+  document.getElementById('horizonBtn').textContent = horizonBtnText();
+  document.getElementById('langBtn').textContent   = t.langBtn;
+  document.getElementById('speedLabel').textContent = t.speedLabel;
+  document.getElementById('latLabel').textContent   = t.latLabel;
+
+  document.getElementById('pPole').textContent    = t.pPole;
+  document.getElementById('pIsrael').textContent  = t.pIsrael;
+  document.getElementById('pEquator').textContent = t.pEquator;
+  document.getElementById('pSouth').textContent   = t.pSouth;
+
+  for (const k of ['c1', 'c2', 'c3', 'c4']) {
+    document.getElementById(k + 't').textContent = t[k + 't'];
+    document.getElementById(k + 'b').innerHTML   = t[k + 'b'];
+  }
+
+  /* legends */
+  document.getElementById('skyLegend').innerHTML = `
+    <span class="legend-item"><span class="legend-line" style="background:${COL.circ}"></span>${t.legCirc}</span>
+    <span class="legend-item"><span class="legend-line" style="background:${COL.rise}"></span>${t.legRise}</span>
+    <span class="legend-item"><span class="legend-line" style="background:${COL.never};opacity:.6"></span>${t.legNever}</span>
+    <span class="legend-item"><span class="legend-dot" style="background:${COL.pole}"></span>${t.legPole}</span>`;
+  document.getElementById('sideLegend').innerHTML = `
+    <span class="legend-item"><span class="legend-line" style="background:${COL.circ}"></span>${t.legCirc}</span>
+    <span class="legend-item"><span class="legend-line" style="background:${COL.rise}"></span>${t.legRise}</span>
+    <span class="legend-item"><span class="legend-line" style="background:${COL.never};opacity:.6"></span>${t.legNever}</span>`;
+
+  updateSpeedDisplay();
+  updateInfo();
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+fitCanvasDPR(skyCanvas);
+fitCanvasDPR(sideCanvas);
+applyLang(currentLang);
+onSpeed();
+markPreset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
