@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>למדוד את השמיים ביד — מעט גאומטריה</title>
+  <style>
+    :root {
+      --bg:      #ffffff;
+      --text:    #2c3e50;
+      --heading: #1a252f;
+      --sec-bg:  #f8f9fa;
+      --sec-bdr: #dee2e6;
+      --glow:    none;
+      --accent:  #e67e22;
+      --accent2: #3498db;
+      --btn-bg:  #2c3e50;
+      --btn-txt: #ffffff;
+      --canv-bg: #eef2f7;
+      --note:    #6c757d;
+    }
+    body.dark {
+      --bg:      #0b0f19;
+      --text:    #e0f7fa;
+      --heading: #ffffff;
+      --sec-bg:  #131b2a;
+      --sec-bdr: #2a4a6a;
+      --glow:    0 0 16px rgba(230,126,34,.2);
+      --accent:  #f39c12;
+      --accent2: #00e5ff;
+      --btn-bg:  #f39c12;
+      --btn-txt: #0b0f19;
+      --canv-bg: #060912;
+      --note:    #7fb8d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+      font-size: 1.27rem;
+      line-height: 1.65;
+      margin: 0; padding: 16px;
+      transition: background-color .4s, color .4s;
+    }
+    body.dark {
+      background-image:
+        radial-gradient(circle at 20% 40%, rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.03) 1px, transparent 1px);
+    }
+
+    header { text-align:center; margin-bottom:20px; padding-bottom:14px; border-bottom:2px solid var(--sec-bdr); }
+    h1 { color:var(--heading); font-size:clamp(1.55rem,4.5vw,2.36rem); margin:0 0 4px; }
+    h2 { color:var(--heading); font-size:clamp(1.35rem,3vw,1.7rem); margin:0 0 10px; }
+    .subtitle { color:var(--note); font-size:clamp(1.05rem,2vw,1.2rem); margin:0 0 14px; }
+    .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .ctrl-btn {
+      background:var(--btn-bg); color:var(--btn-txt); border:none;
+      padding:8px 20px; font-size:18px; font-weight:bold; border-radius:22px;
+      cursor:pointer; transition:all .2s; box-shadow:var(--glow);
+    }
+    .ctrl-btn:hover { opacity:.85; transform:scale(1.04); }
+    #langBtn {
+      background:transparent; color:var(--accent2); border:2px solid var(--accent2); padding:7px 18px;
+    }
+    #langBtn:hover { background:var(--accent2); color:var(--btn-txt); }
+
+    /* ── Main layout ── */
+    #mainWrap {
+      max-width:1160px; margin:16px auto 0;
+      display:flex; gap:18px; align-items:flex-start;
+    }
+    #skyCol  { flex:1 1 560px; min-width:300px; }
+    #ctrlCol { flex:0 0 330px; min-width:280px; }
+    @media(max-width:880px){ #mainWrap{flex-direction:column;} #ctrlCol{flex-basis:auto;width:100%;} }
+
+    .cw { background:var(--canv-bg); border-radius:12px 12px 0 0; overflow:hidden; }
+    .cw canvas { width:100%; display:block; touch-action:none; cursor:grab; }
+
+    .scene-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .scene-btn, .gest-btn {
+      background:var(--sec-bg); color:var(--text); border:2px solid var(--sec-bdr);
+      border-radius:20px; padding:6px 16px; font-size:18px; cursor:pointer; transition:all .15s;
+    }
+    .scene-btn:hover, .gest-btn:hover { border-color:var(--accent); }
+    .scene-btn.active, .gest-btn.active {
+      background:var(--accent); color:var(--btn-txt); border-color:var(--accent); font-weight:bold;
+    }
+    .gest-btn { display:block; width:100%; text-align:start; margin-bottom:8px; }
+
+    .canv-ctrl {
+      display:flex; align-items:center; gap:12px; padding:9px 14px;
+      background:var(--canv-bg); border-top:1px solid var(--sec-bdr);
+      border-radius:0 0 12px 12px; flex-wrap:wrap;
+    }
+    .small-btn {
+      background:var(--accent); color:var(--btn-txt); border:none;
+      border-radius:18px; padding:6px 16px; font-size:18px; cursor:pointer; font-weight:bold;
+      box-shadow:var(--glow);
+    }
+    .small-btn:hover { opacity:.88; }
+    .small-btn.secondary { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+    .auto-wrap { display:flex; align-items:center; gap:6px; font-size:17px; color:var(--note); }
+    .auto-wrap input { accent-color:var(--accent); width:16px; height:16px; }
+    .hint { font-size:1.05rem; color:var(--note); }
+
+    .caption {
+      font-size:1.08rem; color:var(--note); margin-top:10px; line-height:1.55;
+      background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:10px; padding:10px 14px;
+    }
+    #altReadout { font-weight:bold; color:var(--accent); font-variant-numeric:tabular-nums; }
+
+    /* ── Cards ── */
+    .card {
+      background:var(--sec-bg); border:1px solid var(--sec-bdr);
+      border-radius:12px; padding:16px 18px; box-shadow:var(--glow); margin-bottom:16px;
+    }
+    .card h3 { color:var(--accent); font-size:1.2rem; margin:0 0 12px; }
+    .gest-note { font-size:1.05rem; color:var(--note); margin-top:4px; min-height:2.4em; }
+
+    /* ── Geometry section ── */
+    section { max-width:1160px; margin:26px auto 0; }
+    .geo-grid { display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+    .geo-canvas-wrap { flex:1 1 560px; min-width:300px; }
+    .geo-ctrl { flex:0 0 330px; min-width:280px; }
+    .slider-row { margin-bottom:16px; }
+    .slider-row label {
+      display:flex; justify-content:space-between; align-items:baseline;
+      font-size:1.1rem; color:var(--note); margin-bottom:5px; gap:8px;
+    }
+    .slider-row label b { color:var(--heading); font-weight:bold; font-variant-numeric:tabular-nums; }
+    .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+    .preset-row { display:flex; gap:8px; margin-bottom:14px; }
+    .angle-big {
+      text-align:center; font-size:clamp(2.2rem,6vw,3.2rem); font-weight:bold;
+      color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.1;
+    }
+    .angle-sub { text-align:center; font-size:1.06rem; color:var(--note); }
+
+    /* ── Table ── */
+    table { width:100%; border-collapse:collapse; font-size:1.1rem; }
+    th, td { padding:9px 12px; border-bottom:1px solid var(--sec-bdr); text-align:start; }
+    th { color:var(--accent); font-size:1.08rem; }
+    td b { color:var(--heading); font-variant-numeric:tabular-nums; }
+
+    .about p { margin:0 0 12px; }
+
+    footer {
+      max-width:1160px; margin:34px auto 8px; padding-top:14px;
+      border-top:1px solid var(--sec-bdr); text-align:center;
+      font-size:1.05rem; color:var(--note);
+    }
+    footer a { color:var(--accent2); }
+  </style>
+</head>
+<body class="dark">
+
+<header>
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+    <button class="ctrl-btn" id="langBtn" onclick="toggleLang()">🌐 English</button>
+  </div>
+</header>
+
+<div id="mainWrap">
+  <div id="skyCol">
+    <div class="scene-row" id="sceneRow">
+      <button class="scene-btn" data-scene="dipper" onclick="setScene('dipper')"></button>
+      <button class="scene-btn" data-scene="orion"  onclick="setScene('orion')"></button>
+      <button class="scene-btn" data-scene="moon"   onclick="setScene('moon')"></button>
+      <button class="scene-btn" data-scene="alt"    onclick="setScene('alt')"></button>
+    </div>
+    <div class="cw"><canvas id="sky" width="760" height="560"></canvas></div>
+    <div class="canv-ctrl">
+      <button class="small-btn" id="stampBtn" onclick="addStamp()"></button>
+      <button class="small-btn secondary" id="clearBtn" onclick="clearStamps()"></button>
+      <label class="auto-wrap" id="rotWrap">
+        <span id="rotLbl"></span>
+        <input type="range" id="rotSlider" min="-90" max="90" step="1" value="0"
+               style="width:130px" oninput="onRotate(this.value)">
+        <b id="rotVal" style="min-width:3.2em;font-variant-numeric:tabular-nums">0°</b>
+      </label>
+      <label class="auto-wrap" id="gridWrap">
+        <input type="checkbox" id="gridChk" checked onchange="draw()"><span id="gridLbl"></span>
+      </label>
+      <span class="hint" id="dragHint"></span>
+    </div>
+    <div class="caption"><span id="caption"></span> <span id="altReadout"></span></div>
+  </div>
+
+  <div id="ctrlCol">
+    <div class="card">
+      <h3 id="gestTitle"></h3>
+      <button class="gest-btn" data-g="pinky"  onclick="setGesture('pinky')"></button>
+      <button class="gest-btn" data-g="three"  onclick="setGesture('three')"></button>
+      <button class="gest-btn" data-g="fist"   onclick="setGesture('fist')"></button>
+      <button class="gest-btn" data-g="spread" onclick="setGesture('spread')"></button>
+      <button class="gest-btn" data-g="span"   onclick="setGesture('span')"></button>
+      <div class="gest-note" id="gestNote"></div>
+    </div>
+    <div class="card">
+      <h3 id="howTitle"></h3>
+      <div style="font-size:1.08rem" id="howBody"></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="card">
+    <h2 id="geoTitle"></h2>
+    <p id="geoIntro" style="font-size:1.12rem; color:var(--note); margin-top:0"></p>
+    <div class="geo-grid">
+      <div class="geo-canvas-wrap">
+        <div class="cw" style="border-radius:12px"><canvas id="geo" width="760" height="320"></canvas></div>
+      </div>
+      <div class="geo-ctrl">
+        <div class="preset-row">
+          <button class="small-btn secondary" id="presetChild" onclick="setBody(43,7.5)"></button>
+          <button class="small-btn secondary" id="presetAdult" onclick="setBody(57,10)"></button>
+        </div>
+        <div class="slider-row">
+          <label><span id="armLbl"></span><b><span id="armVal"></span></b></label>
+          <input type="range" id="armSlider" min="40" max="80" step="1" value="57" oninput="onGeoInput()">
+        </div>
+        <div class="slider-row">
+          <label><span id="handLbl"></span><b><span id="handVal"></span></b></label>
+          <input type="range" id="handSlider" min="6" max="13" step="0.5" value="10" oninput="onGeoInput()">
+        </div>
+        <div class="angle-big" id="angleBig"></div>
+        <div class="angle-sub" id="angleSub"></div>
+      </div>
+    </div>
+    <p id="geoNote" style="font-size:1.1rem; margin-bottom:0"></p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2 id="tblTitle"></h2>
+    <table>
+      <thead><tr id="tblHead"></tr></thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="about">
+  <div class="card">
+    <h2 id="aboutTitle"></h2>
+    <div id="aboutBody"></div>
+  </div>
+</section>
+
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+const D2R = Math.PI / 180;
+
+/* ───────────────────────── Translations ───────────────────────── */
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:'למדוד את השמיים ביד',
+    subtitle:'הזרוע המושטת היא מד־זוויות שנמצא תמיד איתכם — פרק 4: מעט גאומטריה',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'🌐 English',
+    sceneDipper:'דובה גדולה', sceneOrion:'אוריון', sceneMoon:'הירח', sceneAlt:'גובה מעל האופק',
+    gestTitle:'בחרו מחווה (ביד מושטת)',
+    gest:{ pinky:'זרת — 1°', three:'שלוש אצבעות — 5°', fist:'אגרוף — 10°',
+           spread:'מניפה: מורה עד זרת — 15°', span:'יד פרושה: אגודל עד זרת — 20°' },
+    gestNote:{
+      pinky:'הזרת מכסה שני ירחים מלאים זה לצד זה.',
+      three:'בדיוק המרחק בין שני "המצביעים" בדובה הגדולה.',
+      fist:'מהאופק עד הזנית — תשעה אגרופים בדיוק.',
+      spread:'בערך אורך הידית של הדובה הגדולה.',
+      span:'כמעט המרחק מבטלגז עד ריגל באוריון.' },
+    stamp:'📌 הטבעת עותק', clearStamps:'🧹 ניקוי', gridLbl:'קווי גובה',
+    rotLbl:'🔄 סיבוב',
+    dragHint:'גררו את היד; סובבו אותה כדי ליישר לפי שני כוכבים. "הטבעת עותק" משאירה עותק מקווקו במקום — שימושי לערימת אגרופים מהאופק כלפי מעלה.',
+    caption:{
+      dipper:'הדובה הגדולה: אורכה המלא כ־25° — יד פרושה ועוד אגרוף קטן. המרחק בין שני "המצביעים" שבקצה הקערה — 5.4°: שלוש אצבעות.',
+      orion:'אוריון: מבטלגז (הכתף האדומה) ועד ריגל (הרגל הכחולה) כ־19° — יד פרושה. חגורת אוריון — פחות מ־3°.',
+      moon:'מפתיע? קוטר הירח המלא הוא חצי מעלה בלבד — זרת מושטת מכסה אותו פעמיים! היד נראית כאן ענקית כי שדה הראייה צר.',
+      alt:'בישראל כוכב הצפון נמצא בגובה כ־32° — שלושה אגרופים ושתי אצבעות מעל האופק. הגובה הזה שווה בדיוק לקו הרוחב שלכם! נסו לערום אגרופים בעזרת החותמות.' },
+    altBottom:'תחתית היד', altTop:'קצה היד',
+    howTitle:'איך מודדים נכון?',
+    howBody:'<b>1.</b> יישרו את הזרוע עד הסוף — מרפק נעול.<br><b>2.</b> עצמו עין אחת.<br><b>3.</b> השוו את היד למרחק שבין שני כוכבים.<br><b>4.</b> למרחקים גדולים — ערמו אגרוף על אגרוף.',
+    geoTitle:'למה זה עובד לכולם? קצת גאומטריה',
+    geoIntro:'הזווית שהאגרוף מכסה תלויה ביחס שבין רוחב היד לאורך הזרוע. שחקו עם המחוונים — או לחצו על הכפתורים:',
+    presetChild:'👶 ילד', presetAdult:'🧑 מבוגר',
+    armLbl:'אורך הזרוע (d)', handLbl:'רוחב האגרוף (w)', cm:'ס״מ',
+    angleSub:'הזווית שהאגרוף מכסה: θ = 2·atan(w / 2d)',
+    geoMatch:'≈ אגרוף = 10° ✓',
+    geoNote:'לילדים יד קטנה — אבל גם זרוע קצרה. שני הגדלים גדלים יחד באותו יחס (דמיון משולשים!), ולכן הזווית כמעט זהה אצל ילד ואצל מבוגר. זו הסיבה ששיטת היד עובדת לכל אחד, בלי כיול.',
+    geoEye:'עין', geoArm:'d', geoHand:'w',
+    tblTitle:'טבלת עזר — היד כמד־זוויות',
+    tblHead:['מחווה','זווית','דוגמה בשמיים'],
+    tbl:[
+      ['זרת','1°','פי שניים מקוטר הירח המלא (½°)'],
+      ['שלוש אצבעות','5°','המרחק בין כוכבי "המצביעים" בדובה הגדולה (5.4°)'],
+      ['אגרוף','10°','מהאופק עד הזנית — תשעה אגרופים'],
+      ['מניפה (מורה עד זרת)','15°','אורך ידית הדובה הגדולה (כ־15°)'],
+      ['יד פרושה (אגודל עד זרת)','20°','מבטלגז עד ריגל באוריון (כ־19°)'],
+    ],
+    aboutTitle:'בשביל מה זה טוב?',
+    aboutBody:'<p>אסטרונומים מודדים מרחקים בשמיים ב<b>מעלות</b> — מרחק זוויתי, לא מרחק אמיתי. מהאופק עד הזנית (הנקודה שמעל הראש) יש 90°, והירח המלא רחב חצי מעלה בלבד.</p><p>היד המושטת היא כלי המדידה הפשוט בעולם: "המטאור הופיע 30° מעל האופק" (שלושה אגרופים), "צדק נמצא 5° מהירח" (שלוש אצבעות), "חפשו את הכוכב שני אגרופים שמאלה מאוריון". הדיוק הוא בערך ±2° — מספיק בהחלט להתמצאות בשמיים.</p><p>כדאי לכייל פעם אחת מול זוג כוכבים מוכר — למשל המצביעים בדובה הגדולה (5.4°) — ולראות כמה אצבעות שלכם מכסות אותם.</p>',
+    starLbl:{ pointers:'המצביעים', betel:'בטלגז', rigel:'ריגל', belt:'החגורה',
+              polaris:'כוכב הצפון', north:'צפון', horizon:'אופק', moon:'ירח מלא' },
+    attr:'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
+    footLink:'קוד המקור ב־GitHub',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:'Measure the Sky with Your Hand',
+    subtitle:'Your outstretched arm is a protractor you always carry — Chapter 4: A Bit of Geometry',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode', langBtn:'🌐 עברית',
+    sceneDipper:'Big Dipper', sceneOrion:'Orion', sceneMoon:'The Moon', sceneAlt:'Altitude above horizon',
+    gestTitle:'Pick a gesture (at arm’s length)',
+    gest:{ pinky:'Pinky — 1°', three:'Three fingers — 5°', fist:'Fist — 10°',
+           spread:'Index to pinky — 15°', span:'Full hand span: thumb to pinky — 20°' },
+    gestNote:{
+      pinky:'A pinky covers two full Moons side by side.',
+      three:'Exactly the gap between the Big Dipper’s Pointer stars.',
+      fist:'Horizon to zenith — exactly nine fists.',
+      spread:'About the length of the Big Dipper’s handle.',
+      span:'Nearly the distance from Betelgeuse to Rigel in Orion.' },
+    stamp:'📌 Stamp a copy', clearStamps:'🧹 Clear', gridLbl:'Altitude lines',
+    rotLbl:'🔄 Rotate',
+    dragHint:'Drag the hand; rotate it to line up with two stars. “Stamp a copy” leaves a dashed copy in place — handy for stacking fists up from the horizon.',
+    caption:{
+      dipper:'The Big Dipper: its full length is about 25° — a hand span plus a small fist. The gap between the two Pointer stars at the bowl’s edge is 5.4°: three fingers.',
+      orion:'Orion: from Betelgeuse (the red shoulder) to Rigel (the blue foot) is about 19° — a full hand span. Orion’s Belt — under 3°.',
+      moon:'Surprised? The full Moon is only half a degree across — an outstretched pinky covers it twice over! The hand looks huge here because the field of view is narrow.',
+      alt:'From Israel, Polaris sits about 32° high — three fists and two fingers above the horizon. That altitude equals your latitude exactly! Try stacking fists with the stamps.' },
+    altBottom:'Hand bottom', altTop:'Hand top',
+    howTitle:'How to measure correctly',
+    howBody:'<b>1.</b> Straighten your arm fully — lock the elbow.<br><b>2.</b> Close one eye.<br><b>3.</b> Compare your hand to the gap between two stars.<br><b>4.</b> For large distances — stack fist upon fist.',
+    geoTitle:'Why does it work for everyone? A bit of geometry',
+    geoIntro:'The angle a fist covers depends on the ratio of hand width to arm length. Play with the sliders — or press the presets:',
+    presetChild:'👶 Child', presetAdult:'🧑 Adult',
+    armLbl:'Arm length (d)', handLbl:'Fist width (w)', cm:'cm',
+    angleSub:'Angle covered by the fist: θ = 2·atan(w / 2d)',
+    geoMatch:'≈ one fist = 10° ✓',
+    geoNote:'Children have small hands — but short arms too. Both grow in the same proportion (similar triangles!), so the angle is nearly identical for a child and an adult. That is why the hand method works for everyone, with no calibration.',
+    geoEye:'eye', geoArm:'d', geoHand:'w',
+    tblTitle:'Quick reference — the hand as a protractor',
+    tblHead:['Gesture','Angle','Sky example'],
+    tbl:[
+      ['Pinky','1°','Twice the full Moon’s diameter (½°)'],
+      ['Three fingers','5°','The gap between the Big Dipper’s Pointers (5.4°)'],
+      ['Fist','10°','Horizon to zenith — nine fists'],
+      ['Index to pinky','15°','The Big Dipper’s handle (~15°)'],
+      ['Full hand span (thumb to pinky)','20°','Betelgeuse to Rigel in Orion (~19°)'],
+    ],
+    aboutTitle:'What is it good for?',
+    aboutBody:'<p>Astronomers measure distances in the sky in <b>degrees</b> — angular distance, not true distance. From the horizon to the zenith (the point overhead) is 90°, and the full Moon is only half a degree wide.</p><p>The outstretched hand is the simplest measuring tool in the world: “the meteor appeared 30° above the horizon” (three fists), “Jupiter is 5° from the Moon” (three fingers), “look two fists left of Orion”. Accuracy is about ±2° — plenty for finding your way around the sky.</p><p>It is worth calibrating once against a known pair — e.g. the Big Dipper’s Pointers (5.4°) — and seeing how many of <i>your</i> fingers cover them.</p>',
+    starLbl:{ pointers:'The Pointers', betel:'Betelgeuse', rigel:'Rigel', belt:'The Belt',
+              polaris:'Polaris', north:'North', horizon:'Horizon', moon:'Full Moon' },
+    attr:'From the book "Look Toward Heaven" by Gadi Eidelheit',
+    footLink:'Source code on GitHub',
+  },
+};
+let currentLang = 'he';
+
+/* ───────────────────────── Gestures ───────────────────────── */
+const GESTURES = { pinky:{deg:1}, three:{deg:5}, fist:{deg:10}, spread:{deg:15}, span:{deg:20} };
+/* ── Parametric hand model ──
+   One smooth closed silhouette per gesture, right hand seen from the back
+   (thumb left, pinky right), fingers up (−y). Model units: palm width = 1
+   (≈ 8.5 cm). Finger data from real anatomy. Each gesture is normalized so
+   its CALIBRATED width (the part that measures the angle) spans exactly 1;
+   the calibration extremes are computed from the actual contour points. */
+const HAND = (function buildHands() {
+  const F = {
+    index: { bx:-0.34,  by:-0.02, L:0.86, h:0.10  },
+    middle:{ bx:-0.115, by:-0.05, L:0.95, h:0.105 },
+    ring:  { bx: 0.115, by:-0.03, L:0.88, h:0.10  },
+    pinky: { bx: 0.34,  by: 0.02, L:0.62, h:0.085 },
+  };
+  const ORDER = ['index', 'middle', 'ring', 'pinky'];
+
+  // 7-point capsule contour of an extended finger, base→tip→base, clockwise
+  function capsule(f, phi, hs) {
+    const u = [Math.sin(phi*D2R), -Math.cos(phi*D2R)];
+    const r = [Math.cos(phi*D2R),  Math.sin(phi*D2R)];
+    const h = f.h * (hs || 1), B = [f.bx, f.by];
+    const T = [B[0] + u[0]*f.L, B[1] + u[1]*f.L];
+    return [
+      [B[0]-r[0]*h,                  B[1]-r[1]*h],
+      [B[0]-r[0]*h + u[0]*f.L*0.55,  B[1]-r[1]*h + u[1]*f.L*0.55],
+      [T[0]-r[0]*h*0.95,             T[1]-r[1]*h*0.95],
+      [T[0]+u[0]*h,                  T[1]+u[1]*h],
+      [T[0]+r[0]*h*0.95,             T[1]+r[1]*h*0.95],
+      [B[0]+r[0]*h + u[0]*f.L*0.55,  B[1]+r[1]*h + u[1]*f.L*0.55],
+      [B[0]+r[0]*h,                  B[1]+r[1]*h],
+    ];
+  }
+
+  // normalize: calibrated width → 1, centred on the calibration midpoint
+  function normalize(pts, cal, dets) {
+    const cmin = Math.min(...cal), cmax = Math.max(...cal);
+    const s = 1 / (cmax - cmin), mid = (cmin + cmax) / 2;
+    const N = pts.map(p => [(p[0]-mid)*s, p[1]*s]);
+    const D = (dets || []).map(d => [(d[0]-mid)*s, d[1]*s, (d[2]-mid)*s, d[3]*s]);
+    let top = Infinity, bot = -Infinity;
+    N.forEach(p => { top = Math.min(top, p[1]); bot = Math.max(bot, p[1]); });
+    return { pts:N, dets:D, top, bot };
+  }
+
+  function build(spec) {
+    const pts = [], cal = [];
+    // left edge, wrist → up, with the folded-thumb bulge
+    pts.push([-0.24, 1.32], [-0.29, 1.08], [-0.37, 0.92], [-0.49, 0.7]);
+    pts.push([-0.58, 0.48], [-0.61, 0.26], [-0.55, 0.06], [-0.46, -0.04]);
+    // fingers, left → right
+    ORDER.forEach((name, i) => {
+      const f = F[name], v = spec.fingers[name];
+      if (v === 'fold') {
+        pts.push([f.bx-0.1, f.by-0.02], [f.bx, f.by-0.12], [f.bx+0.1, f.by-0.02]);
+      } else {
+        const cap = capsule(f, v, name === 'pinky' ? (spec.hs || 1) : 1);
+        cap.forEach(p => pts.push(p));
+        if (Array.isArray(spec.cal) && spec.cal.includes(name)) cap.forEach(p => cal.push(p[0]));
+      }
+      if (i < 3) { // notch to the next finger; pressed-together fingers barely dip
+        const nf = F[ORDER[i+1]], nv = spec.fingers[ORDER[i+1]];
+        const pressed = v !== 'fold' && nv !== 'fold' && Math.abs(v - nv) < 10;
+        pts.push([(f.bx+nf.bx)/2, Math.max(f.by, nf.by) + (pressed ? 0.0 : 0.08)]);
+      }
+    });
+    // right edge, top → wrist
+    pts.push([0.46, 0.06], [0.52, 0.4], [0.46, 0.76], [0.35, 0.96],
+             [0.29, 1.12], [0.26, 1.32], [0, 1.4]);
+    if (spec.cal === 'all') pts.forEach(p => cal.push(p[0]));
+    return normalize(pts, cal, spec.dets);
+  }
+
+  /* Spread hand (thumb-to-pinky span) — dedicated contour traced after the
+     classic 🖐 silhouette: thumb pointing up-left, narrow heel, flat bottom. */
+  function buildSpan() {
+    const pts = [], cal = [];
+    // gentle fan; wider bases so adjacent fingers meet at a shallow web
+    const FS = {
+      index: { f:{ bx:-0.30, by:-0.02, L:0.86, h:0.115 }, phi:-8 },
+      middle:{ f:{ bx:-0.05, by:-0.05, L:0.96, h:0.12  }, phi:-1 },
+      ring:  { f:{ bx: 0.20, by:-0.03, L:0.88, h:0.115 }, phi: 8 },
+      pinky: { f:{ bx: 0.43, by: 0.02, L:0.66, h:0.10  }, phi:18 },
+    };
+    pts.push([-0.3, 0.98], [-0.42, 0.82], [-0.5, 0.6]);          // bottom + heel
+    const thCap = capsule({ bx:-0.46, by:0.30, L:0.72, h:0.115 }, -56, 1);
+    thCap.forEach(p => { pts.push(p); cal.push(p[0]); });        // thumb, up-left
+    pts.push([-0.39, 0.14]);                                     // thumb–index webbing
+    const names = ['index', 'middle', 'ring', 'pinky'];
+    names.forEach((n, i) => {
+      const cap = capsule(FS[n].f, FS[n].phi, 1);
+      cap.forEach(p => pts.push(p));
+      if (n === 'pinky') cap.forEach(p => cal.push(p[0]));
+      if (i < 3) { // shallow web just below the knuckle line — no deep slit
+        const a = FS[n].f, b = FS[names[i+1]].f;
+        pts.push([(a.bx + b.bx) / 2, Math.max(a.by, b.by) + 0.03]);
+      }
+    });
+    pts.push([0.53, 0.32], [0.49, 0.60], [0.38, 0.82], [0.2, 0.97], [0, 1.02]);
+    // short knuckle-line creases (kept high so they don't read as palm cuts)
+    return normalize(pts, cal, [
+      [-0.175, 0.05, -0.175, 0.13], [0.075, 0.04, 0.075, 0.12], [0.315, 0.05, 0.315, 0.13],
+    ]);
+  }
+
+  const foldCreases = [
+    [-0.2275, 0.12, -0.2275, 0.5], [0, 0.14, 0, 0.52], [0.2275, 0.13, 0.2275, 0.5],
+  ];
+  return {
+    fist: build({ fingers:{ index:'fold', middle:'fold', ring:'fold', pinky:'fold' },
+                  cal:'all', dets: foldCreases }),
+    pinky: build({ fingers:{ index:'fold', middle:'fold', ring:'fold', pinky:0 },
+                   cal:['pinky'], hs:1.15, dets: foldCreases }),
+    three: build({ fingers:{ index:0, middle:0, ring:0, pinky:'fold' },
+                   cal:['index','ring'],
+                   dets:[[-0.2275, -0.02, -0.2275, -0.52], [0, -0.02, 0, -0.55],
+                         [0.34, 0.1, 0.34, 0.38]] }),
+    spread: build({ fingers:{ index:-20, middle:'fold', ring:'fold', pinky:32 },
+                    cal:['index','pinky'],
+                    dets:[[-0.115, 0.07, -0.115, 0.4], [0.115, 0.09, 0.115, 0.4]] }),
+    span: buildSpan(),
+  };
+})();
+// measuring-bracket offset above the hand / lateral extent for the vertical bracket
+function brOff(g)   { return HAND[g].top - 0.2; }
+function baseExt(g) { return HAND[g].bot + 0.2; }
+
+/* ───────────────────────── Sky scenes ───────────────────────── */
+// stars: [raDeg, decDeg, mag]
+const SCENES = {
+  dipper: {
+    type:'stars', fov:46, center:[186.5, 55.5], defGest:'fist', defPos:[0.5, 0.62],
+    stars:[
+      [165.93, 61.75, 1.79], [165.46, 56.38, 2.37], [178.46, 53.69, 2.44],
+      [183.86, 57.03, 3.31], [193.51, 55.96, 1.77], [200.98, 54.92, 2.27],
+      [206.89, 49.31, 1.86],
+    ],
+    lines:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]],
+  },
+  orion: {
+    type:'stars', fov:34, center:[83.6, -1.2], defGest:'span', defPos:[0.5, 0.8],
+    stars:[
+      [88.79, 7.41, 0.45, '#ff9e80'], [81.28, 6.35, 1.64], [85.19, -1.94, 1.88],
+      [84.05, -1.20, 1.69], [83.00, -0.30, 2.25], [86.94, -9.67, 2.07],
+      [78.63, -8.20, 0.18, '#a8c8ff'],
+    ],
+    lines:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6]],
+  },
+  moon: { type:'moon', fov:8, defGest:'pinky', defPos:[0.72, 0.78] },
+  alt:  { type:'alt',  defGest:'fist' },
+};
+let scene = 'dipper', gesture = 'fist';
+let hand = { x: 380, y: 360 };
+let handAngle = 0;            // degrees; rotation of the hand in the star/moon scenes
+let stamps = [];
+let dragging = false;
+
+/* ───────────────────────── Canvas setup ───────────────────────── */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const lW = parseInt(canvas.getAttribute('width'), 10);
+  const lH = parseInt(canvas.getAttribute('height'), 10);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.width = '100%';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const cv  = document.getElementById('sky'),  ctx = cv.getContext('2d');
+const gcv = document.getElementById('geo'),  gtx = gcv.getContext('2d');
+fitCanvasDPR(cv); fitCanvasDPR(gcv);
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+  };
+}
+
+function isDark() { return document.body.classList.contains('dark'); }
+function colors() {
+  return isDark()
+    ? { star:'#ffffff', dim:'rgba(255,255,255,.45)', line:'rgba(127,184,208,.5)',
+        hand:'#46506e', handDet:'#2c3447', ghost:'#f39c12', acc:'#f6b85c', lbl:'#9fd8ea',
+        ground:'#101826', groundEdge:'#2a4a6a', moon:'#e8e6d4', mare:'#b8b6a0',
+        grid:'rgba(127,184,208,.3)' }
+    : { star:'#33435c', dim:'rgba(51,67,92,.4)', line:'rgba(52,96,140,.45)',
+        hand:'#93a3bd', handDet:'#6e7f9c', ghost:'#d35400', acc:'#d35400', lbl:'#3b6e8f',
+        ground:'#cdd8c8', groundEdge:'#8aa08a', moon:'#c8c2a0', mare:'#a09a78',
+        grid:'rgba(52,96,140,.3)' };
+}
+
+/* seeded background stars (degree offsets from scene centre) */
+function lcg(seed) { let s = seed; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const BG = {};
+(function genBG() {
+  for (const key of ['dipper', 'orion', 'moon']) {
+    const rnd = lcg(key.length * 977 + 13), arr = [];
+    const n = key === 'moon' ? 30 : 70;
+    for (let i = 0; i < n; i++) {
+      arr.push({ dx:(rnd()-0.5)*0.96, dy:(rnd()-0.5)*0.96, r:0.6+rnd()*1.2, a:0.25+rnd()*0.45 });
+    }
+    BG[key] = arr;
+  }
+  const rnd = lcg(4242), arr = [];
+  for (let i = 0; i < 60; i++) {
+    arr.push({ dx:rnd(), dy:rnd(), r:0.6+rnd()*1.2, a:0.25+rnd()*0.45 });
+  }
+  BG.alt = arr;
+})();
+
+/* ───────────────────────── Layout & projection ───────────────────────── */
+function sceneLayout() {
+  const W = +cv.dataset.lw, H = +cv.dataset.lh;
+  const sc = SCENES[scene];
+  if (sc.type === 'alt') {
+    const horizonY = H - 56, ppd = 9.2;
+    return { W, H, ppd, horizonY, vertical:true };
+  }
+  return { W, H, ppd: W / sc.fov, cx: W / 2, cy: H / 2, vertical:false };
+}
+function project(ra, dec, sc) { // gnomonic, degrees offset from centre
+  const ra0 = sc.center[0]*D2R, dec0 = sc.center[1]*D2R, r = ra*D2R, d = dec*D2R;
+  const cosc = Math.sin(dec0)*Math.sin(d) + Math.cos(dec0)*Math.cos(d)*Math.cos(r-ra0);
+  const X = Math.cos(d)*Math.sin(r-ra0) / cosc;
+  const Y = (Math.cos(dec0)*Math.sin(d) - Math.sin(dec0)*Math.cos(d)*Math.cos(r-ra0)) / cosc;
+  return { x: X/D2R, y: Y/D2R };
+}
+function starXY(ra, dec, L) { // RA increases leftward (sky view), dec up
+  const p = project(ra, dec, SCENES[scene]);
+  return { x: L.cx - p.x*L.ppd, y: L.cy - p.y*L.ppd };
+}
+function gestPx(g, L) { return GESTURES[g].deg * L.ppd; }
+
+/* ───────────────────────── Drawing ───────────────────────── */
+function drawStar(c, x, y, mag, col, C) {
+  const r = Math.max(2.2, 7.5 - mag * 1.7);
+  if (isDark()) {
+    c.save(); c.shadowColor = col || C.star; c.shadowBlur = r * 2.2;
+    c.fillStyle = col || C.star;
+    c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); c.fill(); c.restore();
+  } else {
+    c.fillStyle = col || C.star;
+    c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); c.fill();
+  }
+}
+
+function drawBracket(c, x1, y1, x2, y2, label, col, opts) {
+  opts = opts || {};
+  const dx = x2-x1, dy = y2-y1, len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const nx = -dy/len, ny = dx/len, side = opts.side || -1;
+  c.save();
+  c.strokeStyle = col; c.fillStyle = col;
+  c.lineWidth = opts.dim ? 1.5 : 2.5;
+  if (opts.dim) c.setLineDash([5, 4]);
+  c.beginPath();
+  c.moveTo(x1, y1); c.lineTo(x2, y2);
+  c.moveTo(x1 - nx*7, y1 - ny*7); c.lineTo(x1 + nx*7, y1 + ny*7);
+  c.moveTo(x2 - nx*7, y2 - ny*7); c.lineTo(x2 + nx*7, y2 + ny*7);
+  c.stroke();
+  c.setLineDash([]);
+  c.font = (opts.dim ? '15px' : 'bold 17px') + " 'Segoe UI', sans-serif";
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const off = opts.labelOff || 18;
+  let mx = (x1+x2)/2 + nx*off*side, my = (y1+y2)/2 + ny*off*side;
+  const W = +c.canvas.dataset.lw;
+  mx = Math.max(26, Math.min(W - 26, mx));
+  c.fillText(label, mx, my);
+  c.restore();
+}
+
+// closed smooth path through pts (scaled by k): quadratic curves via midpoints
+function smoothClosed(c, pts, k) {
+  const n = pts.length;
+  c.moveTo((pts[0][0]+pts[n-1][0])/2*k, (pts[0][1]+pts[n-1][1])/2*k);
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i+1)%n];
+    c.quadraticCurveTo(p[0]*k, p[1]*k, (p[0]+q[0])/2*k, (p[1]+q[1])/2*k);
+  }
+  c.closePath();
+}
+
+function drawHand(c, g, hx, hy, Wpx, opts) {
+  opts = opts || {};
+  const C = colors(), G = HAND[g];
+  c.save();
+  c.translate(hx, hy);
+  c.rotate((opts.angle || 0) * D2R); // 0 = fingers up; 90 = fingers right (alt scene)
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath();
+  smoothClosed(c, G.pts, Wpx);
+  if (opts.ghost) {
+    c.strokeStyle = C.ghost; c.setLineDash([6, 5]);
+    c.lineWidth = 1.8; c.globalAlpha = 0.55;
+    c.stroke();
+  } else {
+    c.fillStyle = C.hand; c.fill();
+    c.strokeStyle = C.handDet; c.lineWidth = Math.max(1, 0.008 * Wpx);
+    c.stroke();                                   // subtle contour definition
+    c.lineWidth = Math.max(1.5, 0.014 * Wpx);
+    for (const d of G.dets) {                     // crease lines
+      c.beginPath();
+      c.moveTo(d[0]*Wpx, d[1]*Wpx); c.lineTo(d[2]*Wpx, d[3]*Wpx);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+
+function drawHandBracket(c, L) {
+  const C = colors();
+  const Wpx = gestPx(gesture, L);
+  const lbl = GESTURES[gesture].deg + '°';
+  if (L.vertical) {
+    const bx = hand.x - (baseExt(gesture) + 0.25) * Wpx;
+    drawBracket(c, bx, hand.y - Wpx/2, bx, hand.y + Wpx/2, lbl, C.acc, { side:1, labelOff:24 });
+  } else {
+    const th = handAngle * D2R;
+    const up = [Math.sin(th), -Math.cos(th)];   // hand's "up" after rotation
+    const sp = [Math.cos(th),  Math.sin(th)];   // calibrated-span direction
+    const d  = -brOff(gesture) * Wpx;            // distance from pivot up to the bracket
+    const cxp = hand.x + up[0]*d, cyp = hand.y + up[1]*d;
+    drawBracket(c, cxp - sp[0]*Wpx/2, cyp - sp[1]*Wpx/2,
+                   cxp + sp[0]*Wpx/2, cyp + sp[1]*Wpx/2, lbl, C.acc, { side:-1 });
+  }
+}
+
+function drawSceneBg(c, L) {
+  const C = colors(), t = T[currentLang], sc = SCENES[scene];
+  c.font = "16px 'Segoe UI', sans-serif";
+  if (sc.type === 'stars') {
+    for (const b of BG[scene]) {
+      c.globalAlpha = b.a;
+      c.fillStyle = C.star;
+      c.beginPath();
+      c.arc(L.cx - b.dx*sc.fov*L.ppd, L.cy - b.dy*sc.fov*L.ppd * L.H/L.W, b.r, 0, 2*Math.PI);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    const pts = sc.stars.map(s => starXY(s[0], s[1], L));
+    c.strokeStyle = C.line; c.lineWidth = 1.5;
+    c.beginPath();
+    for (const [a, b] of sc.lines) { c.moveTo(pts[a].x, pts[a].y); c.lineTo(pts[b].x, pts[b].y); }
+    c.stroke();
+    sc.stars.forEach((s, i) => drawStar(c, pts[i].x, pts[i].y, s[2], s[3], C));
+    c.fillStyle = C.lbl; c.textBaseline = 'middle';
+    if (scene === 'dipper') {
+      const mx = (pts[0].x + pts[1].x)/2, my = (pts[0].y + pts[1].y)/2;
+      c.textAlign = 'left';
+      c.fillText(t.starLbl.pointers, mx + 16, my);
+      drawBracket(c, pts[0].x, pts[0].y, pts[1].x, pts[1].y, '5.4°', C.lbl, { dim:true, side:1, labelOff:24 });
+    }
+    if (scene === 'orion') {
+      c.textAlign = 'left';
+      c.fillText(t.starLbl.betel, pts[0].x + 14, pts[0].y - 10);
+      c.fillText(t.starLbl.rigel, pts[6].x + 14, pts[6].y + 12);
+      c.fillText(t.starLbl.belt,  pts[3].x + 14, pts[3].y - 14);
+      drawBracket(c, pts[0].x, pts[0].y, pts[6].x, pts[6].y, '19°', C.lbl, { dim:true, side:1, labelOff:22 });
+    }
+  } else if (sc.type === 'moon') {
+    for (const b of BG.moon) {
+      c.globalAlpha = b.a;
+      c.fillStyle = C.star;
+      c.beginPath();
+      c.arc(L.cx - b.dx*sc.fov*L.ppd, L.cy - b.dy*sc.fov*L.ppd * L.H/L.W, b.r, 0, 2*Math.PI);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    const mr = 0.25 * L.ppd; // Moon radius: ¼° → ½° diameter
+    c.save();
+    if (isDark()) { c.shadowColor = C.moon; c.shadowBlur = 18; }
+    c.fillStyle = C.moon;
+    c.beginPath(); c.arc(L.cx, L.cy, mr, 0, 2*Math.PI); c.fill();
+    c.restore();
+    c.fillStyle = C.mare;
+    for (const [mx, my, r] of [[-0.3, -0.25, 0.22], [0.2, -0.35, 0.16], [0.05, 0.2, 0.28], [-0.35, 0.3, 0.13]]) {
+      c.beginPath(); c.arc(L.cx + mx*mr, L.cy + my*mr, r*mr, 0, 2*Math.PI); c.fill();
+    }
+    drawBracket(c, L.cx - mr, L.cy + mr + 22, L.cx + mr, L.cy + mr + 22, '½°', C.lbl, { dim:true, side:1, labelOff:22 });
+    c.fillStyle = C.lbl; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.font = "16px 'Segoe UI', sans-serif";
+    c.fillText(t.starLbl.moon, L.cx, L.cy + mr + 64);
+  } else { // alt
+    for (const b of BG.alt) {
+      c.globalAlpha = b.a;
+      c.fillStyle = C.star;
+      c.beginPath(); c.arc(b.dx * L.W, b.dy * (L.horizonY - 14), b.r, 0, 2*Math.PI); c.fill();
+    }
+    c.globalAlpha = 1;
+    if (document.getElementById('gridChk').checked) {
+      c.strokeStyle = C.grid; c.lineWidth = 1;
+      c.setLineDash([6, 6]);
+      c.fillStyle = C.lbl; c.font = "15px 'Segoe UI', sans-serif";
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      for (let a = 10; a <= 50; a += 10) {
+        const y = L.horizonY - a * L.ppd;
+        c.beginPath(); c.moveTo(0, y); c.lineTo(L.W, y); c.stroke();
+        c.fillText(a + '°', 8, y - 10);
+      }
+      c.setLineDash([]);
+    }
+    // Polaris at altitude 32°
+    const px = L.W/2, py = L.horizonY - 32 * L.ppd;
+    drawStar(c, px, py, 1.5, null, C);
+    c.strokeStyle = C.acc; c.lineWidth = 1.2;
+    c.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI/4 + Math.PI/8;
+      c.moveTo(px + Math.cos(a)*8, py + Math.sin(a)*8);
+      c.lineTo(px + Math.cos(a)*15, py + Math.sin(a)*15);
+    }
+    c.stroke();
+    c.fillStyle = C.lbl; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.font = "16px 'Segoe UI', sans-serif";
+    c.fillText(t.starLbl.polaris + ' — 32°', px, py - 20);
+    // ground
+    c.fillStyle = C.ground;
+    c.beginPath();
+    c.moveTo(0, L.horizonY);
+    c.quadraticCurveTo(L.W*0.25, L.horizonY - 10, L.W*0.5, L.horizonY);
+    c.quadraticCurveTo(L.W*0.75, L.horizonY + 8, L.W, L.horizonY);
+    c.lineTo(L.W, L.H); c.lineTo(0, L.H); c.closePath(); c.fill();
+    c.strokeStyle = C.groundEdge; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, L.horizonY); c.lineTo(L.W, L.horizonY); c.stroke();
+    // tree silhouette
+    c.fillStyle = C.ground === '#101826' ? '#0a111c' : '#a8b8a0';
+    c.beginPath();
+    c.moveTo(L.W*0.85, L.horizonY);
+    c.lineTo(L.W*0.85 + 14, L.horizonY - 34);
+    c.lineTo(L.W*0.85 + 28, L.horizonY);
+    c.closePath(); c.fill();
+    c.fillStyle = C.lbl; c.textAlign = 'right'; c.textBaseline = 'bottom';
+    c.fillText(t.starLbl.horizon, L.W - 10, L.horizonY - 6);
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillText(t.starLbl.north, L.W/2, L.horizonY + 16);
+  }
+}
+
+function draw() {
+  const L = sceneLayout();
+  ctx.clearRect(0, 0, L.W, L.H);
+  drawSceneBg(ctx, L);
+  const liveAngle = L.vertical ? 90 : handAngle;
+  for (const s of stamps) drawHand(ctx, s.g, s.x, s.y, gestPx(s.g, L), { ghost:true, angle:s.a });
+  drawHand(ctx, gesture, hand.x, hand.y, gestPx(gesture, L), { angle:liveAngle });
+  drawHandBracket(ctx, L);
+  updateAltReadout(L);
+}
+
+function updateAltReadout(L) {
+  const el = document.getElementById('altReadout');
+  if (!L.vertical) { el.textContent = ''; return; }
+  const t = T[currentLang];
+  const Wpx = gestPx(gesture, L);
+  const bot = Math.max(0, (L.horizonY - (hand.y + Wpx/2)) / L.ppd);
+  const top = Math.max(0, (L.horizonY - (hand.y - Wpx/2)) / L.ppd);
+  el.textContent = ` ${t.altBottom}: ${bot.toFixed(0)}° · ${t.altTop}: ${top.toFixed(0)}°`;
+}
+
+/* ───────────────────────── Interaction ───────────────────────── */
+function moveHand(e) {
+  const r = cv.getBoundingClientRect();
+  const L = sceneLayout();
+  let x = (e.clientX - r.left) * L.W / r.width;
+  let y = (e.clientY - r.top) * L.H / r.height;
+  x = Math.max(20, Math.min(L.W - 20, x));
+  y = Math.max(20, Math.min(L.vertical ? L.horizonY : L.H - 20, y));
+  hand.x = x; hand.y = y;
+  draw();
+}
+cv.addEventListener('pointerdown', e => { dragging = true; cv.setPointerCapture(e.pointerId); moveHand(e); });
+cv.addEventListener('pointermove', e => { if (dragging) moveHand(e); });
+cv.addEventListener('pointerup',   () => { dragging = false; });
+cv.addEventListener('pointercancel', () => { dragging = false; });
+
+function resetHand() {
+  const L = sceneLayout();
+  if (L.vertical) {
+    const Wpx = gestPx(gesture, L);
+    hand.x = L.W * 0.5; hand.y = L.horizonY - Wpx/2;
+  } else {
+    const p = SCENES[scene].defPos;
+    hand.x = L.W * p[0]; hand.y = L.H * p[1];
+  }
+}
+function setScene(s) {
+  scene = s;
+  stamps = [];
+  handAngle = 0;
+  const rs = document.getElementById('rotSlider');
+  if (rs) { rs.value = 0; document.getElementById('rotVal').textContent = '0°'; }
+  gesture = SCENES[s].defGest;
+  resetHand();
+  refreshButtons();
+  draw();
+}
+function onRotate(v) {
+  handAngle = +v;
+  document.getElementById('rotVal').textContent = (handAngle > 0 ? '+' : '') + handAngle + '°';
+  draw();
+}
+function setGesture(g) {
+  gesture = g;
+  const L = sceneLayout();
+  if (L.vertical) hand.y = Math.min(hand.y, L.horizonY);
+  refreshButtons();
+  draw();
+}
+function addStamp() {
+  const L = sceneLayout();
+  const a = L.vertical ? 90 : handAngle;
+  stamps.push({ x: hand.x, y: hand.y, g: gesture, a });
+  if (stamps.length > 30) stamps.shift();
+  // in altitude mode, auto-step the hand one gesture-width up — easy fist stacking
+  if (L.vertical) hand.y = Math.max(20, hand.y - gestPx(gesture, L));
+  draw();
+}
+function clearStamps() { stamps = []; draw(); }
+
+/* ───────────────────────── Geometry panel ───────────────────────── */
+function setBody(arm, w) {
+  document.getElementById('armSlider').value = arm;
+  document.getElementById('handSlider').value = w;
+  onGeoInput();
+}
+function onGeoInput() {
+  const t = T[currentLang];
+  const d = +document.getElementById('armSlider').value;
+  const w = +document.getElementById('handSlider').value;
+  document.getElementById('armVal').textContent  = d + ' ' + t.cm;
+  document.getElementById('handVal').textContent = w + ' ' + t.cm;
+  const theta = 2 * Math.atan(w / (2 * d)) / D2R;
+  document.getElementById('angleBig').textContent = 'θ = ' + theta.toFixed(1) + '°';
+  document.getElementById('angleSub').textContent =
+    t.angleSub + (Math.abs(theta - 10) < 0.7 ? '  ·  ' + t.geoMatch : '');
+  drawGeo(d, w, theta);
+}
+function drawGeo(d, w, theta) {
+  const C = colors(), t = T[currentLang];
+  const W = +gcv.dataset.lw, H = +gcv.dataset.lh, c = gtx;
+  c.clearRect(0, 0, W, H);
+  const PX = 7;                       // px per cm
+  const ex = 92, ey = 140;            // eye position
+  const handX = ex + d * PX;
+  const h = w * PX;
+  // stick figure
+  c.strokeStyle = C.hand; c.fillStyle = C.hand; c.lineCap = 'round';
+  c.lineWidth = 4;
+  c.beginPath(); c.arc(68, 144, 26, 0, 2*Math.PI); c.stroke();          // head
+  c.beginPath(); c.moveTo(68, 170); c.lineTo(68, 295); c.stroke();      // body
+  c.lineWidth = 9;
+  c.beginPath(); c.moveTo(68, 205); c.lineTo(handX - 6, ey + h/2 + 6); c.stroke(); // arm
+  // eye
+  c.fillStyle = C.acc;
+  c.beginPath(); c.arc(ex, ey, 5, 0, 2*Math.PI); c.fill();
+  c.fillStyle = C.lbl; c.font = "15px 'Segoe UI', sans-serif";
+  c.textAlign = 'center'; c.textBaseline = 'bottom';
+  c.fillText(t.geoEye, ex, ey - 10);
+  // hand (fist) at arm's end
+  c.fillStyle = C.hand;
+  c.beginPath(); c.roundRect(handX - 9, ey - h/2, 20, h, 8); c.fill();
+  // sight rays
+  c.strokeStyle = C.acc; c.lineWidth = 1.8; c.setLineDash([7, 5]);
+  c.beginPath();
+  c.moveTo(ex, ey); c.lineTo(handX, ey - h/2);
+  c.moveTo(ex, ey); c.lineTo(handX, ey + h/2);
+  c.stroke(); c.setLineDash([]);
+  // angle arc + label
+  const a = Math.atan2(h/2, handX - ex);
+  c.beginPath(); c.arc(ex, ey, 70, -a, a); c.stroke();
+  c.fillStyle = C.acc; c.font = "bold 17px 'Segoe UI', sans-serif";
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText('θ = ' + theta.toFixed(1) + '°', ex + 82, ey);
+  // dimension brackets
+  drawBracket(c, ex, 268, handX, 268, t.geoArm + ' = ' + d + ' ' + t.cm, C.lbl, { dim:true, side:1, labelOff:20 });
+  drawBracket(c, handX + 30, ey - h/2, handX + 30, ey + h/2, t.geoHand + ' = ' + w + ' ' + t.cm, C.lbl, { dim:true, side:-1, labelOff:30 });
+}
+
+/* ───────────────────────── Language & theme ───────────────────────── */
+function refreshButtons() {
+  const t = T[currentLang];
+  document.querySelectorAll('.scene-btn').forEach(b => {
+    const key = b.dataset.scene;
+    b.textContent = { dipper:t.sceneDipper, orion:t.sceneOrion, moon:t.sceneMoon, alt:t.sceneAlt }[key];
+    b.classList.toggle('active', key === scene);
+  });
+  document.querySelectorAll('.gest-btn').forEach(b => {
+    const key = b.dataset.g;
+    b.textContent = t.gest[key];
+    b.classList.toggle('active', key === gesture);
+  });
+  document.getElementById('gestNote').textContent = t.gestNote[gesture];
+  document.getElementById('caption').textContent = t.caption[scene];
+  document.getElementById('gridWrap').style.display = scene === 'alt' ? 'flex' : 'none';
+  document.getElementById('rotWrap').style.display  = scene === 'alt' ? 'none' : 'flex';
+}
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.getElementById('title').textContent    = t.title;
+  document.getElementById('subtitle').textContent = t.subtitle;
+  document.getElementById('langBtn').textContent  = t.langBtn;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
+  document.getElementById('gestTitle').textContent = t.gestTitle;
+  document.getElementById('stampBtn').textContent  = t.stamp;
+  document.getElementById('clearBtn').textContent  = t.clearStamps;
+  document.getElementById('gridLbl').textContent   = t.gridLbl;
+  document.getElementById('rotLbl').textContent    = t.rotLbl;
+  document.getElementById('dragHint').textContent  = t.dragHint;
+  document.getElementById('howTitle').textContent  = t.howTitle;
+  document.getElementById('howBody').innerHTML     = t.howBody;
+  document.getElementById('geoTitle').textContent  = t.geoTitle;
+  document.getElementById('geoIntro').textContent  = t.geoIntro;
+  document.getElementById('presetChild').textContent = t.presetChild;
+  document.getElementById('presetAdult').textContent = t.presetAdult;
+  document.getElementById('armLbl').textContent    = t.armLbl;
+  document.getElementById('handLbl').textContent   = t.handLbl;
+  document.getElementById('geoNote').textContent   = t.geoNote;
+  document.getElementById('tblTitle').textContent  = t.tblTitle;
+  document.getElementById('tblHead').innerHTML     = t.tblHead.map(h => `<th>${h}</th>`).join('');
+  document.getElementById('tblBody').innerHTML     = t.tbl.map(r =>
+    `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('');
+  document.getElementById('aboutTitle').textContent = t.aboutTitle;
+  document.getElementById('aboutBody').innerHTML    = t.aboutBody;
+  document.getElementById('attrText').textContent   = t.attr;
+  document.getElementById('footLink').textContent   = t.footLink;
+  refreshButtons();
+  onGeoInput();
+  draw();
+}
+function toggleLang() {
+  currentLang = currentLang === 'he' ? 'en' : 'he';
+  applyLang(currentLang);
+}
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const t = T[currentLang];
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
+  onGeoInput();
+  draw();
+}
+
+/* ───────────────────────── Init ───────────────────────── */
+resetHand();
+applyLang(currentLang);
+</script>
+</body>
+</html>
