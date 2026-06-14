@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משוואת הזמן ומיקום הפריהליון</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
+    --grid:#d7dde8; --ghost:#9aa6b6; --obl:#6f7a8a; --ecc:#9d4edd;
+    --day:rgba(255,196,61,.16);
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#0f1726; --glow:rgba(84,168,255,.25);
+    --grid:#26334a; --ghost:#5a6a80; --obl:#8895a8; --ecc:#c08bff;
+    --day:rgba(255,196,61,.10);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:60ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr));
+    gap:1rem 1.4rem; align-items:start; }
+  .ctrl label{ display:block; font-size:1.08rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .presets button{ font-size:1.02rem; padding:.32rem .6rem; background:transparent;
+    color:var(--accent); border:1px solid var(--sec-bdr); }
+  .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .toggles{ display:flex; gap:1.2rem; flex-wrap:wrap; align-items:center; margin-top:.2rem; }
+  .toggles label{ display:flex; gap:.45rem; align-items:center; font-size:1.06rem;
+    font-weight:500; cursor:pointer; }
+  .toggles input{ width:1.15em; height:1.15em; accent-color:var(--accent); }
+
+  .charts{ display:grid; grid-template-columns:1fr; gap:1.1rem; }
+  .insets{ display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  @media(max-width:720px){ .insets{ grid-template-columns:1fr; } }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  .cap{ font-size:1.05rem; color:var(--note); margin:.35rem .1rem .1rem; }
+  .cap b{ color:var(--text); }
+
+  table.readout{ width:100%; border-collapse:collapse; font-size:1.08rem; }
+  table.readout th, table.readout td{ padding:.4rem .55rem; text-align:start;
+    border-bottom:1px solid var(--sec-bdr); }
+  table.readout th{ color:var(--note); font-weight:600; }
+  table.readout td.cur{ color:var(--accent); font-weight:700; }
+  table.readout td.gho{ color:var(--ghost); }
+  .fixedrow td{ color:var(--accent2); font-weight:700; }
+
+  .explain h2{ font-size:clamp(1.35rem,3vw,1.7rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">משוואת הזמן ומיקום הפריהליון</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctrl">
+        <label id="periLbl">תאריך הפריהליון: <span class="val" id="periVal"></span></label>
+        <input type="range" id="periSlider" min="0" max="364" step="1" value="4" oninput="onPeri(this.value)">
+        <div class="presets" id="periPresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="eccLbl">אקסצנטריות המסלול: <span class="val" id="eccVal"></span></label>
+        <input type="range" id="eccSlider" min="17" max="100" step="1" value="17" oninput="onEcc(this.value)">
+        <div class="presets" id="eccPresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
+        <input type="range" id="latSlider" min="-66" max="66" step="1" value="32" oninput="onLat(this.value)">
+        <div class="presets" id="latPresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="optLbl">תצוגה</label>
+        <div class="toggles">
+          <label><input type="checkbox" id="ghostChk" checked onchange="redraw()"><span id="ghostTxt"></span></label>
+          <label><input type="checkbox" id="decompChk" checked onchange="redraw()"><span id="decompTxt"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div>
+      <div class="cw"><canvas id="eotCanvas" width="1100" height="320"></canvas></div>
+      <div class="cap" id="eotCap"></div>
+    </div>
+    <div>
+      <div class="cw"><canvas id="sunCanvas" width="1100" height="380"></canvas></div>
+      <div class="cap" id="sunCap"></div>
+    </div>
+  </div>
+
+  <div class="insets" style="margin-top:1.1rem">
+    <div>
+      <div class="cw"><canvas id="orbitCanvas" width="520" height="430"></canvas></div>
+      <div class="cap" id="orbitCap"></div>
+    </div>
+    <div>
+      <div class="cw"><canvas id="analemmaCanvas" width="520" height="430"></canvas></div>
+      <div class="cap" id="anaCap"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1.1rem">
+    <table class="readout">
+      <thead>
+        <tr><th id="thMetric"></th><th id="thCur"></th><th id="thToday"></th></tr>
+      </thead>
+      <tbody id="readBody"></tbody>
+    </table>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== constants & physics ===================== */
+const T = 365.2422, EPS = 23.44*Math.PI/180, D2R = Math.PI/180, R2D = 180/Math.PI;
+const D_VE = 79;                 // vernal equinox  ~Mar 20
+const SOLSTICE = { jun:172, dec:355 };
+const EQUINOX  = { mar:79, sep:265 };
+const TODAY_PERI = 4, TODAY_ECC = 0.0167;
+const MONTH_START = [0,31,59,90,120,151,181,212,243,273,304,334];
+const MONTH_DAYS  = [31,28,31,30,31,30,31,31,30,31,30,31];
+
+let periDay = TODAY_PERI, ecc = TODAY_ECC, latDeg = 32;
+
+function wrap180(a){ a = ((a+180)%360+360)%360 - 180; return a; }
+
+// equation of center (true longitude offset), radians
+function eqCenter(M, e){
+  return (2*e - e*e*e/4)*Math.sin(M) + 1.25*e*e*Math.sin(2*M) + (13/12)*e*e*e*Math.sin(3*M);
+}
+// core per-day quantities
+function dayCalc(d, dPeri, e){
+  const L = 2*Math.PI*(d - D_VE)/T;        // mean longitude (0 at vernal eq.)
+  const M = 2*Math.PI*(d - dPeri)/T;       // mean anomaly
+  const lam = L + eqCenter(M, e);          // true ecliptic longitude
+  const dec = Math.asin(Math.sin(EPS)*Math.sin(lam));
+  const alpha = Math.atan2(Math.cos(EPS)*Math.sin(lam), Math.cos(lam));
+  const eot = wrap180(L*R2D - alpha*R2D) * 4;             // minutes (total)
+  // obliquity-only component: same but with C=0 (lam = L)
+  const aObl = Math.atan2(Math.cos(EPS)*Math.sin(L), Math.cos(L));
+  const eotObl = wrap180(L*R2D - aObl*R2D) * 4;
+  return { eot, eotObl, eotEcc: eot - eotObl, dec, lam };
+}
+function sunTimes(d, dPeri, e, phiDeg){
+  const c = dayCalc(d, dPeri, e);
+  const phi = phiDeg*D2R;
+  let cosH = -Math.tan(phi)*Math.tan(c.dec);
+  let polar = 0;
+  if (cosH < -1){ cosH = -1; polar = 1; }      // never sets (polar day)
+  else if (cosH > 1){ cosH = 1; polar = -1; }  // never rises (polar night)
+  const H0 = Math.acos(cosH);
+  const half = H0*12/Math.PI;
+  const noon = 12 - c.eot/60;
+  return { sunrise:noon-half, sunset:noon+half, daylen:2*half, polar,
+           eot:c.eot, eotObl:c.eotObl, eotEcc:c.eotEcc, dec:c.dec };
+}
+
+// sample the whole year (resolution 0.1 day) -> arrays + extrema
+function sampleYear(dPeri, e, phiDeg){
+  const N = 3650, arr = [];
+  const ex = { erSet:[1e9,0], laSet:[-1e9,0], erRise:[1e9,0], laRise:[-1e9,0],
+               eMin:[1e9,0], eMax:[-1e9,0], dMax:[-1e9,0], dMin:[1e9,0] };
+  for (let i=0;i<=N;i++){
+    const d = i/10;
+    const s = sunTimes(d, dPeri, e, phiDeg);
+    arr.push({ d, ...s });
+    if (!s.polar){
+      if (s.sunset  < ex.erSet[0])  ex.erSet  = [s.sunset, d];
+      if (s.sunset  > ex.laSet[0])  ex.laSet  = [s.sunset, d];
+      if (s.sunrise < ex.erRise[0]) ex.erRise = [s.sunrise, d];
+      if (s.sunrise > ex.laRise[0]) ex.laRise = [s.sunrise, d];
+    }
+    if (s.eot    < ex.eMin[0]) ex.eMin = [s.eot, d];
+    if (s.eot    > ex.eMax[0]) ex.eMax = [s.eot, d];
+    if (s.daylen > ex.dMax[0]) ex.dMax = [s.daylen, d];
+    if (s.daylen < ex.dMin[0]) ex.dMin = [s.daylen, d];
+  }
+  return { arr, ex };
+}
+
+/* ===================== formatting helpers ===================== */
+function dayToDate(d){            // day-of-year (0-based) -> {m,day}
+  let dd = ((d%365)+365)%365, m = 0;
+  while (dd >= MONTH_DAYS[m]){ dd -= MONTH_DAYS[m]; m++; }
+  return { m, day: Math.floor(dd)+1 };
+}
+function fmtDate(d){
+  const o = dayToDate(d), L = T_[lang];
+  return (lang==='he') ? `${o.day} ${L.months[o.m]}` : `${L.months[o.m]} ${o.day}`;
+}
+function fmtClock(h){
+  h = ((h%24)+24)%24;
+  let hh = Math.floor(h), mm = Math.round((h-hh)*60);
+  if (mm===60){ mm=0; hh=(hh+1)%24; }
+  return `${hh}:${String(mm).padStart(2,'0')}`;
+}
+
+/* ===================== language ===================== */
+const T_ = {
+  he:{ dir:'rtl', lang:'he',
+    title:'משוואת הזמן ומיקום הפריהליון',
+    sub:'גררו את תאריך הפריהליון וראו: היום הארוך והקצר ביותר נשארים בנקודות ההיפוך, אך מועדי הזריחה והשקיעה המוקדמים/המאוחרים ביותר משתנים מאוד.',
+    months:['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],
+    monthsFull:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+    periLbl:'תאריך הפריהליון:', eccLbl:'אקסצנטריות המסלול:', latLbl:'קו רוחב:',
+    optLbl:'תצוגה', ghostTxt:'הצג מצב היום (רפאים)', decompTxt:'פירוק רכיבי משוואת הזמן',
+    periPre:[['היום (~4 בינו׳)',4],['שוויון אביב',79],['היפוך קיץ',172],['שוויון סתיו',265]],
+    eccPre:[['אמיתי (0.017)',17],['×3',50],['קיצוני',100]],
+    latPre:[['ישראל 32°',32],['קו המשווה',0],['45°',45],['60°',60]],
+    eotCap:'<b>משוואת הזמן</b> (דקות) לאורך השנה — הפרש בין זמן השמש האמיתי לזמן השעון. כחול: סך הכול. אפור מקווקו: רכיב הנטייה (קבוע). סגול מקווקו: רכיב האקסצנטריות (נע עם הפריהליון).',
+    sunCap:'<b>שעות הזריחה והשקיעה</b> בקו הרוחב שנבחר. קווי ההיפוך (כתום) מסמנים את היום הארוך/הקצר — קבועים. הנקודות מסמנות שקיעה/זריחה מוקדמת ומאוחרת ביותר — והן נעות עם הפריהליון.',
+    orbitCap:'<b>מסלול כדור הארץ</b> סביב השמש. החץ מסמן את כיוון הפריהליון ביחס לנקודות העונה. הזיזו את הפריהליון או הגדילו את האקסצנטריות וראו את ההשפעה.',
+    anaCap:'<b>אנלמה</b> — מיקום השמש בשעה קבועה לאורך השנה (משוואת הזמן מול הנטייה). צורת ה־8 מתעוותת ומתהפכת כשמזיזים את הפריהליון.',
+    thMetric:'מדד', thCur:'המצב הנבחר', thToday:'היום (אמיתי)',
+    rows:{ erSet:'שקיעה מוקדמת ביותר', laSet:'שקיעה מאוחרת ביותר',
+           laRise:'זריחה מאוחרת ביותר', erRise:'זריחה מוקדמת ביותר',
+           eotRange:'טווח משוואת הזמן', longest:'היום הארוך ביותר', shortest:'היום הקצר ביותר' },
+    exH:'מה קורה כאן?',
+    exP1:'<span class="k">היום הארוך והקצר ביותר</span> תלויים רק בנטיית השמש (הזווית בין השמש למשווה השמיימי), ולכן הם נופלים תמיד בנקודות ההיפוך — סביב 21 ביוני ו־21 בדצמבר — ללא קשר למיקום הפריהליון.',
+    exP2:'<span class="k">מועדי הזריחה והשקיעה</span> נקבעים גם על־ידי <b>משוואת הזמן</b>: זמן חצות־היום האמיתי נע קדימה ואחורה ביחס לשעון. רכיב האקסצנטריות של משוואת הזמן «נעול» לתאריך הפריהליון. היום הפריהליון (~4 בינואר) קרוב להיפוך החורף, ולכן השקיעה המוקדמת ביותר מקדימה את ההיפוך (תחילת דצמבר) והזריחה המאוחרת ביותר מאחרת אותו (תחילת ינואר).',
+    exP3:'<span class="k">הזיזו את הפריהליון</span> לתאריך אחר והרכיב הזה משנה מופע: מועדי הזריחה/השקיעה הקיצוניים קופצים לתאריכים שונים מאוד וטווח משוואת הזמן משתנה — אך נקודות ההיפוך לא זזות. הגדלת האקסצנטריות מעצימה את כל האפקט.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    sun:'זריחה', set:'שקיעה', peri:'פריהליון', polar:'(יום/לילה קוטבי)',
+    minLbl:'מינ׳', maxLbl:'מקס׳', rangeLbl:'טווח' },
+  en:{ dir:'ltr', lang:'en',
+    title:'The Equation of Time & Where Perihelion Falls',
+    sub:'Drag the perihelion date and watch: the longest and shortest days stay at the solstices, but the earliest/latest sunrise and sunset dates change dramatically.',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    monthsFull:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    periLbl:'Perihelion date:', eccLbl:'Orbital eccentricity:', latLbl:'Latitude:',
+    optLbl:'Display', ghostTxt:"Show today's case (ghost)", decompTxt:'Decompose the equation of time',
+    periPre:[['Today (~Jan 4)',4],['Vernal equinox',79],['Summer solstice',172],['Autumnal equinox',265]],
+    eccPre:[['Real (0.017)',17],['×3',50],['Extreme',100]],
+    latPre:[['Israel 32°',32],['Equator',0],['45°',45],['60°',60]],
+    eotCap:'<b>Equation of time</b> (minutes) through the year — apparent solar time minus clock time. Blue: total. Dashed grey: obliquity component (fixed). Dashed purple: eccentricity component (moves with perihelion).',
+    sunCap:'<b>Sunrise & sunset clock times</b> at the chosen latitude. Orange solstice lines mark the longest/shortest day — fixed. Dots mark the earliest/latest sunset & sunrise — these move with perihelion.',
+    orbitCap:"<b>Earth's orbit</b> around the Sun. The arrow marks the perihelion direction relative to the season points. Move perihelion or raise the eccentricity to see the effect.",
+    anaCap:'<b>Analemma</b> — the Sun’s position at a fixed clock time across the year (equation of time vs declination). The figure-8 distorts and tilts as perihelion moves.',
+    thMetric:'Metric', thCur:'Selected case', thToday:'Today (real)',
+    rows:{ erSet:'Earliest sunset', laSet:'Latest sunset',
+           laRise:'Latest sunrise', erRise:'Earliest sunrise',
+           eotRange:'Equation-of-time range', longest:'Longest day', shortest:'Shortest day' },
+    exH:'What’s happening here?',
+    exP1:'<span class="k">The longest and shortest days</span> depend only on the Sun’s declination (its angle from the celestial equator), so they always fall at the solstices — around June 21 and December 21 — no matter where perihelion is.',
+    exP2:'<span class="k">Sunrise and sunset times</span> are also set by the <b>equation of time</b>: true solar noon drifts ahead of and behind the clock. The eccentricity part of the equation of time is locked to the perihelion date. Today perihelion (~Jan 4) sits near the December solstice, so the earliest sunset comes before it (early December) and the latest sunrise after it (early January).',
+    exP3:'<span class="k">Move perihelion</span> to another date and that component changes phase: the extreme sunrise/sunset dates jump to very different days and the equation-of-time range changes — yet the solstices don’t budge. Raising the eccentricity amplifies the whole effect.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    sun:'Sunrise', set:'Sunset', peri:'Perihelion', polar:'(polar day/night)',
+    minLbl:'min', maxLbl:'max', rangeLbl:'range' },
+};
+let lang = 'he';
+
+function applyLang(l){
+  lang = l;
+  const t = T_[l];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.getElementById('langBtn').textContent = (l==='he') ? '🌐 English' : '🌐 עברית';
+  document.getElementById('ttl').textContent = t.title;
+  document.getElementById('subttl').textContent = t.sub;
+  document.getElementById('periLbl').firstChild.textContent = t.periLbl + ' ';
+  document.getElementById('eccLbl').firstChild.textContent  = t.eccLbl + ' ';
+  document.getElementById('latLbl').firstChild.textContent  = t.latLbl + ' ';
+  document.getElementById('optLbl').textContent = t.optLbl;
+  document.getElementById('ghostTxt').textContent  = t.ghostTxt;
+  document.getElementById('decompTxt').textContent = t.decompTxt;
+  document.getElementById('eotCap').innerHTML = t.eotCap;
+  document.getElementById('sunCap').innerHTML = t.sunCap;
+  document.getElementById('orbitCap').innerHTML = t.orbitCap;
+  document.getElementById('anaCap').innerHTML = t.anaCap;
+  document.getElementById('thMetric').textContent = t.thMetric;
+  document.getElementById('thCur').textContent = t.thCur;
+  document.getElementById('thToday').textContent = t.thToday;
+  document.getElementById('exH').textContent = t.exH;
+  document.getElementById('exP1').innerHTML = t.exP1;
+  document.getElementById('exP2').innerHTML = t.exP2;
+  document.getElementById('exP3').innerHTML = t.exP3;
+  document.getElementById('attrText').textContent = t.attr;
+  document.getElementById('footLink').textContent = 'github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent =
+    document.body.classList.contains('dark') ? t.themeDark : t.themeLight;
+  buildPresets();
+  refreshLabels();
+  redraw();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent =
+    document.body.classList.contains('dark') ? T_[lang].themeDark : T_[lang].themeLight;
+  redraw();
+}
+
+function buildPresets(){
+  const t = T_[lang];
+  const mk = (host, list, cur, fn) => {
+    host.innerHTML = '';
+    list.forEach(([label,val]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (cur(val)) b.classList.add('on');
+      b.onclick = () => fn(val);
+      host.appendChild(b);
+    });
+  };
+  mk(document.getElementById('periPresets'), t.periPre, v=>v===periDay, v=>{
+    document.getElementById('periSlider').value = v; onPeri(v);
+  });
+  mk(document.getElementById('eccPresets'), t.eccPre, v=>v===Math.round(ecc*1000), v=>{
+    document.getElementById('eccSlider').value = v; onEcc(v);
+  });
+  mk(document.getElementById('latPresets'), t.latPre, v=>v===latDeg, v=>{
+    document.getElementById('latSlider').value = v; onLat(v);
+  });
+}
+function refreshLabels(){
+  document.getElementById('periVal').textContent = fmtDate(periDay);
+  document.getElementById('eccVal').textContent  = ecc.toFixed(4).replace(/0+$/,'').replace(/\.$/,'.0');
+  document.getElementById('latVal').textContent  = Math.abs(latDeg) + '°' + (latDeg<0?' S':' N');
+}
+
+/* ===================== control handlers ===================== */
+function onPeri(v){ periDay = +v; refreshLabels(); buildPresets(); redraw(); }
+function onEcc(v){ ecc = +v/1000; refreshLabels(); buildPresets(); redraw(); }
+function onLat(v){ latDeg = +v; refreshLabels(); buildPresets(); redraw(); }
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  const lW = parseInt(canvas.getAttribute('width'),10);
+  const lH = parseInt(canvas.getAttribute('height'),10);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW*dpr; canvas.height = lH*dpr;
+  canvas.style.width = lW+'px'; canvas.style.height = lH+'px';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function palette(){
+  return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--accent2'),
+           grid:cssVar('--grid'), ghost:cssVar('--ghost'), obl:cssVar('--obl'),
+           ecc:cssVar('--ecc'), note:cssVar('--note'), canv:cssVar('--canv-bg'),
+           day:cssVar('--day') };
+}
+
+/* ===================== drawing ===================== */
+function xForDay(d, x0, w){ return x0 + (d/365)*w; }
+
+function drawMonthAxis(c, x0, y0, w, P, withLabels){
+  c.strokeStyle = P.grid; c.lineWidth = 1;
+  c.fillStyle = P.note; c.font = '14px sans-serif'; c.textAlign='center';
+  for (let m=0;m<12;m++){
+    const x = xForDay(MONTH_START[m], x0, w);
+    c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 - 0); c.stroke();
+    c.beginPath(); c.moveTo(x, c._gtop); c.lineTo(x, y0); c.stroke();
+    if (withLabels){
+      const xc = xForDay(MONTH_START[m]+15, x0, w);
+      c.fillText(T_[lang].months[m], xc, y0+20);
+    }
+  }
+}
+
+// vertical solstice/equinox markers
+function drawSeasonLines(c, x0, w, ytop, ybot, P){
+  const marks = [
+    [SOLSTICE.jun, P.accent2], [SOLSTICE.dec, P.accent2],
+    [EQUINOX.mar, P.grid], [EQUINOX.sep, P.grid],
+  ];
+  marks.forEach(([d,col],i)=>{
+    const x = xForDay(d, x0, w);
+    c.save();
+    c.strokeStyle = col; c.lineWidth = (i<2)?1.6:1;
+    c.setLineDash(i<2?[]:[3,4]);
+    c.beginPath(); c.moveTo(x, ytop); c.lineTo(x, ybot); c.stroke();
+    c.restore();
+  });
+}
+
+function plotCurve(c, data, key, x0, w, yFn, col, width, dash){
+  c.save(); c.strokeStyle = col; c.lineWidth = width;
+  c.setLineDash(dash||[]); c.beginPath();
+  let started=false;
+  for (const p of data){
+    if (p.polar && (key==='sunrise'||key==='sunset')){ started=false; continue; }
+    const x = xForDay(p.d, x0, w), y = yFn(p[key]);
+    if (!started){ c.moveTo(x,y); started=true; } else c.lineTo(x,y);
+  }
+  c.stroke(); c.restore();
+}
+
+function drawDot(c, x, y, col, r){
+  c.fillStyle = col; c.beginPath(); c.arc(x,y,r||5,0,2*Math.PI); c.fill();
+  c.strokeStyle = cssVar('--canv-bg'); c.lineWidth=1.5; c.stroke();
+}
+
+/* ---- EoT chart ---- */
+function drawEoT(cv, cur, today){
+  const c = cv.getContext('2d'), P = palette();
+  const W=+cv.dataset.lw, H=+cv.dataset.lh;
+  c.clearRect(0,0,W,H);
+  const padL=58, padR=16, padT=18, padB=34;
+  const x0=padL, w=W-padL-padR, ytop=padT, ybot=H-padB;
+  c._gtop = ytop;
+  // y-range symmetric
+  let m = Math.max(Math.abs(cur.ex.eMin[0]), Math.abs(cur.ex.eMax[0]), 17);
+  m = Math.ceil(m/5)*5;
+  const yFor = v => ybot - (v + m)/(2*m)*(ybot-ytop);
+  // grid: month verticals + zero & ticks
+  drawMonthAxis(c, x0, ybot, w, P, true);
+  drawSeasonLines(c, x0, w, ytop, ybot, P);
+  c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='14px sans-serif';
+  const step = m>40?20:(m>20?10:5);
+  c.save(); c.textAlign='end'; c.direction='ltr';
+  for (let v=-m; v<=m; v+=step){
+    const y=yFor(v);
+    c.strokeStyle = (v===0)?P.note:P.grid; c.lineWidth=(v===0)?1.3:1;
+    c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
+    c.fillStyle=P.note; c.fillText(v+'′', x0-6, y+4);
+  }
+  c.restore();
+  // ghost (today)
+  if (today){
+    plotCurve(c, today.arr, 'eot', x0, w, yFor, P.ghost, 2, [5,5]);
+  }
+  // decomposition
+  if (document.getElementById('decompChk').checked){
+    plotCurve(c, cur.arr, 'eotObl', x0, w, yFor, P.obl, 1.6, [6,4]);
+    plotCurve(c, cur.arr, 'eotEcc', x0, w, yFor, P.ecc, 1.6, [2,4]);
+  }
+  // total
+  plotCurve(c, cur.arr, 'eot', x0, w, yFor, P.accent, 2.6);
+  // extrema dots
+  drawDot(c, xForDay(cur.ex.eMax[1],x0,w), yFor(cur.ex.eMax[0]), P.accent, 5);
+  drawDot(c, xForDay(cur.ex.eMin[1],x0,w), yFor(cur.ex.eMin[0]), P.accent, 5);
+}
+
+/* ---- Sunrise/Sunset chart ---- */
+function drawSun(cv, cur, today){
+  const c = cv.getContext('2d'), P = palette();
+  const W=+cv.dataset.lw, H=+cv.dataset.lh;
+  c.clearRect(0,0,W,H);
+  const padL=58, padR=120, padT=16, padB=34;
+  const x0=padL, w=W-padL-padR, ytop=padT, ybot=H-padB;
+  c._gtop = ytop;
+  // y range from data
+  let lo=24, hi=0;
+  for (const p of cur.arr){ if(p.polar) continue; lo=Math.min(lo,p.sunrise); hi=Math.max(hi,p.sunset); }
+  lo=Math.floor(lo-0.6); hi=Math.ceil(hi+0.6);
+  const yFor = h => ybot - (h-lo)/(hi-lo)*(ybot-ytop);
+  // daylight shading between sunrise & sunset
+  c.fillStyle = P.day; c.beginPath();
+  let seg=[];
+  const flush = ()=>{ if(seg.length>1){ c.beginPath();
+      seg.forEach((p,i)=> i?c.lineTo(xForDay(p.d,x0,w),yFor(p.sunset)):c.moveTo(xForDay(p.d,x0,w),yFor(p.sunset)));
+      for(let i=seg.length-1;i>=0;i--){ const p=seg[i]; c.lineTo(xForDay(p.d,x0,w),yFor(p.sunrise)); }
+      c.closePath(); c.fill(); } seg=[]; };
+  for (const p of cur.arr){ if(p.polar){ flush(); } else seg.push(p); } flush();
+  // grid
+  drawMonthAxis(c, x0, ybot, w, P, true);
+  c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='14px sans-serif'; c.textAlign='end';
+  for (let h=lo; h<=hi; h++){
+    const y=yFor(h);
+    c.strokeStyle=P.grid; c.lineWidth=1; c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
+    c.fillText(h+':00', x0-6, y+4);
+  }
+  drawSeasonLines(c, x0, w, ytop, ybot, P);
+  // ghost today
+  if (today){
+    plotCurve(c, today.arr, 'sunrise', x0, w, yFor, P.ghost, 2, [5,5]);
+    plotCurve(c, today.arr, 'sunset',  x0, w, yFor, P.ghost, 2, [5,5]);
+  }
+  // current curves
+  plotCurve(c, cur.arr, 'sunrise', x0, w, yFor, P.accent, 2.6);
+  plotCurve(c, cur.arr, 'sunset',  x0, w, yFor, P.accent2, 2.6);
+  // moving extreme markers + labels
+  const t=T_[lang];
+  const mark = (ex,col,txt) => {
+    const x=xForDay(ex[1],x0,w), y=yFor(ex[0]);
+    drawDot(c,x,y,col,5.5);
+    c.fillStyle=col; c.font='bold 14px sans-serif'; c.textAlign= (ex[1]<60)?'start':((ex[1]>305)?'end':'center');
+    c.fillText(txt+' '+fmtDate(ex[1]), x, y + (txt===t.set?-9:18));
+  };
+  mark(cur.ex.erSet, P.accent2, t.set);
+  mark(cur.ex.laSet, P.accent2, t.set);
+  mark(cur.ex.laRise, P.accent, t.sun);
+  mark(cur.ex.erRise, P.accent, t.sun);
+  // legend
+  c.textAlign='start'; c.font='15px sans-serif';
+  c.fillStyle=P.accent2; c.fillText('— '+t.set, x0+w+12, ytop+18);
+  c.fillStyle=P.accent;  c.fillText('— '+t.sun, x0+w+12, ytop+40);
+}
+
+/* ---- Orbit inset ---- */
+function drawOrbit(cv){
+  const c = cv.getContext('2d'), P = palette();
+  const W=+cv.dataset.lw, H=+cv.dataset.lh;
+  c.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, a=Math.min(W,H)*0.34;
+  const e=ecc, b=a*Math.sqrt(1-e*e), foc=a*e;
+  // perihelion direction angle (longitude from vernal equinox)
+  const varpi = 2*Math.PI*(periDay - D_VE)/T;   // radians
+  // draw ellipse with perihelion pointing along +varpi (screen: x right=vernal eq, ccw)
+  c.save(); c.translate(cx,cy); c.rotate(-varpi); // rotate so perihelion axis horizontal
+  // Sun at focus toward perihelion side
+  c.strokeStyle=P.note; c.lineWidth=2; c.setLineDash([]);
+  c.beginPath(); c.ellipse(-foc,0,a,b,0,0,2*Math.PI); c.stroke(); // center shifted so focus at origin
+  c.restore();
+  // season direction ticks (vernal eq at +x, summer at +y(screen up=-y), etc.)
+  const seasons = [[0,'♈'],[Math.PI/2,'☀'],[Math.PI,'♎'],[3*Math.PI/2,'❄']];
+  const t=T_[lang];
+  c.strokeStyle=P.grid; c.setLineDash([3,4]); c.lineWidth=1;
+  for (const [ang] of seasons){
+    c.beginPath(); c.moveTo(cx,cy);
+    c.lineTo(cx+Math.cos(ang)*a*1.25, cy-Math.sin(ang)*a*1.25); c.stroke();
+  }
+  c.setLineDash([]);
+  // Sun
+  c.fillStyle=P.accent2; c.beginPath(); c.arc(cx,cy,9,0,2*Math.PI); c.fill();
+  // perihelion point on orbit & arrow
+  const px = cx+Math.cos(varpi)*(a-foc), py = cy-Math.sin(varpi)*(a-foc);
+  c.strokeStyle=P.accent; c.lineWidth=2.5; c.beginPath(); c.moveTo(cx,cy); c.lineTo(px,py); c.stroke();
+  // arrowhead
+  const ah=10, aa=Math.atan2(-(py-cy),(px-cx));
+  c.fillStyle=P.accent; c.beginPath();
+  c.moveTo(px,py);
+  c.lineTo(px-ah*Math.cos(aa-0.4), py+ah*Math.sin(aa-0.4));
+  c.lineTo(px-ah*Math.cos(aa+0.4), py+ah*Math.sin(aa+0.4));
+  c.closePath(); c.fill();
+  // Earth at perihelion
+  drawDot(c, px, py, P.accent, 6);
+  c.fillStyle=P.accent; c.font='bold 15px sans-serif';
+  c.textAlign = px<cx?'end':'start';
+  c.fillText(t.peri, px + (px<cx?-10:10), py - 8);
+  // season labels
+  c.fillStyle=P.note; c.font='15px sans-serif'; c.textAlign='center';
+  c.fillText(t.months[2], cx+a*1.32, cy+5);      // Mar (vernal eq) +x
+  c.fillText(t.months[5], cx, cy-a*1.30);          // Jun (summer) up
+  c.fillText(t.months[8], cx-a*1.32, cy+5);        // Sep (autumn) -x
+  c.fillText(t.months[11], cx, cy+a*1.36);         // Dec (winter) down
+}
+
+/* ---- Analemma inset ---- */
+function drawAnalemma(cv, cur){
+  const c = cv.getContext('2d'), P = palette();
+  const W=+cv.dataset.lw, H=+cv.dataset.lh;
+  c.clearRect(0,0,W,H);
+  const padL=46, padR=16, padT=24, padB=34;
+  const x0=padL, w=W-padL-padR, ytop=padT, ybot=H-padB;
+  let em = Math.max(Math.abs(cur.ex.eMin[0]), Math.abs(cur.ex.eMax[0]), 17); em=Math.ceil(em/5)*5;
+  const decMax=25;
+  const xFor = e => x0 + (e+em)/(2*em)*w;
+  const yFor = d => ybot - (d*R2D+decMax)/(2*decMax)*(ybot-ytop);
+  // axes
+  c.strokeStyle=P.grid; c.lineWidth=1;
+  c.beginPath(); c.moveTo(xFor(0),ytop); c.lineTo(xFor(0),ybot); c.stroke();
+  c.beginPath(); c.moveTo(x0,yFor(0)); c.lineTo(x0+w,yFor(0)); c.stroke();
+  c.fillStyle=P.note; c.font='13px sans-serif'; c.textAlign='center';
+  c.fillText('EoT → ('+T_[lang].minLbl+')', W/2, H-8);
+  c.save(); c.translate(13,H/2); c.rotate(-Math.PI/2); c.fillText('δ (°)',0,0); c.restore();
+  // curve
+  c.strokeStyle=P.accent; c.lineWidth=2.2; c.beginPath();
+  cur.arr.forEach((p,i)=>{ const x=xFor(p.eot), y=yFor(p.dec); i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.closePath(); c.stroke();
+  // solstice dots
+  const j=cur.arr[Math.round(SOLSTICE.jun*10)], d=cur.arr[Math.round(SOLSTICE.dec*10)];
+  drawDot(c, xFor(j.eot), yFor(j.dec), P.accent2, 5);
+  drawDot(c, xFor(d.eot), yFor(d.dec), P.accent2, 5);
+}
+
+/* ===================== orchestration ===================== */
+let curData=null, todayData=null;
+function recompute(){
+  curData = sampleYear(periDay, ecc, latDeg);
+  todayData = sampleYear(TODAY_PERI, TODAY_ECC, latDeg);
+}
+function redraw(){
+  recompute();
+  const showGhost = document.getElementById('ghostChk').checked;
+  drawEoT(document.getElementById('eotCanvas'), curData, showGhost?todayData:null);
+  drawSun(document.getElementById('sunCanvas'), curData, showGhost?todayData:null);
+  drawOrbit(document.getElementById('orbitCanvas'));
+  drawAnalemma(document.getElementById('analemmaCanvas'), curData);
+  fillReadout();
+}
+function fillReadout(){
+  const t=T_[lang], body=document.getElementById('readBody');
+  const C=curData.ex, D=todayData.ex;
+  const rng = ex => (ex.eMax[0]-ex.eMin[0]).toFixed(1);
+  const rows = [
+    [t.rows.erSet, fmtDate(C.erSet[1])+' · '+fmtClock(C.erSet[0]), fmtDate(D.erSet[1])+' · '+fmtClock(D.erSet[0]), false],
+    [t.rows.laSet, fmtDate(C.laSet[1])+' · '+fmtClock(C.laSet[0]), fmtDate(D.laSet[1])+' · '+fmtClock(D.laSet[0]), false],
+    [t.rows.laRise, fmtDate(C.laRise[1])+' · '+fmtClock(C.laRise[0]), fmtDate(D.laRise[1])+' · '+fmtClock(D.laRise[0]), false],
+    [t.rows.erRise, fmtDate(C.erRise[1])+' · '+fmtClock(C.erRise[0]), fmtDate(D.erRise[1])+' · '+fmtClock(D.erRise[0]), false],
+    [t.rows.eotRange, '<span dir="ltr">'+C.eMin[0].toFixed(1)+'′ … +'+C.eMax[0].toFixed(1)+'′ ('+rng(C)+'′)</span>',
+                      '<span dir="ltr">'+D.eMin[0].toFixed(1)+'′ … +'+D.eMax[0].toFixed(1)+'′ ('+rng(D)+'′)</span>', false],
+    [t.rows.longest, fmtDate(C.dMax[1]), fmtDate(D.dMax[1]), true],
+    [t.rows.shortest, fmtDate(C.dMin[1]), fmtDate(D.dMin[1]), true],
+  ];
+  body.innerHTML = '';
+  rows.forEach(([name,cur,tod,fixed])=>{
+    const tr=document.createElement('tr');
+    if (fixed) tr.className='fixedrow';
+    tr.innerHTML = `<th>${name}</th><td class="${fixed?'':'cur'}">${cur}</td><td class="${fixed?'':'gho'}">${tod}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+/* ===================== init ===================== */
+function init(){
+  ['eotCanvas','sunCanvas','orbitCanvas','analemmaCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  applyLang('he');
+}
+window.addEventListener('resize', ()=>{
+  ['eotCanvas','sunCanvas','orbitCanvas','analemmaCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  redraw();
+});
+init();
+</script>
+</body>
+</html>
