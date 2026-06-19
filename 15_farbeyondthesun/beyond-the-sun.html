@@ -163,8 +163,8 @@ let lang='he', mode=1;
 const T_ = {
   he:{ dir:'rtl', lang:'he',
     title:'הרחק מעבר לשמש — מסע אל הכוכב הקרוב',
-    sub:'מבט על העצמות שמעבר למערכת השמש: מסע בעקבות קרן אור עד הכוכב הקרוב ביותר, וקנה המידה האמיתי של המרחקים הבין־כוכביים.',
-    cspeed:'🚀 מהירות האור (קבועה): 299,792 ק״מ/שנייה — מה שמשתנה הוא המרחק, לא המהירות',
+    sub:'מבט על העצמים שמעבר למערכת השמש: מסע בעקבות קרן אור עד הכוכב הקרוב ביותר, וקנה המידה האמיתי של המרחקים הבין־כוכביים.',
+    cspeedTpl:'🚀 מהירות הנקודה בהדמיה: {v} (≈ פי {n} ממהירות האור) — תאורטי בלבד; במציאות מהירות האור קבועה (299,792 ק״מ/ש).',
     tab1:'☀️➜⭐ מסע האור', tab2:'📏 קנה מידה',
     // mode 1
     m1play:'▶️ הפעלה', m1pause:'⏸️ השהיה', m1reset:'↺ התחלה',
@@ -197,7 +197,7 @@ const T_ = {
   en:{ dir:'ltr', lang:'en',
     title:'Far Beyond the Sun — a journey to the nearest star',
     sub:'A look at what lies beyond the solar system: a light-beam journey to the nearest star and the true scale of interstellar distances.',
-    cspeed:'🚀 Speed of light (constant): 299,792 km/s — what changes is the distance, not the speed',
+    cspeedTpl:'🚀 Dot speed in the animation: {v} (≈ {n}× the speed of light) — theoretical only; in reality the speed of light is constant (299,792 km/s).',
     tab1:'☀️➜⭐ Light journey', tab2:'📏 Scale model',
     m1play:'▶️ Play', m1pause:'⏸️ Pause', m1reset:'↺ Restart',
     m1speedLbl:'Animation speed',
@@ -233,7 +233,6 @@ function applyLang(l){
   document.getElementById('subttl').textContent=t.sub;
   document.getElementById('tab1').textContent=t.tab1;
   document.getElementById('tab2').textContent=t.tab2;
-  document.getElementById('m1cspeed').textContent=t.cspeed;
   document.getElementById('m1reset').textContent=t.m1reset;
   document.getElementById('m1speedLbl').textContent=t.m1speedLbl;
   document.getElementById('m1cap').innerHTML=t.m1cap;
@@ -328,9 +327,28 @@ function togglePlay1(){ if(s1>=1) s1=0; playing1=!playing1; updatePlay1Btn(); }
 function updatePlay1Btn(){ document.getElementById('m1play').textContent=playing1?T_[lang].m1pause:T_[lang].m1play; }
 function reset1(){ s1=0; playing1=false; updatePlay1Btn(); drawJourney(); updateM1Readout(); }
 function redrawSpeed1(){ /* speed read live */ }
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function supExp(e){ return String(e).split('').map(d=>SUP[d]||d).join(''); }
+function fmtSpeed(kms){
+  const u=lang==='he'?'ק״מ/ש':'km/s';
+  if(kms<1e4) return Math.round(kms).toLocaleString('en')+' '+u;
+  const exp=Math.floor(Math.log10(kms));
+  return (kms/Math.pow(10,exp)).toFixed(1)+'×10'+supExp(exp)+' '+u;
+}
+function fmtMult(n){
+  if(n<1) return n.toFixed(n<0.01?3:2);
+  if(n<1e4) return Math.round(n).toLocaleString('en');
+  const exp=Math.floor(Math.log10(n));
+  return (n/Math.pow(10,exp)).toFixed(1)+'×10'+supExp(exp);
+}
+const LN_RATIO=Math.log(D_END/D_START);
 function updateM1Readout(){
   const d=dAt(s1), t=T_[lang];
   document.getElementById('m1clock').textContent='⏱ '+fmtLT(d*LT_PER_AU);
+  // effective (theoretical) speed the dot represents in the sped-up animation
+  const vKms=d*LN_RATIO*speed1()*AU_KM;          // km per animation-second
+  document.getElementById('m1cspeed').textContent=
+    t.cspeedTpl.replace('{v}',fmtSpeed(vKms)).replace('{n}',fmtMult(vKms/C_KMS));
   // last milestone reached
   let last=MILES[0]; for(const m of MILES){ if(d>=m.au*0.999) last=m; }
   document.getElementById('m1dist').textContent=t.m1from+fmtDistAU(d)+'   ·   '+t.m1reached+last[lang];
