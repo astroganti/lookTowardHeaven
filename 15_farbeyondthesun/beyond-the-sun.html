@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הרחק מעבר לשמש — מסע אל הכוכב הקרוב</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#070d18; --glow:rgba(84,168,255,.25); --grid:#1d2942;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:62ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+  button:disabled{ opacity:.45; cursor:default; }
+
+  .tabs{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+  .tabs button{ background:transparent; color:var(--accent); border:1px solid var(--sec-bdr);
+    font-size:1.1rem; }
+  .tabs button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrlrow{ display:flex; gap:1rem 1.4rem; align-items:center; flex-wrap:wrap; margin-bottom:.4rem; }
+  .ctrl{ flex:1 1 260px; }
+  .ctrl label{ display:block; font-size:1.08rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .presets button{ font-size:1.0rem; padding:.32rem .58rem; background:transparent;
+    color:var(--accent); border:1px solid var(--sec-bdr); }
+  .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  #journeyCanvas{ cursor:ew-resize; touch-action:none; }
+  .cap{ font-size:1.05rem; color:var(--note); margin:.35rem .1rem 0; }
+  .cap b{ color:var(--text); }
+
+  .big{ font-size:clamp(1.6rem,5vw,2.4rem); font-weight:800; color:var(--accent); line-height:1.15; }
+  .big2{ font-size:1.2rem; color:var(--note); margin-bottom:.6rem; }
+  .hl{ font-size:1.2rem; font-weight:700; margin:.4rem 0; }
+  .hl b{ color:var(--accent2); }
+
+  table.readout{ width:100%; border-collapse:collapse; font-size:1.08rem; }
+  table.readout th, table.readout td{ padding:.4rem .55rem; text-align:start;
+    border-bottom:1px solid var(--sec-bdr); }
+  table.readout th{ color:var(--note); font-weight:600; }
+  table.readout td{ font-weight:600; }
+  table.readout td.s{ color:var(--accent); font-weight:700; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">הרחק מעבר לשמש — מסע אל הכוכב הקרוב</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button id="tab1" class="on" onclick="showMode(1)"></button>
+    <button id="tab2" onclick="showMode(2)"></button>
+  </div>
+
+  <!-- ===================== MODE 1: light journey ===================== -->
+  <section id="mode1">
+    <div class="panel">
+      <div id="m1cspeed" style="font-size:1.12rem;color:var(--note);font-weight:600;margin-bottom:.5rem"></div>
+      <div class="big" id="m1clock"></div>
+      <div class="big2" id="m1dist"></div>
+      <div class="ctrlrow">
+        <button id="m1play" onclick="togglePlay1()"></button>
+        <button id="m1reset" class="ghostbtn" onclick="reset1()"></button>
+        <div class="ctrl" style="flex:1 1 240px">
+          <label id="m1speedLbl"></label>
+          <input type="range" id="m1speed" min="1" max="100" step="1" value="42" oninput="redrawSpeed1()">
+        </div>
+      </div>
+    </div>
+    <div class="cw"><canvas id="journeyCanvas" width="1100" height="340"></canvas></div>
+    <div class="cap" id="m1cap"></div>
+  </section>
+
+  <!-- ===================== MODE 2: scale model ===================== -->
+  <section id="mode2" class="hidden">
+    <div class="panel">
+      <div class="ctrlrow">
+        <div class="ctrl">
+          <label id="m2sunLbl">קוטר השמש במודל: <span class="val" id="m2sunVal"></span></label>
+          <input type="range" id="m2sun" min="0" max="100" step="1" value="26" oninput="onSun(this.value)">
+          <div class="presets" id="m2presets"></div>
+        </div>
+      </div>
+    </div>
+    <div class="cw"><canvas id="scaleCanvas" width="1100" height="340"></canvas></div>
+    <div class="cap" id="m2cap"></div>
+    <div class="panel">
+      <div class="hl" id="m2hl"></div>
+      <table class="readout"><tbody id="m2body"></tbody></table>
+    </div>
+  </section>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== constants ===================== */
+const C_KMS=299792.458, AU_KM=149597870.7, LY_KM=9.4607304725808e12;
+const LT_PER_AU=499.005;            // light-seconds per AU
+const SUN_DIAM_KM=1391400, EARTH_DIAM_KM=12742, PROX_DIAM_KM=214000, MOON_DIST_KM=384400;
+const PROX_AU=268553, PROX_LY=4.2465, PROX_PC=1.3020;
+const PC_LY=3.2615638;
+const YEAR_S=31557600;
+
+let lang='he', mode=1;
+
+/* ===================== language ===================== */
+const T_ = {
+  he:{ dir:'rtl', lang:'he',
+    title:'הרחק מעבר לשמש — מסע אל הכוכב הקרוב',
+    sub:'מבט על העצמות שמעבר למערכת השמש: מסע בעקבות קרן אור עד הכוכב הקרוב ביותר, וקנה המידה האמיתי של המרחקים הבין־כוכביים.',
+    cspeed:'🚀 מהירות האור (קבועה): 299,792 ק״מ/שנייה — מה שמשתנה הוא המרחק, לא המהירות',
+    tab1:'☀️➜⭐ מסע האור', tab2:'📏 קנה מידה',
+    // mode 1
+    m1play:'▶️ הפעלה', m1pause:'⏸️ השהיה', m1reset:'↺ התחלה',
+    m1speedLbl:'מהירות ההדמיה',
+    m1cap:'<b>קרן אור</b> יוצאת מהשמש. הציר העליון לוגריתמי (כל אבני הדרך נראות), הפס התחתון ליניארי — וכל מערכת השמש מצטמצמת בו לנקודה בקצה השמאלי. השעון מציג את זמן המסע האמיתי של האור. אפשר לגרור את נקודת האור ימינה ושמאלה.',
+    m1from:'מהשמש: ', m1reached:'הגיע אל: ',
+    // mode 2
+    m2sunLbl:'קוטר השמש במודל:',
+    m2presets:[['גרגר חול 1 מ״מ',1],['גולה 1 ס״מ',10],['כדורסל 24 ס״מ',240],['בית 10 מ׳',10000]],
+    m2cap:'<b>קנה מידה אחיד</b>: כשמכווצים את השמש לגודל הנבחר, הגדלים והמרחקים קטנים באותו יחס. שימו לב לפער העצום בין מרחק כדור הארץ למרחק פרוקסימה — באותו מודל.',
+    m2hlTpl:'במודל זה: כדור הארץ נמצא במרחק <b>{e}</b> מהשמש — אך פרוקסימה קנטאורי במרחק <b>{p}</b>.',
+    m2cols:['עצם','גודל אמיתי','במודל'],
+    m2rows:{ sun:'השמש (קוטר)', earthSize:'כדור הארץ (קוטר)', earthDist:'מרחק כדור הארץ',
+             neptune:'מרחק נפטון', voyager:'מרחק וויאג׳ר 1', proxSize:'פרוקסימה (קוטר)', proxDist:'מרחק פרוקסימה' },
+    // mode 3
+    m3play:'⏸️ עצירת מסלול', m3playOff:'▶️ הפעלת מסלול',
+    m3distLbl:'מרחק הכוכב:',
+    m3presets:[['פרוקסימה 1.30 פס״ק',130],['כוכב בארנרד 1.83',183],['סיריוס 2.64',264],['וגה 7.68',768]],
+    m3hlTpl:'מרחק <b>{pc} פארסק</b> (={ly} שנות אור) ⟵ היסט שנתי של <b>{p}″</b> (שניות קשת). פארסק אחד = המרחק שבו ההיסט הוא 1″.',
+    m3cap:'<b>היסט שנתי (פרלקסה)</b>: ככל שכדור הארץ מקיף את השמש, כוכב קרוב נראה «נע» על רקע הכוכבים הרחוקים. ככל שהכוכב רחוק יותר — ההיסט קטן יותר. הגאומטריה כאן מוגזמת מאוד; אפילו לכוכב הקרוב ביותר ההיסט קטן מ־1″.',
+    skyView:'מראה בשמיים', baseline:'בסיס = 2 יחב״א',
+    // explain
+    exH:'הרחק מעבר לשמש',
+    exP1:'<span class="k">האור</span> חוצה את מערכת השמש בשעות ספורות (8 דקות עד כדור הארץ, ~4 שעות עד נפטון) — אך נדרשות לו <span class="k">4.24 שנים</span> להגיע אל פרוקסימה קנטאורי, הכוכב הקרוב ביותר. החלל הבין־כוכבי ריק ועצום בהשוואה למערכת השמש.',
+    exP2:'כדי לתאר מרחקים כאלה משתמשים ב<span class="k">שנת אור</span> — המרחק שהאור עובר בשנה (≈9.46 טריליון ק״מ). פרוקסימה נמצאת במרחק 4.24 שנות אור. מודל קנה המידה מאפשר לחוש עד כמה ריק ועצום החלל שבין הכוכבים.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    units:{ s:'שניות', min:'דקות', h:'שעות', d:'ימים', y:'שנים', ly:'שנות אור', au:'יחב״א' },
+    msSun:'השמש', msEarth:'כדור הארץ', msProx:'פרוקסימה',
+    mAt:'במרחק', sky:'הכוכב נראה זז', earthLbl:'כדה״א', sunLbl:'שמש' },
+  en:{ dir:'ltr', lang:'en',
+    title:'Far Beyond the Sun — a journey to the nearest star',
+    sub:'A look at what lies beyond the solar system: a light-beam journey to the nearest star and the true scale of interstellar distances.',
+    cspeed:'🚀 Speed of light (constant): 299,792 km/s — what changes is the distance, not the speed',
+    tab1:'☀️➜⭐ Light journey', tab2:'📏 Scale model',
+    m1play:'▶️ Play', m1pause:'⏸️ Pause', m1reset:'↺ Restart',
+    m1speedLbl:'Animation speed',
+    m1cap:'<b>A beam of light</b> leaves the Sun. The top axis is logarithmic (every milestone is visible); the lower bar is linear — there the entire solar system collapses to a dot at the far left. The clock shows the real light-travel time. You can drag the light dot left and right.',
+    m1from:'From the Sun: ', m1reached:'Reached: ',
+    m2sunLbl:'Sun diameter in the model:',
+    m2presets:[['Sand grain 1 mm',1],['Marble 1 cm',10],['Basketball 24 cm',240],['House 10 m',10000]],
+    m2cap:'<b>One uniform scale</b>: shrink the Sun to the chosen size and every size and distance shrinks by the same factor. Note the enormous gap between Earth’s distance and Proxima’s — in the same model.',
+    m2hlTpl:'In this model: Earth sits <b>{e}</b> from the Sun — but Proxima Centauri is <b>{p}</b> away.',
+    m2cols:['Object','Real size','In the model'],
+    m2rows:{ sun:'Sun (diameter)', earthSize:'Earth (diameter)', earthDist:'Earth distance',
+             neptune:'Neptune distance', voyager:'Voyager 1 distance', proxSize:'Proxima (diameter)', proxDist:'Proxima distance' },
+    m3play:'⏸️ Stop orbit', m3playOff:'▶️ Start orbit',
+    m3distLbl:'Star distance:',
+    m3presets:[['Proxima 1.30 pc',130],['Barnard’s 1.83',183],['Sirius 2.64',264],['Vega 7.68',768]],
+    m3hlTpl:'Distance <b>{pc} parsec</b> (={ly} light-years) ⟵ annual parallax of <b>{p}″</b> (arcseconds). One parsec = the distance at which the parallax is 1″.',
+    m3cap:'<b>Annual parallax</b>: as Earth orbits the Sun, a nearby star appears to “shift” against the distant background. The farther the star, the smaller the shift. The geometry here is hugely exaggerated; even the nearest star shifts by less than 1″.',
+    skyView:'Sky view', baseline:'baseline = 2 AU',
+    exH:'Far beyond the Sun',
+    exP1:'<span class="k">Light</span> crosses the solar system in mere hours (8 minutes to Earth, ~4 hours to Neptune) — yet it needs <span class="k">4.24 years</span> to reach Proxima Centauri, the nearest star. Interstellar space is vast and empty compared with the solar system.',
+    exP2:'To describe such distances we use the <span class="k">light-year</span> — the distance light travels in one year (≈9.46 trillion km). Proxima lies 4.24 light-years away. The scale model lets you feel how empty and vast the space between the stars really is.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    units:{ s:'seconds', min:'minutes', h:'hours', d:'days', y:'years', ly:'light-years', au:'AU' },
+    msSun:'Sun', msEarth:'Earth', msProx:'Proxima',
+    mAt:'at', sky:'apparent shift', earthLbl:'Earth', sunLbl:'Sun' },
+};
+
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('tab1').textContent=t.tab1;
+  document.getElementById('tab2').textContent=t.tab2;
+  document.getElementById('m1cspeed').textContent=t.cspeed;
+  document.getElementById('m1reset').textContent=t.m1reset;
+  document.getElementById('m1speedLbl').textContent=t.m1speedLbl;
+  document.getElementById('m1cap').innerHTML=t.m1cap;
+  document.getElementById('m2sunLbl').firstChild.textContent=t.m2sunLbl+' ';
+  document.getElementById('m2cap').innerHTML=t.m2cap;
+  document.getElementById('exH').textContent=t.exH;
+  document.getElementById('exP1').innerHTML=t.exP1;
+  document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  updatePlay1Btn();
+  buildPresets(); refreshAll();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refreshAll();
+}
+
+/* ===================== formatting ===================== */
+function fmtLT(sec){
+  const u=T_[lang].units;
+  if(sec<90) return sec.toFixed(sec<10?1:0)+' '+u.s;
+  if(sec<5400) return (sec/60).toFixed(1)+' '+u.min;
+  if(sec<172800) return (sec/3600).toFixed(1)+' '+u.h;
+  if(sec<YEAR_S*0.9) return (sec/86400).toFixed(1)+' '+u.d;
+  return (sec/YEAR_S).toFixed(2)+' '+u.y;
+}
+function fmtDistAU(au){
+  const u=T_[lang].units;
+  if(au<60) return au.toFixed(2)+' '+u.au;
+  if(au<6000) return Math.round(au).toLocaleString('en')+' '+u.au;
+  return (au/63241).toFixed(3)+' '+u.ly+'  ('+Math.round(au).toLocaleString('en')+' '+u.au+')';
+}
+function fmtLen(km){            // scaled length given in km
+  const mm=km*1e6;
+  if(mm<10) return mm.toFixed(2)+' mm';
+  if(mm<1000) return (km*1e5).toFixed(1)+' cm';
+  if(km*1000<1000) return (km*1000).toFixed(2)+' m';
+  return Math.round(km).toLocaleString('en')+' km';
+}
+
+/* ===================== presets ===================== */
+function buildPresets(){
+  const t=T_[lang];
+  const mk=(host,list,cur,fn)=>{ host.innerHTML='';
+    list.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label;
+      if(cur(val)) b.classList.add('on'); b.onclick=()=>fn(val); host.appendChild(b); }); };
+  mk(document.getElementById('m2presets'), t.m2presets, v=>Math.abs(sunMM-v)<1e-6, v=>{ setSun(v); });
+}
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.width=lW+'px'; canvas.style.height=lH+'px';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function P(){ return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--accent2'),
+  grid:cssVar('--grid'), note:cssVar('--note'), canv:cssVar('--canv-bg') }; }
+function starfield(c,x0,y0,w,h,n,seed){
+  let s=seed||1; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
+  c.save(); for(let i=0;i<n;i++){ const x=x0+rnd()*w, y=y0+rnd()*h, r=rnd()*1.1+.2;
+    c.globalAlpha=.3+rnd()*.5; c.fillStyle='#cdd8ee'; c.beginPath(); c.arc(x,y,r,0,2*Math.PI); c.fill(); }
+  c.restore();
+}
+
+/* ===================== MODE 1: light journey ===================== */
+const MILES=[
+  {au:0.00465, he:'השמש', en:'Sun'},
+  {au:0.387,   he:'חמה', en:'Mercury'},
+  {au:0.723,   he:'נוגה', en:'Venus'},
+  {au:1,       he:'כדור הארץ', en:'Earth'},
+  {au:5.203,   he:'צדק', en:'Jupiter'},
+  {au:9.537,   he:'שבתאי', en:'Saturn'},
+  {au:30.07,   he:'נפטון', en:'Neptune'},
+  {au:167,     he:'וויאג׳ר 1', en:'Voyager 1'},
+  {au:63241,   he:'שנת אור', en:'1 light-year'},
+  {au:PROX_AU, he:'פרוקסימה', en:'Proxima'},
+];
+const D_START=0.00465, D_END=PROX_AU;
+const sAt=d=>Math.log(d/D_START)/Math.log(D_END/D_START);
+const dAt=s=>D_START*Math.pow(D_END/D_START,s);
+let s1=0, playing1=false;
+function speed1(){ const v=+document.getElementById('m1speed').value; const dur=26-v*0.21; return 1/dur; }
+function togglePlay1(){ if(s1>=1) s1=0; playing1=!playing1; updatePlay1Btn(); }
+function updatePlay1Btn(){ document.getElementById('m1play').textContent=playing1?T_[lang].m1pause:T_[lang].m1play; }
+function reset1(){ s1=0; playing1=false; updatePlay1Btn(); drawJourney(); updateM1Readout(); }
+function redrawSpeed1(){ /* speed read live */ }
+function updateM1Readout(){
+  const d=dAt(s1), t=T_[lang];
+  document.getElementById('m1clock').textContent='⏱ '+fmtLT(d*LT_PER_AU);
+  // last milestone reached
+  let last=MILES[0]; for(const m of MILES){ if(d>=m.au*0.999) last=m; }
+  document.getElementById('m1dist').textContent=t.m1from+fmtDistAU(d)+'   ·   '+t.m1reached+last[lang];
+}
+function drawJourney(){
+  const cv=document.getElementById('journeyCanvas'), c=cv.getContext('2d'), p=P();
+  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  c.direction='ltr';
+  starfield(c,0,0,W,H,90,7);
+  const padL=46,padR=30;
+  const x0=padL, w=W-padL-padR;
+  // --- log track ---
+  const yLog=92;
+  c.strokeStyle=p.grid; c.lineWidth=2; c.beginPath(); c.moveTo(x0,yLog); c.lineTo(x0+w,yLog); c.stroke();
+  c.font='13px sans-serif';
+  MILES.forEach((m,i)=>{ const x=x0+sAt(m.au)*w; const up=i%2===0;
+    c.strokeStyle=p.note; c.lineWidth=1; c.beginPath(); c.moveTo(x,yLog-5); c.lineTo(x,yLog+5); c.stroke();
+    c.fillStyle=p.text; c.textAlign='center'; c.fillText(m[lang], x, up?yLog-12:yLog+20); });
+  // photon on log track
+  const xs=x0+sAt(dAt(s1))*w;
+  c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=14; c.beginPath(); c.arc(xs,yLog,6,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=p.note; c.font='12px sans-serif'; c.textAlign=lang==='he'?'right':'left';
+  // axis label
+  c.fillStyle=p.note; c.font='13px sans-serif'; c.textAlign='start';
+  c.fillText((lang==='he'?'ציר לוגריתמי':'logarithmic axis'), x0, yLog+38);
+
+  // --- linear bar ---
+  const barY=185, barH=30;
+  c.fillStyle=p.canv; c.strokeStyle=p.grid; c.lineWidth=1.5; c.strokeRect(x0,barY,w,barH);
+  const frac=dAt(s1)/D_END;
+  const g=c.createLinearGradient(x0,0,x0+w,0); g.addColorStop(0,'#ffd24d'); g.addColorStop(1,'#54a8ff');
+  c.fillStyle=g; c.fillRect(x0,barY,w*frac,barH);
+  // ticks on linear bar
+  const tick=(au,label,al)=>{ const x=x0+(au/D_END)*w; c.strokeStyle=p.note; c.lineWidth=1;
+    c.beginPath(); c.moveTo(x,barY-4); c.lineTo(x,barY+barH+4); c.stroke();
+    c.fillStyle=p.text; c.font='13px sans-serif'; c.textAlign=al||'center'; c.fillText(label,x,barY+barH+20); };
+  tick(63241, lang==='he'?'שנת אור':'1 ly','center');
+  tick(PROX_AU, lang==='he'?'פרוקסימה':'Proxima','end');
+  // "entire solar system" marker at far left
+  c.fillStyle=p.accent2; c.font='13px sans-serif'; c.textAlign='start';
+  c.fillText(lang==='he'?'כל מערכת השמש = נקודה אחת':'entire solar system = a single dot', x0+4, barY-10);
+  // photon marker on bar
+  const xb=x0+frac*w; c.fillStyle='#fff'; c.beginPath(); c.moveTo(xb,barY-6); c.lineTo(xb-5,barY-14); c.lineTo(xb+5,barY-14); c.closePath(); c.fill();
+
+  // caption note about reaching Proxima
+  if(s1>=1){ c.fillStyle=p.accent2; c.font='bold 15px sans-serif'; c.textAlign='center';
+    c.fillText((lang==='he'?'האור הגיע לפרוקסימה אחרי 4.24 שנים':'light reached Proxima after 4.24 years'), W/2, barY+barH+50); }
+}
+
+/* ===================== MODE 2: scale model ===================== */
+let sunMM=10;       // chosen Sun diameter in mm
+function sliderToMM(v){ return Math.pow(10, -0.30103 + (v/100)*5.0); }   // 0.5mm .. ~50000mm
+function mmToSlider(mm){ return Math.round((Math.log10(mm)+0.30103)/5.0*100); }
+function onSun(v){ sunMM=sliderToMM(+v); refreshScale(); buildPresets(); }
+function setSun(mm){ sunMM=mm; document.getElementById('m2sun').value=mmToSlider(mm); refreshScale(); buildPresets(); }
+function scaledKm(realKm){ const k=(sunMM*1e-6)/SUN_DIAM_KM; return realKm*k; }  // sunMM in mm -> km (1e-6), factor
+function refreshScale(){
+  const t=T_[lang];
+  document.getElementById('m2sunVal').textContent=fmtLen(sunMM*1e-6);
+  const eDist=scaledKm(AU_KM), pDist=scaledKm(PROX_AU*AU_KM);
+  document.getElementById('m2hl').innerHTML=t.m2hlTpl.replace('{e}',fmtLen(eDist)).replace('{p}',fmtLen(pDist));
+  const rows=[
+    ['sun', SUN_DIAM_KM, fmtLen(scaledKm(SUN_DIAM_KM))],
+    ['earthSize', EARTH_DIAM_KM, fmtLen(scaledKm(EARTH_DIAM_KM))],
+    ['earthDist', AU_KM, fmtLen(scaledKm(AU_KM))],
+    ['neptune', 30.07*AU_KM, fmtLen(scaledKm(30.07*AU_KM))],
+    ['voyager', 167*AU_KM, fmtLen(scaledKm(167*AU_KM))],
+    ['proxSize', PROX_DIAM_KM, fmtLen(scaledKm(PROX_DIAM_KM))],
+    ['proxDist', PROX_AU*AU_KM, fmtLen(scaledKm(PROX_AU*AU_KM))],
+  ];
+  const realFmt=km=> km<1e6? Math.round(km).toLocaleString('en')+' km'
+    : (km<1e12? (km/1e6).toFixed(2)+' '+(lang==='he'?'מיליון ק״מ':'million km') : (km/LY_KM).toFixed(2)+' '+T_[lang].units.ly);
+  const head='<tr><th>'+t.m2cols[0]+'</th><th>'+t.m2cols[1]+'</th><th>'+t.m2cols[2]+'</th></tr>';
+  let html=head;
+  rows.forEach(([k,real,scaled])=>{ html+=`<tr><th>${t.m2rows[k]}</th><td><span dir="ltr">${realFmt(real)}</span></td><td class="s"><span dir="ltr">${scaled}</span></td></tr>`; });
+  document.getElementById('m2body').innerHTML=html;
+  drawScale();
+}
+function drawScale(){
+  const cv=document.getElementById('scaleCanvas'), c=cv.getContext('2d'), p=P();
+  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  c.direction='ltr';
+  starfield(c,0,0,W,H,60,3);
+  const t=T_[lang];
+  // --- size comparison (relative sizes, scale-independent) ---
+  const cyA=92, baseR=46;  // Sun reference radius px
+  const sun={r:baseR,label:t.msSun,real:SUN_DIAM_KM,col:'#ffce54'};
+  const prox={r:baseR*PROX_DIAM_KM/SUN_DIAM_KM,label:t.msProx,real:PROX_DIAM_KM,col:'#ff7b54'};
+  const earth={r:Math.max(1.2,baseR*EARTH_DIAM_KM/SUN_DIAM_KM),label:t.msEarth,real:EARTH_DIAM_KM,col:'#54a8ff'};
+  const items=[sun,prox,earth]; let x=120;
+  c.textAlign='center';
+  items.forEach(it=>{ c.fillStyle=it.col; c.beginPath(); c.arc(x,cyA,it.r,0,2*Math.PI); c.fill();
+    c.fillStyle=p.text; c.font='14px sans-serif'; c.fillText(it.label, x, cyA+it.r+22);
+    c.fillStyle=p.note; c.font='12px sans-serif'; c.fillText(fmtLen(scaledKm(it.real)), x, cyA+it.r+40);
+    x+=it.r+170; });
+  c.fillStyle=p.note; c.font='13px sans-serif'; c.textAlign='start';
+  c.fillText((lang==='he'?'גדלים יחסיים (קוטר במודל)':'relative sizes (model diameter)'), 30, 24);
+
+  // --- distance log ruler ---
+  const ry=250, x0=60, w=W-120;
+  c.strokeStyle=p.grid; c.lineWidth=2; c.beginPath(); c.moveTo(x0,ry); c.lineTo(x0+w,ry); c.stroke();
+  const dmin=AU_KM, dmax=PROX_AU*AU_KM;        // Earth .. Proxima
+  const rx=km=>x0 + Math.log(km/dmin)/Math.log(dmax/dmin)*w;
+  const marks=[['earth',AU_KM,t.msEarth],['neptune',30.07*AU_KM,t.m2rows.neptune],['voyager',167*AU_KM,'Voyager 1'],['ly',LY_KM,T_[lang].units.ly],['prox',PROX_AU*AU_KM,t.msProx]];
+  marks.forEach((m,i)=>{ const X=rx(m[1]); const up=i%2===0;
+    c.strokeStyle=p.note; c.lineWidth=1; c.beginPath(); c.moveTo(X,ry-5); c.lineTo(X,ry+5); c.stroke();
+    c.fillStyle=p.text; c.font='13px sans-serif'; c.textAlign='center'; c.fillText(m[2],X,up?ry-22:ry+20);
+    c.fillStyle=p.accent; c.font='12px sans-serif'; c.fillText(fmtLen(scaledKm(m[1])),X,up?ry-7:ry+36); });
+  c.fillStyle=p.note; c.font='13px sans-serif'; c.textAlign='start';
+  c.fillText((lang==='he'?'מרחקים במודל (ציר לוגריתמי)':'model distances (log axis)'), 30, ry+58);
+}
+
+/* ===================== mode switching & loop ===================== */
+function showMode(m){
+  mode=m;
+  document.getElementById('tab1').classList.toggle('on',m===1);
+  document.getElementById('tab2').classList.toggle('on',m===2);
+  document.getElementById('mode1').classList.toggle('hidden',m!==1);
+  document.getElementById('mode2').classList.toggle('hidden',m!==2);
+  refreshAll();
+}
+function refreshAll(){
+  if(mode===1){ drawJourney(); updateM1Readout(); }
+  else { refreshScale(); }
+}
+let lastTS=null;
+function loop(ts){
+  const dt=lastTS!==null?(ts-lastTS)/1000:0; lastTS=ts;
+  if(mode===1 && playing1){ s1=Math.min(1,s1+dt*speed1()); if(s1>=1){playing1=false; updatePlay1Btn();}
+    drawJourney(); updateM1Readout(); }
+  requestAnimationFrame(loop);
+}
+
+/* ===================== drag-to-scrub the light dot ===================== */
+function s1FromEvent(e){
+  const jc=document.getElementById('journeyCanvas'), rect=jc.getBoundingClientRect();
+  const lw=+jc.dataset.lw, xL=(e.clientX-rect.left)*(lw/rect.width);
+  const x0=46, w=lw-46-30;
+  s1=Math.max(0,Math.min(1,(xL-x0)/w));
+  drawJourney(); updateM1Readout();
+}
+function initDrag(){
+  const jc=document.getElementById('journeyCanvas'); let dragging=false;
+  jc.addEventListener('pointerdown', e=>{ dragging=true; playing1=false; updatePlay1Btn();
+    try{ jc.setPointerCapture(e.pointerId); }catch(_){} s1FromEvent(e); e.preventDefault(); });
+  jc.addEventListener('pointermove', e=>{ if(dragging) s1FromEvent(e); });
+  jc.addEventListener('pointerup',   ()=>{ dragging=false; });
+  jc.addEventListener('pointercancel',()=>{ dragging=false; });
+}
+
+/* ===================== init ===================== */
+function init(){
+  ['journeyCanvas','scaleCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  sunMM=sliderToMM(+document.getElementById('m2sun').value);
+  initDrag();
+  applyLang('he');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', ()=>{
+  ['journeyCanvas','scaleCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); refreshAll();
+});
+init();
+</script>
+</body>
+</html>
