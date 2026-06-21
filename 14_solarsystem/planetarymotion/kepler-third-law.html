@@ -41,6 +41,7 @@
   .ro.a{ color:var(--accent); } .ro.t{ color:var(--accent2); }
   .verify{ font-size:1.3rem; font-weight:700; margin-top:.2rem; }
   .verify .ok{ color:#3aae6a; }
+  .k2big{ font-size:clamp(1.22rem,3.2vw,1.55rem); font-weight:800; color:var(--accent2); margin-bottom:.15rem; }
   .row{ display:flex; gap:1rem 1.2rem; align-items:center; flex-wrap:wrap; margin-top:.5rem; }
   .seg{ display:flex; gap:.4rem; }
   .seg button{ background:transparent; color:var(--accent); border:1px solid var(--sec-bdr); font-size:1.04rem; }
@@ -105,10 +106,28 @@
   <div class="cw"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
   <div class="cap" id="cap"></div>
 
+  <!-- ===================== Kepler's second law ===================== -->
+  <div class="panel">
+    <h2 id="k2Head" style="font-size:clamp(1.3rem,3vw,1.65rem);margin-bottom:.4rem"></h2>
+    <p id="k2Intro" style="color:var(--note);font-size:1.06rem;margin-bottom:.8rem"></p>
+    <div class="k2big" id="k2area"></div>
+    <div id="k2sub" style="font-size:1.1rem;color:var(--note);margin-bottom:.7rem"></div>
+    <div class="row">
+      <button id="k2play" onclick="togglePlay2()"></button>
+      <div class="ctrl">
+        <label id="k2eccLbl2"><span id="k2eccTxt"></span>: <span class="val" id="k2eccVal" style="color:var(--accent2)"></span></label>
+        <input type="range" id="k2ecc" min="10" max="78" step="1" value="60" oninput="onEcc2(this.value)">
+      </div>
+    </div>
+  </div>
+  <div class="cw"><canvas id="areaCanvas" width="1100" height="520"></canvas></div>
+  <div class="cap" id="k2cap"></div>
+
   <div class="panel explain">
     <h2 id="exH"></h2>
     <p id="exP1"></p>
     <p id="exP2"></p>
+    <p id="exP3"></p>
   </div>
 
   <footer>
@@ -140,8 +159,8 @@ let lang='he', view='log', customA=4;
 /* ===================== language ===================== */
 const T_={
   he:{ dir:'rtl', lang:'he',
-    title:'חוק קפלר השלישי — T² = a³',
-    sub:'גררו את מרחק כוכב הלכת מהשמש (a) וראו כיצד זמן ההקפה (T) מגיב. שמונת כוכבי הלכת האמיתיים יושבים על העקומה. ביחידות אלה — a ביחידות אסטרונומיות, T בשנים — מתקיים בדיוק T² = a³.',
+    title:'חוקי קפלר — השלישי והשני',
+    sub:'גררו את מרחק כוכב הלכת מהשמש (a) וראו כיצד זמן ההקפה (T) מגיב. שמונת כוכבי הלכת האמיתיים יושבים על העקומה. ביחידות אלה — a ביחידות אסטרונומיות, T בשנים — מתקיים בדיוק T² = a³. בתחתית: חוק קפלר השני (שטחים שווים).',
     aWord:'מרחק', tWord:'זמן הקפה', au:'יחב״א', yr:'שנים', day:'ימים',
     roA:'מרחק a = ', roT:'זמן הקפה T = ',
     verify:'אימות: T² = {t2}  ·  a³ = {a3}',
@@ -153,10 +172,19 @@ const T_={
     exP1:'<span class="k">חוק קפלר השלישי</span> (1619) קובע שריבוע זמן ההקפה של כוכב לכת פרופורציוני לחזקה השלישית של מרחקו הממוצע מהשמש: T² ∝ a³. אם מודדים את הזמן בשנים ואת המרחק ביחידות אסטרונומיות (מרחק כדור הארץ מהשמש), הקבוע שווה ל־1 ומתקבל בדיוק T² = a³.',
     exP2:'המשמעות: ככל שכוכב לכת רחוק יותר, זמן ההקפה שלו גדל מהר יותר מהמרחק עצמו — כוכב במרחק כפול מקיף את השמש לא בזמן כפול אלא פי 2<sup>1.5</sup> ≈ 2.83. בציר לוגריתמי החוק הופך לקו ישר עם שיפוע 3/2; זו הדרך הפשוטה ביותר לראות שכל כוכבי הלכת מצייתים לאותו חוק.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
-    axA:'מרחק מהשמש a (יחב״א)', axT:'זמן הקפה T (שנים)', law:'T = a^1.5' },
+    axA:'מרחק מהשמש a (יחב״א)', axT:'זמן הקפה T (שנים)', law:'T = a^1.5',
+    k2Head:'חוק קפלר השני — שטחים שווים בזמנים שווים',
+    k2Intro:'הקו המחבר את השמש (שיושבת במוקד) אל כוכב הלכת מטאטא שטחים שווים בפרקי זמן שווים. לכן הכוכב נע מהר ליד השמש (פריהליון) ואיטי כשהוא רחוק (אפהליון). גררו את כוכב הלכת — בצד הנגדי (כחצי הקפה משם) יופיע שטח תואם, שונה בצורתו אך זהה בגודלו.',
+    k2play:'▶️ הפעלת תנועה', k2pause:'⏸️ השהיה',
+    k2eccLbl:'מתיחות המסלול (אקסצנטריות)',
+    k2areaTpl:'⚖️ שטחים שווים: כל מקטע נטאטא באותו זמן Δt ושווה ל־{pct}% משטח המסלול כולו.',
+    k2subTpl:'הכוכב הקרוב לשמש נע מהר יותר — הקשת שלו ארוכה פי {ratio}, אך השטח זהה.',
+    k2cap:'<b>שני המקטעים</b> נטאטאים באותו משך זמן Δt (כאן 1/12 מההקפה). ליד השמש המקטע «שמן» וקצר; רחוק ממנה הוא «רזה» וארוך — אך השטחים שווים בדיוק. הגדילו את האקסצנטריות והדגישו את ההבדל, או הפעילו את התנועה.',
+    k2sun:'שמש', k2peri:'פריהליון', k2apo:'אפהליון',
+    exP3:'<span class="k">שני החוקים קשורים</span>: חוק השטחים נובע משימור התנע הזוויתי של כוכב הלכת, וחוק T²=a³ נובע מכך שכוח הכבידה פוחת כריבוע המרחק. יחד הם מתארים במדויק כיצד נע כל גוף סביב השמש.' },
   en:{ dir:'ltr', lang:'en',
-    title:'Kepler’s Third Law — T² = a³',
-    sub:'Drag a planet’s distance from the Sun (a) and watch its orbital period (T) respond. The eight real planets sit on the curve. In these units — a in astronomical units, T in years — T² = a³ holds exactly.',
+    title:'Kepler’s Laws — Third & Second',
+    sub:'Drag a planet’s distance from the Sun (a) and watch its orbital period (T) respond. The eight real planets sit on the curve. In these units — a in astronomical units, T in years — T² = a³ holds exactly. At the bottom: Kepler’s second law (equal areas).',
     aWord:'distance', tWord:'period', au:'AU', yr:'yr', day:'days',
     roA:'distance a = ', roT:'period T = ',
     verify:'check: T² = {t2}  ·  a³ = {a3}',
@@ -168,7 +196,16 @@ const T_={
     exP1:'<span class="k">Kepler’s third law</span> (1619) states that the square of a planet’s orbital period is proportional to the cube of its mean distance from the Sun: T² ∝ a³. Measuring time in years and distance in astronomical units (Earth’s distance from the Sun), the constant equals 1 and we get exactly T² = a³.',
     exP2:'The meaning: the farther a planet is, the faster its period grows relative to distance — a planet twice as far orbits not in twice the time but 2<sup>1.5</sup> ≈ 2.83× longer. On logarithmic axes the law becomes a straight line of slope 3/2; that is the simplest way to see that every planet obeys the same law.',
     attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
-    axA:'distance from Sun  a (AU)', axT:'orbital period  T (yr)', law:'T = a^1.5' },
+    axA:'distance from Sun  a (AU)', axT:'orbital period  T (yr)', law:'T = a^1.5',
+    k2Head:'Kepler’s Second Law — equal areas in equal times',
+    k2Intro:'The line joining the Sun (at one focus) to the planet sweeps out equal areas in equal times. So the planet moves fast near the Sun (perihelion) and slowly when far away (aphelion). Drag the planet — half an orbit away a matching wedge appears, different in shape but identical in area.',
+    k2play:'▶️ Play motion', k2pause:'⏸️ Pause',
+    k2eccLbl:'Orbit eccentricity',
+    k2areaTpl:'⚖️ Equal areas: each wedge is swept in the same time Δt and equals {pct}% of the whole orbit’s area.',
+    k2subTpl:'The planet nearer the Sun moves faster — its arc is {ratio}× longer, yet the area is the same.',
+    k2cap:'<b>The two wedges</b> are swept in the same time Δt (here 1/12 of the orbit). Near the Sun the wedge is “fat” and short; far away it is “thin” and long — but the areas are exactly equal. Raise the eccentricity to exaggerate the difference, or press play.',
+    k2sun:'Sun', k2peri:'perihelion', k2apo:'aphelion',
+    exP3:'<span class="k">The two laws are connected</span>: the equal-areas law follows from conservation of the planet’s angular momentum, and T²=a³ follows from gravity weakening with the square of distance. Together they describe exactly how every body moves around the Sun.' },
 };
 
 function applyLang(l){
@@ -185,10 +222,16 @@ function applyLang(l){
   document.getElementById('exH').textContent=t.exH;
   document.getElementById('exP1').innerHTML=t.exP1;
   document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('exP3').innerHTML=t.exP3;
+  document.getElementById('k2Head').textContent=t.k2Head;
+  document.getElementById('k2Intro').textContent=t.k2Intro;
+  document.getElementById('k2eccTxt').textContent=t.k2eccLbl;
+  document.getElementById('k2cap').innerHTML=t.k2cap;
+  updatePlay2Btn();
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
-  buildPresets(); refresh();
+  buildPresets(); refresh(); refresh2();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function toggleTheme(){
@@ -335,13 +378,99 @@ function initDrag(){
   cv.addEventListener('pointercancel', ()=>{ dragging=false; });
 }
 
+/* ===================== Kepler's 2nd law (equal areas) ===================== */
+let ecc2=0.6, M0=0.35, playing2=false;
+const F2=1/12;                                   // wedge time = 1/12 of the period
+function solveE(M,e){
+  M=((M%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  let E=M;
+  for(let i=0;i<80;i++){ const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E)); E-=d; if(Math.abs(d)<1e-12)break; }
+  return E;
+}
+function areaGeom(){
+  const cv=document.getElementById('areaCanvas'); const W=+cv.dataset.lw,H=+cv.dataset.lh;
+  const mx=84,my=54;
+  let aPx=(W-2*mx)/2, bPx=aPx*Math.sqrt(1-ecc2*ecc2);
+  if(bPx>(H-2*my)/2){ bPx=(H-2*my)/2; aPx=bPx/Math.sqrt(1-ecc2*ecc2); }
+  const cPx=aPx*ecc2, cxc=W/2, cyc=H/2;
+  return { W,H,aPx,bPx,cPx,cxc,cyc, Sx:cxc+cPx, Sy:cyc };
+}
+function posPix(E,G){ return [G.cxc+G.aPx*Math.cos(E), G.cyc-G.bPx*Math.sin(E)]; }
+function wedgeData(mStart,G){
+  const N=30, pts=[[G.Sx,G.Sy]]; let len=0, prev=null;
+  for(let i=0;i<=N;i++){ const m=mStart+(i/N)*2*Math.PI*F2; const px=posPix(solveE(m,ecc2),G); pts.push(px);
+    if(prev) len+=Math.hypot(px[0]-prev[0],px[1]-prev[1]); prev=px; }
+  return { pts, len };
+}
+function drawAreas(){
+  const cv=document.getElementById('areaCanvas'), c=cv.getContext('2d'), G=areaGeom();
+  const text=cssVar('--text'), note=cssVar('--note'), grid=cssVar('--grid'),
+        accent=cssVar('--accent'), accent2=cssVar('--accent2'), canv=cssVar('--canv-bg');
+  c.clearRect(0,0,G.W,G.H); c.direction='ltr';
+  // orbit ellipse
+  c.strokeStyle=note; c.lineWidth=1.8; c.beginPath(); c.ellipse(G.cxc,G.cyc,G.aPx,G.bPx,0,0,2*Math.PI); c.stroke();
+  // apsides line + labels
+  const t=T_[lang];
+  c.fillStyle=note; c.font='13px sans-serif'; c.textBaseline='middle';
+  c.textAlign='left';  c.fillText(t.k2peri, G.cxc+G.aPx+6, G.cyc);
+  c.textAlign='right'; c.fillText(t.k2apo,  G.cxc-G.aPx-6, G.cyc);
+  // wedges
+  const w1=wedgeData(M0,G), w2=wedgeData(M0+Math.PI,G);
+  const fill=(w,col)=>{ c.fillStyle=col; c.beginPath(); w.pts.forEach((p,i)=> i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill();
+    c.strokeStyle=col.replace(/[\d.]+\)$/,'1)'); c.lineWidth=1.5; c.stroke(); };
+  fill(w1,'rgba(255,174,94,.45)');     // orange wedge (planet 1)
+  fill(w2,'rgba(84,168,255,.42)');     // blue wedge (planet 2)
+  // Sun at focus
+  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.Sx,G.Sy,11,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font='14px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k2sun,G.Sx,G.Sy+14);
+  // planet dots at wedge starts
+  const p1=posPix(solveE(M0,ecc2),G), p2=posPix(solveE(M0+Math.PI,ecc2),G);
+  const dot=(p,col)=>{ c.fillStyle=col; c.beginPath(); c.arc(p[0],p[1],7,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke(); };
+  dot(p1,'#ffae5e'); dot(p2,'#54a8ff');
+  return { len1:w1.len, len2:w2.len };
+}
+function refresh2(){
+  const t=T_[lang], lens=drawAreas();
+  document.getElementById('k2eccVal').textContent=ecc2.toFixed(2);
+  document.getElementById('k2area').textContent=t.k2areaTpl.replace('{pct}',(F2*100).toFixed(1));
+  const ratio=Math.max(lens.len1,lens.len2)/Math.max(1e-6,Math.min(lens.len1,lens.len2));
+  document.getElementById('k2sub').textContent=t.k2subTpl.replace('{ratio}',ratio.toFixed(1));
+}
+function onEcc2(v){ ecc2=(+v)/100; refresh2(); }
+function togglePlay2(){ playing2=!playing2; updatePlay2Btn(); }
+function updatePlay2Btn(){ const b=document.getElementById('k2play'); if(b) b.textContent=playing2?T_[lang].k2pause:T_[lang].k2play; }
+function initDrag2(){
+  const cv=document.getElementById('areaCanvas'); let dragging=false;
+  const setFromEvent=e=>{ const G=areaGeom(), rect=cv.getBoundingClientRect(), lw=+cv.dataset.lw, lh=+cv.dataset.lh;
+    const xL=(e.clientX-rect.left)*(lw/rect.width), yL=(e.clientY-rect.top)*(lh/rect.height);
+    const xw=(xL-G.cxc)/G.aPx, yw=-(yL-G.cyc)/G.bPx, E=Math.atan2(yw,xw);
+    M0=E-ecc2*Math.sin(E); refresh2(); };
+  cv.addEventListener('pointerdown', e=>{ dragging=true; playing2=false; updatePlay2Btn();
+    try{cv.setPointerCapture(e.pointerId);}catch(_){} setFromEvent(e); e.preventDefault(); });
+  cv.addEventListener('pointermove', e=>{ if(dragging) setFromEvent(e); });
+  cv.addEventListener('pointerup', ()=>{ dragging=false; });
+  cv.addEventListener('pointercancel', ()=>{ dragging=false; });
+}
+let lastTS2=null;
+function loop2(ts){
+  const dt=lastTS2!==null?(ts-lastTS2)/1000:0; lastTS2=ts;
+  if(playing2){ M0+=dt*0.7; refresh2(); }
+  requestAnimationFrame(loop2);
+}
+
 /* ===================== init ===================== */
 function init(){
   fitCanvasDPR(document.getElementById('kCanvas'));
-  initDrag();
+  fitCanvasDPR(document.getElementById('areaCanvas'));
+  initDrag(); initDrag2();
   applyLang('he');
+  requestAnimationFrame(loop2);
 }
-window.addEventListener('resize', ()=>{ fitCanvasDPR(document.getElementById('kCanvas')); refresh(); });
+window.addEventListener('resize', ()=>{
+  fitCanvasDPR(document.getElementById('kCanvas'));
+  fitCanvasDPR(document.getElementById('areaCanvas'));
+  refresh(); refresh2();
+});
 init();
 </script>
 </body>
