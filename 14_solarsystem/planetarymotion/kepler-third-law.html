@@ -35,6 +35,21 @@
 
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
     border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .lawnav{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+  .lawnav button{ background:transparent; color:var(--accent); border:1px solid var(--sec-bdr); font-size:1.06rem; }
+  .lawnav button:hover{ background:var(--accent); color:var(--btn-txt); }
+  details.law{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; margin-bottom:1.1rem; overflow:hidden; }
+  details.law>summary{ list-style:none; cursor:pointer; padding:.85rem 1.1rem;
+    display:flex; align-items:center; gap:.55rem; user-select:none;
+    font-size:clamp(1.18rem,3vw,1.5rem); font-weight:800; color:var(--accent); }
+  details.law>summary::-webkit-details-marker{ display:none; }
+  details.law>summary::before{ content:'▸'; color:var(--note); font-size:.85em;
+    transition:transform .2s; }
+  details.law[open]>summary::before{ transform:rotate(90deg); }
+  details.law>summary:hover{ background:rgba(128,128,128,.07); }
+  .law-body{ padding:.2rem 1.1rem 1.1rem; }
+  .lawintro{ color:var(--note); font-size:1.06rem; margin-bottom:.8rem; }
   .readout{ display:flex; gap:1.6rem; flex-wrap:wrap; align-items:baseline; margin-bottom:.7rem; }
   .ro{ font-size:clamp(1.3rem,3.4vw,1.8rem); font-weight:800; }
   .ro .u{ font-size:.7em; color:var(--note); font-weight:600; }
@@ -81,47 +96,75 @@
     </div>
   </header>
 
-  <div class="panel">
-    <div class="readout">
-      <div class="ro a" id="roA"></div>
-      <div class="ro t" id="roT"></div>
-    </div>
-    <div class="verify" id="roVerify"></div>
-    <div class="row">
-      <div class="seg" id="modeSeg">
-        <button id="segLog" class="on" onclick="setMode('log')"></button>
-        <button id="segLin" onclick="setMode('lin')"></button>
-      </div>
-      <div class="ctrl">
-        <label id="aLbl"></label>
-        <input type="range" id="aSlider" min="0" max="100" step="0.1" value="54" oninput="onSlider(this.value)">
-      </div>
-    </div>
-    <div class="row">
-      <span id="snapLbl" style="font-size:1.02rem;color:var(--note);font-weight:600"></span>
-      <div class="presets" id="planetPresets"></div>
-    </div>
+  <div class="lawnav">
+    <button id="nav1" onclick="jumpTo(1)"></button>
+    <button id="nav2" onclick="jumpTo(2)"></button>
+    <button id="nav3" onclick="jumpTo(3)"></button>
   </div>
 
-  <div class="cw"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
-  <div class="cap" id="cap"></div>
-
-  <!-- ===================== Kepler's second law ===================== -->
-  <div class="panel">
-    <h2 id="k2Head" style="font-size:clamp(1.3rem,3vw,1.65rem);margin-bottom:.4rem"></h2>
-    <p id="k2Intro" style="color:var(--note);font-size:1.06rem;margin-bottom:.8rem"></p>
-    <div class="k2big" id="k2area"></div>
-    <div id="k2sub" style="font-size:1.1rem;color:var(--note);margin-bottom:.7rem"></div>
-    <div class="row">
-      <button id="k2play" onclick="togglePlay2()"></button>
-      <div class="ctrl">
-        <label id="k2eccLbl2"><span id="k2eccTxt"></span>: <span class="val" id="k2eccVal" style="color:var(--accent2)"></span></label>
-        <input type="range" id="k2ecc" min="10" max="78" step="1" value="60" oninput="onEcc2(this.value)">
+  <!-- ===================== FIRST LAW — ellipse ===================== -->
+  <details class="law" id="law1" open>
+    <summary id="l1Head"></summary>
+    <div class="law-body">
+      <p id="l1Intro" class="lawintro"></p>
+      <div class="k2big" id="k1sum"></div>
+      <div class="row">
+        <div class="ctrl">
+          <label><span id="k1eccTxt"></span>: <span class="val" id="k1eccVal" style="color:var(--accent2)"></span></label>
+          <input type="range" id="k1ecc" min="0" max="78" step="1" value="55" oninput="onEcc1(this.value)">
+        </div>
       </div>
+      <div class="cw"><canvas id="firstCanvas" width="1100" height="520"></canvas></div>
+      <div class="cap" id="l1cap"></div>
     </div>
-  </div>
-  <div class="cw"><canvas id="areaCanvas" width="1100" height="520"></canvas></div>
-  <div class="cap" id="k2cap"></div>
+  </details>
+
+  <!-- ===================== SECOND LAW — equal areas ===================== -->
+  <details class="law" id="law2" open>
+    <summary id="k2Head"></summary>
+    <div class="law-body">
+      <p id="k2Intro" class="lawintro"></p>
+      <div class="k2big" id="k2area"></div>
+      <div id="k2sub" style="font-size:1.1rem;color:var(--note);margin-bottom:.7rem"></div>
+      <div class="row">
+        <button id="k2play" onclick="togglePlay2()"></button>
+        <div class="ctrl">
+          <label><span id="k2eccTxt"></span>: <span class="val" id="k2eccVal" style="color:var(--accent2)"></span></label>
+          <input type="range" id="k2ecc" min="10" max="78" step="1" value="60" oninput="onEcc2(this.value)">
+        </div>
+      </div>
+      <div class="cw"><canvas id="areaCanvas" width="1100" height="520"></canvas></div>
+      <div class="cap" id="k2cap"></div>
+    </div>
+  </details>
+
+  <!-- ===================== THIRD LAW — T² = a³ ===================== -->
+  <details class="law" id="law3" open>
+    <summary id="l3Head"></summary>
+    <div class="law-body">
+      <div class="readout">
+        <div class="ro a" id="roA"></div>
+        <div class="ro t" id="roT"></div>
+      </div>
+      <div class="verify" id="roVerify"></div>
+      <div class="row">
+        <div class="seg" id="modeSeg">
+          <button id="segLog" class="on" onclick="setMode('log')"></button>
+          <button id="segLin" onclick="setMode('lin')"></button>
+        </div>
+        <div class="ctrl">
+          <label id="aLbl"></label>
+          <input type="range" id="aSlider" min="0" max="100" step="0.1" value="54" oninput="onSlider(this.value)">
+        </div>
+      </div>
+      <div class="row">
+        <span id="snapLbl" style="font-size:1.02rem;color:var(--note);font-weight:600"></span>
+        <div class="presets" id="planetPresets"></div>
+      </div>
+      <div class="cw"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
+      <div class="cap" id="cap"></div>
+    </div>
+  </details>
 
   <div class="panel explain">
     <h2 id="exH"></h2>
@@ -159,8 +202,16 @@ let lang='he', view='log', customA=4;
 /* ===================== language ===================== */
 const T_={
   he:{ dir:'rtl', lang:'he',
-    title:'חוקי קפלר — השלישי והשני',
-    sub:'גררו את מרחק כוכב הלכת מהשמש (a) וראו כיצד זמן ההקפה (T) מגיב. שמונת כוכבי הלכת האמיתיים יושבים על העקומה. ביחידות אלה — a ביחידות אסטרונומיות, T בשנים — מתקיים בדיוק T² = a³. בתחתית: חוק קפלר השני (שטחים שווים).',
+    title:'חוקי קפלר — שלושת החוקים',
+    sub:'שלושת חוקי קפלר על תנועת כוכבי הלכת, להדגמה אינטראקטיבית. אפשר לפתוח או לכווץ כל חוק כדי לעבור ישירות לחוק מסוים.',
+    nav1:'① החוק הראשון', nav2:'② החוק השני', nav3:'③ החוק השלישי',
+    l1Head:'חוק קפלר הראשון — מסלול אליפטי (השמש במוקד)',
+    l1Intro:'כל כוכב לכת נע במסלול אליפטי, כשהשמש נמצאת באחד משני המוקדים — המוקד השני ריק. תכונת היסוד של האליפסה: סכום המרחקים מכל נקודה על המסלול אל שני המוקדים קבוע ושווה ל־2a. גררו את כוכב הלכת ובדקו.',
+    k1eccLbl:'מתיחות המסלול (אקסצנטריות)',
+    k1sumTpl:'📏 r₁ + r₂ = {r1} + {r2} = {sum} × a — קבוע! (= 2a)',
+    l1cap:'<b>גררו את כוכב הלכת</b> סביב המסלול: המרחק לשמש (r₁) ולמוקד הריק (r₂) משתנים, אך סכומם תמיד 2a. הגדילו את האקסצנטריות — האליפסה מתארכת והמוקדים מתרחקים; באקסצנטריות 0 מתקבל מעגל ושני המוקדים מתלכדים במרכז.',
+    k1center:'מרכז', k1focus2:'מוקד ריק',
+    l3Head:'חוק קפלר השלישי — T² = a³',
     aWord:'מרחק', tWord:'זמן הקפה', au:'יחב״א', yr:'שנים', day:'ימים',
     roA:'מרחק a = ', roT:'זמן הקפה T = ',
     verify:'אימות: T² = {t2}  ·  a³ = {a3}',
@@ -183,8 +234,16 @@ const T_={
     k2sun:'שמש', k2peri:'פריהליון', k2apo:'אפהליון',
     exP3:'<span class="k">שני החוקים קשורים</span>: חוק השטחים נובע משימור התנע הזוויתי של כוכב הלכת, וחוק T²=a³ נובע מכך שכוח הכבידה פוחת כריבוע המרחק. יחד הם מתארים במדויק כיצד נע כל גוף סביב השמש.' },
   en:{ dir:'ltr', lang:'en',
-    title:'Kepler’s Laws — Third & Second',
-    sub:'Drag a planet’s distance from the Sun (a) and watch its orbital period (T) respond. The eight real planets sit on the curve. In these units — a in astronomical units, T in years — T² = a³ holds exactly. At the bottom: Kepler’s second law (equal areas).',
+    title:'Kepler’s Laws — all three',
+    sub:'The three laws of planetary motion, interactive. Expand or collapse each law to jump straight to a specific one.',
+    nav1:'① First law', nav2:'② Second law', nav3:'③ Third law',
+    l1Head:'Kepler’s First Law — elliptical orbit (Sun at a focus)',
+    l1Intro:'Every planet moves on an ellipse with the Sun at one of the two foci — the other focus is empty. The defining property of an ellipse: the sum of the distances from any point on the orbit to the two foci is constant, equal to 2a. Drag the planet and check.',
+    k1eccLbl:'Orbit eccentricity',
+    k1sumTpl:'📏 r₁ + r₂ = {r1} + {r2} = {sum} × a — constant! (= 2a)',
+    l1cap:'<b>Drag the planet</b> around the orbit: the distance to the Sun (r₁) and to the empty focus (r₂) both change, but their sum is always 2a. Raise the eccentricity — the ellipse stretches and the foci separate; at eccentricity 0 you get a circle and the two foci merge at the centre.',
+    k1center:'centre', k1focus2:'empty focus',
+    l3Head:'Kepler’s Third Law — T² = a³',
     aWord:'distance', tWord:'period', au:'AU', yr:'yr', day:'days',
     roA:'distance a = ', roT:'period T = ',
     verify:'check: T² = {t2}  ·  a³ = {a3}',
@@ -223,15 +282,23 @@ function applyLang(l){
   document.getElementById('exP1').innerHTML=t.exP1;
   document.getElementById('exP2').innerHTML=t.exP2;
   document.getElementById('exP3').innerHTML=t.exP3;
+  document.getElementById('nav1').textContent=t.nav1;
+  document.getElementById('nav2').textContent=t.nav2;
+  document.getElementById('nav3').textContent=t.nav3;
+  document.getElementById('l1Head').textContent=t.l1Head;
+  document.getElementById('l1Intro').textContent=t.l1Intro;
+  document.getElementById('k1eccTxt').textContent=t.k1eccLbl;
+  document.getElementById('l1cap').innerHTML=t.l1cap;
   document.getElementById('k2Head').textContent=t.k2Head;
   document.getElementById('k2Intro').textContent=t.k2Intro;
   document.getElementById('k2eccTxt').textContent=t.k2eccLbl;
   document.getElementById('k2cap').innerHTML=t.k2cap;
+  document.getElementById('l3Head').textContent=t.l3Head;
   updatePlay2Btn();
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
-  buildPresets(); refresh(); refresh2();
+  buildPresets(); refresh1(); refresh2(); refresh();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function toggleTheme(){
@@ -378,32 +445,88 @@ function initDrag(){
   cv.addEventListener('pointercancel', ()=>{ dragging=false; });
 }
 
-/* ===================== Kepler's 2nd law (equal areas) ===================== */
-let ecc2=0.6, M0=0.35, playing2=false;
-const F2=1/12;                                   // wedge time = 1/12 of the period
 function solveE(M,e){
   M=((M%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
   let E=M;
   for(let i=0;i<80;i++){ const d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E)); E-=d; if(Math.abs(d)<1e-12)break; }
   return E;
 }
-function areaGeom(){
-  const cv=document.getElementById('areaCanvas'); const W=+cv.dataset.lw,H=+cv.dataset.lh;
+function posPix2(E,G){ return [G.cxc+G.aPx*Math.cos(E), G.cyc-G.bPx*Math.sin(E)]; }
+
+/* ===================== Kepler's 1st law (ellipse, r1+r2=2a) ===================== */
+let ecc1=0.55, E1=0.9;
+function onEcc1(v){ ecc1=(+v)/100; refresh1(); }
+function drawFirst(){
+  const cv=document.getElementById('firstCanvas'), c=cv.getContext('2d'), G=ellipseGeom('firstCanvas',ecc1);
+  const text=cssVar('--text'), note=cssVar('--note'), grid=cssVar('--grid'),
+        accent=cssVar('--accent'), accent2=cssVar('--accent2'), canv=cssVar('--canv-bg');
+  c.clearRect(0,0,G.W,G.H); c.direction='ltr'; const t=T_[lang];
+  // ellipse + major axis
+  c.strokeStyle=note; c.lineWidth=1.8; c.beginPath(); c.ellipse(G.cxc,G.cyc,G.aPx,G.bPx,0,0,2*Math.PI); c.stroke();
+  c.strokeStyle=grid; c.setLineDash([4,4]); c.beginPath(); c.moveTo(G.cxc-G.aPx,G.cyc); c.lineTo(G.cxc+G.aPx,G.cyc); c.stroke(); c.setLineDash([]);
+  // planet position + the two radius lines
+  const P=posPix2(E1,G);
+  c.lineWidth=2.4;
+  c.strokeStyle=accent2; c.beginPath(); c.moveTo(G.F1x,G.Sy); c.lineTo(P[0],P[1]); c.stroke();   // to Sun (r1)
+  c.strokeStyle=accent;  c.beginPath(); c.moveTo(G.F2x,G.Sy); c.lineTo(P[0],P[1]); c.stroke();   // to empty focus (r2)
+  c.font='bold 15px sans-serif'; c.textBaseline='bottom';
+  c.fillStyle=accent2; c.textAlign='center'; c.fillText('r₁',(G.F1x+P[0])/2+8,(G.Sy+P[1])/2);
+  c.fillStyle=accent;  c.fillText('r₂',(G.F2x+P[0])/2-8,(G.Sy+P[1])/2);
+  // centre
+  c.fillStyle=note; c.beginPath(); c.arc(G.cxc,G.cyc,3,0,2*Math.PI); c.fill();
+  c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k1center,G.cxc,G.cyc+7);
+  // empty focus
+  c.strokeStyle=accent; c.lineWidth=1.8; c.beginPath(); c.arc(G.F2x,G.Sy,6,0,2*Math.PI); c.stroke();
+  c.fillStyle=note; c.fillText(t.k1focus2,G.F2x,G.Sy+12);
+  // Sun at focus
+  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.F1x,G.Sy,11,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font='14px sans-serif'; c.fillText(t.k2sun,G.F1x,G.Sy+13);
+  // perihelion / aphelion
+  c.fillStyle=note; c.font='13px sans-serif'; c.textBaseline='middle';
+  c.textAlign='left';  c.fillText(t.k2peri,G.cxc+G.aPx+6,G.Sy);
+  c.textAlign='right'; c.fillText(t.k2apo, G.cxc-G.aPx-6,G.Sy);
+  // planet
+  c.fillStyle=accent2; c.beginPath(); c.arc(P[0],P[1],7,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke();
+}
+function refresh1(){
+  drawFirst();
+  const e=ecc1, r1=1-e*Math.cos(E1), r2=1+e*Math.cos(E1), t=T_[lang];
+  document.getElementById('k1eccVal').textContent=e.toFixed(2);
+  document.getElementById('k1sum').textContent=
+    t.k1sumTpl.replace('{r1}',r1.toFixed(2)).replace('{r2}',r2.toFixed(2)).replace('{sum}',(r1+r2).toFixed(2));
+}
+function initDrag1(){
+  const cv=document.getElementById('firstCanvas'); let dragging=false;
+  const setFromEvent=e=>{ const G=ellipseGeom('firstCanvas',ecc1), rect=cv.getBoundingClientRect(), lw=+cv.dataset.lw, lh=+cv.dataset.lh;
+    const xL=(e.clientX-rect.left)*(lw/rect.width), yL=(e.clientY-rect.top)*(lh/rect.height);
+    E1=Math.atan2(-(yL-G.cyc)/G.bPx,(xL-G.cxc)/G.aPx); refresh1(); };
+  cv.addEventListener('pointerdown', e=>{ dragging=true; try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    setFromEvent(e); e.preventDefault(); });
+  cv.addEventListener('pointermove', e=>{ if(dragging) setFromEvent(e); });
+  cv.addEventListener('pointerup', ()=>{ dragging=false; });
+  cv.addEventListener('pointercancel', ()=>{ dragging=false; });
+}
+
+/* ===================== Kepler's 2nd law (equal areas) ===================== */
+let ecc2=0.6, M0=0.35, playing2=false;
+const F2=1/12;                                   // wedge time = 1/12 of the period
+function ellipseGeom(id,e){
+  const cv=document.getElementById(id); const W=+cv.dataset.lw,H=+cv.dataset.lh;
   const mx=84,my=54;
-  let aPx=(W-2*mx)/2, bPx=aPx*Math.sqrt(1-ecc2*ecc2);
-  if(bPx>(H-2*my)/2){ bPx=(H-2*my)/2; aPx=bPx/Math.sqrt(1-ecc2*ecc2); }
-  const cPx=aPx*ecc2, cxc=W/2, cyc=H/2;
-  return { W,H,aPx,bPx,cPx,cxc,cyc, Sx:cxc+cPx, Sy:cyc };
+  let aPx=(W-2*mx)/2, bPx=aPx*Math.sqrt(1-e*e);
+  if(bPx>(H-2*my)/2){ bPx=(H-2*my)/2; aPx=bPx/Math.sqrt(1-e*e); }
+  const cPx=aPx*e, cxc=W/2, cyc=H/2;
+  return { W,H,aPx,bPx,cPx,cxc,cyc, F1x:cxc+cPx, F2x:cxc-cPx, Sy:cyc };
 }
 function posPix(E,G){ return [G.cxc+G.aPx*Math.cos(E), G.cyc-G.bPx*Math.sin(E)]; }
 function wedgeData(mStart,G){
-  const N=30, pts=[[G.Sx,G.Sy]]; let len=0, prev=null;
+  const N=30, pts=[[G.F1x,G.Sy]]; let len=0, prev=null;
   for(let i=0;i<=N;i++){ const m=mStart+(i/N)*2*Math.PI*F2; const px=posPix(solveE(m,ecc2),G); pts.push(px);
     if(prev) len+=Math.hypot(px[0]-prev[0],px[1]-prev[1]); prev=px; }
   return { pts, len };
 }
 function drawAreas(){
-  const cv=document.getElementById('areaCanvas'), c=cv.getContext('2d'), G=areaGeom();
+  const cv=document.getElementById('areaCanvas'), c=cv.getContext('2d'), G=ellipseGeom('areaCanvas',ecc2);
   const text=cssVar('--text'), note=cssVar('--note'), grid=cssVar('--grid'),
         accent=cssVar('--accent'), accent2=cssVar('--accent2'), canv=cssVar('--canv-bg');
   c.clearRect(0,0,G.W,G.H); c.direction='ltr';
@@ -421,8 +544,8 @@ function drawAreas(){
   fill(w1,'rgba(255,174,94,.45)');     // orange wedge (planet 1)
   fill(w2,'rgba(84,168,255,.42)');     // blue wedge (planet 2)
   // Sun at focus
-  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.Sx,G.Sy,11,0,2*Math.PI); c.fill(); c.shadowBlur=0;
-  c.fillStyle=text; c.font='14px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k2sun,G.Sx,G.Sy+14);
+  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.F1x,G.Sy,11,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font='14px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k2sun,G.F1x,G.Sy+14);
   // planet dots at wedge starts
   const p1=posPix(solveE(M0,ecc2),G), p2=posPix(solveE(M0+Math.PI,ecc2),G);
   const dot=(p,col)=>{ c.fillStyle=col; c.beginPath(); c.arc(p[0],p[1],7,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke(); };
@@ -441,7 +564,7 @@ function togglePlay2(){ playing2=!playing2; updatePlay2Btn(); }
 function updatePlay2Btn(){ const b=document.getElementById('k2play'); if(b) b.textContent=playing2?T_[lang].k2pause:T_[lang].k2play; }
 function initDrag2(){
   const cv=document.getElementById('areaCanvas'); let dragging=false;
-  const setFromEvent=e=>{ const G=areaGeom(), rect=cv.getBoundingClientRect(), lw=+cv.dataset.lw, lh=+cv.dataset.lh;
+  const setFromEvent=e=>{ const G=ellipseGeom('areaCanvas',ecc2), rect=cv.getBoundingClientRect(), lw=+cv.dataset.lw, lh=+cv.dataset.lh;
     const xL=(e.clientX-rect.left)*(lw/rect.width), yL=(e.clientY-rect.top)*(lh/rect.height);
     const xw=(xL-G.cxc)/G.aPx, yw=-(yL-G.cyc)/G.bPx, E=Math.atan2(yw,xw);
     M0=E-ecc2*Math.sin(E); refresh2(); };
@@ -458,18 +581,22 @@ function loop2(ts){
   requestAnimationFrame(loop2);
 }
 
+function jumpTo(n){
+  const d=document.getElementById('law'+n); d.open=true;
+  if(n===1) refresh1(); else if(n===2) refresh2(); else refresh();
+  d.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
 /* ===================== init ===================== */
 function init(){
-  fitCanvasDPR(document.getElementById('kCanvas'));
-  fitCanvasDPR(document.getElementById('areaCanvas'));
-  initDrag(); initDrag2();
+  ['firstCanvas','areaCanvas','kCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  initDrag1(); initDrag2(); initDrag();
   applyLang('he');
   requestAnimationFrame(loop2);
 }
 window.addEventListener('resize', ()=>{
-  fitCanvasDPR(document.getElementById('kCanvas'));
-  fitCanvasDPR(document.getElementById('areaCanvas'));
-  refresh(); refresh2();
+  ['firstCanvas','areaCanvas','kCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  refresh1(); refresh2(); refresh();
 });
 init();
 </script>
