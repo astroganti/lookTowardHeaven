@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חוק קפלר השלישי — T² = a³</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#0b1322; --glow:rgba(84,168,255,.25); --grid:#22304a;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:62ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .readout{ display:flex; gap:1.6rem; flex-wrap:wrap; align-items:baseline; margin-bottom:.7rem; }
+  .ro{ font-size:clamp(1.3rem,3.4vw,1.8rem); font-weight:800; }
+  .ro .u{ font-size:.7em; color:var(--note); font-weight:600; }
+  .ro.a{ color:var(--accent); } .ro.t{ color:var(--accent2); }
+  .verify{ font-size:1.3rem; font-weight:700; margin-top:.2rem; }
+  .verify .ok{ color:#3aae6a; }
+  .row{ display:flex; gap:1rem 1.2rem; align-items:center; flex-wrap:wrap; margin-top:.5rem; }
+  .seg{ display:flex; gap:.4rem; }
+  .seg button{ background:transparent; color:var(--accent); border:1px solid var(--sec-bdr); font-size:1.04rem; }
+  .seg button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .ctrl{ flex:1 1 280px; }
+  .ctrl label{ display:block; font-size:1.05rem; font-weight:600; margin-bottom:.25rem; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; }
+  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+    color:var(--accent2); border:1px solid var(--sec-bdr); }
+  .presets button.on{ background:var(--accent2); color:#fff; border-color:var(--accent2); }
+
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:ew-resize; touch-action:none; }
+  .cap{ font-size:1.05rem; color:var(--note); margin:.35rem .1rem 1.1rem; }
+  .cap b{ color:var(--text); }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">חוק קפלר השלישי — T² = a³</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="readout">
+      <div class="ro a" id="roA"></div>
+      <div class="ro t" id="roT"></div>
+    </div>
+    <div class="verify" id="roVerify"></div>
+    <div class="row">
+      <div class="seg" id="modeSeg">
+        <button id="segLog" class="on" onclick="setMode('log')"></button>
+        <button id="segLin" onclick="setMode('lin')"></button>
+      </div>
+      <div class="ctrl">
+        <label id="aLbl"></label>
+        <input type="range" id="aSlider" min="0" max="100" step="0.1" value="54" oninput="onSlider(this.value)">
+      </div>
+    </div>
+    <div class="row">
+      <span id="snapLbl" style="font-size:1.02rem;color:var(--note);font-weight:600"></span>
+      <div class="presets" id="planetPresets"></div>
+    </div>
+  </div>
+
+  <div class="cw"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
+  <div class="cap" id="cap"></div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== data ===================== */
+// a in AU, T in years (real values; satisfy T^2 = a^3 to ~0.1%)
+const PLANETS=[
+  {he:'חמה',   en:'Mercury', a:0.387,  T:0.2408},
+  {he:'נוגה',  en:'Venus',   a:0.723,  T:0.6152},
+  {he:'ארץ',   en:'Earth',   a:1.000,  T:1.000 },
+  {he:'מאדים', en:'Mars',    a:1.524,  T:1.881 },
+  {he:'צדק',   en:'Jupiter', a:5.203,  T:11.862},
+  {he:'שבתאי', en:'Saturn',  a:9.537,  T:29.457},
+  {he:'אורנוס',en:'Uranus',  a:19.191, T:84.02 },
+  {he:'נפטון', en:'Neptune', a:30.07,  T:164.8 },
+];
+const A_MIN=0.2, A_MAX=55, A_LO=0.2, A_HI=50;      // axis range / drag clamp
+const T_MIN=0.08, T_MAX=440;
+const PAD={l:66,r:28,t:24,b:54};
+
+let lang='he', view='log', customA=4;
+
+/* ===================== language ===================== */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'חוק קפלר השלישי — T² = a³',
+    sub:'גררו את מרחק כוכב הלכת מהשמש (a) וראו כיצד זמן ההקפה (T) מגיב. שמונת כוכבי הלכת האמיתיים יושבים על העקומה. ביחידות אלה — a ביחידות אסטרונומיות, T בשנים — מתקיים בדיוק T² = a³.',
+    aWord:'מרחק', tWord:'זמן הקפה', au:'יחב״א', yr:'שנים', day:'ימים',
+    roA:'מרחק a = ', roT:'זמן הקפה T = ',
+    verify:'אימות: T² = {t2}  ·  a³ = {a3}',
+    segLog:'ציר לוגריתמי (קו ישר)', segLin:'ציר רגיל (עקומה)',
+    aLbl:'גררו את מרחק כוכב הלכת a',
+    snapLbl:'קפיצה לכוכב לכת:',
+    cap:'<b>הקו</b> מתאר את חוק קפלר השלישי, T = a<sup>1.5</sup>. גררו את הנקודה הכתומה (או הזיזו את המחוון) לאורך הציר האופקי — זמן ההקפה תמיד «יושב» על הקו. שימו לב כיצד כל שמונת כוכבי הלכת נופלים בדיוק על אותו קו.',
+    exH:'חוק קפלר השלישי',
+    exP1:'<span class="k">חוק קפלר השלישי</span> (1619) קובע שריבוע זמן ההקפה של כוכב לכת פרופורציוני לחזקה השלישית של מרחקו הממוצע מהשמש: T² ∝ a³. אם מודדים את הזמן בשנים ואת המרחק ביחידות אסטרונומיות (מרחק כדור הארץ מהשמש), הקבוע שווה ל־1 ומתקבל בדיוק T² = a³.',
+    exP2:'המשמעות: ככל שכוכב לכת רחוק יותר, זמן ההקפה שלו גדל מהר יותר מהמרחק עצמו — כוכב במרחק כפול מקיף את השמש לא בזמן כפול אלא פי 2<sup>1.5</sup> ≈ 2.83. בציר לוגריתמי החוק הופך לקו ישר עם שיפוע 3/2; זו הדרך הפשוטה ביותר לראות שכל כוכבי הלכת מצייתים לאותו חוק.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    axA:'מרחק מהשמש a (יחב״א)', axT:'זמן הקפה T (שנים)', law:'T = a^1.5' },
+  en:{ dir:'ltr', lang:'en',
+    title:'Kepler’s Third Law — T² = a³',
+    sub:'Drag a planet’s distance from the Sun (a) and watch its orbital period (T) respond. The eight real planets sit on the curve. In these units — a in astronomical units, T in years — T² = a³ holds exactly.',
+    aWord:'distance', tWord:'period', au:'AU', yr:'yr', day:'days',
+    roA:'distance a = ', roT:'period T = ',
+    verify:'check: T² = {t2}  ·  a³ = {a3}',
+    segLog:'log axes (straight line)', segLin:'linear axes (curve)',
+    aLbl:'Drag the planet’s distance a',
+    snapLbl:'Snap to a planet:',
+    cap:'<b>The line</b> is Kepler’s third law, T = a<sup>1.5</sup>. Drag the orange dot (or move the slider) along the horizontal axis — the period always “rides” the line. Notice how all eight planets fall exactly on the same line.',
+    exH:'Kepler’s Third Law',
+    exP1:'<span class="k">Kepler’s third law</span> (1619) states that the square of a planet’s orbital period is proportional to the cube of its mean distance from the Sun: T² ∝ a³. Measuring time in years and distance in astronomical units (Earth’s distance from the Sun), the constant equals 1 and we get exactly T² = a³.',
+    exP2:'The meaning: the farther a planet is, the faster its period grows relative to distance — a planet twice as far orbits not in twice the time but 2<sup>1.5</sup> ≈ 2.83× longer. On logarithmic axes the law becomes a straight line of slope 3/2; that is the simplest way to see that every planet obeys the same law.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    axA:'distance from Sun  a (AU)', axT:'orbital period  T (yr)', law:'T = a^1.5' },
+};
+
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('segLog').textContent=t.segLog;
+  document.getElementById('segLin').textContent=t.segLin;
+  document.getElementById('aLbl').textContent=t.aLbl;
+  document.getElementById('snapLbl').textContent=t.snapLbl;
+  document.getElementById('cap').innerHTML=t.cap;
+  document.getElementById('exH').textContent=t.exH;
+  document.getElementById('exP1').innerHTML=t.exP1;
+  document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  buildPresets(); refresh();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refresh();
+}
+function buildPresets(){
+  const host=document.getElementById('planetPresets'); host.innerHTML='';
+  PLANETS.forEach(pl=>{ const b=document.createElement('button'); b.textContent=pl[lang];
+    if(Math.abs(customA-pl.a)<1e-6) b.classList.add('on');
+    b.onclick=()=>{ customA=pl.a; syncSlider(); refresh(); }; host.appendChild(b); });
+}
+function setMode(m){ view=m;
+  document.getElementById('segLog').classList.toggle('on',m==='log');
+  document.getElementById('segLin').classList.toggle('on',m==='lin');
+  refresh();
+}
+
+/* ===================== formatting ===================== */
+function fmtNum(x){ return x>=100?x.toFixed(0):(x>=10?x.toFixed(1):(x>=1?x.toFixed(2):x.toFixed(3))); }
+function fmtA(a){ return fmtNum(a)+' '+T_[lang].au; }
+function fmtT(T){
+  const t=T_[lang];
+  if(T<2) return fmtNum(T)+' '+t.yr+'  ('+Math.round(T*365.25).toLocaleString('en')+' '+t.day+')';
+  return fmtNum(T)+' '+t.yr;
+}
+
+/* ===================== slider sync ===================== */
+function sliderToA(v){ return A_LO*Math.pow(A_HI/A_LO, v/100); }
+function aToSlider(a){ return Math.log(a/A_LO)/Math.log(A_HI/A_LO)*100; }
+function onSlider(v){ customA=sliderToA(+v); refresh(); }
+function syncSlider(){ document.getElementById('aSlider').value=aToSlider(customA).toFixed(1); }
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.width=lW+'px'; canvas.style.height=lH+'px';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+
+/* ===================== axis mapping ===================== */
+function geom(){
+  const cv=document.getElementById('kCanvas');
+  const W=+cv.dataset.lw,H=+cv.dataset.lh;
+  return { W,H, x0:PAD.l, y0:PAD.t, w:W-PAD.l-PAD.r, h:H-PAD.t-PAD.b };
+}
+function Xa(a){ const g=geom();
+  return view==='log'
+    ? g.x0 + (Math.log(a)-Math.log(A_MIN))/(Math.log(A_MAX)-Math.log(A_MIN))*g.w
+    : g.x0 + a/A_MAX*g.w; }
+function Yt(T){ const g=geom();
+  return view==='log'
+    ? g.y0+g.h - (Math.log(T)-Math.log(T_MIN))/(Math.log(T_MAX)-Math.log(T_MIN))*g.h
+    : g.y0+g.h - T/T_MAX*g.h; }
+function aFromX(xp){ const g=geom(); const f=(xp-g.x0)/g.w;
+  const a = view==='log' ? A_MIN*Math.pow(A_MAX/A_MIN,f) : f*A_MAX;
+  return Math.max(A_LO, Math.min(A_HI, a)); }
+
+/* ===================== drawing ===================== */
+function drawKepler(){
+  const cv=document.getElementById('kCanvas'), c=cv.getContext('2d'), g=geom();
+  const text=cssVar('--text'), note=cssVar('--note'), grid=cssVar('--grid'),
+        accent=cssVar('--accent'), accent2=cssVar('--accent2'), canv=cssVar('--canv-bg');
+  c.clearRect(0,0,g.W,g.H);
+  c.direction='ltr';
+  // gridlines
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='13px sans-serif';
+  const aTicks = view==='log' ? [0.2,0.5,1,2,5,10,20,50] : [0,10,20,30,40,50];
+  const tTicks = view==='log' ? [0.1,1,10,100] : [0,100,200,300,400];
+  c.textAlign='center'; c.textBaseline='top';
+  aTicks.forEach(a=>{ if(a<A_MIN||a>A_MAX)return; const x=Xa(a);
+    c.strokeStyle=grid; c.beginPath(); c.moveTo(x,g.y0); c.lineTo(x,g.y0+g.h); c.stroke();
+    c.fillStyle=note; c.fillText(String(a), x, g.y0+g.h+7); });
+  c.textAlign='right'; c.textBaseline='middle';
+  tTicks.forEach(T=>{ if(T<T_MIN||T>T_MAX)return; const y=Yt(T);
+    c.strokeStyle=grid; c.beginPath(); c.moveTo(g.x0,y); c.lineTo(g.x0+g.w,y); c.stroke();
+    c.fillStyle=note; c.fillText(String(T), g.x0-8, y); });
+  // axis frame
+  c.strokeStyle=note; c.lineWidth=1.4; c.strokeRect(g.x0,g.y0,g.w,g.h);
+  // axis titles
+  const t=T_[lang];
+  c.fillStyle=text; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.axA, g.x0+g.w/2, g.y0+g.h+26);
+  c.save(); c.translate(18,g.y0+g.h/2); c.rotate(-Math.PI/2); c.textBaseline='alphabetic';
+  c.fillText(t.axT, 0, 0); c.restore();
+
+  // Kepler curve  T=a^1.5
+  c.strokeStyle=accent; c.lineWidth=2.6; c.beginPath();
+  const steps=240;
+  for(let i=0;i<=steps;i++){ const a=A_MIN*Math.pow(A_MAX/A_MIN, i/steps);
+    const x=Xa(a), y=Yt(Math.pow(a,1.5)); i?c.lineTo(x,y):c.moveTo(x,y); }
+  c.stroke();
+  c.fillStyle=accent; c.font='italic 15px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  { const ax=A_MAX*0.62, ay=Math.pow(ax,1.5); c.fillText('T = a^1.5', Xa(ax)+6, Yt(ay)-4); }
+
+  // planets
+  PLANETS.forEach(pl=>{ const x=Xa(pl.a), y=Yt(pl.T);
+    c.fillStyle=text; c.beginPath(); c.arc(x,y,5,0,2*Math.PI); c.fill();
+    c.fillStyle=note; c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+    c.fillText(pl[lang], x+7, y-3); });
+
+  // custom planet (rides the curve)
+  const cT=Math.pow(customA,1.5), cx=Xa(customA), cy=Yt(cT);
+  c.strokeStyle=accent2; c.lineWidth=1; c.setLineDash([4,4]);
+  c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx,g.y0+g.h); c.stroke();      // drop to a-axis
+  c.beginPath(); c.moveTo(cx,cy); c.lineTo(g.x0,cy); c.stroke();          // drop to T-axis
+  c.setLineDash([]);
+  c.fillStyle=accent2; c.shadowColor=accent2; c.shadowBlur=12;
+  c.beginPath(); c.arc(cx,cy,8,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.strokeStyle=canv; c.lineWidth=2; c.stroke();
+  // value tags on axes
+  c.fillStyle=accent2; c.font='bold 14px sans-serif';
+  c.textAlign='center'; c.textBaseline='top';
+  c.fillText('a='+fmtNum(customA), cx, g.y0+g.h+7);
+  c.textAlign='right'; c.textBaseline='middle';
+  c.fillText('T='+fmtNum(cT), g.x0-8, cy);
+}
+
+/* ===================== refresh ===================== */
+function refresh(){
+  const t=T_[lang], cT=Math.pow(customA,1.5);
+  document.getElementById('roA').innerHTML=t.roA+'<span>'+fmtNum(customA)+'</span> <span class="u">'+t.au+'</span>';
+  document.getElementById('roT').innerHTML=t.roT+'<span>'+fmtNum(cT)+'</span> <span class="u">'+t.yr+'</span>';
+  const t2=cT*cT, a3=Math.pow(customA,3);
+  document.getElementById('roVerify').innerHTML=
+    t.verify.replace('{t2}',t2.toPrecision(4)).replace('{a3}',a3.toPrecision(4))+' <span class="ok">✓</span>';
+  syncSlider(); buildPresets(); drawKepler();
+}
+
+/* ===================== drag ===================== */
+function initDrag(){
+  const cv=document.getElementById('kCanvas'); let dragging=false;
+  const setFromEvent=e=>{ const rect=cv.getBoundingClientRect(), lw=+cv.dataset.lw;
+    const xL=(e.clientX-rect.left)*(lw/rect.width); customA=aFromX(xL); refresh(); };
+  cv.addEventListener('pointerdown', e=>{ dragging=true; try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    setFromEvent(e); e.preventDefault(); });
+  cv.addEventListener('pointermove', e=>{ if(dragging) setFromEvent(e); });
+  cv.addEventListener('pointerup', ()=>{ dragging=false; });
+  cv.addEventListener('pointercancel', ()=>{ dragging=false; });
+}
+
+/* ===================== init ===================== */
+function init(){
+  fitCanvasDPR(document.getElementById('kCanvas'));
+  initDrag();
+  applyLang('he');
+}
+window.addEventListener('resize', ()=>{ fitCanvasDPR(document.getElementById('kCanvas')); refresh(); });
+init();
+</script>
+</body>
+</html>
