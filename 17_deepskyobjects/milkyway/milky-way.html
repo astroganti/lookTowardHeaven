@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שביל החלב — למה פס, ומתי רואים אותו</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#070b14; --glow:rgba(84,168,255,.25); --grid:#22304a;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:64ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:1rem 1.4rem; }
+  .ctrl label{ display:block; font-size:1.06rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+    color:var(--accent); border:1px solid var(--sec-bdr); }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 440px; max-width:600px; }
+  .sidecol{ flex:1 1 320px; }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .ro{ font-size:1.12rem; margin:.3rem 0; }
+  .ro b{ color:var(--accent); }
+  .bortleName{ font-size:1.25rem; font-weight:800; color:var(--accent2); margin-bottom:.3rem; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">שביל החלב — למה פס, ומתי רואים אותו</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctrl">
+        <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
+        <input type="range" id="latSlider" min="-55" max="70" step="1" value="32" oninput="onLat(this.value)">
+        <div class="presets" id="latPresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="timeLbl">סיבוב השמיים: <span class="val" id="timeVal"></span></label>
+        <input type="range" id="timeSlider" min="0" max="359" step="1" value="266" oninput="onTime(this.value)">
+        <div class="presets" id="timePresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="bortleLbl">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
+        <input type="range" id="bortleSlider" min="1" max="9" step="1" value="3" oninput="onBortle(this.value)">
+        <div class="presets" id="bortlePresets"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
+      <div class="cap" id="skyCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="cw"><canvas id="whyCanvas" width="540" height="330"></canvas></div>
+      <div class="cap" id="whyCap"></div>
+      <div class="panel">
+        <div class="bortleName" id="roBortle"></div>
+        <div class="ro" id="roLim"></div>
+        <div class="ro" id="roGC"></div>
+        <div class="ro" id="roMW"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== constants & astronomy ===================== */
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const aNGP=192.85948, dNGP=27.12825, lNCP=122.93192;
+function gal2eq(l,b){
+  const lr=l*D2R, br=b*D2R, dN=dNGP*D2R, lN=lNCP*D2R, aN=aNGP*D2R;
+  const dec=Math.asin(Math.sin(br)*Math.sin(dN)+Math.cos(br)*Math.cos(dN)*Math.cos(lN-lr));
+  const ra=aN+Math.atan2(Math.cos(br)*Math.sin(lN-lr), Math.sin(br)*Math.cos(dN)-Math.cos(br)*Math.sin(dN)*Math.cos(lN-lr));
+  return { ra:((ra*R2D)%360+360)%360, dec:dec*R2D };
+}
+function eq2hor(raDeg,decDeg,latDeg,lstDeg){
+  const H=(lstDeg-raDeg)*D2R, d=decDeg*D2R, phi=latDeg*D2R;
+  const sa=Math.sin(phi)*Math.sin(d)+Math.cos(phi)*Math.cos(d)*Math.cos(H);
+  const alt=Math.asin(Math.max(-1,Math.min(1,sa)));
+  const xh=Math.cos(phi)*Math.sin(d)-Math.sin(phi)*Math.cos(d)*Math.cos(H);
+  const yh=-Math.cos(d)*Math.sin(H);
+  return { alt:alt*R2D, az:((Math.atan2(yh,xh)*R2D)%360+360)%360 };
+}
+
+// Milky Way brightness along galactic longitude (0..~1.4)
+function mwBright(l){
+  let dl=Math.abs(((l+180)%360)-180);              // distance from galactic centre (l=0)
+  const bulge=0.95*Math.exp(-(dl*dl)/(2*32*32));
+  let d80=Math.abs(((l-80+180)%360)-180);          // Cygnus brightening near l=80
+  const cyg=0.28*Math.exp(-(d80*d80)/(2*20*20));
+  let d290=Math.abs(((l-290+180)%360)-180);        // Carina near l=290
+  const car=0.30*Math.exp(-(d290*d290)/(2*22*22));
+  return 0.42+bulge+cyg+car;
+}
+// per-Bortle band visibility multiplier & naked-eye limiting magnitude
+const BAND_MULT=[0,1.0,0.95,0.85,0.62,0.42,0.22,0.09,0.03,0.0];
+const LIM_MAG  =[0,7.8,7.3,6.7,6.2,5.6,5.1,4.6,4.2,4.0];
+
+/* bright stars: RA,Dec(deg), mag, he, en */
+const STARS=[
+  [279.23,38.78,0.0,'וֶגָה','Vega'],[310.36,45.28,1.25,'דֶנֶבּ','Deneb'],[297.70,8.87,0.76,'אַלְטָאיר','Altair'],
+  [247.35,-26.43,1.06,'אַנְטָארֶס','Antares'],[213.92,19.18,-0.05,'ארקטורוס','Arcturus'],[201.30,-11.16,0.98,'ספיקה','Spica'],
+  [79.17,45.99,0.08,'קָפֶּלָה','Capella'],[101.29,-16.72,-1.46,'סיריוס','Sirius'],[78.63,-8.20,0.13,'ריגל','Rigel'],
+  [88.79,7.41,0.42,'בֶּטֶלְגֵיזֶה','Betelgeuse'],[68.98,16.51,0.85,'אַלְדֶבָּרָאן','Aldebaran'],[344.41,-29.62,1.16,'פומלהאוט','Fomalhaut'],
+  [10.13,56.54,2.24,'שֶׁדָאר','Schedar'],[305.56,40.26,2.23,'סָאדְר','Sadr'],[37.95,89.26,1.98,'פולאריס','Polaris'],
+];
+// constellation/landmark labels (RA,Dec, he, en) — drawn when up
+const LABELS=[
+  [266.4,-28.9,'מרכז הגלקסיה','Galactic centre'],
+  [283,-26,'קשת','Sagittarius'],
+  [305,42,'ברבור','Cygnus'],
+  [12,60,'קסיופיאה','Cassiopeia'],
+];
+
+/* ===================== state ===================== */
+let lang='he', lat=32, lst=266, bortle=3, playing=false;
+
+/* ===================== language ===================== */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'שביל החלב — למה פס, ומתי רואים אותו',
+    sub:'אנחנו בתוך דיסקת הגלקסיה השטוחה, ולכן רואים אותה כפס על פני השמיים. שחקו עם קו הרוחב, סיבוב השמיים וזיהום האור (סולם בורטל) וראו מתי וכמה נראה שביל החלב — ובמיוחד מרכז הגלקסיה הבוהק.',
+    latLbl:'קו רוחב:', timeLbl:'סיבוב השמיים:', bortleLbl:'זיהום אור (סולם בורטל):',
+    latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24°N−',-24],['לפלנד 68°',68]],
+    timePresets:[['מרכז הגלקסיה במרום',266],['אנטי-מרכז במרום',86],['▶︎ סיבוב',null]],
+    bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — מרכז עיר',9]],
+    skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקשת הבהירה היא שביל החלב; הנקודה הכתומה היא מרכז הגלקסיה (בקשת). הגדילו את הבורטל — הפס הדהוי נעלם ראשון, ורק גרעין הגלקסיה שורד.',
+    whyCap:'<b>למה פס?</b> הגלקסיה היא דיסקה שטוחה ואנחנו בתוכה. מבט לאורך מישור הדיסקה חוצה המוני כוכבים → פס בהיר; מבט בניצב לדיסקה (אל הקטבים הגלקטיים) פוגש מעט כוכבים → שמיים כהים.',
+    roLimTpl:'כוכב חלש ביותר הנראה בעין: ~מגניטודה <b>{m}</b>',
+    roGCUp:'מרכז הגלקסיה <b>מעל האופק</b> — גובה {a}°',
+    roGCDown:'מרכז הגלקסיה <b>מתחת לאופק</b> (גובה {a}°)',
+    roMW:['שביל החלב כמעט בלתי-נראה','רק גרעין הגלקסיה נראה','שביל החלב נראה היטב','שביל החלב מרהיב — מבנה וענני אבק'],
+    exH:'שביל החלב — פס של אור',
+    exP1:'<span class="k">למה פס?</span> מערכת השמש שוכנת בתוך דיסקה שטוחה של מאות מיליארדי כוכבים. כשמביטים לאורך מישור הדיסקה אנו רואים את אורם המצטבר של אינספור כוכבים רחוקים — פס חלבי; כשמביטים מחוץ למישור (אל הקטבים הגלקטיים) רואים מעט כוכבים, והשמיים כהים.',
+    exP2:'<span class="k">החלק הבהיר</span> ביותר הוא לכיוון מרכז הגלקסיה, בקבוצת קשת. מישראל הוא נמוך באופק (שיא ~29°) ונראה היטב בלילות הקיץ; מקווי רוחב צפוניים מאוד הוא בקושי זורח.',
+    exP3:'<span class="k">זיהום אור</span> הוא האויב הגדול: שביל החלב הוא עצם בעל בהירות-שטח נמוכה. בסולם בורטל 1–2 הוא מרהיב; כבר בבורטל 5 (פרברים) נשאר רק רמז סביב מרכז הגלקסיה; ומבורטל 7 ואילך הוא נעלם כליל.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    sidH:'שעת כוכבים', N:'צ',E:'מז',S:'ד',W:'מע', zenith:'זנית',
+    bnames:['','שמיים אפלים מצוינים','אתר אפל אמיתי','שמי כפר','כפר–פרברים','פרברים','פרברים בהירים','מעבר עיר–פרבר','שמי עיר','מרכז עיר'],
+    whyMany:'הרבה כוכבים → פס בהיר', whyFew:'מעט כוכבים → כהה', whySun:'השמש', whyDisk:'דיסקת הגלקסיה' },
+  en:{ dir:'ltr', lang:'en',
+    title:'The Milky Way — why a band, and when to see it',
+    sub:'We sit inside the flat disk of our galaxy, so we see it as a band across the sky. Play with latitude, the sky’s rotation and light pollution (the Bortle scale) to see when and how much of the Milky Way — especially the bright galactic centre — is visible.',
+    latLbl:'Latitude:', timeLbl:'Sky rotation:', bortleLbl:'Light pollution (Bortle):',
+    latPresets:[['Israel 32°',32],['Equator 0°',0],['Atacama −24°',-24],['Lapland 68°',68]],
+    timePresets:[['Galactic centre high',266],['Anticentre high',86],['▶︎ Rotate',null]],
+    bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city core',9]],
+    skyCap:'<b>The whole sky</b> (zenith at centre, horizon at the rim; north up, east left). The bright arc is the Milky Way; the orange dot is the galactic centre (in Sagittarius). Raise the Bortle value — the faint band fades first, and only the galactic core survives.',
+    whyCap:'<b>Why a band?</b> The galaxy is a flat disk and we are inside it. Looking along the disk plane crosses countless stars → a bright band; looking perpendicular to it (toward the galactic poles) meets few stars → dark sky.',
+    roLimTpl:'Faintest naked-eye star: ~magnitude <b>{m}</b>',
+    roGCUp:'Galactic centre is <b>above the horizon</b> — altitude {a}°',
+    roGCDown:'Galactic centre is <b>below the horizon</b> (altitude {a}°)',
+    roMW:['Milky Way essentially invisible','Only the galactic core shows','Milky Way clearly visible','Milky Way spectacular — structure & dust lanes'],
+    exH:'The Milky Way — a band of light',
+    exP1:'<span class="k">Why a band?</span> The solar system lies inside a flat disk of hundreds of billions of stars. Looking along the plane of the disk we see the combined light of countless distant stars — a milky band; looking out of the plane (toward the galactic poles) we see few stars and a dark sky.',
+    exP2:'<span class="k">The brightest part</span> is toward the galactic centre, in Sagittarius. From Israel it stays low (peak ~29°) and is well seen on summer nights; from far-northern latitudes it barely rises.',
+    exP3:'<span class="k">Light pollution</span> is the great enemy: the Milky Way is a low-surface-brightness object. At Bortle 1–2 it is spectacular; by Bortle 5 (suburban) only a hint around the galactic centre remains; from Bortle 7 up it vanishes entirely.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    sidH:'sidereal time', N:'N',E:'E',S:'S',W:'W', zenith:'zenith',
+    bnames:['','Excellent dark sky','Truly dark site','Rural sky','Rural–suburban','Suburban','Bright suburban','Suburban–urban','City sky','Inner-city'],
+    whyMany:'many stars → bright band', whyFew:'few stars → dark', whySun:'Sun', whyDisk:'galactic disk' },
+};
+
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('latLbl').firstChild.textContent=t.latLbl+' ';
+  document.getElementById('timeLbl').firstChild.textContent=t.timeLbl+' ';
+  document.getElementById('bortleLbl').firstChild.textContent=t.bortleLbl+' ';
+  document.getElementById('skyCap').innerHTML=t.skyCap;
+  document.getElementById('whyCap').innerHTML=t.whyCap;
+  document.getElementById('exH').textContent=t.exH;
+  document.getElementById('exP1').innerHTML=t.exP1;
+  document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('exP3').innerHTML=t.exP3;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  buildPresets(); refresh();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refresh();
+}
+function buildPresets(){
+  const t=T_[lang];
+  const mk=(host,list,fn)=>{ host.innerHTML='';
+    list.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label; b.onclick=()=>fn(val); host.appendChild(b); }); };
+  mk(document.getElementById('latPresets'), t.latPresets, v=>{ document.getElementById('latSlider').value=v; onLat(v); });
+  mk(document.getElementById('timePresets'), t.timePresets, v=>{ if(v===null){ togglePlay(); } else { document.getElementById('timeSlider').value=v; onTime(v); } });
+  mk(document.getElementById('bortlePresets'), t.bortlePresets, v=>{ document.getElementById('bortleSlider').value=v; onBortle(v); });
+}
+function onLat(v){ lat=+v; refresh(); }
+function onTime(v){ lst=+v; refresh(); }
+function onBortle(v){ bortle=+v; refresh(); }
+function togglePlay(){ playing=!playing; }
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.width=lW+'px'; canvas.style.height=lH+'px';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function mix(c1,c2,t){ // hex mix
+  const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const a=p(c1),b=p(c2); return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+}
+
+/* ===================== sky (all-sky fisheye) ===================== */
+function project(alt,az,cx,cy,R){            // -> [x,y] or null if below horizon
+  if(alt<-0.5) return null;
+  const r=(90-alt)/90*R, a=az*D2R;
+  return [cx - r*Math.sin(a), cy - r*Math.cos(a)];   // N up, E left
+}
+function drawSky(){
+  const cv=document.getElementById('skyCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, R=Math.min(W,H)/2-26;
+  const dark=document.body.classList.contains('dark');
+  // sky-glow brightness from Bortle (0..1)
+  const lp=(bortle-1)/8;
+  // sky disk: darker at zenith, lighter at horizon, overall lightened by light pollution
+  const zenColor=dark?'#070b14':'#11203a', horColor=dark?'#0d1a30':'#28406a';
+  const g=c.createRadialGradient(cx,cy,R*0.1,cx,cy,R);
+  const zc=mix(zenColor, '#3a4a63', lp*0.75), hc=mix(horColor, '#6b6450', lp*0.85);
+  g.addColorStop(0,zc); g.addColorStop(1,hc);
+  c.save(); c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.clip();
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+
+  // --- Milky Way band ---
+  c.globalCompositeOperation='lighter';
+  for(let l=0;l<360;l+=1.0){
+    const eqp=gal2eq(l,0), hp=eq2hor(eqp.ra,eqp.dec,lat,lst);
+    if(hp.alt<=0) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    const B=mwBright(l), vis=B*BAND_MULT[bortle];
+    if(vis<=0.015) continue;
+    const horizonFade=Math.min(1,hp.alt/12);          // dim near horizon
+    const a=Math.min(0.5,vis*0.42)*horizonFade;
+    const rad=(9 + 26*Math.max(0,B-0.6))* (R/330);
+    const rg=c.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);
+    const warm=B>1.0?',230,210,255':',255,255,255';   // bulge slightly warm-white
+    rg.addColorStop(0,`rgba(255${B>1.0?',236,214':',255,255'},${a})`);
+    rg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=rg; c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill();
+  }
+  c.globalCompositeOperation='source-over';
+
+  // --- faint star field ---
+  let seed=12345; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const lim=LIM_MAG[bortle];
+  for(let i=0;i<900;i++){
+    const ra=rnd()*360, dec=Math.asin(2*rnd()-1)*R2D, mag=1.5+Math.pow(rnd(),0.6)*6.5;
+    if(mag>lim) continue;
+    const hp=eq2hor(ra,dec,lat,lst); if(hp.alt<=0) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    const a=Math.min(1,(lim-mag)/2.2)*Math.min(1,hp.alt/8);
+    c.fillStyle=`rgba(235,240,255,${0.25+0.6*a})`;
+    c.beginPath(); c.arc(p[0],p[1],0.7+(lim-mag)*0.18,0,2*Math.PI); c.fill();
+  }
+  // --- bright stars ---
+  for(const s of STARS){
+    if(s[2]>lim+0.3) continue;
+    const hp=eq2hor(s[0],s[1],lat,lst); if(hp.alt<=0) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    const rad=2.0+(2.2-Math.min(2.2,s[2]))*1.5;
+    c.fillStyle='#fff'; c.shadowColor='#cfe0ff'; c.shadowBlur=6;
+    c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+    if(s[2]<1.1){ c.fillStyle=cssVar('--note'); c.font='12px sans-serif'; c.textAlign='left'; c.textBaseline='middle';
+      c.fillText(lang==='he'?s[3]:s[4], p[0]+rad+3, p[1]); }
+  }
+  c.restore();
+
+  // --- galactic centre marker ---
+  const gc=gal2eq(0,0), gh=eq2hor(gc.ra,gc.dec,lat,lst);
+  if(gh.alt>0){ const p=project(gh.alt,gh.az,cx,cy,R);
+    if(p){ c.fillStyle='#ff9a3c'; c.shadowColor='#ff9a3c'; c.shadowBlur=12;
+      c.beginPath(); c.arc(p[0],p[1],6,0,2*Math.PI); c.fill(); c.shadowBlur=0; } }
+  // --- landmark labels ---
+  c.fillStyle=cssVar('--accent'); c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  for(const L of LABELS){ const hp=eq2hor(L[0],L[1],lat,lst); if(hp.alt<=2) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    c.fillStyle=(L[2]==='מרכז הגלקסיה')?'#ff9a3c':cssVar('--accent');
+    c.fillText(lang==='he'?L[2]:L[3], p[0], p[1]-8); }
+
+  // --- horizon ring, cardinal points, altitude rings ---
+  c.strokeStyle=cssVar('--note'); c.lineWidth=2; c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.stroke();
+  c.strokeStyle='rgba(150,160,180,.22)'; c.lineWidth=1;
+  [30,60].forEach(al=>{ const rr=(90-al)/90*R; c.beginPath(); c.arc(cx,cy,rr,0,2*Math.PI); c.stroke(); });
+  const t=T_[lang];
+  c.fillStyle=cssVar('--text'); c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText(t.N,cx,cy-R-13); c.fillText(t.S,cx,cy+R+13); c.fillText(t.E,cx-R-13,cy); c.fillText(t.W,cx+R+13,cy);
+  c.fillStyle=cssVar('--note'); c.font='11px sans-serif'; c.fillText('+',cx,cy);
+}
+
+/* ===================== "why a band" inset ===================== */
+function drawWhy(){
+  const cv=document.getElementById('whyCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const note=cssVar('--note'), text=cssVar('--text'), accent=cssVar('--accent'), accent2=cssVar('--accent2');
+  const cx=W*0.46, cy=H*0.56, dw=W*0.40, dh=H*0.085;
+  // galactic disk (edge-on) with central bulge glow
+  const g=c.createLinearGradient(cx-dw,0,cx+dw,0);
+  g.addColorStop(0,'rgba(180,200,255,0)'); g.addColorStop(.5,'rgba(210,220,255,.55)'); g.addColorStop(1,'rgba(180,200,255,0)');
+  c.fillStyle=g; c.beginPath(); c.ellipse(cx,cy,dw,dh,0,0,2*Math.PI); c.fill();
+  const bg=c.createRadialGradient(cx,cy,0,cx,cy,dh*2.4);
+  bg.addColorStop(0,'rgba(255,238,210,.85)'); bg.addColorStop(1,'rgba(255,238,210,0)');
+  c.fillStyle=bg; c.beginPath(); c.arc(cx,cy,dh*2.4,0,2*Math.PI); c.fill();
+  // Sun position (offset out along the disk, to the right)
+  const sx=cx+dw*0.62, sy=cy;
+  // sight line ALONG the plane (toward centre) — many stars
+  c.strokeStyle=accent2; c.lineWidth=2.4; c.setLineDash([]);
+  c.beginPath(); c.moveTo(sx,sy); c.lineTo(cx-dw*0.96,sy); c.stroke();
+  // sight line PERPENDICULAR (up) — few stars
+  c.strokeStyle=accent; c.lineWidth=2.4;
+  c.beginPath(); c.moveTo(sx,sy); c.lineTo(sx,cy-dh*5.2); c.stroke();
+  // Sun
+  c.fillStyle='#ffce54'; c.beginPath(); c.arc(sx,sy,5,0,2*Math.PI); c.fill();
+  const t=T_[lang];
+  c.fillStyle=text; c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.whySun, sx, sy+8);
+  c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textBaseline='bottom';
+  c.fillText(t.whyMany, (sx+cx-dw)/2, sy-7);
+  c.fillStyle=accent; c.textAlign=lang==='he'?'right':'left'; c.textBaseline='middle';
+  c.fillText(t.whyFew, sx+(lang==='he'?-8:8), cy-dh*3.2);
+  c.fillStyle=note; c.font='12px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.whyDisk, cx, cy+dh+6);
+}
+
+/* ===================== readout ===================== */
+function refresh(){
+  drawSky(); drawWhy();
+  const t=T_[lang];
+  document.getElementById('latVal').textContent=Math.abs(lat)+'°'+(lat<0?' S':' N');
+  document.getElementById('timeVal').textContent=(lst/15).toFixed(1)+'h '+t.sidH;
+  document.getElementById('bortleVal').textContent=bortle;
+  document.getElementById('roBortle').textContent='Bortle '+bortle+' — '+t.bnames[bortle];
+  document.getElementById('roLim').innerHTML=t.roLimTpl.replace('{m}',LIM_MAG[bortle].toFixed(1));
+  const gc=gal2eq(0,0), gh=eq2hor(gc.ra,gc.dec,lat,lst);
+  document.getElementById('roGC').innerHTML=(gh.alt>0?t.roGCUp:t.roGCDown).replace('{a}',gh.alt.toFixed(0));
+  const mw=t.roMW[ bortle<=2?3 : bortle<=4?2 : bortle<=6?1 : 0 ];
+  document.getElementById('roMW').textContent='🌌 '+mw;
+}
+
+/* ===================== loop ===================== */
+let lastTS=null;
+function loop(ts){
+  const dt=lastTS!==null?(ts-lastTS)/1000:0; lastTS=ts;
+  if(playing){ lst=(lst+dt*12)%360; document.getElementById('timeSlider').value=Math.round(lst); refresh(); }
+  requestAnimationFrame(loop);
+}
+
+/* ===================== init ===================== */
+function init(){
+  ['skyCanvas','whyCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  applyLang('he');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', ()=>{ ['skyCanvas','whyCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); refresh(); });
+init();
+</script>
+</body>
+</html>
