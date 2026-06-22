@@ -251,47 +251,59 @@ function drawSky(){
   c.textAlign='center'; c.textBaseline='top'; c.fillText(t.lAxis, x0+w/2, y0+h+19);
 }
 
-/* ===================== bird's-eye (top-down) view ===================== */
+/* ===================== bird's-eye (top-down) view — centred on the galactic centre ===================== */
 function drawTop(){
   const cv=document.getElementById('topCanvas'), c=cv.getContext('2d');
   const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
   const note=cssVar('--note'), grid=cssVar('--grid'), text=cssVar('--text'), accent=cssVar('--accent'), accent2=cssVar('--accent2');
-  const sunX=W*0.20, cy=H*0.52, kpc= (W*0.74)/46;        // ~ -8..+38 kpc across
-  const SX=x=> sunX + x*kpc, SY=y=> cy - y*kpc;
   const cen=centroid();
-  // faint range rings from the Sun
-  c.strokeStyle=grid; c.lineWidth=1;
-  for(let r=5;r<=30;r+=5){ c.beginPath(); c.arc(sunX,cy,r*kpc,0,2*Math.PI); c.stroke(); }
-  c.fillStyle=note; c.font='11px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
-  for(let r=10;r<=30;r+=10){ c.fillText(r+' kpc', sunX, cy-r*kpc+12); }
-  // galactic-centre direction arrow (toward +X = l=0)
-  c.strokeStyle=accent2; c.lineWidth=2; c.beginPath(); c.moveTo(sunX,cy); c.lineTo(W-20,cy); c.stroke();
-  c.fillStyle=accent2; c.font='bold 14px sans-serif'; c.textAlign='right'; c.textBaseline='bottom';
-  c.fillText(lang==='he'?'כיוון מרכז הגלקסיה (קשת) →':'→ toward galactic centre (Sagittarius)', W-20, cy-6);
-  // reveal: halo + centroid + offset
+  const cxC=W*0.58, cyC=H*0.52, kpc=(H*0.40)/16;     // view centred on the cluster centroid
+  const SX=x=> cxC + (x-cen.x)*kpc, SY=y=> cyC - (y-cen.y)*kpc;
+  const wand=document.getElementById('wandChk').checked;
+  const sunPx=[SX(0),SY(0)];
+  // galactocentric range rings (centred on the cluster centre)
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='11px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  for(let r=5;r<=25;r+=5){ c.beginPath(); c.arc(cxC,cyC,r*kpc,0,2*Math.PI); c.stroke(); if(r%10===0) c.fillText(r+' kpc',cxC,cyC-r*kpc+13); }
+  // density glow — overlapping clusters near the centre light up (additive)
+  c.globalCompositeOperation='lighter';
+  for(const g of GC){ if(g[5]) continue; const p=xyz(g), x=SX(p[0]), y=SY(p[1]);
+    const rad=2.6*kpc, rg=c.createRadialGradient(x,y,0,x,y,rad);
+    rg.addColorStop(0,'rgba(255,196,120,0.11)'); rg.addColorStop(1,'rgba(255,196,120,0)');
+    c.fillStyle=rg; c.beginPath(); c.arc(x,y,rad,0,2*Math.PI); c.fill(); }
+  c.globalCompositeOperation='source-over';
+  // reveal: halo + Sun→centre offset
   if(revealed){
-    c.fillStyle='rgba(255,154,60,.07)'; c.beginPath(); c.arc(SX(cen.x),SY(cen.y), 13*kpc, 0,2*Math.PI); c.fill();
-    c.strokeStyle='rgba(255,154,60,.5)'; c.setLineDash([6,5]); c.lineWidth=1.5; c.beginPath(); c.arc(SX(cen.x),SY(cen.y), 13*kpc,0,2*Math.PI); c.stroke(); c.setLineDash([]);
-    c.strokeStyle=accent2; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(sunX,cy); c.lineTo(SX(cen.x),SY(cen.y)); c.stroke(); c.setLineDash([]);
-    c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
-    c.fillText('~'+cen.dist.toFixed(1)+' kpc', (sunX+SX(cen.x))/2, cy-7);
+    c.strokeStyle='rgba(255,154,60,.45)'; c.setLineDash([6,5]); c.lineWidth=1.5;
+    c.beginPath(); c.arc(cxC,cyC,14*kpc,0,2*Math.PI); c.stroke(); c.setLineDash([]);
+    c.strokeStyle=accent2; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(sunPx[0],sunPx[1]); c.lineTo(cxC,cyC); c.stroke(); c.setLineDash([]);
+    c.fillStyle=accent2; c.font='bold 14px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+    c.fillText('~'+cen.dist.toFixed(1)+' kpc', (sunPx[0]+cxC)/2, Math.max(sunPx[1],cyC)+5);
   }
-  // clusters
-  for(const g of GC){ if(g[5] && !document.getElementById('wandChk').checked) continue;
+  // clusters (off-screen ones — the distant wanderers — drawn as edge markers)
+  for(const g of GC){ if(g[5] && !wand) continue;
     const p=xyz(g), x=SX(p[0]), y=SY(p[1]);
-    if(x<6||x>W-6||y<6||y>H-6) continue;
+    if(x<10||x>W-10||y<10||y>H-10){
+      if(g[5]){ const ex=Math.max(14,Math.min(W-14,x)), ey=Math.max(14,Math.min(H-14,y));
+        c.strokeStyle=distColor(g[3]); c.lineWidth=2; c.beginPath(); c.arc(ex,ey,5,0,2*Math.PI); c.stroke();
+        c.fillStyle=note; c.font='11px sans-serif'; c.textAlign=ex<W/2?'left':'right'; c.textBaseline='middle';
+        c.fillText(g[0]+' ('+g[3]+' kpc)', ex+(ex<W/2?9:-9), ey); }
+      continue;
+    }
     c.fillStyle=distColor(g[3]); c.beginPath(); c.arc(x,y,g[4]?5:3.6,0,2*Math.PI); c.fill();
     if(g[4]){ c.fillStyle=text; c.font='12px sans-serif'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(g[0], x+6, y); }
   }
-  // centroid star (on reveal)
-  if(revealed){ const x=SX(cen.x), y=SY(cen.y);
-    c.fillStyle='#ff7b2c'; c.shadowColor='#ff7b2c'; c.shadowBlur=14;
-    star(c,x,y,9); c.shadowBlur=0;
-    c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
-    c.fillText(T_[lang].centre, x, y+11); }
-  // Sun (always, drawn last so it's on top)
-  c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=12; c.beginPath(); c.arc(sunX,cy,7,0,2*Math.PI); c.fill(); c.shadowBlur=0;
-  c.fillStyle=text; c.font='bold 14px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(T_[lang].sun, sunX, cy+11);
+  // galactic-centre marker (on reveal — the cloud is centred here)
+  if(revealed){
+    c.fillStyle='#ff7b2c'; c.shadowColor='#ff7b2c'; c.shadowBlur=15; star(c,cxC,cyC,11); c.shadowBlur=0;
+    c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='bottom'; c.fillText(T_[lang].centre,cxC,cyC-16);
+  } else {
+    // before reveal: just hint the direction toward Sagittarius
+    c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(lang==='he'?'(כיוון מרכז הגלקסיה — קשת)':'(toward the galactic centre — Sagittarius)', cxC, 22);
+  }
+  // Sun (drawn last, on top)
+  c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=12; c.beginPath(); c.arc(sunPx[0],sunPx[1],7,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font='bold 14px sans-serif'; c.textAlign='right'; c.textBaseline='middle'; c.fillText(T_[lang].sun, sunPx[0]-11, sunPx[1]);
 }
 function star(c,x,y,r){ c.save(); c.translate(x,y); c.beginPath();
   for(let i=0;i<10;i++){ const a=Math.PI/2+i*Math.PI/5, rr=i%2?r*0.42:r; c.lineTo(Math.cos(a)*rr,-Math.sin(a)*rr); }
