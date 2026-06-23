@@ -74,6 +74,10 @@
   <div class="cw"><canvas id="topCanvas" width="1040" height="560"></canvas></div>
   <div class="cap" id="topCap"></div>
 
+  <div class="sidehead" id="sideHead" style="font-size:1.12rem;font-weight:700;margin:.4rem .1rem .5rem;color:var(--accent)"></div>
+  <div class="cw"><canvas id="sideCanvas" width="1040" height="440"></canvas></div>
+  <div class="cap" id="sideCap"></div>
+
   <div class="panel">
     <div class="ro" id="roN"></div>
     <div class="ro" id="roFrac"></div>
@@ -142,7 +146,10 @@ const T_={
     h2top:'② מבט-על — והגילוי',
     revealOn:'🔭 מצא את המרכז', revealOff:'↺ הסתר',
     wandTxt:'הצג נדודי-הילה רחוקים (NGC 2419, Pal 3/4)',
-    topCap:'<b>מבט-על על הגלקסיה</b> — מיקומם התלת-ממדי של הצבירים (לפי מרחקם), במבט מלמעלה על מישור הגלקסיה. השמש משמאל; כיוון מרכז הגלקסיה ימינה. לחצו «מצא את המרכז» כדי לסמן את מרכז הענן — זהו מרכז הגלקסיה, והשמש רחוקה ממנו.',
+    topCap:'<b>מבט-על על הגלקסיה</b> — מיקומם התלת-ממדי של הצבירים (לפי מרחקם), במבט מלמעלה על מישור הגלקסיה. הענן מרוכז סביב מרכז הגלקסיה, והשמש (צהובה) יושבת הרחק מהמרכז, בשוליו. לחצו «מצא את המרכז» כדי לסמן את מרכזו ולמדוד את המרחק.',
+    sideHead:'מבט מהצד — הגלקסיה מקצה',
+    sideCap:'<b>מבט מהצד</b> (קצה הגלקסיה): הדיסקה הדקה והזרועות משתרעות לצדדים, עם גרעין עבה במרכז — שם בוהק שביל החלב. השמש שוכנת בתוך מישור הדיסקה, הרחק מהמרכז. לעומת זאת הצבירים הכדוריים פזורים הרבה מעל ומתחת לדיסקה — הם יוצרים הילה כדורית העוטפת את כל הגלקסיה. כחול=קרוב, כתום=רחוק.',
+    sCore:'גרעין', sDisk:'דיסקה / זרועות', sHalo:'הילה כדורית (צבירים)',
     roN:'מספר הצבירים במדגם: <b>{n}</b>',
     roFrac:'<b>{p}%</b> מהם נמצאים בחצי-הכדור של מרכז הגלקסיה (|l|&lt;90°)',
     roCentre:'מרכז מערכת הצבירים: <span class="big">~{d} kpc</span> בכיוון קשת (≈ {kly} אלף שנות אור) — מרכז הגלקסיה. השמש רחוקה ממנו.',
@@ -161,7 +168,10 @@ const T_={
     h2top:'② Bird’s-eye view — the reveal',
     revealOn:'🔭 Find the centre', revealOff:'↺ Hide',
     wandTxt:'Show distant halo wanderers (NGC 2419, Pal 3/4)',
-    topCap:'<b>Bird’s-eye view of the Galaxy</b> — the clusters’ 3-D positions (from their distances), looking down on the galactic plane. The Sun is at left; the galactic-centre direction is to the right. Press “Find the centre” to mark the centre of the cloud — that is the galactic centre, and the Sun is far from it.',
+    topCap:'<b>Bird’s-eye view of the Galaxy</b> — the clusters’ 3-D positions (from their distances), looking down on the galactic plane. The cloud is concentrated around the galactic centre, and the Sun (yellow) sits far out at its edge. Press “Find the centre” to mark the centre and measure the distance.',
+    sideHead:'Side view — the Galaxy edge-on',
+    sideCap:'<b>Side view</b> (the Galaxy edge-on): the thin disk and spiral arms stretch out to the sides, with a thick bulge at the centre — where the Milky Way glows brightest. The Sun lies within the disk plane, far from the centre. The globular clusters, by contrast, are scattered well above and below the disk — they form a spherical halo wrapping the whole Galaxy. Blue = near, orange = far.',
+    sCore:'bulge', sDisk:'disk / arms', sHalo:'spherical halo (clusters)',
     roN:'Clusters in the sample: <b>{n}</b>',
     roFrac:'<b>{p}%</b> lie in the galactic-centre hemisphere (|l|&lt;90°)',
     roCentre:'Centre of the cluster system: <span class="big">~{d} kpc</span> toward Sagittarius (≈ {kly} thousand light-years) — the galactic centre. The Sun is far from it.',
@@ -185,6 +195,8 @@ function applyLang(l){
   document.getElementById('h2top').textContent=t.h2top;
   document.getElementById('wandTxt').textContent=t.wandTxt;
   document.getElementById('topCap').innerHTML=t.topCap;
+  document.getElementById('sideHead').textContent=t.sideHead;
+  document.getElementById('sideCap').innerHTML=t.sideCap;
   document.getElementById('exH').textContent=t.exH;
   document.getElementById('exP1').innerHTML=t.exP1;
   document.getElementById('exP2').innerHTML=t.exP2;
@@ -309,9 +321,52 @@ function star(c,x,y,r){ c.save(); c.translate(x,y); c.beginPath();
   for(let i=0;i<10;i++){ const a=Math.PI/2+i*Math.PI/5, rr=i%2?r*0.42:r; c.lineTo(Math.cos(a)*rr,-Math.sin(a)*rr); }
   c.closePath(); c.fill(); c.restore(); }
 
+/* ===================== side view (edge-on) ===================== */
+function drawSide(){
+  const cv=document.getElementById('sideCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
+  const note=cssVar('--note'), text=cssVar('--text'), accent2=cssVar('--accent2');
+  const cen=centroid(), cxC=W/2, cyC=H*0.5, kpc=(H*0.42)/15;       // ~±15 kpc vertical, true aspect
+  const SX=x=> cxC+(x-cen.x)*kpc, SZ=z=> cyC - z*kpc;
+  const wand=document.getElementById('wandChk').checked;
+  // spherical-halo hint
+  c.fillStyle='rgba(120,140,200,.05)'; c.beginPath(); c.arc(cxC,cyC,14*kpc,0,2*Math.PI); c.fill();
+  // disk + arms (thin lens, fading at the edges)
+  const diskR=15*kpc, dg=c.createLinearGradient(cxC-diskR,0,cxC+diskR,0);
+  dg.addColorStop(0,'rgba(150,180,255,0)'); dg.addColorStop(.5,'rgba(175,200,255,.55)'); dg.addColorStop(1,'rgba(150,180,255,0)');
+  c.fillStyle=dg; c.beginPath(); c.ellipse(cxC,cyC,diskR,0.5*kpc,0,0,2*Math.PI); c.fill();
+  // central bulge / core
+  c.save(); c.translate(cxC,cyC); c.scale(1,0.6);
+  const bg=c.createRadialGradient(0,0,0,0,0,3.4*kpc);
+  bg.addColorStop(0,'rgba(255,234,185,.92)'); bg.addColorStop(.55,'rgba(255,221,150,.45)'); bg.addColorStop(1,'rgba(255,221,150,0)');
+  c.fillStyle=bg; c.beginPath(); c.arc(0,0,3.4*kpc,0,2*Math.PI); c.fill(); c.restore();
+  // clusters (above & below the disk)
+  for(const g of GC){ if(g[5] && !wand) continue;
+    const p=xyz(g), x=SX(p[0]), z=SZ(p[2]);
+    if(x<10||x>W-10||z<10||z>H-10){
+      if(g[5]){ const ex=Math.max(14,Math.min(W-14,x)), ez=Math.max(14,Math.min(H-14,z));
+        c.strokeStyle=distColor(g[3]); c.lineWidth=2; c.beginPath(); c.arc(ex,ez,5,0,2*Math.PI); c.stroke();
+        c.fillStyle=note; c.font='11px sans-serif'; c.textAlign=ex<W/2?'left':'right'; c.textBaseline='middle';
+        c.fillText(g[0], ex+(ex<W/2?9:-9), ez); }
+      continue;
+    }
+    c.fillStyle=distColor(g[3]); c.beginPath(); c.arc(x,z,g[4]?5:3.6,0,2*Math.PI); c.fill();
+    if(g[4]){ c.fillStyle=text; c.font='12px sans-serif'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(g[0], x+6, z); }
+  }
+  // labels
+  const t=T_[lang];
+  c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.sCore, cxC, SZ(0)+3.0*kpc+4);
+  c.fillStyle=note; c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(t.sDisk, SX(cen.x)+11*kpc, cyC-0.5*kpc-2);
+  c.textAlign='center'; c.textBaseline='top'; c.fillText(t.sHalo, cxC, 8);
+  // Sun in the disk plane
+  const sx=SX(0), sz=SZ(0);
+  c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=12; c.beginPath(); c.arc(sx,sz,7,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font='bold 14px sans-serif'; c.textAlign='right'; c.textBaseline='bottom'; c.fillText(t.sun, sx-9, sz-5);
+}
+
 /* ===================== readout ===================== */
 function redraw(){
-  drawSky(); drawTop();
+  drawSky(); drawTop(); drawSide();
   const t=T_[lang], cen=centroid();
   const all=GC.filter(g=>!g[5]);
   const toward=all.filter(g=>Math.abs(((g[1]+180)%360)-180)<90).length;
@@ -322,10 +377,10 @@ function redraw(){
 
 /* ===================== init ===================== */
 function init(){
-  ['skyCanvas','topCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  ['skyCanvas','topCanvas','sideCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
   applyLang('he');
 }
-window.addEventListener('resize', ()=>{ ['skyCanvas','topCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); redraw(); });
+window.addEventListener('resize', ()=>{ ['skyCanvas','topCanvas','sideCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); redraw(); });
 init();
 </script>
 </body>
