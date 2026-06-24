@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אור הזודיאק — קונוס לאורך המלקה</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#070b14; --grid:#22304a;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
+    transition:background .3s,color .3s; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:66ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem; border:1px solid var(--accent);
+    background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:1rem 1.4rem; }
+  .ctrl label{ display:block; font-size:1.06rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent; color:var(--accent); border:1px solid var(--sec-bdr); }
+  .presets button.active{ background:var(--accent); color:var(--btn-txt); }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 440px; max-width:600px; }
+  .sidecol{ flex:1 1 320px; }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .ro{ font-size:1.12rem; margin:.3rem 0; } .ro b{ color:var(--accent); }
+  .verdict{ font-size:1.22rem; font-weight:800; color:var(--accent2); margin-bottom:.3rem; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">אור הזודיאק — קונוס לאורך המלקה</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctrl">
+        <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
+        <input type="range" id="latSlider" min="-55" max="70" step="1" value="32" oninput="onLat(this.value)">
+        <div class="presets" id="latPresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <input type="range" id="dateSlider" min="0" max="364" step="1" value="70" oninput="onDate(this.value)">
+        <div class="presets" id="datePresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="whenLbl">שעת הצפייה:</label>
+        <div class="presets" id="whenPresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="bortleLbl">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
+        <input type="range" id="bortleSlider" min="1" max="9" step="1" value="3" oninput="onBortle(this.value)">
+        <div class="presets" id="bortlePresets"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
+      <div class="cap" id="skyCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="cw"><canvas id="whyCanvas" width="540" height="360"></canvas></div>
+      <div class="cap" id="whyCap"></div>
+      <div class="panel">
+        <div class="verdict" id="roVerdict"></div>
+        <div class="ro" id="roAngle"></div>
+        <div class="ro" id="roSeason"></div>
+        <div class="ro" id="roLP"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== constants & astronomy ===================== */
+const D2R=Math.PI/180, R2D=180/Math.PI, EPS=23.44*D2R;
+const aNGP=192.85948, dNGP=27.12825, lNCP=122.93192;
+function gal2eq(l,b){
+  const lr=l*D2R, br=b*D2R, dN=dNGP*D2R, lN=lNCP*D2R, aN=aNGP*D2R;
+  const dec=Math.asin(Math.sin(br)*Math.sin(dN)+Math.cos(br)*Math.cos(dN)*Math.cos(lN-lr));
+  const ra=aN+Math.atan2(Math.cos(br)*Math.sin(lN-lr), Math.sin(br)*Math.cos(dN)-Math.cos(br)*Math.sin(dN)*Math.cos(lN-lr));
+  return { ra:((ra*R2D)%360+360)%360, dec:dec*R2D };
+}
+function ecl2eq(lamDeg,betDeg){
+  const l=lamDeg*D2R, b=betDeg*D2R;
+  const dec=Math.asin(Math.sin(b)*Math.cos(EPS)+Math.cos(b)*Math.sin(EPS)*Math.sin(l));
+  const ra=Math.atan2(Math.cos(b)*Math.sin(l)*Math.cos(EPS)-Math.sin(b)*Math.sin(EPS), Math.cos(b)*Math.cos(l));
+  return { ra:((ra*R2D)%360+360)%360, dec:dec*R2D };
+}
+function eq2gal(raDeg,decDeg){
+  const a=raDeg*D2R, d=decDeg*D2R, dN=dNGP*D2R, aN=aNGP*D2R, lN=lNCP*D2R;
+  const b=Math.asin(Math.sin(d)*Math.sin(dN)+Math.cos(d)*Math.cos(dN)*Math.cos(a-aN));
+  const l=lN-Math.atan2(Math.cos(d)*Math.sin(a-aN), Math.sin(d)*Math.cos(dN)-Math.cos(d)*Math.sin(dN)*Math.cos(a-aN));
+  return { l:((l*R2D)%360+360)%360, b:b*R2D };
+}
+function eq2hor(raDeg,decDeg,latDeg,lstDeg){
+  const H=(lstDeg-raDeg)*D2R, d=decDeg*D2R, phi=latDeg*D2R;
+  const sa=Math.sin(phi)*Math.sin(d)+Math.cos(phi)*Math.cos(d)*Math.cos(H);
+  const alt=Math.asin(Math.max(-1,Math.min(1,sa)));
+  const xh=Math.cos(phi)*Math.sin(d)-Math.sin(phi)*Math.cos(d)*Math.cos(H);
+  const yh=-Math.cos(d)*Math.sin(H);
+  return { alt:alt*R2D, az:((Math.atan2(yh,xh)*R2D)%360+360)%360 };
+}
+function sunLon(doy){ return (((doy-79.5)/365.25*360)%360+360)%360; }   // 0° at vernal equinox (~Mar 20)
+function sunRADec(lamDeg){ const l=lamDeg*D2R;
+  return { ra:((Math.atan2(Math.cos(EPS)*Math.sin(l),Math.cos(l))*R2D)%360+360)%360,
+           dec:Math.asin(Math.sin(EPS)*Math.sin(l))*R2D }; }
+/* local sidereal time so the Sun sits h0° below the horizon (evening: W, morning: E) */
+function obsLST(latDeg,sun,h0Deg,evening){
+  const phi=latDeg*D2R, d=sun.dec*D2R;
+  let c=(Math.sin(h0Deg*D2R)-Math.sin(phi)*Math.sin(d))/(Math.cos(phi)*Math.cos(d));
+  let noNight=false; if(c<-1){ c=-1; noNight=true; } if(c>1) c=1;
+  const H0=Math.acos(c)*R2D;
+  return { lst:(((evening?sun.ra+H0:sun.ra-H0)%360)+360)%360, noNight };
+}
+/* Milky Way brightness along galactic longitude */
+function mwBright(l){
+  let dl=Math.abs(((l+180)%360)-180);
+  const bulge=0.95*Math.exp(-(dl*dl)/(2*32*32));
+  let d80=Math.abs(((l-80+180)%360)-180);  const cyg=0.28*Math.exp(-(d80*d80)/(2*20*20));
+  let d290=Math.abs(((l-290+180)%360)-180); const car=0.30*Math.exp(-(d290*d290)/(2*22*22));
+  return 0.42+bulge+cyg+car;
+}
+/* zodiacal-light surface brightness in the Sun-centred ecliptic frame.
+   dl = helioecliptic longitude offset from Sun, beta = ecliptic latitude (deg) */
+function angFromSun(dl,beta){ return Math.acos(Math.max(-1,Math.min(1,Math.cos(beta*D2R)*Math.cos(dl*D2R))))*R2D; }
+function zodiBright(dl,beta){
+  const e=angFromSun(dl,beta);
+  if(e<28) return 0;                                   // lost in the Sun's twilight glare
+  const cone=Math.exp(-(e-28)/52)*Math.exp(-(beta*beta)/(2*15*15));   // the cone, hugging the ecliptic
+  const geg=0.13*Math.exp(-((e-180)*(e-180))/(2*15*15))*Math.exp(-(beta*beta)/(2*11*11)); // gegenschein
+  return cone+geg;
+}
+/* per-Bortle visibility multipliers — zodiacal light fades sooner than the Milky Way */
+const ZODI_MULT=[0, 1.0, 0.82, 0.55, 0.28, 0.10, 0.02, 0, 0, 0];
+const BAND_MULT=[0, 1.0, 0.95, 0.85, 0.62, 0.42, 0.22, 0.09, 0.03, 0.0];
+
+/* bright stars: RA,Dec(deg), mag, he, en */
+const STARS=[
+  [279.23,38.78,0.0,'וֶגָה','Vega'],[310.36,45.28,1.25,'דֶנֶבּ','Deneb'],[297.70,8.87,0.76,'אַלְטָאיר','Altair'],
+  [247.35,-26.43,1.06,'אַנְטָארֶס','Antares'],[213.92,19.18,-0.05,'ארקטורוס','Arcturus'],[201.30,-11.16,0.98,'ספיקה','Spica'],
+  [79.17,45.99,0.08,'קָפֶּלָה','Capella'],[101.29,-16.72,-1.46,'סיריוס','Sirius'],[78.63,-8.20,0.13,'ריגל','Rigel'],
+  [88.79,7.41,0.42,'בֶּטֶלְגֵיזֶה','Betelgeuse'],[68.98,16.51,0.85,'אַלְדֶבָּרָאן','Aldebaran'],[344.41,-29.62,1.16,'פומלהאוט','Fomalhaut'],
+];
+
+/* ===================== state ===================== */
+let lang='he', lat=32, doy=70, bortle=3, evening=true;
+
+/* ===================== language ===================== */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'אור הזודיאק — קונוס לאורך המלקה',
+    sub:'אור הזודיאק הוא אור שמש המתפזר מאבק בין-פלנטרי בתוך מישור מערכת השמש — ולכן הוא מופיע כקונוס חיוור לאורך המלקה, ולא לאורך שביל החלב. השוו את מקומו ובהירותו לשביל החלב (הבהיר בהרבה), וגלו מתי הוא נראה היטב.',
+    latLbl:'קו רוחב:', dateLbl:'תאריך:', whenLbl:'שעת הצפייה:', bortleLbl:'זיהום אור (סולם בורטל):',
+    latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24°−',-24],['סקוטלנד 57°',57]],
+    datePresets:[['שוויון אביב',79],['היפוך קיץ',172],['שוויון סתיו',265],['היפוך חורף',355]],
+    whenPresets:[['🌆 ערב (אחרי שקיעה)',true],['🌅 בוקר (לפני זריחה)',false]],
+    bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — עיר',9]],
+    skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקו המקווקו הוא <b>המלקה</b>; הקונוס הקרמי החיוור לאורכה הוא <b>אור הזודיאק</b>, הבוקע מנקודת השמש שמתחת לאופק. הקשת הלבנה־כחלחלה הבהירה בהרבה היא <b>שביל החלב</b> — שימו לב שהוא חוצה את המלקה בזווית.',
+    whyCap:'<b>מתי נראה?</b> אור הזודיאק נמוך וצמוד למלקה. כשהמלקה <b>זקופה</b> מול האופק (אביב בערב, סתיו בבוקר) הקונוס מתרומם גבוה ונראה היטב; כשהיא <b>שטוחה</b> הוא נבלע באופק. כשהפס הכחלחל של <b>שביל החלב</b> חוצה את הקונוס — קל לבלבל ביניהם.',
+    roVNeed:'דרוש שמיים חשוכים', roVGood:'תנאי גובה מצוינים', roVOk:'נראה — בינוני', roVPoor:'נמוך — קשה לראות', roVNo:'המלקה מתחת לאופק',
+    roAngleTpl:'זווית המלקה לאופק: <b>{a}°</b> ({az})',
+    roSeasonTpl:'{date} · אורך השמש על המלקה ≈ <b>{lam}°</b>',
+    roLPTpl:'בורטל {b}: אור הזודיאק {z}; שביל החלב {m}',
+    zStrong:'בולט', zFaint:'חיוור', zGone:'נעלם', mStrong:'מרהיב', mCore:'רק הגרעין', mGone:'דהוי',
+    exH:'אור הזודיאק — האבק של מערכת השמש',
+    exP1:'<span class="k">אור הזודיאק</span> הוא אור שמש המוחזר מגרגרי אבק זעירים השוכנים במישור מערכת השמש (מישור המלקה). מכיוון שהאבק מרוכז במישור הזה, האור מופיע כ<span class="k">קונוס</span> משולש חיוור הנמתח כלפי מעלה מנקודת השמש שמתחת לאופק — תמיד <span class="k">לאורך המלקה</span>, נתיב השמש והכוכבים.',
+    exP2:'<span class="k">לא לבלבל עם שביל החלב!</span> שביל החלב עוקב אחר מישור הגלקסיה, מעגל גדול <span class="k">אחר</span> בשמיים, והוא בהיר בהרבה — בעוד אור הזודיאק הוא בעל בהירות-שטח נמוכה ונראה רק מאתר חשוך מאוד (בורטל 1–4), ללא ירח. שני המעגלים חוצים זה את זה, וזו דרך טובה להבחין ביניהם.',
+    exP3:'<span class="k">מתי?</span> הקונוס נמוך וצמוד למלקה, ולכן נראה רק כשהמלקה זקופה מול האופק: מקווי רוחב צפוניים — בערב סביב <span class="k">שוויון האביב</span> (במערב) ובבוקר סביב <span class="k">שוויון הסתיו</span> (במזרח). סמוך לקו המשווה המלקה תמיד תלולה, ואור הזודיאק נראה כל השנה.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    N:'צ',E:'מז',S:'ד',W:'מע', zodi:'אור הזודיאק', mw:'שביל החלב', ecl:'המלקה', sun:'☉ שמש',
+    months:['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],
+    whyHoriz:'אופק', whySteep:'מלקה זקופה → קונוס גבוה', whyFlat:'מלקה שטוחה → נבלע',
+    mwCross:'⚠ שביל החלב חוצה כאן' },
+  en:{ dir:'ltr', lang:'en',
+    title:'Zodiacal Light — a cone along the ecliptic',
+    sub:'The zodiacal light is sunlight scattered by interplanetary dust lying in the plane of the solar system — so it appears as a faint cone along the ecliptic, not along the Milky Way. Compare its place and brightness with the (far brighter) Milky Way, and find when it shows well.',
+    latLbl:'Latitude:', dateLbl:'Date:', whenLbl:'Time of viewing:', bortleLbl:'Light pollution (Bortle):',
+    latPresets:[['Israel 32°',32],['Equator 0°',0],['Atacama −24°',-24],['Scotland 57°',57]],
+    datePresets:[['Vernal eq',79],['Summer sol',172],['Autumn eq',265],['Winter sol',355]],
+    whenPresets:[['🌆 Evening (after dusk)',true],['🌅 Morning (before dawn)',false]],
+    bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city',9]],
+    skyCap:'<b>The whole sky</b> (zenith at centre, horizon at the rim; north up, east left). The dashed line is the <b>ecliptic</b>; the faint cream cone along it is the <b>zodiacal light</b>, rising from the Sun\'s point below the horizon. The much brighter bluish-white arc is the <b>Milky Way</b> — note that it crosses the ecliptic at an angle.',
+    whyCap:'<b>When is it visible?</b> The zodiacal light is low and hugs the ecliptic. When the ecliptic stands <b>steeply</b> to the horizon (spring evening, autumn morning) the cone rises high and shows well; when it lies <b>flat</b> it is lost in the horizon. When the bluish <b>Milky Way</b> band crosses the cone, the two are easy to confuse.',
+    roVNeed:'needs a dark sky', roVGood:'excellent elevation', roVOk:'visible — moderate', roVPoor:'low — hard to see', roVNo:'ecliptic below horizon',
+    roAngleTpl:'Ecliptic-to-horizon angle: <b>{a}°</b> ({az})',
+    roSeasonTpl:'{date} · Sun\'s ecliptic longitude ≈ <b>{lam}°</b>',
+    roLPTpl:'Bortle {b}: zodiacal light {z}; Milky Way {m}',
+    zStrong:'prominent', zFaint:'faint', zGone:'gone', mStrong:'spectacular', mCore:'core only', mGone:'washed out',
+    exH:'Zodiacal light — the dust of the solar system',
+    exP1:'The <span class="k">zodiacal light</span> is sunlight reflected from tiny dust grains that lie in the plane of the solar system (the plane of the ecliptic). Because the dust concentrates in that plane, the light appears as a faint triangular <span class="k">cone</span> reaching up from the Sun\'s point below the horizon — always <span class="k">along the ecliptic</span>, the path of the Sun and planets.',
+    exP2:'<span class="k">Don\'t confuse it with the Milky Way!</span> The Milky Way follows the galactic plane — a <span class="k">different</span> great circle on the sky — and it is far brighter, while the zodiacal light is a low-surface-brightness glow seen only from a very dark site (Bortle 1–4) with no Moon. The two circles cross each other, which is a good way to tell them apart.',
+    exP3:'<span class="k">When?</span> The cone is low and hugs the ecliptic, so it shows only when the ecliptic stands steeply to the horizon: from northern latitudes that means the evening around the <span class="k">vernal equinox</span> (in the west) and the morning around the <span class="k">autumnal equinox</span> (in the east). Near the equator the ecliptic is always steep, so the zodiacal light is visible year-round.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    N:'N',E:'E',S:'S',W:'W', zodi:'zodiacal light', mw:'Milky Way', ecl:'ecliptic', sun:'☉ Sun',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    whyHoriz:'horizon', whySteep:'steep ecliptic → tall cone', whyFlat:'flat ecliptic → lost',
+    mwCross:'⚠ Milky Way crosses here' },
+};
+
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('latLbl').firstChild.textContent=t.latLbl+' ';
+  document.getElementById('dateLbl').firstChild.textContent=t.dateLbl+' ';
+  document.getElementById('whenLbl').textContent=t.whenLbl;
+  document.getElementById('bortleLbl').firstChild.textContent=t.bortleLbl+' ';
+  document.getElementById('skyCap').innerHTML=t.skyCap;
+  document.getElementById('whyCap').innerHTML=t.whyCap;
+  document.getElementById('exH').textContent=t.exH;
+  document.getElementById('exP1').innerHTML=t.exP1;
+  document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('exP3').innerHTML=t.exP3;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  buildPresets(); refresh();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refresh();
+}
+function buildPresets(){
+  const t=T_[lang];
+  const mk=(host,list,fn,act)=>{ host.innerHTML='';
+    list.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label;
+      if(act&&act(val)) b.classList.add('active'); b.onclick=()=>fn(val); host.appendChild(b); }); };
+  mk(document.getElementById('latPresets'), t.latPresets, v=>{ document.getElementById('latSlider').value=v; onLat(v); });
+  mk(document.getElementById('datePresets'), t.datePresets, v=>{ document.getElementById('dateSlider').value=v; onDate(v); });
+  mk(document.getElementById('whenPresets'), t.whenPresets, v=>{ evening=v; refresh(); }, v=>v===evening);
+  mk(document.getElementById('bortlePresets'), t.bortlePresets, v=>{ document.getElementById('bortleSlider').value=v; onBortle(v); });
+}
+function onLat(v){ lat=+v; refresh(); }
+function onDate(v){ doy=+v; refresh(); }
+function onBortle(v){ bortle=+v; refresh(); }
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);   // CSS keeps it responsive
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function mix(c1,c2,t){
+  const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const a=p(c1),b=p(c2); return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+}
+
+/* ===================== current geometry ===================== */
+function geom(){
+  const lam=sunLon(doy), sun=sunRADec(lam);
+  const o=obsLST(lat,sun,-18,evening);
+  return { lam, sun, lst:o.lst, noNight:o.noNight };
+}
+/* base of the cone + ecliptic-to-horizon angle (deg, magnitude) */
+function eclAngle(lam,lst){
+  let base=null;
+  for(let dl=-179;dl<=179;dl+=1){
+    const e=ecl2eq(lam+dl,0), h=eq2hor(e.ra,e.dec,lat,lst);
+    if(h.alt>0.3 && h.alt<7 && (!base||Math.abs(dl)<Math.abs(base.dl))) base={dl,az:h.az,alt:h.alt};
+  }
+  if(!base) return null;
+  const dir=base.dl>=0?1:-1;
+  const e1=ecl2eq(lam+base.dl,0), h1=eq2hor(e1.ra,e1.dec,lat,lst);
+  const e2=ecl2eq(lam+base.dl+dir*12,0), h2=eq2hor(e2.ra,e2.dec,lat,lst);
+  let dAz=Math.abs(((h2.az-h1.az+540)%360)-180);
+  return { angle:Math.abs(Math.atan2(h2.alt-h1.alt,dAz)*R2D), az:base.az };
+}
+
+/* ===================== sky (all-sky fisheye) ===================== */
+function project(alt,az,cx,cy,R){
+  if(alt<-0.5) return null;
+  const r=(90-alt)/90*R, a=az*D2R;
+  return [cx - r*Math.sin(a), cy - r*Math.cos(a)];   // N up, E left
+}
+function drawSky(){
+  const cv=document.getElementById('skyCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, R=Math.min(W,H)/2-26;
+  const dark=document.body.classList.contains('dark');
+  const g=geom(), lst=g.lst, lam=g.lam;
+  const lp=(bortle-1)/8;
+  const zenColor=dark?'#070b14':'#11203a', horColor=dark?'#0d1a30':'#28406a';
+  const gr=c.createRadialGradient(cx,cy,R*0.1,cx,cy,R);
+  gr.addColorStop(0,mix(zenColor,'#3a4a63',lp*0.75)); gr.addColorStop(1,mix(horColor,'#6b6450',lp*0.85));
+  c.save(); c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.clip();
+  c.fillStyle=gr; c.fillRect(0,0,W,H);
+
+  // --- Milky Way band (bright reference) ---
+  c.globalCompositeOperation='lighter';
+  for(let l=0;l<360;l+=1.0){
+    const eqp=gal2eq(l,0), hp=eq2hor(eqp.ra,eqp.dec,lat,lst); if(hp.alt<=0) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    const B=mwBright(l), vis=B*BAND_MULT[bortle]; if(vis<=0.015) continue;
+    const hf=Math.min(1,hp.alt/12), a=Math.min(0.5,vis*0.42)*hf;
+    const rad=(9+26*Math.max(0,B-0.6))*(R/330);
+    const rg=c.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);
+    rg.addColorStop(0,`rgba(${B>1.0?'255,236,224':'214,226,255'},${a})`); rg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=rg; c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill();
+  }
+  // --- zodiacal light cone (along the ecliptic, fainter) ---
+  for(let dl=-180;dl<180;dl+=2){
+    for(let beta=-45;beta<=45;beta+=3){
+      const B=zodiBright(dl,beta)*ZODI_MULT[bortle]; if(B<=0.02) continue;
+      const e=ecl2eq(lam+dl,beta), hp=eq2hor(e.ra,e.dec,lat,lst); if(hp.alt<=0) continue;
+      const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+      const hf=Math.min(1,hp.alt/7), a=Math.min(0.22,B*0.26)*hf; if(a<0.01) continue;
+      const rad=10*(R/330);
+      const rg=c.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);
+      rg.addColorStop(0,`rgba(255,244,222,${a})`); rg.addColorStop(1,'rgba(255,244,222,0)');
+      c.fillStyle=rg; c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill();
+    }
+  }
+  c.globalCompositeOperation='source-over';
+
+  // --- faint star field ---
+  let seed=12345; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const LIM=[0,7.8,7.3,6.7,6.2,5.6,5.1,4.6,4.2,4.0][bortle];
+  for(let i=0;i<900;i++){
+    const ra=rnd()*360, dec=Math.asin(2*rnd()-1)*R2D, mag=1.5+Math.pow(rnd(),0.6)*6.5; if(mag>LIM) continue;
+    const hp=eq2hor(ra,dec,lat,lst); if(hp.alt<=0) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    const a=Math.min(1,(LIM-mag)/2.2)*Math.min(1,hp.alt/8);
+    c.fillStyle=`rgba(235,240,255,${0.25+0.6*a})`;
+    c.beginPath(); c.arc(p[0],p[1],0.7+(LIM-mag)*0.18,0,2*Math.PI); c.fill();
+  }
+  for(const s of STARS){ if(s[2]>LIM+0.3) continue;
+    const hp=eq2hor(s[0],s[1],lat,lst); if(hp.alt<=0) continue;
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+    const rad=2.0+(2.2-Math.min(2.2,s[2]))*1.5;
+    c.fillStyle='#fff'; c.shadowColor='#cfe0ff'; c.shadowBlur=6;
+    c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  }
+
+  // --- ecliptic line (dashed) ---
+  c.strokeStyle=dark?'rgba(255,206,140,0.7)':'rgba(190,120,30,0.8)'; c.lineWidth=1.6; c.setLineDash([6,5]);
+  c.beginPath(); let pen=false;
+  for(let lam2=0;lam2<=360;lam2+=1){
+    const e=ecl2eq(lam2,0), hp=eq2hor(e.ra,e.dec,lat,lst);
+    if(hp.alt<0){ pen=false; continue; }
+    const p=project(hp.alt,hp.az,cx,cy,R); if(!p){ pen=false; continue; }
+    if(!pen){ c.moveTo(p[0],p[1]); pen=true; } else c.lineTo(p[0],p[1]);
+  }
+  c.stroke(); c.setLineDash([]);
+  c.restore();
+
+  // --- Sun marker at its azimuth on the rim (below horizon) ---
+  const t=T_[lang];
+  const sh=eq2hor(g.sun.ra,g.sun.dec,lat,lst);   // alt ≈ -18
+  const sunAz=sh.az, sa=sunAz*D2R;
+  const sxr=cx-(R+4)*Math.sin(sa), syr=cy-(R+4)*Math.cos(sa);
+  c.fillStyle='#ffce54'; c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText('☉', sxr, syr);
+
+  // --- labels for the two glows ---
+  const ca=eclAngle(lam,lst);
+  if(ca){ // zodiacal-light label near a mid-cone point
+    for(let dl=35; dl<=70; dl+=5){
+      for(const s of [1,-1]){
+        const e=ecl2eq(lam+s*dl,8), hp=eq2hor(e.ra,e.dec,lat,lst);
+        if(hp.alt>6 && zodiBright(s*dl,0)*ZODI_MULT[bortle]>0.08){
+          const p=project(hp.alt,hp.az,cx,cy,R);
+          if(p){ c.fillStyle=dark?'#ffe9c2':'#9a5a00'; c.font='bold 13px sans-serif'; c.textAlign='center';
+            c.fillText(t.zodi, p[0], p[1]); dl=999; break; }
+        }
+      }
+    }
+  }
+  // Milky Way label near galactic centre if up
+  const gcp=gal2eq(40,0), gch=eq2hor(gcp.ra,gcp.dec,lat,lst);
+  if(gch.alt>10 && BAND_MULT[bortle]>0.1){ const p=project(gch.alt,gch.az,cx,cy,R);
+    if(p){ c.fillStyle=dark?'#dce6ff':'#26407a'; c.font='bold 13px sans-serif'; c.textAlign='center'; c.fillText(t.mw, p[0], p[1]); } }
+
+  // --- horizon ring, cardinal points, altitude rings ---
+  c.strokeStyle=cssVar('--note'); c.lineWidth=2; c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.stroke();
+  c.strokeStyle='rgba(150,160,180,.22)'; c.lineWidth=1;
+  [30,60].forEach(al=>{ const rr=(90-al)/90*R; c.beginPath(); c.arc(cx,cy,rr,0,2*Math.PI); c.stroke(); });
+  c.fillStyle=cssVar('--text'); c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText(t.N,cx,cy-R-13); c.fillText(t.S,cx,cy+R+13); c.fillText(t.E,cx-R-13,cy); c.fillText(t.W,cx+R+13,cy);
+}
+
+/* ===================== "when is it visible" inset (horizon view) ===================== */
+function drawWhy(){
+  const cv=document.getElementById('whyCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
+  const dark=document.body.classList.contains('dark'), t=T_[lang];
+  const g=geom(), ca=eclAngle(g.lam,g.lst);
+  // sky + ground
+  c.fillStyle=dark?'#0a1426':'#1a2b4a'; c.fillRect(0,0,W,H);
+  const horizY=H*0.78;
+  c.fillStyle=dark?'#05080f':'#0c1322'; c.fillRect(0,horizY,W,H-horizY);
+  // twilight glow at the base (where the Sun is below horizon)
+  const baseX=W*0.5;
+  const tg=c.createRadialGradient(baseX,horizY,2,baseX,horizY,W*0.34);
+  tg.addColorStop(0,'rgba(255,170,90,0.5)'); tg.addColorStop(1,'rgba(255,170,90,0)');
+  c.fillStyle=tg; c.fillRect(0,0,W,horizY);
+  // horizon line
+  c.strokeStyle=cssVar('--note'); c.lineWidth=1.5; c.beginPath(); c.moveTo(0,horizY); c.lineTo(W,horizY); c.stroke();
+  c.fillStyle=cssVar('--note'); c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillText(t.whyHoriz, 6, horizY-4);
+
+  const ang=ca?ca.angle:8;
+  const angR=ang*D2R, len=H*0.92, dirX=1;     // draw cone leaning up-right
+  const ex=baseX+dirX*len*Math.cos(angR), ey=horizY-len*Math.sin(angR);
+  // ecliptic line
+  c.strokeStyle=dark?'rgba(255,206,140,0.85)':'rgba(190,120,30,0.9)'; c.lineWidth=1.6; c.setLineDash([6,5]);
+  c.beginPath(); c.moveTo(baseX,horizY); c.lineTo(ex,ey); c.stroke(); c.setLineDash([]);
+  // zodiacal cone (triangle hugging the ecliptic), brighter when steeper & darker sky
+  const visK=Math.max(0,Math.min(1,(ang-18)/55))*Math.max(0,1-(bortle-1)/6);
+  const half=W*0.045;
+  const nx=-Math.sin(angR)*dirX, ny=-Math.cos(angR);   // perpendicular to ecliptic
+  const cg=c.createLinearGradient(baseX,horizY,ex,ey);
+  cg.addColorStop(0,`rgba(255,240,214,${0.10+0.55*visK})`); cg.addColorStop(1,'rgba(255,240,214,0)');
+  c.fillStyle=cg; c.beginPath();
+  c.moveTo(baseX-nx*half,horizY-ny*half); c.lineTo(baseX+nx*half,horizY+ny*half); c.lineTo(ex,ey); c.closePath(); c.fill();
+
+  // --- Milky Way painted ONTO the cone, only when the galactic plane actually lies on it ---
+  let mwOnCone=false;
+  if(ca && BAND_MULT[bortle]>0.1){
+    // find the cone ecliptic point closest to the galactic plane (b_gal ≈ 0)
+    let cr=null;
+    for(let dl=-110;dl<=110;dl+=2){
+      if(angFromSun(dl,0)<28) continue;                 // only within the cone (away from the Sun)
+      const e=ecl2eq(g.lam+dl,0), h=eq2hor(e.ra,e.dec,lat,g.lst); if(h.alt<3) continue;
+      const gb=eq2gal(e.ra,e.dec);
+      if(!cr || Math.abs(gb.b)<Math.abs(cr.b)) cr={dl,alt:h.alt,b:gb.b,l:gb.l};
+    }
+    if(cr && Math.abs(cr.b)<14){                         // band half-width ~14° → it overlaps the cone
+      const ALTREF=68, f=Math.max(0.05,Math.min(1,cr.alt/ALTREF));
+      const px=baseX+f*(ex-baseX), py=horizY+f*(ey-horizY);
+      const ox=px+nx*(cr.b*1.6), oy=py+ny*(cr.b*1.6);    // small sideways offset by residual b_gal
+      // crossing angle (sky position angles of the two great circles at the crossing)
+      const hp=(ra,dec)=>eq2hor(ra,dec,lat,g.lst);
+      const paOf=(p1,p2)=>{ const daz=((p2.az-p1.az+540)%360)-180; return Math.atan2(p2.alt-p1.alt, daz*Math.cos(p1.alt*D2R)); };
+      const ea=ecl2eq(g.lam+cr.dl,0), eb=ecl2eq(g.lam+cr.dl+1,0);
+      const ma=gal2eq(cr.l,0), mb=gal2eq(cr.l+1,0);
+      let dPA=paOf(hp(ea.ra,ea.dec),hp(eb.ra,eb.dec)) - paOf(hp(ma.ra,ma.dec),hp(mb.ra,mb.dec));
+      let mag=Math.abs(dPA); if(mag>Math.PI/2) mag=Math.PI-mag;      // 0..90°
+      mag=Math.max(0.6,Math.min(1.35,mag));                          // keep a visible crossing
+      const thetaP=Math.atan2(ey-horizY, ex-baseX);                  // pillar screen direction
+      const thetaM=thetaP + (dPA<0?-mag:mag);
+      const dxm=Math.cos(thetaM), dym=Math.sin(thetaM), pxn=-dym, pyn=dxm, Llen=H*0.42;
+      const Bmw=Math.min(0.7, mwBright(cr.l)*BAND_MULT[bortle]*0.8);
+      c.save(); c.globalCompositeOperation='lighter';
+      for(let w=-7;w<=7;w++){ const aa=Bmw*Math.exp(-(w*w)/(2*3.0*3.0));
+        c.strokeStyle=`rgba(216,226,255,${aa})`; c.lineWidth=2;
+        c.beginPath(); c.moveTo(ox-dxm*Llen+pxn*w, oy-dym*Llen+pyn*w); c.lineTo(ox+dxm*Llen+pxn*w, oy+dym*Llen+pyn*w); c.stroke(); }
+      c.restore();
+      c.fillStyle=dark?'#dce6ff':'#26407a'; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText(t.mw, ox+dxm*Llen*0.62, oy+dym*Llen*0.62);
+      mwOnCone=true;
+    }
+  }
+
+  // Sun below horizon
+  c.fillStyle='#ffce54'; c.beginPath(); c.arc(baseX,horizY+14,6,0,2*Math.PI); c.fill();
+  c.fillStyle=cssVar('--text'); c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.sun, baseX, horizY+22);
+  // angle arc + label
+  c.strokeStyle=cssVar('--accent'); c.lineWidth=1.4; c.beginPath(); c.arc(baseX,horizY,30,-angR,0); c.stroke();
+  c.fillStyle=cssVar('--accent'); c.font='bold 14px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillText(ca?(Math.round(ang)+'°'):'—', baseX+34, horizY-6);
+  c.fillStyle=dark?'#ffe9c2':'#9a5a00'; c.font='bold 13px sans-serif'; c.textAlign='center';
+  if(ca){ c.save(); c.translate((baseX+ex)/2,(horizY+ey)/2); c.rotate(-angR*dirX);
+    c.fillText(ang>=50?t.whySteep:(ang>=30?'':t.whyFlat), 0, -half-6); c.restore(); }
+  // interference note
+  if(mwOnCone){ c.fillStyle=cssVar('--accent2'); c.font='bold 13px sans-serif';
+    c.textAlign=lang==='he'?'right':'left'; c.textBaseline='top';
+    c.fillText(t.mwCross, lang==='he'?W-8:8, 6); }
+}
+
+/* ===================== readout ===================== */
+function refresh(){
+  drawSky(); drawWhy();
+  const t=T_[lang], g=geom(), ca=eclAngle(g.lam,g.lst);
+  document.getElementById('latVal').textContent=Math.abs(lat)+'°'+(lat<0?' S':' N');
+  // date label
+  const md=doyToMonthDay(doy);
+  document.getElementById('dateVal').textContent=md.d+' '+t.months[md.m];
+  document.getElementById('bortleVal').textContent=bortle;
+  // verdict
+  let v;
+  if(!ca) v=t.roVNo;
+  else if(bortle>=6) v=t.roVNeed;
+  else if(ca.angle>=55) v=t.roVGood;
+  else if(ca.angle>=33) v=t.roVOk;
+  else v=t.roVPoor;
+  document.getElementById('roVerdict').textContent=v;
+  document.getElementById('roAngle').innerHTML=ca
+    ? t.roAngleTpl.replace('{a}',Math.round(ca.angle)).replace('{az}',azName(ca.az))
+    : '—';
+  document.getElementById('roSeason').innerHTML=t.roSeasonTpl
+    .replace('{date}', (evening?t.whenPresets[0][0]:t.whenPresets[1][0]))
+    .replace('{lam}', Math.round(g.lam));
+  const zi=bortle<=2?t.zStrong:bortle<=4?t.zFaint:t.zGone;
+  const mi=bortle<=2?t.mStrong:bortle<=6?t.mCore:t.mGone;
+  document.getElementById('roLP').innerHTML=t.roLPTpl.replace('{b}',bortle).replace('{z}',zi).replace('{m}',mi);
+}
+function azName(az){ const t=T_[lang];
+  const dirs=[t.N,t.E,t.S,t.W]; const i=Math.round(az/90)%4; return dirs[i]; }
+function doyToMonthDay(d){ const cum=[0,31,59,90,120,151,181,212,243,273,304,334,365];
+  for(let m=0;m<12;m++){ if(d<cum[m+1]) return {m, d:d-cum[m]+1}; } return {m:11,d:31}; }
+
+/* ===================== init ===================== */
+function init(){
+  ['skyCanvas','whyCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  applyLang('he');
+}
+window.addEventListener('resize', ()=>{ ['skyCanvas','whyCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); refresh(); });
+init();
+</script>
+</body>
+</html>
