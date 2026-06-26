@@ -4,21 +4,38 @@ Interactive simulations and tools accompanying the Hebrew-language observational
 
 **GitHub:** [gadieid/lookTowardHeaven](https://github.com/gadieid/lookTowardHeaven)
 
+All simulations are bilingual (Hebrew primary, English toggle), framework-free HTML5 Canvas, with dark (screen) and light (print) themes.
+
 ---
 
 ## Simulations & Interactive Tools
 
+### Ch 02 — From the Sources
+| File | Description |
+|------|-------------|
+| [from-the-sources.html](02_fromthesources/from-the-sources.html) | Curated Jewish textual sources on astronomy, with a three-way language selector |
+
+### Ch 03 — Introduction
+| File | Description |
+|------|-------------|
+| [nightfall.html](03_introduction/nightfall.html) | Asimov's "Nightfall" six-sun Lagash system — orrery + sky chart with a rare eclipse |
+
+### Ch 04 — A Bit of Geometry
+| File | Description |
+|------|-------------|
+| [hand-measure.html](04_abitofgeometry/hand-measure.html) | Your hand as a protractor — draggable gestures (1°–20°) over accurate sky scenes, with a similar-triangles geometry panel |
+
 ### Ch 05 — A Bit of Optics
 | File | Description |
 |------|-------------|
-| [sky-optics.html](05_abitofoptics/sky-optics.html) | Interactive optical principles — refraction, lenses, and the eye |
+| [sky-optics.html](05_abitofoptics/sky-optics.html) | Optical phenomena — reflection, refraction, dispersion, diffraction, interference |
 | [polarization.html](05_abitofoptics/polarization.html) | Visualizes light polarization and how polarizing filters work |
 
 ### Ch 06 — Atmosphere
 | File | Description |
 |------|-------------|
 | [rainbow-geometry.html](06_atmosphere/rainbow/rainbow-geometry.html) | Ray-tracing simulation showing how rainbows form inside a raindrop |
-| [reflection-vs-reflected.html](06_atmosphere/rainbow/reflection-vs-reflected.html) | Compares primary and secondary rainbow geometry |
+| [reflection-vs-reflected.html](06_atmosphere/rainbow/reflection-vs-reflected.html) | Compares primary and secondary (anti-solar) rainbow geometry |
 | [create_cyanometer.html](06_atmosphere/thebluesky/create_cyanometer.html) | Digital cyanometer for estimating sky-blue intensity |
 
 ### Ch 07 — The Celestial Sphere
@@ -28,47 +45,89 @@ Interactive simulations and tools accompanying the Hebrew-language observational
 | [greek_alphabet.html](07_thecelestialsphere/greek_alphabet.html) | Reference page for Greek letters used in star designations |
 | [greek_letters_games.html](07_thecelestialsphere/greek_letters_games.html) | Quiz game for learning the Greek alphabet used in astronomy |
 
+### Ch 08 — Motion of the Celestial Sphere
+| File | Description |
+|------|-------------|
+| [sky-rotation.html](08_motionofthecelestialsphere/sky-rotation.html) | Diurnal motion — all-sky fisheye + flat-horizon panorama, latitude slider, circumpolar trails, side-view celestial sphere |
+
 ### Ch 09 — Constellations
 | File | Description |
 |------|-------------|
-| [constellationsquiz/index.html](09_constellations/constellationsquiz/index.html) | Identify constellation shapes on a star map — three difficulty levels |
-| [planisphere/index.html](09_constellations/planisphere/index.html) | Interactive planisphere showing the night sky for any date and latitude |
+| [constellationsquiz/index.html](09_constellations/constellationsquiz/index.html) | Identify constellation shapes on a star map — multiple difficulty levels |
+| [planisphere/index.html](09_constellations/planisphere/index.html) | Curated links page of planisphere resources |
 
 ### Ch 10 — From the Lower Atmosphere to the Moon
 | File | Description |
 |------|-------------|
 | [meteors/meteors.html](10_fromtheloweratmospheretothemoon/meteors/meteors.html) | Animated meteor shower simulation with adjustable radiant and rate |
-| [meteors/sporadic.html](10_fromtheloweratmospheretothemoon/meteors/sporadic.html) | Sporadic meteor background rate visualizer |
-| [meteors/scale.html](10_fromtheloweratmospheretothemoon/meteors/scale.html) | Scale comparison of meteor sizes and heights in the atmosphere |
-| [meteors/terminology.html](10_fromtheloweratmospheretothemoon/meteors/terminology.html) | Illustrated glossary of meteor and meteorite terms |
+| [meteors/sporadic.html](10_fromtheloweratmospheretothemoon/meteors/sporadic.html) | Sporadic vs shower meteors visualizer |
+| [meteors/scale.html](10_fromtheloweratmospheretothemoon/meteors/scale.html) | Scale comparison of meteor sizes and brightness |
+| [meteors/terminology.html](10_fromtheloweratmospheretothemoon/meteors/terminology.html) | Meteoroid → meteor → meteorite terminology illustrated |
+| [meteors/shower-speeds.html](10_fromtheloweratmospheretothemoon/meteors/shower-speeds.html) | Why showers are fast or slow — Earth-orbit vs debris-stream crossing angle, with five real-shower presets |
+| [meteors/meteor-brightness.html](10_fromtheloweratmospheretothemoon/meteors/meteor-brightness.html) | What makes a meteor bright — speed & size sliders, material→colour, live magnitude over an animated sky |
 
 ### Ch 11 — The Moon
 | File | Description |
 |------|-------------|
-| [moon-phases.html](11_themoon/changingappearance/moon-phases.html) | Draggable orbital diagram linked to a live Moon phase disc with terminator |
-| [orange-moon.html](11_themoon/orangemoonandthemoonillusion/orange-moon.html) | Simulates the orange Moon near the horizon with atmospheric reddening |
-| [moon_size_simulation.html](11_themoon/sizeofthemoon/moon_size_simulation.html) | Demonstrates the Moon-illusion: why the Moon looks larger near the horizon |
+| [moon-phases.html](11_themoon/changingappearance/moon-phases.html) | Draggable orbital diagram linked to a live Moon-phase disc with terminator |
+| [orange-moon.html](11_themoon/orangemoonandthemoonillusion/orange-moon.html) | The orange Moon near the horizon — atmospheric reddening and the Moon illusion |
+| [moon_size_simulation.html](11_themoon/sizeofthemoon/moon_size_simulation.html) | Orbital simulation of the Moon's changing apparent size |
 | [moon_features_game.html](11_themoon/surfacefeatures/moon_features_game.html) | Click-to-identify game for craters and maria using real LRO photography |
-| [crater_size_sim.html](11_themoon/surfacefeatures/crater_size_sim.html) | Compares lunar crater sizes to familiar Earth landmarks |
-| [librations.html](11_themoon/librations/librations.html) | Animates lunar libration using the real LRO photo shifting east–west and north–south, with geometry panels explaining each cause |
-| [moon-monthly-motion.html](11_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html) | Zodiac-wheel + side-view showing the Moon racing the full ecliptic in 27 days while the Sun takes a year — the same path, 13× faster |
+| [crater_size_sim.html](11_themoon/surfacefeatures/crater_size_sim.html) | Compares lunar and Earth crater sizes |
+| [librations.html](11_themoon/librations/librations.html) | Animates lunar libration on a real LRO photo, with geometry panels explaining each cause |
+| [moon-monthly-motion.html](11_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html) | Zodiac wheel + side view of the Moon racing the full ecliptic in 27 days |
 
 ### Ch 12 — The Sun
 | File | Description |
 |------|-------------|
-| [seasons-simulation.html](12_thesun/seasons/seasons-simulation.html) | Dual-view (orbital + observer) simulation of how Earth's axial tilt drives the seasons |
+| [seasons-simulation.html](12_thesun/seasons/seasons-simulation.html) | Dual-view (orbital + observer) simulation of how axial tilt drives the seasons |
 | [fusion_and_structure.html](12_thesun/structureregionsandprocesses/fusion_and_structure.html) | Illustrated explainer of the Sun's internal structure, regions, and energy processes |
+| [sunrise-sunset-eot.html](12_thesun/sunriseandsunset/sunrise-sunset-eot.html) | Equation of time & perihelion — why earliest/latest sunrise & sunset shift away from the solstices; EoT curve and analemma |
+| [twilight.html](12_thesun/twilight/twilight.html) | Twilight length vs season & latitude — annual twilight-band chart + single-day Sun-altitude curve; midnight sun, polar night, white nights |
+
+### Ch 13 — Eclipses
+| File | Description |
+|------|-------------|
+| [saros.html](13_eclipses/saros/saros.html) | The Saros cycle and how it predicts eclipses |
+| [saros_lunar.html](13_eclipses/saros/saros_lunar.html) | Journey through Saros 122 — a lunar-eclipse series |
+| [saros_solar.html](13_eclipses/saros/saros_solar.html) | Journey through Saros 145 — a solar-eclipse series |
 
 ### Ch 14 — Solar System
 | File | Description |
 |------|-------------|
-| [orbital-periods-distances.html](14_solarsystem/planets/orbital-periods-distances.html) | Two animated orreries with bilingual labels, synced time scale, and presentation mode |
-| [retrograde-motion.html](14_solarsystem/retrogrademotion/retrograde-motion.html) | Shows why superior planets appear to reverse direction as Earth overtakes them |
+| [orbital-periods-distances.html](14_solarsystem/planets/orbital-periods-distances.html) | Two animated orreries with synced time scale, Kepler data table, and presentation mode |
+| [mars-earth-distance.html](14_solarsystem/planets/mars-earth-distance.html) | Earth–Mars distance over time — Keplerian orbits, real oppositions 1950–2070, light-travel time |
+| [kepler-laws.html](14_solarsystem/planetarymotion/kepler-laws.html) | Kepler's three laws as interactive panels — ellipse focus, equal areas, and the T²=a³ graph |
+| [retrograde-motion.html](14_solarsystem/retrogrademotion/retrograde-motion.html) | Why superior planets appear to reverse direction as Earth overtakes them |
+| [venus-mercury-phases.html](14_solarsystem/venusandmercury/venus-mercury-phases.html) | Phases and maximum elongation of the inferior planets, with an elongation bar |
+
+### Ch 15 — Far Beyond the Sun
+| File | Description |
+|------|-------------|
+| [beyond-the-sun.html](15_farbeyondthesun/beyond-the-sun.html) | Three modes — a light-travel journey Sun→Proxima, a scale model of distances, and a parallax demo defining the parsec |
 
 ### Ch 16 — Stars
 | File | Description |
 |------|-------------|
 | [findingtimeusingstars/index.html](16_stars/findingtimeusingstars/index.html) | "Big Dipper Clock" — use circumpolar star positions to estimate the time of night |
+| [double-stars.html](16_stars/doublestars/double-stars.html) | Double-star systems and how they orbit |
+| [star-colors-trails.html](16_stars/starcolorsandstartrails/star-colors-trails.html) | Star colours (blackbody temperature) and star trails |
+| [variable-stars.html](16_stars/variablestars/variable-stars.html) | Variable-star light curves |
+
+### Ch 17 — Deep Sky Objects
+| File | Description |
+|------|-------------|
+| [open-cluster-age.html](17_deepskyobjects/clusters/openclusters/open-cluster-age.html) | Reading an open cluster's age from star colour — appearance reddens with age beside an H-R diagram with a sliding main-sequence turnoff |
+| [shapley-globulars.html](17_deepskyobjects/clusters/globularclusters/shapley-globulars.html) | Shapley's globular clusters — sky map, bird's-eye reveal, and edge-on view showing the Sun is off-centre in the Galaxy |
+| [milky-way.html](17_deepskyobjects/milkyway/milky-way.html) | The Milky Way as an all-sky band, with latitude, sky-rotation, and Bortle light-pollution controls |
+| [zodiacal-light.html](17_deepskyobjects/zodiacallight/zodiacal-light.html) | The zodiacal-light cone along the ecliptic vs the brighter Milky Way band — season, time, and Bortle controls |
+
+### Ch 19 — Extra Material
+*Not part of the book — simulations on subjects outside the book's chapters.*
+
+| File | Description |
+|------|-------------|
+| [moon-trajectories.html](19_extramaterial/moon-trajectories.html) | Five ways to fly from Earth to the Moon — direct (Luna 2), Apollo free-return, phasing loops (Beresheet / Chandrayaan-3), low-energy ballistic transfer (Hiten / GRAIL / CAPSTONE), and ion spiral (SMART-1) — animated, with a transit-time-vs-propellant trade chart and per-mission data |
 
 ---
 
@@ -78,11 +137,16 @@ One directory per chapter; each simulation lives in a named sub-directory alongs
 
 ```
 lookTowardHeaven/
+├── 02_fromthesources/
+├── 03_introduction/
+├── 04_abitofgeometry/
 ├── 05_abitofoptics/
 ├── 06_atmosphere/
 │   ├── rainbow/
 │   └── thebluesky/
 ├── 07_thecelestialsphere/
+│   └── guidelinesandtipsforskyviewing/
+├── 08_motionofthecelestialsphere/
 ├── 09_constellations/
 │   ├── constellationsquiz/
 │   └── planisphere/
@@ -97,12 +161,29 @@ lookTowardHeaven/
 │   └── surfacefeatures/
 ├── 12_thesun/
 │   ├── seasons/
-│   └── structureregionsandprocesses/
+│   ├── structureregionsandprocesses/
+│   ├── sunriseandsunset/
+│   └── twilight/
+├── 13_eclipses/
+│   └── saros/
 ├── 14_solarsystem/
+│   ├── planetarymotion/
 │   ├── planets/
-│   └── retrogrademotion/
-└── 16_stars/
-    └── findingtimeusingstars/
+│   ├── retrogrademotion/
+│   └── venusandmercury/
+├── 15_farbeyondthesun/
+├── 16_stars/
+│   ├── doublestars/
+│   ├── findingtimeusingstars/
+│   ├── starcolorsandstartrails/
+│   └── variablestars/
+├── 17_deepskyobjects/
+│   ├── clusters/
+│   │   ├── globularclusters/
+│   │   └── openclusters/
+│   ├── milkyway/
+│   └── zodiacallight/
+└── 19_extramaterial/        # not part of the book
 ```
 
 ## Technology Stack
