@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מסלולים אל הירח — מהיר ויקר עד איטי וחסכוני</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#05080f; --grid:#1b2740;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
+    transition:background .3s,color .3s; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:70ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem; border:1px solid var(--accent);
+    background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+
+  .trajsel{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.2rem; }
+  .trajsel button{ font-size:1.04rem; padding:.45rem .8rem; background:transparent; color:var(--text);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; }
+  .trajsel button .nm{ font-weight:700; }
+  .trajsel button .bd{ font-size:.86rem; color:var(--note); }
+  .trajsel button.active{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .trajsel button.active .bd{ color:var(--btn-txt); opacity:.85; }
+
+  .playrow{ display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
+  .playrow .spd{ flex:1 1 220px; min-width:200px; }
+  .playrow .spd label{ font-size:1.02rem; font-weight:600; display:block; margin-bottom:.2rem; }
+  .playrow input[type=range]{ width:100%; accent-color:var(--accent); }
+  .clock{ font-size:1.15rem; font-weight:700; color:var(--accent); white-space:nowrap; }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 460px; max-width:780px; }
+  .sidecol{ flex:1 1 320px; min-width:300px; }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .mdata{ font-size:1.06rem; }
+  .mdata h3{ font-size:1.18rem; color:var(--accent2); margin-bottom:.4rem; }
+  .mdata .row{ margin:.22rem 0; } .mdata .row b{ color:var(--accent); }
+  .pc{ display:flex; gap:.8rem; flex-wrap:wrap; margin-top:.5rem; }
+  .pc div{ flex:1 1 130px; } .pc .h{ font-weight:700; margin-bottom:.15rem; }
+  .pc ul{ margin:0; padding-inline-start:1.1rem; font-size:1.0rem; color:var(--note); }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">מסלולים אל הירח</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="trajsel" id="trajSel"></div>
+    <div class="playrow">
+      <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()">↻ התחל מחדש</button>
+      <div class="spd">
+        <label id="spdLbl">מהירות הנפשה</label>
+        <input type="range" id="spdSlider" min="0" max="100" step="1" value="42" oninput="onSpeed(this.value)">
+      </div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="mapCanvas" width="760" height="600"></canvas></div>
+      <div class="cap" id="mapCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel mdata">
+        <h3 id="mdName"></h3>
+        <div class="row" id="mdMission"></div>
+        <div class="row" id="mdDur"></div>
+        <div class="row" id="mdFuel"></div>
+        <div class="pc">
+          <div><div class="h" id="prosH"></div><ul id="prosList"></ul></div>
+          <div><div class="h" id="consH"></div><ul id="consList"></ul></div>
+        </div>
+      </div>
+      <div class="cw"><canvas id="tradeCanvas" width="540" height="380"></canvas></div>
+      <div class="cap" id="tradeCap"></div>
+    </div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+    <p id="exP4"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ============================ constants ============================ */
+const MU = 398600;           // km^3/s^2  (Earth)
+const RE = 6371;             // km  Earth radius
+const RLEO = RE + 300;       // km  low Earth parking orbit
+const DMOON = 384400;        // km  mean Earth-Moon distance
+const MOON_PER = 27.32;      // days  sidereal month
+const D2R = Math.PI/180;
+
+/* trajectory order: fast & costly  ->  slow & economical */
+const ORDER = ['direct','apollo','phasing','wsb','ion'];
+const COL = { direct:'#ff5d6c', apollo:'#ffae3b', phasing:'#46d39a', wsb:'#9b8cff', ion:'#36c4e6' };
+/* transit time (days) and a qualitative propellant-cost score (0..1) for the trade chart */
+const META = {
+  direct:{ days:1.5,  fuel:0.95 },
+  apollo:{ days:3.0,  fuel:0.85 },
+  phasing:{ days:45,  fuel:0.55 },
+  wsb:{ days:130,     fuel:0.30 },
+  ion:{ days:410,     fuel:0.12 },
+};
+
+/* ============================ geometry builders ============================ */
+/* Each builder returns { pts:[{x,y}], tnorm:[0..1], markers:[{p,key}], extra:{} }.
+   Positions are Earth-centred km; the whole path is rotated so it arrives at the
+   top (12 o'clock), where the Moon will be waiting.                              */
+
+function segEllipse(rp, ra, omegaDeg, nu0Deg, nu1Deg, steps){
+  const a=(rp+ra)/2, e=(ra-rp)/(ra+rp), p=a*(1-e*e), h=Math.sqrt(MU*p), om=omegaDeg*D2R;
+  const n0=nu0Deg*D2R, n1=nu1Deg*D2R, pts=[], tl=[]; let t=0;
+  let prev=null;
+  for(let k=0;k<=steps;k++){
+    const nu=n0+(n1-n0)*k/steps;
+    const r=p/(1+e*Math.cos(nu));
+    const x=r*Math.cos(nu+om), y=r*Math.sin(nu+om);
+    if(prev!==null){ const dnu=Math.abs(nu-prev.nu); t+=r*r/h*dnu; }   // dt = r^2 dnu / h
+    pts.push({x,y}); tl.push(t); prev={nu};
+  }
+  return {pts,tl};
+}
+function segSpiral(r0, r1, turns, steps, ph0Deg){
+  const thTot=turns*2*Math.PI, ph0=ph0Deg*D2R, pts=[], tl=[]; let t=0, prev=null;
+  for(let k=0;k<=steps;k++){
+    const th=thTot*k/steps;
+    const r=r0*Math.pow(r1/r0, th/thTot);
+    const x=r*Math.cos(ph0+th), y=r*Math.sin(ph0+th);
+    if(prev!==null){ const dth=th-prev.th; t+=dth*Math.sqrt(r*r*r/MU); }  // near-circular dt
+    pts.push({x,y}); tl.push(t); prev={th};
+  }
+  return {pts,tl};
+}
+function concatSegs(segs){
+  let pts=[], tl=[], bounds=[], tacc=0;
+  segs.forEach((s,si)=>{
+    bounds.push(tacc);
+    const st=si===0?0:1;
+    for(let i=st;i<s.pts.length;i++){ pts.push(s.pts[i]); tl.push(tacc+s.tl[i]); }
+    tacc+=s.tl[s.tl.length-1];
+  });
+  const T=tl[tl.length-1]||1;
+  return { pts, tnorm:tl.map(v=>v/T), boundsP:bounds.map(b=>b/T) };
+}
+function rotateAll(o){
+  const last=o.pts[o.pts.length-1];
+  const rot=Math.PI/2 - Math.atan2(last.y,last.x);
+  const c=Math.cos(rot), s=Math.sin(rot);
+  o.pts=o.pts.map(p=>({x:p.x*c-p.y*s, y:p.x*s+p.y*c}));
+  if(o.extraPts) o.extraPts=o.extraPts.map(p=>({x:p.x*c-p.y*s, y:p.x*s+p.y*c}));
+  return o;
+}
+
+function buildDirect(){
+  // very high-energy ellipse, cut where it crosses the Moon's orbit (r = DMOON)
+  const ra=2.0*DMOON, a=(RLEO+ra)/2, e=(ra-RLEO)/(ra+RLEO), p=a*(1-e*e);
+  const nuCross=Math.acos(((p/DMOON)-1)/e)/D2R;          // true anomaly at r=DMOON
+  const o=concatSegs([ segEllipse(RLEO, ra, 0, 4, nuCross, 360) ]);
+  o.markers=[{p:0.0,key:'launch'},{p:1.0,key:'impact'}];
+  return rotateAll(o);
+}
+function buildApollo(){
+  // Hohmann-like transfer: apogee right at the Moon (reach it at nu=180)
+  const o=concatSegs([ segEllipse(RLEO, DMOON, 0, 4, 180, 360) ]);
+  // free-return (abort) path = outbound mirrored about the Earth-Moon line
+  o.markers=[{p:0.02,key:'tli'},{p:1.0,key:'loi'}];
+  rotateAll(o);
+  o.extraPts = o.pts.map(p=>({x:-p.x, y:p.y}));           // mirror about vertical (Earth-Moon) axis
+  return o;
+}
+function buildPhasing(){
+  // apogee-raising loops sharing a common perigee; the last loop reaches the Moon
+  const apos=[42000, 95000, 190000, 300000, DMOON];
+  const segs=[];
+  for(let i=0;i<apos.length;i++){
+    const last=i===apos.length-1;
+    segs.push( segEllipse(RLEO, apos[i], 0, 0.5, last?180:360.5, last?260:300) );
+  }
+  const o=concatSegs(segs);
+  // every perigee pass happens at the same near-Earth point — label it once
+  o.markers=[{p:0.0,key:'pburn'},{p:1.0,key:'capture'}];
+  return rotateAll(o);
+}
+function buildWSB(){
+  // Out to the weak-stability boundary (~1.5M km, the Sun-Earth L1 region): an
+  // outbound ellipse climbs to apogee, then the Sun's tide lowers the perigee
+  // to lunar distance — modelled as a second ellipse (same far apogee, perigee
+  // now at the Moon) coasted back down to a near-free ballistic capture.
+  const APO=1.5e6;
+  const e1=segEllipse(RLEO, APO, 0,   4, 180, 360);   // climb to the WSB apogee (at -x)
+  const e2=segEllipse(DMOON, APO, 0, 180, 360, 360);  // roll over; fall back to a perigee at the Moon (+x)
+  const o=concatSegs([e1,e2]);
+  o.markers=[{p:0.0,key:'launch'},{p:o.boundsP[1],key:'l1'},{p:1.0,key:'ballistic'}];
+  return rotateAll(o);
+}
+function buildIon(){
+  // continuous low-thrust spiral from an elliptical start out to the Moon
+  const o=concatSegs([ segSpiral(22000, DMOON, 17, 1600, 0) ]);
+  o.markers=[{p:0.0,key:'ionon'},{p:1.0,key:'capture'}];
+  return rotateAll(o);
+}
+const BUILD = { direct:buildDirect, apollo:buildApollo, phasing:buildPhasing, wsb:buildWSB, ion:buildIon };
+
+/* ============================ state ============================ */
+let lang='he', current='direct', paused=false, prog=0, rate=0.12, lastTS=null;
+let traj=null, dark=true;
+const cache={};
+function getTraj(k){ if(!cache[k]) cache[k]=BUILD[k](); return cache[k]; }
+
+/* position & speed at normalized progress p (0..1) along the trajectory */
+function sampleAt(p){
+  const tn=traj.tnorm, pts=traj.pts;
+  p=Math.max(0,Math.min(1,p));
+  let lo=0,hi=tn.length-1;
+  while(hi-lo>1){ const m=(lo+hi)>>1; if(tn[m]<=p) lo=m; else hi=m; }
+  const span=(tn[hi]-tn[lo])||1e-9, f=(p-tn[lo])/span;
+  const a=pts[lo], b=pts[hi];
+  const x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f;
+  // local speed ~ |dpos|/dt
+  const sp=Math.hypot(b.x-a.x,b.y-a.y)/span;
+  return {x,y, vx:(b.x-a.x), vy:(b.y-a.y), sp};
+}
+
+/* ============================ drawing ============================ */
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function viewOf(canvas){
+  const W=+canvas.dataset.lw, H=+canvas.dataset.lh, m=58;
+  let maxR=0; traj.pts.forEach(p=>{const r=Math.hypot(p.x,p.y); if(r>maxR)maxR=r;});
+  maxR=Math.max(maxR, DMOON)*1.07;
+  const Rpx=Math.min(W,H)/2 - m;
+  const s=Rpx/maxR, cx=W/2, cy=H/2 + (current==='wsb'?14:0);
+  return {W,H,cx,cy,s,maxR};
+}
+
+/* place a text label near (ax,ay), nudged away from Earth (cx,cy) and away from
+   any rectangles already placed, so labels never pile on top of each other or
+   on the Earth/Moon discs */
+function rectsOverlap(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
+function placeLabel(c, text, ax, ay, cx, cy, V, placed, color){
+  const fh=parseInt((c.font.match(/(\d+)px/)||[0,15])[1],10)||15;
+  const pad=3, bw=c.measureText(text).width+pad*2, bh=fh+pad*2;
+  let ox=ax-cx, oy=ay-cy, on=Math.hypot(ox,oy); if(on<1){ox=0;oy=1;on=1;} ox/=on; oy/=on;
+  const dirs=[[0,1],[0,-1],[1,0],[-1,0],[0.7,0.7],[-0.7,0.7],[0.7,-0.7],[-0.7,-0.7]];
+  dirs.sort((a,b)=>(b[0]*ox+b[1]*oy)-(a[0]*ox+a[1]*oy));
+  let best=null;
+  for(const dist of [16,30,46,64,84]){ for(const d of dirs){
+    const ccx=ax+d[0]*(dist+bw/2), ccy=ay+d[1]*(dist+bh/2);
+    const r={x:ccx-bw/2,y:ccy-bh/2,w:bw,h:bh};
+    if(r.x<2||r.y<2||r.x+r.w>V.W-2||r.y+r.h>V.H-2) continue;
+    if(placed.some(q=>rectsOverlap(r,q))) continue;
+    best={ccx,ccy,r}; break;
+  } if(best) break; }
+  if(!best){ const ccx=ax+ox*(18+bw/2), ccy=ay+oy*(18+bh/2); best={ccx,ccy,r:{x:ccx-bw/2,y:ccy-bh/2,w:bw,h:bh}}; }
+  c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=color;
+  c.fillText(text, best.ccx, best.ccy); placed.push(best.r);
+  return best;
+}
+
+function drawMap(){
+  const cv=document.getElementById('mapCanvas'), c=cv.getContext('2d');
+  const V=viewOf(cv), t=T_[lang];
+  c.clearRect(0,0,V.W,V.H);
+  const X=x=>V.cx+x*V.s, Y=y=>V.cy-y*V.s;
+
+  /* range rings */
+  const placed=[];   // label rects to avoid (collected here, used for body/marker labels)
+  c.strokeStyle=cssVar('--grid'); c.fillStyle=cssVar('--note'); c.font='15px sans-serif';
+  c.textAlign='left'; c.textBaseline='alphabetic'; c.lineWidth=1;
+  const ringKm = V.maxR>9e5 ? [4e5,8e5,1.2e6] : (V.maxR>5e5? [1e5,2e5,3e5,4e5] : [1e5,2e5,3e5,4e5]);
+  ringKm.forEach(rk=>{ if(rk*V.s<14||rk>V.maxR) return;
+    c.beginPath(); c.arc(V.cx,V.cy,rk*V.s,0,2*Math.PI); c.globalAlpha=.5; c.stroke(); c.globalAlpha=1;
+    const lab=(rk/1000).toFixed(0)+' '+t.thouskm, lx=V.cx+4, ly=Y(0)-rk*V.s-3;
+    c.fillText(lab, lx, ly);
+    placed.push({x:lx-2, y:ly-15, w:c.measureText(lab).width+4, h:19});
+  });
+
+  /* Moon orbit */
+  c.setLineDash([5,6]); c.strokeStyle=dark?'#3a4a66':'#b9c4d6'; c.lineWidth=1.4;
+  c.beginPath(); c.arc(V.cx,V.cy,DMOON*V.s,0,2*Math.PI); c.stroke(); c.setLineDash([]);
+
+  /* Sun direction + L1 hint for the low-energy transfer */
+  if(current==='wsb'){
+    let far=traj.pts[0],fr=0; traj.pts.forEach(p=>{const r=Math.hypot(p.x,p.y); if(r>fr){fr=r;far=p;}});
+    const ang=Math.atan2(far.y,far.x);
+    const ax=V.cx+Math.cos(ang)*(V.W*0.46), ay=V.cy-Math.sin(ang)*(V.W*0.46);
+    c.strokeStyle=cssVar('--accent2'); c.fillStyle=cssVar('--accent2'); c.lineWidth=2;
+    c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(ax,ay); c.stroke();
+    c.font='bold 16px sans-serif'; c.textAlign='center';
+    c.fillText('☀ '+t.toSun, ax, ay+ (ay<V.cy? -10:18));
+  }
+
+  /* full path (faint) then traversed part (bright) */
+  const col=COL[current];
+  c.lineJoin='round';
+  c.strokeStyle=dark?'rgba(255,255,255,.16)':'rgba(20,40,70,.16)'; c.lineWidth=2;
+  c.beginPath(); traj.pts.forEach((p,i)=>{ const x=X(p.x),y=Y(p.y); i?c.lineTo(x,y):c.moveTo(x,y);}); c.stroke();
+  // free-return abort path (Apollo)
+  if(traj.extraPts){
+    c.setLineDash([6,6]); c.strokeStyle=dark?'rgba(255,174,59,.55)':'rgba(200,120,20,.6)'; c.lineWidth=1.8;
+    c.beginPath(); traj.extraPts.forEach((p,i)=>{ const x=X(p.x),y=Y(p.y); i?c.lineTo(x,y):c.moveTo(x,y);}); c.stroke();
+    c.setLineDash([]);
+  }
+  // traversed
+  c.strokeStyle=col; c.lineWidth=3; c.shadowColor=col; c.shadowBlur=8;
+  c.beginPath(); let started=false;
+  for(let i=0;i<traj.pts.length;i++){ if(traj.tnorm[i]>prog) break; const x=X(traj.pts[i].x),y=Y(traj.pts[i].y); started?c.lineTo(x,y):(c.moveTo(x,y),started=true); }
+  const cur=sampleAt(prog); c.lineTo(X(cur.x),Y(cur.y)); c.stroke(); c.shadowBlur=0;
+
+  /* Moon disc (arrives at the top as the craft gets there) */
+  const moonAng = Math.PI/2 - (1-prog)*(META[current].days/MOON_PER)*2*Math.PI;
+  const mx=X(DMOON*Math.cos(moonAng)), my=Y(DMOON*Math.sin(moonAng));
+  c.fillStyle=dark?'#cdd4de':'#8a93a3'; c.beginPath(); c.arc(mx,my,7,0,2*Math.PI); c.fill();
+
+  /* Earth disc */
+  const er=Math.max(8, RE*V.s);
+  const g=c.createRadialGradient(V.cx-er*0.3,V.cy-er*0.3,er*0.2, V.cx,V.cy,er);
+  g.addColorStop(0,'#7db7ff'); g.addColorStop(.6,'#2b6fd0'); g.addColorStop(1,'#0d2f63');
+  c.fillStyle=g; c.beginPath(); c.arc(V.cx,V.cy,er,0,2*Math.PI); c.fill();
+
+  /* marker dots */
+  traj.markers.forEach(mk=>{
+    const s=sampleAt(mk.p), x=X(s.x), y=Y(s.y), passed=prog>=mk.p-1e-6;
+    c.fillStyle=passed?col:cssVar('--note');
+    c.beginPath(); c.arc(x,y,4.5,0,2*Math.PI); c.fill();
+  });
+
+  /* labels — placed so they never collide with each other, the rings or the discs */
+  placed.push({x:V.cx-er-1,y:V.cy-er-1,w:2*er+2,h:2*er+2});   // Earth disc
+  placed.push({x:mx-8,y:my-8,w:16,h:16});                      // Moon disc
+  c.font='16px sans-serif';
+  placeLabel(c, t.moon,  mx, my, V.cx, V.cy, V, placed, cssVar('--note'));
+  placeLabel(c, t.earth, V.cx, V.cy+er, V.cx, V.cy, V, placed, cssVar('--text'));
+  c.font='bold 15px sans-serif';
+  traj.markers.forEach(mk=>{
+    const lab=t.mk[mk.key]; if(!lab) return;
+    const s=sampleAt(mk.p), x=X(s.x), y=Y(s.y), passed=prog>=mk.p-1e-6;
+    placeLabel(c, lab, x, y, V.cx, V.cy, V, placed, passed?cssVar('--text'):cssVar('--note'));
+  });
+
+  /* spacecraft + velocity arrow */
+  const sx=X(cur.x), sy=Y(cur.y);
+  const vlen=Math.min(46, 16+Math.log10(1+cur.sp*4e4)*9);
+  const vn=Math.hypot(cur.vx,cur.vy)||1;
+  const ex=sx+cur.vx/vn*vlen, ey=sy-cur.vy/vn*vlen;
+  c.strokeStyle=dark?'#fff':'#102', c.lineWidth=2;
+  c.beginPath(); c.moveTo(sx,sy); c.lineTo(ex,ey); c.stroke();
+  const aang=Math.atan2(ey-sy,ex-sx);
+  c.beginPath(); c.moveTo(ex,ey);
+  c.lineTo(ex-8*Math.cos(aang-0.4), ey-8*Math.sin(aang-0.4));
+  c.lineTo(ex-8*Math.cos(aang+0.4), ey-8*Math.sin(aang+0.4)); c.closePath();
+  c.fillStyle=dark?'#fff':'#102'; c.fill();
+  c.fillStyle=col; c.shadowColor=col; c.shadowBlur=10;
+  c.beginPath(); c.arc(sx,sy,5.5,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.strokeStyle='#fff'; c.lineWidth=1.4; c.stroke();
+}
+
+function drawTrade(){
+  const cv=document.getElementById('tradeCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh, t=T_[lang];
+  c.clearRect(0,0,W,H);
+  const mL=58,mR=18,mT=30,mB=52, gx0=mL,gx1=W-mR,gy0=H-mB,gy1=mT;
+  const xOf=d=>{ const lo=Math.log10(1), hi=Math.log10(420); return gx0+(Math.log10(d)-lo)/(hi-lo)*(gx1-gx0); };
+  const yOf=f=>gy0+(0-f)/(0-1)*(gy1-gy0);  // fuel 0 bottom .. 1 top
+  // axes
+  c.strokeStyle=cssVar('--grid'); c.lineWidth=1; c.fillStyle=cssVar('--note'); c.font='14px sans-serif';
+  c.beginPath(); c.moveTo(gx0,gy1); c.lineTo(gx0,gy0); c.lineTo(gx1,gy0); c.stroke();
+  c.textAlign='center';
+  [[1,'1'],[3,'3'],[10,'10'],[30,'30'],[100,'100'],[400,'400']].forEach(([d,l])=>{
+    const x=xOf(d); c.fillText(l,x,gy0+16);
+    c.globalAlpha=.4; c.beginPath(); c.moveTo(x,gy0); c.lineTo(x,gy1); c.stroke(); c.globalAlpha=1;
+  });
+  // labels
+  c.fillStyle=cssVar('--text'); c.font='15px sans-serif';
+  c.fillText(t.axTime, (gx0+gx1)/2, H-12);
+  c.save(); c.translate(15,(gy0+gy1)/2); c.rotate(-Math.PI/2); c.fillText(t.axFuel,0,0); c.restore();
+  // connecting curve through points (sorted by time)
+  const ord=ORDER.slice().sort((a,b)=>META[a].days-META[b].days);
+  c.strokeStyle=cssVar('--note'); c.lineWidth=1.5; c.setLineDash([4,4]);
+  c.beginPath(); ord.forEach((k,i)=>{const x=xOf(META[k].days),y=yOf(META[k].fuel); i?c.lineTo(x,y):c.moveTo(x,y);}); c.stroke(); c.setLineDash([]);
+  // points
+  ORDER.forEach(k=>{
+    const x=xOf(META[k].days), y=yOf(META[k].fuel), sel=k===current;
+    c.fillStyle=COL[k]; c.beginPath(); c.arc(x,y,sel?8:5.5,0,2*Math.PI); c.fill();
+    if(sel){ c.strokeStyle=cssVar('--text'); c.lineWidth=2; c.stroke(); }
+    c.fillStyle=sel?cssVar('--text'):cssVar('--note'); c.font=(sel?'bold ':'')+'14px sans-serif';
+    c.textAlign = x>(gx0+gx1)/2?'right':'left';
+    c.fillText(t.traj[k].nm, x+(x>(gx0+gx1)/2?-9:9), y+ (k==='ion'?14: -8));
+  });
+}
+
+function updatePanel(){
+  const t=T_[lang], td=t.traj[current], m=META[current];
+  document.getElementById('mdName').textContent=td.nm;
+  document.getElementById('mdMission').innerHTML='<b>'+t.lMission+':</b> '+td.mission;
+  document.getElementById('mdDur').innerHTML='<b>'+t.lDur+':</b> '+td.dur;
+  document.getElementById('mdFuel').innerHTML='<b>'+t.lFuel+':</b> '+td.fuel;
+  document.getElementById('prosH').textContent=t.lPros;
+  document.getElementById('consH').textContent=t.lCons;
+  document.getElementById('prosList').innerHTML=td.pros.map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('consList').innerHTML=td.cons.map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('exH').textContent=td.exH;
+  document.getElementById('exP1').innerHTML=td.p1;
+  document.getElementById('exP2').innerHTML=td.p2;
+  document.getElementById('exP3').innerHTML=td.p3;
+  const p4=document.getElementById('exP4');
+  p4.innerHTML=td.p4||''; p4.style.display=td.p4?'':'none';
+}
+function fmtElapsed(days){
+  const t=T_[lang];
+  if(days<2) return (days*24).toFixed(0)+' '+t.uHours;
+  if(days<90) return days.toFixed(days<10?1:0)+' '+t.uDays;
+  return (days/30.44).toFixed(1)+' '+t.uMonths;
+}
+function updateClock(){
+  const t=T_[lang], m=META[current];
+  const el=prog*m.days;
+  document.getElementById('clock').textContent =
+    t.elapsed+': '+fmtElapsed(el)+'  /  '+fmtElapsed(m.days);
+}
+
+/* ============================ animation ============================ */
+function redraw(){ drawMap(); drawTrade(); updateClock(); }
+function loop(ts){
+  if(lastTS!==null && !paused){
+    prog += (ts-lastTS)/1000 * rate;
+    if(prog>=1){ prog=1; paused=true; syncPlayBtn(); }
+  }
+  lastTS=ts; redraw(); requestAnimationFrame(loop);
+}
+function syncPlayBtn(){
+  document.getElementById('playBtn').textContent = paused
+    ? (prog>=1 ? '↻ '+T_[lang].again : '▶ '+T_[lang].play)
+    : '⏸ '+T_[lang].pause;
+}
+function togglePlay(){ if(prog>=1){ prog=0; } paused=!paused; syncPlayBtn(); }
+function restart(){ prog=0; paused=false; syncPlayBtn(); }
+function onSpeed(v){ rate=0.03*Math.pow(10, v/100*1.7); }   // ~0.03 .. 1.5 progress/sec
+function selectTraj(k){ current=k; traj=getTraj(k); prog=0; paused=false;
+  buildSelector(); updatePanel(); syncPlayBtn(); redraw(); }
+
+/* ============================ strings ============================ */
+const T_={
+he:{ dir:'rtl', lang:'he',
+  title:'מסלולים אל הירח',
+  sub:'מהשיגור הישיר והיקר ועד הסחיפה האיטית והחסכונית — חמש דרכים להגיע מכדור הארץ לירח, עם המשימות האמיתיות שטסו בהן.',
+  themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+  attr:'הבט נא השמיימה — גדי איידלהייט',
+  play:'נגן', pause:'השהה', again:'שוב', elapsed:'זמן טיסה',
+  uHours:'שעות', uDays:'ימים', uMonths:'חודשים',
+  spdLbl:'מהירות הנפשה',
+  earth:'כדור הארץ', moon:'ירח', toSun:'אל השמש (L1)', thouskm:'אלף ק״מ',
+  axTime:'זמן מעבר (ימים, סקאלה לוגריתמית)', axFuel:'עלות דלק / אנרגיה',
+  lMission:'משימה לדוגמה', lDur:'משך', lFuel:'דלק/אנרגיה',
+  lPros:'יתרונות', lCons:'חסרונות',
+  mapCap:'<b>מבט-על</b> על מערכת כדור-הארץ–ירח. הקו המלא = החלק שכבר נסע; החץ = כיוון ומהירות החללית; טבעות המרחק והסקאלה משתנות לפי המסלול הנבחר.',
+  tradeCap:'<b>זמן מול דלק:</b> ככל שמתירים למסלול לארוך יותר — נדרש פחות דלק. החללית מצפה לתשלום הבלתי-נמנע הזה.',
+  mk:{ launch:'שיגור', tli:'הזרקה ירחית (TLI)', loi:'כניסה למסלול ירחי',
+       impact:'פגיעה/הגעה', pburn:'הצתות פריגיאה', capture:'לכידה ירחית',
+       l1:'~1.5 מ׳ ק״מ · גאות סולרית', ballistic:'לכידה בליסטית (≈0 דלק)',
+       ionon:'הצתת מנוע יונים' },
+  traj:{
+    direct:{ nm:'מסלול ישיר', bd:'מהיר · יקר',
+      mission:'לונה 2 (ברה״מ, 1959) — הגוף הראשון שהגיע לירח',
+      dur:'כ-34 שעות (כ-1.5 ימים)', fuel:'הגבוה ביותר — דורש משגר ענק',
+      pros:['המהיר ביותר','פשוט מבחינה ניווטית'],
+      cons:['צריכת אנרגיה מקסימלית','אין מרווח לתיקון','דורש משגר עצום'],
+      exH:'מסלול ישיר — "לכוון ולירות"',
+      p1:'במסלול הישיר משגרים את החללית במהירות גבוהה כך שתחצה את מסלול הירח כעבור יום-יומיים בלבד. אנרגטית זהו <span class="k">המסלול היקר ביותר</span>: ככל שרוצים להגיע מהר יותר, צריך לזרוק את החללית במהירות גבוהה יותר, וזה עולה הרבה דלק.',
+      p2:'<span class="k">לונה 2</span> הסובייטית (1959) הייתה הגוף מעשה-ידי-אדם הראשון שהגיע לירח — טיסה ישירה של כ-34 שעות שהסתיימה בפגיעה בים הגשמים (Mare Imbrium). גם גשושיות נחיתה כמו Surveyor השתמשו ב"ירידה ישירה".',
+      p3:'בתכנון אפולו נשקלה גישת "שיגור ישיר" (Direct Ascent) עם משגר הענק <span class="k">Nova</span> — חללית אחת ישירות אל פני הירח ובחזרה. היא נפסלה לטובת מפגש במסלול ירחי (LOR), כי המשגר הנדרש היה גדול ויקר מדי.' },
+    apollo:{ nm:'מסלול אפולו', bd:'מהיר · חזרה חופשית',
+      mission:'אפולו 11 (נאס״א, 1969) — האדם על הירח',
+      dur:'כ-3 ימים (76 שעות)', fuel:'גבוה — הזרקה ולכידה במנוע כימי',
+      pros:['מהיר (3 ימים)','"חזרה חופשית" — בטיחות לאנשי הצוות'],
+      cons:['Δv גבוה','בלימה (LOI) יקרה ליד הירח'],
+      exH:'מסלול אפולו — מעבר מהיר עם רשת ביטחון',
+      p1:'אפולו השתמשה במסלול מעבר אליפטי (קרוב למסלול הופמן): מהקפה חונה סביב כדור הארץ נעשתה <span class="k">הזרקה ירחית (TLI)</span> בהאצה של כ-3.2 ק״מ לשנייה, ואחרי כ-3 ימים בלימה (LOI) לכניסה למסלול סביב הירח.',
+      p2:'הקו המקווקו הכתום הוא <span class="k">מסלול ה"חזרה החופשית"</span>: גם בלי אף הצתה נוספת, כוח הכבידה של הירח היה מקיף את החללית ומחזיר אותה לכדור הארץ. זו הייתה רשת הביטחון שהצילה בפועל את <span class="k">אפולו 13</span>.',
+      p3:'המחיר: מסלול מהיר כזה דורש דלק רב — גם להזרקה וגם לבלימה החזקה ליד הירח. מתאים למשימות מאוישות, שבהן זמן קצר ובטיחות חשובים יותר מחיסכון בדלק.' },
+    phasing:{ nm:'לולאות הגדלה', bd:'שבועות · משגר קטן',
+      mission:'בראשית (SpaceIL, ישראל, 2019) · צ׳נדריאן-3 (הודו, 2023)',
+      dur:'כ-6 שבועות', fuel:'בינוני — מספר הצתות קטנות בפריגיאה',
+      pros:['משגר קטן וזול (טיסה משותפת)','פורס את ההצתות לאורך זמן'],
+      cons:['שבועות של תמרונים','מעברים חוזרים בחגורות הקרינה'],
+      exH:'לולאות הגדלת אפוגיאה — לחסוך במשגר',
+      p1:'במקום הצתה גדולה אחת, החללית נכנסת למסלול אליפטי סביב כדור הארץ, וב<span class="k">כל מעבר בפריגיאה</span> (הנקודה הקרובה) מבצעת הצתה קצרה שמגביהה את האפוגיאה. לולאה אחר לולאה המסלול מתרחב — עד שהאפוגיאה מגיעה אל הירח.',
+      p2:'הגשושית הישראלית <span class="k">בראשית</span> (SpaceIL ותעשייה אווירית, 2019) טסה כך כטיסה משותפת זולה: כ-6 שבועות של הגדלת לולאות עד ללכידה ב-4 באפריל 2019 (ולמרבה הצער התרסקה בנחיתה). גם <span class="k">צ׳נדריאן-3</span> ההודית (2023) השתמשה בשיטה והנחיתה בהצלחה את ויקראם ב-23 באוגוסט 2023.',
+      p3:'היתרון: אפשר להסתפק במשגר קטן ובקומה עליונה צנועה, ולטוס כ"טרמפ" עם לוויין אחר. המחיר: שבועות של תמרונים ומעברים חוזרים ונשנים דרך חגורות הקרינה של ואן אלן.' },
+    wsb:{ nm:'מסלול אנרגיה-נמוכה', bd:'חודשים · לכידה חינם',
+      mission:'היטן (יפן, 1991) · GRAIL (נאס״א, 2011) · CAPSTONE (2022)',
+      dur:'כ-3–4.5 חודשים', fuel:'נמוך — הלכידה כמעט ללא דלק',
+      pros:['חוסך כמעט לגמרי את הצתת הבלימה','חסכוני מאוד בדלק'],
+      cons:['3–4.5 חודשים','דורש ניווט מדויק'],
+      exH:'מעבר אנרגיה-נמוכה — גבול היציבות החלש',
+      p1:'במקום לבלום בכוח ליד הירח, החללית נשלחת רחוק החוצה — עד <span class="k">~1.5 מיליון ק״מ</span>, לאזור נקודת לגראנז׳ L1 של מערכת שמש-ארץ. שם כבידת השמש "מותחת" את המסלול ומנמיכה בעדינות את נקודת הקרבה, עד שהחללית נלכדת על-ידי הירח <span class="k">כמעט ללא הצתה</span> ("לכידה בליסטית").',
+      p2:'את הרעיון הוכיחה לראשונה <span class="k">היטן</span> היפנית (1991), במסלול שתכנן אדוארד בלברונו כדי להציל גשושית שנותרה כמעט בלי דלק. מאז טסו כך <span class="k">GRAIL</span> (נאס״א, 2011, ~3.5 חודשים), <span class="k">CAPSTONE</span> (2022, ~4.5 חודשים אל מסלול NRHO) ו<span class="k">Danuri</span> הקוריאנית (2022).',
+      p3:'הרווח הגדול הוא בדלק: ביטול כמעט מוחלט של הצתת הבלימה היקרה ליד הירח. המחיר הוא זמן — חודשים ארוכים של טיסה — וניווט עדין מאוד באזור שבו הכבידה "רכה" ורגישה.' },
+    ion:{ nm:'סחרור מנוע-יונים', bd:'איטי · חסכוני בדלק',
+      mission:'SMART-1 (אסא, 2003–2004) — מנוע יונים',
+      dur:'כ-13.5 חודשים', fuel:'הנמוך ביותר במסה — מתקף סגולי גבוה',
+      pros:['החסכוני ביותר בדלק (Isp גבוה)','דחף רציף וחלק'],
+      cons:['האיטי ביותר','חשיפה ממושכת לקרינה'],
+      exH:'דחף-נמוך רציף — סחרור החוצה',
+      p1:'מנוע יונים מפיק דחף זעיר אך רציף ויעיל מאוד. במקום קפיצה אליפטית, החללית <span class="k">מסחררת החוצה בספירלה</span> איטית, מקיפה את כדור הארץ עשרות פעמים בזמן שהמסלול מתרחב בהדרגה — עד ללכידה על-ידי הירח.',
+      p2:'<span class="k">איך זה עובד, ובמה זה שונה ממנוע בעירה?</span> מנוע רקטי רגיל שורף דלק, וההתפשטות של הגזים החמים דוחפת אותם החוצה במהירות בינונית. מנוע יונים לעומת זאת אינו שורף כלום: הוא <span class="k">מיֵינן</span> גז אציל (קסנון) — תולש אלקטרונים ומקבל יונים טעונים חיובית — ואז <span class="k">מאיץ אותם בשדה חשמלי חזק</span> ופולט אותם במהירות אדירה (כ-30 ק״מ לשנייה, פי כמה ממהירות הפליטה של מנוע כימי). פליטה מהירה יותר פירושה <span class="k">מתקף סגולי (Isp) גבוה</span> — כל גרם דלק מספק הרבה יותר תנע. המחיר: הכוח הרגעי זעיר, כמה מילי-ניוטון בלבד (כמשקל דף נייר על כף היד), ולכן צריך לדחוף ברציפות חודשים כדי לצבור שינוי מהירות גדול.',
+      p3:'גשושית <span class="k">SMART-1</span> של אסא (2003) הייתה ההדגמה האירופית: היא יצאה ממסלול GTO וסחררה אל הירח במשך כ-13.5 חודשים, עד ללכידה ב-15 בנובמבר 2004. היא צרכה רק כ-<span class="k">82 ק״ג קסנון</span> — שבריר ממה שמנוע כימי היה דורש (מתקף סגולי ~1640 שנ׳).',
+      p4:'זהו הקצה החסכוני של הסקאלה: הכי פחות דלק (במסה), אך גם הכי איטי. מתאים למטענים לא-דחופים שבהם כל קילוגרם דלק יקר, אך זמן אינו קריטי — וכך המסלול האיטי ביותר הוא גם הכלכלי ביותר.' },
+  },
+},
+en:{ dir:'ltr', lang:'en',
+  title:'Trajectories to the Moon',
+  sub:'From the fast, expensive direct shot to the slow, economical drift — five ways to get from Earth to the Moon, with the real missions that flew them.',
+  themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+  attr:'Look Toward Heaven — Gadi Eidelheit',
+  play:'Play', pause:'Pause', again:'Replay', elapsed:'Flight time',
+  uHours:'h', uDays:'days', uMonths:'months',
+  spdLbl:'Animation speed',
+  earth:'Earth', moon:'Moon', toSun:'to Sun (L1)', thouskm:'thousand km',
+  axTime:'Transit time (days, log scale)', axFuel:'Propellant / energy cost',
+  lMission:'Example mission', lDur:'Duration', lFuel:'Propellant/energy',
+  lPros:'Pros', lCons:'Cons',
+  mapCap:'<b>Top-down</b> view of the Earth–Moon system. Solid line = distance already flown; arrow = the spacecraft’s heading & speed; range rings and scale adapt to the selected trajectory.',
+  tradeCap:'<b>Time vs. propellant:</b> the longer a trajectory is allowed to take, the less propellant it needs — there is no free lunch, only a choice of which price to pay.',
+  mk:{ launch:'launch', tli:'trans-lunar injection', loi:'lunar orbit insertion',
+       impact:'impact / arrival', pburn:'perigee burns', capture:'lunar capture',
+       l1:'~1.5M km · solar tide', ballistic:'ballistic capture (~0 fuel)',
+       ionon:'ion engine on' },
+  traj:{
+    direct:{ nm:'Direct', bd:'fast · costly',
+      mission:'Luna 2 (USSR, 1959) — first craft to reach the Moon',
+      dur:'~34 hours (≈1.5 days)', fuel:'Highest — needs a giant launcher',
+      pros:['Fastest','Navigationally simple'],
+      cons:['Maximum energy','No margin for error','Needs a huge launcher'],
+      exH:'Direct trajectory — "aim and shoot"',
+      p1:'A direct trajectory hurls the spacecraft off so fast that it crosses the Moon’s orbit in just a day or two. Energetically this is the <span class="k">most expensive</span> path: the faster you want to arrive, the harder you must throw the craft — and that costs a lot of propellant.',
+      p2:'The Soviet <span class="k">Luna 2</span> (1959) was the first human-made object to reach the Moon — a ~34-hour direct flight ending in an impact in Mare Imbrium. Landers such as Surveyor likewise used a "direct descent".',
+      p3:'Apollo planners considered a "Direct Ascent" mode using the giant <span class="k">Nova</span> rocket — one ship straight to the lunar surface and back. It was rejected in favour of Lunar-Orbit Rendezvous, because the launcher it demanded was simply too big and too costly.' },
+    apollo:{ nm:'Apollo', bd:'fast · free return',
+      mission:'Apollo 11 (NASA, 1969) — humans on the Moon',
+      dur:'~3 days (76 hours)', fuel:'High — chemical injection and braking',
+      pros:['Fast (3 days)','Free-return path — crew safety'],
+      cons:['High Δv','Costly braking burn (LOI) at the Moon'],
+      exH:'Apollo trajectory — a fast transfer with a safety net',
+      p1:'Apollo used an elliptical transfer (close to a Hohmann transfer): from a parking orbit a <span class="k">trans-lunar injection (TLI)</span> burn of ~3.2 km/s, then after ~3 days a braking burn (LOI) to enter orbit around the Moon.',
+      p2:'The dashed orange curve is the <span class="k">free-return trajectory</span>: even with no further burn, the Moon’s gravity would swing the craft around and send it back to Earth. This safety net is what actually saved <span class="k">Apollo 13</span>.',
+      p3:'The price: such a fast path needs lots of propellant — both for injection and for the strong braking burn at the Moon. It suits crewed missions, where short flight time and safety matter more than saving fuel.' },
+    phasing:{ nm:'Phasing loops', bd:'weeks · small launcher',
+      mission:'Beresheet (SpaceIL, Israel, 2019) · Chandrayaan-3 (India, 2023)',
+      dur:'~6 weeks', fuel:'Medium — several small perigee burns',
+      pros:['Small, cheap launcher (rideshare)','Spreads the burns over time'],
+      cons:['Weeks of maneuvers','Repeated radiation-belt passes'],
+      exH:'Apogee-raising loops — economising on the launcher',
+      p1:'Instead of one big burn, the craft enters an ellipse around Earth and, at <span class="k">each perigee pass</span>, fires briefly to raise its apogee. Loop by loop the orbit swells — until the apogee finally reaches the Moon.',
+      p2:'Israel’s <span class="k">Beresheet</span> (SpaceIL & IAI, 2019) flew this way as a cheap rideshare: ~6 weeks of growing loops to lunar capture on 4 Apr 2019 (it sadly crashed on landing). India’s <span class="k">Chandrayaan-3</span> (2023) used the same scheme and landed Vikram successfully on 23 Aug 2023.',
+      p3:'The advantage: you can make do with a small launcher and a modest upper stage, hitching a ride with another satellite. The price: weeks of maneuvers and repeated passes through the Van Allen radiation belts.' },
+    wsb:{ nm:'Low-energy', bd:'months · free capture',
+      mission:'Hiten (Japan, 1991) · GRAIL (NASA, 2011) · CAPSTONE (2022)',
+      dur:'~3–4.5 months', fuel:'Low — capture needs almost no fuel',
+      pros:['Almost eliminates the braking burn','Very propellant-efficient'],
+      cons:['3–4.5 months','Demands precise navigation'],
+      exH:'Low-energy transfer — the weak stability boundary',
+      p1:'Rather than braking hard at the Moon, the craft is sent far out — to <span class="k">~1.5 million km</span>, near the Sun-Earth L1 region. There the Sun’s gravity gently reshapes the orbit and lowers its perigee, until the Moon captures the craft with <span class="k">almost no burn</span> ("ballistic capture").',
+      p2:'The idea was first proven by Japan’s <span class="k">Hiten</span> (1991), on a trajectory Edward Belbruno designed to rescue a nearly-empty probe. Since then <span class="k">GRAIL</span> (NASA, 2011, ~3.5 months), <span class="k">CAPSTONE</span> (2022, ~4.5 months to its NRHO) and Korea’s <span class="k">Danuri</span> (2022) have all flown low-energy transfers.',
+      p3:'The big win is propellant: it almost entirely removes the expensive braking burn at the Moon. The price is time — long months of flight — and very delicate navigation through a region where gravity is "soft" and sensitive.' },
+    ion:{ nm:'Ion spiral', bd:'slow · fuel-thrifty',
+      mission:'SMART-1 (ESA, 2003–2004) — ion propulsion',
+      dur:'~13.5 months', fuel:'Lowest mass — very high specific impulse',
+      pros:['Most propellant-efficient (high Isp)','Continuous, gentle thrust'],
+      cons:['Slowest of all','Long radiation exposure'],
+      exH:'Continuous low thrust — spiralling outward',
+      p1:'An ion engine produces a tiny but continuous and highly efficient thrust. Instead of an elliptical leap, the craft <span class="k">spirals slowly outward</span>, circling Earth dozens of times as its orbit gradually widens — until the Moon captures it.',
+      p2:'<span class="k">How does it work, and how is it different from a combustion engine?</span> An ordinary rocket burns fuel, and the expanding hot gas pushes itself out at moderate speed. An ion engine burns nothing: it <span class="k">ionizes</span> a noble gas (xenon) — stripping off electrons to make positively charged ions — and then <span class="k">accelerates them in a strong electric field</span>, expelling them at enormous speed (~30 km/s, several times a chemical engine’s exhaust). Faster exhaust means a <span class="k">high specific impulse (Isp)</span> — every gram of propellant delivers far more momentum. The catch: the instantaneous thrust is tiny, just a few millinewtons (the weight of a sheet of paper in your hand), so it must push continuously for months to build up a large change in velocity.',
+      p3:'ESA’s <span class="k">SMART-1</span> (2003) was the European demonstration: it left a GTO orbit and spiralled to the Moon over ~13.5 months, captured on 15 Nov 2004. It used only about <span class="k">82 kg of xenon</span> — a fraction of what a chemical engine would need (specific impulse ~1640 s).',
+      p4:'This is the thrifty end of the scale: the least propellant (by mass), but also the slowest. It suits non-urgent payloads where every kilogram of fuel is precious but time is not — so the slowest trajectory is also the most economical.' },
+  },
+},
+};
+
+/* ============================ wiring ============================ */
+function buildSelector(){
+  const host=document.getElementById('trajSel'); host.innerHTML='';
+  ORDER.forEach(k=>{
+    const td=T_[lang].traj[k];
+    const b=document.createElement('button');
+    if(k===current) b.classList.add('active');
+    b.innerHTML='<span class="nm">'+td.nm+'</span><span class="bd">'+td.bd+'</span>';
+    b.onclick=()=>selectTraj(k);
+    host.appendChild(b);
+  });
+}
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('spdLbl').textContent=t.spdLbl;
+  document.getElementById('mapCap').innerHTML=t.mapCap;
+  document.getElementById('tradeCap').innerHTML=t.tradeCap;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=dark?t.themeDark:t.themeLight;
+  document.getElementById('restartBtn').textContent='↻ '+(l==='he'?'התחל מחדש':'Restart');
+  buildSelector(); updatePanel(); syncPlayBtn(); redraw();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark'); dark=document.body.classList.contains('dark');
+  document.getElementById('themeBtn').textContent=dark?T_[lang].themeDark:T_[lang].themeLight;
+  redraw();
+}
+
+function init(){
+  ['mapCanvas','tradeCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  traj=getTraj(current);
+  onSpeed(document.getElementById('spdSlider').value);
+  applyLang('he');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', ()=>{
+  ['mapCanvas','tradeCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  redraw();
+});
+init();
+</script>
+</body>
+</html>
