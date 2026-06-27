@@ -41,6 +41,13 @@
   .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
   .skycol{ flex:1 1 440px; max-width:600px; }
   .sidecol{ flex:1 1 320px; }
+  /* ---- mobile / portrait phone (~360-440px): stack & let columns shrink ---- */
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+  }
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
   .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
@@ -294,7 +301,11 @@ function onBortle(v){ bortle=+v; refresh(); }
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  // Adaptive logical size: track the displayed CSS width (never upscaling past the
+  // design width) so fixed-px canvas labels stay legible on phones; desktop keeps the
+  // original design width. All draw code is parametric on dataset.lw/lh.
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);   // CSS keeps it responsive

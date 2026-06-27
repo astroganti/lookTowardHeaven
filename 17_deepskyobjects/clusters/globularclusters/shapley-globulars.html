@@ -36,6 +36,9 @@
 
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  /* mobile / portrait phone: canvases are already full-width stacked blocks;
+     just tighten padding (legibility comes from the adaptive-canvas sizing) */
+  @media (max-width:720px){ body{ padding:.75rem; } .sub{ max-width:none; } }
   .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1.1rem; }
   .cap b{ color:var(--text); }
   h2.sec{ font-size:clamp(1.25rem,3vw,1.55rem); margin:.2rem 0 .5rem; }
@@ -218,7 +221,11 @@ function updateRevealBtn(){ document.getElementById('revealBtn').textContent=rev
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  // Adaptive logical size: track the displayed CSS width (never upscaling past the
+  // design width) so fixed-px canvas labels stay legible on phones; desktop keeps the
+  // original design width. All draw code is parametric on dataset.lw/lh.
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);   // CSS keeps it responsive
