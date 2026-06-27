@@ -260,7 +260,8 @@
             justify-content: center;
             align-items: center;
         }
-        .nav-group { display: flex; gap: 6px; align-items: center; }
+        .nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+        @media (max-width: 720px){ body{ padding: .7rem; } }
         .nav-btn {
             background: var(--btn-bg);
             color: var(--btn-txt);
@@ -788,14 +789,17 @@ function drawGlowStar(ctx, x, y, r, color) {
 ════════════════════════════════════════════════ */
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const logicalW = parseInt(canvas.getAttribute('width'),  10);
-  const logicalH = parseInt(canvas.getAttribute('height'), 10);
+  const aw = parseInt(canvas.getAttribute('width'),  10);
+  const ah = parseInt(canvas.getAttribute('height'), 10);
+  // Adaptive logical size tracking the displayed CSS width (capped at design width):
+  // keeps fixed-px labels legible on phones, no overflow. No inline style width/height
+  // so CSS (.cw canvas{width:100%;height:auto}) stays responsive. Draw is parametric.
+  const logicalW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const logicalH = Math.round(logicalW * ah / aw);
   canvas.dataset.logicalW = logicalW;
   canvas.dataset.logicalH = logicalH;
   canvas.width  = logicalW * dpr;
   canvas.height = logicalH * dpr;
-  canvas.style.width  = logicalW + 'px';
-  canvas.style.height = logicalH + 'px';
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -1530,6 +1534,11 @@ alignMoonPhaseAt(LAST_NIGHTFALL);  // anchor moon-Dovim alignment to last canoni
 applyLang(currentLang);
 updateSpeed();
 requestAnimationFrame(loop);
+/* re-fit the adaptive-size canvases on resize / orientation change (loop redraws) */
+window.addEventListener('resize', () => {
+  fitCanvasDPR(document.getElementById('orreryCanvas'));
+  fitCanvasDPR(document.getElementById('skyCanvas'));
+});
 </script>
 </body>
 </html>

@@ -114,6 +114,16 @@
   a:hover {
     text-decoration: underline;
   }
+
+  /* ---- mobile / portrait phone: tighten padding & cells so the multi-column
+     reference table fits a ~360px screen instead of overflowing ---- */
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .container { padding: 14px; }
+    table { table-layout: fixed; }
+    th, td { padding: 7px 5px; font-size: 15px; word-break: break-word; }
+    td.greek { font-size: 17px; }
+  }
 </style>
 </head>
 <body>
