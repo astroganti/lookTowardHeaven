@@ -584,8 +584,13 @@ const COL = {
 ════════════════════════════════════════════════ */
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const lW = parseInt(canvas.getAttribute('width'), 10);
-  const lH = parseInt(canvas.getAttribute('height'), 10);
+  const aw = parseInt(canvas.getAttribute('width'), 10);
+  const ah = parseInt(canvas.getAttribute('height'), 10);
+  // Adaptive logical size tracking the displayed CSS width (capped at design width)
+  // so the fisheye's star/constellation labels stay legible on phones; desktop
+  // unchanged. Draw is parametric on dataset.lw/lh.
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
   canvas.dataset.lw = lW; canvas.dataset.lh = lH;
   canvas.width  = lW * dpr; canvas.height = lH * dpr;
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1249,6 +1254,8 @@ applyLang(currentLang);
 onSpeed();
 markPreset();
 requestAnimationFrame(loop);
+/* re-fit the adaptive-size canvases on resize / orientation change (loop redraws) */
+window.addEventListener('resize', () => { fitCanvasDPR(skyCanvas); fitCanvasDPR(sideCanvas); });
 </script>
 </body>
 </html>

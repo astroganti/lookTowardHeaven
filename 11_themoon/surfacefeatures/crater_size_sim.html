@@ -168,6 +168,20 @@
             font-size: 14px;
         }
         [dir="rtl"] .legend { left: auto; right: 30px; }
+
+        /* ---- mobile / portrait phone: the desktop side-by-side (380px sidebar +
+           canvas) crushes the controls into a clipped sliver. Stack them. ---- */
+        @media (max-width: 760px) {
+            .app-wrapper { flex-direction: column; height: auto; min-height: 0; }
+            /* this page has no global border-box; scope it so width:100% + padding
+               doesn't overflow once the sidebar spans the full width */
+            .sidebar, .sidebar * { box-sizing: border-box; }
+            .sidebar { width: 100%; box-shadow: none; padding: 16px; }
+            .canvas-container { width: 100%; min-height: 64vw; padding: 8px 0; }
+            canvas { max-width: 94vw; max-height: 94vw; }
+            .legend { bottom: 12px; left: 12px; padding: 10px; }
+            [dir="rtl"] .legend { left: auto; right: 12px; }
+        }
         .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
         .legend-color { width: 12px; height: 12px; border-radius: 50%; }
 
