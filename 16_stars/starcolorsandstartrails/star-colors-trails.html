@@ -69,6 +69,9 @@
     body.light .panel { background: #ffffff; border-color: #c0c0d8; }
     .panel h2 { font-size: clamp(1.24rem, 2.2vw, 1.47rem); text-align: center; }
     canvas { display: block; border-radius: 5px; max-width: 100%; }
+    /* interactive star canvases: let finger taps/scrubs reach the touch handlers
+       instead of scrolling/zooming the page */
+    #hrC, #trC { touch-action: none; }
     .info-box {
       min-height: 3.8rem;
       background: #0f0f24;
@@ -553,18 +556,24 @@ class HRDiagram {
     return t+(Mv-this.Mlo)/(this.Mhi-this.Mlo)*ph; }
 
   _events() {
-    this.c.addEventListener('mousemove', e => {
-      const {mx,my} = this._mouse(e);
+    // src is a MouseEvent or a Touch — both carry clientX/clientY
+    const move = src => {
+      const {mx,my} = this._mouse(src);
       const h = this._hit(mx,my);
       if (h !== this.hovered) { this.hovered=h; this.c.style.cursor=h?'pointer':'default'; this.draw(); }
-    });
-    this.c.addEventListener('click', e => {
-      const {mx,my} = this._mouse(e);
+    };
+    const pick = src => {
+      const {mx,my} = this._mouse(src);
       const h = this._hit(mx,my);
-      this.selected = h===this.selected ? null : h;
+      this.selected = h===this.selected ? null : h; this.hovered=h;
       this.draw(); this._info();
-    });
+    };
+    this.c.addEventListener('mousemove', move);
+    this.c.addEventListener('click', pick);
     this.c.addEventListener('mouseleave', () => { this.hovered=null; this.c.style.cursor='default'; this.draw(); });
+    // touch parity: tap to select a star, drag to scrub between stars
+    this.c.addEventListener('touchstart', e => { if(e.touches[0]){ e.preventDefault(); pick(e.touches[0]); } }, {passive:false});
+    this.c.addEventListener('touchmove',  e => { if(e.touches[0]){ e.preventDefault(); move(e.touches[0]); } }, {passive:false});
   }
   _mouse(e){ const rc=this.c.getBoundingClientRect();
     return {mx:(e.clientX-rc.left)*(this.c.width/rc.width), my:(e.clientY-rc.top)*(this.c.height/rc.height)}; }
@@ -766,10 +775,11 @@ class StarTrails {
   }
 
   _events() {
-    this.c.addEventListener('mousemove', e => {
+    // src is a MouseEvent or a Touch — both carry clientX/clientY
+    const hover = src => {
       const rc=this.c.getBoundingClientRect();
-      const mx=(e.clientX-rc.left)*(this.c.width/rc.width);
-      const my=(e.clientY-rc.top)*(this.c.height/rc.height);
+      const mx=(src.clientX-rc.left)*(this.c.width/rc.width);
+      const my=(src.clientY-rc.top)*(this.c.height/rc.height);
       let hit=null;
       for(const s of TRAIL){
         const p=this._starXY(s,this.lst); if(!p) continue;
@@ -778,11 +788,15 @@ class StarTrails {
       }
       if(hit!==this.hovered){ this.hovered=hit; this.c.style.cursor=hit?'pointer':'default';
         if(!this.animating) this.draw(); this._infoUpdate(); }
-    });
+    };
+    this.c.addEventListener('mousemove', e => hover(e));
     this.c.addEventListener('mouseleave',()=>{
       this.hovered=null; this.c.style.cursor='default';
       if(!this.animating) this.draw(); this._infoUpdate();
     });
+    // touch parity: tap / drag a finger to peek a star's data
+    this.c.addEventListener('touchstart', e => { if(e.touches[0]){ e.preventDefault(); hover(e.touches[0]); } }, {passive:false});
+    this.c.addEventListener('touchmove',  e => { if(e.touches[0]){ e.preventDefault(); hover(e.touches[0]); } }, {passive:false});
   }
 
   _infoUpdate() {
