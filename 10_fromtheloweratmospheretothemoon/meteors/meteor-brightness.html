@@ -71,7 +71,7 @@
     }
     #skyCol  { flex:1 1 520px; min-width:300px; }
     #ctrlCol { flex:0 0 320px; min-width:280px; }
-    @media(max-width:800px){ #mainWrap{flex-direction:column;} #ctrlCol{flex-basis:auto;width:100%;} }
+    @media(max-width:800px){ #mainWrap{flex-direction:column;} #skyCol{flex-basis:auto;width:100%;min-width:0;} #ctrlCol{flex-basis:auto;width:100%;} }
 
     .cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; }
     .cw canvas { width:100%; display:block; }
@@ -532,10 +532,12 @@ function updatePreview() {
 const canvas = document.getElementById('sky');
 function fitCanvasDPR(c){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(c.getAttribute('width'),10), lH=parseInt(c.getAttribute('height'),10);
+  const aw=parseInt(c.getAttribute('width'),10), ah=parseInt(c.getAttribute('height'),10);
+  // adaptive logical size: track displayed CSS width (capped at design width); no
+  // inline style so CSS width:100% stays responsive. Needs #skyCol pinned (see @media).
+  const lW=Math.max(1,Math.min(aw,Math.round(c.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   c.dataset.lw=lW; c.dataset.lh=lH;
   c.width=lW*dpr; c.height=lH*dpr;
-  c.style.width=lW+'px'; c.style.height=lH+'px';
   c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 fitCanvasDPR(canvas);
@@ -651,6 +653,8 @@ applyLang();
 updateThemeBtn();
 launchOne();
 requestAnimationFrame(loop);
+/* re-fit the adaptive-size canvas on resize / orientation change (loop redraws) */
+window.addEventListener('resize', () => fitCanvasDPR(canvas));
 </script>
 </body>
 </html>

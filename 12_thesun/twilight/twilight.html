@@ -315,10 +315,12 @@ function onDate(v){ dateDay=+v; refreshLabels(); buildPresets(); redraw(); }
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  // adaptive logical size: track displayed CSS width (capped at design width); no inline
+  // style so CSS width:100% stays responsive. Draws are parametric on dataset.lw.
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
-  canvas.style.width=lW+'px'; canvas.style.height=lH+'px';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }

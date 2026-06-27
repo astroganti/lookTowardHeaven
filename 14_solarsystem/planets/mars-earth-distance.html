@@ -787,13 +787,15 @@ function onSpeedChange() {
 // ══════════════════════════════════════════════════════════
 function fitDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const lw = +canvas.getAttribute('width');
-  const lh = +canvas.getAttribute('height');
+  const aw = +canvas.getAttribute('width');
+  const ah = +canvas.getAttribute('height');
+  // adaptive logical size: track displayed CSS width (capped at design width); no inline
+  // style so CSS (.cw canvas{width:100%}) stays responsive. Draws are parametric on dataset.lw.
+  const lw = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lh = Math.round(lw * ah / aw);
   canvas.dataset.lw = lw; canvas.dataset.lh = lh;
   canvas.width  = lw * dpr;
   canvas.height = lh * dpr;
-  canvas.style.width  = lw + 'px';
-  canvas.style.height = lh + 'px';
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -1236,7 +1238,7 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('resize', drawTimeline);
+window.addEventListener('resize', () => { fitDPR(orreyCanvas); drawTimeline(); });
 
 // ══════════════════════════════════════════════════════════
 //  INIT

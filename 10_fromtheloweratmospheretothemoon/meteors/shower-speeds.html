@@ -528,11 +528,14 @@ function speedTier(v) {
 const canvas = document.getElementById('orrery');
 function fitDPR() {
   const dpr = window.devicePixelRatio || 1;
-  const lw = +canvas.getAttribute('width');
-  const lh = +canvas.getAttribute('height');
+  const aw = +canvas.getAttribute('width');
+  const ah = +canvas.getAttribute('height');
+  // adaptive logical size: track displayed CSS width (capped at design width) so the
+  // orrery labels stay legible on phones; no inline style so CSS width:100% applies.
+  const lw = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lh = Math.round(lw * ah / aw);
   canvas.dataset.lw = lw; canvas.dataset.lh = lh;
   canvas.width  = lw * dpr; canvas.height = lh * dpr;
-  canvas.style.width = lw + 'px'; canvas.style.height = lh + 'px';
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 fitDPR();
@@ -896,6 +899,8 @@ updateThemeBtn();
 updateInfoPanel();
 document.getElementById('pauseBtn').textContent = T[lang].pausePause;
 requestAnimationFrame(loop);
+/* re-fit the adaptive-size canvas on resize / orientation change (loop redraws) */
+window.addEventListener('resize', fitDPR);
 </script>
 </body>
 </html>
