@@ -289,10 +289,13 @@ function buildPresets(){
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  // Adaptive logical size tracking the displayed CSS width (capped at design width):
+  // legible labels on phones, no overflow, drag stays accurate (draw + pointer map
+  // both read dataset.lw). No inline style — CSS width:100%/height:auto stays responsive.
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
-  canvas.style.width=lW+'px'; canvas.style.height=lH+'px';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
@@ -468,6 +471,8 @@ function showMode(m){
   document.getElementById('tab2').classList.toggle('on',m===2);
   document.getElementById('mode1').classList.toggle('hidden',m!==1);
   document.getElementById('mode2').classList.toggle('hidden',m!==2);
+  /* the now-visible canvas may have had 0 width while hidden — re-fit it (adaptive size) */
+  fitCanvasDPR(document.getElementById(m===1?'journeyCanvas':'scaleCanvas'));
   refreshAll();
 }
 function refreshAll(){

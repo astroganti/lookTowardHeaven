@@ -311,11 +311,15 @@ function phaseName(illuminFrac, lang) {
 ══════════════════════════════════════════════════════ */
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const lW  = parseInt(canvas.getAttribute('width'),  10);
-  const lH  = parseInt(canvas.getAttribute('height'), 10);
+  const aw = parseInt(canvas.getAttribute('width'),  10);
+  const ah = parseInt(canvas.getAttribute('height'), 10);
+  // Adaptive logical size tracking the displayed CSS width (capped at design width):
+  // keeps fixed-px labels legible on phones, no overflow. No inline style width/height
+  // so CSS (.cw canvas{width:100%;height:auto}) stays responsive. Draw is parametric on dataset.lw.
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
   canvas.dataset.lw = lW; canvas.dataset.lh = lH;
   canvas.width  = lW * dpr; canvas.height = lH * dpr;
-  canvas.style.width  = lW + 'px'; canvas.style.height = lH + 'px';
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -824,6 +828,11 @@ fitCanvasDPR(document.getElementById('phaseCanvas'));
 applyLang(currentLang);
 updateSpeed();
 requestAnimationFrame(loop);
+/* re-fit the adaptive-size canvases on resize / orientation change */
+window.addEventListener('resize', () => {
+  fitCanvasDPR(document.getElementById('orrCanvas'));
+  fitCanvasDPR(document.getElementById('phaseCanvas'));
+});
 </script>
 </body>
 </html>

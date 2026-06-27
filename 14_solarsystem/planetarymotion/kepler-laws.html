@@ -336,10 +336,14 @@ function syncSlider(){ document.getElementById('aSlider').value=aToSlider(custom
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  // Adaptive logical size tracking the displayed CSS width (capped at the design
+  // width): keeps fixed-px labels legible on phones, no horizontal overflow, and
+  // since draw + pointer-mapping both read dataset.lw it stays drag-accurate.
+  // No inline style width/height — CSS (width:100%;height:auto) keeps it responsive.
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
-  canvas.style.width=lW+'px'; canvas.style.height=lH+'px';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
@@ -583,6 +587,8 @@ function loop2(ts){
 
 function jumpTo(n){
   const d=document.getElementById('law'+n); d.open=true;
+  /* re-fit in case the panel was reopened at a new width (adaptive logical size) */
+  fitCanvasDPR(document.getElementById(n===1?'firstCanvas':n===2?'areaCanvas':'kCanvas'));
   if(n===1) refresh1(); else if(n===2) refresh2(); else refresh();
   d.scrollIntoView({behavior:'smooth', block:'start'});
 }
