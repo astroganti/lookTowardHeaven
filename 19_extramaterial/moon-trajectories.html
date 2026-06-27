@@ -64,6 +64,23 @@
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- mobile / portrait phone (~360-440px CSS) ---- */
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; font-size:1.04rem; }
+    header{ gap:.6rem; }
+    .top-btns{ flex-wrap:wrap; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    /* min-width:0 lets the canvas-bearing flex columns shrink below the
+       canvas intrinsic width instead of forcing horizontal overflow */
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+    .trajsel button{ flex:1 1 calc(50% - .3rem); }
+    .playrow{ gap:.6rem; }
+    .playrow .spd{ flex:1 1 100%; min-width:0; }
+    .clock{ flex:1 1 100%; font-size:1.1rem; }
+    .pc div{ flex:1 1 100%; }
+  }
 </style>
 </head>
 <body class="dark">
@@ -272,13 +289,19 @@ function sampleAt(p){
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const lW=parseInt(canvas.getAttribute('width'),10), lH=parseInt(canvas.getAttribute('height'),10);
+  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  /* Adaptive logical size: track the displayed CSS width (never upscaling past
+     the design width) so fixed-px canvas labels stay ~1:1 and legible on phones,
+     while desktop keeps the original 760/540 design. Geometry auto-fits W/H. */
+  const cssW = canvas.clientWidth || aw;
+  const lW = Math.max(1, Math.min(aw, Math.round(cssW)));
+  const lH = Math.round(lW * ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 function viewOf(canvas){
-  const W=+canvas.dataset.lw, H=+canvas.dataset.lh, m=58;
+  const W=+canvas.dataset.lw, H=+canvas.dataset.lh, m=Math.max(30,Math.min(58,W*0.085));
   let maxR=0; traj.pts.forEach(p=>{const r=Math.hypot(p.x,p.y); if(r>maxR)maxR=r;});
   maxR=Math.max(maxR, DMOON)*1.07;
   const Rpx=Math.min(W,H)/2 - m;
