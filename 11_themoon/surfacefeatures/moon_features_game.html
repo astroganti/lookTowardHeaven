@@ -338,6 +338,17 @@
             border-color: #4b5563;
         }
 
+        /* result shown on the Next button itself (merged result + advance, both modes) */
+        .btn-primary.correct, .btn-primary.correct:hover:not(:disabled) {
+            background: #16a34a; border-color: #16a34a; color: #fff;
+        }
+        .btn-primary.incorrect, .btn-primary.incorrect:hover:not(:disabled) {
+            background: #dc2626; border-color: #dc2626; color: #fff;
+        }
+        .btn-primary.correct, .btn-primary.incorrect {
+            white-space: normal;   /* let a long correct-answer name wrap on the button */
+        }
+
         .choice-button {
             padding: 1rem;
             border: 2px solid var(--border);
@@ -712,6 +723,8 @@
         let score = 0;
         let moonImage = null;
         let answered = false;
+        let lastResultCorrect = false;   // for re-rendering the merged result/Next button on language toggle
+        let lastResultAnswer = '';
         let gameMode = null; // 'type' or 'multiple'
         let gameDifficulty = null; // 'easy', 'medium', or 'hard'
         let currentChoices = []; // for multiple choice mode
@@ -936,7 +949,10 @@
             document.getElementById('difficultyBadge').textContent = difficultyLabels[gameDifficulty] || '';
 
             answered = false;
-            document.getElementById('nextBtn').disabled = true;
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.disabled = true;
+            nextBtn.classList.remove('correct', 'incorrect');   // clear last result colour/label
+            nextBtn.textContent = t.btn_next;
 
             if (gameMode === 'type') {
                 document.getElementById('typeInputGroup').style.display = '';
@@ -977,48 +993,40 @@
             });
         }
 
+        // Show the result by recolouring the Next button itself (no separate banner),
+        // so a single control conveys the outcome AND advances — saves vertical space.
+        // Used by both type and multiple-choice modes.
+        function showResultOnNext(correct, correctAnswer) {
+            const t = translations[currentLang];
+            const btn = document.getElementById('nextBtn');
+            lastResultCorrect = correct; lastResultAnswer = correctAnswer;
+            btn.classList.remove('correct', 'incorrect');
+            btn.classList.add(correct ? 'correct' : 'incorrect');
+            btn.textContent = correct
+                ? `${t.msg_correct} — ${t.btn_next} ▸`
+                : `✗ ${correctAnswer} — ${t.btn_next} ▸`;
+            btn.disabled = false;
+        }
+
         function submitAnswer() {
             if (answered) return;
-
             const userAnswer = document.getElementById('answerInput').value.trim();
             const correctAnswer = gameQuestions[currentQuestionIndex].name;
-
-            const feedback = document.getElementById('feedback');
-            if (isAnswerCorrect(userAnswer, correctAnswer)) {
-                score++;
-                feedback.textContent = translations[currentLang].msg_correct;
-                feedback.className = 'feedback show correct';
-                document.getElementById('score').textContent = score;
-            } else {
-                feedback.textContent = translations[currentLang].msg_incorrect + correctAnswer;
-                feedback.className = 'feedback show incorrect';
-            }
-
+            const correct = isAnswerCorrect(userAnswer, correctAnswer);
+            if (correct) { score++; document.getElementById('score').textContent = score; }
+            showResultOnNext(correct, correctAnswer);
             answered = true;
-            document.getElementById('nextBtn').disabled = false;
         }
 
         function submitChoiceAnswer(selectedId) {
             if (answered) return;
-
             const correctId = gameQuestions[currentQuestionIndex].id;
-            const feedback = document.getElementById('feedback');
-            const buttons = document.querySelectorAll('.choice-button');
-
-            if (selectedId === correctId) {
-                score++;
-                feedback.textContent = translations[currentLang].msg_correct;
-                feedback.className = 'feedback show correct';
-                document.getElementById('score').textContent = score;
-            } else {
-                const correctName = gameQuestions[currentQuestionIndex].name;
-                feedback.textContent = translations[currentLang].msg_incorrect + correctName;
-                feedback.className = 'feedback show incorrect';
-            }
-
+            const correctName = gameQuestions[currentQuestionIndex].name;
+            const correct = selectedId === correctId;
+            if (correct) { score++; document.getElementById('score').textContent = score; }
+            showResultOnNext(correct, correctName);
             answered = true;
-            buttons.forEach(btn => btn.classList.add('disabled'));
-            document.getElementById('nextBtn').disabled = false;
+            document.querySelectorAll('.choice-button').forEach(btn => btn.classList.add('disabled'));
         }
 
         function nextQuestion() {
@@ -1278,7 +1286,9 @@
                 document.getElementById('answerLabel').textContent = t.label_answer;
                 document.getElementById('circleLabel').textContent = t.label_circle;
                 document.getElementById('answerInput').placeholder = t.placeholder;
-                document.getElementById('nextBtn').textContent = t.btn_next;
+                // keep the merged result/Next button in sync with the language
+                if (answered) showResultOnNext(lastResultCorrect, lastResultAnswer);
+                else document.getElementById('nextBtn').textContent = t.btn_next;
                 document.getElementById('resetViewBtn').textContent = t.btn_reset;
                 document.getElementById('chooseLabel').textContent = t.choose_label;
                 document.getElementById('gameOverTitle').textContent = t.msg_game_over;
