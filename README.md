@@ -128,6 +128,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | File | Description |
 |------|-------------|
 | [moon-trajectories.html](19_extramaterial/moon-trajectories.html) | Five ways to fly from Earth to the Moon — direct (Luna 2), Apollo free-return, phasing loops (Beresheet / Chandrayaan-3), low-energy ballistic transfer (Hiten / GRAIL / CAPSTONE), and ion spiral (SMART-1) — animated, with a transit-time-vs-propellant trade chart and per-mission data |
+| [interplanetary-transfer.html](19_extramaterial/interplanetary-transfer.html) | The Hohmann transfer & launch windows for Mars and Jupiter — a heliocentric orrery showing the phase angle, the once-per-synodic-period launch window (Mars ~26 mo, Jupiter ~13 mo), and several spacecraft in flight at once for Jupiter |
 
 ---
 

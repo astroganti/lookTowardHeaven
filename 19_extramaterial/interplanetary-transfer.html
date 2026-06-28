@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מסלולי מעבר וחלונות שיגור — מאדים וצדק</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#05080f; --grid:#1b2740;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
+    transition:background .3s,color .3s; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:70ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem; border:1px solid var(--accent);
+    background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+
+  .targsel{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.2rem; }
+  .targsel button{ font-size:1.05rem; padding:.5rem 1rem; background:transparent; color:var(--text);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; font-weight:700; }
+  .targsel button.active{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+
+  .playrow{ display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
+  .playrow .spd{ flex:1 1 220px; min-width:200px; }
+  .playrow .spd label{ font-size:1.02rem; font-weight:600; display:block; margin-bottom:.2rem; }
+  .playrow input[type=range]{ width:100%; accent-color:var(--accent); }
+  .clock{ font-size:1.1rem; font-weight:700; color:var(--accent); white-space:nowrap; }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 460px; max-width:720px; }
+  .sidecol{ flex:1 1 320px; min-width:300px; }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .status{ font-size:1.16rem; font-weight:700; margin-bottom:.5rem; }
+  .status.wait{ color:var(--accent2); } .status.cruise{ color:var(--accent); } .status.arr{ color:#3bbf6f; }
+  .data{ font-size:1.07rem; }
+  .data .row{ display:flex; justify-content:space-between; gap:.8rem; margin:.32rem 0; border-bottom:1px dashed var(--sec-bdr); padding-bottom:.32rem; }
+  .data .row .k{ color:var(--note); } .data .row .v{ font-weight:700; color:var(--accent); text-align:end; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- mobile / portrait phone (~360-440px CSS) ---- */
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; font-size:1.04rem; }
+    .top-btns{ flex-wrap:wrap; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    /* min-width:0 lets the canvas column shrink below the canvas intrinsic width */
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+    .targsel button{ flex:1 1 calc(50% - .3rem); }
+    .playrow{ gap:.6rem; }
+    .playrow .spd{ flex:1 1 100%; min-width:0; }
+    .clock{ flex:1 1 100%; }
+  }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">מסלולי מעבר וחלונות שיגור</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="targsel" id="targSel"></div>
+    <div class="playrow">
+      <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()">↻ התחל מחדש</button>
+      <div class="spd">
+        <label id="spdLbl">מהירות הנפשה</label>
+        <input type="range" id="spdSlider" min="0" max="100" step="1" value="45" oninput="onSpeed(this.value)">
+      </div>
+      <div class="clock" id="clock"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="mapCanvas" width="720" height="640"></canvas></div>
+      <div class="cap" id="mapCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel">
+        <div class="status" id="statusLine"></div>
+        <div class="data">
+          <div class="row"><span class="k" id="kDist"></span><span class="v" id="vDist"></span></div>
+          <div class="row"><span class="k" id="kTrans"></span><span class="v" id="vTrans"></span></div>
+          <div class="row"><span class="k" id="kPhase"></span><span class="v" id="vPhase"></span></div>
+          <div class="row"><span class="k" id="kWindow"></span><span class="v" id="vWindow"></span></div>
+          <div class="row"><span class="k" id="kDv"></span><span class="v" id="vDv"></span></div>
+          <div class="row"><span class="k" id="kNow"></span><span class="v" id="vNow"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+    <p id="exP4"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ============================ constants ============================ */
+const AU = 1.495979e8;            // km
+const MU_SUN = 1.32712440e11;     // km^3/s^2
+const V_EARTH = Math.sqrt(MU_SUN / AU);   // 29.78 km/s, Earth circular speed
+const TAU = Math.PI * 2;
+
+/* Earth fixed at a=1 AU, T=1 yr. Targets are outer planets (circular, coplanar — the
+   Hohmann idealisation). */
+const PLANETS = {
+  mars:    { a:1.524, T:1.881,  col:'#e0663f' },
+  jupiter: { a:5.204, T:11.862, col:'#d8a566' },
+};
+const ORDER = ['mars','jupiter'];
+
+/* ---- per-target Hohmann geometry (computed once) ---- */
+function transferOf(key){
+  const P = PLANETS[key], ra = P.a, rp = 1;
+  const a  = (rp + ra) / 2;
+  const e  = (ra - rp) / (ra + rp);
+  const p  = a * (1 - e*e);
+  const Tt = 0.5 * Math.pow(a, 1.5);             // transfer time (yr) = half-period
+  const alpha = Math.PI - TAU * Tt / P.T;        // launch phase angle (rad), planet leads Earth
+  const S  = 1 / Math.abs(1 - 1/P.T);            // synodic period (yr) = launch-window spacing
+  const vp = Math.sqrt(MU_SUN * (2/(rp*AU) - 1/(a*AU)));     // speed at transfer perihelion
+  const va = Math.sqrt(MU_SUN * (2/(ra*AU) - 1/(a*AU)));     // speed at transfer aphelion
+  const vpl = Math.sqrt(MU_SUN / (ra*AU));                   // target circular speed
+  return { ra, rp, a, e, p, Tt, alpha, S, dvInject:vp-V_EARTH, dvArrive:vpl-va, col:P.col, T:P.T };
+}
+
+/* ============================ Kepler ============================ */
+function keplerE(M, e){ let E = M; for(let i=0;i<10;i++){ E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); } return E; }
+function trueAnom(E, e){ return 2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2), Math.sqrt(1-e)*Math.cos(E/2)); }
+
+/* ============================ state ============================ */
+let target = 'mars';
+let tr = transferOf(target);
+let simT = 0;                 // years since the page's t=0 (a launch window)
+let paused = false, lastTS = null, speedDays = 30;  // sim days per real second
+let flights = [], nextWindow = 0, launches = 0, lastLaunchT = -1;   // several craft can be in flight at once
+
+function recompute(){ tr = transferOf(target); }
+function resetSim(){ simT = 0; flights = []; nextWindow = 0; launches = 0; lastLaunchT = -1; }
+
+/* planet leads Earth by alpha at t=0 so the first window is exactly t=0 */
+function earthAng(t){ return TAU * t; }
+function planetAng(t){ return tr.alpha + TAU * t / tr.T; }
+
+/* ============================ simulation step ============================ */
+function stepLaunch(){
+  // EVERY launch window (t = k*S) spawns a new craft — for Jupiter the trip (2.7 yr) is
+  // longer than the window spacing (13 mo), so several are in flight simultaneously.
+  while(simT >= nextWindow - 1e-9){
+    if(simT - nextWindow < tr.Tt){          // skip windows already long past (e.g. after a speed jump)
+      flights.push({ start: nextWindow, launchAng: earthAng(nextWindow) });
+      launches++; lastLaunchT = simT;
+    }
+    nextWindow += tr.S;
+  }
+  flights = flights.filter(f => simT - f.start < tr.Tt);   // retire each craft once it arrives
+}
+
+/* spacecraft heliocentric (angle, radius) along its own transfer ellipse */
+function craftPos(f){
+  const tau = Math.min(simT - f.start, tr.Tt);
+  const M = Math.PI * tau / tr.Tt;          // 0 -> pi over the half-orbit
+  const E = keplerE(M, tr.e);
+  const nu = trueAnom(E, tr.e);             // 0 (perihelion) -> pi (aphelion)
+  const r = tr.a * (1 - tr.e*Math.cos(E));
+  return { ang: f.launchAng + nu, r, nu };
+}
+
+/* ============================ drawing ============================ */
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function fitCanvasDPR(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  const aw = parseInt(canvas.getAttribute('width'),10), ah = parseInt(canvas.getAttribute('height'),10);
+  // adaptive logical size: track displayed CSS width (capped at design width) so labels
+  // stay legible on phones; no inline style so CSS width:100% stays responsive.
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW*dpr; canvas.height = lH*dpr;
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function viewOf(cv){
+  const W = +cv.dataset.lw, H = +cv.dataset.lh, m = Math.max(30, Math.min(60, W*0.09));
+  const maxR = tr.ra * 1.14;
+  const Rpx = Math.min(W,H)/2 - m;
+  return { W, H, cx:W/2, cy:H/2, s:Rpx/maxR, maxR };
+}
+
+function drawMap(){
+  const cv = document.getElementById('mapCanvas'), c = cv.getContext('2d'), t = T_[lang];
+  const V = viewOf(cv), pe = PLANETS[target];
+  c.clearRect(0,0,V.W,V.H);
+  const X = (ang,r) => V.cx + Math.cos(ang)*r*V.s;
+  const Y = (ang,r) => V.cy - Math.sin(ang)*r*V.s;
+  const eAng = earthAng(simT), pAng = planetAng(simT);
+  const sr = Math.max(6, V.s*0.045);
+
+  // orbit circles
+  c.strokeStyle = cssVar('--grid'); c.lineWidth = 1.2;
+  c.beginPath(); c.arc(V.cx, V.cy, 1*V.s, 0, TAU); c.stroke();                 // Earth
+  c.beginPath(); c.arc(V.cx, V.cy, tr.ra*V.s, 0, TAU); c.stroke();             // target
+
+  // ---- phase angle: draw the Sun->Earth and Sun->planet lines, and the wedge of the
+  //      angle between them. A launch fires each time this angle returns to the required
+  //      value — so the wedge flashes green at the moment of liftoff. ----
+  const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < 9/365.25;
+  c.setLineDash([4,4]); c.lineWidth = 1.4; c.globalAlpha = .6;
+  c.strokeStyle = '#4ea3ff'; c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(eAng,1), Y(eAng,1)); c.stroke();
+  c.strokeStyle = pe.col;    c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(pAng,tr.ra), Y(pAng,tr.ra)); c.stroke();
+  c.setLineDash([]); c.globalAlpha = 1;
+  const rArc = V.maxR*0.27, hot = justLaunched ? '#3bbf6f' : cssVar('--accent2');
+  c.strokeStyle = hot; c.lineWidth = Math.max(3, V.s*0.018);
+  c.beginPath(); c.arc(V.cx, V.cy, rArc*V.s, -pAng, -eAng, eAng>pAng); c.stroke();
+  const lead = (((pAng - eAng) % TAU + TAU) % TAU) * 180/Math.PI, midA = (eAng + pAng)/2;
+  c.font = 'bold ' + labelFont(V); c.textAlign='center'; c.textBaseline='middle'; c.fillStyle = hot;
+  c.fillText(Math.round(lead) + '°', V.cx + Math.cos(midA)*rArc*V.s*1.16, V.cy - Math.sin(midA)*rArc*V.s*1.16);
+
+  // ---- every active transfer: flown arc (solid) + remaining arc to aphelion (dashed) ----
+  const ellArc = (la, nu0, nu1, w, alpha, dash) => {
+    c.strokeStyle = pe.col; c.lineWidth = w; c.globalAlpha = alpha; c.setLineDash(dash || []); c.beginPath();
+    const steps = 110;
+    for(let i=0;i<=steps;i++){ const nu = nu0 + (nu1-nu0)*i/steps; const r = tr.p / (1 + tr.e*Math.cos(nu));
+      const x = V.cx + Math.cos(la+nu)*r*V.s, y = V.cy - Math.sin(la+nu)*r*V.s; i ? c.lineTo(x,y) : c.moveTo(x,y); }
+    c.stroke(); c.globalAlpha = 1; c.setLineDash([]);
+  };
+  flights.forEach(f => { const cp = craftPos(f);
+    ellArc(f.launchAng, cp.nu, Math.PI, 1.6, .32, [5,6]);     // remaining path to the rendezvous point
+    ellArc(f.launchAng, 0, cp.nu, 2.4, 1, null);              // path already flown
+  });
+
+  // ---- Sun ----
+  const sg = c.createRadialGradient(V.cx,V.cy,1, V.cx,V.cy, sr*2.6);
+  sg.addColorStop(0,'#fff6c8'); sg.addColorStop(.5,'#ffd23b'); sg.addColorStop(1,'rgba(255,180,0,0)');
+  c.fillStyle = sg; c.fillRect(V.cx-sr*2.6, V.cy-sr*2.6, sr*5.2, sr*5.2);
+  c.beginPath(); c.arc(V.cx, V.cy, sr, 0, TAU); c.fillStyle = '#ffd23b'; c.fill();
+
+  // ---- Earth, target, spacecraft (one dot per active flight) ----
+  const ex = X(eAng,1), ey = Y(eAng,1), px = X(pAng,tr.ra), py = Y(pAng,tr.ra);
+  c.beginPath(); c.arc(ex,ey,Math.max(5,V.s*0.03),0,TAU); c.fillStyle = '#4ea3ff'; c.fill();
+  c.beginPath(); c.arc(px,py,Math.max(6,V.s*0.045),0,TAU); c.fillStyle = pe.col; c.fill();
+  flights.forEach(f => { const cp = craftPos(f), sx = X(cp.ang,cp.r), sy = Y(cp.ang,cp.r);
+    c.beginPath(); c.arc(sx,sy,4.5,0,TAU); c.fillStyle = cssVar('--text'); c.fill();
+    c.strokeStyle = cssVar('--text'); c.lineWidth = 1.4; c.beginPath(); c.arc(sx,sy,8,0,TAU); c.stroke();
+  });
+
+  // ---- labels ----
+  c.font = labelFont(V); c.textAlign='center'; c.textBaseline='middle';
+  c.fillStyle = '#9ccaff'; c.fillText(t.earth, ex + Math.cos(eAng)*18, ey - Math.sin(eAng)*18);
+  c.fillStyle = pe.col;    c.fillText(t['name_'+target], px + Math.cos(pAng)*20, py - Math.sin(pAng)*20);
+  c.fillStyle = '#e8c24a'; c.fillText(t.sun, V.cx, V.cy - sr - 10);
+}
+function labelFont(V){ return Math.max(13, Math.round(V.W*0.026)) + 'px sans-serif'; }
+
+/* ============================ readout ============================ */
+function fmtDays(yr){ return Math.round(yr*365.25).toLocaleString(); }
+function updateReadout(){
+  const t = T_[lang];
+  const lead = (((planetAng(simT) - earthAng(simT)) % TAU + TAU) % TAU) * 180/Math.PI;
+  const n = flights.length, toWin = Math.max(0, nextWindow - simT);
+  const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < 14/365.25;
+  const sEl = document.getElementById('statusLine');
+  if(justLaunched){ sEl.className = 'status arr'; sEl.textContent = '🚀 ' + t.windowOpen; }
+  else if(n > 0){ sEl.className = 'status cruise'; sEl.textContent = t.st_enroute.replace('{n}', n).replace('{d}', fmtDays(toWin)); }
+  else { sEl.className = 'status wait'; sEl.textContent = t.st_wait.replace('{d}', fmtDays(toWin)); }
+  document.getElementById('vDist').textContent  = tr.ra.toFixed(2) + ' ' + t.au;
+  document.getElementById('vTrans').textContent = fmtDays(tr.Tt) + ' ' + t.days + ' (' + tr.Tt.toFixed(1) + ' ' + t.yr + ')';
+  document.getElementById('vPhase').textContent = (tr.alpha*180/Math.PI).toFixed(0) + '°';
+  document.getElementById('vWindow').textContent = fmtDays(tr.S) + ' ' + t.days + ' (' + (tr.S*12).toFixed(0) + ' ' + t.months + ')';
+  document.getElementById('vDv').textContent    = '+' + tr.dvInject.toFixed(1) + ' ' + t.kmps;
+  document.getElementById('vNow').textContent   = lead.toFixed(0) + '°';
+  document.getElementById('clock').textContent  = t.elapsed + ' ' + simT.toFixed(2) + ' ' + t.yr + '  ·  ' + launches + ' ' + t.launchedShort;
+}
+
+/* ============================ loop ============================ */
+function loop(ts){
+  if(lastTS !== null && !paused){
+    const dtYr = (ts - lastTS)/1000 * speedDays / 365.25;
+    simT += dtYr;
+    stepLaunch();
+  }
+  lastTS = ts;
+  drawMap(); updateReadout();
+  requestAnimationFrame(loop);
+}
+
+/* ============================ controls ============================ */
+function setTarget(k){ target = k; recompute(); resetSim(); document.querySelectorAll('#targSel button').forEach(b=>b.classList.toggle('active', b.dataset.k===k)); }
+function togglePlay(){ paused = !paused; document.getElementById('playBtn').textContent = paused ? T_[lang].play : T_[lang].pause; }
+function restart(){ resetSim(); }
+function onSpeed(v){ speedDays = Math.pow(10, +v/30); }   // ~1..2150 sim-days / sec
+
+/* ============================ i18n ============================ */
+const T_ = {
+  he: { dir:'rtl', lang:'he',
+    title:'מסלולי מעבר וחלונות שיגור',
+    sub:'הדרך הרגילה לשגר חללית לכוכב לכת חיצוני: אליפסה סביב השמש שנקודתה הרחוקה נושקת למסלול היעד — בתזמון שבו כוכב הלכת "במקרה" נמצא שם. הדגמה למאדים ולצדק.',
+    play:'▶ המשך', pause:'⏸ השהה', restart:'↻ התחל מחדש', spd:'מהירות הנפשה',
+    name_mars:'מאדים', name_jupiter:'צדק', earth:'כדור הארץ', sun:'שמש',
+    kDist:'מרחק היעד מהשמש', kTrans:'משך המעבר', kPhase:'הקדמה דרושה בשיגור (זווית הפאזה)',
+    kWindow:'חלון שיגור (חוזר כל)', kDv:'תוספת מהירות לשיגור', kNow:'הקדמת היעד כעת',
+    au:'יח״א', days:'ימים', yr:'שנים', months:'חודשים', kmps:'ק״מ לשנייה', launchedShort:'שוגרו', elapsed:'זמן:',
+    st_wait:'⏳ ממתינים לחלון השיגור — בעוד {d} ימים',
+    st_enroute:'🚀 {n} בדרך · החלון הבא בעוד {d} ימים',
+    windowOpen:'חלון שיגור — המראה!',
+    mapCap:'<b>מבט-על</b> על מערכת השמש. הטריז הכתום הוא <b>זווית הפאזה</b> — בכמה היעד מקדים את כדור הארץ. בכל פעם שהזווית חוזרת לערך הדרוש משוגרת חללית (הטריז מהבהב בירוק), והיא מטפסת באליפסה ופוגשת את כוכב הלכת בנקודה הרחוקה.',
+    exH:'מדוע כוכב הלכת "במקרה" נמצא שם?',
+    exP1:'<span class="k">מסלול הוהמן</span> הוא הדרך החסכונית ביותר: הצתה אחת מאיצה את החללית לאליפסה סביב השמש שנקודתה הקרובה (פריהליון) על מסלול כדור הארץ ונקודתה הרחוקה (אפהליון) נושקת בדיוק למסלול כוכב הלכת.',
+    exP2:'ה"מקרה" שכוכב הלכת מחכה בנקודה הרחוקה הוא למעשה <span class="k">תזמון מדויק</span>: מכוונים את החללית אל המקום הריק שבו <em>יהיה</em> כוכב הלכת בתום חודשי הטיפוס. לכן בזמן השיגור על היעד להקדים את כדור הארץ בזווית קבועה — <span class="k">זווית הפאזה</span> (מאדים 44°, צדק 97°). אפשר לעקוב אחרי הטריז שבין הקו אל כדור הארץ לקו אל היעד: בכל פעם שהוא חוזר לזווית הזו משוגרת חללית נוספת (הטריז מהבהב בירוק).',
+    exP3:'הגאומטריה הזו חוזרת רק <span class="k">פעם בכל מחזור סינודי</span>: למאדים כל 26 חודשים בערך (~2.1 שנים), לצדק כל 13 חודשים בערך. מכיוון שהמסע לצדק (2.7 שנים) ארוך מהמרווח בין החלונות (13 חודשים), בכל רגע נתון כמה חלליות נמצאות בדרך בו-זמנית.',
+    exP4:'המחיר: האליפסה בעלת ההצתה היחידה היא הזולה ביותר בדלק אך האיטית ביותר — כ-9 חודשים למאדים, כ-2.7 שנים לצדק. משימות אמיתיות לכוכבי הלכת החיצוניים מוסיפות לעיתים <span class="k">סייעות כבידה</span> כדי להאיץ או להרחיק לכת.',
+    attr:'הבט נא השמיימה · חומר נוסף (לא בספר)', foot:'gadieid/lookTowardHeaven',
+  },
+  en: { dir:'ltr', lang:'en',
+    title:'Transfer Orbits & Launch Windows',
+    sub:'The standard way to send a spacecraft to an outer planet: an ellipse around the Sun whose far point just reaches the target\'s orbit — timed so the planet "happens" to be there. Demonstrated for Mars and Jupiter.',
+    play:'▶ Resume', pause:'⏸ Pause', restart:'↻ Restart', spd:'Animation speed',
+    name_mars:'Mars', name_jupiter:'Jupiter', earth:'Earth', sun:'Sun',
+    kDist:'Target distance from Sun', kTrans:'Transfer time', kPhase:'Required lead at launch (phase angle)',
+    kWindow:'Launch window (recurs every)', kDv:'Injection Δv', kNow:'Target\'s lead right now',
+    au:'AU', days:'days', yr:'yr', months:'mo', kmps:'km/s', launchedShort:'launched', elapsed:'Elapsed:',
+    st_wait:'⏳ Waiting for the launch window — in {d} days',
+    st_enroute:'🚀 {n} en route · next window in {d} days',
+    windowOpen:'Launch window — liftoff!',
+    mapCap:'<b>Top-down</b> view of the Solar System. The orange wedge is the <b>phase angle</b> — how far the target leads Earth. A spacecraft launches each time that angle returns to the required value (the wedge flashes green); it then climbs the ellipse and meets the planet at the far point.',
+    exH:'Why does the planet "happen" to be there?',
+    exP1:'A <span class="k">Hohmann transfer</span> is the cheapest route: one burn accelerates the spacecraft onto an ellipse around the Sun whose near point (perihelion) sits on Earth\'s orbit and whose far point (aphelion) just touches the target planet\'s orbit.',
+    exP2:'The "coincidence" that the planet waits at the far point is really <span class="k">careful timing</span>: you aim at the empty spot where the planet <em>will</em> be after the months-long climb. So at launch the planet must lead Earth by a fixed angle — the <span class="k">phase angle</span> (Mars 44°, Jupiter 97°). Watch the wedge between the Earth-line and the planet-line: every time it returns to that angle, another craft lifts off (the wedge flashes green).',
+    exP3:'That geometry repeats only <span class="k">once per synodic period</span>: for Mars about every 26 months (~2.1 years), for Jupiter about every 13 months. Because the trip to Jupiter (2.7 years) is longer than its 13-month window, several spacecraft are in flight at the same time.',
+    exP4:'The trade-off: this single-burn ellipse is the cheapest in fuel but the slowest — about 9 months to Mars, ~2.7 years to Jupiter. Real outer-planet missions often add <span class="k">gravity assists</span> to go faster or reach farther.',
+    attr:'Look Toward Heaven · Extra material (not in the book)', foot:'gadieid/lookTowardHeaven',
+  },
+};
+let lang = 'he', dark = true;
+
+function applyLang(l){
+  lang = l; const t = T_[l];
+  document.documentElement.lang = t.lang; document.documentElement.dir = t.dir;
+  document.getElementById('ttl').textContent = t.title;
+  document.getElementById('subttl').textContent = t.sub;
+  document.getElementById('langBtn').textContent = l==='he' ? '🌐 English' : '🌐 עברית';
+  document.getElementById('themeBtn').textContent = dark ? t_theme(l,'dark') : t_theme(l,'light');
+  document.getElementById('playBtn').textContent = paused ? t.play : t.pause;
+  document.getElementById('restartBtn').textContent = t.restart;
+  document.getElementById('spdLbl').textContent = t.spd;
+  document.getElementById('mapCap').innerHTML = t.mapCap;
+  document.getElementById('kDist').textContent = t.kDist;
+  document.getElementById('kTrans').textContent = t.kTrans;
+  document.getElementById('kPhase').textContent = t.kPhase;
+  document.getElementById('kWindow').textContent = t.kWindow;
+  document.getElementById('kDv').textContent = t.kDv;
+  document.getElementById('kNow').textContent = t.kNow;
+  document.getElementById('exH').textContent = t.exH;
+  document.getElementById('exP1').innerHTML = t.exP1;
+  document.getElementById('exP2').innerHTML = t.exP2;
+  document.getElementById('exP3').innerHTML = t.exP3;
+  document.getElementById('exP4').innerHTML = t.exP4;
+  document.getElementById('attrText').textContent = t.attr;
+  document.getElementById('footLink').textContent = t.foot;
+  // target buttons
+  const ts = document.getElementById('targSel'); ts.innerHTML = '';
+  ORDER.forEach(k=>{ const b=document.createElement('button'); b.dataset.k=k; b.textContent=t['name_'+k];
+    b.className = (k===target?'active':''); b.onclick=()=>setTarget(k); ts.appendChild(b); });
+  updateReadout();
+}
+function t_theme(l,mode){ return l==='he' ? (mode==='dark'?'🌙 תצוגת מסך':'☀️ תצוגת הדפסה') : (mode==='dark'?'🌙 Dark mode':'☀️ Light mode'); }
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); document.getElementById('themeBtn').textContent = t_theme(lang, dark?'dark':'light'); }
+
+/* ============================ init ============================ */
+fitCanvasDPR(document.getElementById('mapCanvas'));
+window.addEventListener('resize', ()=>{ fitCanvasDPR(document.getElementById('mapCanvas')); });
+applyLang('he');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
