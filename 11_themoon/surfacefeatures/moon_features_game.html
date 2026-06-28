@@ -156,6 +156,8 @@
             border-radius: 0.375rem;
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            /* glide when it relocates to avoid covering the feature */
+            transition: top 0.2s ease, bottom 0.2s ease, left 0.2s ease, right 0.2s ease;
         }
 
         #detailCanvas {
@@ -1105,8 +1107,23 @@
                 ctx.stroke();
 
                 // Draw detail view
+                positionDetailView(screenX, screenY);
                 drawDetailView();
             }
+        }
+
+        // Place the zoom inset in the corner diagonally opposite the feature's half, so
+        // the magnifier never sits on top of the feature it is zooming (e.g. a feature in
+        // the lower-right pushes the inset to the upper-left).
+        function positionDetailView(screenX, screenY) {
+            const w = document.querySelector('.detail-view-wrapper');
+            if (!w) return;
+            const onRight  = screenX > canvas.width  / 2;
+            const onBottom = screenY > canvas.height / 2;
+            w.style.left   = onRight  ? '10px' : 'auto';
+            w.style.right  = onRight  ? 'auto' : '10px';
+            w.style.top    = onBottom ? '10px' : 'auto';
+            w.style.bottom = onBottom ? 'auto' : '10px';
         }
 
         function drawDetailView() {
