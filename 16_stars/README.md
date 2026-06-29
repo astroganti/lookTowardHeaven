@@ -13,7 +13,7 @@ Interactive simulation demonstrating the "Big Dipper Clock" method - using circu
 - GPS location support with fallback
 - Interactive time controls
 
-**Technology:** JavaScript, HTML5 Canvas, Astronomy Engine
+**Technology:** JavaScript, HTML5 Canvas (astronomical calculations inline — no external library)
 
 ### [Double Stars](doublestars/)
 *Coming soon* - Guide to observing binary and multiple star systems.

@@ -191,7 +191,7 @@ lookTowardHeaven/
 ## Technology Stack
 
 - **JavaScript ES6+ / HTML5 Canvas** — all interactive simulations, no framework dependencies
-- **Astronomy Engine** (Don Cross / cosinekitty) — accurate astronomical calculations in JS
+- **Astronomical calculations** — implemented inline per page (sidereal time, equatorial→horizontal coordinates, Kepler's equation); no external astronomy library
 - **Python 3.10+** — data scripts, calculations, plots (NumPy, Matplotlib, Astropy)
 
 ## Licensing
@@ -203,4 +203,4 @@ lookTowardHeaven/
 ## Credits
 
 **Author:** Gadi Eidelheit
-**Astronomy Engine:** Don Cross (cosinekitty)
+**Star data:** Hipparcos catalog via the SIMBAD Astronomical Database
