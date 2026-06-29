@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מסלול הירח סביב השמש</title>
+<style>
+:root{
+  --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
+  --card:#f8f9fa; --bdr:#dee2e6; --accent:#3498db; --accent2:#e0663f;
+  --btn:#2c3e50; --btntxt:#ffffff; --note:#6c757d;
+  --canv-bg:#eef3f8;
+  --sun:#e67e22; --earth:#2e86de; --moon:#9aa7b4; --path:#16a085;
+  --orbit:#c8d2dc;
+}
+body.dark{
+  --bg:#0b0f19; --text:#e0f7fa; --heading:#ffffff;
+  --card:#131b2a; --bdr:#2a4a6a; --accent:#00e5ff; --accent2:#ff8a5c;
+  --btn:#00e5ff; --btntxt:#0b0f19; --note:#7fb8d0;
+  --canv-bg:#070b14;
+  --sun:#ffd060; --earth:#4aa3ff; --moon:#cdd8e4; --path:#2ee6b6;
+  --orbit:#24364c;
+}
+*{box-sizing:border-box;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+  line-height:1.65; margin:0; padding:20px;
+  transition:background .4s,color .4s; font-size:1.27rem;
+}
+header{text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--bdr);}
+h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.3rem);margin:0 0 8px;}
+.subtitle{color:var(--note);font-size:1.12rem;margin:0 0 12px;}
+.btn{background:var(--btn);color:var(--btntxt);border:none;padding:9px 20px;
+  font-size:18px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
+.btn:hover{opacity:.88;transform:scale(1.04);}
+.btn.sec{background:transparent;color:var(--text);border:2px solid var(--bdr);}
+.btn.sec:hover{border-color:var(--accent);color:var(--accent);}
+.btn.sec.on{background:var(--accent);color:var(--btntxt);border-color:var(--accent);}
+#wrap{max-width:920px;margin:0 auto;}
+
+.cw{width:100%;}
+canvas{width:100%;height:auto;display:block;background:var(--canv-bg);
+  border-radius:12px;border:1px solid var(--bdr);touch-action:none;}
+
+#stage{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
+#mainCol{flex:1 1 60%;min-width:0;}
+#insetCol{flex:1 1 38%;min-width:0;}
+.canv-lbl{text-align:center;font-size:1.04rem;color:var(--note);font-weight:600;margin-bottom:5px;}
+
+/* presets */
+#presets{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:12px 0;}
+
+/* controls */
+#controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+  padding:13px 18px;margin-bottom:14px;}
+.swrap{display:flex;align-items:center;gap:9px;font-size:1.05rem;color:var(--note);}
+.swrap b{color:var(--text);font-variant-numeric:tabular-nums;min-width:2.6em;text-align:start;}
+input[type=range]{width:150px;max-width:46vw;min-width:0;cursor:pointer;accent-color:var(--accent);}
+.toggles{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-bottom:14px;}
+
+/* readout */
+#readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));
+  gap:12px;margin-bottom:14px;}
+.rc{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px 16px;font-size:1.06rem;}
+.rc .rt{font-weight:700;font-size:1.1rem;margin-bottom:6px;color:var(--accent);}
+.rrow{display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:var(--note);font-size:1.03rem;}
+.rval{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
+#verdict{font-weight:700;}
+.v-wave{color:var(--path);}
+.v-cusp{color:var(--sun);}
+.v-loop{color:var(--accent2);}
+
+/* explanation */
+#expl{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+  padding:18px 22px;font-size:1.1rem;line-height:1.8;}
+#expl h2{color:var(--accent);font-size:clamp(1.22rem,2.5vw,1.4rem);margin:0 0 10px;}
+#expl ul{margin:8px 0 0;padding-inline-start:22px;}
+#expl li{margin-bottom:7px;}
+#expl b{color:var(--text);}
+footer{text-align:center;margin-top:30px;padding-top:14px;
+  border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
+footer a{color:var(--accent);}
+
+@media(max-width:720px){
+  body{padding:.75rem;}
+  #stage{flex-direction:column;}
+  #mainCol,#insetCol{flex:1 1 100%;width:100%;max-width:100%;}
+  input[type=range]{max-width:60vw;}
+}
+</style>
+</head>
+<body class="dark">
+<header>
+  <h1 id="ttl">מסלול הירח סביב השמש — גל, לא לולאות</h1>
+  <p class="subtitle" id="sub">לאורך שנה שלמה: צורת המסלול האמיתי של הירח במערכת השמש</p>
+  <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+  &nbsp;
+  <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
+</header>
+
+<div id="wrap">
+  <div id="presets">
+    <button class="btn sec" id="pReal"  onclick="preset('real')">×1 — המרחק האמיתי</button>
+    <button class="btn sec on" id="pWave" onclick="preset('wave')">גל נראה לעין</button>
+    <button class="btn sec" id="pLoop" onclick="preset('loop')">מה שמדמיינים — לולאות</button>
+  </div>
+
+  <div id="stage">
+    <div id="mainCol">
+      <div class="canv-lbl" id="mainLbl">מבט-על על מערכת השמש — מסלול הירח לאורך שנה</div>
+      <div class="cw"><canvas id="main" width="560" height="560"></canvas></div>
+    </div>
+    <div id="insetCol">
+      <div class="canv-lbl" id="insetLbl">תקריב — צורת הגל ליד כדור-הארץ</div>
+      <div class="cw"><canvas id="inset" width="360" height="360"></canvas></div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+    <button class="btn sec" id="resetBtn" onclick="resetTime()">↺ אתחל</button>
+    <div class="swrap"><span id="lblSpeed">מהירות</span>
+      <input type="range" id="speed" min="0" max="100" value="55"><b id="speedV"></b></div>
+    <div class="swrap"><span id="lblExag">הגדלת מסלול הירח</span>
+      <input type="range" id="exag" min="1" max="50" value="20"><b id="exagV">×20</b></div>
+  </div>
+
+  <div class="toggles">
+    <button class="btn sec on" id="tVec"  onclick="toggleVec()">↗ וקטורי מהירות</button>
+    <button class="btn sec on" id="tEarth" onclick="toggleEarth()">🌍 מסלול כדור-הארץ</button>
+    <button class="btn sec on" id="tPhase" onclick="togglePhase()">● מולד / ירח מלא</button>
+    <button class="btn sec" id="tTrail" onclick="toggleTrail()">✏️ צייר תוך כדי תנועה</button>
+  </div>
+
+  <div id="readout">
+    <div class="rc">
+      <div class="rt" id="rcTime">זמן</div>
+      <div class="rrow"><span id="lblDay">יום בשנה</span><span class="rval" id="vDay">0</span></div>
+      <div class="rrow"><span id="lblScal">פיתולים בשנה (חודשי סידֵרי)</span><span class="rval" id="vScal">13.4</span></div>
+      <div class="rrow"><span id="lblPhase">מופע נוכחי</span><span class="rval" id="vPhase">—</span></div>
+    </div>
+    <div class="rc">
+      <div class="rt" id="rcSpeed">מהירויות</div>
+      <div class="rrow"><span id="lblVe">כדור-הארץ סביב השמש</span><span class="rval">29.8 km/s</span></div>
+      <div class="rrow"><span id="lblVm">הירח סביב כדה״א (אמיתי)</span><span class="rval">1.02 km/s</span></div>
+      <div class="rrow"><span id="lblRatioReal">יחס אמיתי</span><span class="rval">0.034×</span></div>
+      <div class="rrow"><span id="lblRatioShown">יחס בתצוגה זו</span><span class="rval" id="vRatio">0.69×</span></div>
+    </div>
+    <div class="rc">
+      <div class="rt" id="rcShape">צורת המסלול</div>
+      <div class="rrow"><span id="lblVerdict">המסקנה</span><span class="rval" id="verdict">גל עדין</span></div>
+      <div class="rrow"><span id="lblFwd">מהירות הירח במסגרת השמש</span><span class="rval" id="vFwd">—</span></div>
+      <div class="rrow"><span id="lblThresh">לולאות מתחילות ב-</span><span class="rval">×29</span></div>
+    </div>
+  </div>
+
+  <div id="expl">
+    <h2 id="eTitle">למה זה תמיד גל ולעולם לא לולאות?</h2>
+    <ul id="eList"></ul>
+  </div>
+</div>
+
+<footer>
+  <span id="attrText">מסלול הירח סביב השמש · "הבט נא השמיימה" מאת גדי איידלהייט</span>
+  &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">github.com/gadieid/lookTowardHeaven</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+/* ---------- constants / physics ---------- */
+const T_YEAR = 365.256;          // sidereal year (days)
+const T_SID  = 27.32166;         // sidereal month (days)
+const AM_REAL = 384400/149.6e6;  // Moon orbit radius in AU ≈ 0.00257
+const V_EARTH = 29.78, V_MOON = 1.022;          // km/s
+const RATIO_REAL = (AM_REAL)*(T_YEAR/T_SID);    // ≈ 0.0344  (v_moon/v_earth at ×1)
+const LOOP_M = 1/RATIO_REAL;                    // exaggeration where cusps appear ≈ 29.1
+const SCALLOPS = T_YEAR/T_SID;                  // ≈ 13.37
+const TAU = Math.PI*2;
+const BASE = 560;
+
+/* ---------- state ---------- */
+let paused=false, lastTS=null, simDay=0, speedDays=60;
+let exag=20, showVec=true, showPhase=true, drawTrail=false, showEarth=true;
+let pathPts=[];  // full-year Sun-frame Moon path, in AU, for current exag
+
+/* ---------- helpers ---------- */
+const byId=id=>document.getElementById(id);
+function fitCanvasDPR(c){
+  const dpr=window.devicePixelRatio||1;
+  const aw=parseInt(c.getAttribute('width'),10), ah=parseInt(c.getAttribute('height'),10);
+  const lW=Math.max(1,Math.min(aw,Math.round(c.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  c.dataset.lw=lW; c.dataset.lh=lH;
+  c.width=lW*dpr; c.height=lH*dpr;
+  c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+
+/* Earth & Moon positions in AU (heliocentric), prograde (same sense) */
+function earthPos(day){ const a=TAU*day/T_YEAR; return {x:Math.cos(a), y:Math.sin(a)}; }
+function moonOffset(day){ const r=AM_REAL*exag, a=TAU*day/T_SID; return {x:r*Math.cos(a), y:r*Math.sin(a)}; }
+function moonPos(day){ const e=earthPos(day), o=moonOffset(day); return {x:e.x+o.x, y:e.y+o.y}; }
+
+/* velocities (AU/day) */
+function earthVel(day){ const a=TAU*day/T_YEAR, w=TAU/T_YEAR; return {x:-Math.sin(a)*w, y:Math.cos(a)*w}; }
+function moonVelSun(day){
+  const we=TAU/T_YEAR, wm=TAU/T_SID, ae=TAU*day/T_YEAR, am=TAU*day/T_SID, r=AM_REAL*exag;
+  return { x:-Math.sin(ae)*we - r*Math.sin(am)*wm,
+           y: Math.cos(ae)*we + r*Math.cos(am)*wm };
+}
+
+function rebuildPath(){
+  pathPts=[]; const N=2400;
+  for(let i=0;i<=N;i++){ const d=i/N*T_YEAR; pathPts.push(moonPos(d)); }
+}
+
+/* phase: new moon when Moon between Earth & Sun (offset antiparallel to Earth radius) */
+function phaseFrac(day){ // 0=new, .5=full
+  const e=earthPos(day), o=moonOffset(day);
+  // angle of offset relative to outward (Earth) direction
+  const ea=Math.atan2(e.y,e.x), oa=Math.atan2(o.y,o.x);
+  let d=oa-ea; while(d<0)d+=TAU; while(d>=TAU)d-=TAU;
+  return d/TAU; // 0 = offset outward = FULL ; .5 = offset toward sun = NEW
+}
+
+/* ---------- drawing ---------- */
+function viewScale(lw,lh){ return (Math.min(lw,lh)*0.5 - 30)/1.18; }
+
+function drawMain(){
+  const c=byId('main'), ctx=c.getContext('2d');
+  const lw=+c.dataset.lw, lh=+c.dataset.lh;
+  ctx.clearRect(0,0,lw,lh);
+  const cx=lw/2, cy=lh/2, s=viewScale(lw,lh);
+  const X=ax=>cx+ax*s, Y=ay=>cy-ay*s;
+  const fs=Math.max(15, lw/BASE*16);
+
+  const lim = drawTrail ? simDay/T_YEAR : 1;
+
+  // Earth's path: solid colored trajectory (its true smooth circle) when shown,
+  // otherwise a faint dashed reference circle for the Moon's wave.
+  if(showEarth){
+    ctx.strokeStyle=cssVar('--earth'); ctx.lineWidth=Math.max(1.4,lw/BASE*1.9);
+    ctx.lineJoin='round'; ctx.globalAlpha=drawTrail?1:0.85;
+    ctx.beginPath();
+    const NE=420;
+    for(let i=0;i<=NE;i++){ const fr=i/NE; if(drawTrail && fr>lim+1e-6) break;
+      const a=TAU*fr, px=X(Math.cos(a)), py=Y(Math.sin(a));
+      if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.stroke(); ctx.globalAlpha=1;
+  } else {
+    ctx.strokeStyle=cssVar('--orbit'); ctx.lineWidth=Math.max(1,lw/BASE*1.5);
+    ctx.setLineDash([4,5]); ctx.beginPath(); ctx.arc(cx,cy,s,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Moon path (full faint, or progressive bright when trail mode)
+  ctx.lineWidth=Math.max(1.6,lw/BASE*2.1); ctx.lineJoin='round';
+  ctx.strokeStyle=cssVar('--path');
+  ctx.globalAlpha = drawTrail ? 1 : 0.5;
+  ctx.beginPath();
+  const NN=pathPts.length-1;
+  for(let i=0;i<=NN;i++){
+    if(i/NN>lim+1e-6) break;
+    const p=pathPts[i]; const px=X(p.x), py=Y(p.y);
+    if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke(); ctx.globalAlpha=1;
+
+  // phase marks along path
+  if(showPhase){
+    const months=Math.round(SCALLOPS);
+    for(let k=0;k<months;k++){
+      // new moon ~ when phaseFrac=.5 within month k
+      const dn=(k+0.5)*T_SID, df=(k+1.0)*T_SID;
+      if(dn<=T_YEAR){ const m=moonPos(dn); dot(ctx,X(m.x),Y(m.y),lw/BASE*3.4,cssVar('--sun')); }
+      if(df<=T_YEAR){ const m=moonPos(df); dot(ctx,X(m.x),Y(m.y),lw/BASE*3.0,cssVar('--earth')); }
+    }
+  }
+
+  // Sun
+  const sunR=Math.max(7,lw/BASE*11);
+  const g=ctx.createRadialGradient(cx,cy,2,cx,cy,sunR*2.2);
+  g.addColorStop(0,cssVar('--sun')); g.addColorStop(1,'rgba(230,126,34,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,sunR*2.2,0,TAU); ctx.fill();
+  dot(ctx,cx,cy,sunR,cssVar('--sun'));
+
+  // current Earth & Moon
+  const e=earthPos(simDay), m=moonPos(simDay);
+  const ex=X(e.x), ey=Y(e.y), mx=X(m.x), my=Y(m.y);
+  // Earth-Moon connector
+  ctx.strokeStyle=cssVar('--note'); ctx.globalAlpha=.55; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(mx,my); ctx.stroke(); ctx.globalAlpha=1;
+  dot(ctx,ex,ey,Math.max(5,lw/BASE*7),cssVar('--earth'));
+  dot(ctx,mx,my,Math.max(4,lw/BASE*5),cssVar('--moon'));
+
+  // velocity vectors (Sun frame): Earth's (blue) and the Moon's (orange).
+  // The Moon's arrow always points forward — it never reverses.
+  if(showVec){
+    const ev=earthVel(simDay), mv=moonVelSun(simDay);
+    const vs = s*11;  // arrow scale (AU/day -> px)
+    const e2x=ex+ev.x*vs, e2y=ey-ev.y*vs, m2x=mx+mv.x*vs, m2y=my-mv.y*vs;
+    arrow(ctx, ex,ey, e2x,e2y, cssVar('--earth'),  lw/BASE*1.3);
+    arrow(ctx, mx,my, m2x,m2y, cssVar('--accent2'), lw/BASE*1.3);
+    const vf=Math.max(14, lw/BASE*15);
+    ctx.font='700 '+vf+'px Segoe UI,sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle=cssVar('--earth');   ctx.fillText(L.vEarthLbl, e2x, e2y-6);
+    ctx.fillStyle=cssVar('--accent2'); ctx.fillText(L.vMoonLbl,  m2x, m2y+vf+2);
+  }
+
+  // Sun label
+  ctx.fillStyle=cssVar('--note'); ctx.font='600 '+fs+'px Segoe UI,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(L.sun, cx, cy+sunR+fs+2);
+
+  // low-exaggeration hint: at true scale the wiggle is sub-pixel, dots merge
+  if(exag<=2){
+    ctx.fillStyle=cssVar('--note'); ctx.textAlign='center';
+    ctx.font='600 '+fs+'px Segoe UI,sans-serif';
+    ctx.fillText(L.realHint1, cx, lh-fs-6);
+    ctx.fillText(L.realHint2, cx, lh-7);
+  }
+}
+
+function drawInset(){
+  const c=byId('inset'), ctx=c.getContext('2d');
+  const lw=+c.dataset.lw, lh=+c.dataset.lh;
+  ctx.clearRect(0,0,lw,lh);
+  const fs=Math.max(15, lw/360*15);
+  // center on current Earth, zoom so ~2.2 months of path show
+  const e0=earthPos(simDay);
+  const s=viewScale(BASE,BASE); // base AU->px at design
+  const zoom=(Math.min(lw,lh)*0.5-20)/( (AM_REAL*Math.max(exag,6)) + (TAU/T_YEAR*1.1*22) );
+  const cx=lw/2, cy=lh/2;
+  const X=ax=>cx+(ax-e0.x)*zoom, Y=ay=>cy-(ay-e0.y)*zoom;
+
+  // Earth smooth-orbit guide arc over window — solid coloured when Earth's path shown
+  if(showEarth){ ctx.strokeStyle=cssVar('--earth'); ctx.lineWidth=Math.max(1.4,lw/360*1.8); }
+  else { ctx.strokeStyle=cssVar('--orbit'); ctx.lineWidth=Math.max(1,lw/360*1.4); ctx.setLineDash([4,5]); }
+  ctx.beginPath();
+  for(let dd=-30;dd<=30;dd+=1){ const p=earthPos(simDay+dd); const px=X(p.x),py=Y(p.y);
+    if(dd===-30)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Moon path window
+  ctx.strokeStyle=cssVar('--path'); ctx.lineWidth=Math.max(1.8,lw/360*2.4); ctx.lineJoin='round';
+  ctx.beginPath();
+  for(let dd=-30;dd<=30;dd+=0.4){ const d=simDay+dd; if(d<0||d>T_YEAR)continue;
+    const p=moonPos(d); const px=X(p.x),py=Y(p.y);
+    if(dd<=-30+0.4)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+  ctx.stroke();
+
+  // arrow to Sun (toward -Earth direction)
+  const ea=Math.atan2(e0.y,e0.x);
+  const al=Math.min(lw,lh)*0.34;
+  const ax2=cx-Math.cos(ea)*al, ay2=cy+Math.sin(ea)*al;
+  arrow(ctx, cx,cy, ax2,ay2, cssVar('--sun'), lw/360*1.1);
+  ctx.fillStyle=cssVar('--sun'); ctx.font='700 '+fs+'px Segoe UI,sans-serif';
+  ctx.textAlign='center'; ctx.fillText(L.toSun, (cx+ax2)/2, (cy+ay2)/2 - 6);
+
+  // current moon & earth
+  const e=earthPos(simDay), m=moonPos(simDay);
+  dot(ctx,X(e.x),Y(e.y),Math.max(5,lw/360*7),cssVar('--earth'));
+  dot(ctx,X(m.x),Y(m.y),Math.max(4,lw/360*5.5),cssVar('--moon'));
+
+  // note
+  ctx.fillStyle=cssVar('--note'); ctx.font='600 '+fs+'px Segoe UI,sans-serif';
+  ctx.textAlign=document.documentElement.dir==='rtl'?'right':'left';
+  const tx=document.documentElement.dir==='rtl'?lw-8:8;
+  ctx.fillText(L.concave, tx, lh-8);
+}
+
+function dot(ctx,x,y,r,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); }
+function arrow(ctx,x1,y1,x2,y2,col,sc){
+  const a=Math.atan2(y2-y1,x2-x1), h=9*sc+5;
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=Math.max(2,3*sc);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-h*Math.cos(a-0.4), y2-h*Math.sin(a-0.4));
+  ctx.lineTo(x2-h*Math.cos(a+0.4), y2-h*Math.sin(a+0.4));
+  ctx.closePath(); ctx.fill();
+}
+
+/* ---------- readout ---------- */
+function updateReadout(){
+  byId('vDay').textContent=Math.round(simDay);
+  const ratioShown=RATIO_REAL*exag;
+  byId('vRatio').textContent=ratioShown.toFixed(2)+'×';
+  // phase
+  const pf=phaseFrac(simDay);
+  let pn;
+  if(pf<0.0625||pf>0.9375) pn=L.full;
+  else if(Math.abs(pf-0.5)<0.0625) pn=L.new;
+  else if(pf<0.5) pn=L.waning; else pn=L.waxing;
+  byId('vPhase').textContent=pn;
+  // forward speed in Sun frame, projected on Earth velocity dir
+  const ev=earthVel(simDay), mv=moonVelSun(simDay);
+  const evm=Math.hypot(ev.x,ev.y);
+  const proj=(mv.x*ev.x+mv.y*ev.y)/evm;          // AU/day along travel
+  const fwdKms=proj/ (TAU/T_YEAR) * V_EARTH;       // normalize: Earth's |v| -> 29.78
+  byId('vFwd').textContent=fwdKms.toFixed(1)+' km/s '+(proj>0?L.fwd:L.back);
+  // verdict
+  const vd=byId('verdict');
+  if(ratioShown<0.97){ vd.textContent=L.vWave; vd.className='rval v-wave'; }
+  else if(ratioShown<=1.03){ vd.textContent=L.vCusp; vd.className='rval v-cusp'; }
+  else { vd.textContent=L.vLoop; vd.className='rval v-loop'; }
+}
+
+/* ---------- loop ---------- */
+function loop(ts){
+  if(lastTS!==null && !paused) simDay += (ts-lastTS)/1000*speedDays;
+  lastTS=ts;
+  if(simDay>T_YEAR) simDay-=T_YEAR;
+  drawMain(); drawInset(); updateReadout();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- controls ---------- */
+function togglePlay(){ paused=!paused; byId('playBtn').textContent=paused?L.play:L.pause; }
+function resetTime(){ simDay=0; }
+function toggleVec(){ showVec=!showVec; byId('tVec').classList.toggle('on',showVec); }
+function toggleEarth(){ showEarth=!showEarth; byId('tEarth').classList.toggle('on',showEarth); }
+function togglePhase(){ showPhase=!showPhase; byId('tPhase').classList.toggle('on',showPhase); }
+function toggleTrail(){ drawTrail=!drawTrail; byId('tTrail').classList.toggle('on',drawTrail); }
+byId('speed').addEventListener('input',e=>{
+  speedDays=Math.pow(10, e.target.value/40 + 0.4);  // ~2.5 .. ~360 days/s
+  byId('speedV').textContent=Math.round(speedDays)+' '+L.dPerS;
+});
+byId('exag').addEventListener('input',e=>{ setExag(+e.target.value); markPreset(null); });
+function setExag(v){ exag=v; byId('exag').value=v; byId('exagV').textContent='×'+v; rebuildPath(); }
+function preset(kind){
+  if(kind==='real') setExag(1);
+  else if(kind==='wave') setExag(20);
+  else setExag(45);
+  markPreset(kind);
+}
+function markPreset(kind){
+  byId('pReal').classList.toggle('on',kind==='real');
+  byId('pWave').classList.toggle('on',kind==='wave');
+  byId('pLoop').classList.toggle('on',kind==='loop');
+}
+
+/* ---------- i18n ---------- */
+const T={
+he:{ dir:'rtl',lang:'he',
+  ttl:'מסלול הירח סביב השמש — גל, לא לולאות',
+  sub:'לאורך שנה שלמה: צורת המסלול האמיתי של הירח במערכת השמש',
+  theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך', lang:'English',
+  pReal:'×1 — המרחק האמיתי', pWave:'גל נראה לעין', pLoop:'מה שמדמיינים — לולאות',
+  mainLbl:'מבט-על על מערכת השמש — מסלול הירח לאורך שנה',
+  insetLbl:'תקריב — צורת הגל ליד כדור-הארץ',
+  play:'▶ נגן', pause:'⏸ השהה', reset:'↺ אתחל',
+  speed:'מהירות', exag:'הגדלת מסלול הירח',
+  tVec:'↗ וקטורי מהירות', tEarth:'🌍 מסלול כדור-הארץ', tPhase:'● מולד / ירח מלא', tTrail:'✏️ צייר תוך כדי תנועה',
+  rcTime:'זמן', day:'יום בשנה', scal:'פיתולים בשנה (חודשי סידֵרי)', phase:'מופע נוכחי',
+  rcSpeed:'מהירויות', ve:'כדור-הארץ סביב השמש', vm:'הירח סביב כדה״א (אמיתי)',
+  ratioReal:'יחס אמיתי', ratioShown:'יחס בתצוגה זו',
+  rcShape:'צורת המסלול', verdict:'המסקנה', fwd:'מהירות הירח במסגרת השמש', thresh:'לולאות מתחילות ב-',
+  sun:'השמש', toSun:'אל השמש', concave:'הגל תמיד קעור אל השמש',
+  vEarthLbl:'מהירות כדה״א', vMoonLbl:'מהירות הירח',
+  realHint1:'בקנה מידה אמיתי (×1) הירח וכדור-הארץ מתמזגים לנקודה,',
+  realHint2:'והגל דק מפיקסל — הגדילו את המסלול כדי לראות אותו',
+  vWave:'גל עדין — תמיד קעור אל השמש', vCusp:'נקודות חוד (הגבול)', vLoop:'לולאות (לא מציאותי)',
+  new:'מולד', full:'ירח מלא', waxing:'ממלא', waning:'מתמעט',
+  fwdW:'קדימה', backW:'אחורה', dPerS:'ימים/שנייה',
+  eTitle:'למה זה תמיד גל ולעולם לא לולאות?',
+  eList:[
+    'הירח נע סביב כדור-הארץ במהירות של כ-<b>1.02 ק״מ/ש</b>, אך כדור-הארץ נע סביב השמש במהירות פי <b>~29</b> — כ-<b>29.8 ק״מ/ש</b>.',
+    'לכן במסגרת השמש הירח <b>תמיד נע קדימה</b> (לעולם לא לאחור): גם ב״ירח מלא״, כשהוא נע אחורה ביחס לכדה״א, הוא עדיין נסחף קדימה במהירות 29.8 − 1.0 ≈ <b>28.8 ק״מ/ש</b>.',
+    'מסלול שמתקדם תמיד קדימה הוא <b>גל עדין</b> שתמיד <b>קעור אל השמש</b> — בלי קצוות חדים ובלי לולאות.',
+    'יש כ-<b>13.4 פיתולים בשנה</b> — פיתול אחד לכל חודש סידֵרי (27.32 ימים).',
+    'הזיזו את מחוון <b>״הגדלת מסלול הירח״</b>: רק כשמגדילים פי <b>~29</b> (כך שהירח ״ינוע״ מהר מכדור-הארץ) מופיעות לולאות — וזה בדיוק <b>לא</b> המצב האמיתי.',
+    'במרחק האמיתי (×1) הגל כה רדוד עד שהמסלול נראה כמעט כמו מעגל מושלם — לכן מגדילים אותו כאן רק כדי שייראה.'
+  ],
+  attr:'מסלול הירח סביב השמש · "הבט נא השמיימה" מאת גדי איידלהייט'
+},
+en:{ dir:'ltr',lang:'en',
+  ttl:'The Moon’s Path Around the Sun — a Wave, Not Loops',
+  sub:'Over one full year: the true shape the Moon traces through the Solar System',
+  theme:'☀️ Light mode', themeD:'🌙 Dark mode', lang:'עברית',
+  pReal:'×1 — true distance', pWave:'visible wave', pLoop:'what people imagine — loops',
+  mainLbl:'Top-down Solar-System view — the Moon’s path over a year',
+  insetLbl:'Close-up — the wave shape near Earth',
+  play:'▶ Play', pause:'⏸ Pause', reset:'↺ Reset',
+  speed:'Speed', exag:'Moon-orbit enlargement',
+  tVec:'↗ Velocity vectors', tEarth:'🌍 Earth’s path', tPhase:'● New / Full moon', tTrail:'✏️ Draw while moving',
+  rcTime:'Time', day:'Day of year', scal:'Scallops per year (sidereal months)', phase:'Current phase',
+  rcSpeed:'Speeds', ve:'Earth around Sun', vm:'Moon around Earth (real)',
+  ratioReal:'Real ratio', ratioShown:'Ratio in this view',
+  rcShape:'Path shape', verdict:'Conclusion', fwd:'Moon’s speed in Sun frame', thresh:'Loops begin at',
+  sun:'Sun', toSun:'to the Sun', concave:'the wave is always concave toward the Sun',
+  vEarthLbl:'Earth velocity', vMoonLbl:'Moon velocity',
+  realHint1:'At true scale (×1) the Moon & Earth merge to a point,',
+  realHint2:'and the wave is thinner than a pixel — enlarge to reveal it',
+  vWave:'Gentle wave — always concave to Sun', vCusp:'Cusps (the threshold)', vLoop:'Loops (unphysical)',
+  new:'New', full:'Full', waxing:'Waxing', waning:'Waning',
+  fwdW:'forward', backW:'backward', dPerS:'days/s',
+  eTitle:'Why is it always a wave and never loops?',
+  eList:[
+    'The Moon circles Earth at about <b>1.02 km/s</b>, but Earth races around the Sun about <b>29×</b> faster — roughly <b>29.8 km/s</b>.',
+    'So in the Sun’s frame the Moon <b>always moves forward</b> (never backward): even at “full moon”, when it moves backward relative to Earth, it is still carried forward at 29.8 − 1.0 ≈ <b>28.8 km/s</b>.',
+    'A path that always advances forward is a <b>gentle wave</b> that is always <b>concave toward the Sun</b> — no sharp cusps, no loops.',
+    'There are about <b>13.4 scallops per year</b> — one per sidereal month (27.32 days).',
+    'Drag the <b>“Moon-orbit enlargement”</b> slider: only when you enlarge it about <b>×29</b> (so the Moon would “move” faster than Earth) do loops appear — which is exactly <b>not</b> the real case.',
+    'At the true distance (×1) the wave is so shallow the path looks almost like a perfect circle — that is why we enlarge it here just to make it visible.'
+  ],
+  attr:'The Moon’s Path Around the Sun · “Look Toward Heaven” by Gadi Eidelheit'
+}};
+let L=T.he, currentLang='he';
+function applyLang(lang){
+  L=T[lang]; currentLang=lang;
+  document.documentElement.lang=L.lang; document.documentElement.dir=L.dir;
+  byId('ttl').textContent=L.ttl; byId('sub').textContent=L.sub; byId('langBtn').textContent=L.lang;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.theme:L.themeD;
+  byId('pReal').textContent=L.pReal; byId('pWave').textContent=L.pWave; byId('pLoop').textContent=L.pLoop;
+  byId('mainLbl').textContent=L.mainLbl; byId('insetLbl').textContent=L.insetLbl;
+  byId('playBtn').textContent=paused?L.play:L.pause; byId('resetBtn').textContent=L.reset;
+  byId('lblSpeed').textContent=L.speed; byId('lblExag').textContent=L.exag;
+  byId('tVec').textContent=L.tVec; byId('tEarth').textContent=L.tEarth;
+  byId('tPhase').textContent=L.tPhase; byId('tTrail').textContent=L.tTrail;
+  byId('rcTime').textContent=L.rcTime; byId('lblDay').textContent=L.day; byId('lblScal').textContent=L.scal;
+  byId('lblPhase').textContent=L.phase;
+  byId('rcSpeed').textContent=L.rcSpeed; byId('lblVe').textContent=L.ve; byId('lblVm').textContent=L.vm;
+  byId('lblRatioReal').textContent=L.ratioReal; byId('lblRatioShown').textContent=L.ratioShown;
+  byId('rcShape').textContent=L.rcShape; byId('lblVerdict').textContent=L.verdict;
+  byId('lblFwd').textContent=L.fwd; byId('lblThresh').textContent=L.thresh;
+  byId('vScal').textContent=SCALLOPS.toFixed(1);
+  byId('eTitle').textContent=L.eTitle;
+  byId('eList').innerHTML=L.eList.map(s=>'<li>'+s+'</li>').join('');
+  byId('attrText').textContent=L.attr;
+  byId('speedV').textContent=Math.round(speedDays)+' '+L.dPerS;
+  // patch forward/back word used in readout
+  L.fwd=currentLang==='he'?'קדימה':'forward'; L.back=currentLang==='he'?'אחורה':'backward';
+  updateReadout();
+}
+function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.theme:L.themeD;
+}
+
+/* ---------- init ---------- */
+const CANV=['main','inset'];
+function init(){
+  L.fwd='קדימה'; L.back='אחורה';
+  CANV.forEach(id=>fitCanvasDPR(byId(id)));
+  speedDays=Math.pow(10, 55/40 + 0.4);
+  rebuildPath();
+  applyLang('he');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize',()=>{ CANV.forEach(id=>fitCanvasDPR(byId(id))); });
+window.addEventListener('load',init);
+</script>
+</body>
+</html>

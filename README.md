@@ -76,6 +76,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [crater_size_sim.html](11_themoon/surfacefeatures/crater_size_sim.html) | Compares lunar and Earth crater sizes |
 | [librations.html](11_themoon/librations/librations.html) | Animates lunar libration on a real LRO photo, with geometry panels explaining each cause |
 | [moon-monthly-motion.html](11_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html) | Zodiac wheel + side view of the Moon racing the full ecliptic in 27 days |
+| [moon-path-around-sun.html](11_themoon/motionofthemoonduringthemonth/moon-path-around-sun.html) | The Moon's true year-long path around the Sun — a gentle 13-scallop wave (always concave to the Sun), never loops; exaggeration slider shows loops only appear if the Moon were ~29× faster; toggle Earth's own smooth orbit to compare wave vs circle |
 
 ### Ch 12 — The Sun
 | File | Description |
