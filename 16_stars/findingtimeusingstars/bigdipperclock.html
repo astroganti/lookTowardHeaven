@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שעון העגלה הגדולה — מציאת הזמן בעזרת הכוכבים</title>
+<meta name="description" content="סימולציה אינטראקטיבית: מדידת זמן בעזרת העגלה הגדולה וקאסיופיאה המסתובבות סביב פולאריס.">
+<style>
+:root{
+  --bg:#eef2f7; --text:#2c3e50; --heading:#b8860b; --note:#5b6b7d; --desc:#5b6b7d;
+  --panel:#ffffff; --panel-bdr:#d7dee6; --accent:#0a7ea4; --gold:#b8860b;
+  --input-bg:#ffffff; --input-bdr:#c2ccd6;
+  --btn:#2c5282; --btn-hover:#2b6cb0; --btn-txt:#ffffff; --btn-pri:#0ea5e9; --btn-pri-hover:#0284c7;
+  --canv-bg:#f3f6fb; --canv-bg2:#e3ebf4;
+  --horizon:#9aa7b8; --star-above:#1a2030; --star-below:#b5bcc7;
+  --bigdipper:#b8860b; --cassiopeia:#0a7ea4; --polaris:#c1121f; --cardinal:#6b7280;
+}
+body.dark{
+  --bg:#0a0e27; --text:#e0e0e0; --heading:#ffd60a; --note:#8b95a5; --desc:#9aa3b0;
+  --panel:#0f1419; --panel-bdr:#1f2937; --accent:#00b4d8; --gold:#ffd60a;
+  --input-bg:#1a1f2e; --input-bdr:#374151;
+  --btn:#1e3a8a; --btn-hover:#2563eb; --btn-txt:#e0e0e0; --btn-pri:#0ea5e9; --btn-pri-hover:#0284c7;
+  --canv-bg:#000814; --canv-bg2:#0d1b2a;
+  --horizon:#1b263b; --star-above:#ffffff; --star-below:#4a4a4a;
+  --bigdipper:#ffd60a; --cassiopeia:#00b4d8; --polaris:#e63946; --cardinal:#6d8bb0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg); color:var(--text); padding:20px; min-height:100vh;
+  font-size:1.27rem; transition:background .4s,color .4s;
+}
+.container{max-width:1200px;margin:0 auto;}
+header{text-align:center;margin-bottom:26px;}
+h1{color:var(--heading);font-size:clamp(1.7rem,4vw,2.6rem);margin-bottom:10px;text-shadow:0 0 10px rgba(255,214,10,0.25);}
+.subtitle{color:var(--note);font-size:1.14rem;margin-bottom:6px;}
+.description{color:var(--desc);font-size:1.05rem;max-width:800px;margin:10px auto 16px;line-height:1.65;}
+.topbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.tbtn{background:var(--btn);color:var(--btn-txt);border:none;padding:9px 20px;
+  font-size:18px;font-weight:bold;border-radius:22px;cursor:pointer;transition:all .25s;}
+.tbtn:hover{opacity:.9;transform:scale(1.04);}
+.tbtn.sec{background:transparent;color:var(--text);border:2px solid var(--panel-bdr);}
+.tbtn.sec:hover{border-color:var(--accent);color:var(--accent);}
+
+.main-content{display:grid;grid-template-columns:1fr 350px;gap:30px;margin-bottom:30px;}
+.canvas-section{background:var(--panel);border:1px solid var(--panel-bdr);border-radius:10px;
+  padding:20px;box-shadow:0 4px 6px rgba(0,0,0,0.15);min-width:0;}
+.cw{width:100%;}
+#skyCanvas{display:block;width:100%;height:auto;margin:0 auto;border-radius:8px;
+  background:var(--canv-bg);touch-action:none;cursor:grab;}
+.controls-section{background:var(--panel);border:1px solid var(--panel-bdr);border-radius:10px;
+  padding:20px;box-shadow:0 4px 6px rgba(0,0,0,0.15);}
+.control-group{margin-bottom:25px;padding-bottom:20px;border-bottom:1px solid var(--panel-bdr);}
+.control-group:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.control-group h3{color:var(--accent);font-size:1.18rem;margin-bottom:15px;display:flex;align-items:center;gap:8px;}
+.control-group h3::before{content:'';display:inline-block;width:4px;height:20px;background:var(--accent);border-radius:2px;}
+
+label{display:block;color:var(--note);font-size:1.05rem;margin-bottom:5px;font-weight:500;}
+input[type="date"],input[type="time"],input[type="text"]{
+  width:100%;padding:10px 12px;background:var(--input-bg);border:1px solid var(--input-bdr);
+  border-radius:6px;color:var(--text);font-size:1.05rem;transition:border-color .2s,box-shadow .2s;}
+input[type="date"]:focus,input[type="time"]:focus,input[type="text"]:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,126,164,0.12);}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;}
+
+button{padding:11px 18px;background:var(--btn);color:var(--btn-txt);border:none;border-radius:6px;
+  font-size:18px;font-weight:500;cursor:pointer;transition:background .2s,transform .1s;}
+button:hover{background:var(--btn-hover);}
+button:active{transform:scale(0.98);}
+button:disabled{opacity:0.55;cursor:not-allowed;}
+.button-primary{background:var(--btn-pri);font-weight:600;color:#06222e;}
+.button-primary:hover{background:var(--btn-pri-hover);}
+.button-full{width:100%;margin-bottom:10px;}
+.button-group{display:flex;gap:8px;flex-wrap:wrap;}
+.button-group button{flex:1;min-width:0;}
+
+.checkbox-group{display:flex;flex-direction:column;gap:10px;}
+.checkbox-item{display:flex;align-items:center;gap:10px;}
+input[type="checkbox"]{width:20px;height:20px;cursor:pointer;accent-color:var(--accent);flex:none;}
+.checkbox-item label{margin:0;cursor:pointer;color:var(--text);font-size:1.05rem;}
+
+.slider-container{margin-bottom:15px;}
+.slider-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;}
+.slider-header label{margin:0;}
+.speed-value{color:var(--gold);font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums;}
+input[type="range"]{width:100%;min-width:0;height:6px;background:var(--input-bg);border-radius:3px;outline:none;cursor:pointer;accent-color:var(--accent);}
+.slider-ticks{display:flex;justify-content:space-between;font-size:1.0rem;color:var(--note);margin-top:5px;}
+.tip{font-size:1.05rem;color:var(--note);margin-top:10px;line-height:1.5;}
+
+.info-display{background:var(--input-bg);border:1px solid var(--input-bdr);border-radius:6px;padding:12px;margin-bottom:15px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;}
+.info-row:last-child{margin-bottom:0;}
+.info-label{color:var(--note);font-size:1.05rem;}
+.info-value{color:var(--text);font-weight:600;font-size:1.05rem;}
+#lstDisplay{color:var(--gold);font-family:'Courier New',monospace;font-size:1.18rem;}
+
+.legend{background:var(--panel);border:1px solid var(--panel-bdr);border-radius:10px;padding:20px;margin-top:20px;box-shadow:0 4px 6px rgba(0,0,0,0.15);}
+.legend h3{color:var(--accent);font-size:1.18rem;margin-bottom:15px;}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:15px;}
+.legend-item{display:flex;align-items:center;gap:10px;}
+.legend-color{width:30px;height:4px;border-radius:2px;flex:none;}
+.legend-color.big-dipper{background:var(--bigdipper);}
+.legend-color.cassiopeia{background:var(--cassiopeia);}
+.legend-color.polaris{background:var(--polaris);width:14px;height:14px;border-radius:50%;}
+.legend-text{color:var(--text);font-size:1.05rem;}
+
+footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--panel-bdr);color:var(--note);font-size:0.96rem;line-height:1.7;}
+footer a{color:var(--accent);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+.foot-attr{margin-top:12px;}
+
+@media(max-width:720px){
+  body{padding:.75rem;}
+  .main-content{grid-template-columns:1fr;gap:18px;}
+  .controls-section{width:100%;}
+  .input-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body class="dark">
+<div class="container">
+  <header>
+    <h1 id="ttl">⭐ שעון העגלה הגדולה</h1>
+    <p class="subtitle" id="sub">מציאת הזמן בעזרת הכוכבים</p>
+    <p class="description" id="desc"></p>
+    <div class="topbtns">
+      <button class="tbtn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+      <button class="tbtn sec" id="langBtn" onclick="toggleLang()">🌐 English</button>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="canvas-section">
+      <div class="cw"><canvas id="skyCanvas" width="800" height="800"></canvas></div>
+    </div>
+
+    <div class="controls-section">
+      <div class="control-group">
+        <h3 id="h3time">תאריך ושעה</h3>
+        <div class="input-row">
+          <div>
+            <label for="dateInput" id="lblDate">תאריך</label>
+            <input type="date" id="dateInput">
+          </div>
+          <div>
+            <label for="timeInput" id="lblTime">שעה</label>
+            <input type="time" id="timeInput">
+          </div>
+        </div>
+        <div class="info-display">
+          <div class="info-row">
+            <span class="info-label" id="lblLst">זמן כוכבי מקומי:</span>
+            <span class="info-value" id="lstDisplay">00:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3 id="h3loc">מיקום הצופה</h3>
+        <div style="margin-bottom:10px;">
+          <label for="locationInput" id="lblCoord">קואורדינטות (קו רוחב, קו אורך)</label>
+          <input type="text" id="locationInput" placeholder="32.0853, 34.7818">
+        </div>
+        <button id="gpsButton" class="button-full button-primary">השתמש במיקום ה-GPS</button>
+        <div class="info-display">
+          <div class="info-row">
+            <span class="info-label" id="lblCurLoc">מיקום נוכחי:</span>
+            <span class="info-value" id="locationName">תל אביב, ישראל</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <h3 id="h3anim">הנפשה</h3>
+        <div class="button-group" style="margin-bottom:15px;">
+          <button id="playPauseButton" class="button-primary">נגן</button>
+          <button id="resetButton">אפס</button>
+        </div>
+        <div class="slider-container">
+          <div class="slider-header">
+            <label for="speedSlider" id="lblSpeed">מהירות (זמן לסיבוב יממה מלא)</label>
+            <span class="speed-value" id="speedDisplay">2880x</span>
+          </div>
+          <input type="range" id="speedSlider" min="0" max="3" value="2" step="1">
+          <div class="slider-ticks">
+            <span id="tick0">2 דק׳</span><span id="tick1">1 דק׳</span>
+            <span id="tick2">30 שנ׳</span><span id="tick3">15 שנ׳</span>
+          </div>
+        </div>
+        <div class="button-group">
+          <button id="stepBackward">← 30 דק׳ עם השעון</button>
+          <button id="stepForward">נגד השעון 30 דק׳ →</button>
+        </div>
+        <p class="tip" id="tip"><strong id="tipLbl">טיפ:</strong> גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.</p>
+      </div>
+
+      <div class="control-group">
+        <h3 id="h3disp">אפשרויות תצוגה</h3>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input type="checkbox" id="showBigDipper" checked>
+            <label for="showBigDipper" id="lblBD">הצג את העגלה הגדולה</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="showCassiopeia" checked>
+            <label for="showCassiopeia" id="lblCas">הצג את קאסיופיאה</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="showBelowHorizon">
+            <label for="showBelowHorizon" id="lblBelow">הצג כוכבים מתחת לאופק</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <h3 id="legTitle">מקרא</h3>
+    <div class="legend-grid">
+      <div class="legend-item"><div class="legend-color big-dipper"></div><span class="legend-text" id="legBD">העגלה הגדולה (דובה גדולה)</span></div>
+      <div class="legend-item"><div class="legend-color cassiopeia"></div><span class="legend-text" id="legCas">קאסיופיאה</span></div>
+      <div class="legend-item"><div class="legend-color polaris"></div><span class="legend-text" id="legPol">פולאריס (כוכב הצפון)</span></div>
+    </div>
+  </div>
+
+  <footer>
+    <p id="footCredit"></p>
+    <p id="footHow" style="margin-top:10px;"></p>
+    <p class="foot-attr">
+      <span id="attrText"></span> &nbsp;·&nbsp;
+      <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">github.com/gadieid/lookTowardHeaven</a>
+      &nbsp;·&nbsp; CC BY-NC 4.0
+    </p>
+  </footer>
+</div>
+
+<script>
+/* ===== inline data (was data/stars.json + constellations.json) ===== */
+const STARS = [
+  {id:'dubhe',  designation:'α UMa', ra:165.93, dec:61.75, magnitude:1.79, group:'bigDipper'},
+  {id:'merak',  designation:'β UMa', ra:165.46, dec:56.38, magnitude:2.37, group:'bigDipper'},
+  {id:'phecda', designation:'γ UMa', ra:178.46, dec:53.69, magnitude:2.44, group:'bigDipper'},
+  {id:'megrez', designation:'δ UMa', ra:183.86, dec:57.03, magnitude:3.31, group:'bigDipper'},
+  {id:'alioth', designation:'ε UMa', ra:193.51, dec:55.96, magnitude:1.77, group:'bigDipper'},
+  {id:'mizar',  designation:'ζ UMa', ra:200.98, dec:54.93, magnitude:2.27, group:'bigDipper'},
+  {id:'alkaid', designation:'η UMa', ra:206.89, dec:49.31, magnitude:1.86, group:'bigDipper'},
+  {id:'schedar',designation:'α Cas', ra:10.13,  dec:56.54, magnitude:2.23, group:'cassiopeia'},
+  {id:'caph',   designation:'β Cas', ra:2.29,   dec:59.15, magnitude:2.27, group:'cassiopeia'},
+  {id:'navi',   designation:'γ Cas', ra:14.18,  dec:60.72, magnitude:2.47, group:'cassiopeia'},
+  {id:'ruchbah',designation:'δ Cas', ra:21.88,  dec:60.37, magnitude:2.68, group:'cassiopeia'},
+  {id:'segin',  designation:'ε Cas', ra:29.08,  dec:63.80, magnitude:3.38, group:'cassiopeia'},
+  {id:'polaris',designation:'α UMi', ra:37.95,  dec:89.26, magnitude:1.98, group:'reference'}
+];
+const CONSTELLATIONS = [
+  {group:'bigDipper', lines:[['dubhe','merak'],['merak','phecda'],['phecda','megrez'],
+    ['megrez','alioth'],['alioth','mizar'],['mizar','alkaid'],['megrez','dubhe']]},
+  {group:'cassiopeia', lines:[['caph','schedar'],['schedar','navi'],['navi','ruchbah'],['ruchbah','segin']]}
+];
+
+const CONFIG = {
+  DEFAULT_LATITUDE:32.0853, DEFAULT_LONGITUDE:34.7818,
+  ANIMATION_SPEEDS:[720,1440,2880,5760], DEFAULT_SPEED_INDEX:2,
+  MIN_STAR_SIZE:2, MAX_STAR_SIZE:8, POLARIS_SIZE:10
+};
+
+/* ===== inline astronomy (was lib/astronomy.browser.js + js/astronomy.js) ===== */
+const D2R = Math.PI/180;
+function gmstHours(date){
+  const JD = date.getTime()/86400000 + 2440587.5;
+  const Dd = JD - 2451545.0, T = Dd/36525;
+  let g = 280.46061837 + 360.98564736629*Dd + 0.000387933*T*T - T*T*T/38710000;
+  g = ((g%360)+360)%360;
+  return g/15;
+}
+function getLocalSiderealTime(date, lonDeg){
+  let l = (gmstHours(date) + lonDeg/15) % 24;
+  return l < 0 ? l+24 : l;
+}
+function raDecToAltAz(raDeg, decDeg, latDeg, lstH){
+  const H=(lstH*15 - raDeg)*D2R, dec=decDeg*D2R, lat=latDeg*D2R;
+  const sinAlt=Math.sin(dec)*Math.sin(lat)+Math.cos(dec)*Math.cos(lat)*Math.cos(H);
+  const alt=Math.asin(Math.max(-1,Math.min(1,sinAlt)));
+  let cosA=(Math.sin(dec)-Math.sin(alt)*Math.sin(lat))/(Math.cos(alt)*Math.cos(lat));
+  cosA=Math.max(-1,Math.min(1,cosA));
+  let A=Math.acos(cosA)/D2R;
+  if(Math.sin(H)>0) A=360-A;
+  return {altitude:alt/D2R, azimuth:A};
+}
+function formatSiderealTime(lst){
+  const h=Math.floor(lst), m=Math.floor((lst-h)*60), s=Math.floor(((lst-h)*60-m)*60);
+  const p=n=>n.toString().padStart(2,'0');
+  return `${p(h)}:${p(m)}:${p(s)}`;
+}
+function getAllStarPositions(stars, lat, lon, date){
+  const lst=getLocalSiderealTime(date, lon);
+  return stars.map(star=>{
+    const c=raDecToAltAz(star.ra, star.dec, lat, lst);
+    return {...star, altitude:c.altitude, azimuth:c.azimuth, isVisible:c.altitude>0};
+  });
+}
+
+/* ===== canvas / rendering (was js/visualization.js) ===== */
+const byId=id=>document.getElementById(id);
+const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+let canvas, ctx;
+function fitCanvasDPR(c){
+  const dpr=window.devicePixelRatio||1;
+  const aw=parseInt(c.getAttribute('width'),10), ah=parseInt(c.getAttribute('height'),10);
+  const lW=Math.max(1,Math.min(aw,Math.round(c.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  c.dataset.lw=lW; c.dataset.lh=lH;
+  c.width=lW*dpr; c.height=lH*dpr;
+  c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+const LW=()=>+canvas.dataset.lw, LH=()=>+canvas.dataset.lh;
+const fpx=px=>Math.max(15, px*LW()/800);
+
+function angularDistance(a1,z1,a2,z2){
+  const la1=a1*D2R,lo1=z1*D2R,la2=a2*D2R,lo2=z2*D2R;
+  return Math.acos(Math.max(-1,Math.min(1,
+    Math.sin(la1)*Math.sin(la2)+Math.cos(la1)*Math.cos(la2)*Math.cos(lo2-lo1))))/D2R;
+}
+function positionAngle(a1,z1,a2,z2){
+  const la1=a1*D2R,lo1=z1*D2R,la2=a2*D2R,lo2=z2*D2R;
+  const y=Math.sin(lo2-lo1)*Math.cos(la2);
+  const x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(lo2-lo1);
+  return (Math.atan2(y,x)/D2R+360)%360;
+}
+function skyToCanvas(alt,az,poleAlt,poleAz=0){
+  const w=LW(),h=LH(),cx=w/2,cy=h/2,scale=Math.min(w,h)/100;
+  const dist=angularDistance(poleAlt,poleAz,alt,az);
+  const ang=positionAngle(poleAlt,poleAz,alt,az);
+  const aRad=(ang-90)*D2R, r=dist*scale;
+  return {x:cx+r*Math.cos(aRad), y:cy+r*Math.sin(aRad)};
+}
+function drawBackground(){
+  const w=LW(),h=LH();
+  const g=ctx.createLinearGradient(0,h,0,0);
+  g.addColorStop(0,cssVar('--canv-bg'));
+  g.addColorStop(1,cssVar('--canv-bg2'));
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+}
+function drawHorizon(poleAlt,poleAz){
+  const w=LW(),cx=w/2,horizonY=skyToCanvas(0,0,poleAlt,poleAz).y;
+  ctx.beginPath(); ctx.moveTo(0,horizonY); ctx.lineTo(w,horizonY);
+  ctx.strokeStyle=cssVar('--horizon'); ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=cssVar('--cardinal'); ctx.font='bold '+fpx(16)+'px sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='top'; ctx.direction='ltr';
+  [['dirNW',315],['dirN',0],['dirNE',45]].forEach(([k,az])=>{
+    const p=skyToCanvas(0,az,poleAlt,poleAz);
+    ctx.fillText(L[k], p.x, horizonY+10);
+  });
+  ctx.textBaseline='bottom'; ctx.font='bold '+fpx(15)+'px sans-serif';
+  ctx.textAlign='left';   ctx.fillText(L.faceW, 10,    22);
+  ctx.textAlign='center'; ctx.fillText(L.faceN, cx,    22);
+  ctx.textAlign='right';  ctx.fillText(L.faceE, w-10,  22);
+}
+function getStarSize(mag){ return Math.max(CONFIG.MIN_STAR_SIZE,Math.min(CONFIG.MAX_STAR_SIZE,(6-mag)*1.5)); }
+function drawStar(star,poleAlt,poleAz,showBelow){
+  if(!star.isVisible && !showBelow) return;
+  let pos;
+  if(star.group==='reference') pos={x:LW()/2,y:LH()/2};
+  else pos=skyToCanvas(star.altitude,star.azimuth,poleAlt,poleAz);
+  const size=star.group==='reference'?CONFIG.POLARIS_SIZE:getStarSize(star.magnitude);
+  let color=star.group==='reference'?cssVar('--polaris'):(star.isVisible?cssVar('--star-above'):cssVar('--star-below'));
+  ctx.beginPath(); ctx.arc(pos.x,pos.y,size/2,0,2*Math.PI);
+  ctx.fillStyle=color; ctx.globalAlpha=star.isVisible?1:0.3; ctx.fill(); ctx.globalAlpha=1;
+  if(star.group==='reference'){
+    ctx.strokeStyle=cssVar('--polaris'); ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(pos.x-size,pos.y); ctx.lineTo(pos.x+size,pos.y);
+    ctx.moveTo(pos.x,pos.y-size); ctx.lineTo(pos.x,pos.y+size);
+    ctx.stroke();
+  }
+}
+function drawConstellations(positions,poleAlt,poleAz,opt){
+  const map=new Map(positions.map(s=>[s.id,s]));
+  CONSTELLATIONS.forEach(con=>{
+    if(con.group==='bigDipper'&&!opt.showBigDipper) return;
+    if(con.group==='cassiopeia'&&!opt.showCassiopeia) return;
+    ctx.strokeStyle=con.group==='bigDipper'?cssVar('--bigdipper'):cssVar('--cassiopeia');
+    ctx.lineWidth=2;
+    con.lines.forEach(line=>{
+      const s1=map.get(line[0]), s2=map.get(line[1]);
+      if(!s1||!s2) return;
+      if(!opt.showBelowHorizon && !s1.isVisible && !s2.isVisible) return;
+      const p1=skyToCanvas(s1.altitude,s1.azimuth,poleAlt,poleAz);
+      const p2=skyToCanvas(s2.altitude,s2.azimuth,poleAlt,poleAz);
+      ctx.globalAlpha=(s1.isVisible&&s2.isVisible)?0.6:0.2;
+      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+      ctx.globalAlpha=1;
+    });
+  });
+}
+function render(positions,lat,opt){
+  const poleAlt=lat, poleAz=0;
+  drawBackground();
+  drawHorizon(poleAlt,poleAz);
+  drawConstellations(positions,poleAlt,poleAz,opt);
+  positions.forEach(star=>{
+    if(star.group==='bigDipper'&&!opt.showBigDipper) return;
+    if(star.group==='cassiopeia'&&!opt.showCassiopeia) return;
+    drawStar(star,poleAlt,poleAz,opt.showBelowHorizon);
+  });
+}
+
+/* ===== animation controller (was js/animation.js) ===== */
+class AnimationController{
+  constructor(){ this.isPlaying=false; this.speed=CONFIG.ANIMATION_SPEEDS[CONFIG.DEFAULT_SPEED_INDEX];
+    this.simTime=new Date(); this.last=null; this.raf=null; this.cb=null; }
+  setUpdateCallback(cb){ this.cb=cb; }
+  setTime(d){ this.simTime=new Date(d); if(this.cb)this.cb(this.simTime); }
+  getTime(){ return new Date(this.simTime); }
+  setSpeed(s){ this.speed=s; }
+  animate(t){
+    if(!this.isPlaying){ this.last=null; return; }
+    if(this.last!==null){
+      this.simTime=new Date(this.simTime.getTime()+(t-this.last)*this.speed);
+      if(this.cb)this.cb(this.simTime);
+    }
+    this.last=t; this.raf=requestAnimationFrame(x=>this.animate(x));
+  }
+  play(){ if(!this.isPlaying){ this.isPlaying=true; this.last=null; this.raf=requestAnimationFrame(t=>this.animate(t)); } }
+  pause(){ this.isPlaying=false; if(this.raf){cancelAnimationFrame(this.raf);this.raf=null;} this.last=null; }
+  toggle(){ this.isPlaying?this.pause():this.play(); }
+  reset(){ this.pause(); this.simTime=new Date(); if(this.cb)this.cb(this.simTime); }
+  stepForward(ms){ this.simTime=new Date(this.simTime.getTime()+ms); if(this.cb)this.cb(this.simTime); }
+  stepBackward(ms){ this.simTime=new Date(this.simTime.getTime()-ms); if(this.cb)this.cb(this.simTime); }
+  isAnimating(){ return this.isPlaying; }
+}
+const anim=new AnimationController();
+
+/* ===== location (was js/location.js) ===== */
+function getGPSLocation(){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.geolocation){ reject(new Error('no geo')); return; }
+    navigator.geolocation.getCurrentPosition(
+      p=>resolve({latitude:p.coords.latitude, longitude:p.coords.longitude,
+        name:`${p.coords.latitude.toFixed(4)}°, ${p.coords.longitude.toFixed(4)}°`, isDefault:false}),
+      e=>reject(e), {enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+  });
+}
+function getDefaultLocation(){
+  return {latitude:CONFIG.DEFAULT_LATITUDE, longitude:CONFIG.DEFAULT_LONGITUDE, isDefault:true};
+}
+function parseLocationInput(input){
+  if(!input||typeof input!=='string') return null;
+  const m=input.trim().match(/^(-?\d+\.?\d*)[,\s]+(-?\d+\.?\d*)$/);
+  if(m){
+    const la=parseFloat(m[1]), lo=parseFloat(m[2]);
+    if(la>=-90&&la<=90&&lo>=-180&&lo<=180)
+      return {latitude:la, longitude:lo, name:`${la.toFixed(4)}°, ${lo.toFixed(4)}°`, isDefault:false};
+  }
+  return null;
+}
+
+/* ===== main controller (was js/main.js) ===== */
+const state={
+  location:null, currentTime:new Date(),
+  showBigDipper:true, showCassiopeia:true, showBelowHorizon:false,
+  rotationOffset:0, baseTime:new Date(), isRotating:false, lastMouseAngle:null
+};
+let dateInput,timeInput,locationInput,locationNameDisplay,lstDisplay,gpsButton,
+    showBelowHorizonCheckbox,showCassiopeiaCheckbox,showBigDipperCheckbox,
+    playPauseButton,speedSlider,speedDisplay,resetButton,stepForwardButton,stepBackwardButton;
+
+function init(){
+  canvas=byId('skyCanvas'); ctx=canvas.getContext('2d');
+  dateInput=byId('dateInput'); timeInput=byId('timeInput'); locationInput=byId('locationInput');
+  locationNameDisplay=byId('locationName'); lstDisplay=byId('lstDisplay'); gpsButton=byId('gpsButton');
+  showBelowHorizonCheckbox=byId('showBelowHorizon'); showCassiopeiaCheckbox=byId('showCassiopeia');
+  showBigDipperCheckbox=byId('showBigDipper'); playPauseButton=byId('playPauseButton');
+  speedSlider=byId('speedSlider'); speedDisplay=byId('speedDisplay'); resetButton=byId('resetButton');
+  stepForwardButton=byId('stepForward'); stepBackwardButton=byId('stepBackward');
+
+  fitCanvasDPR(canvas);
+  state.baseTime=new Date(state.currentTime);
+  state.location=getDefaultLocation();
+  updateTimeInputs(state.currentTime);
+  anim.setUpdateCallback(onAnimationUpdate);
+  speedDisplay.textContent=CONFIG.ANIMATION_SPEEDS[CONFIG.DEFAULT_SPEED_INDEX]+'x';
+  setupEventListeners();
+  applyLang('he');                 // sets all strings + location name + draws
+  updateVisualization();
+}
+
+function setupEventListeners(){
+  dateInput.addEventListener('change',onDateTimeChange);
+  timeInput.addEventListener('change',onDateTimeChange);
+  locationInput.addEventListener('change',onLocationChange);
+  gpsButton.addEventListener('click',onGPSButtonClick);
+  showBelowHorizonCheckbox.addEventListener('change',onToggleChange);
+  showCassiopeiaCheckbox.addEventListener('change',onToggleChange);
+  showBigDipperCheckbox.addEventListener('change',onToggleChange);
+  playPauseButton.addEventListener('click',onPlayPauseClick);
+  speedSlider.addEventListener('input',onSpeedChange);
+  resetButton.addEventListener('click',onResetClick);
+  stepForwardButton.addEventListener('click',()=>onStepClick(1));
+  stepBackwardButton.addEventListener('click',()=>onStepClick(-1));
+  canvas.addEventListener('pointerdown',onCanvasDown);
+  canvas.addEventListener('pointermove',onCanvasMove);
+  canvas.addEventListener('pointerup',onCanvasUp);
+  canvas.addEventListener('pointercancel',onCanvasUp);
+  canvas.addEventListener('mouseleave',onCanvasUp);
+  window.addEventListener('resize',()=>{ fitCanvasDPR(canvas); updateVisualization(); });
+}
+
+function updateTimeInputs(date){
+  const p=n=>String(n).padStart(2,'0');
+  dateInput.value=`${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}`;
+  timeInput.value=`${p(date.getHours())}:${p(date.getMinutes())}`;
+}
+function getDateFromInputs(){
+  if(!dateInput.value||!timeInput.value) return new Date();
+  const [y,mo,d]=dateInput.value.split('-').map(Number);
+  const [h,mi]=timeInput.value.split(':').map(Number);
+  return new Date(y,mo-1,d,h,mi);
+}
+function updateLocationDisplay(){
+  if(!state.location) return;
+  const name=state.location.isDefault ? L.defaultLoc : state.location.name;
+  locationNameDisplay.textContent=name;
+  locationInput.value=`${state.location.latitude.toFixed(4)}, ${state.location.longitude.toFixed(4)}`;
+}
+function updateVisualization(){
+  if(!state.location||!canvas) return;
+  const positions=getAllStarPositions(STARS,state.location.latitude,state.location.longitude,state.currentTime);
+  render(positions,state.location.latitude,{
+    showBigDipper:state.showBigDipper, showCassiopeia:state.showCassiopeia, showBelowHorizon:state.showBelowHorizon});
+  lstDisplay.textContent=formatSiderealTime(getLocalSiderealTime(state.currentTime,state.location.longitude));
+}
+function onDateTimeChange(){
+  anim.pause(); state.currentTime=getDateFromInputs();
+  state.baseTime=new Date(state.currentTime); state.rotationOffset=0;
+  anim.setTime(state.currentTime); updateVisualization(); updatePlayPauseButton();
+}
+function onLocationChange(){
+  const parsed=parseLocationInput(locationInput.value);
+  if(parsed){ state.location=parsed; updateLocationDisplay(); updateVisualization(); }
+  else { alert(L.alertLoc); updateLocationDisplay(); }
+}
+async function onGPSButtonClick(){
+  gpsButton.disabled=true; gpsButton.textContent=L.gpsGetting;
+  try{ state.location=await getGPSLocation(); updateLocationDisplay(); updateVisualization(); }
+  catch(e){ alert(L.alertGps); }
+  finally{ gpsButton.disabled=false; gpsButton.textContent=L.gps; }
+}
+function onToggleChange(e){
+  const {id,checked}=e.target;
+  if(id==='showBelowHorizon') state.showBelowHorizon=checked;
+  else if(id==='showCassiopeia') state.showCassiopeia=checked;
+  else if(id==='showBigDipper') state.showBigDipper=checked;
+  updateVisualization();
+}
+function onPlayPauseClick(){ anim.toggle(); updatePlayPauseButton(); }
+function updatePlayPauseButton(){ playPauseButton.textContent=anim.isAnimating()?L.pause:L.play; }
+function onSpeedChange(){
+  const s=CONFIG.ANIMATION_SPEEDS[parseInt(speedSlider.value)];
+  anim.setSpeed(s); speedDisplay.textContent=s+'x';
+}
+function onResetClick(){
+  anim.reset(); state.currentTime=anim.getTime(); state.baseTime=new Date(state.currentTime);
+  state.rotationOffset=0; updateTimeInputs(state.currentTime); updateVisualization(); updatePlayPauseButton();
+}
+function onStepClick(dir){
+  const step=30*60*1000;
+  if(dir>0) anim.stepForward(step); else anim.stepBackward(step);
+  state.currentTime=anim.getTime(); state.baseTime=new Date(state.currentTime);
+  state.rotationOffset=0; updateTimeInputs(state.currentTime);
+}
+function onAnimationUpdate(date){ state.currentTime=date; updateTimeInputs(date); updateVisualization(); }
+
+function rotationToTimeOffset(deg){ return (deg/360)*86164000; }
+function applyRotationToTime(){
+  state.currentTime=new Date(state.baseTime.getTime()+rotationToTimeOffset(state.rotationOffset));
+  anim.setTime(state.currentTime); updateTimeInputs(state.currentTime); updateVisualization();
+}
+function getMouseAngle(e){
+  const r=canvas.getBoundingClientRect();
+  return Math.atan2(e.clientY-r.top-r.height/2, e.clientX-r.left-r.width/2)*180/Math.PI;
+}
+function onCanvasDown(e){
+  state.isRotating=true; state.lastMouseAngle=getMouseAngle(e);
+  state.baseTime=new Date(state.currentTime); state.rotationOffset=0;
+  if(anim.isAnimating()){ anim.pause(); updatePlayPauseButton(); }
+  canvas.style.cursor='grabbing';
+}
+function onCanvasMove(e){
+  if(!state.isRotating) return;
+  const cur=getMouseAngle(e);
+  let delta=((cur-state.lastMouseAngle+540)%360)-180;
+  state.rotationOffset-=delta; state.lastMouseAngle=cur;
+  applyRotationToTime();
+}
+function onCanvasUp(){
+  if(state.isRotating){ state.isRotating=false; state.lastMouseAngle=null; canvas.style.cursor='grab'; }
+}
+
+/* ===== i18n + theme ===== */
+const T={
+he:{ dir:'rtl', lang:'he',
+  ttl:'⭐ שעון העגלה הגדולה', sub:'מציאת הזמן בעזרת הכוכבים',
+  desc:'לפני שהומצאו השעונים המכניים, נווטים קדמונים השתמשו בקבוצות הכוכבים הקרובות לקוטב כשעון שמיימי. העגלה הגדולה (חלק מדובה גדולה) וקאסיופיאה מקיפות את פולאריס (כוכב הצפון) פעם בכל 23 שעות ו-56 דקות — יממה כוכבית אחת. הסימולציה מראה כיצד הן נעות בכיפת השמיים, ומאפשרת להבין את שיטת מדידת הזמן העתיקה.',
+  theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך', lang:'🌐 English',
+  h3time:'תאריך ושעה', date:'תאריך', time:'שעה', lst:'זמן כוכבי מקומי:',
+  h3loc:'מיקום הצופה', coord:'קואורדינטות (קו רוחב, קו אורך)', gps:'השתמש במיקום ה-GPS',
+  gpsGetting:'מאתר מיקום…', curLoc:'מיקום נוכחי:',
+  h3anim:'הנפשה', play:'נגן', pause:'השהה', reset:'אפס',
+  speed:'מהירות (זמן לסיבוב יממה מלא)', tick0:'2 דק׳', tick1:'1 דק׳', tick2:'30 שנ׳', tick3:'15 שנ׳',
+  stepBack:'← 30 דק׳ עם השעון', stepFwd:'נגד השעון 30 דק׳ →',
+  tipLbl:'טיפ:', tip:'גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.',
+  h3disp:'אפשרויות תצוגה', bd:'הצג את העגלה הגדולה', cas:'הצג את קאסיופיאה', below:'הצג כוכבים מתחת לאופק',
+  legTitle:'מקרא', legBD:'העגלה הגדולה (דובה גדולה)', legCas:'קאסיופיאה', legPol:'פולאריס (כוכב הצפון)',
+  footCredit:'נתוני כוכבים: קטלוג היפרקוס (SIMBAD). החישובים האסטרונומיים מתבצעים בדף עצמו.',
+  footHow:'כיצד להשתמש: קבעו מיקום וזמן, ולחצו ״נגן״ כדי לצפות בקבוצות הכוכבים מסתובבות סביב פולאריס. מחוון המהירות קובע את קצב הזמן. נסו תאריכים ושעות שונים כדי לראות שינויים עונתיים!',
+  dirN:'צ', dirNE:'צ-מז', dirNW:'צ-מע',
+  faceW:'← מערב', faceN:'פונים צפונה', faceE:'מזרח →',
+  defaultLoc:'תל אביב, ישראל',
+  alertLoc:'תבנית מיקום שגויה. השתמשו ב: קו רוחב, קו אורך (למשל 32.0853, 34.7818)',
+  alertGps:'לא ניתן לאתר מיקום GPS. נשתמש במיקום ברירת המחדל.',
+  attr:'שעון העגלה הגדולה · ״הבט נא השמיימה״ מאת גדי איידלהייט'
+},
+en:{ dir:'ltr', lang:'en',
+  ttl:'⭐ Big Dipper Clock', sub:'Finding Time Using the Stars',
+  desc:'Before mechanical clocks, ancient navigators used the circumpolar constellations as a celestial clock. The Big Dipper (part of Ursa Major) and Cassiopeia rotate around Polaris (the North Star) once every 23 hours 56 minutes — one sidereal day. This simulation shows how they move across the sky, helping you understand this ancient timekeeping method.',
+  theme:'☀️ Light mode', themeD:'🌙 Dark mode', lang:'🌐 עברית',
+  h3time:'Time & Date', date:'Date', time:'Time', lst:'Local Sidereal Time:',
+  h3loc:'Observer Location', coord:'Coordinates (lat, lon)', gps:'Use GPS Location',
+  gpsGetting:'Getting location…', curLoc:'Current Location:',
+  h3anim:'Animation', play:'Play', pause:'Pause', reset:'Reset',
+  speed:'Speed (full day rotation time)', tick0:'2 min', tick1:'1 min', tick2:'30 sec', tick3:'15 sec',
+  stepBack:'← 30m CW', stepFwd:'30m CCW →',
+  tipLbl:'Tip:', tip:'Drag on the canvas to rotate the stars and match your night-sky view.',
+  h3disp:'Display Options', bd:'Show Big Dipper', cas:'Show Cassiopeia', below:'Show stars below horizon',
+  legTitle:'Legend', legBD:'Big Dipper (Ursa Major)', legCas:'Cassiopeia', legPol:'Polaris (North Star)',
+  footCredit:'Star data from the Hipparcos catalog (SIMBAD). Astronomical calculations are done in-page.',
+  footHow:'How to use: Set your location and time, then click Play to watch the constellations rotate around Polaris. The speed slider controls how fast time passes. Try different dates and times to see seasonal variations!',
+  dirN:'N', dirNE:'NE', dirNW:'NW',
+  faceW:'← WEST', faceN:'FACING NORTH', faceE:'EAST →',
+  defaultLoc:'Tel Aviv, Israel',
+  alertLoc:'Invalid location format. Use: latitude, longitude (e.g., 32.0853, 34.7818)',
+  alertGps:'Could not get GPS location. Using default location.',
+  attr:'Big Dipper Clock · “Look Toward Heaven” by Gadi Eidelheit'
+}};
+let L=T.he, currentLang='he';
+function applyLang(lang){
+  L=T[lang]; currentLang=lang;
+  document.documentElement.lang=L.lang; document.documentElement.dir=L.dir;
+  byId('ttl').textContent=L.ttl; byId('sub').textContent=L.sub; byId('desc').textContent=L.desc;
+  byId('langBtn').textContent=L.lang;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.theme:L.themeD;
+  byId('h3time').textContent=L.h3time; byId('lblDate').textContent=L.date; byId('lblTime').textContent=L.time;
+  byId('lblLst').textContent=L.lst;
+  byId('h3loc').textContent=L.h3loc; byId('lblCoord').textContent=L.coord;
+  gpsButton.textContent=L.gps; byId('lblCurLoc').textContent=L.curLoc;
+  byId('h3anim').textContent=L.h3anim; byId('resetButton').textContent=L.reset;
+  byId('lblSpeed').textContent=L.speed;
+  byId('tick0').textContent=L.tick0; byId('tick1').textContent=L.tick1;
+  byId('tick2').textContent=L.tick2; byId('tick3').textContent=L.tick3;
+  byId('stepBackward').textContent=L.stepBack; byId('stepForward').textContent=L.stepFwd;
+  byId('tipLbl').textContent=L.tipLbl;
+  byId('tip').innerHTML='<strong id="tipLbl">'+L.tipLbl+'</strong> '+L.tip;
+  byId('h3disp').textContent=L.h3disp; byId('lblBD').textContent=L.bd;
+  byId('lblCas').textContent=L.cas; byId('lblBelow').textContent=L.below;
+  byId('legTitle').textContent=L.legTitle; byId('legBD').textContent=L.legBD;
+  byId('legCas').textContent=L.legCas; byId('legPol').textContent=L.legPol;
+  byId('footCredit').textContent=L.footCredit; byId('footHow').textContent=L.footHow;
+  byId('attrText').textContent=L.attr;
+  updatePlayPauseButton();
+  updateLocationDisplay();
+  updateVisualization();
+}
+function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.theme:L.themeD;
+  updateVisualization();
+}
+
+window.addEventListener('load',init);
+</script>
+</body>
+</html>

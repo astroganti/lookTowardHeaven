@@ -110,7 +110,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 ### Ch 16 — Stars
 | File | Description |
 |------|-------------|
-| [findingtimeusingstars/index.html](16_stars/findingtimeusingstars/index.html) | "Big Dipper Clock" — use circumpolar star positions to estimate the time of night |
+| [findingtimeusingstars/bigdipperclock.html](16_stars/findingtimeusingstars/bigdipperclock.html) | "Big Dipper Clock" — use circumpolar star positions (Big Dipper + Cassiopeia rotating around Polaris) to estimate the time of night; date/time/GPS, drag-to-rotate, time-lapse, real sidereal-time readout. Bilingual, dark/light, single self-contained file |
 | [double-stars.html](16_stars/doublestars/double-stars.html) | Double-star systems and how they orbit |
 | [star-colors-trails.html](16_stars/starcolorsandstartrails/star-colors-trails.html) | Star colours (blackbody temperature) and star trails |
 | [variable-stars.html](16_stars/variablestars/variable-stars.html) | Variable-star light curves |
