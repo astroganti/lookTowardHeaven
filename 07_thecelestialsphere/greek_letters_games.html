@@ -707,9 +707,10 @@
       mTimeLabel: 'Time',
       mReset: 'New Game',
       mMenu: 'Back to Menu',
-      progLevel: 'Level {n}: Learn (5 Letters)',
+      progLevel: 'Level {n}: Learn ({c} Letters)',
       progInstruction: 'Match the Greek letters with their names',
-      progReset: 'Reset Progress'
+      progReset: 'Reset Progress',
+      progComplete: '🎉 All levels complete! You have learned every Greek letter.'
     },
     he: {
       mainTitle: 'סוויטת למידה של אותיות יווניות',
@@ -733,9 +734,10 @@
       mTimeLabel: 'זמן',
       mReset: 'משחק חדש',
       mMenu: 'חזור לתפריט',
-      progLevel: 'שלב {n}: למידה (5 אותיות)',
+      progLevel: 'שלב {n}: למידה ({c} אותיות)',
       progInstruction: 'התאם את האותיות היווניות עם שמותיהם',
-      progReset: 'איפוס התקדמות'
+      progReset: 'איפוס התקדמות',
+      progComplete: '🎉 סיימת את כל השלבים! למדת את כל האותיות היווניות.'
     }
   };
 
@@ -963,15 +965,17 @@
       document.getElementById('m-time').textContent = memoryTime + 's';
     }, 1000);
 
-    // Handle window resize to recalculate grid
-    window.addEventListener('resize', () => {
-      const grid = document.getElementById('memory-grid');
-      if (grid && currentGame === 'memory') {
-        const cols = getOptimalGridColumns();
-        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-      }
-    });
   }
+
+  // Handle window resize to recalculate the memory grid — registered once (was
+  // previously added inside initMemory, stacking a new listener on every New Game).
+  window.addEventListener('resize', () => {
+    const grid = document.getElementById('memory-grid');
+    if (grid && currentGame === 'memory') {
+      const cols = getOptimalGridColumns();
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    }
+  });
 
   function flipMemoryCard(idx, el) {
     if (memoryFlipped.length >= 2 || memoryFlipped.includes(idx) || el.classList.contains('matched')) return;
@@ -1031,41 +1035,75 @@
   }
 
   function renderProgressive() {
+    const totalLevels = Math.ceil(greekAlphabet.length / 5);
     const start = (progressiveLevel - 1) * 5;
     const end = Math.min(start + 5, greekAlphabet.length);
     const letters = greekAlphabet.slice(start, end);
 
-    document.getElementById('prog-level').textContent = `Level ${progressiveLevel}: Learn (${end - start} Letters)`;
+    document.getElementById('prog-level').textContent =
+      strings[currentLanguage].progLevel.replace('{n}', progressiveLevel).replace('{c}', end - start);
 
+    // Build the whole view with DOM nodes — never innerHTML +=, which reparses the
+    // container and drops the option buttons' onclick property handlers (dead buttons).
     const container = document.getElementById('prog-game-container');
-    container.innerHTML = '<div class="cards-grid" style="margin-bottom:20px;">';
+    container.innerHTML = '';
 
-    letters.forEach((item, idx) => {
+    const cardsGrid = document.createElement('div');
+    cardsGrid.className = 'cards-grid';
+    cardsGrid.style.marginBottom = '20px';
+    letters.forEach(item => {
       const card = document.createElement('div');
       card.className = 'card';
       card.textContent = item.letter;
-      container.querySelector('.cards-grid').appendChild(card);
+      cardsGrid.appendChild(card);
     });
+    container.appendChild(cardsGrid);
 
-    container.innerHTML += '</div><div class="options-grid">';
+    const optionsGrid = document.createElement('div');
+    optionsGrid.className = 'options-grid';
+    container.appendChild(optionsGrid);
 
-    const options = getShuffled([...letters, ...getRandomItems(greekAlphabet.filter((_, i) => i < start || i >= end), Math.max(0, 4 * letters.length - letters.length))]).slice(0, 4 * letters.length);
+    const correctLetters = new Set(letters.map(l => l.letter));
+    const found = new Set();
+    const options = getShuffled([...letters, ...getRandomItems(
+      greekAlphabet.filter((_, i) => i < start || i >= end),
+      Math.max(0, 4 * letters.length - letters.length))]).slice(0, 4 * letters.length);
 
-    options.forEach((item, idx) => {
+    options.forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
       btn.textContent = currentLanguage === 'en' ? item.en : item.he;
       btn.onclick = () => {
+        if (btn.classList.contains('disabled')) return;
         progressiveTotal++;
-        const correct = letters.some(l => l.letter === item.letter);
-        if (correct) progressiveCorrect++;
+        if (correctLetters.has(item.letter)) {
+          btn.classList.add('correct', 'disabled');
+          progressiveCorrect++;
+          found.add(item.letter);
+          if (found.size === correctLetters.size) advanceProgressive(totalLevels);
+        } else {
+          btn.classList.add('incorrect', 'disabled');
+        }
         updateProgressBar();
       };
-      container.appendChild(btn);
+      optionsGrid.appendChild(btn);
     });
 
-    container.innerHTML += '</div>';
     updateProgressBar();
+  }
+
+  function advanceProgressive(totalLevels) {
+    if (progressiveLevel >= totalLevels) {
+      const container = document.getElementById('prog-game-container');
+      const done = document.createElement('div');
+      done.style.cssText = 'text-align:center;padding:20px;';
+      done.innerHTML = `<h2 style="color:var(--accent);">${strings[currentLanguage].progComplete}</h2>`;
+      container.appendChild(done);
+      return;
+    }
+    progressiveLevel++;
+    localStorage.setItem('greekProgressLevel', progressiveLevel);
+    setTimeout(renderProgressive, 900);
   }
 
   function updateProgressBar() {
