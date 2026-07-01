@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -333,7 +333,7 @@
         }
     </style>
 </head>
-<body>
+<body class="he dark-mode">
     <div class="container">
         <header>
             <div>
@@ -342,10 +342,10 @@
             </div>
             <div class="controls-top">
                 <div class="language-toggle">
-                    <button class="active en-btn" onclick="setLanguage('en')">English</button>
-                    <button class="he-btn" onclick="setLanguage('he')">עברית</button>
+                    <button class="en-btn" onclick="setLanguage('en')">English</button>
+                    <button class="active he-btn" onclick="setLanguage('he')">עברית</button>
                 </div>
-                <button class="secondary" id="darkModeBtn" onclick="toggleDarkMode()">🌙</button>
+                <button class="secondary" id="darkModeBtn" onclick="toggleDarkMode()">☀️</button>
             </div>
         </header>
 
@@ -542,6 +542,8 @@
         function setLanguage(lang) {
             document.body.classList.remove('en', 'he');
             document.body.classList.add(lang);
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
 
             document.querySelectorAll('.en-btn, .he-btn').forEach(btn => {
                 btn.classList.remove('active');

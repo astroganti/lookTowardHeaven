@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -326,19 +326,19 @@
         }
     </style>
 </head>
-<body>
+<body class="dark-mode">
     <div class="container">
         <div class="header">
-            <h1 id="title">The Apparent Size of the Moon</h1>
+            <h1 id="title">גודל הירח</h1>
             <div class="header-controls">
-                <button class="lang-toggle" onclick="toggleLanguage()">עברית</button>
-                <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+                <button class="lang-toggle" onclick="toggleLanguage()">English</button>
+                <button class="theme-toggle" onclick="toggleTheme()">☀ Light Mode</button>
             </div>
         </div>
 
         <div class="simulation-container">
             <div class="panel">
-                <h2 id="panel1-title">Moon's Elliptical Orbit</h2>
+                <h2 id="panel1-title">מסלול אליפטי של הירח</h2>
                 <canvas id="orbitCanvas" width="400" height="400"></canvas>
                 <div class="data-display">
                     <div class="data-item">
@@ -455,7 +455,7 @@
             }
         };
 
-        let currentLanguage = 'en';
+        let currentLanguage = 'he';
 
         function toggleLanguage() {
             currentLanguage = currentLanguage === 'en' ? 'he' : 'en';
@@ -513,6 +513,9 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.lang = currentLanguage;
+            document.documentElement.dir = currentLanguage === 'he' ? 'rtl' : 'ltr';
+            updateLanguage();
             loadMoonImages();
             resizeCanvases();
             window.addEventListener('resize', resizeCanvases);

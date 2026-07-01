@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -717,8 +717,8 @@
         };
 
         // ========== STATE ==========
-        let currentLang = 'en';
-        let isDarkMode = false;
+        let currentLang = 'he';
+        let isDarkMode = true;
         let features = [];
         let gameQuestions = [];
         let currentQuestionIndex = 0;
@@ -1234,11 +1234,7 @@
         // ========== DARK MODE ==========
         function setupDarkMode() {
             const stored = localStorage.getItem('moonGameDarkMode');
-            if (stored !== null) {
-                isDarkMode = stored === 'true';
-            } else {
-                isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            }
+            isDarkMode = stored !== null ? stored === 'true' : true;
             applyDarkMode();
         }
 
@@ -1268,6 +1264,8 @@
 
         function applyLanguage() {
             currentLang = currentLang === 'en' ? 'en' : 'he';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'he' ? 'rtl' : 'ltr';
             const t = translations[currentLang];
 
             // Mode selection screen

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -172,7 +172,7 @@
         footer a { color: var(--accent); text-decoration: none; }
     </style>
 </head>
-<body>
+<body class="he dark-mode">
 <div class="container">
 
 <header>
@@ -185,8 +185,8 @@
         <p class="subtitle he">מדוע הירח אדום כשהוא זורח?</p>
     </div>
     <div class="header-btns">
-        <button id="langBtn" onclick="toggleLang()">עברית</button>
-        <button id="darkBtn" onclick="toggleDark()">🌙</button>
+        <button id="langBtn" onclick="toggleLang()">English</button>
+        <button id="darkBtn" onclick="toggleDark()">☀️</button>
     </div>
 </header>
 
@@ -282,6 +282,7 @@
 <footer>
     <a href="https://github.com/gadieid/lookTowardHeaven">github.com/gadieid/lookTowardHeaven</a>
      — Look Toward Heaven / הבט נא השמיימה
+    &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
 </div><!-- /container -->
@@ -295,7 +296,7 @@ let isPlaying    = false;
 let animFrame    = null;
 let lastTs       = null;
 let animSpeed    = 2;  // simulated minutes per real second
-let lang         = 'en';
+let lang         = 'he';
 
 const MAX_TIME = 120;  // minutes (phase 1: 0-60 min = 0-25°, phase 2: 60-120 min = 25-50°)
 const MAX_ALT  = 25;   // degrees per phase (≈ 25°/hr rise rate)

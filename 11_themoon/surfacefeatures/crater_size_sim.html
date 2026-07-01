@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -237,7 +237,7 @@
         [lang="he"] .lang-he { display: block; }
     </style>
 </head>
-<body lang="en" dir="ltr">
+<body lang="he" dir="rtl">
 
     <div class="top-nav">
         <div class="view-toggle">
@@ -417,7 +417,7 @@
         const btnViewSide = document.getElementById('btnViewSide');
 
         // State
-        let currentLang = 'en';
+        let currentLang = 'he';
         let isDark = true;
         let viewMode = 'top'; // 'top' or 'side'
 
@@ -479,18 +479,26 @@
             calculateCrater();
         });
 
-        btnLang.addEventListener('click', () => {
-            currentLang = currentLang === 'en' ? 'he' : 'en';
+        function applyLangText() {
             document.body.setAttribute('lang', currentLang);
             document.body.setAttribute('dir', currentLang === 'he' ? 'rtl' : 'ltr');
-            
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir  = currentLang === 'he' ? 'rtl' : 'ltr';
+
             const t = dict[currentLang];
             for (let id in t) { const el = document.getElementById(id); if (el) el.textContent = t[id]; }
-            
+
             btnViewTop.textContent = t.view_top;
             btnViewSide.textContent = t.view_side;
             calculateCrater();
+        }
+
+        btnLang.addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'he' : 'en';
+            applyLangText();
         });
+
+        applyLangText(); // render in the default language (Hebrew) on load
 
         btnViewTop.addEventListener('click', () => { viewMode = 'top'; btnViewTop.classList.add('active'); btnViewSide.classList.remove('active'); calculateCrater(); });
         btnViewSide.addEventListener('click', () => { viewMode = 'side'; btnViewSide.classList.add('active'); btnViewTop.classList.remove('active'); calculateCrater(); });
