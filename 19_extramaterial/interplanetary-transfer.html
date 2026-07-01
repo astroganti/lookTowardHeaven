@@ -143,6 +143,8 @@ const AU = 1.495979e8;            // km
 const MU_SUN = 1.32712440e11;     // km^3/s^2
 const V_EARTH = Math.sqrt(MU_SUN / AU);   // 29.78 km/s, Earth circular speed
 const TAU = Math.PI * 2;
+const LAUNCH_FLASH_YR = 12/365.25;   // how long the wedge flashes green AND the "liftoff!"
+                                     // status shows after a launch — shared so they stay in sync
 
 /* Earth fixed at a=1 AU, T=1 yr. Targets are outer planets (circular, coplanar — the
    Hohmann idealisation). */
@@ -246,7 +248,7 @@ function drawMap(){
   // ---- phase angle: draw the Sun->Earth and Sun->planet lines, and the wedge of the
   //      angle between them. A launch fires each time this angle returns to the required
   //      value — so the wedge flashes green at the moment of liftoff. ----
-  const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < 9/365.25;
+  const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < LAUNCH_FLASH_YR;
   c.setLineDash([4,4]); c.lineWidth = 1.4; c.globalAlpha = .6;
   c.strokeStyle = '#4ea3ff'; c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(eAng,1), Y(eAng,1)); c.stroke();
   c.strokeStyle = pe.col;    c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(pAng,tr.ra), Y(pAng,tr.ra)); c.stroke();
@@ -300,7 +302,7 @@ function updateReadout(){
   const t = T_[lang];
   const lead = (((planetAng(simT) - earthAng(simT)) % TAU + TAU) % TAU) * 180/Math.PI;
   const n = flights.length, toWin = Math.max(0, nextWindow - simT);
-  const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < 14/365.25;
+  const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < LAUNCH_FLASH_YR;
   const sEl = document.getElementById('statusLine');
   if(justLaunched){ sEl.className = 'status arr'; sEl.textContent = '🚀 ' + t.windowOpen; }
   else if(n > 0){ sEl.className = 'status cruise'; sEl.textContent = t.st_enroute.replace('{n}', n).replace('{d}', fmtDays(toWin)); }

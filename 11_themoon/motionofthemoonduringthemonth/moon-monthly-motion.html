@@ -459,7 +459,9 @@ function drawSide() {
         const p = lonToSideXY(lon, R * 1.14, cx, cy);
         const name = lang === 'he' ? cardinalZ[i].he : cardinalZ[i].en;
         sctx.fillStyle = dk ? 'rgba(150,180,230,0.80)' : 'rgba(40,70,140,0.75)';
-        sctx.textAlign = lon < 90 || lon > 270 ? 'left' : lon === 180 ? 'right' : 'center';
+        // lon 0 sits at the right edge (x=cx+R), lon 180 at the left — anchor each
+        // label so it grows *inward* (was inverted, clipping both off the canvas edge).
+        sctx.textAlign = lon < 90 || lon > 270 ? 'right' : lon === 180 ? 'left' : 'center';
         sctx.textBaseline = lon === 90 ? 'top' : lon === 270 ? 'bottom' : 'middle';
         sctx.fillText(name, p.x, p.y);
     });

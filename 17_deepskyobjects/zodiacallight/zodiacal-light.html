@@ -217,7 +217,7 @@ const T_={
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — עיר',9]],
     skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקו המקווקו הוא <b>המלקה</b>; הקונוס הקרמי החיוור לאורכה הוא <b>אור הזודיאק</b>, הבוקע מנקודת השמש שמתחת לאופק. הקשת הלבנה־כחלחלה הבהירה בהרבה היא <b>שביל החלב</b> — שימו לב שהוא חוצה את המלקה בזווית.',
     whyCap:'<b>מתי נראה?</b> אור הזודיאק נמוך וצמוד למלקה. כשהמלקה <b>זקופה</b> מול האופק (אביב בערב, סתיו בבוקר) הקונוס מתרומם גבוה ונראה היטב; כשהיא <b>שטוחה</b> הוא נבלע באופק. כשהפס הכחלחל של <b>שביל החלב</b> חוצה את הקונוס — קל לבלבל ביניהם.',
-    roVNeed:'דרוש שמיים חשוכים', roVGood:'תנאי גובה מצוינים', roVOk:'נראה — בינוני', roVPoor:'נמוך — קשה לראות', roVNo:'המלקה מתחת לאופק',
+    roVNeed:'דרוש שמיים חשוכים', roVGood:'תנאי גובה מצוינים', roVOk:'נראה — בינוני', roVPoor:'נמוך — קשה לראות', roVNo:'המלקה מתחת לאופק', roVNoNight:'אין חשכה אסטרונומית — השמש לא יורדת מספיק',
     roAngleTpl:'זווית המלקה לאופק: <b>{a}°</b> ({az})',
     roSeasonTpl:'{date} · אורך השמש על המלקה ≈ <b>{lam}°</b>',
     roLPTpl:'בורטל {b}: אור הזודיאק {z}; שביל החלב {m}',
@@ -241,7 +241,7 @@ const T_={
     bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city',9]],
     skyCap:'<b>The whole sky</b> (zenith at centre, horizon at the rim; north up, east left). The dashed line is the <b>ecliptic</b>; the faint cream cone along it is the <b>zodiacal light</b>, rising from the Sun\'s point below the horizon. The much brighter bluish-white arc is the <b>Milky Way</b> — note that it crosses the ecliptic at an angle.',
     whyCap:'<b>When is it visible?</b> The zodiacal light is low and hugs the ecliptic. When the ecliptic stands <b>steeply</b> to the horizon (spring evening, autumn morning) the cone rises high and shows well; when it lies <b>flat</b> it is lost in the horizon. When the bluish <b>Milky Way</b> band crosses the cone, the two are easy to confuse.',
-    roVNeed:'needs a dark sky', roVGood:'excellent elevation', roVOk:'visible — moderate', roVPoor:'low — hard to see', roVNo:'ecliptic below horizon',
+    roVNeed:'needs a dark sky', roVGood:'excellent elevation', roVOk:'visible — moderate', roVPoor:'low — hard to see', roVNo:'ecliptic below horizon', roVNoNight:'no astronomical night — Sun stays too high',
     roAngleTpl:'Ecliptic-to-horizon angle: <b>{a}°</b> ({az})',
     roSeasonTpl:'{date} · Sun\'s ecliptic longitude ≈ <b>{lam}°</b>',
     roLPTpl:'Bortle {b}: zodiacal light {z}; Milky Way {m}',
@@ -551,7 +551,8 @@ function refresh(){
   document.getElementById('bortleVal').textContent=bortle;
   // verdict
   let v;
-  if(!ca) v=t.roVNo;
+  if(g.noNight) v=t.roVNoNight;   // Sun never reaches −18°: no true astronomical darkness
+  else if(!ca) v=t.roVNo;
   else if(bortle>=6) v=t.roVNeed;
   else if(ca.angle>=55) v=t.roVGood;
   else if(ca.angle>=33) v=t.roVOk;

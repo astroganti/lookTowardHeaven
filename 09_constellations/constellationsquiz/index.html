@@ -362,7 +362,7 @@
             <h1 class="title" data-en="Constellation Quiz" data-he="חידון קבוצות כוכבים">Constellation Quiz</h1>
             <div class="controls">
                 <button class="btn" id="langToggle" data-en="עברית" data-he="English">עברית</button>
-                <button class="btn" id="themeToggle" data-en="🌙 Dark" data-he="☀️ Light">🌙 Dark</button>
+                <button class="btn" id="themeToggle" data-en="☀️ Light mode" data-he="☀️ תצוגת הדפסה">☀️ Light mode</button>
             </div>
         </div>
 
@@ -666,8 +666,15 @@
         }
 
         function updateThemeButton() {
-            themeToggle.textContent = state.darkMode ? '☀️ Light' : '🌙 Dark';
-            themeToggle.setAttribute('data-en', state.darkMode ? '☀️ Light' : '🌙 Dark');
+            // Keep BOTH data-* attributes in sync with the theme (updateLanguage reads
+            // them), and set textContent for the *current* language — previously only
+            // data-en was updated and textContent was always English, so Hebrew mode
+            // showed a stale English label.
+            const en = state.darkMode ? '☀️ Light mode' : '🌙 Dark mode';
+            const he = state.darkMode ? '☀️ תצוגת הדפסה' : '🌙 תצוגת מסך';
+            themeToggle.setAttribute('data-en', en);
+            themeToggle.setAttribute('data-he', he);
+            themeToggle.textContent = state.currentLanguage === 'en' ? en : he;
         }
 
         // Filter Buttons

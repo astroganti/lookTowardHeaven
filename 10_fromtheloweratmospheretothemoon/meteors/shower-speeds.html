@@ -502,8 +502,11 @@ function updateInfoPanel() {
   document.getElementById('speedTier').style.color  = speedColor(s.vImpact);
   document.getElementById('vStreamVal').textContent = s.vStream.toFixed(1) + ' km/s';
   document.getElementById('angleVal').textContent   = s.theta + '°';
+  // Direction keyed off the authoritative `retrograde` flag (also used to draw the
+  // orbit), so the label can never contradict it — the old `theta > 120` threshold
+  // mislabelled the retrograde Perseids (theta 113) as "partly inclined".
   document.getElementById('dirVal').textContent     =
-    s.theta > 120 ? t.retrograde : s.theta > 70 ? t.mixed : t.prograde;
+    s.retrograde ? t.retrograde : s.theta > 55 ? t.mixed : t.prograde;
   document.getElementById('relVVal').textContent    = s.vRel.toFixed(1) + ' km/s';
   document.getElementById('monthVal').textContent   = lang === 'he' ? s.monthHe : s.monthEn;
 }
