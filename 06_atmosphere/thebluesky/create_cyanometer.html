@@ -326,6 +326,11 @@
     });
     document.getElementById("save-btn").addEventListener("click", savePrint);
 
+    // Clamp the inner slider's max to the default outer radius up front — otherwise its
+    // HTML max (300) stays wrong until the outer slider is first touched.
+    updateInnerMax();
+    innerVal.textContent = innerSlider.value;
+
     // Draw immediately (no QR yet), then load QR and redraw
     draw();
     loadQR();

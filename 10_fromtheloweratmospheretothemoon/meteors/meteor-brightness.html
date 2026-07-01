@@ -214,8 +214,8 @@
       </div>
       <div class="mag-bar-wrap"><div class="mag-marker" id="magMarker"></div></div>
       <div class="mag-range">
-        <span id="magBright">בהיר ‎−13</span>
-        <span id="magFaint">עמום +7</span>
+        <span id="magBright">בהיר ‎−9</span>
+        <span id="magFaint">עמום +13</span>
       </div>
       <div class="info-row" style="margin-top:12px">
         <span class="info-key" id="kCompare">דומה בבהירות ל־</span>
@@ -291,7 +291,7 @@ const T = {
     launch:'☄️ שגר מטאור',
     autoLabel:'שיגור אוטומטי',
     magLabel:'בהירות נראית (מגניטודה)',
-    magBright:'בהיר ‎−13', magFaint:'עמום +7',
+    magBright:'בהיר ‎−9', magFaint:'עמום +13',
     kCompare:'דומה בבהירות ל־',
     kDiam:'קוטר משוער',
     grams:'גרם', mg:'מ״ג', kg:'ק״ג',
@@ -337,7 +337,7 @@ const T = {
     launch:'☄️ Launch meteor',
     autoLabel:'Auto-launch',
     magLabel:'Apparent brightness (magnitude)',
-    magBright:'bright ‎−13', magFaint:'faint +7',
+    magBright:'bright ‎−9', magFaint:'faint +13',
     kCompare:'As bright as',
     kDiam:'Approx. diameter',
     grams:'g', mg:'mg', kg:'kg',
@@ -383,6 +383,7 @@ let curParams = null;   // params from current slider values
 // ── Slider mapping ──
 const V_MIN = 11, V_MAX = 72;          // km/s
 const LOGM_MIN = -3, LOGM_MAX = 3;     // log10 mass in grams (0.001 g .. 1000 g)
+const GAUGE_FAINT = 13, GAUGE_BRIGHT = -9;   // magnitude-gauge endpoints (contain the achievable range)
 
 function readSpeed() { return V_MIN + (+document.getElementById('speedSlider').value/100)*(V_MAX-V_MIN); }
 function readMass()  { return Math.pow(10, LOGM_MIN + (+document.getElementById('sizeSlider').value/100)*(LOGM_MAX-LOGM_MIN)); }
@@ -516,8 +517,10 @@ function updatePreview() {
   document.getElementById('magNum').style.color = cls.color;
   document.getElementById('magClass').textContent = cls.txt;
   document.getElementById('magClass').style.color = cls.color;
-  // bar marker: +7 (left) .. -13 (right)
-  let pct = (7 - M) / (7 - (-13)) * 100;
+  // bar marker: GAUGE_FAINT (left) .. GAUGE_BRIGHT (right). Bounds chosen to contain
+  // the full physically achievable range (+12.99 .. −8.13 from the slider limits) —
+  // the old +7 .. −13 clipped faint meteors off-scale and left −8.1..−13 unreachable.
+  let pct = (GAUGE_FAINT - M) / (GAUGE_FAINT - GAUGE_BRIGHT) * 100;
   pct = Math.max(0, Math.min(100, pct));
   document.getElementById('magMarker').style.left = pct+'%';
   document.getElementById('compareVal').textContent = compareTxt(M);

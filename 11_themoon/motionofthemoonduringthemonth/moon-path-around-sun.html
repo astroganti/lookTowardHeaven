@@ -173,6 +173,7 @@ footer a{color:var(--accent);}
 /* ---------- constants / physics ---------- */
 const T_YEAR = 365.256;          // sidereal year (days)
 const T_SID  = 27.32166;         // sidereal month (days)
+const T_SYN  = 1/(1/T_SID - 1/T_YEAR);   // synodic month ≈ 29.53 d — the phase (new/full) period
 const AM_REAL = 384400/149.6e6;  // Moon orbit radius in AU ≈ 0.00257
 const V_EARTH = 29.78, V_MOON = 1.022;          // km/s
 const RATIO_REAL = (AM_REAL)*(T_YEAR/T_SID);    // ≈ 0.0344  (v_moon/v_earth at ×1)
@@ -268,14 +269,15 @@ function drawMain(){
   }
   ctx.stroke(); ctx.globalAlpha=1;
 
-  // phase marks along path
+  // phase marks along path — placed on the SYNODIC month (the true new/full period),
+  // matching phaseFrac(): full at k·T_SYN (phaseFrac 0), new at (k+0.5)·T_SYN (phaseFrac .5).
+  // (Was T_SID/SCALLOPS, i.e. the sidereal month — which drifts out of phase over a year.)
   if(showPhase){
-    const months=Math.round(SCALLOPS);
-    for(let k=0;k<months;k++){
-      // new moon ~ when phaseFrac=.5 within month k
-      const dn=(k+0.5)*T_SID, df=(k+1.0)*T_SID;
-      if(dn<=T_YEAR){ const m=moonPos(dn); dot(ctx,X(m.x),Y(m.y),lw/BASE*3.4,cssVar('--sun')); }
+    const nMonths=Math.ceil(T_YEAR/T_SYN);
+    for(let k=0;k<=nMonths;k++){
+      const df=k*T_SYN, dn=(k+0.5)*T_SYN;
       if(df<=T_YEAR){ const m=moonPos(df); dot(ctx,X(m.x),Y(m.y),lw/BASE*3.0,cssVar('--earth')); }
+      if(dn<=T_YEAR){ const m=moonPos(dn); dot(ctx,X(m.x),Y(m.y),lw/BASE*3.4,cssVar('--sun')); }
     }
   }
 
@@ -467,7 +469,7 @@ he:{ dir:'rtl',lang:'he',
   eTitle:'למה זה תמיד גל ולעולם לא לולאות?',
   eList:[
     'הירח נע סביב כדור-הארץ במהירות של כ-<b>1.02 ק״מ/ש</b>, אך כדור-הארץ נע סביב השמש במהירות פי <b>~29</b> — כ-<b>29.8 ק״מ/ש</b>.',
-    'לכן במסגרת השמש הירח <b>תמיד נע קדימה</b> (לעולם לא לאחור): גם ב״ירח מלא״, כשהוא נע אחורה ביחס לכדה״א, הוא עדיין נסחף קדימה במהירות 29.8 − 1.0 ≈ <b>28.8 ק״מ/ש</b>.',
+    'לכן במסגרת השמש הירח <b>תמיד נע קדימה</b> (לעולם לא לאחור): גם ב״מולד״, כשהוא נע אחורה ביחס לכדה״א, הוא עדיין נסחף קדימה במהירות 29.8 − 1.0 ≈ <b>28.8 ק״מ/ש</b>.',
     'מסלול שמתקדם תמיד קדימה הוא <b>גל עדין</b> שתמיד <b>קעור אל השמש</b> — בלי קצוות חדים ובלי לולאות.',
     'יש כ-<b>13.4 פיתולים בשנה</b> — פיתול אחד לכל חודש סידֵרי (27.32 ימים).',
     'הזיזו את מחוון <b>״הגדלת מסלול הירח״</b>: רק כשמגדילים פי <b>~29</b> (כך שהירח ״ינוע״ מהר מכדור-הארץ) מופיעות לולאות — וזה בדיוק <b>לא</b> המצב האמיתי.',
@@ -499,7 +501,7 @@ en:{ dir:'ltr',lang:'en',
   eTitle:'Why is it always a wave and never loops?',
   eList:[
     'The Moon circles Earth at about <b>1.02 km/s</b>, but Earth races around the Sun about <b>29×</b> faster — roughly <b>29.8 km/s</b>.',
-    'So in the Sun’s frame the Moon <b>always moves forward</b> (never backward): even at “full moon”, when it moves backward relative to Earth, it is still carried forward at 29.8 − 1.0 ≈ <b>28.8 km/s</b>.',
+    'So in the Sun’s frame the Moon <b>always moves forward</b> (never backward): even at “new moon”, when it moves backward relative to Earth, it is still carried forward at 29.8 − 1.0 ≈ <b>28.8 km/s</b>.',
     'A path that always advances forward is a <b>gentle wave</b> that is always <b>concave toward the Sun</b> — no sharp cusps, no loops.',
     'There are about <b>13.4 scallops per year</b> — one per sidereal month (27.32 days).',
     'Drag the <b>“Moon-orbit enlargement”</b> slider: only when you enlarge it about <b>×29</b> (so the Moon would “move” faster than Earth) do loops appear — which is exactly <b>not</b> the real case.',
