@@ -104,7 +104,7 @@ footer{text-align:center;margin-top:24px;padding-top:12px;
 footer a{color:var(--accent);}
 </style>
 </head>
-<body>
+<body class="dark">
 <header>
   <h1 id="ttl">סארוס 122 — מסע ליקויי הירח</h1>
   <p class="subtitle" id="sub">74 ליקויי ירח בין השנים 1022–2338: כיצד מסלול הירח מבעד לצל כדור הארץ משתנה לאורך הדורות</p>
@@ -133,14 +133,14 @@ footer a{color:var(--accent);}
     <!-- Timeline strip -->
     <div id="timeline-section">
       <div class="panel-lbl" id="tl-lbl">כל 74 הליקויים בסדרה</div>
-      <canvas id="timelineCanvas"></canvas>
+      <canvas id="timelineCanvas" width="220" height="538"></canvas>
     </div>
   </div>
 
   <!-- Magnitude evolution chart -->
   <div id="mag-section">
     <div class="panel-lbl" id="mag-lbl">מגניטודת הצל (U) וגמה לאורך הסדרה</div>
-    <canvas id="magCanvas"></canvas>
+    <canvas id="magCanvas" width="980" height="90"></canvas>
   </div>
 
   <!-- Legend -->
@@ -347,13 +347,24 @@ const mctx  = magC.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
+// ── Adaptive HiDPI canvas fit ────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const aw  = parseInt(canvas.getAttribute('width'),  10);
+  const ah  = parseInt(canvas.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const ALL_CANVASES = [timelineC, magC];
 function resize() {
-  timelineC.width = timelineC.clientWidth;
-  timelineC.height = Math.min(600, S122.length * 7 + 20);
-  magC.width = magC.clientWidth; magC.height = 90;
+  ALL_CANVASES.forEach(fitCanvasDPR);
+  draw();
 }
 window.addEventListener('resize', resize);
-resize();
+ALL_CANVASES.forEach(fitCanvasDPR);
 
 // ── Eclipse color ─────────────────────────────────────────────────────────────
 function typeColor(type, alpha=1) {
@@ -394,7 +405,7 @@ function updateNasaGif() {
 
 // ── Draw timeline strip ───────────────────────────────────────────────────────
 function drawTimeline() {
-  const W = timelineC.width, H = timelineC.height;
+  const W = +timelineC.dataset.lw, H = +timelineC.dataset.lh;
   const dk = isDark();
   const N = S122.length;
   const rowH = (H - 20) / N;
@@ -456,7 +467,7 @@ function drawTimeline() {
 
 // ── Draw magnitude evolution chart ───────────────────────────────────────────
 function drawMag() {
-  const W = magC.width, H = magC.height;
+  const W = +magC.dataset.lw, H = +magC.dataset.lh;
   const dk = isDark();
   mctx.clearRect(0,0,W,H);
   mctx.fillStyle = dk?'#080c18':'#f4f6f8';
@@ -600,9 +611,10 @@ function onSpeed() {
 // ── Timeline click ────────────────────────────────────────────────────────────
 timelineC.addEventListener('click', e => {
   const rect = timelineC.getBoundingClientRect();
-  const my = (e.clientY - rect.top) * (timelineC.height / rect.height);
+  const lh = +timelineC.dataset.lh;
+  const my = (e.clientY - rect.top) * (lh / rect.height);
   const N = S122.length;
-  const rowH = (timelineC.height - 20) / N;
+  const rowH = (lh - 20) / N;
   const idx = Math.round((my - 10) / rowH);
   if (idx >= 0 && idx < N) {
     curIdx = idx;

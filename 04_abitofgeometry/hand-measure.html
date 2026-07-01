@@ -528,16 +528,21 @@ let dragging = false;
 /* ───────────────────────── Canvas setup ───────────────────────── */
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const lW = parseInt(canvas.getAttribute('width'), 10);
-  const lH = parseInt(canvas.getAttribute('height'), 10);
+  const aw  = parseInt(canvas.getAttribute('width'),  10);
+  const ah  = parseInt(canvas.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
   canvas.dataset.lw = lW; canvas.dataset.lh = lH;
-  canvas.width = lW * dpr; canvas.height = lH * dpr;
-  canvas.style.width = '100%';
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 const cv  = document.getElementById('sky'),  ctx = cv.getContext('2d');
 const gcv = document.getElementById('geo'),  gtx = gcv.getContext('2d');
 fitCanvasDPR(cv); fitCanvasDPR(gcv);
+window.addEventListener('resize', () => {
+  fitCanvasDPR(cv); fitCanvasDPR(gcv);
+  draw(); onGeoInput();
+});
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {

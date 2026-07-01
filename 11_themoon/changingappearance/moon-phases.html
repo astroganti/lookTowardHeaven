@@ -115,11 +115,11 @@
     <div id="panel-row">
         <div class="panel">
             <div class="panel-lbl" id="panel-orb-lbl">מבט מלמעלה — מסלול הירח סביב כדור הארץ</div>
-            <canvas id="orbCanvas"></canvas>
+            <canvas id="orbCanvas" width="500" height="500"></canvas>
         </div>
         <div class="panel">
             <div class="panel-lbl" id="panel-moon-lbl">מראה הירח כפי שנראה מכדור הארץ</div>
-            <canvas id="moonCanvas"></canvas>
+            <canvas id="moonCanvas" width="500" height="500"></canvas>
         </div>
     </div>
 
@@ -234,11 +234,20 @@ const mctx = mc.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 function resizeCanvases() {
-    const ow = oc.clientWidth;
-    oc.width = ow; oc.height = ow;
-    const mw = mc.clientWidth;
-    mc.width = mw; mc.height = mw;
+    fitCanvasDPR(oc);
+    fitCanvasDPR(mc);
 }
 window.addEventListener('resize', resizeCanvases);
 resizeCanvases();
@@ -302,9 +311,10 @@ function drawMoonDisc(ctx, cx, cy, R, t, darkC, litC) {
 
 // ─── Draw: Orbital view ───────────────────────────────────────────────────────
 function drawOrbital() {
-    const W = oc.width, H = oc.height;
+    const W = +oc.dataset.lw, H = +oc.dataset.lh;
     const cx = W / 2, cy = H / 2;
     const orbitR = W * 0.37;
+    const k = W / 500;
     const dk = isDark();
     const L  = T[currentLang];
 
@@ -331,17 +341,17 @@ function drawOrbital() {
 
     // Sun: circle at middle-right + label
     const sunR2 = Math.max(10, W * 0.048);
-    const sunX2 = W - sunR2 - 4;
+    const sunX2 = W - sunR2 - 4 * k;
     octx.beginPath(); octx.arc(sunX2, cy, sunR2, 0, 2 * Math.PI);
     octx.fillStyle = '#ff4422'; octx.fill();
     octx.font = `bold 15px 'Segoe UI', sans-serif`;
     octx.fillStyle = '#ff4422'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
-    octx.fillText(L.c_sun, sunX2, cy - sunR2 - 5);
+    octx.fillText(L.c_sun, sunX2, cy - sunR2 - 5 * k);
 
     // Red rays: arrows from top to bottom at right edge, pointing left
     const nOrbRays = 9;
     const orbRLen  = W * 0.20;
-    const orbRX0   = sunX2 - sunR2 - 3;
+    const orbRX0   = sunX2 - sunR2 - 3 * k;
     octx.save();
     for (let i = 0; i < nOrbRays; i++) {
         const ry  = H * (i + 1) / (nOrbRays + 1);
@@ -351,7 +361,7 @@ function drawOrbital() {
         octx.strokeStyle = '#ff4422'; octx.lineWidth = 2; octx.stroke();
         octx.globalAlpha = 1.0;
         octx.beginPath();
-        octx.moveTo(rx1, ry); octx.lineTo(rx1 + 9, ry - 5); octx.lineTo(rx1 + 9, ry + 5);
+        octx.moveTo(rx1, ry); octx.lineTo(rx1 + 9 * k, ry - 5 * k); octx.lineTo(rx1 + 9 * k, ry + 5 * k);
         octx.closePath(); octx.fillStyle = '#ff4422'; octx.fill();
     }
     octx.restore();
@@ -370,12 +380,12 @@ function drawOrbital() {
     const ux = (mx - cx) / dist, uy = (my - cy) / dist;
     octx.beginPath();
     octx.moveTo(cx, cy);
-    octx.lineTo(mx + ux * 28, my + uy * 28);
+    octx.lineTo(mx + ux * 28 * k, my + uy * 28 * k);
     octx.strokeStyle = lineC; octx.lineWidth = 1;
     octx.setLineDash([5, 5]); octx.stroke(); octx.setLineDash([]);
 
     // Phase angle arc at Earth
-    const arcR = 22;
+    const arcR = 22 * k;
     const moonCanvasAngle = Math.atan2(my - cy, mx - cx); // = -theta in canvas coords
     octx.beginPath();
     octx.arc(cx, cy, arcR, 0, moonCanvasAngle, moonCanvasAngle > -Math.PI);
@@ -383,11 +393,11 @@ function drawOrbital() {
     octx.lineWidth = 1.8; octx.stroke();
 
     // Earth
-    const eg = octx.createRadialGradient(cx, cy, 3, cx, cy, 14);
+    const eg = octx.createRadialGradient(cx, cy, 3 * k, cx, cy, 14 * k);
     eg.addColorStop(0, dk ? 'rgba(80,200,255,0.35)' : 'rgba(40,130,200,0.30)');
     eg.addColorStop(1, 'rgba(0,0,0,0)');
-    octx.beginPath(); octx.arc(cx, cy, 14, 0, 2 * Math.PI); octx.fillStyle = eg; octx.fill();
-    octx.beginPath(); octx.arc(cx, cy, 8, 0, 2 * Math.PI); octx.fillStyle = earthC; octx.fill();
+    octx.beginPath(); octx.arc(cx, cy, 14 * k, 0, 2 * Math.PI); octx.fillStyle = eg; octx.fill();
+    octx.beginPath(); octx.arc(cx, cy, 8 * k, 0, 2 * Math.PI); octx.fillStyle = earthC; octx.fill();
 
     // Moon dot — left half black, right half white (Sun always to the right)
     const mR = Math.max(9, W * 0.044);
@@ -406,28 +416,29 @@ function drawOrbital() {
     octx.textBaseline = 'alphabetic';
     octx.font = `bold 15px 'Segoe UI', sans-serif`;
     octx.fillStyle = earthC; octx.textAlign = 'center';
-    octx.fillText(L.c_earth, cx, cy + 26);
+    octx.fillText(L.c_earth, cx, cy + 26 * k);
 
     octx.font = '13px sans-serif'; octx.fillStyle = lblC;
     // Moon label: offset away from center
     const lblAngle = Math.atan2(my - cy, mx - cx);
-    const lx = mx + Math.cos(lblAngle) * (mR + 16);
-    const ly = my + Math.sin(lblAngle) * (mR + 16);
+    const lx = mx + Math.cos(lblAngle) * (mR + 16 * k);
+    const ly = my + Math.sin(lblAngle) * (mR + 16 * k);
     octx.textAlign = lx > cx ? 'left' : 'right';
-    octx.fillText(L.c_moon, lx, ly + 4);
+    octx.fillText(L.c_moon, lx, ly + 4 * k);
 
     // Drag hint (subtle, bottom of canvas)
     octx.fillStyle = dk ? 'rgba(140,180,220,0.45)' : 'rgba(60,100,160,0.40)';
     octx.font = '13px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
-    octx.fillText(L.c_drag_hint, cx, H - 10);
+    octx.fillText(L.c_drag_hint, cx, H - 10 * k);
 }
 
 // ─── Draw: Moon face ──────────────────────────────────────────────────────────
 
 function drawMoonFace() {
-    const W = mc.width, H = mc.height;
+    const W = +mc.dataset.lw, H = +mc.dataset.lh;
     const cx = W / 2, cy = H / 2;
     const R  = W * 0.40;
+    const k = W / 500;
     const dk = isDark();
     const L  = T[currentLang];
 
@@ -442,7 +453,7 @@ function drawMoonFace() {
     // Background stars
     BG_STARS.forEach(s => {
         const sx = s.x * W, sy = s.y * H;
-        if (Math.hypot(sx - cx, sy - cy) < R + 8) return;
+        if (Math.hypot(sx - cx, sy - cy) < R + 8 * k) return;
         mctx.beginPath(); mctx.arc(sx, sy, s.r, 0, 2 * Math.PI);
         mctx.fillStyle = `rgba(200,215,255,${s.a})`; mctx.fill();
     });
@@ -460,10 +471,10 @@ function drawMoonFace() {
     mctx.textAlign = 'center'; mctx.textBaseline = 'alphabetic';
     mctx.fillStyle = dk ? '#b8ccd8' : '#6080a0';
     mctx.font = `bold 17px 'Segoe UI', sans-serif`;
-    mctx.fillText(phaseName, cx, cy + R + 26);
+    mctx.fillText(phaseName, cx, cy + R + 26 * k);
     mctx.fillStyle = dk ? '#607888' : '#5070a0';
     mctx.font = '14px sans-serif';
-    mctx.fillText(`${Math.round(fraction * 100)}%`, cx, cy + R + 44);
+    mctx.fillText(`${Math.round(fraction * 100)}%`, cx, cy + R + 44 * k);
 }
 
 // ─── Phase banner ─────────────────────────────────────────────────────────────
@@ -532,8 +543,9 @@ function toggleTheme() {
 function getMoonAngle(e) {
     const rect   = oc.getBoundingClientRect();
     const client = e.touches ? e.touches[0] : e;
-    const px = (client.clientX - rect.left) * (oc.width  / rect.width)  - oc.width  / 2;
-    const py = (client.clientY - rect.top)  * (oc.height / rect.height) - oc.height / 2;
+    const lw = +oc.dataset.lw, lh = +oc.dataset.lh;
+    const px = (client.clientX - rect.left) * (lw / rect.width)  - lw / 2;
+    const py = (client.clientY - rect.top)  * (lh / rect.height) - lh / 2;
     return Math.atan2(-py, px); // CCW from right
 }
 

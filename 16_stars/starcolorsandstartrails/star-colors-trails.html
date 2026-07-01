@@ -477,7 +477,7 @@ function massToProps(M) {
   if      (M < 0.43) L = 0.23 * Math.pow(M, 2.3);
   else if (M < 2)    L = Math.pow(M, 4);
   else if (M < 20)   L = 1.4 * Math.pow(M, 3.5);
-  else               L = 32000 * M;
+  else               L = 1.4 * Math.pow(20, 2.5) * M;  // continuous with the M<20 branch at M=20
 
   // Radius (R/Rsun)
   const R = M < 1 ? Math.pow(M, 0.8) : Math.pow(M, 0.57);
@@ -537,9 +537,15 @@ class HRDiagram {
     this.draw();
   }
 
+  resize() {
+    fitCanvasDPR(this.c);
+    this._buildPos();
+    this.draw();
+  }
+
   _buildPos() {
     const {t,r,b,l} = this.mg;
-    const pw = this.c.width-l-r, ph = this.c.height-t-b;
+    const pw = +this.c.dataset.lw-l-r, ph = +this.c.dataset.lh-t-b;
     this.stars = HR.map(s => {
       const xf = 1-(Math.log10(s.T)-Math.log10(this.Tlo))/(Math.log10(this.Thi)-Math.log10(this.Tlo));
       const yf = (s.Mv-this.Mlo)/(this.Mhi-this.Mlo);
@@ -550,9 +556,9 @@ class HRDiagram {
     });
   }
 
-  _tx(Tv){ const {l,r}=this.mg; const pw=this.c.width-l-r;
+  _tx(Tv){ const {l,r}=this.mg; const pw=+this.c.dataset.lw-l-r;
     return l+(1-(Math.log10(Tv)-Math.log10(this.Tlo))/(Math.log10(this.Thi)-Math.log10(this.Tlo)))*pw; }
-  _ty(Mv){ const {t,b}=this.mg; const ph=this.c.height-t-b;
+  _ty(Mv){ const {t,b}=this.mg; const ph=+this.c.dataset.lh-t-b;
     return t+(Mv-this.Mlo)/(this.Mhi-this.Mlo)*ph; }
 
   _events() {
@@ -576,7 +582,7 @@ class HRDiagram {
     this.c.addEventListener('touchmove',  e => { if(e.touches[0]){ e.preventDefault(); move(e.touches[0]); } }, {passive:false});
   }
   _mouse(e){ const rc=this.c.getBoundingClientRect();
-    return {mx:(e.clientX-rc.left)*(this.c.width/rc.width), my:(e.clientY-rc.top)*(this.c.height/rc.height)}; }
+    return {mx:(e.clientX-rc.left)*(+this.c.dataset.lw/rc.width), my:(e.clientY-rc.top)*(+this.c.dataset.lh/rc.height)}; }
   _hit(mx,my){ for(const s of this.stars){ const d=(s.x-mx)**2+(s.y-my)**2; if(d<=(s.rad+5)**2) return s; } return null; }
 
   setMassMarker(Teff, Mv) {
@@ -604,7 +610,7 @@ class HRDiagram {
   setDark(d){ this.dark=d; this.draw(); }
 
   draw() {
-    const ctx=this.ctx, w=this.c.width, h=this.c.height;
+    const ctx=this.ctx, w=+this.c.dataset.lw, h=+this.c.dataset.lh;
     const {t,r,b,l}=this.mg, pw=w-l-r, ph=h-t-b;
     const D=this.dark;
     const bg=D?'#04040e':'#e8e8f5';
@@ -756,13 +762,21 @@ class StarTrails {
     this.animId = null;
     this.lastTs = null;
     this.hovered = null;
-    this.cx = canvas.width/2;
-    this.cy = canvas.height/2;
+    this.cx = +canvas.dataset.lw/2;
+    this.cy = +canvas.dataset.lh/2;
     this.maxDeg = 72;
-    this.scale = (canvas.width/2 - 28) / this.maxDeg;
+    this.scale = (+canvas.dataset.lw/2 - 28) / this.maxDeg;
     this._events();
     this.draw();
     this._infoUpdate();
+  }
+
+  resize() {
+    fitCanvasDPR(this.c);
+    this.cx = +this.c.dataset.lw/2;
+    this.cy = +this.c.dataset.lh/2;
+    this.scale = (+this.c.dataset.lw/2 - 28) / this.maxDeg;
+    if (!this.animating) this.draw();
   }
 
   _starXY(star, lst) {
@@ -778,8 +792,8 @@ class StarTrails {
     // src is a MouseEvent or a Touch — both carry clientX/clientY
     const hover = src => {
       const rc=this.c.getBoundingClientRect();
-      const mx=(src.clientX-rc.left)*(this.c.width/rc.width);
-      const my=(src.clientY-rc.top)*(this.c.height/rc.height);
+      const mx=(src.clientX-rc.left)*(+this.c.dataset.lw/rc.width);
+      const my=(src.clientY-rc.top)*(+this.c.dataset.lh/rc.height);
       let hit=null;
       for(const s of TRAIL){
         const p=this._starXY(s,this.lst); if(!p) continue;
@@ -838,7 +852,7 @@ class StarTrails {
   }
 
   draw() {
-    const ctx=this.ctx, w=this.c.width, h=this.c.height;
+    const ctx=this.ctx, w=+this.c.dataset.lw, h=+this.c.dataset.lh;
     const D=this.dark;
 
     const bg=ctx.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,this.cx);
@@ -867,8 +881,8 @@ class StarTrails {
     ctx.textAlign='center';
     ctx.fillText(this.lang==='he'?'צ':'N', this.cx, this.cy-edge);
     ctx.fillText(this.lang==='he'?'ד':'S', this.cx, this.cy+edge+12);
-    ctx.textAlign='left';  ctx.fillText(this.lang==='he'?'מ':'E', this.cx+edge, this.cy+4);
-    ctx.textAlign='right'; ctx.fillText(this.lang==='he'?'מ':'W', this.cx-edge, this.cy+4);
+    ctx.textAlign='left';  ctx.fillText(this.lang==='he'?'מז':'E', this.cx+edge, this.cy+4);
+    ctx.textAlign='right'; ctx.fillText(this.lang==='he'?'מע':'W', this.cx-edge, this.cy+4);
 
     for(const s of TRAIL){
       const d=90-s.dec; if(d>this.maxDeg||d<0.3) continue;
@@ -981,7 +995,7 @@ class MainSequenceSim {
   }
 
   _drawCanvas() {
-    const ctx = this.ctx, w = this.c.width, h = this.c.height;
+    const ctx = this.ctx, w = +this.c.dataset.lw, h = +this.c.dataset.lh;
     const D = this.dark;
     const p = massToProps(this.mass);
     const spType = tempToSpType(p.Teff);
@@ -992,11 +1006,12 @@ class MainSequenceSim {
     ctx.fillRect(0, 0, w, h);
 
     // Layout: star on left, sun reference on right
+    const k = w / 340; // design width these absolute px constants were tuned for
     const cy = h / 2;
     const starCX = w * 0.37;
     const sunCX  = w * 0.80;
-    const SUN_REF = 26;                                   // sun always 26px radius
-    const starR = Math.min(86, SUN_REF * p.R);            // scale star to sun
+    const SUN_REF = 26 * k;                               // sun always 26px radius (at design width)
+    const starR = Math.min(86 * k, SUN_REF * p.R);        // scale star to sun
 
     // ── Outer glow ──
     const pulse = 1 + 0.038 * Math.sin(this.phase);
@@ -1030,7 +1045,7 @@ class MainSequenceSim {
     ctx.fillStyle = sunGlow;
     ctx.beginPath(); ctx.arc(sunCX, cy, SUN_REF * 2.5, 0, Math.PI*2); ctx.fill();
 
-    const sunG = ctx.createRadialGradient(sunCX - 7, cy - 7, 0, sunCX, cy, SUN_REF);
+    const sunG = ctx.createRadialGradient(sunCX - 7*k, cy - 7*k, 0, sunCX, cy, SUN_REF);
     sunG.addColorStop(0, '#ffffff');
     sunG.addColorStop(0.3, sunCol);
     sunG.addColorStop(1, hexAlpha(sunCol, 0.7));
@@ -1041,7 +1056,7 @@ class MainSequenceSim {
     ctx.strokeStyle = D ? 'rgba(80,80,130,0.3)' : 'rgba(140,140,200,0.35)';
     ctx.lineWidth = 0.5;
     ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(w * 0.605, 14); ctx.lineTo(w * 0.605, h - 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.605, 14*k); ctx.lineTo(w * 0.605, h - 14*k); ctx.stroke();
     ctx.setLineDash([]);
 
     // ── Labels ──
@@ -1051,27 +1066,39 @@ class MainSequenceSim {
     ctx.textAlign = 'center';
     ctx.fillStyle = txtC;
     ctx.font = 'bold 17px Arial';
-    ctx.fillText(spType, starCX, cy + starR + 20);
+    ctx.fillText(spType, starCX, cy + starR + 20*k);
 
     ctx.font = '13px Arial';
     ctx.fillStyle = dimC;
-    ctx.fillText(p.R.toFixed(2) + ' R☉', starCX, cy + starR + 35);
+    ctx.fillText(p.R.toFixed(2) + ' R☉', starCX, cy + starR + 35*k);
 
     ctx.fillStyle = txtC;
     ctx.font = 'bold 15px Arial';
-    ctx.fillText('☉', sunCX, cy + SUN_REF + 19);
+    ctx.fillText('☉', sunCX, cy + SUN_REF + 19*k);
 
     ctx.font = '13px Arial';
     ctx.fillStyle = dimC;
-    ctx.fillText('1 R☉', sunCX, cy + SUN_REF + 33);
+    ctx.fillText('1 R☉', sunCX, cy + SUN_REF + 33*k);
 
     // "not to scale" note when star hits cap
-    if (p.R * SUN_REF > 86) {
+    if (p.R * SUN_REF > 86*k) {
       ctx.fillStyle = dimC;
       ctx.font = 'italic 12px Arial';
-      ctx.fillText(T[this.lang].notToScale, starCX, h - 6);
+      ctx.fillText(T[this.lang].notToScale, starCX, h - 6*k);
     }
   }
+}
+
+// ── HiDPI / ADAPTIVE CANVAS ──────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const aw  = parseInt(canvas.getAttribute('width'),  10);
+  const ah  = parseInt(canvas.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 // ── APP ──────────────────────────────────────────────────────────────────────
@@ -1112,10 +1139,14 @@ function applyUI() {
 }
 
 window.addEventListener('load', () => {
-  hr = new HRDiagram(document.getElementById('hrC'));
-  tr = new StarTrails(document.getElementById('trC'));
-  ms = new MainSequenceSim(document.getElementById('msC'));
+  const hrC = document.getElementById('hrC'), trC = document.getElementById('trC'), msC = document.getElementById('msC');
+  fitCanvasDPR(hrC); fitCanvasDPR(trC); fitCanvasDPR(msC);
+  hr = new HRDiagram(hrC);
+  tr = new StarTrails(trC);
+  ms = new MainSequenceSim(msC);
   applyUI();
+
+  window.addEventListener('resize', () => { hr.resize(); tr.resize(); fitCanvasDPR(msC); });
 
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = lang === 'he' ? 'en' : 'he';

@@ -439,6 +439,21 @@ function isDark() {
     return document.body.classList.contains('dark');
 }
 
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', () => {
+    fitCanvasDPR(document.getElementById('rainbowCanvas'));
+    drawScene();
+});
+
 function getColors() {
     return isDark() ? {
         sky: '#0a1520',
@@ -466,7 +481,8 @@ function getColors() {
 function drawScene() {
     const cv = document.getElementById('rainbowCanvas');
     const ctx = cv.getContext('2d');
-    const W = cv.width, H = cv.height;
+    const W = +cv.dataset.lw, H = +cv.dataset.lh;
+    const k = W / 900; // scene is designed at 900×600; scale absolute (non-proportional) sizes by k
     const colors = getColors();
 
     ctx.clearRect(0, 0, W, H);
@@ -498,19 +514,19 @@ function drawScene() {
     // Draw sun
     ctx.fillStyle = colors.sun;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, 25, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, 25 * k, 0, Math.PI * 2);
     ctx.fill();
 
     // Draw observer
     ctx.fillStyle = colors.text;
     ctx.beginPath();
-    ctx.arc(observerX, observerY - 5, 4, 0, Math.PI * 2);
+    ctx.arc(observerX, observerY - 5 * k, 4 * k, 0, Math.PI * 2);
     ctx.fill();
 
     // Rainbow arc (primary)
-    const rainbowRadius = 250 * (1 - state.sunAlt / 90);
+    const rainbowRadius = 250 * k * (1 - state.sunAlt / 90);
     const antiSolarX = observerX;
-    const antiSolarY = horizon + 150;
+    const antiSolarY = horizon + 150 * k;
 
     // Draw primary rainbow
     ctx.strokeStyle = colors.primary;
@@ -529,7 +545,7 @@ function drawScene() {
     // Draw reflection rainbow (if water calm)
     if (state.chopiness < 30) {
         const reflAntiX = antiSolarX;
-        const reflAntiY = horizon - 150;
+        const reflAntiY = horizon - 150 * k;
         ctx.strokeStyle = colors.reflection;
         ctx.lineWidth = 6;
         ctx.globalAlpha = 0.5;
@@ -540,7 +556,7 @@ function drawScene() {
 
     // Draw rays if enabled
     if (state.showRays) {
-        drawRays(ctx, sunX, sunY, observerX, observerY, colors);
+        drawRays(ctx, sunX, sunY, observerX, observerY, colors, k);
     }
 
     // Draw water surface ripples
@@ -548,10 +564,10 @@ function drawScene() {
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.3 + (state.chopiness / 100) * 0.5;
     for (let i = 0; i < 5; i++) {
-        const rippleY = horizon + (i * 40);
-        for (let x = 0; x < W; x += 60 - state.chopiness/5) {
+        const rippleY = horizon + (i * 40 * k);
+        for (let x = 0; x < W; x += (60 - state.chopiness/5) * k) {
             ctx.beginPath();
-            ctx.arc(x + (state.chopiness * Math.cos(i) / 10), rippleY + Math.sin(x/100) * 3, 20, 0, Math.PI);
+            ctx.arc(x + (state.chopiness * Math.cos(i) / 10), rippleY + Math.sin(x/100) * 3, 20 * k, 0, Math.PI);
             ctx.stroke();
         }
     }
@@ -576,7 +592,7 @@ function drawRainbowArc(ctx, centerX, centerY, radius, angle) {
     ctx.stroke();
 }
 
-function drawRays(ctx, sunX, sunY, obsX, obsY, colors) {
+function drawRays(ctx, sunX, sunY, obsX, obsY, colors, k) {
     ctx.strokeStyle = colors.ray;
     ctx.lineWidth = 2;
     ctx.globalAlpha = 0.6;
@@ -584,8 +600,8 @@ function drawRays(ctx, sunX, sunY, obsX, obsY, colors) {
     // Draw a few rays from sun to observer direction through arc
     for (let i = 0; i < 5; i++) {
         const angle = (42 - 15 + i * 15) * Math.PI / 180;
-        const rayX = obsX + 250 * Math.cos(angle + Math.PI);
-        const rayY = obsY + 150 + 250 * Math.sin(angle + Math.PI);
+        const rayX = obsX + 250 * k * Math.cos(angle + Math.PI);
+        const rayY = obsY + 150 * k + 250 * k * Math.sin(angle + Math.PI);
 
         ctx.beginPath();
         ctx.moveTo(sunX, sunY);
@@ -598,6 +614,7 @@ function drawRays(ctx, sunX, sunY, obsX, obsY, colors) {
 
 applyLang('he');
 updateCanvasValues();
+fitCanvasDPR(document.getElementById('rainbowCanvas'));
 updateCanvas();
 </script>
 

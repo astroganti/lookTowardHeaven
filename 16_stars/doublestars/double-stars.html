@@ -61,7 +61,7 @@
       line-height: 1.5; max-width: 380px; padding: 0 0.2rem;
     }
     body.light .panel-desc { color: #5555aa; }
-    canvas { display: block; max-width: 100%; }
+    canvas { display: block; max-width: 100%; height: auto; }
     .eyepiece-ctrl {
       display: flex; gap: 0.5rem; align-items: center;
       flex-wrap: wrap; justify-content: center;
@@ -380,13 +380,26 @@ const orbC  = document.getElementById('orbC');
 const eCtx  = eyeC.getContext('2d');
 const oCtx  = orbC.getContext('2d');
 
+// ── HiDPI / ADAPTIVE CANVAS ─────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const aw  = parseInt(canvas.getAttribute('width'),  10);
+  const ah  = parseInt(canvas.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const EYE_DESIGN_W = 360, ORB_DESIGN_W = 320;
+
 // ── DRAW: EYEPIECE ────────────────────────────────────────────────────────────
-function starRadius(mag) {
-  return Math.max(1.6, 7 * Math.pow(10, -0.18 * mag));
+function starRadius(mag, k=1) {
+  return Math.max(1.6, 7 * Math.pow(10, -0.18 * mag)) * k;
 }
 
-function drawStar(ctx, x, y, mag, sp, highlight) {
-  const r  = starRadius(mag);
+function drawStar(ctx, x, y, mag, sp, highlight, k=1) {
+  const r  = starRadius(mag, k);
   const col = spColor(sp);
   const glowR = r * (5 - mag * 0.25);
 
@@ -406,14 +419,16 @@ function drawStar(ctx, x, y, mag, sp, highlight) {
   ctx.fillStyle = b; ctx.fill();
 
   if (highlight) {
-    ctx.beginPath(); ctx.arc(x, y, r + 3.5, 0, Math.PI*2);
+    ctx.beginPath(); ctx.arc(x, y, r + 3.5*k, 0, Math.PI*2);
     ctx.strokeStyle = 'rgba(200,220,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
   }
 }
 
 function drawEyepiece() {
-  const w = eyeC.width, h = eyeC.height;
-  const cx = w/2, cy = h/2, R = w/2 - 10;
+  fitCanvasDPR(eyeC);
+  const w = +eyeC.dataset.lw, h = +eyeC.dataset.lh;
+  const k = w / EYE_DESIGN_W;
+  const cx = w/2, cy = h/2, R = w/2 - 10*k;
   eCtx.clearRect(0,0,w,h);
 
   // Circular vignette background
@@ -447,13 +462,13 @@ function drawEyepiece() {
     const sx = cx + c.dE * scale;
     const sy = cy - c.dN * scale;   // North up
     // Skip if outside circle
-    if ((sx-cx)**2+(sy-cy)**2 > (R+20)**2) continue;
-    drawStar(eCtx, sx, sy, c.mag, c.sp, false);
+    if ((sx-cx)**2+(sy-cy)**2 > (R+20*k)**2) continue;
+    drawStar(eCtx, sx, sy, c.mag, c.sp, false, k);
 
     // Label for secondary (dim)
     eCtx.fillStyle = dark?'rgba(170,180,220,0.5)':'rgba(40,40,120,0.5)';
     eCtx.font = '12px Arial'; eCtx.textAlign = 'left';
-    if (c.dE !== 0 || c.dN !== 0) eCtx.fillText(lang==='he'?c.nameHe:c.nameEn, sx+starRadius(c.mag)+3, sy+3);
+    if (c.dE !== 0 || c.dN !== 0) eCtx.fillText(lang==='he'?c.nameHe:c.nameEn, sx+starRadius(c.mag,k)+3*k, sy+3*k);
   }
 
   // Separation line (primary → secondary)
@@ -470,7 +485,7 @@ function drawEyepiece() {
 
   // North / East indicators
   const t = I18N[lang];
-  const indR = R + 5;
+  const indR = R + 5*k;
   eCtx.fillStyle = dark?'rgba(160,170,220,0.7)':'rgba(50,50,140,0.7)';
   eCtx.font = 'bold 14px Arial'; eCtx.textAlign = 'center';
   eCtx.fillText(t.northLbl, cx, cy-indR-2);  // North = up
@@ -486,7 +501,7 @@ function drawEyepiece() {
     const rhoStr = rho >= 60 ? (rho/60).toFixed(1)+"'" : rho.toFixed(1)+'"';
     eCtx.fillStyle = dark?'rgba(180,190,230,0.75)':'rgba(30,30,110,0.75)';
     eCtx.font = '13px Arial'; eCtx.textAlign = 'left';
-    eCtx.fillText(`${rhoStr}  PA ${pa.toFixed(0)}°`, 14, h-14);
+    eCtx.fillText(`${rhoStr}  PA ${pa.toFixed(0)}°`, 14*k, h-14*k);
   }
 
   // FOV readout
@@ -499,10 +514,12 @@ function drawEyepiece() {
 function drawOrbit() {
   const cfg = DOUBLES[currentStar];
   if (!cfg.hasOrbit) return;
-  const w = orbC.width, h = orbC.height;
+  fitCanvasDPR(orbC);
+  const w = +orbC.dataset.lw, h = +orbC.dataset.lh;
+  const k = w / ORB_DESIGN_W;
   const cx = w/2, cy = h*0.5;
   const halfAs = cfg.orbitScaleAs;
-  const scale = Math.min(cx-30, cy-30) / halfAs;  // px per arcsec
+  const scale = Math.min(cx-30*k, cy-30*k) / halfAs;  // px per arcsec
   const D = dark;
   const t = I18N[lang];
 
@@ -517,19 +534,20 @@ function drawOrbit() {
     oCtx.beginPath(); oCtx.arc(cx,cy,as*scale,0,Math.PI*2); oCtx.stroke();
     oCtx.fillStyle = D?'rgba(100,100,160,0.45)':'rgba(80,80,140,0.5)';
     oCtx.font='11px Arial'; oCtx.textAlign='left';
-    oCtx.fillText(as+'"', cx+as*scale+2, cy+3);
+    oCtx.fillText(as+'"', cx+as*scale+2*k, cy+3*k);
   }
 
   // Axis lines
+  const margin = 10*k;
   oCtx.strokeStyle = D?'rgba(80,80,130,0.3)':'rgba(140,140,200,0.4)';
-  oCtx.beginPath(); oCtx.moveTo(cx,cy-cy+10); oCtx.lineTo(cx,cy+cy-10); oCtx.stroke();
-  oCtx.beginPath(); oCtx.moveTo(cx-cx+10,cy); oCtx.lineTo(cx+cx-10,cy); oCtx.stroke();
+  oCtx.beginPath(); oCtx.moveTo(cx,margin); oCtx.lineTo(cx,h-margin); oCtx.stroke();
+  oCtx.beginPath(); oCtx.moveTo(margin,cy); oCtx.lineTo(w-margin,cy); oCtx.stroke();
 
   // Axis labels
   const lC = D?'rgba(130,140,200,0.6)':'rgba(60,70,160,0.6)';
   oCtx.fillStyle=lC; oCtx.font='13px Arial';
-  oCtx.textAlign='center'; oCtx.fillText(t.orbitNorth, cx, 14);
-  oCtx.textAlign='right';  oCtx.fillText(t.orbitEast,  w-8, cy-4);
+  oCtx.textAlign='center'; oCtx.fillText(t.orbitNorth, cx, 14*k);
+  oCtx.textAlign='right';  oCtx.fillText(t.orbitEast,  w-8*k, cy-4*k);
 
   // Full orbit path
   const el = cfg.elements;
@@ -546,21 +564,21 @@ function drawOrbit() {
   oCtx.setLineDash([4,4]); oCtx.lineWidth=1.2; oCtx.stroke(); oCtx.setLineDash([]);
 
   // Primary star at origin
-  oCtx.beginPath(); oCtx.arc(cx,cy,5,0,Math.PI*2);
+  oCtx.beginPath(); oCtx.arc(cx,cy,5*k,0,Math.PI*2);
   oCtx.fillStyle='#d0d8ff'; oCtx.fill();
-  const gA = oCtx.createRadialGradient(cx,cy,1,cx,cy,12);
+  const gA = oCtx.createRadialGradient(cx,cy,1*k,cx,cy,12*k);
   gA.addColorStop(0,'rgba(200,220,255,0.4)'); gA.addColorStop(1,'transparent');
-  oCtx.fillStyle=gA; oCtx.beginPath(); oCtx.arc(cx,cy,12,0,Math.PI*2); oCtx.fill();
+  oCtx.fillStyle=gA; oCtx.beginPath(); oCtx.arc(cx,cy,12*k,0,Math.PI*2); oCtx.fill();
 
   // Secondary at selected year
   const pos = orbitPosition(el, year);
   const bx = cx + pos.dE * scale;
   const by = cy - pos.dN * scale;
   const colB = cfg===DOUBLES.cygni61 ? '#ff9966' : '#c8d8ff';
-  const gB = oCtx.createRadialGradient(bx,by,0,bx,by,10);
+  const gB = oCtx.createRadialGradient(bx,by,0,bx,by,10*k);
   gB.addColorStop(0,'rgba(255,255,255,0.6)'); gB.addColorStop(0.5,hexAlpha(colB,0.5)); gB.addColorStop(1,'transparent');
-  oCtx.fillStyle=gB; oCtx.beginPath(); oCtx.arc(bx,by,10,0,Math.PI*2); oCtx.fill();
-  oCtx.beginPath(); oCtx.arc(bx,by,4,0,Math.PI*2);
+  oCtx.fillStyle=gB; oCtx.beginPath(); oCtx.arc(bx,by,10*k,0,Math.PI*2); oCtx.fill();
+  oCtx.beginPath(); oCtx.arc(bx,by,4*k,0,Math.PI*2);
   oCtx.fillStyle=colB; oCtx.fill();
 
   // Dashed line: primary → secondary
@@ -571,16 +589,16 @@ function drawOrbit() {
   // Readout: rho, PA
   oCtx.fillStyle=D?'rgba(190,200,240,0.85)':'rgba(20,20,100,0.85)';
   oCtx.font='bold 13px Arial'; oCtx.textAlign='center';
-  oCtx.fillText(`ρ = ${pos.rho.toFixed(2)}″   PA = ${pos.pa.toFixed(0)}°`, cx, h-8);
+  oCtx.fillText(`ρ = ${pos.rho.toFixed(2)}″   PA = ${pos.pa.toFixed(0)}°`, cx, h-8*k);
 
   // Periastron marker (T0)
   const posT = orbitPosition(el, el.T0);
   const tx=cx+posT.dE*scale, ty=cy-posT.dN*scale;
-  oCtx.beginPath(); oCtx.arc(tx,ty,3,0,Math.PI*2);
+  oCtx.beginPath(); oCtx.arc(tx,ty,3*k,0,Math.PI*2);
   oCtx.fillStyle=D?'rgba(255,200,80,0.6)':'rgba(200,140,0,0.6)'; oCtx.fill();
   oCtx.fillStyle=D?'rgba(220,190,100,0.5)':'rgba(160,120,0,0.5)';
   oCtx.font='11px Arial'; oCtx.textAlign='left';
-  oCtx.fillText('π '+el.T0, tx+5, ty-3);
+  oCtx.fillText('π '+el.T0, tx+5*k, ty-3*k);
 }
 
 // ── GET COMPONENTS (with orbital update for binaries) ─────────────────────────
@@ -719,6 +737,8 @@ window.addEventListener('load', () => {
     document.getElementById('yearVal').textContent = 2024;
     drawAll();
   });
+
+  window.addEventListener('resize', () => drawAll());
 });
 </script>
 </body>

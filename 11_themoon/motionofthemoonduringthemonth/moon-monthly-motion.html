@@ -100,12 +100,12 @@ footer a{color:var(--accent);}
 
 <div id="wrap">
     <div id="wheel-wrap">
-        <canvas id="wheelCanvas"></canvas>
+        <canvas id="wheelCanvas" width="520" height="520"></canvas>
     </div>
 
     <div id="side-wrap">
         <div id="side-lbl">מבט מהצד — הקליפטיקה כטבעת בחלל</div>
-        <canvas id="sideCanvas"></canvas>
+        <canvas id="sideCanvas" width="900" height="338"></canvas>
     </div>
 
     <div id="info-row">
@@ -293,11 +293,19 @@ const sctx   = sc.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
+function fitCanvasDPR(cnv) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(cnv.getAttribute('width'),  10);
+    const ah  = parseInt(cnv.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(cnv.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    cnv.dataset.lw = lW; cnv.dataset.lh = lH;
+    cnv.width  = lW * dpr; cnv.height = lH * dpr;
+    cnv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
 function resize() {
-    const w = canvas.clientWidth;
-    canvas.width = w; canvas.height = w;
-    sc.width  = sc.clientWidth;
-    sc.height = sc.clientHeight || Math.round(sc.clientWidth * 3/8);
+    fitCanvasDPR(canvas);
+    fitCanvasDPR(sc);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -335,7 +343,7 @@ function drawSideTrail(endLon, rate, days, R, cx, cy, color, lineW) {
 
 // ── draw side view ────────────────────────────────────────────────────────────
 function drawSide() {
-    const W = sc.width, H = sc.height;
+    const W = +sc.dataset.lw, H = +sc.dataset.lh;
     const cx = W/2, cy = H/2;
     const dk = isDark();
     const L  = T[lang];
@@ -598,7 +606,7 @@ function drawTrail(endLon, rate, trailDays, R, cx, cy, color, lineW) {
 
 // ── main draw ─────────────────────────────────────────────────────────────────
 function draw() {
-    const W = canvas.width;
+    const W = +canvas.dataset.lw;
     const cx = W/2, cy = W/2;
     const dk = isDark();
 

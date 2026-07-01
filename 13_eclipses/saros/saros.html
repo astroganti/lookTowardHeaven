@@ -85,7 +85,7 @@ footer a{color:var(--accent);}
 }
 </style>
 </head>
-<body>
+<body class="dark">
 <header>
     <h1 id="ttl">מחזור הסארוס</h1>
     <p class="subtitle" id="sub">שלושה מחזורי ירח שמצטלבים כל 18 שנה — ומנבאים ליקויים</p>
@@ -103,22 +103,22 @@ footer a{color:var(--accent);}
     <!-- Orbit geometry -->
     <div id="orbit-wrap">
         <div class="panel-lbl" id="orbit-lbl">גאומטריית ליקויים — הירח, כדור הארץ, קשרים וקליפטיקה</div>
-        <canvas id="orbitCanvas"></canvas>
+        <canvas id="orbitCanvas" width="960" height="480"></canvas>
     </div>
 
     <!-- Three cycle dials -->
     <div id="dials-row">
         <div class="dial-wrap">
             <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.92rem;font-weight:400;">29.53 ימים</span></div>
-            <canvas id="dialSyn" class="dial-canvas"></canvas>
+            <canvas id="dialSyn" class="dial-canvas" width="313" height="313"></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.92rem;font-weight:400;">27.21 ימים</span></div>
-            <canvas id="dialDrac" class="dial-canvas"></canvas>
+            <canvas id="dialDrac" class="dial-canvas" width="313" height="313"></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.92rem;font-weight:400;">27.55 ימים</span></div>
-            <canvas id="dialAnom" class="dial-canvas"></canvas>
+            <canvas id="dialAnom" class="dial-canvas" width="313" height="313"></canvas>
         </div>
     </div>
 
@@ -200,6 +200,10 @@ function anomAng(t) { return ang(t)(T_ANOM); }  // 0=perigee
 function eclLat(t)  { return 5.14 * Math.sin(dracAng(t) * DEG); } // degrees
 
 // ── Eclipse detection ────────────────────────────────────────────────────────
+// Shared with the synodic/draconic dial "aligned" glow in draw() below, so the
+// dial never claims alignment wider than what actually triggers an eclipse here.
+const ALIGN_WINDOW = 4.5; // degrees from exact new/full or exact node
+
 function getEclipse(t) {
     const syn  = synAng(t);
     const lat  = Math.abs(eclLat(t));
@@ -207,8 +211,8 @@ function getEclipse(t) {
     // Moon angular size factor: larger at perigee
     const sizeFactor = 1 + 0.055 * Math.cos(anom * DEG);
 
-    const nearNew  = syn < 4.5 || syn > 355.5;
-    const nearFull = syn > 175.5 && syn < 184.5;
+    const nearNew  = syn < ALIGN_WINDOW || syn > 360 - ALIGN_WINDOW;
+    const nearFull = syn > 180 - ALIGN_WINDOW && syn < 180 + ALIGN_WINDOW;
 
     if (nearNew) {
         if (lat < SOL_TOT / sizeFactor) return { type:'solar', sub: sizeFactor > 1.01 ? 'total' : 'annular' };
@@ -308,12 +312,24 @@ const d3ctx = d3c.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
+// ── Adaptive HiDPI canvas fit ────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const ALL_CANVASES = [oc, d1c, d2c, d3c];
 function resize() {
-    const ow = oc.clientWidth; oc.width = ow; oc.height = Math.round(ow/2);
-    [d1c,d2c,d3c].forEach(c => { const w = c.clientWidth; c.width=w; c.height=w; });
+    ALL_CANVASES.forEach(fitCanvasDPR);
+    draw();
 }
 window.addEventListener('resize', resize);
-resize();
+ALL_CANVASES.forEach(fitCanvasDPR);
 
 // ── Deterministic background stars ───────────────────────────────────────────
 const STARS = Array.from({length:120},(_,i)=>({
@@ -323,7 +339,7 @@ const STARS = Array.from({length:120},(_,i)=>({
 
 // ── Orbit diagram ─────────────────────────────────────────────────────────────
 function drawOrbit() {
-    const W = oc.width, H = oc.height;
+    const W = +oc.dataset.lw, H = +oc.dataset.lh;
     const cx = W/2, cy = H/2;
     const dk = isDark();
     const L  = T[lang];
@@ -545,7 +561,7 @@ function drawOrbit() {
 // markerAngles: where the "alignment" positions are (eclipse-relevant)
 // isAligned: glow green
 function drawDial(ctx, angleVal, markerAngles, label, color, isAligned) {
-    const W = ctx.canvas.width, H = ctx.canvas.height;
+    const W = +ctx.canvas.dataset.lw, H = +ctx.canvas.dataset.lh;
     const cx = W/2, cy = H/2;
     const R  = W * 0.38;
     const dk = isDark();
@@ -653,12 +669,12 @@ function draw() {
 
     drawOrbit();
 
-    // Synodic dial: aligned at new (0°) or full (180°)
-    const synAligned = syn < 6 || syn > 354 || (syn > 174 && syn < 186);
+    // Synodic dial: aligned at new (0°) or full (180°) — matches getEclipse()'s window exactly
+    const synAligned = syn < ALIGN_WINDOW || syn > 360 - ALIGN_WINDOW || (syn > 180 - ALIGN_WINDOW && syn < 180 + ALIGN_WINDOW);
     drawDial(d1ctx, syn, [0, 180], '', '#e8a020', synAligned);
 
     // Draconic dial: aligned at 0° or 180° (at a node)
-    const dracAligned = drac < 6 || drac > 354 || (drac > 174 && drac < 186);
+    const dracAligned = drac < ALIGN_WINDOW || drac > 360 - ALIGN_WINDOW || (drac > 180 - ALIGN_WINDOW && drac < 180 + ALIGN_WINDOW);
     drawDial(d2ctx, drac, [0, 180], '', '#20c060', dracAligned);
 
     // Anomalistic dial: show perigee (0°) and apogee (180°)

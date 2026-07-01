@@ -87,7 +87,7 @@ footer a{color:var(--accent);}
 <div id="wrap">
     <div id="moon-wrap">
         <div class="glbl" id="moon-lbl">ירח כפי שנראה מכדור הארץ — שים לב לנדנוד</div>
-        <canvas id="moonCanvas"></canvas>
+        <canvas id="moonCanvas" width="360" height="360"></canvas>
         <div id="lib-meters">
             <div class="mrow">
                 <span class="mlbl" id="lon-lbl">ליברציה מזרח–מערב</span>
@@ -106,11 +106,11 @@ footer a{color:var(--accent);}
     <div id="geo-row">
         <div class="gpanel">
             <div class="glbl" id="lon-panel-lbl">ליברציה אורכית — מסלול אליפטי (מבט מלמעלה)</div>
-            <canvas id="lonCanvas" class="gcanvas"></canvas>
+            <canvas id="lonCanvas" class="gcanvas" width="480" height="320"></canvas>
         </div>
         <div class="gpanel">
             <div class="glbl" id="lat-panel-lbl">ליברציה רוחבית — מסלול נטוי (מבט מהצד)</div>
-            <canvas id="latCanvas" class="gcanvas"></canvas>
+            <canvas id="latCanvas" class="gcanvas" width="480" height="320"></canvas>
         </div>
     </div>
 
@@ -239,10 +239,21 @@ const actx = ac.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 function resize() {
-    const mw = mc.clientWidth; mc.width = mw; mc.height = mw;
-    const lw = lc.clientWidth; lc.width = lw; lc.height = Math.round(lw * 2/3);
-    const aw = ac.clientWidth; ac.width = aw; ac.height = Math.round(aw * 2/3);
+    fitCanvasDPR(mc);
+    fitCanvasDPR(lc);
+    fitCanvasDPR(ac);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -268,9 +279,10 @@ function lunarXY(lonDeg, latDeg, llon, llat, cx, cy, R) {
 
 // ── draw Moon face (real LRO photo, shifted by libration) ───────────────────
 function drawMoon() {
-    const W = mc.width, H = mc.height;
+    const W = +mc.dataset.lw, H = +mc.dataset.lh;
     const cx = W/2, cy = H/2;
     const R = W * 0.435;
+    const k = W / 360;
     const ll = libLon(simT);
     const la = libLat(simT);
     const dk = isDark();
@@ -283,7 +295,7 @@ function drawMoon() {
     if (dk) {
         STARS.forEach(s => {
             const sx = s.x*W, sy = s.y*H;
-            if (Math.hypot(sx-cx, sy-cy) < R+6) return;
+            if (Math.hypot(sx-cx, sy-cy) < R+6*k) return;
             mctx.beginPath(); mctx.arc(sx, sy, s.r, 0, 2*Math.PI);
             mctx.fillStyle = `rgba(200,215,255,${s.a})`; mctx.fill();
         });
@@ -324,7 +336,7 @@ function drawMoon() {
     mctx.lineWidth = 1.4; mctx.stroke();
 
     // Center crosshair — marks the sub-Earth point
-    const cs = 7;
+    const cs = 7 * k;
     mctx.strokeStyle = 'rgba(255,80,80,0.55)'; mctx.lineWidth = 1;
     mctx.beginPath();
     mctx.moveTo(cx-cs, cy); mctx.lineTo(cx+cs, cy);
@@ -339,10 +351,10 @@ function drawMoon() {
         mctx.font = 'bold 13px sans-serif';
         mctx.textAlign  = lang === 'he' ? 'right' : 'left';
         mctx.textBaseline = 'middle';
-        const tx = lang === 'he' ? cris.x - 5 : cris.x + 5;
+        const tx = lang === 'he' ? cris.x - 5*k : cris.x + 5*k;
         mctx.fillText(L.crisium, tx, cris.y);
         // Small dot on the feature
-        mctx.beginPath(); mctx.arc(cris.x, cris.y, 3, 0, 2*Math.PI);
+        mctx.beginPath(); mctx.arc(cris.x, cris.y, 3*k, 0, 2*Math.PI);
         mctx.fillStyle = 'rgba(255,210,60,0.70)'; mctx.fill();
     }
 }
@@ -353,8 +365,9 @@ function drawMoon() {
 //   blue   = face direction (based on mean rotation)
 // Yellow arc between them = longitude libration
 function drawLon() {
-    const W = lc.width, H = lc.height;
+    const W = +lc.dataset.lw, H = +lc.dataset.lh;
     const cx = W * 0.48, cy = H * 0.50;
+    const k = W / 480;
     const dk = isDark();
     const L = T[lang];
 
@@ -449,9 +462,6 @@ function drawLon() {
     // Yellow arc showing libration angle between the two directions
     const libAngle = v - M; // radians; positive near perigee (east libration)
     const arcR = Math.min(W, H) * 0.14;
-    const aStart = Math.min(dEarth, faceDir);
-    const aEnd   = Math.max(dEarth, faceDir);
-    const goRight = (aEnd - aStart) < Math.PI;
     lctx.beginPath();
     lctx.arc(moonX, moonY, arcR, faceDir, dEarth, libAngle > 0);
     lctx.strokeStyle = '#ffcc00'; lctx.lineWidth = 1.8; lctx.stroke();
@@ -488,7 +498,8 @@ function drawLon() {
 // A dashed "line of sight" from Earth to Moon shows it glancing over/under
 // the Moon's equator, illustrated with a small Moon circle and axis marker.
 function drawLat() {
-    const W = ac.width, H = ac.height;
+    const W = +ac.dataset.lw, H = +ac.dataset.lh;
+    const k = W / 480;
     const cx = W * 0.28, cy = H * 0.50;
     const dk = isDark();
     const L = T[lang];
@@ -509,21 +520,21 @@ function drawLat() {
     const inclRad = 12 * DEG;
 
     // Earth
-    actx.beginPath(); actx.arc(cx, cy, 7, 0, 2*Math.PI);
+    actx.beginPath(); actx.arc(cx, cy, 7*k, 0, 2*Math.PI);
     actx.fillStyle = '#4fc3f7'; actx.fill();
     actx.fillStyle = dk ? '#80bfd8' : '#1a5f8a';
     actx.font = '14px sans-serif'; actx.textAlign = 'center'; actx.textBaseline = 'top';
-    actx.fillText(L.c_earth, cx, cy + 10);
+    actx.fillText(L.c_earth, cx, cy + 10*k);
 
     // Ecliptic plane (horizontal dashed)
     actx.beginPath();
-    actx.moveTo(cx + 20, cy);
+    actx.moveTo(cx + 20*k, cy);
     actx.lineTo(cx + orbitLen * 1.05, cy);
     actx.strokeStyle = dk ? 'rgba(100,160,220,0.40)' : 'rgba(60,100,160,0.35)';
     actx.lineWidth = 1.2; actx.setLineDash([5,5]); actx.stroke(); actx.setLineDash([]);
     actx.fillStyle = dk ? '#5080a8' : '#3060a0';
     actx.font = '12px sans-serif'; actx.textAlign = 'left'; actx.textBaseline = 'bottom';
-    actx.fillText(L.c_ecliptic, cx + orbitLen * 0.55, cy - 3);
+    actx.fillText(L.c_ecliptic, cx + orbitLen * 0.55, cy - 3*k);
 
     // Draconitic angle
     const D = (2 * Math.PI * simT / T_LAT) % (2 * Math.PI);
@@ -537,12 +548,8 @@ function drawLat() {
 
     // Inclined orbit line (straight line from Earth through orbit)
     // Draw the inclined line passing through where the Moon is
-    const orbitAngle = Math.atan2(moonAbove, dist) * 0.7; // smooth the inclination display
-    const ox1 = cx + 22 * Math.cos(orbitAngle);
-    const oy1 = cy - 22 * Math.sin(orbitAngle) * Math.sign(Math.sin(D));
-    const lineExt = Math.sqrt((moonX-cx)**2 + (moonY-cy)**2) * 1.15;
     actx.beginPath();
-    actx.moveTo(cx + 22, cy); // extend from Earth
+    actx.moveTo(cx + 22*k, cy); // extend from Earth
     actx.lineTo(moonX + (moonX-cx)*0.18, moonY + (moonY-cy)*0.18);
     actx.strokeStyle = dk ? 'rgba(200,180,100,0.40)' : 'rgba(160,120,20,0.40)';
     actx.lineWidth = 1.2; actx.setLineDash([3,4]); actx.stroke(); actx.setLineDash([]);
@@ -552,11 +559,11 @@ function drawLat() {
     actx.font = '12px sans-serif'; actx.textBaseline = 'middle';
     actx.textAlign = lang === 'he' ? 'right' : 'left';
     // Label on orbit line near midpoint
-    actx.fillText(L.c_orbit, lang === 'he' ? W - 4 : cx + 26, cy + H*0.28);
+    actx.fillText(L.c_orbit, lang === 'he' ? W - 4*k : cx + 26*k, cy + H*0.28);
 
     // Line of sight from Earth to Moon (dashed)
     actx.beginPath();
-    actx.moveTo(cx + 8, cy);
+    actx.moveTo(cx + 8*k, cy);
     actx.lineTo(moonX, moonY);
     actx.strokeStyle = 'rgba(255,100,60,0.60)'; actx.lineWidth = 1.5;
     actx.setLineDash([4,4]); actx.stroke(); actx.setLineDash([]);
@@ -586,9 +593,9 @@ function drawLat() {
     actx.strokeStyle = 'rgba(100,180,255,0.40)'; actx.lineWidth = 1; actx.stroke();
 
     // North/South pole dots
-    actx.beginPath(); actx.arc(moonX, moonY - mR, 2.5, 0, 2*Math.PI);
+    actx.beginPath(); actx.arc(moonX, moonY - mR, 2.5*k, 0, 2*Math.PI);
     actx.fillStyle = '#6aacff'; actx.fill();
-    actx.beginPath(); actx.arc(moonX, moonY + mR, 2.5, 0, 2*Math.PI);
+    actx.beginPath(); actx.arc(moonX, moonY + mR, 2.5*k, 0, 2*Math.PI);
     actx.fillStyle = '#6aacff'; actx.fill();
 
     // Angle arc at Moon showing how line-of-sight cuts above/below equator
@@ -610,8 +617,8 @@ function drawLat() {
         actx.textAlign = 'center'; actx.textBaseline = 'middle';
         const angMid = los - offset * 0.5;
         actx.fillText(`${latLibDeg >= 0 ? '+' : ''}${latLibDeg.toFixed(1)}°`,
-            moonX + (arcR + 14) * Math.cos(angMid),
-            moonY + (arcR + 14) * Math.sin(angMid));
+            moonX + (arcR + 14*k) * Math.cos(angMid),
+            moonY + (arcR + 14*k) * Math.sin(angMid));
     }
 
     // Over/Under label
@@ -619,7 +626,7 @@ function drawLat() {
     actx.fillStyle = dk ? '#a0b8c8' : '#406080';
     actx.font = '13px sans-serif'; actx.textBaseline = 'top';
     actx.textAlign = lang === 'he' ? 'right' : 'left';
-    actx.fillText(hint, lang === 'he' ? W - 4 : 4, H - 18);
+    actx.fillText(hint, lang === 'he' ? W - 4*k : 4*k, H - 18*k);
 }
 
 // ── update meters ─────────────────────────────────────────────────────────────

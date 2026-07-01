@@ -92,7 +92,7 @@
       padding: 0 0.2rem;
     }
     body.light .panel-desc { color: #5555aa; }
-    canvas { display: block; border-radius: 5px; max-width: 100%; }
+    canvas { display: block; border-radius: 5px; max-width: 100%; height: auto; }
 
     /* ── CONTROLS BAR ── */
     .ctrl-bar {
@@ -255,20 +255,22 @@ function deltaCepMag(ph) {
   const p = ((ph % 1) + 1) % 1;
   const x = 2 * Math.PI * p;
   // Fourier approximation giving asymmetric shape with max near p=0
-  return 3.93
-    - 0.440 * Math.cos(x)
-    - 0.100 * Math.cos(2 * x + 0.90)
-    - 0.032 * Math.cos(3 * x + 1.60);
+  // Amplitude tuned so the curve's actual extrema hit the declared magBright/magFaint (3.48 / 4.37)
+  return 4.00
+    - 0.422 * Math.cos(x)
+    - 0.096 * Math.cos(2 * x + 0.90)
+    - 0.031 * Math.cos(3 * x + 1.60);
 }
 
 // Mira: long-period variable. Max brightness (~2.0) near ph=0.1, min (~10.1) near ph=0.6.
 function miraMag(ph) {
   const p = ((ph % 1) + 1) % 1;
   // Slightly asymmetric: faster rise than decline
+  // Amplitude tuned so the curve's actual extrema hit the declared magBright/magFaint (2.0 / 10.1)
   const x = 2 * Math.PI * (p - 0.08);
-  return 6.05
-    - 3.90 * Math.cos(x)
-    - 0.60 * Math.cos(2 * x + 0.4);
+  return 6.60
+    - 4.01 * Math.cos(x)
+    - 0.62 * Math.cos(2 * x + 0.4);
 }
 
 // ── STAR CONFIG ──────────────────────────────────────────────────────────────
@@ -365,14 +367,28 @@ let lastTs = null;
 let trail = [];         // [{ph, mag}]
 const TRAIL_LEN = 180;
 
+// ── HiDPI / ADAPTIVE CANVAS ──────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const aw  = parseInt(canvas.getAttribute('width'),  10);
+  const ah  = parseInt(canvas.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const STAR_DESIGN_W = 370;   // starC's design width (matches its width attribute)
+
 // ── DRAW: ALGOL ───────────────────────────────────────────────────────────────
 function drawAlgol(ctx, ph, w, h, dark) {
+  const k = w / STAR_DESIGN_W;   // scale legacy design-space px constants
   const cx = w * 0.5, cy = h * 0.44;
-  // Orbital radii (px)
-  const rA_orb = 22, rB_orb = 90;
-  const ry = 16;   // vertical semi-axis (foreshortening of ~10° from edge-on)
+  // Orbital radii (px, design space)
+  const rA_orb = 22*k, rB_orb = 90*k;
+  const ry = 16*k;   // vertical semi-axis (foreshortening of ~10° from edge-on)
   // Star display radii
-  const rA = 13, rB = 16;
+  const rA = 13*k, rB = 16*k;
 
   const theta = 2 * Math.PI * ph;
   // B position (sin so that at ph=0, Bx=cx and B is in front)
@@ -396,7 +412,7 @@ function drawAlgol(ctx, ph, w, h, dark) {
     const rng = (s) => { let x=s; x=Math.sin(x*127.1)*43758.5453; return x-Math.floor(x); };
     for (let i = 0; i < 40; i++) {
       const sx = rng(i*3.1) * w, sy = rng(i*7.3) * h;
-      const sr = rng(i*2.7) * 1.2 + 0.3;
+      const sr = (rng(i*2.7) * 1.2 + 0.3) * k;
       ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI*2);
       ctx.fillStyle = `rgba(200,210,255,${0.15 + rng(i*5.9)*0.25})`; ctx.fill();
     }
@@ -429,7 +445,7 @@ function drawAlgol(ctx, ph, w, h, dark) {
   }
 
   // Barycenter dot
-  ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI*2);
+  ctx.beginPath(); ctx.arc(cx, cy, 2.5*k, 0, Math.PI*2);
   ctx.fillStyle = dark ? 'rgba(150,160,220,0.5)' : 'rgba(80,90,160,0.4)'; ctx.fill();
 
   // Eclipse state indicator
@@ -439,17 +455,17 @@ function drawAlgol(ctx, ph, w, h, dark) {
   const txtC = dark ? 'rgba(220,225,255,0.85)' : 'rgba(30,30,100,0.85)';
   ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
   const t = I18N[lang];
-  if (d0 < 0.048)  ctx.fillText(t.primaryEcl,   cx, h - 14);
-  else if (d05 < 0.048) ctx.fillText(t.secondaryEcl, cx, h - 14);
+  if (d0 < 0.048)  ctx.fillText(t.primaryEcl,   cx, h - 14*k);
+  else if (d05 < 0.048) ctx.fillText(t.secondaryEcl, cx, h - 14*k);
 
   // Star labels
   const lbl = dark ? 'rgba(190,200,255,0.6)' : 'rgba(40,40,120,0.6)';
   ctx.fillStyle = lbl; ctx.font = '13px Arial';
-  ctx.textAlign = 'left';  ctx.fillText('A (B8V)', Ax + rA + 4, Ay + 4);
-  ctx.textAlign = 'right'; ctx.fillText('B (K2IV)', Bx - rB - 4, By + 4);
+  ctx.textAlign = 'left';  ctx.fillText('A (B8V)', Ax + rA + 4*k, Ay + 4*k);
+  ctx.textAlign = 'right'; ctx.fillText('B (K2IV)', Bx - rB - 4*k, By + 4*k);
 
   // Observer arrow at bottom
-  const arrowY = h - 38;
+  const arrowY = h - 38*k;
   ctx.fillStyle = dark ? 'rgba(140,150,210,0.5)' : 'rgba(80,90,160,0.5)';
   ctx.font = '12px Arial'; ctx.textAlign = 'center';
   ctx.fillText(lang === 'he' ? '← צופה' : 'Observer ←', cx, arrowY);
@@ -457,12 +473,13 @@ function drawAlgol(ctx, ph, w, h, dark) {
 
 // ── DRAW: DELTA CEPHEI ────────────────────────────────────────────────────────
 function drawDeltaCep(ctx, ph, w, h, dark) {
+  const k = w / STAR_DESIGN_W;   // scale legacy design-space px constants
   const cx = w / 2, cy = h * 0.45;
   const mag = deltaCepMag(ph);
   const magNorm = clamp((mag - 3.48) / (4.37 - 3.48), 0, 1); // 0=max brightness, 1=min
 
   // Radius: smaller at max brightness (contracting to hottest), larger at min
-  const starR = lerp(26, 42, magNorm);
+  const starR = lerp(26, 42, magNorm) * k;
   // Color: F5 white at max → G3 yellowish at min
   const colR = Math.round(lerp(248, 255, magNorm));
   const colG = Math.round(lerp(247, 235, magNorm));
@@ -486,7 +503,7 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   }
 
   // Reference circle (average size, dashed)
-  const avgR = 34;
+  const avgR = 34 * k;
   ctx.save();
   ctx.setLineDash([3, 4]);
   ctx.beginPath(); ctx.arc(cx, cy, avgR, 0, Math.PI*2);
@@ -514,22 +531,23 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
   const t = I18N[lang];
   ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(isContracting ? t.contracting : t.expanding, cx, h - 14);
+  ctx.fillText(isContracting ? t.contracting : t.expanding, cx, h - 14*k);
 
   // Avg size label
   const lblC = dark ? 'rgba(140,140,200,0.5)' : 'rgba(80,80,160,0.5)';
   ctx.fillStyle = lblC; ctx.font = '12px Arial';
-  ctx.fillText(lang === 'he' ? '— גודל ממוצע' : '— average size', cx + avgR + 5, cy + 3);
+  ctx.fillText(lang === 'he' ? '— גודל ממוצע' : '— average size', cx + avgR + 5*k, cy + 3*k);
 }
 
 // ── DRAW: MIRA ────────────────────────────────────────────────────────────────
 function drawMira(ctx, ph, w, h, dark) {
+  const k = w / STAR_DESIGN_W;   // scale legacy design-space px constants
   const cx = w / 2, cy = h * 0.44;
   const mag = miraMag(ph);
   const magNorm = clamp((mag - 2.0) / (10.1 - 2.0), 0, 1); // 0=max bright, 1=min bright
 
   // Physical: at min (faint), star is larger and cooler (redder)
-  const starR = lerp(30, 72, magNorm);
+  const starR = lerp(30, 72, magNorm) * k;
   // Color: at max (bright) slightly less red; at min very deep red
   const colR = Math.round(lerp(255, 170, magNorm));
   const colG = Math.round(lerp(100, 20,  magNorm));
@@ -575,12 +593,12 @@ function drawMira(ctx, ph, w, h, dark) {
   if (mag < 6.5)       visLabel = t.visibleNaked;
   else if (mag < 9.5)  visLabel = t.binoOnly;
   else                 visLabel = t.cameraOnly;
-  ctx.fillText(visLabel, cx, h - 14);
+  ctx.fillText(visLabel, cx, h - 14*k);
 
   // Magnitude readout on canvas
   const lblC = dark ? 'rgba(200,210,240,0.7)' : 'rgba(40,40,120,0.7)';
   ctx.fillStyle = lblC; ctx.font = 'bold 15px Arial';
-  ctx.fillText(`m = ${mag.toFixed(1)}`, cx, 22);
+  ctx.fillText(`m = ${mag.toFixed(1)}`, cx, 22*k);
 }
 
 // ── DRAW: LIGHT CURVE ─────────────────────────────────────────────────────────
@@ -682,11 +700,18 @@ const starCanvas  = document.getElementById('starC');
 const curveCanvas = document.getElementById('curveC');
 const sCtx = starCanvas.getContext('2d');
 const cCtx = curveCanvas.getContext('2d');
+fitCanvasDPR(starCanvas);
+fitCanvasDPR(curveCanvas);
+window.addEventListener('resize', () => {
+  fitCanvasDPR(starCanvas);
+  fitCanvasDPR(curveCanvas);
+  drawAll();
+});
 
 function drawAll() {
   const drawFns = { algol: drawAlgol, deltacep: drawDeltaCep, mira: drawMira };
-  drawFns[currentStar](sCtx, phase, starCanvas.width, starCanvas.height, dark);
-  drawLightCurve(cCtx, phase, curveCanvas.width, curveCanvas.height, dark, currentStar);
+  drawFns[currentStar](sCtx, phase, +starCanvas.dataset.lw, +starCanvas.dataset.lh, dark);
+  drawLightCurve(cCtx, phase, +curveCanvas.dataset.lw, +curveCanvas.dataset.lh, dark, currentStar);
 }
 
 // ── ANIMATION ─────────────────────────────────────────────────────────────────

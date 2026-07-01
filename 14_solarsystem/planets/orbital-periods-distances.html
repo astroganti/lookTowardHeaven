@@ -241,7 +241,7 @@
         footer a { color: var(--accent); }
     </style>
 </head>
-<body>
+<body class="dark">
 
 <header>
     <h1 id="mainTitle"></h1>
@@ -550,13 +550,19 @@ function pal() {
     };
 }
 
-/* HiDPI: scale the backing store; display size stays governed by the
-   responsive CSS (width:100%; aspect-ratio:1/1), drawing stays in 700×700 */
-function fitDPR(cv) {
+/* HiDPI + adaptive: backing store tracks the *displayed* CSS width (capped at
+   the 700 design width) so drawing stays crisp and proportionate on narrow
+   phones; the responsive CSS (width:100%; aspect-ratio:1/1) governs layout.
+   All draw functions must read size via +cv.dataset.lw / +cv.dataset.lh. */
+function fitCanvasDPR(canvas) {
     const dpr = window.devicePixelRatio || 1;
-    const lw = +cv.getAttribute('width'), lh = +cv.getAttribute('height');
-    cv.width = lw * dpr; cv.height = lh * dpr;
-    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 function drawSun(ctx, cx, cy, r) {
@@ -577,19 +583,20 @@ function lighten(hex, amt) {
     return `rgb(${Math.min(255,(n>>16)+amt)},${Math.min(255,((n>>8)&0xff)+amt)},${Math.min(255,(n&0xff)+amt)})`;
 }
 
-function drawPlanet(ctx, x, y, pl, angle, name) {
+function drawPlanet(ctx, x, y, pl, angle, name, k) {
+    const rad = pl.r * k;   // pl.r is a design-space (700px canvas) constant; scale by k=W/700
     if (pl.ring) {
         ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.36);
-        ctx.beginPath(); ctx.arc(0, 0, pl.r*2.4, 0, Math.PI*2);
-        ctx.strokeStyle = pl.color + 'bb'; ctx.lineWidth = pl.r*.55; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, rad*2.4, 0, Math.PI*2);
+        ctx.strokeStyle = pl.color + 'bb'; ctx.lineWidth = rad*.55; ctx.stroke();
         ctx.restore();
     }
-    const g = ctx.createRadialGradient(x - pl.r*.32, y - pl.r*.32, 0, x, y, pl.r);
+    const g = ctx.createRadialGradient(x - rad*.32, y - rad*.32, 0, x, y, rad);
     g.addColorStop(0, lighten(pl.color, 65)); g.addColorStop(1, pl.color);
-    ctx.beginPath(); ctx.arc(x, y, pl.r, 0, Math.PI*2);
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2);
     ctx.fillStyle = g; ctx.fill();
 
-    const off = pl.r + 14;
+    const off = rad + 14*k;
     ctx.font = "bold 17px 'Segoe UI', sans-serif";
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = pal().label;
@@ -601,9 +608,9 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
 ════════════════════════════════════════════════ */
 (function () {
     const cv  = document.getElementById('innerCanvas');
-    fitDPR(cv);
+    fitCanvasDPR(cv);
     const ctx = cv.getContext('2d');
-    const CX = 350, CY = 350, SCALE = 275 / 1.524;
+    const DESIGN = 700; // original fixed canvas size these constants were tuned for
     const omega  = INNER.map(p => Math.PI*2 / (p.days/365.25));
     const angles = INNER.map(() => Math.random() * Math.PI*2);
     const DT_OWN = 0.003;
@@ -611,8 +618,11 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
 
     function draw() {
         const p = pal();
-        ctx.clearRect(0, 0, 700, 700);
-        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, 700, 700);
+        const W = +cv.dataset.lw, H = +cv.dataset.lh;
+        const k = W / DESIGN;
+        const CX = W / 2, CY = H / 2, SCALE = (275 / 1.524) * k;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
 
         INNER.forEach(pl => {
             const r = pl.au * SCALE;
@@ -620,14 +630,14 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
             ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
             ctx.font = '16px Segoe UI'; ctx.textAlign = 'left';
             ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
-            ctx.fillText(`${pl.au.toFixed(2)} AU`, CX + r + 5, CY);
+            ctx.fillText(`${pl.au.toFixed(2)} AU`, CX + r + 5*k, CY);
         });
 
-        drawSun(ctx, CX, CY, 22);
+        drawSun(ctx, CX, CY, 22*k);
         INNER.forEach((pl, i) => {
             const r = pl.au * SCALE;
             drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY + r*Math.sin(angles[i]),
-                       pl, angles[i], T[currentLang].planets.inner[i]);
+                       pl, angles[i], T[currentLang].planets.inner[i], k);
         });
 
         const dispT = sync.on ? sync.t : t;
@@ -654,6 +664,7 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
         draw(); requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
+    window.addEventListener('resize', () => fitCanvasDPR(cv));
 })();
 
 /* ════════════════════════════════════════════════
@@ -661,11 +672,10 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
 ════════════════════════════════════════════════ */
 (function () {
     const cv  = document.getElementById('outerCanvas');
-    fitDPR(cv);
+    fitCanvasDPR(cv);
     const ctx = cv.getContext('2d');
-    const CX = 350, CY = 350;
+    const DESIGN = 700; // original fixed canvas size these constants were tuned for
     const LOG_MIN = Math.log10(5.203), LOG_MAX = Math.log10(30.07);
-    const orbitR  = au => 80 + ((Math.log10(au)-LOG_MIN)/(LOG_MAX-LOG_MIN))*220;
     const omega   = OUTER.map(p => Math.PI*2 / p.years);
     const angles  = OUTER.map(() => Math.random() * Math.PI*2);
     const DT_OWN  = 0.04;
@@ -673,8 +683,12 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
 
     function draw() {
         const p = pal();
-        ctx.clearRect(0, 0, 700, 700);
-        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, 700, 700);
+        const W = +cv.dataset.lw, H = +cv.dataset.lh;
+        const k = W / DESIGN;
+        const CX = W / 2, CY = H / 2;
+        const orbitR = au => (80 + ((Math.log10(au)-LOG_MIN)/(LOG_MAX-LOG_MIN))*220) * k;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
 
         OUTER.forEach(pl => {
             const r = orbitR(pl.au);
@@ -682,14 +696,14 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
             ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
             ctx.font = '16px Segoe UI'; ctx.textAlign = 'left';
             ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
-            ctx.fillText(`${pl.au.toFixed(1)} AU`, CX + r + 5, CY);
+            ctx.fillText(`${pl.au.toFixed(1)} AU`, CX + r + 5*k, CY);
         });
 
-        drawSun(ctx, CX, CY, 14);
+        drawSun(ctx, CX, CY, 14*k);
         OUTER.forEach((pl, i) => {
             const r = orbitR(pl.au);
             drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY + r*Math.sin(angles[i]),
-                       pl, angles[i], T[currentLang].planets.outer[i]);
+                       pl, angles[i], T[currentLang].planets.outer[i], k);
         });
 
         const dispT = sync.on ? sync.t : t;
@@ -710,6 +724,7 @@ function drawPlanet(ctx, x, y, pl, angle, name) {
         draw(); requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
+    window.addEventListener('resize', () => fitCanvasDPR(cv));
 })();
 
 /* ════════════════════════════════════════════════

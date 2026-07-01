@@ -138,11 +138,11 @@
         }
     </style>
 </head>
-<body>
+<body class="dark">
 <header>
     <h1 id="main-title">תנועה אחורית — מאדים</h1>
     <p class="subtitle" id="subtitle">כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור</p>
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
     &nbsp;
     <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()">English</button>
 </header>
@@ -158,16 +158,16 @@
     <div id="compare-row">
         <div class="compare-panel">
             <div class="panel-lbl" id="panel-helio-lbl">מודל הליוצנטרי — השמש במרכז (קופרניקוס)</div>
-            <canvas id="orbitalCanvas"></canvas>
+            <canvas id="orbitalCanvas" width="640" height="640"></canvas>
         </div>
         <div class="compare-panel">
             <div class="panel-lbl" id="panel-geo-lbl">מודל גאוצנטרי — כדור הארץ במרכז עם דפרנט ואפיציקל (תלמי)</div>
-            <canvas id="geoCanvas"></canvas>
+            <canvas id="geoCanvas" width="640" height="640"></canvas>
         </div>
     </div>
 
     <h2 class="sec-title" id="sec2-title">המסלול הנראה של מאדים על רקע הכוכבים</h2>
-    <canvas id="skyCanvas"></canvas>
+    <canvas id="skyCanvas" width="640" height="160"></canvas>
 
     <div id="controls">
         <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
@@ -346,15 +346,20 @@ const sctx  = sc.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
-function resizeCanvases() {
-    [oc, gc].forEach(c => {
-        const w = c.clientWidth;
-        c.width = w; c.height = w;
-    });
-    sc.width  = sc.clientWidth;
-    sc.height = Math.round(sc.clientWidth / 4);
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener('resize', resizeCanvases);
+function resizeCanvases() {
+    [oc, gc, sc].forEach(fitCanvasDPR);
+}
+window.addEventListener('resize', () => { resizeCanvases(); drawOrbital(); drawGeo(); drawSky(); });
 resizeCanvases();
 
 // ─── Fixed star arrays ────────────────────────────────────────────────────────
@@ -465,7 +470,8 @@ function trailColors(dk, isR, alpha) {
 
 // ─── Draw: Heliocentric orbital ───────────────────────────────────────────────
 function drawOrbital() {
-    const W = oc.width, H = oc.height;
+    const W = +oc.dataset.lw, H = +oc.dataset.lh;
+    const k = W / 640; // design width these absolute px constants were tuned for
     const cx = W/2, cy = H/2;
     const scale = W*0.33/R_M;
     const dk = isDark();
@@ -493,7 +499,7 @@ function drawOrbital() {
     RING_STARS.forEach(s => {
         const a = s.a+s.jitter, r = bgR+(s.jitter*W*0.04);
         const sx = cx+Math.cos(a)*r, sy = cy-Math.sin(a)*r;
-        octx.beginPath(); octx.arc(sx, sy, 1.8, 0, Math.PI*2);
+        octx.beginPath(); octx.arc(sx, sy, 1.8*k, 0, Math.PI*2);
         octx.fillStyle = starC; octx.fill();
     });
 
@@ -510,38 +516,39 @@ function drawOrbital() {
         const ux=dx/len, uy=dy/len;
         const bx=ex-cx, by=ey-cy;
         const B=2*(bx*ux+by*uy), C=bx*bx+by*by-bgR*bgR, D=B*B-4*C;
-        let px=mx+ux*40, py=my+uy*40;
+        let px=mx+ux*40*k, py=my+uy*40*k;
         if (D>=0) { const tt=Math.max((-B+Math.sqrt(D))/2, (-B-Math.sqrt(D))/2); px=ex+tt*ux; py=ey+tt*uy; }
         octx.beginPath(); octx.moveTo(ex,ey); octx.lineTo(px,py);
         octx.strokeStyle=projC; octx.lineWidth=1.5; octx.setLineDash([7,5]); octx.stroke(); octx.setLineDash([]);
-        octx.beginPath(); octx.arc(px, py, 5.5, 0, Math.PI*2); octx.fillStyle=dotC; octx.fill();
+        octx.beginPath(); octx.arc(px, py, 5.5*k, 0, Math.PI*2); octx.fillStyle=dotC; octx.fill();
     }
 
-    const g=octx.createRadialGradient(cx,cy,4,cx,cy,22);
+    const g=octx.createRadialGradient(cx,cy,4*k,cx,cy,22*k);
     g.addColorStop(0, dk?'rgba(255,210,0,0.35)':'rgba(230,126,34,0.3)'); g.addColorStop(1,'rgba(0,0,0,0)');
-    octx.beginPath(); octx.arc(cx,cy,22,0,Math.PI*2); octx.fillStyle=g; octx.fill();
-    octx.beginPath(); octx.arc(cx,cy,9,0,Math.PI*2); octx.fillStyle=sunC; octx.fill();
+    octx.beginPath(); octx.arc(cx,cy,22*k,0,Math.PI*2); octx.fillStyle=g; octx.fill();
+    octx.beginPath(); octx.arc(cx,cy,9*k,0,Math.PI*2); octx.fillStyle=sunC; octx.fill();
 
-    octx.beginPath(); octx.arc(ex,ey,7,0,Math.PI*2); octx.fillStyle=earthC; octx.fill();
-    octx.beginPath(); octx.arc(mx,my,6,0,Math.PI*2); octx.fillStyle=marsC; octx.fill();
+    octx.beginPath(); octx.arc(ex,ey,7*k,0,Math.PI*2); octx.fillStyle=earthC; octx.fill();
+    octx.beginPath(); octx.arc(mx,my,6*k,0,Math.PI*2); octx.fillStyle=marsC; octx.fill();
 
     octx.font=`bold 17px 'Segoe UI', sans-serif`;
-    octx.fillStyle=sunC; octx.textAlign='center'; octx.fillText(L.c_sun, cx, cy+26);
+    octx.fillStyle=sunC; octx.textAlign='center'; octx.fillText(L.c_sun, cx, cy+26*k);
     function lbl(text,px,py,c) {
         octx.fillStyle=c; octx.textAlign=px>cx?'left':'right';
-        octx.fillText(text, px+(px>cx?16:-16), py+(py>cy?16:-10));
+        octx.fillText(text, px+(px>cx?16*k:-16*k), py+(py>cy?16*k:-10*k));
     }
     lbl(L.c_earth, ex, ey, earthC);
     lbl(L.c_mars,  mx, my, marsC);
     octx.fillStyle=starC; octx.font='14px sans-serif'; octx.textAlign='center';
-    octx.fillText(L.c_distant_stars, cx, cy-bgR+15);
+    octx.fillText(L.c_distant_stars, cx, cy-bgR+15*k);
 
     phasePill(octx, W, H, dk);
 }
 
 // ─── Draw: Geocentric (Ptolemaic deferent + epicycle) ─────────────────────────
 function drawGeo() {
-    const W = gc.width, H = gc.height;
+    const W = +gc.dataset.lw, H = +gc.dataset.lh;
+    const k = W / 640; // design width these absolute px constants were tuned for
     const cx = W/2, cy = H/2;
     const geoScale = W*0.44/(R_M+R_E);
     const dk = isDark();
@@ -562,7 +569,7 @@ function drawGeo() {
         const ax = cx+(Math.cos(s.a)*0.88+Math.sin(i*5.3)*0.12)*W*0.46;
         const ay = cy-(Math.sin(s.a)*0.88+Math.cos(i*4.1)*0.12)*H*0.46;
         if (ax<0||ax>W||ay<0||ay>H) return;
-        gctx.beginPath(); gctx.arc(ax, ay, 1.5, 0, Math.PI*2);
+        gctx.beginPath(); gctx.arc(ax, ay, 1.5*k, 0, Math.PI*2);
         gctx.fillStyle=starC; gctx.fill();
     });
 
@@ -571,7 +578,7 @@ function drawGeo() {
     gctx.setLineDash([5,6]); gctx.stroke(); gctx.setLineDash([]);
 
     gctx.fillStyle=defC; gctx.font='13px sans-serif'; gctx.textAlign='center';
-    gctx.fillText(L.c_deferent, cx, cy - R_M*geoScale + 13);
+    gctx.fillText(L.c_deferent, cx, cy - R_M*geoScale + 13*k);
 
     gctx.shadowBlur = 0;
     for (let i=1; i<trail.length; i++) {
@@ -604,34 +611,35 @@ function drawGeo() {
     gctx.strokeStyle=epicC; gctx.lineWidth=1.2; gctx.stroke();
 
     const eAngleLabel = Math.atan2(epicY-cy, epicX-cx);
-    const eLblR = R_E*geoScale + 14;
+    const eLblR = R_E*geoScale + 14*k;
     gctx.fillStyle=epicC; gctx.font='13px sans-serif'; gctx.textAlign='center';
     gctx.fillText(L.c_epicycle,
         epicX + Math.cos(eAngleLabel)*eLblR,
-        epicY + Math.sin(eAngleLabel)*eLblR + 4);
+        epicY + Math.sin(eAngleLabel)*eLblR + 4*k);
 
-    const eg = gctx.createRadialGradient(cx,cy,3,cx,cy,16);
+    const eg = gctx.createRadialGradient(cx,cy,3*k,cx,cy,16*k);
     eg.addColorStop(0, dk?'rgba(80,200,255,0.3)':'rgba(40,130,200,0.25)'); eg.addColorStop(1,'rgba(0,0,0,0)');
-    gctx.beginPath(); gctx.arc(cx,cy,16,0,Math.PI*2); gctx.fillStyle=eg; gctx.fill();
-    gctx.beginPath(); gctx.arc(cx, cy, 9, 0, Math.PI*2); gctx.fillStyle=earthC; gctx.fill();
+    gctx.beginPath(); gctx.arc(cx,cy,16*k,0,Math.PI*2); gctx.fillStyle=eg; gctx.fill();
+    gctx.beginPath(); gctx.arc(cx, cy, 9*k, 0, Math.PI*2); gctx.fillStyle=earthC; gctx.fill();
 
-    gctx.beginPath(); gctx.arc(epicX, epicY, 3.5, 0, Math.PI*2);
+    gctx.beginPath(); gctx.arc(epicX, epicY, 3.5*k, 0, Math.PI*2);
     gctx.fillStyle=dk?'rgba(160,195,255,0.7)':'rgba(75,115,185,0.65)'; gctx.fill();
 
-    gctx.beginPath(); gctx.arc(marsX, marsY, 6.5, 0, Math.PI*2); gctx.fillStyle=marsC; gctx.fill();
+    gctx.beginPath(); gctx.arc(marsX, marsY, 6.5*k, 0, Math.PI*2); gctx.fillStyle=marsC; gctx.fill();
 
     gctx.font=`bold 15px 'Segoe UI', sans-serif`;
-    gctx.fillStyle=lblC; gctx.textAlign='center'; gctx.fillText(L.c_earth, cx, cy+24);
+    gctx.fillStyle=lblC; gctx.textAlign='center'; gctx.fillText(L.c_earth, cx, cy+24*k);
     gctx.fillStyle=marsC;
     gctx.textAlign = marsX>cx ? 'left' : 'right';
-    gctx.fillText(L.c_mars, marsX+(marsX>cx?14:-14), marsY+(marsY>cy?16:-10));
+    gctx.fillText(L.c_mars, marsX+(marsX>cx?14*k:-14*k), marsY+(marsY>cy?16*k:-10*k));
 
     phasePill(gctx, W, H, dk);
 }
 
 // ─── Draw: Sky strip ──────────────────────────────────────────────────────────
 function drawSky() {
-    const W = sc.width, H = sc.height;
+    const W = +sc.dataset.lw, H = +sc.dataset.lh;
+    const k = W / 640; // design width these absolute px constants were tuned for
     const dk = isDark();
     const L = T[currentLang];
     const BG    = dk ? '#02060f' : '#edf3fc';
@@ -647,8 +655,8 @@ function drawSky() {
 
     if (trail.length < 2) {
         sctx.fillStyle=lblC; sctx.font='15px sans-serif';
-        sctx.textAlign='right'; sctx.fillText(L.c_east, W-10, H/2-8);
-        sctx.textAlign='left';  sctx.fillText(L.c_west, 10, H/2-8);
+        sctx.textAlign='right'; sctx.fillText(L.c_east, W-10*k, H/2-8*k);
+        sctx.textAlign='left';  sctx.fillText(L.c_west, 10*k, H/2-8*k);
         return;
     }
 
@@ -689,27 +697,27 @@ function drawSky() {
 
     const lp = trail[trail.length-1];
     const marsX=lonToX(latest), marsY=lonToY(lp.yNorm??0);
-    sctx.beginPath(); sctx.arc(marsX,marsY,8,0,Math.PI*2); sctx.fillStyle=marsC; sctx.fill();
+    sctx.beginPath(); sctx.arc(marsX,marsY,8*k,0,Math.PI*2); sctx.fillStyle=marsC; sctx.fill();
 
     if (trail.length>40) {
         const prev=trail[Math.max(0,trail.length-40)];
         const dx=marsX-lonToX(prev.lon), dy=marsY-lonToY(prev.yNorm??0);
         const dl=Math.hypot(dx,dy);
         if (dl>0.5) {
-            const ux=dx/dl, uy=dy/dl, ax=marsX+ux*28, ay=marsY+uy*28;
+            const ux=dx/dl, uy=dy/dl, ax=marsX+ux*28*k, ay=marsY+uy*28*k;
             const arrC=isRetro?(dk?'#ff5555':'#c0392b'):(dk?'#4fc3f7':'#2980b9');
             sctx.beginPath(); sctx.moveTo(marsX,marsY); sctx.lineTo(ax,ay);
             sctx.strokeStyle=arrC; sctx.lineWidth=2.5; sctx.stroke();
             const px=-uy, py=ux;
             sctx.beginPath(); sctx.moveTo(ax,ay);
-            sctx.lineTo(ax-ux*9+px*6, ay-uy*9+py*6);
-            sctx.lineTo(ax-ux*9-px*6, ay-uy*9-py*6);
+            sctx.lineTo(ax-ux*9*k+px*6*k, ay-uy*9*k+py*6*k);
+            sctx.lineTo(ax-ux*9*k-px*6*k, ay-uy*9*k-py*6*k);
             sctx.closePath(); sctx.fillStyle=arrC; sctx.fill();
         }
     }
 
     sctx.fillStyle=marsC; sctx.font='bold 15px sans-serif';
-    sctx.textAlign='center'; sctx.fillText(L.c_mars, marsX, marsY+22);
+    sctx.textAlign='center'; sctx.fillText(L.c_mars, marsX, marsY+22*k);
 
     if (isRetro) {
         sctx.fillStyle=dk?'rgba(255,100,100,0.92)':'rgba(155,15,15,0.88)';
@@ -718,21 +726,21 @@ function drawSky() {
     }
 
     sctx.shadowBlur=0; sctx.fillStyle=lblC; sctx.font='15px sans-serif';
-    sctx.textAlign='right'; sctx.fillText(L.c_east, W-10, H-8);
-    sctx.textAlign='left';  sctx.fillText(L.c_west, 10, H-8);
+    sctx.textAlign='right'; sctx.fillText(L.c_east, W-10*k, H-8*k);
+    sctx.textAlign='left';  sctx.fillText(L.c_west, 10*k, H-8*k);
     sctx.fillStyle=axisC; sctx.font='13px sans-serif';
-    sctx.fillText(L.c_ecliptic, 8, H/2-5);
+    sctx.fillText(L.c_ecliptic, 8*k, H/2-5*k);
     sctx.fillStyle=lblC; sctx.font='15px sans-serif';
-    sctx.textAlign='right'; sctx.fillText(L.c_apparent, W-10, 16);
+    sctx.textAlign='right'; sctx.fillText(L.c_apparent, W-10*k, 16*k);
 
-    const ly=H-22;
+    const ly=H-22*k;
     [{c:dk?'#4fc3f7':'#2980b9', label:L.c_pro_legend}, {c:dk?'#ff5555':'#c0392b', label:L.c_retro_legend}]
     .reduce((lxPos, item) => {
-        sctx.fillStyle=item.c; sctx.fillRect(lxPos, ly, 18, 4);
+        sctx.fillStyle=item.c; sctx.fillRect(lxPos, ly, 18*k, 4*k);
         sctx.fillStyle=lblC; sctx.textAlign='left';
-        sctx.fillText(item.label, lxPos+22, ly+5);
-        return lxPos + sctx.measureText(item.label).width + 52;
-    }, 12);
+        sctx.fillText(item.label, lxPos+22*k, ly+5*k);
+        return lxPos + sctx.measureText(item.label).width + 52*k;
+    }, 12*k);
 }
 
 // ─── Phase banner UI ──────────────────────────────────────────────────────────

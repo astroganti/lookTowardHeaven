@@ -118,7 +118,7 @@ footer{text-align:center;margin-top:24px;padding-top:12px;
 footer a{color:var(--accent);}
 </style>
 </head>
-<body>
+<body class="dark">
 <header>
   <h1 id="ttl">סארוס 145 — מסע ליקויי החמה</h1>
   <p class="subtitle" id="sub">77 ליקויי חמה פרוסים על פני 370 שנה (1639–3009): כיצד הנתיב זוחל על פני כדור הארץ</p>
@@ -139,13 +139,13 @@ footer a{color:var(--accent);}
   <div id="map-row">
     <div id="map-section">
       <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים</div>
-      <canvas id="mapCanvas"></canvas>
+      <canvas id="mapCanvas" width="710" height="355"></canvas>
     </div>
     <div id="nasa-section">
       <div class="panel-lbl" id="nasa-lbl">מפת הליקוי — NASA</div>
       <div id="nasa-frame">
         <img id="nasa-img" class="loading" alt="" />
-        <div id="nasa-unavail" id="nasa-unavail">אין מפה זמינה</div>
+        <div id="nasa-unavail">אין מפה זמינה</div>
         <div id="nasa-caption">
           <a id="nasa-link" href="https://eclipse.gsfc.nasa.gov/SEsaros/SEsaros145.html"
              target="_blank" rel="noopener">eclipse.gsfc.nasa.gov ↗</a>
@@ -157,7 +157,7 @@ footer a{color:var(--accent);}
   <!-- Gamma evolution chart -->
   <div id="gamma-section">
     <div class="panel-lbl" id="gamma-lbl">ערך גמה לאורך הסדרה — מדידת מרכזיות הליקוי</div>
-    <canvas id="gammaCanvas"></canvas>
+    <canvas id="gammaCanvas" width="980" height="90"></canvas>
   </div>
 
   <!-- Legend -->
@@ -381,13 +381,24 @@ const gctx   = gammaC.getContext('2d');
 
 function isDark() { return document.body.classList.contains('dark'); }
 
+// ── Adaptive HiDPI canvas fit ────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const aw  = parseInt(canvas.getAttribute('width'),  10);
+  const ah  = parseInt(canvas.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const ALL_CANVASES = [mapC, gammaC];
 function resize() {
-  const mw = mapC.clientWidth;
-  mapC.width = mw; mapC.height = Math.round(mw / 2);
-  gammaC.width = gammaC.clientWidth; gammaC.height = 90;
+  ALL_CANVASES.forEach(fitCanvasDPR);
+  draw();
 }
 window.addEventListener('resize', resize);
-resize();
+ALL_CANVASES.forEach(fitCanvasDPR);
 
 // ── Coordinate mapping ────────────────────────────────────────────────────────
 function lonToX(lon, W) { return (lon + 180) / 360 * W; }
@@ -419,7 +430,7 @@ function eclRadius(ec, W) {
 
 // ── Draw world map ────────────────────────────────────────────────────────────
 function drawMap() {
-  const W = mapC.width, H = mapC.height;
+  const W = +mapC.dataset.lw, H = +mapC.dataset.lh;
   const dk = isDark();
   mctx.clearRect(0,0,W,H);
 
@@ -549,7 +560,7 @@ function drawMap() {
 
 // ── Draw gamma evolution chart ────────────────────────────────────────────────
 function drawGamma() {
-  const W = gammaC.width, H = gammaC.height;
+  const W = +gammaC.dataset.lw, H = +gammaC.dataset.lh;
   const dk = isDark();
   gctx.clearRect(0,0,W,H);
   gctx.fillStyle = dk?'#080c18':'#f4f6f8';
@@ -709,12 +720,13 @@ function onSpeed() {
 // ── Map click ────────────────────────────────────────────────────────────────
 mapC.addEventListener('click', e => {
   const rect = mapC.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) * (mapC.width / rect.width);
-  const my = (e.clientY - rect.top)  * (mapC.height / rect.height);
+  const lw = +mapC.dataset.lw, lh = +mapC.dataset.lh;
+  const mx = (e.clientX - rect.left) * (lw / rect.width);
+  const my = (e.clientY - rect.top)  * (lh / rect.height);
   let best = -1, bestDist = Infinity;
   S145.forEach((ec, i) => {
-    const x = lonToX(ec[4], mapC.width);
-    const y = latToY(ec[3], mapC.height);
+    const x = lonToX(ec[4], lw);
+    const y = latToY(ec[3], lh);
     const d = Math.hypot(mx-x, my-y);
     if (d < bestDist && d < 20) { bestDist=d; best=i; }
   });

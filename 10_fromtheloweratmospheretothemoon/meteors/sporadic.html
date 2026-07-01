@@ -167,37 +167,45 @@ function applyLang() {
 const canvas = document.getElementById('sporadicCanvas');
 function fitCanvasDPR(c){
   const dpr = window.devicePixelRatio || 1;
-  const lW = parseInt(c.getAttribute('width'), 10);
-  const lH = parseInt(c.getAttribute('height'), 10);
+  const aw  = parseInt(c.getAttribute('width'),  10);
+  const ah  = parseInt(c.getAttribute('height'), 10);
+  const lW  = Math.max(1, Math.min(aw, Math.round(c.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
   c.dataset.lw = lW; c.dataset.lh = lH;
-  c.width = lW * dpr; c.height = lH * dpr;
+  c.width  = lW * dpr; c.height = lH * dpr;
   c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 fitCanvasDPR(canvas);
 const ctx = canvas.getContext('2d');
+window.addEventListener('resize', () => fitCanvasDPR(canvas));
+
+// Motion physics are designed at 700×300; scale-factor k maps that design
+// space onto the current (adaptive) logical canvas size.
+function designScale() { return (+canvas.dataset.lw || 700) / 700; }
 
 let sporadicMeteors = [];
 let showerMeteors = [];
 
 class Meteor {
   constructor(isShower) {
+    const k = designScale();
     this.isShower = isShower;
     this.maxBrightness = 0.5 + Math.random() * 0.5;
-    this.invisibleDist = 15 + Math.random() * 20;
-    this.riseDist = 20 + Math.random() * 20;
-    this.fadeDist = 60 + Math.random() * 60;
-    this.maxWidth = this.maxBrightness * 3 + 0.3;
+    this.invisibleDist = (15 + Math.random() * 20) * k;
+    this.riseDist = (20 + Math.random() * 20) * k;
+    this.fadeDist = (60 + Math.random() * 60) * k;
+    this.maxWidth = (this.maxBrightness * 3 + 0.3) * k;
     this.segments = [];
     if (isShower) {
-      const radiant = { x: 525, y: 150 };   // logical coords
+      const radiant = { x: 525 * k, y: 150 * k };   // logical coords
       this.startX = radiant.x; this.startY = radiant.y;
       this.angle = Math.random() * Math.PI * 2;
     } else {
-      this.startX = Math.random() * 350;
-      this.startY = Math.random() * 300;
+      this.startX = Math.random() * 350 * k;
+      this.startY = Math.random() * 300 * k;
       this.angle = Math.random() * Math.PI * 2;
     }
-    this.speed = 180 + Math.random() * 120;
+    this.speed = (180 + Math.random() * 120) * k;
     this.distanceTraveled = 0;
   }
   update(dt) {
