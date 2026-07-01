@@ -141,7 +141,7 @@ function massToProps(M){
   if(M<0.43)      L=0.23*Math.pow(M,2.3);
   else if(M<2)    L=Math.pow(M,4);
   else if(M<20)   L=1.4*Math.pow(M,3.5);
-  else            L=32000*M;
+  else            L=1.4*Math.pow(20,2.5)*M;  // continuous with the M<20 branch at M=20
   const R=M<1?Math.pow(M,0.8):Math.pow(M,0.57);
   const Teff=5778*Math.pow(L,0.25)/Math.pow(R,0.5);
   const Mv=4.83-2.5*Math.log10(L);
