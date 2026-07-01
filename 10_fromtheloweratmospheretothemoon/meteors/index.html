@@ -145,8 +145,8 @@ function applyLang() {
   broadcastLang();
 }
 
-function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
-function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); broadcastTheme(); }
+function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); setTimeout(resizeIframes, 150); }
+function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); broadcastTheme(); setTimeout(resizeIframes, 150); }
 
 // Auto-size iframes to their content
 function resizeIframes() {
