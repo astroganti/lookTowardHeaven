@@ -40,6 +40,7 @@
             background-color: var(--bg);
             color: var(--text);
             font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+            font-size: 1.27rem;
             line-height: 1.65;
             margin: 0;
             padding: 16px;
@@ -222,13 +223,14 @@
         footer a { color: var(--accent); }
     </style>
 </head>
-<body>
+<body class="dark">
 
 <header>
-    <h1>אופטיקה של שמיים: תופעות גליות באטמוספירה ובחלל</h1>
+    <h1 id="pageTitle">אופטיקה של שמיים: תופעות גליות באטמוספירה ובחלל</h1>
     <div class="controls">
-        <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()">🌙 תצוגת מסך (כהה)</button>
-        <button class="ctrl-btn" id="layoutBtn" onclick="toggleLayout()">⊞ תצוגת זוגות</button>
+        <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
+        <button class="ctrl-btn" id="layoutBtn" onclick="toggleLayout()"></button>
+        <button class="ctrl-btn" id="langBtn"   onclick="toggleLang()">🌐 English</button>
     </div>
 </header>
 
@@ -238,8 +240,8 @@
      1. REFLECTION  –  static SVG
 ════════════════════════════════════════════════════════ -->
 <div class="card">
-    <h2>1. החזרה (Reflection)</h2>
-    <p>החזרה מתרחשת כאשר אור פוגע במשטח וחוזר ממנו. רוב העצמים בחלל אינם פולטים אור בעצמם, ואנו רואים אותם רק בזכות האור שהם מחזירים. כאשר אור השמש פוגע בפני הירח, משום שפני השטח שלו מחוספסים, נוצרת "החזרה מפוזרת" (Diffuse reflection) בה האור מתפזר לכיוונים רבים. רק חלק קטן מאור השמש מוחזר לכיוון כדור הארץ, וזהו אור הירח שאנו רואים בלילה.</p>
+    <h2 id="s1Title">1. החזרה (Reflection)</h2>
+    <p id="s1Body">החזרה מתרחשת כאשר אור פוגע במשטח וחוזר ממנו. רוב העצמים בחלל אינם פולטים אור בעצמם, ואנו רואים אותם רק בזכות האור שהם מחזירים. כאשר אור השמש פוגע בפני הירח, משום שפני השטח שלו מחוספסים, נוצרת "החזרה מפוזרת" (Diffuse reflection) בה האור מתפזר לכיוונים רבים. רק חלק קטן מאור השמש מוחזר לכיוון כדור הארץ, וזהו אור הירח שאנו רואים בלילה.</p>
     <div class="dw">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -266,7 +268,7 @@
             <line x1="38" y1="86" x2="30"  y2="95" class="d-sr"/>
             <line x1="22" y1="58" x2="11"  y2="58" class="d-sr"/>
             <line x1="38" y1="30" x2="30"  y2="21" class="d-sr"/>
-            <text x="68" y="120" text-anchor="middle" font-size="15" class="d-lbl">שמש</text>
+            <text id="svg1Sun" x="68" y="120" text-anchor="middle" font-size="15" class="d-lbl">שמש</text>
 
             <!-- Bumpy surface (Moon) -->
             <path d="M 0,232
@@ -275,7 +277,7 @@
                      Q 520,210 560,232 Q 600,210 640,232 Q 680,210 720,232
                      Q 760,210 800,232 L 800,300 L 0,300 Z"
                   class="d-surf"/>
-            <text x="640" y="268" text-anchor="middle" font-size="14" class="d-lbl">פני ירח מחוספסים</text>
+            <text id="svg1Surf" x="640" y="268" text-anchor="middle" font-size="14" class="d-lbl">פני ירח מחוספסים</text>
 
             <!-- 4 parallel incoming rays hitting bump peaks -->
             <!-- Direction vector: (58, 200) → from (start) to (peak) -->
@@ -311,12 +313,12 @@
             <line x1="560" y1="212" x2="615" y2="155" class="d-rays" marker-end="url(#ar)"/>
 
             <!-- Legend -->
-            <text x="700" y="80"  text-anchor="middle" font-size="15" class="d-acc">החזרה מפוזרת</text>
-            <text x="700" y="100" text-anchor="middle" font-size="13" class="d-acc">(Diffuse Reflection)</text>
-            <text x="700" y="128" text-anchor="middle" font-size="13" class="d-lbl">האור מתפזר</text>
-            <text x="700" y="146" text-anchor="middle" font-size="13" class="d-lbl">לכל הכיוונים</text>
+            <text id="svg1DiffTitle" x="700" y="80"  text-anchor="middle" font-size="15" class="d-acc">החזרה מפוזרת</text>
+            <text id="svg1DiffSub"   x="700" y="100" text-anchor="middle" font-size="13" class="d-acc">(Diffuse Reflection)</text>
+            <text id="svg1Scat1"     x="700" y="128" text-anchor="middle" font-size="13" class="d-lbl">האור מתפזר</text>
+            <text id="svg1Scat2"     x="700" y="146" text-anchor="middle" font-size="13" class="d-lbl">לכל הכיוונים</text>
 
-            <text x="220" y="30" text-anchor="middle" font-size="13" class="d-lbl">קרני אור מקבילות מהשמש</text>
+            <text id="svg1Rays" x="220" y="30" text-anchor="middle" font-size="13" class="d-lbl">קרני אור מקבילות מהשמש</text>
         </svg>
     </div>
 </div>
@@ -325,8 +327,8 @@
      2. REFRACTION  –  static SVG
 ════════════════════════════════════════════════════════ -->
 <div class="card">
-    <h2>2. שבירה (Refraction)</h2>
-    <p>שבירה היא שינוי כיוון קרן האור בעת מעבר בין חומרים בעלי צפיפות שונה, המשנים את מהירות האור. באטמוספירה של כדור הארץ, שינויי טמפרטורה וגובה יוצרים שכבות אוויר עם מקדמי שבירה שונים. קרני אור המגיעות מכוכבים נשברות ומתעקמות כשהן חודרות לאטמוספירה, מה שגורם לכוכבים להיראות במיקום מעט שונה ממיקומם האמיתי.</p>
+    <h2 id="s2Title">2. שבירה (Refraction)</h2>
+    <p id="s2Body">שבירה היא שינוי כיוון קרן האור בעת מעבר בין חומרים בעלי צפיפות שונה, המשנים את מהירות האור. באטמוספירה של כדור הארץ, שינויי טמפרטורה וגובה יוצרים שכבות אוויר עם מקדמי שבירה שונים. קרני אור המגיעות מכוכבים נשברות ומתעקמות כשהן חודרות לאטמוספירה, מה שגורם לכוכבים להיראות במיקום מעט שונה ממיקומם האמיתי.</p>
     <div class="dw">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -373,34 +375,34 @@
             <path d="M 360,200 A 50,50 0 0,1 336,218" class="d-ang"/>
 
             <!-- Zone labels -->
-            <text x="650" y="55"  text-anchor="middle" font-size="14" class="d-lbl">אוויר דליל</text>
-            <text x="650" y="74"  text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור גבוהה)</text>
-            <text x="650" y="215" text-anchor="middle" font-size="14" class="d-lbl">אוויר צפוף יותר</text>
-            <text x="650" y="234" text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור נמוכה)</text>
+            <text id="svg2ThinLbl"  x="650" y="55"  text-anchor="middle" font-size="14" class="d-lbl">אוויר דליל</text>
+            <text id="svg2ThinSub"  x="650" y="74"  text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור גבוהה)</text>
+            <text id="svg2DenseLbl" x="650" y="215" text-anchor="middle" font-size="14" class="d-lbl">אוויר צפוף יותר</text>
+            <text id="svg2DenseSub" x="650" y="234" text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור נמוכה)</text>
 
             <!-- Angle labels -->
             <text x="407" y="98"  font-size="15" class="d-grn">θ₁</text>
             <text x="320" y="228" font-size="15" class="d-grn">θ₂</text>
 
             <!-- "Normal" label -->
-            <text x="378" y="24" font-size="12" class="d-lbl" opacity=".7">נורמל</text>
+            <text id="svg2Normal" x="378" y="24" font-size="12" class="d-lbl" opacity=".7">נורמל</text>
 
             <!-- Star above + apparent position note -->
             <text x="600" y="26" font-size="20">★</text>
-            <text x="640" y="28" font-size="12" class="d-lbl">כוכב</text>
-            <text x="560" y="46" font-size="11" class="d-acc" style="font-style:italic">(מיקום אמיתי)</text>
+            <text id="svg2Star"    x="640" y="28" font-size="12" class="d-lbl">כוכב</text>
+            <text id="svg2RealPos" x="640" y="46" font-size="11" class="d-acc" style="font-style:italic">(מיקום אמיתי)</text>
 
             <!-- Ghost star = apparent position -->
             <text x="492" y="26" font-size="16" class="d-acc" opacity=".5">★</text>
-            <text x="440" y="28" font-size="12" class="d-acc" opacity=".6" text-anchor="end">מיקום נראה</text>
+            <text id="svg2AppPos" x="492" y="44" font-size="12" class="d-acc" opacity=".6" text-anchor="middle">מיקום נראה</text>
 
             <!-- Arrow showing apparent-vs-real -->
             <line x1="498" y1="28" x2="558" y2="28" stroke="#3498db" stroke-width="1.5"
                   stroke-dasharray="4,3" marker-end="url(#ar2)" opacity=".55"/>
 
             <!-- Ray labels -->
-            <text x="490" y="72"  font-size="13" class="d-lbl">קרן אור מגיעה</text>
-            <text x="230" y="296" font-size="13" class="d-red">קרן שבורה</text>
+            <text id="svg2Incoming"  x="490" y="72"  font-size="13" class="d-lbl">קרן אור מגיעה</text>
+            <text id="svg2Refracted" x="230" y="296" font-size="13" class="d-red">קרן שבורה</text>
         </svg>
     </div>
 </div>
@@ -409,8 +411,8 @@
      3. DISPERSION  –  static SVG
 ════════════════════════════════════════════════════════ -->
 <div class="card">
-    <h2>3. נפיצה (Dispersion)</h2>
-    <p>נפיצה היא פירוק של אור לבן (כמו אור השמש) לספקטרום המלא של הצבעים המרכיבים אותו. הדבר נובע מכך שמקדם השבירה משתנה כתלות באורך הגל; אור כחול (אורך גל קצר) נשבר בזווית חדה יותר מאור אדום. קשת בענן נוצרת כאשר אור שמש חודר לטיפות מים כדוריות, נשבר, משתקף ויוצא כשהוא מופרד לצבעיו.</p>
+    <h2 id="s3Title">3. נפיצה (Dispersion)</h2>
+    <p id="s3Body">נפיצה היא פירוק של אור לבן (כמו אור השמש) לספקטרום המלא של הצבעים המרכיבים אותו. הדבר נובע מכך שמקדם השבירה משתנה כתלות באורך הגל; אור כחול (אורך גל קצר) נשבר בזווית חדה יותר מאור אדום. קשת בענן נוצרת כאשר אור שמש חודר לטיפות מים כדוריות, נשבר, משתקף ויוצא כשהוא מופרד לצבעיו.</p>
     <div class="dw">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -428,14 +430,14 @@
 
             <!-- Prism: apex (395,22), base (258,275)-(532,275) -->
             <polygon points="395,22 258,275 532,275" class="d-prism"/>
-            <text x="395" y="294" text-anchor="middle" font-size="13" class="d-lbl">פריזמה (זכוכית)</text>
+            <text id="svg3Prism" x="395" y="294" text-anchor="middle" font-size="13" class="d-lbl">פריזמה (זכוכית)</text>
 
             <!-- White beam entering left face (hit ~308,145) from (65,145) -->
             <line x1="65"  y1="145" x2="302" y2="147"
                   stroke="white" stroke-width="14" opacity=".85"/>
             <line x1="65"  y1="145" x2="302" y2="147"
                   stroke="#ccc"   stroke-width="10" opacity=".5"/>
-            <text x="65" y="130" text-anchor="middle" font-size="13" class="d-lbl">אור לבן</text>
+            <text id="svg3White" x="65" y="130" text-anchor="middle" font-size="13" class="d-lbl">אור לבן</text>
 
             <!-- Beam inside prism (faint) -->
             <line x1="304" y1="147" x2="496" y2="175"
@@ -451,18 +453,18 @@
             <line x1="496" y1="175" x2="698" y2="212" stroke="#8e44ad" stroke-width="3"   marker-end="url(#ar3)"/>
 
             <!-- Colour labels -->
-            <text x="720" y="78"  font-size="13" fill="#e74c3c">אדום</text>
-            <text x="720" y="104" font-size="13" fill="#e67e22">כתום</text>
-            <text x="720" y="129" font-size="13" fill="#b8860b">צהוב</text>
-            <text x="720" y="156" font-size="13" fill="#1e8449">ירוק</text>
-            <text x="720" y="184" font-size="13" fill="#2471a3">כחול</text>
-            <text x="720" y="216" font-size="13" fill="#7d3c98">סגול</text>
+            <text id="svg3Red"    x="720" y="78"  font-size="13" fill="#e74c3c">אדום</text>
+            <text id="svg3Orange" x="720" y="104" font-size="13" fill="#e67e22">כתום</text>
+            <text id="svg3Yellow" x="720" y="129" font-size="13" fill="#b8860b">צהוב</text>
+            <text id="svg3Green"  x="720" y="156" font-size="13" fill="#1e8449">ירוק</text>
+            <text id="svg3Blue"   x="720" y="184" font-size="13" fill="#2471a3">כחול</text>
+            <text id="svg3Purple" x="720" y="216" font-size="13" fill="#7d3c98">סגול</text>
 
             <!-- Note: rainbow droplet sketch (small) -->
             <circle cx="130" cy="218" r="28" fill="rgba(100,200,255,.18)"
                     stroke="#3498db" stroke-width="1.5"/>
-            <text x="130" y="214" text-anchor="middle" font-size="10" class="d-acc">טיפת מים</text>
-            <text x="130" y="228" text-anchor="middle" font-size="10" class="d-acc">(קשת בענן)</text>
+            <text id="svg3Droplet"  x="130" y="214" text-anchor="middle" font-size="10" class="d-acc">טיפת מים</text>
+            <text id="svg3Rainbow"  x="130" y="228" text-anchor="middle" font-size="10" class="d-acc">(קשת בענן)</text>
             <!-- mini rainbow arc inside droplet -->
             <path d="M 112,230 A 18,18 0 0,1 148,230"
                   stroke="#e74c3c" stroke-width="2" fill="none" opacity=".7"/>
@@ -476,8 +478,8 @@
      4. DIFFRACTION  –  animated canvas
 ════════════════════════════════════════════════════════ -->
 <div class="card">
-    <h2>4. עקיפה (Diffraction)</h2>
-    <p>עקיפה מתרחשת כאשר גלי אור סוטים מתנועה בקו ישר ומתפשטים במרחב בעת מעבר דרך פתחים צרים או סביב מכשולים שגודלם דומה לאורך הגל של האור. באטמוספירה, עקיפת אור השמש או הירח סביב טיפות מים זעירות או גבישי קרח יוצרת הילות (Coronas) ועטרות מעגליות מסביב למקור האור.</p>
+    <h2 id="s4Title">4. עקיפה (Diffraction)</h2>
+    <p id="s4Body">עקיפה מתרחשת כאשר גלי אור סוטים מתנועה בקו ישר ומתפשטים במרחב בעת מעבר דרך פתחים צרים או סביב מכשולים שגודלם דומה לאורך הגל של האור. באטמוספירה, עקיפת אור השמש או הירח סביב טיפות מים זעירות או גבישי קרח יוצרת הילות (Coronas) ועטרות מעגליות מסביב למקור האור.</p>
     <div class="dw">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -492,8 +494,8 @@
      5. INTERFERENCE  –  animated canvas
 ════════════════════════════════════════════════════════ -->
 <div class="card">
-    <h2>5. התאבכות (Interference)</h2>
-    <p>כאשר שני גלי אור או יותר חופפים במרחב, הם מתחברים ויוצרים תבנית חדשה. מפגש של שיאי גלים יוצר "התאבכות בונה" המגבירה את עוצמת האור, ומפגש של שיא ושפל יוצר "התאבכות הורסת" המבטלת אותו. תופעה זו יוצרת עננים זוהרים (Iridescent clouds): צבעי פסטל מרהיבים הנוצרים בעננים דקים.</p>
+    <h2 id="s5Title">5. התאבכות (Interference)</h2>
+    <p id="s5Body">כאשר שני גלי אור או יותר חופפים במרחב, הם מתחברים ויוצרים תבנית חדשה. מפגש של שיאי גלים יוצר "התאבכות בונה" המגבירה את עוצמת האור, ומפגש של שיא ושפל יוצר "התאבכות הורסת" המבטלת אותו. תופעה זו יוצרת עננים זוהרים (Iridescent clouds): צבעי פסטל מרהיבים הנוצרים בעננים דקים.</p>
     <div class="dw">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -507,7 +509,8 @@
 </div><!-- /grid -->
 
 <footer>
-    <a href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
@@ -517,13 +520,142 @@
 <script>
 'use strict';
 
+/* ─── Bilingual text ──────────────────────────────────── */
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:'אופטיקה של שמיים: תופעות גליות',
+    h1:'אופטיקה של שמיים: תופעות גליות באטמוספירה ובחלל',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    layoutGrid:'⊞ תצוגת זוגות', layoutList:'☰ תצוגת רשימה',
+    langBtn:'🌐 English',
+    attrText:'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
+    footLink:'קוד המקור ב־GitHub',
+
+    s1Title:'1. החזרה (Reflection)',
+    s1Body:'החזרה מתרחשת כאשר אור פוגע במשטח וחוזר ממנו. רוב העצמים בחלל אינם פולטים אור בעצמם, ואנו רואים אותם רק בזכות האור שהם מחזירים. כאשר אור השמש פוגע בפני הירח, משום שפני השטח שלו מחוספסים, נוצרת "החזרה מפוזרת" (Diffuse reflection) בה האור מתפזר לכיוונים רבים. רק חלק קטן מאור השמש מוחזר לכיוון כדור הארץ, וזהו אור הירח שאנו רואים בלילה.',
+    svg1Sun:'שמש', svg1Surf:'פני ירח מחוספסים',
+    svg1DiffTitle:'החזרה מפוזרת', svg1DiffSub:'(Diffuse Reflection)',
+    svg1Scat1:'האור מתפזר', svg1Scat2:'לכל הכיוונים',
+    svg1Rays:'קרני אור מקבילות מהשמש',
+
+    s2Title:'2. שבירה (Refraction)',
+    s2Body:'שבירה היא שינוי כיוון קרן האור בעת מעבר בין חומרים בעלי צפיפות שונה, המשנים את מהירות האור. באטמוספירה של כדור הארץ, שינויי טמפרטורה וגובה יוצרים שכבות אוויר עם מקדמי שבירה שונים. קרני אור המגיעות מכוכבים נשברות ומתעקמות כשהן חודרות לאטמוספירה, מה שגורם לכוכבים להיראות במיקום מעט שונה ממיקומם האמיתי.',
+    svg2ThinLbl:'אוויר דליל', svg2ThinSub:'(מהירות האור גבוהה)',
+    svg2DenseLbl:'אוויר צפוף יותר', svg2DenseSub:'(מהירות האור נמוכה)',
+    svg2Normal:'נורמל', svg2Star:'כוכב', svg2RealPos:'(מיקום אמיתי)',
+    svg2AppPos:'מיקום נראה', svg2Incoming:'קרן אור מגיעה', svg2Refracted:'קרן שבורה',
+
+    s3Title:'3. נפיצה (Dispersion)',
+    s3Body:'נפיצה היא פירוק של אור לבן (כמו אור השמש) לספקטרום המלא של הצבעים המרכיבים אותו. הדבר נובע מכך שמקדם השבירה משתנה כתלות באורך הגל; אור כחול (אורך גל קצר) נשבר בזווית חדה יותר מאור אדום. קשת בענן נוצרת כאשר אור שמש חודר לטיפות מים כדוריות, נשבר, משתקף ויוצא כשהוא מופרד לצבעיו.',
+    svg3Prism:'פריזמה (זכוכית)', svg3White:'אור לבן',
+    svg3Red:'אדום', svg3Orange:'כתום', svg3Yellow:'צהוב',
+    svg3Green:'ירוק', svg3Blue:'כחול', svg3Purple:'סגול',
+    svg3Droplet:'טיפת מים', svg3Rainbow:'(קשת בענן)',
+
+    s4Title:'4. עקיפה (Diffraction)',
+    s4Body:'עקיפה מתרחשת כאשר גלי אור סוטים מתנועה בקו ישר ומתפשטים במרחב בעת מעבר דרך פתחים צרים או סביב מכשולים שגודלם דומה לאורך הגל של האור. באטמוספירה, עקיפת אור השמש או הירח סביב טיפות מים זעירות או גבישי קרח יוצרת הילות (Coronas) ועטרות מעגליות מסביב למקור האור.',
+    cvObstacle:'מכשול', cvPlanar:'גלים מישוריים (מקבילים)',
+    cvCircular1:'גלים מעגליים', cvCircular2:'(עקיפה)', cvSlit:'↑ פתח ↑',
+
+    s5Title:'5. התאבכות (Interference)',
+    s5Body:'כאשר שני גלי אור או יותר חופפים במרחב, הם מתחברים ויוצרים תבנית חדשה. מפגש של שיאי גלים יוצר "התאבכות בונה" המגבירה את עוצמת האור, ומפגש של שיא ושפל יוצר "התאבכות הורסת" המבטלת אותו. תופעה זו יוצרת עננים זוהרים (Iridescent clouds): צבעי פסטל מרהיבים הנוצרים בעננים דקים.',
+    cvSource1:'מקור 1', cvSource2:'מקור 2',
+    cvConstructive:'פסים בהירים ← התאבכות בונה', cvDestructive:'פסים כהים ← התאבכות הורסת',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:'Optics of the Sky: Wave Phenomena',
+    h1:'Optics of the Sky: Wave Phenomena in the Atmosphere and Space',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    layoutGrid:'⊞ Pair view', layoutList:'☰ List view',
+    langBtn:'🌐 עברית',
+    attrText:'From the book "Look Toward Heaven" by Gadi Eidelheit',
+    footLink:'Source code on GitHub',
+
+    s1Title:'1. Reflection',
+    s1Body:'Reflection occurs when light strikes a surface and bounces back from it. Most objects in space do not emit their own light, and we see them only thanks to the light they reflect. When sunlight strikes the Moon\'s surface, since that surface is rough, "diffuse reflection" occurs, in which the light scatters in many directions. Only a small fraction of the sunlight is reflected toward Earth, and that is the moonlight we see at night.',
+    svg1Sun:'Sun', svg1Surf:'Rough lunar surface',
+    svg1DiffTitle:'Diffuse Reflection', svg1DiffSub:'',
+    svg1Scat1:'Light scatters', svg1Scat2:'in all directions',
+    svg1Rays:'Parallel rays from the Sun',
+
+    s2Title:'2. Refraction',
+    s2Body:'Refraction is a change in the direction of a light ray as it passes between materials of different densities, which change the speed of light. In Earth\'s atmosphere, changes in temperature and altitude create layers of air with different refractive indices. Light rays arriving from stars bend as they penetrate the atmosphere, causing stars to appear at a position slightly different from their true position.',
+    svg2ThinLbl:'Thin air', svg2ThinSub:'(high light speed)',
+    svg2DenseLbl:'Denser air', svg2DenseSub:'(lower light speed)',
+    svg2Normal:'Normal', svg2Star:'Star', svg2RealPos:'(true position)',
+    svg2AppPos:'Apparent position', svg2Incoming:'Incoming ray', svg2Refracted:'Refracted ray',
+
+    s3Title:'3. Dispersion',
+    s3Body:'Dispersion is the separation of white light (like sunlight) into the full spectrum of colors that make it up. This happens because the refractive index varies with wavelength; blue light (short wavelength) bends at a sharper angle than red light. A rainbow forms when sunlight enters spherical water droplets, refracts, reflects, and exits separated into its colors.',
+    svg3Prism:'Prism (glass)', svg3White:'White light',
+    svg3Red:'Red', svg3Orange:'Orange', svg3Yellow:'Yellow',
+    svg3Green:'Green', svg3Blue:'Blue', svg3Purple:'Violet',
+    svg3Droplet:'Water droplet', svg3Rainbow:'(rainbow)',
+
+    s4Title:'4. Diffraction',
+    s4Body:'Diffraction occurs when light waves deviate from straight-line travel and spread out in space when passing through narrow openings or around obstacles whose size is comparable to the wavelength of the light. In the atmosphere, diffraction of sunlight or moonlight around tiny water droplets or ice crystals creates coronas and circular rings around the light source.',
+    cvObstacle:'Obstacle', cvPlanar:'Planar (parallel) waves',
+    cvCircular1:'Circular waves', cvCircular2:'(diffraction)', cvSlit:'↑ slit ↑',
+
+    s5Title:'5. Interference',
+    s5Body:'When two or more light waves overlap in space, they combine to create a new pattern. Where wave peaks meet, "constructive interference" occurs, increasing the light\'s intensity, and where a peak meets a trough, "destructive interference" occurs, cancelling it out. This phenomenon creates iridescent clouds: striking pastel colors that form in thin clouds.',
+    cvSource1:'S1', cvSource2:'S2',
+    cvConstructive:'Bright ← constructive', cvDestructive:'Dark ← destructive',
+  },
+};
+
+let currentLang = 'he';
+
+function applyLang(lang) {
+  currentLang = lang;
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.title = t.title;
+
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+
+  set('pageTitle', t.h1);
+  set('themeBtn', isDark() ? t.themeLight : t.themeDark);
+  set('layoutBtn', twoCol ? t.layoutList : t.layoutGrid);
+  set('langBtn', t.langBtn);
+  set('attrText', t.attrText);
+  set('footLink', t.footLink);
+
+  set('s1Title', t.s1Title); set('s1Body', t.s1Body);
+  set('svg1Sun', t.svg1Sun); set('svg1Surf', t.svg1Surf);
+  set('svg1DiffTitle', t.svg1DiffTitle); set('svg1DiffSub', t.svg1DiffSub);
+  set('svg1Scat1', t.svg1Scat1); set('svg1Scat2', t.svg1Scat2);
+  set('svg1Rays', t.svg1Rays);
+
+  set('s2Title', t.s2Title); set('s2Body', t.s2Body);
+  set('svg2ThinLbl', t.svg2ThinLbl); set('svg2ThinSub', t.svg2ThinSub);
+  set('svg2DenseLbl', t.svg2DenseLbl); set('svg2DenseSub', t.svg2DenseSub);
+  set('svg2Normal', t.svg2Normal); set('svg2Star', t.svg2Star);
+  set('svg2RealPos', t.svg2RealPos); set('svg2AppPos', t.svg2AppPos);
+  set('svg2Incoming', t.svg2Incoming); set('svg2Refracted', t.svg2Refracted);
+
+  set('s3Title', t.s3Title); set('s3Body', t.s3Body);
+  set('svg3Prism', t.svg3Prism); set('svg3White', t.svg3White);
+  set('svg3Red', t.svg3Red); set('svg3Orange', t.svg3Orange); set('svg3Yellow', t.svg3Yellow);
+  set('svg3Green', t.svg3Green); set('svg3Blue', t.svg3Blue); set('svg3Purple', t.svg3Purple);
+  set('svg3Droplet', t.svg3Droplet); set('svg3Rainbow', t.svg3Rainbow);
+
+  set('s4Title', t.s4Title); set('s4Body', t.s4Body);
+  set('s5Title', t.s5Title); set('s5Body', t.s5Body);
+}
+
+function toggleLang() { applyLang(currentLang === 'he' ? 'en' : 'he'); }
+
 /* ─── Theme ─────────────────────────────────────────── */
 function isDark() { return document.body.classList.contains('dark'); }
 function toggleTheme() {
     document.body.classList.toggle('dark');
     document.getElementById('themeBtn').textContent = isDark()
-        ? '☀️ תצוגת הדפסה (בהיר)'
-        : '🌙 תצוגת מסך (כהה)';
+        ? T[currentLang].themeLight
+        : T[currentLang].themeDark;
 }
 
 /* ─── Layout toggle ─────────────────────────────────── */
@@ -532,8 +664,8 @@ function toggleLayout() {
     twoCol = !twoCol;
     document.getElementById('grid').classList.toggle('two-col', twoCol);
     document.getElementById('layoutBtn').textContent = twoCol
-        ? '☰ תצוגת רשימה'
-        : '⊞ תצוגת זוגות';
+        ? T[currentLang].layoutList
+        : T[currentLang].layoutGrid;
 }
 
 /* ─── Fullscreen ─────────────────────────────────────── */
@@ -543,6 +675,18 @@ function goFS(btn) {
                  wrap.webkitRequestFullscreen ||
                  wrap.mozRequestFullScreen;
     if (req) req.call(wrap);
+}
+
+/* ─── HiDPI / adaptive canvas ─────────────────────────── */
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const aw  = parseInt(canvas.getAttribute('width'),  10);
+    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH  = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 /* ─── Colour palette (canvas) ────────────────────────── */
@@ -565,27 +709,34 @@ function pal() {
    DIFFRACTION  animation
 ══════════════════════════════════════════════════════ */
 (function () {
-    const cv   = document.getElementById('diffrCanvas');
-    const ctx  = cv.getContext('2d');
-    const W = 800, H = 300;
-    const BX   = 240;    // barrier x
-    const ST   = 108;    // slit top y
-    const SB   = 192;    // slit bottom y
-    const SCY  = (ST + SB) / 2;  // 150
-    const LAM  = 55;     // wave spacing (px)
-    let phase  = 0;
+    const cv  = document.getElementById('diffrCanvas');
+    const ctx = cv.getContext('2d');
+    const DESIGN_W = 800, DESIGN_H = 300; // geometry below is tuned at this design size
+    fitCanvasDPR(cv);
+    window.addEventListener('resize', () => fitCanvasDPR(cv));
+
+    let phase = 0;
 
     function draw() {
         const p = pal();
+        const t = T[currentLang];
+        const W = +cv.dataset.lw, H = +cv.dataset.lh;
+        const k = W / DESIGN_W;
+        const BX  = 240 * k;   // barrier x
+        const ST  = 108 * k;   // slit top y
+        const SB  = 192 * k;   // slit bottom y
+        const SCY = (ST + SB) / 2;
+        const LAM = 55 * k;    // wave spacing (px)
+
         ctx.fillStyle = p.bg;
         ctx.fillRect(0, 0, W, H);
 
         /* incoming plane waves */
         ctx.lineWidth = 2;
         for (let n = 0; n < 14; n++) {
-            let x = ((n * LAM) + (phase / (Math.PI * 2)) * LAM) % (BX - 14);
-            if (x < 4) continue;
-            const fade = 0.25 + 0.6 * (x / (BX - 14));
+            let x = ((n * LAM) + (phase / (Math.PI * 2)) * LAM) % (BX - 14 * k);
+            if (x < 4 * k) continue;
+            const fade = 0.25 + 0.6 * (x / (BX - 14 * k));
             ctx.strokeStyle = p.waveIn + fade + ')';
             ctx.beginPath();
             ctx.moveTo(x, 0);
@@ -597,23 +748,23 @@ function pal() {
         ctx.fillStyle   = p.barrier;
         ctx.strokeStyle = p.barEdge;
         ctx.lineWidth   = 1.2;
-        ctx.fillRect(BX - 9,  0,   18, ST);
-        ctx.strokeRect(BX - 9,  0,  18, ST);
-        ctx.fillRect(BX - 9, SB,   18, H - SB);
-        ctx.strokeRect(BX - 9, SB,  18, H - SB);
+        ctx.fillRect(BX - 9*k,  0,   18*k, ST);
+        ctx.strokeRect(BX - 9*k,  0,  18*k, ST);
+        ctx.fillRect(BX - 9*k, SB,   18*k, H - SB);
+        ctx.strokeRect(BX - 9*k, SB,  18*k, H - SB);
 
         /* slit label */
         ctx.fillStyle   = p.label;
         ctx.font        = '15px Segoe UI';
         ctx.textAlign   = 'center';
-        ctx.fillText('מכשול', BX, H - 8);
+        ctx.fillText(t.cvObstacle, BX, H - 8*k);
 
         /* diffracted circular waves */
-        const maxR = W - BX + 30;
+        const maxR = W - BX + 30 * k;
         ctx.lineWidth = 2;
         for (let n = 0; n < 11; n++) {
             let r = ((n * LAM) + (phase / (Math.PI * 2)) * LAM) % maxR;
-            if (r < 3) continue;
+            if (r < 3 * k) continue;
             const fade = 0.9 * (1 - r / maxR);
             ctx.strokeStyle = p.waveOut + fade + ')';
             ctx.beginPath();
@@ -625,17 +776,17 @@ function pal() {
         ctx.fillStyle = p.warm;
         ctx.textAlign = 'center';
         ctx.font = '15px Segoe UI';
-        ctx.fillText('גלים מישוריים (מקבילים)', 108, H - 8);
+        ctx.fillText(t.cvPlanar, 108 * k, H - 8*k);
 
         ctx.fillStyle = p.cool;
-        ctx.fillText('גלים מעגליים', 545, 32);
-        ctx.fillText('(עקיפה)', 545, 50);
+        ctx.fillText(t.cvCircular1, 545 * k, 32 * k);
+        ctx.fillText(t.cvCircular2, 545 * k, 32 * k + 18); // fixed line-height gap — font size isn't scaled by k
 
         /* slit marker */
         ctx.fillStyle   = p.cool;
         ctx.font        = '14px Segoe UI';
         ctx.textAlign   = 'center';
-        ctx.fillText('↑ פתח ↑', BX, SB + 22);
+        ctx.fillText(t.cvSlit, BX, SB + 22*k);
     }
 
     (function loop() { phase += 0.055; if (phase > Math.PI*2) phase -= Math.PI*2; draw(); requestAnimationFrame(loop); })();
@@ -649,17 +800,20 @@ function pal() {
 (function () {
     const cv  = document.getElementById('interfCanvas');
     const ctx = cv.getContext('2d');
-    const W = 800, H = 300;
+    const DESIGN_W = 800, DESIGN_H = 300; // physics + source positions below are tuned at this design size
+    fitCanvasDPR(cv);
+    window.addEventListener('resize', () => fitCanvasDPR(cv));
 
-    /* off-screen low-res buffer */
+    /* off-screen low-res buffer — physics is always computed at fixed 1/3-scale
+       of the DESIGN size, then stretched to whatever the current display size is */
     const SC  = 3;
-    const IW  = Math.ceil(W / SC);
-    const IH  = Math.ceil(H / SC);
+    const IW  = Math.ceil(DESIGN_W / SC);
+    const IH  = Math.ceil(DESIGN_H / SC);
     const off = document.createElement('canvas');
     off.width = IW; off.height = IH;
     const oct = off.getContext('2d');
 
-    const S1 = { x: 100, y: 110 };
+    const S1 = { x: 100, y: 110 };  // design-space coords (0..800, 0..300)
     const S2 = { x: 100, y: 190 };
     const K  = 0.16;   // wave number
     let phase = 0;
@@ -667,6 +821,9 @@ function pal() {
     function draw() {
         const dark = isDark();
         const p    = pal();
+        const t    = T[currentLang];
+        const W = +cv.dataset.lw, H = +cv.dataset.lh;
+        const k = W / DESIGN_W;
 
         /* --- interference field --- */
         const img  = oct.createImageData(IW, IH);
@@ -682,31 +839,31 @@ function pal() {
                 const a2 = 1 / Math.sqrt(d2 * .055 + 1);
                 const amp = a1 * Math.cos(K * d1 - phase)
                           + a2 * Math.cos(K * d2 - phase);
-                const t = (amp + 2) / 4;   // 0..1
+                const tt = (amp + 2) / 4;   // 0..1
                 const i = (py * IW + px) * 4;
                 if (dark) {
-                    d[i]   = Math.round(t * 255);
-                    d[i+1] = Math.round(t * 200);
-                    d[i+2] = Math.round(t *  35);
+                    d[i]   = Math.round(tt * 255);
+                    d[i+1] = Math.round(tt * 200);
+                    d[i+2] = Math.round(tt *  35);
                 } else {
-                    d[i]   = Math.round(50  + t * 200);
-                    d[i+1] = Math.round(100 + t * 110);
-                    d[i+2] = Math.round(190 - t *  90);
+                    d[i]   = Math.round(50  + tt * 200);
+                    d[i+1] = Math.round(100 + tt * 110);
+                    d[i+2] = Math.round(190 - tt *  90);
                 }
                 d[i+3] = 255;
             }
         }
         oct.putImageData(img, 0, 0);
 
-        /* upscale to main canvas */
+        /* upscale to main canvas (stretches the fixed-design-space buffer to fit) */
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(off, 0, 0, IW, IH, 0, 0, W, H);
 
-        /* source dots */
+        /* source dots — S1/S2 are design-space, so scale by k to match the stretch above */
         ctx.fillStyle = p.dot;
         [S1, S2].forEach(s => {
             ctx.beginPath();
-            ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+            ctx.arc(s.x * k, s.y * k, 6 * k, 0, Math.PI * 2);
             ctx.fill();
         });
 
@@ -714,18 +871,20 @@ function pal() {
         ctx.font = '15px Segoe UI';
         ctx.textAlign = 'right';
         ctx.fillStyle = p.label;
-        ctx.fillText('מקור 1', S1.x - 10, S1.y + 4);
-        ctx.fillText('מקור 2', S2.x - 10, S2.y + 4);
+        ctx.fillText(t.cvSource1, S1.x*k - 10*k, S1.y*k + 4*k);
+        ctx.fillText(t.cvSource2, S2.x*k - 10*k, S2.y*k + 4*k);
 
         ctx.textAlign = 'center';
         ctx.fillStyle = p.warm;
-        ctx.fillText('פסים בהירים ← התאבכות בונה', 520, 28);
+        ctx.fillText(t.cvConstructive, 520 * k, 28 * k);
         ctx.fillStyle = p.cool;
-        ctx.fillText('פסים כהים ← התאבכות הורסת',  520, 48);
+        ctx.fillText(t.cvDestructive,  520 * k, 28 * k + 20); // fixed line-height gap — font size isn't scaled by k
     }
 
     (function loop() { phase += 0.045; if (phase > Math.PI*2) phase -= Math.PI*2; draw(); requestAnimationFrame(loop); })();
 })();
+
+applyLang('he');
 </script>
 </body>
 </html>
