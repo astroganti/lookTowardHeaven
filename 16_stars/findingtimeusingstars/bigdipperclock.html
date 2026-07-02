@@ -306,11 +306,15 @@ const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
 let canvas, ctx;
 function fitCanvasDPR(c){
   const dpr=window.devicePixelRatio||1;
-  const aw=parseInt(c.getAttribute('width'),10), ah=parseInt(c.getAttribute('height'),10);
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!c.dataset.dw) { c.dataset.dw = c.getAttribute('width'); c.dataset.dh = c.getAttribute('height'); }
+  const aw = +c.dataset.dw, ah = +c.dataset.dh;
   const lW=Math.max(1,Math.min(aw,Math.round(c.clientWidth||aw)));
   const lH=Math.round(lW*ah/aw);
   c.dataset.lw=lW; c.dataset.lh=lH;
   c.width=lW*dpr; c.height=lH*dpr;
+  c.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   c.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 const LW=()=>+canvas.dataset.lw, LH=()=>+canvas.dataset.lh;

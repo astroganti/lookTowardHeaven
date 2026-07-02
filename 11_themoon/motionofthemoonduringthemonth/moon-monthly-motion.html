@@ -295,12 +295,15 @@ function isDark() { return document.body.classList.contains('dark'); }
 
 function fitCanvasDPR(cnv) {
     const dpr = window.devicePixelRatio || 1;
-    const aw  = parseInt(cnv.getAttribute('width'),  10);
-    const ah  = parseInt(cnv.getAttribute('height'), 10);
+    // design size cached on first call — assigning .width below reflects into the
+    // width attribute, so getAttribute would return device pixels on later calls
+    if (!cnv.dataset.dw) { cnv.dataset.dw = cnv.getAttribute('width'); cnv.dataset.dh = cnv.getAttribute('height'); }
+    const aw = +cnv.dataset.dw, ah = +cnv.dataset.dh;
     const lW  = Math.max(1, Math.min(aw, Math.round(cnv.clientWidth || aw)));
     const lH  = Math.round(lW * ah / aw);
     cnv.dataset.lw = lW; cnv.dataset.lh = lH;
     cnv.width  = lW * dpr; cnv.height = lH * dpr;
+    cnv.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
     cnv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function resize() {

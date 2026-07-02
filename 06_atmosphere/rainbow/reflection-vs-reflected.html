@@ -441,12 +441,15 @@ function isDark() {
 
 function fitCanvasDPR(canvas) {
     const dpr = window.devicePixelRatio || 1;
-    const aw  = parseInt(canvas.getAttribute('width'),  10);
-    const ah  = parseInt(canvas.getAttribute('height'), 10);
+    // design size cached on first call — assigning .width below reflects into the
+    // width attribute, so getAttribute would return device pixels on later calls
+    if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+    const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
     const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
     const lH  = Math.round(lW * ah / aw);
     canvas.dataset.lw = lW; canvas.dataset.lh = lH;
     canvas.width  = lW * dpr; canvas.height = lH * dpr;
+    canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
     canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', () => {

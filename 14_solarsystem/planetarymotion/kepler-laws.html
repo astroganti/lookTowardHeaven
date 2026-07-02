@@ -336,7 +336,10 @@ function syncSlider(){ document.getElementById('aSlider').value=aToSlider(custom
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
   const dpr=window.devicePixelRatio||1;
-  const aw=parseInt(canvas.getAttribute('width'),10), ah=parseInt(canvas.getAttribute('height'),10);
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
   // Adaptive logical size tracking the displayed CSS width (capped at the design
   // width): keeps fixed-px labels legible on phones, no horizontal overflow, and
   // since draw + pointer-mapping both read dataset.lw it stays drag-accurate.
@@ -344,6 +347,7 @@ function fitCanvasDPR(canvas){
   const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
   canvas.dataset.lw=lW; canvas.dataset.lh=lH;
   canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
