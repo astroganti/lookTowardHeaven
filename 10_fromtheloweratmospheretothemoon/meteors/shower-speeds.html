@@ -98,9 +98,11 @@
       background:var(--btn-bg); color:var(--btn-txt); border:none;
       border-radius:16px; padding:5px 14px; font-size:17px; cursor:pointer; font-weight:bold;
     }
-    .speed-wrap { display:flex; align-items:center; gap:7px; flex:1; min-width:100px; }
+    /* real basis (not flex:1 = basis 0) so the row wraps this as a unit at ~360px
+       instead of overflowing on its min-content */
+    .speed-wrap { display:flex; align-items:center; gap:7px; flex:1 1 200px; min-width:0; }
     .speed-wrap label { font-size:15px; color:var(--note); white-space:nowrap; }
-    .speed-wrap input[type=range] { flex:1; accent-color:var(--accent); }
+    .speed-wrap input[type=range] { flex:1; min-width:0; accent-color:var(--accent); }
 
     /* ── Info panel ── */
     #infoPanel {
@@ -531,14 +533,17 @@ function speedTier(v) {
 const canvas = document.getElementById('orrery');
 function fitDPR() {
   const dpr = window.devicePixelRatio || 1;
-  const aw = +canvas.getAttribute('width');
-  const ah = +canvas.getAttribute('height');
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
   // adaptive logical size: track displayed CSS width (capped at design width) so the
   // orrery labels stay legible on phones; no inline style so CSS width:100% applies.
   const lw = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
   const lh = Math.round(lw * ah / aw);
   canvas.dataset.lw = lw; canvas.dataset.lh = lh;
   canvas.width  = lw * dpr; canvas.height = lh * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 fitDPR();
