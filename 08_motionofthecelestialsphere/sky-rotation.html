@@ -276,7 +276,7 @@
         <button class="ctrl-btn" id="trailsBtn" onclick="toggleTrails()"></button>
         <div class="speed-wrap">
             <label id="speedLabel" for="speedSlider"></label>
-            <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="0" max="100" value="33" oninput="onSpeed()">
             <span id="speedDisplay"></span>
         </div>
         <button class="ctrl-btn" id="langBtn" onclick="toggleLang()"></button>
@@ -584,8 +584,10 @@ const COL = {
 ════════════════════════════════════════════════ */
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const aw = parseInt(canvas.getAttribute('width'), 10);
-  const ah = parseInt(canvas.getAttribute('height'), 10);
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
   // Adaptive logical size tracking the displayed CSS width (capped at design width)
   // so the fisheye's star/constellation labels stay legible on phones; desktop
   // unchanged. Draw is parametric on dataset.lw/lh.
@@ -593,6 +595,7 @@ function fitCanvasDPR(canvas) {
   const lH = Math.round(lW * ah / aw);
   canvas.dataset.lw = lW; canvas.dataset.lh = lH;
   canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -1154,7 +1157,9 @@ function toggleLang() {
 }
 function onSpeed() {
   const v = +document.getElementById('speedSlider').value;
-  hoursPerSec = Math.pow(10, v / 25 - 1) / 10;   // 0.01 – 100 hr/s, 1 hr/s at center
+  // 0.1 – ~107 hr/s, 1 hr/s at v=33 — floor raised from 0.01: below ~0.1 hr/s
+  // the sky turns sub-pixel per second and reads as frozen
+  hoursPerSec = Math.pow(10, v / 33 - 1);
   updateSpeedDisplay();
 }
 function updateSpeedDisplay() {

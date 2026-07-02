@@ -362,7 +362,7 @@
         <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
         <div class="speed-wrap">
             <label id="speedLabel" for="speedSlider"></label>
-            <input type="range" id="speedSlider" min="0" max="100" value="50"
+            <input type="range" id="speedSlider" min="0" max="100" value="33"
                    oninput="updateSpeed()">
             <span id="speedDisplay"></span>
         </div>
@@ -789,8 +789,10 @@ function drawGlowStar(ctx, x, y, r, color) {
 ════════════════════════════════════════════════ */
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const aw = parseInt(canvas.getAttribute('width'),  10);
-  const ah = parseInt(canvas.getAttribute('height'), 10);
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
   // Adaptive logical size tracking the displayed CSS width (capped at design width):
   // keeps fixed-px labels legible on phones, no overflow. No inline style width/height
   // so CSS (.cw canvas{width:100%;height:auto}) stays responsive. Draw is parametric.
@@ -800,6 +802,7 @@ function fitCanvasDPR(canvas) {
   canvas.dataset.logicalH = logicalH;
   canvas.width  = logicalW * dpr;
   canvas.height = logicalH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -1330,8 +1333,8 @@ function showStatus(msg) {
 }
 
 function setPreset(daysPerSec) {
-  speedFactor = Math.max(0.1, daysPerSec);
-  const v = Math.max(0, Math.min(100, Math.round((Math.log10(speedFactor) + 1) * 25)));
+  speedFactor = Math.max(1, daysPerSec);
+  const v = Math.max(0, Math.min(100, Math.round(Math.log10(speedFactor) * 33)));
   document.getElementById('speedSlider').value = v;
   updateSpeedDisplay();
 }
@@ -1409,7 +1412,9 @@ function setZoom(z) {
 
 function updateSpeed() {
   const v = +document.getElementById('speedSlider').value;
-  speedFactor = Math.pow(10, v / 25 - 1);  // 0.1 – 1000 days/sec
+  // 1 – ~1000 days/sec — floor raised from 0.1: at these orbital periods
+  // (365–17,916 d) anything below ~1 d/s reads as frozen
+  speedFactor = Math.pow(10, v / 33);
   updateSpeedDisplay();
 }
 

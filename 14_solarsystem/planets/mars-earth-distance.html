@@ -134,11 +134,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex: 1;
-      min-width: 120px;
+      /* real basis (not flex:1 = basis 0) so the row can wrap this as a unit at
+         ~360px instead of overflowing on its min-content */
+      flex: 1 1 220px;
+      min-width: 0;
     }
     .speed-wrap label { font-size: 15px; color: var(--note); white-space: nowrap; }
-    .speed-wrap input[type=range] { flex: 1; accent-color: var(--accent); }
+    .speed-wrap input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
 
     /* ── Info panel ── */
     #infoPanel {
@@ -313,7 +315,7 @@
       <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
       <div class="speed-wrap">
         <label id="speedLabel">מהירות:</label>
-        <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
+        <input type="range" id="speedSlider" min="0" max="100" value="49" oninput="onSpeedChange()">
         <span id="speedDisp" style="font-size:15px;color:var(--note);min-width:60px">30 יום/ש׳</span>
       </div>
       <button class="pause-btn" id="todayBtn" onclick="jumpToToday()" style="font-size:15px;">📅</button>
@@ -774,7 +776,10 @@ function togglePause() {
 
 function onSpeedChange() {
   const v = +document.getElementById('speedSlider').value;
-  speedFactor = Math.pow(10, v / 25 - 1); // 0.1 … 1000 days/sec
+  // 1 … 1000 days/sec — floor raised from the standard 0.1: below ~1 day/sec this
+  // orrery is imperceptibly slow and reads as frozen (esp. after an RTL slider
+  // drag toward the right, which means slower)
+  speedFactor = Math.pow(10, v / 33.333);
   const t = T[lang];
   const disp = speedFactor < 1
     ? speedFactor.toFixed(2) + ' ' + t.daySpeed
@@ -787,8 +792,10 @@ function onSpeedChange() {
 // ══════════════════════════════════════════════════════════
 function fitDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
-  const aw = +canvas.getAttribute('width');
-  const ah = +canvas.getAttribute('height');
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
   // adaptive logical size: track displayed CSS width (capped at design width); no inline
   // style so CSS (.cw canvas{width:100%}) stays responsive. Draws are parametric on dataset.lw.
   const lw = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
@@ -796,6 +803,7 @@ function fitDPR(canvas) {
   canvas.dataset.lw = lw; canvas.dataset.lh = lh;
   canvas.width  = lw * dpr;
   canvas.height = lh * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
