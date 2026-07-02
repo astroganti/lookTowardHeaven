@@ -485,7 +485,7 @@
         const POLAR_CANVAS_IDS = ['waveCanvas', 'malusCanvas', 'graphCanvas', 'thirdCanvas', 'navCanvas'];
         function fitAllCanvases() { POLAR_CANVAS_IDS.forEach(id => fitCanvasDPR(document.getElementById(id))); }
         fitAllCanvases();
-        window.addEventListener('resize', fitAllCanvases);
+        window.addEventListener('resize', () => { fitAllCanvases(); if (window.redrawNav) window.redrawNav(); });
 
         'use strict';
 
@@ -502,6 +502,10 @@
                 waveReset: 'איפוס',
                 waveUnpol: 'אור לא ממקטב',
                 wavePol: 'אור ממקטב',
+                navOvercast: 'שמיים מעוננים',
+                navCrystal: 'גביש',
+                navEqual1: 'בהירות שווה',
+                navEqual2: 'השמש נמצאה!',
                 waveExpl: 'בצד שמאל: אור טבעי (לא ממקטב) מתנדנד בכל כיוונים אנכיים — זה מוצג כגלים צבעוניים רבים בזוויות שונות. בצד ימין: לאחר שעבר דרך מקטב, האור מתנדנד רק בכיוון אחד (בכיוון המקטב). ניסיון לסובב את המקטב — הגל בצד ימין יסתובב כדי להתאים, ויחד עם זאת עוצמת האור תישמר.',
 
                 malusTitle: 'דוגמה 2: חוק מאלוס',
@@ -560,6 +564,10 @@
                 waveReset: 'Reset',
                 waveUnpol: 'Unpolarized light',
                 wavePol: 'Polarized light',
+                navOvercast: 'Overcast',
+                navCrystal: 'Crystal',
+                navEqual1: 'Equal brightness',
+                navEqual2: '→ Sun found!',
                 waveExpl: 'On the left: natural (unpolarized) light oscillates in all perpendicular directions, shown as many colored waves at different angles. On the right: after passing through a polarizer, the light oscillates in only one direction (aligned with the filter). Rotate the polarizer filter — the wave on the right rotates to match, and the light intensity stays constant.',
 
                 malusTitle: 'Demo 2: Malus\'s Law',
@@ -618,6 +626,7 @@
             document.body.classList.toggle('dark');
             const t = T[currentLang];
             document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+            if (window.redrawNav) window.redrawNav();   // nav canvas is not rAF-driven
         }
 
         function toggleLang() {
@@ -683,6 +692,7 @@
             document.getElementById('exp6Steps').innerHTML = t.exp6Steps;
 
             document.getElementById('footerLink').textContent = t.footer;
+            if (window.redrawNav) window.redrawNav();   // nav canvas labels are language-dependent
         }
 
         function pal() {
@@ -1208,7 +1218,7 @@
                 ctx.fillStyle = p.label;
                 ctx.font = '13px Segoe UI';
                 ctx.textAlign = 'center';
-                ctx.fillText('Overcast', skyX, H - 10);
+                ctx.fillText(T[currentLang].navOvercast, skyX, H - 10);
 
                 // RIGHT: Crystal with refracted rays
                 const crystalX = 420 * k, crystalY = H / 2;
@@ -1253,18 +1263,20 @@
                 ctx.font = '13px Segoe UI';
                 ctx.fillStyle = p.label;
                 ctx.textAlign = 'center';
-                ctx.fillText('Crystal', crystalX, H - 10);
+                ctx.fillText(T[currentLang].navCrystal, crystalX, H - 10);
 
                 // two centered lines above the crystal — canvas fillText has no \n,
                 // and a left-anchored label overflowed the right edge on phones
                 ctx.font = '13px Segoe UI';
                 ctx.fillStyle = p.label;
                 ctx.textAlign = 'center';
-                ctx.fillText('Equal brightness', crystalX, 18);
-                ctx.fillText('→ Sun found!', crystalX, 34);
+                ctx.fillText(T[currentLang].navEqual1, crystalX, 18);
+                ctx.fillText(T[currentLang].navEqual2, crystalX, 34);
             }
 
             draw();
+            // static canvas (no rAF loop) — must be redrawn on language/theme/resize
+            window.redrawNav = draw;
         })();
 
         // Initialize
