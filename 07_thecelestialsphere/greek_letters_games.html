@@ -185,6 +185,16 @@
     overflow: hidden;
   }
 
+  /* cards that show a letter NAME (not a single glyph): smaller, wrappable text
+     so long names (אפסילון / Epsilon) aren't clipped by overflow:hidden */
+  .card.name-card {
+    font-size: clamp(1.25rem, 2.4vw + 0.65rem, 2.2rem);
+    text-align: center;
+    padding: 4px;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
   .card::before {
     content: '';
     position: absolute;
@@ -802,7 +812,7 @@
 
     options.forEach((item, idx) => {
       const card = document.createElement('div');
-      card.className = 'card';
+      card.className = 'card name-card';
       card.textContent = currentLanguage === 'en' ? item.en : item.he;
       card.onclick = () => {
         fcTotal++;
