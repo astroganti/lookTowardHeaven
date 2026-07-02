@@ -291,7 +291,8 @@
             margin-bottom: 0;
         }
 
-        .he {
+        /* descendant-scoped: a bare `.he` would also match <body class="he"> and hide the page */
+        body .he {
             display: none;
         }
 
@@ -327,9 +328,6 @@
                 font-size: 1.3rem;
             }
 
-            canvas {
-                min-height: 250px;
-            }
         }
     </style>
 </head>
@@ -535,6 +533,7 @@
             currentDayOfYear = Math.floor((today - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
 
             document.getElementById('dateInput').valueAsDate = today;
+            fitAllCanvases();
             updateSimulation();
             animationLoop();
         }
@@ -553,12 +552,14 @@
             } else {
                 document.querySelector('.he-btn').classList.add('active');
             }
+            updateSimulation();   // canvas labels are drawn in the current language
         }
 
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
             const btn = document.getElementById('darkModeBtn');
             btn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            updateSimulation();   // canvas background/colors are drawn from the current theme
         }
 
         function togglePlayPause() {
@@ -604,6 +605,25 @@
             date.setDate(date.getDate() + currentDayOfYear - 1);
             document.getElementById('dateInput').valueAsDate = date;
         }
+
+        // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
+        // (capped at design width) so canvas labels stay legible on phones.
+        function fitCanvasDPR(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+            const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+            const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+            const lH = Math.round(lW * ah / aw);
+            canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+            canvas.width = lW * dpr; canvas.height = lH * dpr;
+            canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+            canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function fitAllCanvases() {
+            fitCanvasDPR(document.getElementById('orbitalCanvasTopDown'));
+            fitCanvasDPR(document.getElementById('observerCanvas'));
+        }
+        window.addEventListener('resize', () => { fitAllCanvases(); updateSimulation(); });
 
         function updateSimulation() {
             updateOrbitalViewTopDown();
@@ -653,7 +673,7 @@
         function updateOrbitalViewTopDown() {
             const canvas = document.getElementById('orbitalCanvasTopDown');
             const ctx = canvas.getContext('2d');
-            const W = canvas.width, H = canvas.height;
+            const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
             const isDark = document.body.classList.contains('dark-mode');
 
             ctx.fillStyle = isDark ? '#1a1a1a' : '#fff';
@@ -819,16 +839,23 @@
                 else                               { lbx = ex;           lby = ey - R - 30; }
 
                 ctx.textAlign = 'center';
+                // solstice Earths sit at the ellipse extremes — clamp each line
+                // into the canvas separately so long lines shift inward without
+                // dragging the short ones onto the Earth disc
+                const clampX = txt => {
+                    const half = ctx.measureText(txt).width / 2 + 4;
+                    return Math.max(half, Math.min(W - half, lbx));
+                };
                 ctx.font = 'bold 14px sans-serif';
                 ctx.fillStyle = phase.color;
-                ctx.fillText(mainLabel, lbx, lby);
+                ctx.fillText(mainLabel, clampX(mainLabel), lby);
                 ctx.font = '12px sans-serif';
                 ctx.fillStyle = isDark ? '#ccc' : '#444';
-                ctx.fillText(phase.date, lbx, lby + 14);
+                ctx.fillText(phase.date, clampX(phase.date), lby + 14);
                 ctx.font = 'bold 13px sans-serif';
                 ctx.fillStyle = isDark ? '#FFD700' : '#cc7700';
                 const altLabel = isHe ? `גובה צהריים: ${alt.toFixed(1)}°` : `noon: ${alt.toFixed(1)}°`;
-                ctx.fillText(altLabel, lbx, lby + 27);
+                ctx.fillText(altLabel, clampX(altLabel), lby + 27);
             });
 
             // ── Footer ─────────────────────────────────────────────────────
@@ -845,7 +872,7 @@
         function updateObserverView() {
             const canvas = document.getElementById('observerCanvas');
             const ctx = canvas.getContext('2d');
-            const W = canvas.width, H = canvas.height;
+            const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
             const isDark = document.body.classList.contains('dark-mode');
             const isHe = document.body.classList.contains('he');
             const isSH = currentLatitude < 0;
@@ -907,9 +934,11 @@
             ctx.setLineDash([]);
 
             // ── Azimuth grid lines ──
+            // מז/מע: unambiguous two-letter Hebrew compass abbreviations (מזרח/מערב
+            // share a first letter) — same convention as star-colors-trails
             const azMarks = isSH
-                ? [{ az: 270, label: isHe ? 'מ' : 'W' }, { az: 0, label: isHe ? 'צ' : 'N' }, { az: 90, label: isHe ? 'מ' : 'E' }]
-                : [{ az: 90,  label: isHe ? 'מ' : 'E' }, { az: 180, label: isHe ? 'ד' : 'S' }, { az: 270, label: isHe ? 'מ' : 'W' }];
+                ? [{ az: 270, label: isHe ? 'מע' : 'W' }, { az: 0, label: isHe ? 'צ' : 'N' }, { az: 90, label: isHe ? 'מז' : 'E' }]
+                : [{ az: 90,  label: isHe ? 'מז' : 'E' }, { az: 180, label: isHe ? 'ד' : 'S' }, { az: 270, label: isHe ? 'מע' : 'W' }];
 
             azMarks.forEach(({ az, label }) => {
                 const x = toX(az);
