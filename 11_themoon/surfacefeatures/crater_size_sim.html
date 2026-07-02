@@ -392,6 +392,24 @@
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
 
+        // HiDPI adaptive canvas: logical size tracks the displayed CSS width (capped
+        // at the 1000px design), so the 19px scale text stays legible on phones.
+        // No style.maxWidth here — this page's stylesheet already caps display size
+        // via max-width/max-height (70vw/70vh desktop, 94vw mobile), and an inline
+        // max-width would override those.
+        function fitCanvasDPR(c) {
+            const dpr = window.devicePixelRatio || 1;
+            if (!c.dataset.dw) { c.dataset.dw = c.getAttribute('width'); c.dataset.dh = c.getAttribute('height'); }
+            const aw = +c.dataset.dw, ah = +c.dataset.dh;
+            const lW = Math.max(1, Math.min(aw, Math.round(c.clientWidth || aw)));
+            const lH = Math.round(lW * ah / aw);
+            c.dataset.lw = lW; c.dataset.lh = lH;
+            c.width = lW * dpr; c.height = lH * dpr;
+            c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        fitCanvasDPR(canvas);
+        window.addEventListener('resize', () => { fitCanvasDPR(canvas); calculateCrater(); });
+
         // Inputs
         const inpPresets = document.getElementById('inpPresets');
         const inpBody = document.getElementById('inpBody');
@@ -590,10 +608,10 @@
         function drawTopDown(impactor_km, transient_km, final_km) {
             const c = getThemeColors();
             ctx.fillStyle = c.bg;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, (+canvas.dataset.lw), (+canvas.dataset.lh));
             
-            const centerX = canvas.width / 2; const centerY = canvas.height / 2;
-            const pixelsPerKm = (canvas.width / 2 - 50) / (final_km / 2); 
+            const centerX = (+canvas.dataset.lw) / 2; const centerY = (+canvas.dataset.lh) / 2;
+            const pixelsPerKm = ((+canvas.dataset.lw) / 2 - 50) / (final_km / 2); 
 
             const r_impactor = Math.max((impactor_km / 2) * pixelsPerKm, 2);
             const r_transient = (transient_km / 2) * pixelsPerKm;
@@ -622,11 +640,11 @@
         function drawCrossSection(impactor_km, transient_km, final_km) {
             const c = getThemeColors();
             ctx.fillStyle = c.bg;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, (+canvas.dataset.lw), (+canvas.dataset.lh));
 
-            const centerX = canvas.width / 2; 
-            const surfaceY = canvas.height / 2.5; // Offset surface slightly up
-            const pixelsPerKm = (canvas.width / 2 - 50) / (final_km / 2);
+            const centerX = (+canvas.dataset.lw) / 2; 
+            const surfaceY = (+canvas.dataset.lh) / 2.5; // Offset surface slightly up
+            const pixelsPerKm = ((+canvas.dataset.lw) / 2 - 50) / (final_km / 2);
 
             const r_impactor = Math.max((impactor_km / 2) * pixelsPerKm, 2);
             const r_transient = (transient_km / 2) * pixelsPerKm;
@@ -637,7 +655,7 @@
             const depth_final = Math.min(final_km / 5, Math.pow(final_km, 0.4) * 1.5) * pixelsPerKm;
 
             // Draw Ground / Surface Line
-            ctx.beginPath(); ctx.moveTo(0, surfaceY); ctx.lineTo(canvas.width, surfaceY);
+            ctx.beginPath(); ctx.moveTo(0, surfaceY); ctx.lineTo((+canvas.dataset.lw), surfaceY);
             ctx.strokeStyle = c.surfaceColor; ctx.lineWidth = 2; ctx.stroke();
 
             // Final Crater Curve (Solid)
@@ -678,11 +696,12 @@
             ctx.fillStyle = textColor;
             ctx.font = '19px monospace';
             const t = dict[currentLang];
-            const alignX = currentLang === 'he' ? canvas.width - 20 : 20;
-            ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
+            // opposite corner from the .legend overlay (RTL: legend right → text left)
+            const alignX = currentLang === 'he' ? 20 : (+canvas.dataset.lw) - 20;
+            ctx.textAlign = currentLang === 'he' ? 'left' : 'right';
             
-            ctx.fillText(`${t.scale_text}: 1 : ${(final_km / impactor_km).toFixed(1)}`, alignX, canvas.height - 45);
-            ctx.fillText(`${t.final_rim_text}: ${final_km.toFixed(1)} km`, alignX, canvas.height - 20);
+            ctx.fillText(`${t.scale_text}: 1 : ${(final_km / impactor_km).toFixed(1)}`, alignX, (+canvas.dataset.lh) - 45);
+            ctx.fillText(`${t.final_rim_text}: ${final_km.toFixed(1)} km`, alignX, (+canvas.dataset.lh) - 20);
         }
 
         // Export Functionality

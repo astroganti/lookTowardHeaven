@@ -255,19 +255,34 @@
     const canvas = document.getElementById("canvas");
 
     function draw() {
-      const outerR = parseInt(outerSlider.value);
-      const innerR = Math.min(parseInt(innerSlider.value), outerR - 20);
+      const outerRSet = parseInt(outerSlider.value);
+      const innerRSet = Math.min(parseInt(innerSlider.value), outerRSet - 20);
       const numSeg = parseInt(segSlider.value);
 
       const padding = 48;
-      const size    = 2 * outerR + padding * 2;
-      canvas.width  = size;
-      canvas.height = size;
+      // shrink the preview SCENE (radii) to the available width instead of letting
+      // CSS downscale the bitmap — labels keep their 14px cap and stay legible on
+      // phones; rendered at devicePixelRatio for sharpness. Print export unaffected.
+      const size0 = 2 * outerRSet + padding * 2;
+      const avail = canvas.parentElement ? canvas.parentElement.clientWidth : size0;
+      const size  = Math.max(120, Math.min(size0, avail || size0));
+      const shrink = size / size0;
+      const outerR = outerRSet * shrink, innerR = innerRSet * shrink;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width  = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      // content-sized canvas (not width:100%): explicit CSS size is correct here,
+      // since `size` is already capped at the container width
+      canvas.style.width  = size + 'px';
+      canvas.style.height = size + 'px';
 
       const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
       drawCyanometer(ctx, size / 2, size / 2, outerR, innerR, numSeg, 14);
     }
+    window.addEventListener('resize', draw);
 
     // ── Print export (A4 @ 300 DPI) ───────────────────────────────────────────
     function savePrint() {

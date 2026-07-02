@@ -345,7 +345,7 @@
         }
     </style>
 </head>
-<body>
+<body class="dark">
     <header>
         <h1 id="mainTitle"></h1>
         <div class="controls-header">
@@ -468,6 +468,25 @@
     </footer>
 
     <script>
+        // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
+        // (capped at the design width) so canvas labels stay legible on phones.
+        // Draw loops read +cv.dataset.lw/.lh each frame, so resize needs no redraw call.
+        function fitCanvasDPR(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+            const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+            const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+            const lH = Math.round(lW * ah / aw);
+            canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+            canvas.width = lW * dpr; canvas.height = lH * dpr;
+            canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+            canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        const POLAR_CANVAS_IDS = ['waveCanvas', 'malusCanvas', 'graphCanvas', 'thirdCanvas', 'navCanvas'];
+        function fitAllCanvases() { POLAR_CANVAS_IDS.forEach(id => fitCanvasDPR(document.getElementById(id))); }
+        fitAllCanvases();
+        window.addEventListener('resize', fitAllCanvases);
+
         'use strict';
 
         const T = {
@@ -734,6 +753,7 @@
             }
 
             function draw() {
+                const W = +cv.dataset.lw || 800, H = +cv.dataset.lh || 280;
                 const p = pal();
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
@@ -806,9 +826,7 @@
             const slider = document.getElementById('malusAngleSlider');
             const readout = document.getElementById('malusAngleReadout');
 
-            const W = 700, H = 400;
-            const centerX = W / 2;
-            const centerY = H / 2;
+            const W = 700, H = 400;   // design size (draw() reads the live logical size)
 
             let angle = 0;
             let targetAngle = 0;
@@ -856,6 +874,8 @@
             }
 
             function draw() {
+                const W = +cv.dataset.lw || 700, H = +cv.dataset.lh || 400;
+                const centerX = W / 2, centerY = H / 2;
                 const p = pal();
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
@@ -884,7 +904,7 @@
                 const intensity = Math.cos(angle * Math.PI / 180);
                 const intensityPct = intensity * intensity * 100;
                 const barX = centerX + 80;
-                const barW = 150;
+                const barW = Math.min(150, W - barX - 12);   // keep the bar on-canvas at narrow widths
                 const barH = 120;
 
                 // Background bar
@@ -939,13 +959,13 @@
             const ctx = cv.getContext('2d');
             const malusSlider = document.getElementById('malusAngleSlider');
 
-            const W = 400, H = 200;
             const marginX = 40, marginY = 30;
-            const graphW = W - marginX * 2, graphH = H - marginY * 2;
 
             let currentAngle = 0;
 
             function draw() {
+                const W = +cv.dataset.lw || 400, H = +cv.dataset.lh || 200;
+                const graphW = W - marginX * 2, graphH = H - marginY * 2;
                 const p = pal();
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
@@ -1016,8 +1036,6 @@
             const slider = document.getElementById('thirdAngleSlider');
             const readout = document.getElementById('thirdAngleReadout');
 
-            const W = 800, H = 280;
-            const centerY = H / 2;
             const waveFreq = 0.05;
             const amp = 25;
 
@@ -1044,6 +1062,7 @@
             }
 
             function drawPolarizer(x, centerY, angle, p) {
+                const H = +cv.dataset.lh || 280;
                 ctx.save();
                 ctx.translate(x, centerY);
                 ctx.rotate(angle * Math.PI / 180);
@@ -1056,6 +1075,8 @@
             }
 
             function draw() {
+                const W = +cv.dataset.lw || 800, H = +cv.dataset.lh || 280;
+                const centerY = H / 2;
                 const p = pal();
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
@@ -1136,15 +1157,16 @@
         (function navDiagram() {
             const cv = document.getElementById('navCanvas');
             const ctx = cv.getContext('2d');
-            const W = 600, H = 220;
 
             function draw() {
+                const W = +cv.dataset.lw || 600, H = +cv.dataset.lh || 220;
+                const k = W / 600;   // scale for design-space scene anchors
                 const p = pal();
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
 
                 // LEFT: Sky dome with polarization pattern
-                const skyX = 120, skyY = H / 2, skyR = 80;
+                const skyX = 120 * k, skyY = H / 2, skyR = 80 * k;
 
                 // Background sky gradient (light blue)
                 const grad = ctx.createRadialGradient(skyX, skyY - skyR * 0.6, 20, skyX, skyY, skyR);
@@ -1189,7 +1211,7 @@
                 ctx.fillText('Overcast', skyX, H - 10);
 
                 // RIGHT: Crystal with refracted rays
-                const crystalX = 420, crystalY = H / 2;
+                const crystalX = 420 * k, crystalY = H / 2;
 
                 // Crystal shape (diamond)
                 ctx.fillStyle = p.beam_dim;
@@ -1233,10 +1255,13 @@
                 ctx.textAlign = 'center';
                 ctx.fillText('Crystal', crystalX, H - 10);
 
-                ctx.font = '11px Segoe UI';
+                // two centered lines above the crystal — canvas fillText has no \n,
+                // and a left-anchored label overflowed the right edge on phones
+                ctx.font = '13px Segoe UI';
                 ctx.fillStyle = p.label;
-                ctx.textAlign = 'left';
-                ctx.fillText('Equal brightness\n→ Sun found!', crystalX + 35, crystalY - 10);
+                ctx.textAlign = 'center';
+                ctx.fillText('Equal brightness', crystalX, 18);
+                ctx.fillText('→ Sun found!', crystalX, 34);
             }
 
             draw();

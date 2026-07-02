@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -232,8 +232,8 @@
 <body>
 
 <div class="lang-toggle">
-  <button class="lang-btn active" data-lang="en">EN</button>
-  <button class="lang-btn" data-lang="he">עברית</button>
+  <button class="lang-btn" data-lang="en">EN</button>
+  <button class="lang-btn active" data-lang="he">עברית</button>
 </div>
 
 <header>
@@ -558,12 +558,26 @@ function angleArc(ctx, cx, cy, r, a1, a2, color, alpha = 0.6) {
 }
 
 // ─── Scene Canvas ─────────────────────────────────────────────────────────
+// HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
+// (capped at design width) so canvas labels stay legible on phones.
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 const sceneCanvas = document.getElementById('scene');
 const sCtx = sceneCanvas.getContext('2d');
 
 function drawScene(sunAltDeg) {
   const ctx = sCtx;
-  const W = sceneCanvas.width, H = sceneCanvas.height;
+  const W = +sceneCanvas.dataset.lw, H = +sceneCanvas.dataset.lh;
   ctx.clearRect(0, 0, W, H);
 
   const sunAlt = sunAltDeg * DEG;
@@ -726,16 +740,29 @@ function drawScene(sunAltDeg) {
   }
 
   ctx.save();
-  ctx.fillStyle = 'rgba(120,160,200,0.55)';
-  ctx.font = '9px Space Mono';
+  ctx.fillStyle = 'rgba(120,160,200,0.7)';
+  ctx.font = '12px Space Mono';
   ctx.textAlign = 'center';
-  if (currentLang === 'he') {
-    ctx.fillText('הערה: זווית הקשת (42° מנקודת מול השמש) קבועה בפיזיקה.',W / 2, H - 28);
-    ctx.fillText('מה משתנה זה האופק שלך. בבור עמוק, האופק שלך גבוה יותר, כך שתוכל לראות קשת גשם גם כאשר שמש > 42°!', W / 2, H - 18);
-  } else {
-    ctx.fillText('NOTE: The rainbow angle (42° from anti-solar point) is fixed by physics.', W / 2, H - 28);
-    ctx.fillText('What changes is YOUR horizon. In a deep pit, your horizon is higher, so you could see the rainbow even when sun > 42°!', W / 2, H - 18);
-  }
+  // word-wrap to the canvas width — the fixed 2-line layout overflowed on phones,
+  // and 9px was below the 15px-ish canvas-label minimum (12px is the floor here
+  // because the note must fit the ground strip even when wrapped)
+  const noteMsgs = currentLang === 'he'
+    ? ['הערה: זווית הקשת (42° מנקודת מול השמש) קבועה בפיזיקה.',
+       'מה משתנה זה האופק שלך. בבור עמוק, האופק שלך גבוה יותר, כך שתוכל לראות קשת גשם גם כאשר שמש > 42°!']
+    : ['NOTE: The rainbow angle (42° from anti-solar point) is fixed by physics.',
+       'What changes is YOUR horizon. In a deep pit, your horizon is higher, so you could see the rainbow even when sun > 42°!'];
+  const noteLines = noteMsgs.flatMap(msg => {
+    const words = msg.split(' '), lines = [];
+    let cur = '';
+    for (const word of words) {
+      const test = cur ? cur + ' ' + word : word;
+      if (ctx.measureText(test).width > W - 12 && cur) { lines.push(cur); cur = word; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  });
+  noteLines.forEach((ln, i) => ctx.fillText(ln, W / 2, H - 6 - (noteLines.length - 1 - i) * 14));
   ctx.restore();
 
   const dropAlt = visible ? Math.max(3, (topAlt) * 0.55) : 0;
@@ -858,7 +885,7 @@ const DES_IDX_SEC = 6; // b/R ≈ sin(I_DES_SEC) ≈ 0.993, use 0.97 as close ap
 
 function drawDroplet(sunAltDeg) {
   const ctx = dCtx;
-  const W = dropCanvas.width, H = dropCanvas.height;
+  const W = +dropCanvas.dataset.lw, H = +dropCanvas.dataset.lh;
   ctx.clearRect(0, 0, W, H);
 
   ctx.fillStyle = '#0c1320';
@@ -1274,6 +1301,8 @@ function render() {
 }
 
 slider.addEventListener('input', render);
+fitCanvasDPR(sceneCanvas); fitCanvasDPR(dropCanvas);
+window.addEventListener('resize', () => { fitCanvasDPR(sceneCanvas); fitCanvasDPR(dropCanvas); render(); });
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
@@ -1299,7 +1328,7 @@ document.getElementById('advanced-btn').addEventListener('click', () => {
   render();
 });
 
-setLanguage('en');
+setLanguage('he');   // Hebrew default per repo convention
 </script>
 </body>
 </html>

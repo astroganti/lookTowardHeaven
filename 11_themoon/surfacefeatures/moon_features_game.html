@@ -808,20 +808,156 @@
             return false;
         }
 
+        // Embedded copy of moon_features.csv (file:// fallback — keep in sync)
+        const MOON_FEATURES_CSV = `id,x,y,value,difficulty
+1,709,1145,Miller,hard
+2,1260,506,Mare Crisium,easy
+3,626,143,Plato,easy
+4,655,350,Archimedes,easy
+5,713,339,Autolycus,medium
+6,709,306,Aristillus,medium
+7,557,386,Timocharis,medium
+8,564,520,Eratosthenes,medium
+9,426,658,Reinhold,hard
+10,386,698,lansberg,hard
+11,531,292,Mare Imbrium,easy
+12,401,198,Sinus Iridium,medium
+13,847,205,Eudoxus,medium
+14,825,158,Aristoteles,easy
+15,927,201,Burg,medium
+16,999,190,Hercules,medium
+17,1035,187,Atlas,medium
+18,1039,125,Endymion,easy
+19,999,325,Posidonius,medium
+20,883,372,Mares Serenitatis,easy
+21,1043,608,Mare Tranquillitatis,easy
+22,1217,379,Cleomemdes,medium
+23,1177,296,Geminus,medium
+24,1170,248,Messala,hard
+25,1253,292,Gauss,hard
+26,418,69,Pythogras,hard
+27,225,418,Aristarchus,easy
+28,804,526,Manilius,medium
+29,882,504,Menelaus,medium
+30,964,507,Plinius,medium
+31,1168,444,Macrobius,medium
+32,793,270,Montes Caucasus,medium
+33,708,214,Montes Aples,medium
+34,726,166,Valis Alpes,medium
+35,270,596,Kepler,easy
+36,270,908,Gassendi,easy
+37,1075,864,Mare Nectaris,easy
+38,1235,745,Mare Fecunditatis,easy
+39,1302,812,Langrenus,easy
+40,1250,990,Petavius,easy
+41,1287,897,Vendelinus,medium
+42,1012,827,Theophilus,easy
+43,975,856,Cyrillus,medium
+44,964,916,Caharina,medium
+45,1053,957,Fracastorius,medium
+46,1153,945,Santbech,medium
+47,1183,882,Colombo,hard
+48,1194,1042,Snellius,hard
+49,1176,1072,Stevinus,hard
+50,1027,1042,Piccolomini,medium
+51,600,1295,Calvius,easy
+52,593,1176,Tycho,easy
+53,51,764,Grimaldi,easy
+54,1009,1198,Janssen,hard
+55,1061,1153,Metius,hard
+56,1109,1116,Rheita,medium
+57,1191,1116,Vega,hard
+58,960,1257,Vlacq,hard
+59,916,1265,Hommel,hard
+60,919,1239,Pitiscus,hard
+61,919,1064,Zagut,hard
+62,927,1105,Rabvi Levi,hard
+63,860,860,Abulfeda,hard
+64,686,815,Ptolemaeus,easy
+65,752,834,Albategnius,medium
+66,734,845,Klein,hard
+67,671,860,Alphonsus,easy
+68,674,919,Arzachel,medium
+69,667,771,Herschel,medium
+70,775,741,Horrocks,hard
+71,738,648,Triesnecker,hard
+72,823,648,Agrippa,medium
+73,819,678,Godin,medium
+74,905,719,Dealmbre,hard
+75,875,585,Julius Caesar,hard
+76,452,945,Bullialdus,medium
+77,533,905,Mare Nubium,easy
+78,310,997,Mare Humorum,easy
+79,292,1187,Schickard,easy
+80,429,1254,Schiller,medium
+81,526,1231,Longomontanus,medium
+82,660,1235,Maginus,medium
+83,641,1068,Deslanders,hard
+84,700,1075,Walther,hard
+85,686,997,Purbach,medium
+86,738,1023,Werner,hard
+87,760,1061,Aliacensis,hard
+88,778,1012,Apianus,hard
+89,749,1157,Stofler,medium
+90,823,1168,Maurolycus,medium
+91,771,1239,Cuvier,medium
+92,745,1220,Licetus,hard
+93,845,1243,Baco,hard
+95,856,931,Geber,medium
+96,834,949,Abenezra,hard
+97,1072,392,Romer,medium
+98,611,959,Rupes Recta,medium
+99,408,1188,Mee,hard
+100,408,1152,Hainzel,hard
+101,557,1043,Pitatus,hard
+102,495,1083,Cichus,hard
+103,187,1043,Vieta,hard
+104,684,448,Montes Apenninus,medium
+105,53,676,Hevelius,hard
+106,56,637,Cavalerius,hard
+107,1210,724,Messier,hard
+108,1341,553,Condorcet,hard
+109,745,250,Cassini,medium
+110,1104,261,Franklin,hard
+111,1080,244,Cepheus,hard
+112,485,54,Anaximander,hard
+113,390,103,Babbage,hard
+114,414,143,Harpalus,hard
+115,379,204,Sharp,hard
+116,343,231,Mairan,hard
+117,326,140,Markov,hard
+118,348,110,Oenopides,hard
+119,471,82,J. Herschel,hard
+122,387,423,Euler,medium
+123,474,396,Lambert,medium
+124,462,586,Copenicus,easy
+125,1210,631,Taruntius,medium
+126,1322,614,Firmicus,medium
+127,655,1349,Moretus,medium
+128,446,1345,Bailly,medium
+129,542,1308,Scheiner,hard
+130,519,1176,Wilhelm,hard
+131,656,1155,Orontius,hard`;
+
         // ========== INITIALIZATION ==========
         async function init() {
             setupDarkMode();
             setupLanguage();
             setupCanvasHandlers();
 
-            // Load CSV
+            // Load CSV — fetch keeps moon_features.csv the live source over http;
+            // the embedded copy below makes the game work from file:// too (fetch is
+            // CORS-blocked there). Re-sync the embedded copy when the CSV changes.
             try {
                 const response = await fetch('moon_features.csv');
-                const csv = await response.text();
-                features = parseCSV(csv);
-                console.log(`Loaded ${features.length} features`);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                features = parseCSV(await response.text());
+                console.log(`Loaded ${features.length} features (fetched)`);
             } catch (error) {
-                console.error('Failed to load CSV:', error);
+                features = parseCSV(MOON_FEATURES_CSV);
+                console.log(`Loaded ${features.length} features (embedded fallback; fetch failed: ${error.message})`);
+            }
+            if (!features.length) {
                 alert('Failed to load moon features data');
                 return;
             }
@@ -1060,20 +1196,34 @@
             detailCanvas = document.getElementById('detailCanvas');
             const container = document.getElementById('canvasContainer');
 
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientHeight;
-            detailCanvas.width = 160;
-            detailCanvas.height = 160;
+            // render at devicePixelRatio for sharpness; all layout/pan/zoom math
+            // stays in logical (CSS px) units via dataset.lw/lh
+            const dpr = window.devicePixelRatio || 1;
+            canvas.dataset.lw = container.clientWidth;
+            canvas.dataset.lh = container.clientHeight;
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            // JS-sized canvases need their CSS size pinned to the logical size,
+            // or they display at device-pixel size on HiDPI screens
+            canvas.style.width = container.clientWidth + 'px';
+            canvas.style.height = container.clientHeight + 'px';
+            detailCanvas.dataset.lw = 160; detailCanvas.dataset.lh = 160;
+            detailCanvas.width = 160 * dpr;
+            detailCanvas.height = 160 * dpr;
+            detailCanvas.style.width = '160px';
+            detailCanvas.style.height = '160px';
 
             ctx = canvas.getContext('2d');
             detailCtx = detailCanvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            detailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
             // Reset view to fit image
             if (moonImage) {
-                const scale = Math.min(canvas.width, canvas.height) / Math.max(moonImage.width, moonImage.height);
+                const scale = Math.min((+canvas.dataset.lw), (+canvas.dataset.lh)) / Math.max(moonImage.width, moonImage.height);
                 zoomLevel = scale;
-                panX = (canvas.width - moonImage.width * scale) / 2;
-                panY = (canvas.height - moonImage.height * scale) / 2;
+                panX = ((+canvas.dataset.lw) - moonImage.width * scale) / 2;
+                panY = ((+canvas.dataset.lh) - moonImage.height * scale) / 2;
                 updateZoomInfo();
             }
         }
@@ -1082,7 +1232,7 @@
             if (!ctx || !moonImage) return;
 
             ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg');
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, (+canvas.dataset.lw), (+canvas.dataset.lh));
 
             // Draw moon image
             ctx.save();
@@ -1118,8 +1268,8 @@
         function positionDetailView(screenX, screenY) {
             const w = document.querySelector('.detail-view-wrapper');
             if (!w) return;
-            const onRight  = screenX > canvas.width  / 2;
-            const onBottom = screenY > canvas.height / 2;
+            const onRight  = screenX > (+canvas.dataset.lw)  / 2;
+            const onBottom = screenY > (+canvas.dataset.lh) / 2;
             w.style.left   = onRight  ? '10px' : 'auto';
             w.style.right  = onRight  ? 'auto' : '10px';
             w.style.top    = onBottom ? '10px' : 'auto';
@@ -1130,8 +1280,8 @@
             if (!detailCtx || !moonImage || currentQuestionIndex >= gameQuestions.length) return;
 
             const feature = gameQuestions[currentQuestionIndex];
-            const detailWidth = detailCanvas.width;
-            const detailHeight = detailCanvas.height;
+            const detailWidth = (+detailCanvas.dataset.lw);
+            const detailHeight = (+detailCanvas.dataset.lh);
 
             // Clear detail canvas
             detailCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg');
@@ -1214,10 +1364,10 @@
             document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.2));
             document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(-0.2));
             document.getElementById('resetViewBtn').addEventListener('click', () => {
-                const scale = Math.min(canvas.width, canvas.height) / Math.max(moonImage.width, moonImage.height);
+                const scale = Math.min((+canvas.dataset.lw), (+canvas.dataset.lh)) / Math.max(moonImage.width, moonImage.height);
                 zoomLevel = scale;
-                panX = (canvas.width - moonImage.width * scale) / 2;
-                panY = (canvas.height - moonImage.height * scale) / 2;
+                panX = ((+canvas.dataset.lw) - moonImage.width * scale) / 2;
+                panY = ((+canvas.dataset.lh) - moonImage.height * scale) / 2;
                 updateZoomInfo();
                 redraw();
             });

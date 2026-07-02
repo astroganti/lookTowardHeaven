@@ -359,10 +359,28 @@ function colorName(altDeg) {
 // ═══════════════════════════════════════════════════
 //  SKY PANEL
 // ═══════════════════════════════════════════════════
+// HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
+// (capped at design width) so canvas labels stay legible on phones.
+function fitCanvasDPR(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+    const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+    const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lH = Math.round(lW * ah / aw);
+    canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+    canvas.width = lW * dpr; canvas.height = lH * dpr;
+    canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fitAllCanvases() {
+    fitCanvasDPR(document.getElementById('skyCanvas'));
+    fitCanvasDPR(document.getElementById('atmoCanvas'));
+}
+
 function drawSky() {
     const canvas = document.getElementById('skyCanvas');
     const ctx    = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
+    const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
 
     const alt = getAltitude(currentTime);
     const mc  = moonColor(alt);
@@ -579,18 +597,19 @@ function drawSky() {
 function drawZoom() {
     const canvas = document.getElementById('atmoCanvas');
     const ctx    = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
+    const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
+    const k = W / 520;   // scale for design-space geometry constants
 
     const alt = getAltitude(currentTime);
     const mc  = moonColor(alt);
     const am  = Math.min(mc.am, 40);
 
     // ── Curved-Earth geometry ──
-    const barsH = 92;              // pixels reserved at bottom for comparison bars
-    const Re  = 280;               // Earth radius in screen pixels
-    const Ra  = 352;               // Atmosphere outer radius (atmosphere = 72 px thick)
+    const barsH = 92;              // pixels reserved at bottom for comparison bars (fonts unscaled)
+    const Re  = 280 * k;           // Earth radius in screen pixels
+    const Ra  = 352 * k;           // Atmosphere outer radius
     const obsX = W / 2;            // observer at horizontal centre
-    const obsY = H - barsH - 2 - 58;   // observer Y (~170 px above bars)
+    const obsY = H - barsH - 2 - 58 * k;   // observer Y above bars
     const cy  = obsY + Re;         // Earth centre, well below canvas
     const cx  = obsX;
 
@@ -702,7 +721,7 @@ function drawZoom() {
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
         ctx.moveTo(exitX, exitY);
-        ctx.lineTo(exitX - 70 * cosA, exitY - 70 * sinA);
+        ctx.lineTo(exitX - 70 * k * cosA, exitY - 70 * k * sinA);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -725,7 +744,7 @@ function drawZoom() {
         ctx.fillText(`${am.toFixed(1)}×`, midX, midY);
 
         // Altitude angle arc (between horizontal-left and the ray)
-        const arcR = 44;
+        const arcR = 44 * k;
         ctx.strokeStyle = 'rgba(255,255,200,0.45)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -954,7 +973,8 @@ function toggleDark() {
 // ═══════════════════════════════════════════════════
 //  INIT
 // ═══════════════════════════════════════════════════
-window.addEventListener('resize', render);
+window.addEventListener('resize', () => { fitAllCanvases(); render(); });
+fitAllCanvases();
 render();
 </script>
 </body>

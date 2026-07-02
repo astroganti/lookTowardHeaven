@@ -559,10 +559,14 @@
             const orbitCanvas = document.getElementById('orbitCanvas');
             const moonCanvas = document.getElementById('moonCanvas');
 
-            orbitCanvas.width = width;
-            orbitCanvas.height = height;
-            moonCanvas.width = width;
-            moonCanvas.height = height;
+            // render at devicePixelRatio for sharpness; draw code reads the logical
+            // size from dataset.lw/lh (canvas.width is now device pixels)
+            const dpr = window.devicePixelRatio || 1;
+            [orbitCanvas, moonCanvas].forEach(c => {
+                c.dataset.lw = width; c.dataset.lh = height;
+                c.width = width * dpr; c.height = height * dpr;
+                c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            });
         }
 
         function getEllipticalPosition(angle) {
@@ -600,11 +604,11 @@
             const isDark = document.body.classList.contains('dark-mode');
 
             ctx.fillStyle = isDark ? '#1a1a1a' : 'white';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, (+canvas.dataset.lw), (+canvas.dataset.lh));
 
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const scale = (canvas.width / 2 - 60) / SEMI_MAJOR_AXIS;
+            const centerX = (+canvas.dataset.lw) / 2;
+            const centerY = (+canvas.dataset.lh) / 2;
+            const scale = ((+canvas.dataset.lw) / 2 - 60) / SEMI_MAJOR_AXIS;
 
             // Major axis
             ctx.strokeStyle = isDark ? '#ff6b6b' : '#d32f2f';
@@ -683,7 +687,7 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             const vizNote = currentLanguage === 'he' ? '(צורת המסלול מוגדלת לצפייה)' : '(orbit shape exaggerated for visibility)';
-            ctx.fillText(vizNote, centerX, canvas.height - 12);
+            ctx.fillText(vizNote, centerX, (+canvas.dataset.lh) - 12);
 
             // Earth
             ctx.fillStyle = '#0066cc';
@@ -807,7 +811,7 @@
             const isDark = document.body.classList.contains('dark-mode');
 
             ctx.fillStyle = isDark ? '#1a1a1a' : 'white';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillRect(0, 0, (+canvas.dataset.lw), (+canvas.dataset.lh));
 
             const pos = getEllipticalPosition(animationState.position);
             const angularSize = getAngularSize(pos.distance);
@@ -815,11 +819,11 @@
 
             const moonImage = isDark ? animationState.moonImage : animationState.moonImageLight;
             const minSize = 60;
-            const maxSize = canvas.width * 0.6;
+            const maxSize = (+canvas.dataset.lw) * 0.6;
             const moonSize = minSize + (maxSize - minSize) * (sizeRatio - 0.85) / (1.15 - 0.85);
 
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
+            const centerX = (+canvas.dataset.lw) / 2;
+            const centerY = (+canvas.dataset.lh) / 2;
 
             if (moonImage && moonImage.complete) {
                 ctx.save();
