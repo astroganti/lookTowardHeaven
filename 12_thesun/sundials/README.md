@@ -1,1 +1,34 @@
-# SUndials
+# שעוני שמש / Sundials
+
+## Files
+
+| File | Description |
+|------|-------------|
+| `sundials.html` | **Bilingual** (Hebrew default). Interactive: four common sundial types driven by a live Sun (latitude / date / time), plus a famous-sundials gallery |
+
+## `sundials.html`
+
+Four dial types, each a separate view driven by the same Sun position
+(altitude & azimuth from latitude φ, solar declination δ from the date, and hour
+angle H from the solar time). The gnomon's shadow sweeps and lands on the hour lines.
+
+- **Equatorial** — plate parallel to the celestial equator; hour lines **evenly spaced 15°/hr**. Shows which face is lit (summer upper / winter lower).
+- **Horizontal** (garden dial, top-down) — hour-line angle `tanθ = sin φ · tan H`.
+- **Vertical** (south-facing wall, front view) — `tanθ = cos φ · tan H`; goes into shade when the Sun is behind the wall.
+- **Analemmatic** ("human sundial", top-down) — hour points on an **ellipse** (semi-minor = `a·sinφ`), a **vertical** gnomon that slides along a date scale (`y = a·cosφ·tanδ`); the shadow points from the date mark to the current hour.
+
+The gnomon of the first three is **parallel to Earth's axis** (points at the celestial
+pole, at altitude = latitude) — shown in a small side inset on each.
+
+**Controls:** latitude, date (declination), and solar-time sliders; "Run the day"
+animation; "Now"; live readouts (solar time, Sun alt/az, equation of time, shadow-live /
+in-shade badge). A note explains that a sundial shows **apparent solar time** (± the
+equation of time, longitude and DST).
+
+**Famous-sundials gallery** (click to match its type + latitude): Samrat Yantra at
+Jantar Mantar, Jaipur (equatorial, world's largest) · Tower of the Winds, Athens
+(ancient vertical) · **Zoharei Chama synagogue, Jerusalem** (vertical wall dial) ·
+Sundial Bridge, Redding CA (modern) · human/analemmatic sundials in parks.
+
+Cross-links to `../sunriseandsunset/sunrise-sunset-eot.html` (equation of time & analemma).
+Dark + light (print) themes, adaptive `fitCanvasDPR`, mobile-ready.
