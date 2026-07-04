@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תנועה אחורית של כוכב פנימי — כוכב חמה ונוגה</title>
+<style>
+  :root {
+    --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
+    --card-bg:#f8f9fa; --card-bdr:#dee2e6;
+    --accent:#3498db; --btn-bg:#2c3e50; --btn-txt:#ffffff; --note:#6c757d;
+    --canv-bg:#eef2f7; --glow:none;
+    --pro-c:#1f9d57;  --retro-c:#c0392b;  --sun-c:#e67e22;
+  }
+  body.dark {
+    --bg:#0b0f19; --text:#e0f7fa; --heading:#ffffff;
+    --card-bg:#131b2a; --card-bdr:#2a4a6a;
+    --accent:#00e5ff; --btn-bg:#00e5ff; --btn-txt:#0b0f19; --note:#7fb8d0;
+    --canv-bg:#0b1220; --glow:0 0 18px rgba(0,180,220,.28);
+    --pro-c:#3fd98a;  --retro-c:#ff6b6b;  --sun-c:#ffd54a;
+  }
+  * { box-sizing:border-box; }
+  body {
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+    line-height:1.6; margin:0; padding:18px; font-size:1.27rem;
+    transition:background .4s,color .4s;
+  }
+  header { text-align:center; margin-bottom:18px; padding-bottom:14px;
+           border-bottom:2px solid var(--card-bdr); }
+  h1 { color:var(--heading); font-size:clamp(1.55rem,4vw,2.3rem); margin:0 0 8px; }
+  .subtitle { color:var(--note); font-size:clamp(1.05rem,2vw,1.14rem); margin:0 0 12px; }
+  .btn-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; align-items:center; }
+  .ctrl-btn { background:var(--btn-bg); color:var(--btn-txt); border:none;
+              padding:9px 18px; font-size:18px; font-weight:bold; border-radius:22px;
+              cursor:pointer; transition:all .2s; white-space:nowrap; box-shadow:var(--glow); }
+  .ctrl-btn:hover { opacity:.9; transform:scale(1.04); }
+  .ctrl-btn.sec { background:transparent; color:var(--text); border:2px solid var(--card-bdr); box-shadow:none; }
+  .ctrl-btn.sec:hover { border-color:var(--accent); color:var(--accent); }
+  #planetBtn { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+  #planetBtn:hover { background:var(--accent); color:var(--btn-txt); }
+
+  #wrap { max-width:1180px; margin:0 auto; }
+
+  /* Status banner */
+  .status { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .status-card { flex:1 1 300px; min-width:0; background:var(--card-bg);
+                 border:1px solid var(--card-bdr); border-radius:12px; padding:11px 16px; }
+  .status-card .lbl { font-size:1.02rem; color:var(--note); margin-bottom:3px; }
+  .status-card .val { font-size:1.3rem; font-weight:bold; }
+  .status-card .sub { font-size:1.0rem; color:var(--note); margin-top:2px; }
+  .val.pro   { color:var(--pro-c); }
+  .val.retro { color:var(--retro-c); }
+  .event-tag { display:inline-block; margin-top:5px; font-size:1.0rem; font-weight:bold;
+               padding:2px 12px; border-radius:12px; background:var(--card-bdr); color:var(--heading); }
+
+  /* Canvas grid */
+  .grid2 { display:flex; gap:16px; align-items:stretch; margin-bottom:14px; }
+  .col { display:flex; flex-direction:column; min-width:0; }
+  .col.orr { flex:1 1 46%; }
+  .col.sky { flex:1 1 54%; }
+  .panel-lbl { text-align:center; font-size:1.04rem; color:var(--note); font-weight:600; margin-bottom:5px; }
+  .cw { background:var(--canv-bg); border-radius:12px; border:1px solid var(--card-bdr); overflow:hidden; }
+  .cw canvas { display:block; width:100%; height:auto; }
+
+  /* Rate breakdown box */
+  .ratebox { background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px;
+             padding:12px 18px; margin-bottom:14px; }
+  .ratebox h3 { color:var(--accent); font-size:1.14rem; margin:0 0 8px; }
+  .ratetab { width:100%; border-collapse:collapse; font-size:1.1rem;
+             font-variant-numeric:tabular-nums; }
+  .ratetab td { padding:4px 8px; }
+  .ratetab td.num { text-align:end; font-weight:bold; white-space:nowrap; }
+  .ratetab td.desc { color:var(--note); font-size:.98rem; }
+  .ratetab tr.total td { border-top:2px solid var(--card-bdr); padding-top:7px; }
+  .ratetab .num.pro   { color:var(--pro-c); }
+  .ratetab .num.retro { color:var(--retro-c); }
+  .ratetab .num.sun   { color:var(--sun-c); }
+
+  /* Timeline */
+  .tlwrap { margin-bottom:14px; }
+  .cw.tl canvas { width:100%; height:auto; }
+
+  /* Controls */
+  #controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;
+              background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px;
+              padding:13px 16px; margin-bottom:16px; }
+  .speed-wrap { display:flex; align-items:center; gap:8px; font-size:1.04rem; color:var(--note); flex-wrap:wrap; }
+  input[type=range] { width:120px; max-width:150px; min-width:0; cursor:pointer; accent-color:var(--accent); }
+
+  /* Explanation */
+  #expl { background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px;
+          padding:18px 22px; font-size:1.12rem; line-height:1.75; }
+  #expl h2 { color:var(--accent); font-size:clamp(1.24rem,2.5vw,1.42rem); margin:0 0 10px; }
+  #expl p  { margin:0 0 11px; }
+  #expl ul { margin:8px 0 11px; padding-inline-start:22px; }
+  #expl li { margin-bottom:6px; }
+  #expl strong { color:var(--heading); }
+  .pro-word   { color:var(--pro-c);   font-weight:bold; }
+  .retro-word { color:var(--retro-c); font-weight:bold; }
+
+  footer { text-align:center; margin-top:30px; padding-top:14px;
+           border-top:1px solid var(--card-bdr); font-size:1.0rem; color:var(--note); }
+  footer a { color:var(--accent); }
+
+  @media (max-width:720px) {
+    body { padding:.75rem; }
+    .grid2 { flex-direction:column; }
+    .col.orr, .col.sky { width:100%; max-width:100%; }
+    input[type=range] { width:100%; max-width:200px; }
+    .ratebox { padding:12px 14px; }
+    .ratetab { font-size:1.02rem; }
+    .ratetab td { padding:4px 4px; }
+    .ratetab td.num { font-size:1.0rem; }
+    .ratetab td.desc { display:none; }   /* keep the three rates + verdict; drop helper text on narrow screens */
+    #expl { padding:16px 16px; }
+  }
+</style>
+</head>
+<body class="dark">
+
+<header>
+  <h1 id="mainTitle"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="btn-row">
+    <button class="ctrl-btn" id="planetBtn" onclick="togglePlanet()"></button>
+    <button class="ctrl-btn sec" id="themeBtn" onclick="toggleTheme()"></button>
+    <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()"></button>
+  </div>
+</header>
+
+<div id="wrap">
+
+  <div class="status">
+    <div class="status-card">
+      <div class="lbl" id="sunRelLbl"></div>
+      <div class="val" id="sunRelVal"></div>
+      <div class="sub" id="sunRelSub"></div>
+    </div>
+    <div class="status-card">
+      <div class="lbl" id="starRelLbl"></div>
+      <div class="val" id="starRelVal"></div>
+      <div class="sub"><span class="event-tag" id="eventTag"></span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="col orr">
+      <div class="panel-lbl" id="orrLbl"></div>
+      <div class="cw"><canvas id="orrCanvas" width="560" height="560"></canvas></div>
+    </div>
+    <div class="col sky">
+      <div class="panel-lbl" id="skyLbl"></div>
+      <div class="cw"><canvas id="skyCanvas" width="640" height="560"></canvas></div>
+    </div>
+  </div>
+
+  <div class="ratebox">
+    <h3 id="rateTitle"></h3>
+    <table class="ratetab">
+      <tr><td id="rateSunLbl"></td><td class="num sun" id="rateSunVal"></td><td class="desc" id="rateSunDesc"></td></tr>
+      <tr><td id="rateRelLbl"></td><td class="num" id="rateRelVal"></td><td class="desc" id="rateRelDesc"></td></tr>
+      <tr class="total"><td id="rateTotLbl"></td><td class="num" id="rateTotVal"></td><td class="desc" id="rateTotDesc"></td></tr>
+    </table>
+  </div>
+
+  <div class="tlwrap">
+    <div class="panel-lbl" id="tlLbl"></div>
+    <div class="cw tl"><canvas id="tlCanvas" width="900" height="210"></canvas></div>
+  </div>
+
+  <div id="controls">
+    <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
+    <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()"></button>
+    <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()"></button>
+    <button class="ctrl-btn sec" id="jumpBtn" onclick="jumpToRetro()"></button>
+    <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()"></button>
+    <div class="speed-wrap">
+      <span id="speedLblText"></span>
+      <input type="range" id="speedSlider" min="0" max="100" value="45" oninput="onSpeed()">
+      <span id="speedLbl"></span>
+    </div>
+  </div>
+
+  <div id="expl">
+    <h2 id="explTitle"></h2>
+    <div id="explBody"></div>
+  </div>
+
+</div>
+
+<footer>
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════════
+   SCOPE
+   Coplanar circular-orbit model, Kepler-consistent periods.
+   Sun at origin, Earth & inferior planet on circular orbits.
+   The physics of interest — geocentric longitude, elongation and
+   the star-relative rate — are exact for this model. A small
+   ecliptic-latitude term (from each planet's real inclination) is
+   added ONLY to open the sky-strip loop for legibility.
+══════════════════════════════════════════════════════════════════ */
+
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+
+const EARTH = { a:1.0, T:365.25 };
+
+const PLANETS = {
+  merc: { key:'merc', a:0.387, T:87.969,  incl:7.0*D2R,  node:0.9,
+          color:'#4da8ff', rgb:[110,180,255] },
+  venus:{ key:'venus',a:0.723, T:224.701, incl:3.39*D2R, node:2.2,
+          color:'#f0a828', rgb:[240,168,40] },
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   TRANSLATIONS
+══════════════════════════════════════════════════════════════════ */
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:'תנועה אחורית של כוכב פנימי',
+    subtitle:'מדוע כוכב חמה ונוגה הופכים לאחוריים דווקא ליד השמש — ולא בקצות התנועה',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    langBtn:'English',
+    planetMerc:'☿ כוכב חמה', planetVenus:'♀ נוגה',   // shows CURRENT planet; click to switch
+    switchTo:p=>`↔ ${p}`,
+    play:'⏸ עצור', pause:'▶ הפעל',
+    stepBack:'◄◄ צעד', stepFwd:'צעד ►►',
+    jump:'⏩ אל הרטרוגרד הבא', reset:'↺ אתחול',
+    speedLbl:'מהירות:',
+    // status
+    sunRelLbl:'ביחס לשמש',
+    starRelLbl:'ביחס לכוכבים',
+    evening:'כוכב ערב (ממזרח לשמש)', morning:'כוכב בוקר (ממערב לשמש)', nearSun:'קרוב מאוד לשמש',
+    approaching:'מתקרב אל השמש', receding:'מתרחק מהשמש',
+    elongTxt:(d,side)=>`מרחק זוויתי ${d}° ${side}`,
+    east:'מזרחה', west:'מערבה',
+    pro:'תנועה קדימה (פרוגרד ⟶)', retro:'תנועה אחורית (רטרוגרד ⟵)',
+    // events
+    ev_gtE:'מרחק זוויתי מזרחי מרבי', ev_gtW:'מרחק זוויתי מערבי מרבי',
+    ev_ic:'התקבצות תחתונה', ev_sc:'התקבצות עליונה',
+    ev_st:'נקודת עצירה', ev_none:'—',
+    // rate box
+    rateTitle:'התנועה על רקע הכוכבים = תנועת השמש + תנועה יחסית לשמש',
+    rateSunLbl:'השמש על רקע הכוכבים', rateSunDesc:'תמיד מזרחה, קצב קבוע',
+    rateRelLbl:p=>`${p} ביחס לשמש`, rateRelDesc:'שינוי המרחק הזוויתי',
+    rateTotLbl:p=>`${p} על רקע הכוכבים`,
+    perDay:v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(2)}°/יום`,
+    verdictPro:'⟶ פרוגרד', verdictRetro:'⟵ רטרוגרד',
+    // panels
+    orrLbl:'מבט־על — מסלולי כדור הארץ והכוכב סביב השמש',
+    skyLbl:'המסלול הנראה על רקע הכוכבים (השמש נעה מזרחה בהתמדה)',
+    tlLbl:'מחזור סינודי אחד — היכן מתהפך הכיוון',
+    // canvas words
+    c_sun:'שמש', c_earth:'כדור הארץ', c_stars:'כוכבים רחוקים',
+    c_east:'מזרח ◄', c_west:'► מערב', c_ecliptic:'המלקה',
+    c_sunMark:'☀ שמש', c_retro:'⟵ אחורית', c_toSun:'אל השמש',
+    tl_evening:'ערב ▸', tl_morning:'◂ בוקר',
+    tl_gtE:'מזרח מרבי', tl_gtW:'מערב מרבי', tl_ic:'התקבצות תחתונה', tl_sc:'התקבצות עליונה',
+    tl_gtE_s:'מזרח', tl_gtW_s:'מערב', tl_ic_s:'תחתונה', tl_sc_s:'עליונה',
+    tl_legend:'ירוק = קדימה · אדום = אחורית (בין נקודות העצירה)',
+    tl_legend_s:'ירוק = קדימה · אדום = אחורית',
+    // explanation
+    explTitle:'למה כוכב פנימי הופך לאחורי — וזה מבלבל',
+    footLink:'הבט נא השמיימה — גדי איידלהייט',
+    explBody:`
+      <p>כשאנחנו אומרים שכוכב לכת נע <span class="retro-word">אחורנית (רטרוגרד)</span>, הכוונה
+      לתנועה שלו <strong>על רקע הכוכבים הקבועים</strong> — לא ביחס לשמש. זה בדיוק מה שמבלבל
+      אצל כוכב פנימי כמו כוכב חמה או נוגה.</p>
+      <p>הכלל פשוט:</p>
+      <ul>
+        <li><strong>תנועה על רקע הכוכבים = תנועת השמש (מזרחה, כ־+1°/יום) + תנועת הכוכב ביחס לשמש.</strong></li>
+        <li>ב<strong>מרחק הזוויתי המזרחי המרבי</strong> (כוכב ערב) הכוכב מתחיל לחזור אל השמש.
+        אבל הוא עדיין <span class="pro-word">מתקדם קדימה</span> על רקע הכוכבים — כי החזרה שלו
+        אל השמש איטית יותר מ־1°/יום שהשמש עצמה נעה מזרחה.</li>
+        <li>רק כשהוא <strong>צולל אל השמש מהר מספיק</strong> — קרוב ל<strong>התקבצות התחתונה</strong> —
+        התנועה המערבית שלו גוברת על תנועת השמש, והוא נראה נע <span class="retro-word">אחורנית</span>.</li>
+        <li>הוא נשאר אחורי עד <strong>כמה ימים אחרי</strong> ההתקבצות התחתונה, ואז חוזר
+        <span class="pro-word">קדימה</span> — עדיין לפני שהגיע למרחק הזוויתי המערבי המרבי (כוכב בוקר).</li>
+      </ul>
+      <p>לכן <strong>שתי נקודות העצירה</strong> (שבהן הכיוון מתהפך) אינן בקצות התנועה אלא
+      <strong>בין המרחק הזוויתי המרבי לבין ההתקבצות התחתונה</strong> — הקטע האחורי עוטף את
+      ההתקבצות התחתונה, בדיוק כשהכוכב קרוב מאוד לשמש בשמים וקשה לצפייה.</p>
+      <p><strong>לעומת כוכב חיצוני (מאדים):</strong> שם הרטרוגרד קורה ב<strong>ניגוד</strong> —
+      מול השמש, באמצע הלילה. כאן, בכוכב פנימי, הוא קורה דווקא <strong>ליד השמש</strong>.</p>
+      <p style="color:var(--note);font-size:1.0rem">מודל מסלולים מעגליים ומישוריים; ההיסט האנכי
+      בפס השמיים מוגזם מעט (לפי נטיית המסלול האמיתית) כדי שהלולאה תיראה. במציאות אקסצנטריות
+      המסלול של כוכב חמה משנה את המרחק הזוויתי המרבי בין כ־18° ל־28°.</p>`,
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:'Retrograde Motion of an Inner Planet',
+    subtitle:'Why Mercury and Venus go retrograde near the Sun — not at the ends of their swing',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    langBtn:'עברית',
+    planetMerc:'☿ Mercury', planetVenus:'♀ Venus',
+    switchTo:p=>`↔ ${p}`,
+    play:'⏸ Pause', pause:'▶ Play',
+    stepBack:'◄◄ Step', stepFwd:'Step ►►',
+    jump:'⏩ To next retrograde', reset:'↺ Reset',
+    speedLbl:'Speed:',
+    sunRelLbl:'Relative to the Sun',
+    starRelLbl:'Relative to the stars',
+    evening:'Evening star (east of Sun)', morning:'Morning star (west of Sun)', nearSun:'Very close to the Sun',
+    approaching:'approaching the Sun', receding:'moving away from the Sun',
+    elongTxt:(d,side)=>`Elongation ${d}° ${side}`,
+    east:'east', west:'west',
+    pro:'Prograde (direct ⟶)', retro:'Retrograde (backward ⟵)',
+    ev_gtE:'Greatest eastern elongation', ev_gtW:'Greatest western elongation',
+    ev_ic:'Inferior conjunction', ev_sc:'Superior conjunction',
+    ev_st:'Stationary point', ev_none:'—',
+    rateTitle:'Motion against the stars = Sun’s motion + motion relative to the Sun',
+    rateSunLbl:'Sun against the stars', rateSunDesc:'always eastward, constant',
+    rateRelLbl:p=>`${p} relative to Sun`, rateRelDesc:'rate of elongation change',
+    rateTotLbl:p=>`${p} against the stars`,
+    perDay:v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(2)}°/day`,
+    verdictPro:'⟶ prograde', verdictRetro:'⟵ retrograde',
+    orrLbl:'Top view — Earth and planet orbiting the Sun',
+    skyLbl:'Apparent path against the stars (the Sun drifts steadily east)',
+    tlLbl:'One synodic cycle — where the direction reverses',
+    c_sun:'Sun', c_earth:'Earth', c_stars:'Distant stars',
+    c_east:'East ◄', c_west:'► West', c_ecliptic:'Ecliptic',
+    c_sunMark:'☀ Sun', c_retro:'⟵ retrograde', c_toSun:'to the Sun',
+    tl_evening:'evening ▸', tl_morning:'◂ morning',
+    tl_gtE:'E max elong.', tl_gtW:'W max elong.', tl_ic:'Inferior conj.', tl_sc:'Superior conj.',
+    tl_gtE_s:'E-max', tl_gtW_s:'W-max', tl_ic_s:'inf. conj', tl_sc_s:'sup. conj',
+    tl_legend:'green = direct · red = retrograde (between the stationary points)',
+    tl_legend_s:'green = direct · red = retrograde',
+    explTitle:'Why an inner planet goes retrograde — and why it confuses people',
+    footLink:'Look Toward Heaven — Gadi Eidelheit',
+    explBody:`
+      <p>When we say a planet moves <span class="retro-word">retrograde</span>, we mean its motion
+      <strong>against the fixed stars</strong> — not relative to the Sun. That is exactly what
+      confuses people for an inner planet like Mercury or Venus.</p>
+      <p>The rule is simple:</p>
+      <ul>
+        <li><strong>Motion against the stars = the Sun’s motion (eastward, ~+1°/day) + the planet’s motion relative to the Sun.</strong></li>
+        <li>At <strong>greatest eastern elongation</strong> (evening star) the planet starts heading
+        back toward the Sun. Yet it is still moving <span class="pro-word">prograde</span> against the
+        stars — because its return toward the Sun is slower than the +1°/day the Sun itself drifts east.</li>
+        <li>Only when it <strong>dives toward the Sun fast enough</strong> — near
+        <strong>inferior conjunction</strong> — does its westward motion beat the Sun’s, and it
+        appears to move <span class="retro-word">backward</span>.</li>
+        <li>It stays retrograde until <strong>a few days after</strong> inferior conjunction, then
+        turns <span class="pro-word">prograde</span> again — still before reaching greatest western
+        elongation (morning star).</li>
+      </ul>
+      <p>So the <strong>two stationary points</strong> (where the direction reverses) are not at the
+      ends of the swing but <strong>between greatest elongation and inferior conjunction</strong> —
+      the retrograde arc wraps around inferior conjunction, exactly when the planet is closest to the
+      Sun in the sky and hardest to see.</p>
+      <p><strong>Compare an outer planet (Mars):</strong> there retrograde happens at
+      <strong>opposition</strong> — opposite the Sun, in the middle of the night. For an inner planet
+      it happens right <strong>next to the Sun</strong>.</p>
+      <p style="color:var(--note);font-size:1.0rem">Circular, coplanar orbit model; the vertical offset
+      in the sky strip is slightly exaggerated (from each planet’s real inclination) so the loop is
+      visible. In reality Mercury’s orbital eccentricity makes its maximum elongation vary from
+      ~18° to ~28°.</p>`,
+  },
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════════ */
+let currentLang = 'he';
+let P = PLANETS.merc;
+let EV = null;                 // event times for current planet
+let simTime = 0;              // days
+let playing = true;
+let sliderVal = 45;
+let speedFactor = 10;         // days / sec, from slider
+
+const TRAIL_MAX = 5000;
+let trail = [];               // {t, lon, sunLon, beta, isRetro, elong, dist}
+let prevSunRaw=null, unwLon=0, unwSun=0;
+let dLonSmooth=0, isRetro=false, wasRetro=false;
+
+/* sky-strip view smoothing */
+let skyCenter=null, skyView=null;
+
+/* ══════════════════════════════════════════════════════════════════
+   ORBITAL MECHANICS  (exact for the model)
+══════════════════════════════════════════════════════════════════ */
+function bodyPos(a,Tp,t) { const A = 2*Math.PI*t/Tp; return { x:a*Math.cos(A), y:a*Math.sin(A), A }; }
+function wrapPi(x){ while(x> Math.PI)x-=2*Math.PI; while(x<-Math.PI)x+=2*Math.PI; return x; }
+
+/* Geocentric quantities at absolute time t (planet = active planet P) */
+function sample(t) {
+  const e = bodyPos(EARTH.a, EARTH.T, t);
+  const p = bodyPos(P.a,     P.T,     t);
+  const sunLon    = Math.atan2(-e.y, -e.x);              // Earth -> Sun
+  const lon       = Math.atan2(p.y-e.y, p.x-e.x);        // Earth -> planet
+  const elong     = wrapPi(lon - sunLon) * R2D;          // + = east
+  const dx=p.x-e.x, dy=p.y-e.y;
+  const dist      = Math.hypot(dx, dy);
+  // apparent ecliptic latitude from real inclination (schematic, opens the loop)
+  const z    = P.a * Math.sin(P.incl) * Math.sin(p.A - P.node);
+  const beta = Math.atan2(z, dist) * R2D;                // degrees
+  return { e, p, sunLon, lon, elong, dist, beta };
+}
+
+/* Star-relative & Sun-relative rates (°/day) via central difference — frame-rate independent */
+function rates(t) {
+  const d = 0.05;
+  const a = sample(t-d), b = sample(t+d);
+  const starRate = wrapPi(b.lon    - a.lon)    * R2D / (2*d);
+  const sunRate  = wrapPi(b.sunLon - a.sunLon) * R2D / (2*d);
+  return { starRate, sunRate, relRate: starRate - sunRate };
+}
+
+/* ── Event scan over one synodic cycle (t=0 is an inferior conjunction) ── */
+function computeEvents(planet) {
+  const savedP = P; P = planet;
+  const S = 1 / (1/planet.T - 1/EARTH.T);
+  const N = 6000, dt = S/N;
+  let gtE={v:-1e9,t:0}, gtW={v:1e9,t:0};
+  let cross=[];             // starRate sign changes
+  let prevSR=rates(1e-4).starRate;
+  for (let i=1;i<=N;i++){
+    const t=i*dt;
+    const s=sample(t), r=rates(t);
+    if (s.elong>gtE.v) gtE={v:s.elong,t};
+    if (s.elong<gtW.v) gtW={v:s.elong,t};
+    if (prevSR<0 && r.starRate>=0) cross.push({t,to:'pro'});
+    if (prevSR>0 && r.starRate<=0) cross.push({t,to:'retro'});
+    prevSR=r.starRate;
+  }
+  // c1 = retro→pro just after IC ; c2 = pro→retro just before next IC
+  const c1 = (cross.find(c=>c.to==='pro')||{t:S*0.1}).t;
+  const c2 = (cross.slice().reverse().find(c=>c.to==='retro')||{t:S*0.9}).t;
+  P = savedP;
+  // superior conjunction is exactly half a synodic cycle after inferior conjunction (t=0)
+  return { S, gtE:gtE.t, gtW:gtW.t, sc:S/2, c1, c2, maxElong:gtE.v };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SIM STEPPING  (deterministic; trail rebuilt from t=0)
+══════════════════════════════════════════════════════════════════ */
+function pushSample(t) {
+  const s = sample(t);
+  // Unwrap the Sun's longitude, then tie the planet to it via the (small, never-wrapping)
+  // elongation. Unwrapping the two independently splits them by 2π at inferior conjunction,
+  // where atan2 returns +π for the planet (dy=+0) but −π for the Sun (dy=−0, signed zero).
+  const elongRad = wrapPi(s.lon - s.sunLon);
+  if (prevSunRaw===null){ unwSun=s.sunLon; }
+  else { unwSun += wrapPi(s.sunLon-prevSunRaw); }
+  prevSunRaw=s.sunLon;
+  unwLon = unwSun + elongRad;
+
+  if (trail.length){
+    const dl = unwLon - trail[trail.length-1].lon;
+    dLonSmooth = dLonSmooth*0.85 + dl*0.15;
+    wasRetro=isRetro; isRetro = dLonSmooth < -1e-9;
+  }
+  trail.push({ t, lon:unwLon, sunLon:unwSun, beta:s.beta, isRetro, elong:s.elong, dist:s.dist });
+  if (trail.length>TRAIL_MAX) trail.shift();
+}
+
+function resetTrailState(){ trail=[]; prevSunRaw=null; unwLon=0; unwSun=0;
+  dLonSmooth=0; isRetro=false; wasRetro=false; skyCenter=null; skyView=null; }
+
+function rebuildTo(target){
+  resetTrailState();
+  const step = EV.S/900;                         // ~900 samples across a cycle
+  let t=0; pushSample(0);
+  while (t < target-1e-9){ t=Math.min(target, t+step); pushSample(t); }
+  simTime=target;
+}
+
+function advance(dtDays){
+  const step = EV.S/900;
+  let remaining=dtDays;
+  while (remaining>1e-9){
+    const s=Math.min(step, remaining);
+    simTime+=s; remaining-=s;
+    pushSample(simTime);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   HIDPI CANVAS
+══════════════════════════════════════════════════════════════════ */
+const orr=document.getElementById('orrCanvas');
+const sky=document.getElementById('skyCanvas');
+const tl =document.getElementById('tlCanvas');
+const CANVASES=[orr,sky,tl];
+
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function fitAll(){ CANVASES.forEach(fitCanvasDPR); }
+window.addEventListener('resize',()=>{ fitAll(); drawAll(); });
+
+function isDark(){ return document.body.classList.contains('dark'); }
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+
+/* ── fixed background stars (in longitude, for the sky strip) ── */
+const SKY_STARS=(()=>{ const a=[]; for(let i=0;i<220;i++)
+  a.push({ lon:(Math.random()-0.5)*Math.PI*10, yFrac:0.06+Math.random()*0.88, r:0.6+Math.random()*1.6 });
+  return a; })();
+const RING_STARS=(()=>{ const a=[]; for(let i=0;i<30;i++)
+  a.push({ a:(i/30)*Math.PI*2+0.05, j:(Math.random()-0.5)*0.05 }); return a; })();
+
+/* ══════════════════════════════════════════════════════════════════
+   DRAW: HELIOCENTRIC ORRERY
+══════════════════════════════════════════════════════════════════ */
+function drawOrrery(){
+  const ctx=orr.getContext('2d');
+  const W=+orr.dataset.lw, H=+orr.dataset.lh, k=W/560;
+  const cx=W/2, cy=H/2, dk=isDark(), L=T[currentLang];
+  const s=W*0.30;                 // px per AU (Earth orbit radius)
+  const bgR=W*0.455;
+  const st=sample(simTime);
+
+  const BG   = dk?'#060c18':'#eef2f7';
+  const orbitC=dk?'rgba(150,175,220,.22)':'rgba(70,95,120,.22)';
+  const earthC=dk?'#4fc3f7':'#2980b9';
+  const sunC = dk?'#ffd54a':'#e67e22';
+  const starC=dk?'rgba(200,215,255,.5)':'rgba(80,100,135,.45)';
+  const losC = dk?'rgba(255,225,90,.85)':'rgba(180,130,0,.85)';
+  const pColor=P.color;
+
+  ctx.clearRect(0,0,W,H); ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+  // star ring
+  ctx.beginPath(); ctx.arc(cx,cy,bgR,0,7); ctx.strokeStyle=dk?'rgba(80,120,170,.14)':'rgba(60,85,115,.1)';
+  ctx.lineWidth=1.5; ctx.setLineDash([3,7]); ctx.stroke(); ctx.setLineDash([]);
+  RING_STARS.forEach(r=>{ const a=r.a+r.j, R=bgR+r.j*W*0.04;
+    ctx.beginPath(); ctx.arc(cx+Math.cos(a)*R, cy-Math.sin(a)*R, 1.8*k,0,7); ctx.fillStyle=starC; ctx.fill(); });
+
+  // orbit rings
+  [EARTH.a, P.a].forEach(r=>{ ctx.beginPath(); ctx.arc(cx,cy,r*s,0,7); ctx.strokeStyle=orbitC; ctx.lineWidth=1.5; ctx.stroke(); });
+
+  const ex=cx+st.e.x*s, ey=cy-st.e.y*s;
+  const px=cx+st.p.x*s, py=cy-st.p.y*s;
+
+  // markers on the planet orbit: greatest E/W elongation & inferior conjunction
+  function orbitMark(tEv,label,col){
+    const q=bodyPos(P.a,P.T,tEv);
+    const mx=cx+q.x*s, my=cy-q.y*s;
+    ctx.beginPath(); ctx.arc(mx,my,3.5*k,0,7); ctx.fillStyle=col; ctx.fill();
+  }
+  const mkC = dk?'rgba(200,215,255,.45)':'rgba(90,110,140,.5)';
+  // relative to the current inferior conjunction: nearest IC at multiple of S
+  const icT = Math.round(simTime/EV.S)*EV.S;
+  orbitMark(icT, 'ic', dk?'rgba(255,140,140,.7)':'rgba(180,40,40,.6)');
+  orbitMark(icT-EV.S+EV.gtE,'gtE',mkC);
+  orbitMark(icT+EV.gtW,'gtW',mkC);
+
+  // line of sight Earth -> planet, extended to star ring
+  {
+    const dx=px-ex, dy=py-ey, len=Math.hypot(dx,dy), ux=dx/len, uy=dy/len;
+    const bx=ex-cx, by=ey-cy;
+    const B=2*(bx*ux+by*uy), C=bx*bx+by*by-bgR*bgR, D=B*B-4*C;
+    let qx=px+ux*40*k, qy=py+uy*40*k;
+    if(D>=0){ const tt=Math.max((-B+Math.sqrt(D))/2,(-B-Math.sqrt(D))/2); qx=ex+tt*ux; qy=ey+tt*uy; }
+    ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(qx,qy);
+    ctx.strokeStyle=losC; ctx.lineWidth=1.6; ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(qx,qy,4.5*k,0,7); ctx.fillStyle=losC; ctx.fill();
+  }
+  // Earth -> Sun line
+  ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(cx,cy);
+  ctx.strokeStyle=dk?'rgba(255,210,60,.5)':'rgba(180,120,0,.5)'; ctx.lineWidth=1.6; ctx.setLineDash([6,4]); ctx.stroke(); ctx.setLineDash([]);
+
+  // elongation arc at Earth
+  const sunA=Math.atan2((cy)-ey,(cx)-ex);
+  const plA =Math.atan2(py-ey,px-ex);
+  ctx.beginPath(); ctx.arc(ex,ey,30*k,Math.min(sunA,plA),Math.max(sunA,plA));
+  ctx.strokeStyle=pColor; ctx.lineWidth=2.4; ctx.stroke();
+
+  // Sun
+  const g=ctx.createRadialGradient(cx,cy,3*k,cx,cy,20*k);
+  g.addColorStop(0,dk?'rgba(255,210,0,.4)':'rgba(230,126,34,.32)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.arc(cx,cy,20*k,0,7); ctx.fillStyle=g; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,9*k,0,7); ctx.fillStyle=sunC; ctx.fill();
+
+  // Earth & planet
+  ctx.beginPath(); ctx.arc(ex,ey,7*k,0,7); ctx.fillStyle=earthC; ctx.fill();
+  ctx.beginPath(); ctx.arc(px,py,6*k,0,7); ctx.fillStyle=pColor; ctx.fill();
+
+  // labels
+  ctx.font=`bold ${16}px 'Segoe UI',sans-serif`; ctx.textAlign='center';
+  ctx.fillStyle=sunC; ctx.fillText(L.c_sun, cx, cy+24*k);
+  ctx.fillStyle=earthC; ctx.textAlign=ex>cx?'left':'right';
+  ctx.fillText(L.c_earth, ex+(ex>cx?15*k:-15*k), ey+(ey>cy?18*k:-10*k));
+  ctx.fillStyle=pColor; ctx.textAlign=px>cx?'left':'right';
+  ctx.fillText(currentPlanetName(), px+(px>cx?14*k:-14*k), py+(py>cy?16*k:-10*k));
+  ctx.fillStyle=starC; ctx.font='14px sans-serif'; ctx.textAlign='center';
+  ctx.fillText(L.c_stars, cx, cy-bgR+16*k);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   DRAW: SKY STRIP  (apparent path against the stars)
+══════════════════════════════════════════════════════════════════ */
+function drawSky(){
+  const ctx=sky.getContext('2d');
+  const W=+sky.dataset.lw, H=+sky.dataset.lh, k=W/640;
+  const dk=isDark(), L=T[currentLang];
+  const BG=dk?'#02060f':'#edf3fc';
+  const starC=dk?'rgba(215,225,255,.6)':'rgba(55,75,115,.45)';
+  const axisC=dk?'rgba(130,160,200,.2)':'rgba(75,95,125,.2)';
+  const lblC =dk?'#8fb4c8':'#4a6880';
+  const proC =cssVar('--pro-c'), retroC=cssVar('--retro-c'), sunC=cssVar('--sun-c');
+
+  ctx.clearRect(0,0,W,H); ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+  if(trail.length<2){ return; }
+  const last=trail[trail.length-1];
+
+  // view: follow planet longitude; narrow during retrograde
+  const targetView = isRetro ? (P.maxElong*1.4*D2R) : (P.maxElong*2.6*D2R);
+  const targetCenter = last.lon;
+  if(skyView===null) skyView=targetView; if(skyCenter===null) skyCenter=targetCenter;
+  skyView   += (targetView-skyView)*0.05;
+  skyCenter += (targetCenter-skyCenter)*0.06;
+
+  const midY=H*0.5, betaScale=H*0.32/Math.max(4, P.maxElong*0.5);
+  const lonToX = lon => W/2 - (lon-skyCenter)/skyView*(W*0.46);   // east on left
+  const toY    = beta => midY - beta*betaScale;
+
+  // ecliptic guide line
+  ctx.beginPath(); ctx.moveTo(0,midY); ctx.lineTo(W,midY); ctx.strokeStyle=axisC; ctx.lineWidth=1; ctx.stroke();
+
+  // stars
+  SKY_STARS.forEach(s=>{ const x=lonToX(s.lon); if(x<-5||x>W+5)return;
+    ctx.beginPath(); ctx.arc(x, s.yFrac*H, s.r,0,7); ctx.fillStyle=starC; ctx.fill(); });
+
+  // planet trail
+  ctx.shadowBlur=0;
+  for(let i=1;i<trail.length;i++){
+    const p0=trail[i-1], p1=trail[i];
+    if(Math.abs(p1.lon-p0.lon)>0.3) continue;
+    const x0=lonToX(p0.lon), x1=lonToX(p1.lon);
+    if((x0<-10&&x1<-10)||(x0>W+10&&x1>W+10)) continue;
+    const y0=toY(p0.beta), y1=toY(p1.beta);
+    const frac=i/trail.length, alpha=0.12+frac*0.85;
+    if(p1.isRetro){ ctx.strokeStyle=hexA(retroC,alpha); ctx.lineWidth=5*k; ctx.shadowBlur=8; ctx.shadowColor=hexA(retroC,.6); }
+    else          { ctx.strokeStyle=hexA(proC,alpha);  ctx.lineWidth=2.6*k; ctx.shadowBlur=0; }
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+
+  // Sun marker (steadily drifting east)
+  const sunX=lonToX(last.sunLon);
+  if(sunX>=-20&&sunX<=W+20){
+    const gg=ctx.createRadialGradient(sunX,midY,2,sunX,midY,20*k);
+    gg.addColorStop(0,hexA(sunC,.5)); gg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath(); ctx.arc(sunX,midY,20*k,0,7); ctx.fillStyle=gg; ctx.fill();
+    ctx.beginPath(); ctx.arc(sunX,midY,8*k,0,7); ctx.fillStyle=sunC; ctx.fill();
+    ctx.fillStyle=sunC; ctx.font=`bold 15px 'Segoe UI',sans-serif`; ctx.textAlign='center';
+    ctx.fillText(L.c_sunMark, sunX, midY-16*k);
+    // small east arrow on the Sun
+    ctx.strokeStyle=sunC; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(sunX-24*k,midY+16*k); ctx.lineTo(sunX-6*k,midY+16*k); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sunX-6*k,midY+16*k); ctx.lineTo(sunX-12*k,midY+12*k);
+    ctx.lineTo(sunX-12*k,midY+20*k); ctx.closePath(); ctx.fillStyle=sunC; ctx.fill();
+  }
+
+  // planet dot
+  const pColor=P.color, pdX=lonToX(last.lon), pdY=toY(last.beta);
+  ctx.beginPath(); ctx.arc(pdX,pdY,8*k,0,7); ctx.fillStyle=pColor; ctx.fill();
+  ctx.fillStyle=pColor; ctx.font=`bold 15px 'Segoe UI',sans-serif`; ctx.textAlign='center';
+  ctx.fillText(currentPlanetName(), pdX, pdY+22*k);
+
+  if(isRetro){
+    ctx.fillStyle=retroC; ctx.font=`bold ${Math.max(15,Math.round(H*0.06))}px 'Segoe UI',sans-serif`;
+    ctx.textAlign='center'; ctx.fillText(L.c_retro, pdX, pdY-18*k);
+  }
+
+  // E/W labels + ecliptic
+  ctx.fillStyle=lblC; ctx.font='15px sans-serif';
+  ctx.textAlign='right'; ctx.fillText(L.c_east, W-10*k, H-10*k);
+  ctx.textAlign='left';  ctx.fillText(L.c_west, 10*k, H-10*k);
+  ctx.fillStyle=axisC; ctx.font='13px sans-serif'; ctx.textAlign='left';
+  ctx.fillText(L.c_ecliptic, 8*k, midY-6*k);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   DRAW: CYCLE TIMELINE
+══════════════════════════════════════════════════════════════════ */
+function drawTimeline(){
+  const ctx=tl.getContext('2d');
+  const W=+tl.dataset.lw, H=+tl.dataset.lh, k=W/1000;
+  const dk=isDark(), L=T[currentLang];
+  const proC=cssVar('--pro-c'), retroC=cssVar('--retro-c'), sunC=cssVar('--sun-c');
+  const txtC=dk?'#c8dcea':'#3a5068', noteC=dk?'#7fb8d0':'#6c757d';
+  ctx.clearRect(0,0,W,H); ctx.fillStyle=dk?'#0b1220':'#f2f5fa'; ctx.fillRect(0,0,W,H);
+
+  const narrow = W < 560;
+  const fs = narrow ? 11 : 13;
+  const barY=H*0.52, barH=17*k, x0=54*k, x1=W-54*k, barW=x1-x0;
+  const S=EV.S;
+  // cycle coordinate u in [0,1), u=0 at greatest EASTERN elongation (evening)
+  const uOf = t => { let u=((t-EV.gtE)/S)%1; if(u<0)u+=1; return u; };
+  const u_enter = uOf(EV.c2);          // pro -> retro (before IC)
+  const u_icv   = uOf(Math.round((EV.gtE)/S+1)*S); // inferior conjunction position
+  const u_exit  = uOf(EV.S + EV.c1);   // retro -> pro (after IC)
+  const u_gtW   = uOf(EV.S + EV.gtW);  // greatest western elongation (morning)
+  const u_sc    = uOf(EV.S + EV.sc);   // superior conjunction
+  const uX = u => x0 + u*barW;
+
+  // top legend (explains colours & the stationary points)
+  // NB: use absolute 'left'/'right' — 'start'/'end' follow the inherited RTL direction on Hebrew pages
+  ctx.font=`${fs}px 'Segoe UI',sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
+  const legY=16*k, sqr=11*k; let lx=x0;
+  ctx.fillStyle=hexA(proC,.85); ctx.fillRect(lx,legY-sqr/2,sqr,sqr); lx+=sqr+4*k;
+  const legText=narrow?L.tl_legend_s:L.tl_legend;
+  ctx.fillStyle=noteC; ctx.fillText(legText, lx, legY);
+
+  // base prograde bar + retrograde segment
+  ctx.fillStyle=hexA(proC,.55); ctx.fillRect(x0,barY-barH/2,barW,barH);
+  ctx.fillStyle=hexA(retroC,.9);
+  ctx.fillRect(uX(u_enter),barY-barH/2,(u_exit-u_enter)*barW,barH);
+
+  // event ticks with labels (above/below stagger, spread events only)
+  function tick(u,label,col,above,align){
+    const x=uX(u);
+    ctx.strokeStyle=col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x,barY-barH/2-5*k); ctx.lineTo(x,barY+barH/2+5*k); ctx.stroke();
+    if(!label) return;
+    ctx.fillStyle=col; ctx.font=`bold ${fs}px 'Segoe UI',sans-serif`;
+    ctx.textAlign=align||'center'; ctx.textBaseline=above?'bottom':'top';
+    const tx = align==='left'?x-2*k : align==='right'?x+2*k : x;
+    ctx.fillText(label, tx, above?barY-barH/2-8*k:barY+barH/2+8*k);
+  }
+  const stC=dk?'#ffd54a':'#b8860b';
+  const Lg = narrow ? {gtE:L.tl_gtE_s,gtW:L.tl_gtW_s,ic:L.tl_ic_s,sc:L.tl_sc_s}
+                    : {gtE:L.tl_gtE,  gtW:L.tl_gtW,  ic:L.tl_ic,  sc:L.tl_sc};
+  // stationary points — ticks only (band edges = reversal points, per legend)
+  tick(u_enter,null,stC,false);
+  tick(u_exit, null,stC,false);
+  // labelled, well-separated events: gtE (above-left), gtW (above), IC (below), SC (below)
+  tick(0,     Lg.gtE, txtC,  true,  'left');
+  tick(u_gtW, Lg.gtW, txtC,  true,  'center');
+  tick(u_icv, Lg.ic,  retroC,false, 'center');
+  tick(u_sc,  Lg.sc,  noteC, false, 'center');
+
+  // current position marker
+  const uc=uOf(simTime), mx=uX(uc);
+  ctx.fillStyle=P.color;
+  ctx.beginPath(); ctx.moveTo(mx,barY-barH/2-1*k); ctx.lineTo(mx-7*k,barY-barH/2-12*k);
+  ctx.lineTo(mx+7*k,barY-barH/2-12*k); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx,barY,barH/2+3*k,0,7); ctx.strokeStyle=P.color; ctx.lineWidth=2.5; ctx.stroke();
+
+  // evening/morning captions at the very bottom corners
+  ctx.font=`${fs}px 'Segoe UI',sans-serif`; ctx.fillStyle=noteC; ctx.textBaseline='bottom';
+  ctx.textAlign='left';  ctx.fillText(L.tl_evening, x0, H-6*k);
+  ctx.textAlign='right'; ctx.fillText(L.tl_morning, x1, H-6*k);
+  ctx.textBaseline='alphabetic';
+}
+
+/* small helper: apply alpha to a hex/computed colour */
+function hexA(c,a){
+  c=c.trim();
+  if(c.startsWith('#')){ let h=c.slice(1); if(h.length===3)h=h.split('').map(x=>x+x).join('');
+    const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+    return `rgba(${r},${g},${b},${a})`; }
+  if(c.startsWith('rgb')){ return c.replace(/rgba?\(([^)]+)\)/,(m,p)=>{ const n=p.split(',').slice(0,3).join(','); return `rgba(${n},${a})`; }); }
+  return c;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TEXT / STATUS UPDATE
+══════════════════════════════════════════════════════════════════ */
+function currentPlanetName(){ const L=T[currentLang]; return P.key==='merc'?L.planetMerc.replace(/^[^ ]+ /,''):L.planetVenus.replace(/^[^ ]+ /,''); }
+
+function updateStatus(){
+  const L=T[currentLang];
+  const st=sample(simTime), r=rates(simTime);
+  const pname=currentPlanetName();
+
+  // Sun-relation card
+  const absE=Math.abs(st.elong);
+  let sunVal, sunSub;
+  if(absE<2){ sunVal=L.nearSun; }
+  else if(st.elong>0){ sunVal=L.evening; } else { sunVal=L.morning; }
+  const side = st.elong>=0?L.east:L.west;
+  const trend = r.relRate<0 ? L.approaching : L.receding;   // elong shrinking = approaching Sun
+  sunSub = `${L.elongTxt(absE.toFixed(1), side)} · ${trend}`;
+  document.getElementById('sunRelVal').textContent=sunVal;
+  document.getElementById('sunRelVal').className='val';
+  document.getElementById('sunRelSub').textContent=sunSub;
+
+  // Star-relation card
+  const retroNow=r.starRate<0;
+  const starV=document.getElementById('starRelVal');
+  starV.textContent = retroNow?L.retro:L.pro;
+  starV.className = 'val '+(retroNow?'retro':'pro');
+
+  // event tag (near an event within a small window)
+  document.getElementById('eventTag').textContent = nearestEvent(r);
+
+  // rate box
+  document.getElementById('rateSunVal').textContent=L.perDay(r.sunRate);
+  const relEl=document.getElementById('rateRelVal');
+  relEl.textContent=L.perDay(r.relRate);
+  relEl.className='num '+(r.relRate>=0?'pro':'retro');
+  const totEl=document.getElementById('rateTotVal');
+  totEl.textContent=`${L.perDay(r.starRate)}   ${retroNow?L.verdictRetro:L.verdictPro}`;
+  totEl.className='num '+(retroNow?'retro':'pro');
+  document.getElementById('rateRelLbl').textContent=L.rateRelLbl(pname);
+  document.getElementById('rateTotLbl').textContent=L.rateTotLbl(pname);
+}
+
+function nearestEvent(r){
+  const L=T[currentLang], S=EV.S;
+  const frac = ((simTime%S)+S)%S;   // 0 at IC
+  const near = (a,b)=>Math.abs(a-b)<S*0.012;
+  const st=sample(simTime);
+  if(near(frac,0)||near(frac,S)) return L.ev_ic;
+  if(near(frac,EV.sc)) return L.ev_sc;
+  if(Math.abs(st.elong-EV.maxElong)<0.4 && st.elong>0) return L.ev_gtE;
+  if(Math.abs(st.elong+EV.maxElong)<0.4 && st.elong<0) return L.ev_gtW;
+  if(Math.abs(r.starRate)<0.03) return L.ev_st;
+  return L.ev_none;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   DRAW ALL
+══════════════════════════════════════════════════════════════════ */
+function drawAll(){ drawOrrery(); drawSky(); drawTimeline(); updateStatus(); }
+
+/* ══════════════════════════════════════════════════════════════════
+   CONTROLS
+══════════════════════════════════════════════════════════════════ */
+function togglePlay(){ playing=!playing; document.getElementById('playBtn').textContent=playing?T[currentLang].play:T[currentLang].pause; }
+function stepFwd(){ playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause; advance(EV.S*0.02); }
+function stepBack(){ playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause; rebuildTo(Math.max(0,simTime-EV.S*0.02)); }
+function jumpToRetro(){
+  playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause;
+  // next onset of retrograde = next (multiple of S) + c2 - S  i.e. c2 within the cycle before an IC
+  const nextIC=Math.ceil((simTime+EV.S*0.001)/EV.S)*EV.S;
+  const target=nextIC - (EV.S - EV.c2) - EV.S*0.02;   // just before entering retrograde
+  rebuildTo(Math.max(0,target));
+}
+function resetSim(){ initPlanet(P.key); playing=true; document.getElementById('playBtn').textContent=T[currentLang].play; }
+function onSpeed(){ sliderVal=+document.getElementById('speedSlider').value;
+  speedFactor=Math.pow(10, sliderVal/33);   // ~1..1000 days/sec
+  document.getElementById('speedLbl').textContent = speedFactor<1?`×${speedFactor.toFixed(1)}`:speedFactor<100?`×${Math.round(speedFactor)}`:`×${Math.round(speedFactor)}`;
+}
+function togglePlanet(){ initPlanet(P.key==='merc'?'venus':'merc'); }
+function toggleTheme(){ document.body.classList.toggle('dark'); applyLang(currentLang); }
+function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
+
+/* ══════════════════════════════════════════════════════════════════
+   PLANET / LANGUAGE SETUP
+══════════════════════════════════════════════════════════════════ */
+function initPlanet(key){
+  P=PLANETS[key];
+  EV=computeEvents(P);
+  P.maxElong=EV.maxElong;
+  rebuildTo(EV.gtE);            // start the story at greatest eastern elongation
+  applyLang(currentLang);
+}
+
+function applyLang(lang){
+  currentLang=lang; const L=T[lang], dk=isDark();
+  document.documentElement.lang=L.lang; document.documentElement.dir=L.dir;
+  document.title=L.title;
+  const set=(id,txt)=>{const e=document.getElementById(id); if(e)e.textContent=txt;};
+  set('mainTitle',L.title); set('subtitle',L.subtitle);
+  set('planetBtn', P.key==='merc'?T[lang].switchTo(T[lang].planetVenus):T[lang].switchTo(T[lang].planetMerc));
+  set('themeBtn', dk?L.themeLight:L.themeDark);
+  set('langBtn',L.langBtn);
+  set('playBtn', playing?L.play:L.pause);
+  set('stepBackBtn',L.stepBack); set('stepFwdBtn',L.stepFwd);
+  set('jumpBtn',L.jump); set('resetBtn',L.reset);
+  set('speedLblText',L.speedLbl);
+  set('sunRelLbl',L.sunRelLbl); set('starRelLbl',L.starRelLbl);
+  set('orrLbl',L.orrLbl); set('skyLbl',L.skyLbl); set('tlLbl',L.tlLbl);
+  set('rateTitle',L.rateTitle);
+  set('rateSunLbl',L.rateSunLbl); set('rateSunDesc',L.rateSunDesc);
+  set('rateRelDesc',L.rateRelDesc);
+  set('explTitle',L.explTitle);
+  document.getElementById('explBody').innerHTML=L.explBody;
+  set('footLink',L.footLink);
+  onSpeed();
+  updateStatus();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MAIN LOOP
+══════════════════════════════════════════════════════════════════ */
+let lastTS=null;
+function loop(ts){
+  if(lastTS!==null && playing){
+    const dt=(ts-lastTS)/1000;
+    // auto-slow around retrograde so the reversal is watchable
+    const factor = isRetro ? 0.25 : 1.0;
+    advance(speedFactor*dt*factor);
+  }
+  lastTS=ts;
+  drawAll();
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════════ */
+fitAll();
+initPlanet('merc');
+onSpeed();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
