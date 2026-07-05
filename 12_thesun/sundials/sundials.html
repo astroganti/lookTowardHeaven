@@ -59,6 +59,8 @@
   .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)); gap:10px; margin-bottom:16px; }
   .gcard { background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px; padding:11px 13px; cursor:pointer; transition:all .2s; text-align:start; }
   .gcard:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .gcard .gphoto { width:100%; height:150px; object-fit:cover; border-radius:8px; display:block; margin-bottom:4px; }
+  .gcard .gcredit { color:var(--note); font-size:.8rem; line-height:1.3; margin-bottom:6px; text-align:end; }
   .gcard .gname { font-weight:bold; color:var(--heading); font-size:1.08rem; }
   .gcard .gtype { color:var(--accent); font-size:.97rem; margin:3px 0; }
   .gcard .gdesc { color:var(--note); font-size:.95rem; line-height:1.45; }
@@ -249,6 +251,16 @@ const T = {
       <a href="../sunriseandsunset/sunrise-sunset-eot.html">equation of time & analemma</a>.</p>`,
   },
 };
+
+/* ── gallery photos (downloaded from Wikimedia Commons; all CC0 / public domain).
+   Order matches T.*.gallery. pos = object-position crop focus for the card. ── */
+const PHOTOS = [
+  { src:'img/jaipur-samrat-yantra.jpg',    by:'Mustang Joe',                          lic:{he:'CC0',        en:'CC0'},           pos:'center' },
+  { src:'img/athens-tower-of-winds.jpg',   by:'Jebulon',                              lic:{he:'CC0',        en:'CC0'},           pos:'center 32%' },
+  { src:'img/jerusalem-zoharei-chama.jpg', by:'Ely1',                                 lic:{he:'נחלת הכלל',  en:'public domain'}, pos:'center 55%' },
+  { src:'img/redding-sundial-bridge.jpg',  by:'Carol M. Highsmith / Library of Congress', lic:{he:'נחלת הכלל', en:'public domain'}, pos:'center 45%' },
+  { src:'img/analemmatic-bexhill.jpg',     by:'Poliphilo',                            lic:{he:'CC0',        en:'CC0'},           pos:'center 72%' },
+];
 
 /* ══════════════════════════════════════════════════════════════════
    STATE
@@ -528,8 +540,11 @@ function buildTabs(){ const L=T[currentLang], t=document.getElementById('tabs');
   L.tabs.forEach((name,i)=>{ const b=document.createElement('button'); b.className='tab'+(i===mode?' active':'');
     b.textContent=name; b.onclick=()=>setMode(i); t.appendChild(b); }); }
 function buildGallery(){ const L=T[currentLang], gal=document.getElementById('gallery'); gal.innerHTML='';
-  L.gallery.forEach(o=>{ const d=document.createElement('div'); d.className='gcard'; d.onclick=()=>jumpTo(o);
-    d.innerHTML=`<div class="gname">${o.n}</div><div class="gtype">${o.ty}</div><div class="gdesc">${o.d}</div>`;
+  L.gallery.forEach((o,i)=>{ const d=document.createElement('div'); d.className='gcard'; d.onclick=()=>jumpTo(o);
+    const ph=PHOTOS[i], cred=(currentLang==='he'?'צילום: ':'Photo: ')+ph.by+' · '+ph.lic[currentLang];
+    d.innerHTML=`<img class="gphoto" src="${ph.src}" alt="${o.n}" loading="lazy" style="object-position:${ph.pos}">`+
+      `<div class="gcredit">${cred}</div>`+
+      `<div class="gname">${o.n}</div><div class="gtype">${o.ty}</div><div class="gdesc">${o.d}</div>`;
     gal.appendChild(d); }); }
 function applyLang(lang){
   currentLang=lang; const L=T[lang], dk=isDark();
