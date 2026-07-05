@@ -32,3 +32,18 @@ Sundial Bridge, Redding CA (modern) · human/analemmatic sundials in parks.
 
 Cross-links to `../sunriseandsunset/sunrise-sunset-eot.html` (equation of time & analemma).
 Dark + light (print) themes, adaptive `fitCanvasDPR`, mobile-ready.
+
+## Photo credits (`img/`)
+
+Gallery photos downloaded from Wikimedia Commons — all **CC0 or public domain**
+(credited in-card as good practice):
+
+| File | Subject | Author | License | Source |
+|------|---------|--------|---------|--------|
+| `jaipur-samrat-yantra.jpg` | Vrihat Samrat Yantra, Jantar Mantar, Jaipur | Mustang Joe | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Vrihat_Samrat_Yantra,_Jantar_Mantar,_Jaipur_(54358376655).jpg) |
+| `athens-tower-of-winds.jpg` | Tower of the Winds, Roman Agora, Athens | Jebulon | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Tower_of_the_Winds,_Roman_Agora,_Athens,_Greece.jpg) |
+| `jerusalem-zoharei-chama.jpg` | Zoharei Chama sundial, Jaffa Rd, Jerusalem | Ely1 | Public domain (PD-self) | [Commons](https://commons.wikimedia.org/wiki/File:Sundial_in_jerusalem.jpg) |
+| `redding-sundial-bridge.jpg` | Sundial Bridge, Turtle Bay, Redding CA | Carol M. Highsmith / Library of Congress | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:The_Sundial_Bridge,_which_crosses_the_Sacramento_River_at_Turtle_Bay_in_the_heart_of_Redding,_California_LCCN2013630844.tif) |
+| `analemmatic-bexhill.jpg` | Analemmatic "human" sundial, Bexhill-on-Sea | Poliphilo | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Bexhill_sundial,_June_2021.jpg) |
+
+Images resized to 800 px width for the web.
