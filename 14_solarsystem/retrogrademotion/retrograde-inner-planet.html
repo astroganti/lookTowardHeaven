@@ -599,7 +599,7 @@ function drawOrrery(){
   ctx.fillText(L.c_earth, ex+(ex>cx?15*k:-15*k), ey+(ey>cy?18*k:-10*k));
   ctx.fillStyle=pColor; ctx.textAlign=px>cx?'left':'right';
   ctx.fillText(currentPlanetName(), px+(px>cx?14*k:-14*k), py+(py>cy?16*k:-10*k));
-  ctx.fillStyle=starC; ctx.font='14px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle=starC; ctx.font='15px sans-serif'; ctx.textAlign='center';
   ctx.fillText(L.c_stars, cx, cy-bgR+16*k);
 }
 
@@ -685,7 +685,7 @@ function drawSky(){
   ctx.fillStyle=lblC; ctx.font='15px sans-serif';
   ctx.textAlign='right'; ctx.fillText(L.c_east, W-10*k, H-10*k);
   ctx.textAlign='left';  ctx.fillText(L.c_west, 10*k, H-10*k);
-  ctx.fillStyle=axisC; ctx.font='13px sans-serif'; ctx.textAlign='left';
+  ctx.fillStyle=axisC; ctx.font='15px sans-serif'; ctx.textAlign='left';
   ctx.fillText(L.c_ecliptic, 8*k, midY-6*k);
 }
 
@@ -701,7 +701,7 @@ function drawTimeline(){
   ctx.clearRect(0,0,W,H); ctx.fillStyle=dk?'#0b1220':'#f2f5fa'; ctx.fillRect(0,0,W,H);
 
   const narrow = W < 560;
-  const fs = narrow ? 11 : 13;
+  const fs = narrow ? 12 : 15;
   const barY=H*0.52, barH=17*k, x0=54*k, x1=W-54*k, barW=x1-x0;
   const S=EV.S;
   // cycle coordinate u in [0,1), u=0 at greatest EASTERN elongation (evening)
@@ -789,7 +789,8 @@ function updateStatus(){
   if(absE<2){ sunVal=L.nearSun; }
   else if(st.elong>0){ sunVal=L.evening; } else { sunVal=L.morning; }
   const side = st.elong>=0?L.east:L.west;
-  const trend = r.relRate<0 ? L.approaching : L.receding;   // elong shrinking = approaching Sun
+  // approaching = |elongation| shrinking: east side when elong falls, west side when it rises
+  const trend = (st.elong>=0 ? r.relRate<0 : r.relRate>0) ? L.approaching : L.receding;
   sunSub = `${L.elongTxt(absE.toFixed(1), side)} · ${trend}`;
   document.getElementById('sunRelVal').textContent=sunVal;
   document.getElementById('sunRelVal').className='val';
@@ -898,7 +899,9 @@ function applyLang(lang){
 let lastTS=null;
 function loop(ts){
   if(lastTS!==null && playing){
-    const dt=(ts-lastTS)/1000;
+    // clamp dt: rAF pauses in hidden tabs — an unclamped catch-up at ×1000 speed
+    // would push millions of trail samples in one frame and freeze the page
+    const dt=Math.min((ts-lastTS)/1000, 0.25);
     // auto-slow around retrograde so the reversal is watchable
     const factor = isRetro ? 0.25 : 1.0;
     advance(speedFactor*dt*factor);

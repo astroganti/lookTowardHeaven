@@ -36,7 +36,7 @@
 
   .tabs { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
   .tab { background:transparent; color:var(--text); border:2px solid var(--card-bdr); border-radius:20px;
-         padding:8px 16px; font-size:17px; font-weight:bold; cursor:pointer; transition:all .2s; }
+         padding:8px 16px; font-size:18px; font-weight:bold; cursor:pointer; transition:all .2s; }
   .tab:hover { border-color:var(--accent); }
   .tab.active { background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
 
@@ -280,6 +280,7 @@ function Hnow(){ return 15*(tmin/60-12); }
 
 /* ── shared: draw the "gnomon points at the pole" side inset ── */
 function drawPoleInset(ctx,x,y,w,h){
+  if(w<110) return;                                  // phones: box too small to be legible
   const dk=isDark(), ink=cssv('--dial-ink'), line=cssv('--dial-line');
   ctx.save(); ctx.translate(x,y);
   ctx.strokeStyle=line; ctx.lineWidth=1; ctx.globalAlpha=.9;
@@ -290,7 +291,7 @@ function drawPoleInset(ctx,x,y,w,h){
   // style pointing to pole at altitude = latitude
   ctx.strokeStyle=cssv('--gnomon'); ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx+L*Math.cos(f), gy-L*Math.sin(f)); ctx.stroke();
-  ctx.fillStyle=ink; ctx.font='11px sans-serif'; ctx.textAlign='left';
+  ctx.fillStyle=ink; ctx.font='13px sans-serif'; ctx.textAlign='left';
   ctx.fillText(T[currentLang].lang==='he'?'אל הקוטב':'to pole', gx+L*Math.cos(f)-4, gy-L*Math.sin(f)-4);
   // latitude arc
   ctx.strokeStyle=ink; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(gx,gy,20,-f,0); ctx.stroke();
@@ -303,7 +304,7 @@ function polar(cx,cy,r,angDeg){ const a=angDeg*D2R; return [cx+r*Math.sin(a), cy
 
 /* small "north" tag placed in a free corner (avoids colliding with the noon "12" label) */
 function northTag(ctx,x,y,s){
-  ctx.fillStyle=cssv('--dial-ink'); ctx.font=`bold ${Math.round(14*s)}px sans-serif`;
+  ctx.fillStyle=cssv('--dial-ink'); ctx.font=`bold ${Math.round(Math.max(13,14*s))}px sans-serif`;
   ctx.textAlign='left'; ctx.textBaseline='top';
   ctx.fillText('↑ '+(currentLang==='he'?'צפון':'N'), x, y);
 }
@@ -332,19 +333,19 @@ function drawEquatorial(ctx,W,H,s){
   // plate
   ctx.strokeStyle=line; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
   ctx.fillStyle=isDark()?'rgba(240,192,64,.05)':'rgba(184,134,11,.06)'; ctx.fill();
-  // hour spokes — evenly spaced 15°
-  ctx.font=`bold ${Math.round(15*s)}px 'Segoe UI',sans-serif`;
+  // hour spokes — evenly spaced 15°  (fonts floored: must stay legible on phones)
+  ctx.font=`bold ${Math.round(Math.max(13,15*s))}px 'Segoe UI',sans-serif`;
   for(const HD of HOURS){
     const up=sun(lat,d,HD).alt>0; if(!up) continue;
     const [x2,y2]=polar(cx,cy,R,HD);
     ctx.strokeStyle=line; ctx.lineWidth=1.4; ctx.globalAlpha=.85;
     ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x2,y2); ctx.stroke(); ctx.globalAlpha=1;
-    const [lx,ly]=polar(cx,cy,R+16*s,HD);
+    const [lx,ly]=polar(cx,cy,R+Math.max(12,16*s),HD);
     ctx.fillStyle=ink; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(String(12+HD/15), lx, ly);
   }
-  // shadow (continuous H)
-  const HD=Hnow(), lit=sun(lat,d,HD).alt>0;
+  // shadow (continuous H) — none near the equinox, when the Sun lies in the plate's plane
+  const HD=Hnow(), lit=sun(lat,d,HD).alt>0 && Math.abs(d)>=0.5;
   if(lit){
     const [sx,sy]=polar(cx,cy,R,HD);
     ctx.strokeStyle=cssv('--shadow'); ctx.lineWidth=7*s; ctx.lineCap='round';
@@ -353,13 +354,15 @@ function drawEquatorial(ctx,W,H,s){
   // gnomon rod head + centre
   ctx.fillStyle=cssv('--gnomon'); ctx.beginPath(); ctx.arc(cx,cy,6*s,0,7); ctx.fill();
   // note about which face is lit
-  ctx.fillStyle=ink; ctx.font=`${Math.round(14*s)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle=ink; ctx.font=`${Math.round(Math.max(12,14*s))}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='top';
   const face = Math.abs(d)<0.5 ? (currentLang==='he'?'שוויון — השמש במישור הלוח':'equinox — Sun in the plate\'s plane')
     : d>0 ? (currentLang==='he'?'קיץ — הפאה העליונה מוארת':'summer — upper face lit')
           : (currentLang==='he'?'חורף — הפאה התחתונה מוארת':'winter — lower face lit');
-  ctx.fillText(face, cx, cy+R+30*s);
-  ctx.fillStyle=ink; ctx.font=`${Math.round(13*s)}px sans-serif`;
-  ctx.fillText(currentLang==='he'?'מרווח אחיד: 15° לשעה':'even spacing: 15° per hour', cx, cy+R+50*s);
+  ctx.fillText(face, cx, cy+R+Math.max(20,30*s));
+  if(s>=0.7){                                        // second line only when it has room
+    ctx.fillStyle=ink; ctx.font=`${Math.round(Math.max(12,13*s))}px sans-serif`;
+    ctx.fillText(currentLang==='he'?'מרווח אחיד: 15° לשעה':'even spacing: 15° per hour', cx, cy+R+50*s);
+  }
   drawPoleInset(ctx, 14*s, 14*s, 150*s, 92*s);
 }
 
@@ -370,10 +373,10 @@ function drawHorizontal(ctx,W,H,s){
   const line=cssv('--dial-line'), ink=cssv('--dial-ink'), d=decl(day);
   // plate rectangle
   ctx.strokeStyle=line; ctx.lineWidth=2;
-  ctx.strokeRect(cx-R*1.15, cy-R*1.05, R*2.3, R*1.45);
+  ctx.strokeRect(cx-R*1.15, cy-R*1.05, R*2.3, R*1.80);
   northTag(ctx, cx-R*1.15+8*s, cy-R*1.05+6*s, s);
   // hour lines
-  ctx.font=`bold ${Math.round(15*s)}px 'Segoe UI',sans-serif`;
+  ctx.font=`bold ${Math.round(Math.max(13,15*s))}px 'Segoe UI',sans-serif`;
   for(const HD of HOURS){
     if(sun(lat,d,HD).alt<=0) continue;
     const th=angHorizontal(lat,HD)*D2R;                 // from noon(north) line
@@ -382,7 +385,7 @@ function drawHorizontal(ctx,W,H,s){
     ctx.strokeStyle=line; ctx.lineWidth=1.4; ctx.globalAlpha=.85;
     ctx.beginPath(); ctx.moveTo(root[0],root[1]); ctx.lineTo(x2,y2); ctx.stroke(); ctx.globalAlpha=1;
     ctx.fillStyle=ink; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(String(12+HD/15), root[0]+dir[0]*(L+15*s), root[1]+dir[1]*(L+15*s));
+    ctx.fillText(String(12+HD/15), root[0]+dir[0]*(L+Math.max(11,15*s)), root[1]+dir[1]*(L+Math.max(11,15*s)));
   }
   // style (gnomon) drawn along the noon line, rising to the north — schematic triangle
   ctx.fillStyle=isDark()?'rgba(202,162,74,.35)':'rgba(138,109,59,.3)';
@@ -403,7 +406,7 @@ function drawVertical(ctx,W,H,s){
   const cx=W/2, cy=H*0.30, R=Math.min(W,H)*0.44, dk=isDark();
   const root=[cx,cy], line=cssv('--dial-line'), ink=cssv('--dial-ink'), d=decl(day);
   ctx.strokeStyle=line; ctx.lineWidth=2; ctx.strokeRect(cx-R*1.1, cy-R*0.18, R*2.2, R*1.35);
-  ctx.font=`bold ${Math.round(15*s)}px 'Segoe UI',sans-serif`;
+  ctx.font=`bold ${Math.round(Math.max(13,15*s))}px 'Segoe UI',sans-serif`;
   let anyLit=false;
   for(const HD of HOURS){
     const S=sun(lat,d,HD); if(S.alt<=0 || Math.abs(S.azS)>=90) continue;   // wall lit only when Sun in front
@@ -413,7 +416,7 @@ function drawVertical(ctx,W,H,s){
     ctx.strokeStyle=line; ctx.lineWidth=1.4; ctx.globalAlpha=.85;
     ctx.beginPath(); ctx.moveTo(root[0],root[1]); ctx.lineTo(x2,y2); ctx.stroke(); ctx.globalAlpha=1;
     ctx.fillStyle=ink; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(String(12+HD/15), root[0]+dir[0]*(L+15*s), root[1]+dir[1]*(L+15*s));
+    ctx.fillText(String(12+HD/15), root[0]+dir[0]*(L+Math.max(11,15*s)), root[1]+dir[1]*(L+Math.max(11,15*s)));
   }
   // style: points outward+down (schematic)
   ctx.fillStyle=isDark()?'rgba(202,162,74,.35)':'rgba(138,109,59,.3)';
@@ -427,10 +430,10 @@ function drawVertical(ctx,W,H,s){
     ctx.strokeStyle=cssv('--shadow'); ctx.lineWidth=7*s; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(root[0],root[1]); ctx.lineTo(root[0]+dir[0]*R*1.0, root[1]+dir[1]*R*1.0); ctx.stroke(); ctx.lineCap='butt';
   } else {
-    ctx.fillStyle=ink; ctx.font=`${Math.round(15*s)}px sans-serif`; ctx.textBaseline='middle';
+    ctx.fillStyle=ink; ctx.font=`${Math.round(Math.max(13,15*s))}px sans-serif`; ctx.textBaseline='middle';
     ctx.fillText(currentLang==='he'?'הקיר בצל — השמש מאחוריו':'wall in shade — Sun is behind it', cx, cy+R*0.55);
   }
-  ctx.fillStyle=ink; ctx.font=`${Math.round(13*s)}px sans-serif`; ctx.textBaseline='top';
+  ctx.fillStyle=ink; ctx.font=`${Math.round(Math.max(12,13*s))}px sans-serif`; ctx.textBaseline='top';
   ctx.fillText(currentLang==='he'?'קיר הפונה דרומה':'south-facing wall', cx, cy+R*1.2);
   drawPoleInset(ctx, W-164*s, H-106*s, 150*s, 92*s);
 }
@@ -444,14 +447,14 @@ function drawAnalemmatic(ctx,W,H,s){
   ctx.strokeStyle=line; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(cx,cy,a,b,0,0,7); ctx.stroke();
   northTag(ctx, 16*s, 14*s, s);
   // hour points
-  ctx.font=`bold ${Math.round(14*s)}px 'Segoe UI',sans-serif`;
+  ctx.font=`bold ${Math.round(Math.max(13,14*s))}px 'Segoe UI',sans-serif`;
   for(const HD of HOURS){
     if(sun(lat,d,HD).alt<=0) continue;
     const Hh=HD*D2R, x=cx+a*Math.sin(Hh), y=cy-b*Math.cos(Hh);
     ctx.fillStyle=cssv('--gnomon'); ctx.beginPath(); ctx.arc(x,y,3.5*s,0,7); ctx.fill();
     ctx.fillStyle=ink; ctx.textAlign='center'; ctx.textBaseline='middle';
     const [ox,oy]=[Math.sin(Hh), -Math.cos(Hh)];
-    ctx.fillText(String(12+HD/15), x+ox*15*s, y+oy*15*s);
+    ctx.fillText(String(12+HD/15), x+ox*Math.max(11,15*s), y+oy*Math.max(11,15*s));
   }
   // date scale along N–S; gnomon slides on it
   const ygMax=a*Math.cos(f)*Math.tan(23.44*D2R);
@@ -476,7 +479,7 @@ function drawAnalemmatic(ctx,W,H,s){
   }
   ctx.fillStyle=cssv('--sun-c'); ctx.beginPath(); ctx.arc(gx,gy,6*s,0,7); ctx.fill();
   ctx.strokeStyle=cssv('--gnomon'); ctx.lineWidth=2; ctx.stroke();
-  ctx.fillStyle=ink; ctx.font=`${Math.round(13*s)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle=ink; ctx.font=`${Math.round(Math.max(12,13*s))}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.fillText(currentLang==='he'?'עומדים על סימן התאריך — הצל מצביע על השעה':'stand on the date mark — the shadow points to the hour', cx, cy+b+34*s);
 }
 

@@ -533,7 +533,9 @@ function frame(){ evolve(simT); draw(); updateUI(); }
 /* ══════════════════════════════════════════════════════════════════
    CONTROLS
 ══════════════════════════════════════════════════════════════════ */
-function togglePlay(){ playing=!playing; document.getElementById('playBtn').textContent=playing?T[currentLang].play:T[currentLang].pause; }
+function togglePlay(){ playing=!playing;
+  if(playing && simT>=T_MAX-1e-9){ simT=0; setSlider(); }   // play at the end = restart
+  document.getElementById('playBtn').textContent=playing?T[currentLang].play:T[currentLang].pause; }
 function resetTime(){ simT=0; setSlider(); playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause; frame(); }
 function setSlider(){ document.getElementById('timeSlider').value=Math.round(simT/T_MAX*800); }
 function onTime(){ simT=(+document.getElementById('timeSlider').value)/800*T_MAX; playing=false;
@@ -597,7 +599,8 @@ function applyLang(lang){
 let lastTS=null;
 function loop(ts){
   if(lastTS!==null && playing){
-    simT += (ts-lastTS)/1000 * 0.85;             // ~0.85 Myr per second
+    // clamp dt so returning from a hidden tab doesn't leap the clock to the end
+    simT += Math.min((ts-lastTS)/1000, 0.25) * 0.85;   // ~0.85 Myr per second
     if(simT>=T_MAX){ simT=T_MAX; playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause; }
     setSlider();
   }
