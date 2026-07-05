@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>התכסויות כוכבים בהירים — סדרות של שנים</title>
+<style>
+  :root {
+    --bg:#f4f1e8; --text:#22303f; --accent:#8a5a00; --btn-bg:#e3dccb; --btn-txt:#22303f;
+    --sec-bg:#faf7ef; --sec-bdr:#cfc6ae; --note:#5d6a78; --canv-bg:#fdfcf7; --glow:rgba(138,90,0,.25);
+  }
+  body.dark {
+    --bg:#0b1020; --text:#dfe6f2; --accent:#ffd479; --btn-bg:#1d2740; --btn-txt:#dfe6f2;
+    --sec-bg:#121a30; --sec-bdr:#2a3a5e; --note:#9fb0c8; --canv-bg:#070c1a; --glow:rgba(255,212,121,.3);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; padding:1.2rem; background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', Arial, 'Noto Sans Hebrew', sans-serif; font-size:1.27rem; line-height:1.6;
+    transition: background .3s, color .3s;
+  }
+  .wrap { max-width:1000px; margin:0 auto; }
+  h1 { font-size:clamp(1.55rem, 3.2vw, 2.1rem); color:var(--accent); margin:.2rem 0 .3rem; }
+  h2 { font-size:clamp(1.35rem, 2.6vw, 1.6rem); color:var(--accent); margin:1.2rem 0 .4rem; }
+  .sub { color:var(--note); font-size:1.12rem; margin-bottom:.8rem; }
+  .topbtns { display:flex; gap:.6rem; flex-wrap:wrap; margin:.4rem 0 .8rem; }
+  button {
+    font-size:18px; padding:.45rem 1rem; border-radius:9px; border:1px solid var(--sec-bdr);
+    background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
+  }
+  button:hover { border-color:var(--accent); }
+  button.on { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:bold; }
+  .starbtns { display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0; }
+  .starbtns button { display:flex; align-items:center; gap:.45rem; }
+  .sdot { width:14px; height:14px; border-radius:50%; display:inline-block; box-shadow:0 0 6px currentColor; }
+  .badge { font-size:.95rem; padding:.05rem .5rem; border-radius:8px; background:#2e7d32; color:#fff; }
+  body:not(.dark) .badge { background:#2e7d32; }
+  .panel { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:12px; padding:.9rem 1rem; margin:.8rem 0; }
+  .cw { width:100%; }
+  canvas { width:100%; height:auto; display:block; border-radius:10px; background:var(--canv-bg); }
+  .scrub { touch-action:none; cursor:crosshair; }
+  .ctrls { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; margin:.6rem 0; }
+  .ctrls label { font-size:1.08rem; }
+  input[type=range] { width:100%; max-width:230px; min-width:0; }
+  .readout { font-size:1.15rem; }
+  .readout b { color:var(--accent); }
+  .status { font-size:1.2rem; padding:.5rem .8rem; border-radius:10px; border:1px solid var(--sec-bdr); background:var(--sec-bg); }
+  .status .act { color:#4caf50; font-weight:bold; }
+  .status .nxt { color:var(--note); }
+  table { border-collapse:collapse; width:100%; font-size:1.08rem; }
+  th, td { border:1px solid var(--sec-bdr); padding:.4rem .55rem; text-align:center; }
+  th { background:var(--btn-bg); }
+  .tblwrap { overflow-x:auto; }
+  .expl p { margin:.5rem 0; }
+  .note { color:var(--note); font-size:1.05rem; }
+  footer { margin-top:1.4rem; padding-top:.7rem; border-top:1px solid var(--sec-bdr); font-size:1.05rem; color:var(--note); }
+  footer a { color:var(--accent); }
+  @media (max-width:720px) {
+    body { padding:.75rem; }
+    .ctrls { gap:.5rem; }
+    button { font-size:18px; padding:.4rem .7rem; }
+  }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <h1 id="title"></h1>
+  <div class="sub" id="subtitle"></div>
+  <div class="topbtns">
+    <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+    <button id="themeBtn" onclick="toggleTheme()"></button>
+  </div>
+
+  <div class="panel">
+    <div id="pickLbl" style="font-size:1.12rem; margin-bottom:.2rem;"></div>
+    <div class="starbtns" id="starBtns"></div>
+    <div class="status" id="statusBox"></div>
+  </div>
+
+  <h2 id="h_band"></h2>
+  <p class="note" id="bandNote"></p>
+  <div class="cw"><canvas id="cvBand" width="940" height="390"></canvas></div>
+
+  <div class="ctrls panel">
+    <button id="playBtn" onclick="togglePlay()"></button>
+    <button onclick="stepT(-1)">−1</button>
+    <button onclick="stepT(1)">+1</button>
+    <button id="todayBtn" onclick="goToday()"></button>
+    <label id="spdLbl" for="spd"></label>
+    <input type="range" id="spd" min="0" max="100" value="55">
+    <span class="readout" id="spdVal"></span>
+    <span class="readout" id="dateRead" style="margin-inline-start:auto;"></span>
+  </div>
+
+  <h2 id="h_chart"></h2>
+  <p class="note" id="chartNote"></p>
+  <div class="cw"><canvas id="cvChart" class="scrub" width="940" height="330"></canvas></div>
+
+  <h2 id="h_gantt"></h2>
+  <p class="note" id="ganttNote"></p>
+  <div class="cw"><canvas id="cvGantt" class="scrub" width="940" height="300"></canvas></div>
+
+  <h2 id="h_table"></h2>
+  <div class="tblwrap panel"><table id="dataTable"></table></div>
+
+  <h2 id="h_expl"></h2>
+  <div class="expl panel" id="explBox"></div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   Physics: mean lunar orbit model.
+   - Moon path inclined INC=5.145° to the ecliptic.
+   - Ascending node regresses: Omega(d) = 125.04452 - 0.0529538083·d
+     (d = days since J2000; period 6798.4 d = 18.61 yr).
+   - Moon latitude on its path: beta = INC·sin(lambda - Omega).
+   - Moon mean longitude: L = 218.3164477 + 13.17639648·d
+     (sidereal month 27.3217 d).
+   - A star can be occulted somewhere on Earth when the Moon's
+     geocentric path passes within REACH = parallax (≈0.95°) +
+     semidiameter (≈0.26°) ≈ 1.22° of it. So the whole
+     "occultation zone" is |beta| ≲ 5.145+1.22 ≈ 6.4°.
+   Verified vs published series (Antares 2023–28: 68 events;
+   Aldebaran 2015–18, next 2033–37; Spica 2024–25: 20; etc.)
+   ============================================================ */
+const INC = 5.145, REACH = 1.22;
+const OM0 = 125.04452, OMRATE = 0.0529538083;      // deg, deg/day
+const L0 = 218.3164477, LRATE = 13.17639648;       // deg, deg/day
+const SIDMONTH = 27.321662;                        // days
+const D2R = Math.PI/180;
+const YR0 = 2008, YR1 = 2048;                      // sim/chart span
+
+const STARS = [   // col = dark-theme colour, colL = light-theme (print) colour
+  { id:'antares',  lam:249.76, beta:-4.57, col:'#ff6a55', colL:'#d84a35', mag:'1.0' },
+  { id:'spica',    lam:203.84, beta:-2.06, col:'#a8c4ff', colL:'#4f74c9', mag:'1.0' },
+  { id:'regulus',  lam:149.83, beta:+0.46, col:'#dfe9ff', colL:'#6c88bd', mag:'1.4' },
+  { id:'aldebaran',lam: 69.79, beta:-5.47, col:'#ffab66', colL:'#d9822b', mag:'0.9' },
+  { id:'pleiades', lam: 60.02, beta:+4.05, col:'#8fd8ff', colL:'#2f95c9', mag:'—'   },
+];
+const POLLUX = { id:'pollux', lam:113.22, beta:+6.68, col:'#9aa0a8' };
+const eCol = s => document.body.classList.contains('dark') ? s.col : (s.colL || s.col);
+
+const yr2d = y => (y-2000)*365.25 - 0.5;
+const d2yr = d => (d+0.5)/365.25 + 2000;
+const omegaAt = d => OM0 - OMRATE*d;
+const betaAtStar = (lam,d) => INC*Math.sin((lam - omegaAt(d))*D2R);
+const moonLam = d => (((L0 + LRATE*d) % 360)+360)%360;
+
+// precompute series windows per star: [{a,b}] in decimal years
+function findWindows(st){
+  const wins=[]; let inW=false, t0=0;
+  for(let y=YR0; y<=YR1; y+=1/365){
+    const on = Math.abs(betaAtStar(st.lam, yr2d(y)) - st.beta) < REACH;
+    if(on && !inW){ inW=true; t0=y; }
+    if(!on && inW){ inW=false; wins.push({a:t0, b:y}); }
+  }
+  if(inW) wins.push({a:t0, b:YR1});
+  return wins;
+}
+STARS.forEach(s => { s.wins = findWindows(s); });
+
+const NOW_Y = (() => { const n=new Date();
+  return n.getFullYear() + (n.getMonth()+ (n.getDate()-1)/31)/12; })();
+
+/* ---------------- i18n ---------------- */
+const SN = {
+  antares:  { he:'אנטארס',  en:'Antares'  },
+  spica:    { he:'ספיקה',   en:'Spica'    },
+  regulus:  { he:'רגולוס',  en:'Regulus'  },
+  aldebaran:{ he:'אלדברן',  en:'Aldebaran'},
+  pleiades: { he:'הפליאדות (כימה)', en:'Pleiades (M45)' },
+  pollux:   { he:'פולוקס',  en:'Pollux'   },
+};
+const CONST_HE = { antares:'עקרב', spica:'בתולה', regulus:'אריה', aldebaran:'שור', pleiades:'שור', pollux:'תאומים' };
+const CONST_EN = { antares:'Scorpius', spica:'Virgo', regulus:'Leo', aldebaran:'Taurus', pleiades:'Taurus', pollux:'Gemini' };
+
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:'התכסויות כוכבים בהירים — סדרות של שנים',
+    subtitle:'מדוע הירח מכסה את אנטארס מדי חודש במשך חמש שנים — ואז נעלם ל־14 שנה?',
+    theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
+    pick:'בחרו כוכב:',
+    h_band:'רצועת ההתכסויות — מסלול הירח מול הכוכבים',
+    bandNote:'מסלול הירח (הקו הבהיר) נטוי ב־5.145° למלקה. הקשרים (☊ ☋) נסוגים מערבה — סיבוב מלא ב־18.61 שנה — ולכן המסלול "מתנדנד" לאט על פני הרצועה. הרצועה סביב המסלול = טווח ההשגה (±1.22°): פרלקסה + רדיוס הירח. לחצו על כוכב לבחירה.',
+    h_chart:'למה הסדרה ארוכה? קו הרוחב של הירח מול הכוכב הנבחר',
+    chartNote:'הגרף: קו הרוחב של הירח בכל פעם שהוא חולף בקו האורך של הכוכב (גל אחד = 18.61 שנה). כשהעקומה נכנסת לפס הצבעוני (הכוכב ±1.22°) — יש התכסות בכל חודש כוכבי (27.3 ימים), אי־שם על פני כדור הארץ. גררו לניווט בזמן.',
+    h_gantt:'כל הסדרות 2008–2048',
+    ganttNote:'כל פס = סדרת התכסויות חודשיות. שימו לב: כוכבים קרובים לשולי הרצועה (אלדברן, אנטארס, כימה) מקבלים סדרה אחת ארוכה בכל מחזור; כוכבים קרובים למלקה (רגולוס, ספיקה) מקבלים שתי סדרות קצרות. גררו לניווט בזמן.',
+    h_table:'נתוני הסדרות (מודל ממוצע, מאומת מול תצפיות)',
+    h_expl:'ההסבר המלא',
+    play:'▶ הפעלה', pause:'⏸ השהיה', today:'📅 היום',
+    spd:'מהירות:', yrs:'שנים/שנייה', stepUnit:'שנה',
+    date:'תאריך:',
+    st_active:'בסדרה פעילה עכשיו!', st_ev:'התכסות', st_of:'מתוך',
+    st_next:'הסדרה הבאה:', st_now_beta:'רוחב הירח בקו האורך של הכוכב:',
+    st_star_beta:'רוחב הכוכב:', st_gap:'מרחק:',
+    ecliptic:'המלקה', node_asc:'קשר עולה ☊', node_desc:'קשר יורד ☋',
+    moonpath:'מסלול הירח', reach:'טווח השגה ±1.22°',
+    zone:'רצועת ההתכסויות ±6.4°', never:'כאן — לעולם אין התכסות',
+    neverPollux:'פולוקס — בחוץ ב־0.3° בלבד, לעולם לא מתכסה!',
+    offscale:'סיריוס −40° · בטלגז −16° · הרחק מחוץ לרצועה',
+    lat:'רוחב אקליפטי (°)', years:'שנה',
+    curveLbl:'רוחב הירח במעבר בקו האורך של', bandLbl:'±1.22° סביב',
+    now:'עכשיו בסימולציה', nowReal:'היום',
+    monthNames:['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],
+    tbl:['כוכב','קבוצה','רוחב אקליפטי','אורך סדרה','התכסויות בסדרה','סדרות ב־18.6 שנה','סדרה נוכחית / אחרונה','הסדרה הבאה'],
+    perCycle1:'אחת ארוכה', perCycle2:'שתיים קצרות', neverTbl:'לעולם לא (בחוץ ב־0.3°)',
+    ev:'התכסויות',
+    expl:`<p><b>רק ארבעה כוכבים ממעלה ראשונה — ועוד צביר אחד.</b> הירח נע ברצועה צרה סביב המלקה: מסלולו נטוי ב־5.145°, ולכן מרכז הירח לעולם אינו מתרחק יותר מ־5.145° מהמלקה. בזכות הפרלקסה (צופים בקצוות שונים של כדור הארץ רואים את הירח מוסט עד ‎°0.95) ורדיוס הירח עצמו (‎°0.26), כוכב יכול להתכסות אם הוא בתוך כ־6.4° מהמלקה. מכל הכוכבים הבהירים בשמיים רק ארבעה עומדים בתנאי: <b>אלדברן</b> (‎−5.5°), <b>אנטארס</b> (‎−4.6°), <b>ספיקה</b> (‎−2.1°) ו<b>רגולוס</b> (‎+0.5°) — ואיתם צביר <b>הפליאדות (כימה)</b> (‎+4.1°). פולוקס, במרחק ‎+6.7°, מחמיץ ב־0.3° בלבד ולעולם אינו מתכסה. סיריוס, בטלגז, וגה וארקטורוס רחוקים עשרות מעלות — הירח לעולם לא יגיע אליהם.</p>
+<p><b>מדוע סדרות?</b> הירח חוזר לקו האורך של כוכב נתון בכל חודש כוכבי — 27.3 ימים. אבל האם יעבור עליו או יחטיא? זה תלוי היכן נמצאים <b>הקשרים</b> — נקודות החיתוך של מסלול הירח עם המלקה. הקשרים אינם קבועים: הם נסוגים מערבה בסיבוב מלא אחת ל־<b>18.61 שנה</b>. לכן קו הרוחב שבו הירח חולף על פני הכוכב משתנה לאט־לאט, כמו גל איטי (הגרף האמצעי). כשהגל נכנס לתחום ההשגה של הכוכב — הירח מכסה אותו <b>בכל חודש, אי־שם על פני כדור הארץ</b> — זו סדרה. כשהגל יוצא — שנים ארוכות של כלום.</p>
+<p><b>מדוע חלק מהסדרות ארוכות כל כך?</b> כאן הגיאומטריה יפה במיוחד. כוכב שיושב קרוב לשולי הרצועה — אלדברן (‎−5.5°), אנטארס (‎−4.6°), כימה (‎+4.1°) — נגיש לירח רק כשהגל קרוב לשיא שלו. אבל ליד השיא הגל משתנה לאט (פסגה שטוחה!) ולכן הוא נשאר בתחום ההשגה <b>שנים</b>: סדרה אחת ארוכה — 3.5 שנים לאלדברן, 5 שנים לאנטארס, כמעט 6 שנים לכימה — פעם אחת בכל 18.6 שנה. לעומתם, כוכב קרוב למלקה — רגולוס (‎+0.5°), ספיקה (‎−2.1°) — נחצה בחלק התלול של הגל, במהירות, אך פעמיים בכל מחזור: שתי סדרות קצרות (כשנה וחצי) במקום אחת ארוכה. ועוד סימטריה נאה: אלדברן ואנטארס יושבים כמעט בדיוק זה מול זה בשמיים (70° מול 250°) ושניהם דרומית למלקה — ולכן הסדרות שלהם מתחלפות במרווח של כ־9.3 שנים, חצי מחזור בדיוק.</p>
+<p><b>מה רואים בפועל?</b> ההיעלמות בשפה החשוכה של הירח היא <b>רגעית</b> — הכוכב נקודתי, והוא נכבה "כמו מתג". עובדה זו עצמה הוכיחה היסטורית שקוטרם הזוויתי של הכוכבים זעיר. באנטארס יש בונוס: בן הלוויה הירקרק שלו (אנטארס B, בהירות 5.4) מגיח מאחורי הירח כמה שניות לפני הכוכב הראשי! כל אירוע בסדרה נראה רק מאזור מוגבל על פני כדור הארץ (בגלל הפרלקסה) — כך שממקום מגורים אחד תראו רק חלק מאירועי הסדרה. בשולי הסדרה מתרחשות <b>התכסויות משיקות</b> — הכוכב מרצד בין הרי הירח בקצה השפה.</p>
+<p class="note"><b>הערת מודל:</b> הדגמה זו משתמשת במסלול ירח ממוצע (נטייה קבועה 5.145°, נסיגת קשרים אחידה, חודש כוכבי ממוצע). תאריכי הסדרות המחושבים תואמים לתצפיות בפועל בדיוק של חודש־חודשיים; טווח ההשגה ±1.22° הוא ממוצע (משתנה ‎1.1°–1.35° עם מרחק הירח). אגב, אותו מחזור של 18.61 שנה אחראי גם ל"עצירות הירח הגדולות" — נקודות הקיצון במסלול הירח בשמיים.</p>`,
+    attr:'הבט נא השמיימה — גדי איידלהייט', ghub:'GitHub',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:'Bright-Star Occultations by the Moon — Multi-Year Series',
+    subtitle:'Why does the Moon cover Antares every month for five years — then not at all for 14 years?',
+    theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
+    pick:'Pick a star:',
+    h_band:'The occultation zone — the Moon’s path among the stars',
+    bandNote:'The Moon’s path (bright curve) is tilted 5.145° to the ecliptic. Its nodes (☊ ☋) regress westward — a full lap in 18.61 years — so the path slowly seesaws across the zone. The band around the path = the reach (±1.22°): parallax + the Moon’s radius. Click a star to select it.',
+    h_chart:'Why so long? The Moon’s latitude when passing the selected star',
+    chartNote:'The curve: the Moon’s ecliptic latitude each time it passes the star’s longitude (one wave = 18.61 yr). While the curve is inside the coloured band (star ±1.22°), an occultation happens every sidereal month (27.3 d), somewhere on Earth. Drag to scrub time.',
+    h_gantt:'All series, 2008–2048',
+    ganttNote:'Each bar = a series of monthly occultations. Note: stars near the edge of the zone (Aldebaran, Antares, Pleiades) get one long series per cycle; stars near the ecliptic (Regulus, Spica) get two short ones. Drag to scrub time.',
+    h_table:'Series data (mean-orbit model, verified against observations)',
+    h_expl:'The full story',
+    play:'▶ Play', pause:'⏸ Pause', today:'📅 Today',
+    spd:'Speed:', yrs:'yr/s', stepUnit:'yr',
+    date:'Date:',
+    st_active:'In an active series now!', st_ev:'occultation', st_of:'of',
+    st_next:'Next series:', st_now_beta:'Moon’s latitude at the star’s longitude:',
+    st_star_beta:'Star’s latitude:', st_gap:'Gap:',
+    ecliptic:'Ecliptic', node_asc:'Ascending node ☊', node_desc:'Descending node ☋',
+    moonpath:'Moon’s path', reach:'Reach ±1.22°',
+    zone:'Occultation zone ±6.4°', never:'Here — never occulted',
+    neverPollux:'Pollux — outside by just 0.3°, never occulted!',
+    offscale:'Sirius −40° · Betelgeuse −16° · far outside the zone',
+    lat:'Ecliptic latitude (°)', years:'Year',
+    curveLbl:'Moon’s latitude when passing', bandLbl:'±1.22° around',
+    now:'Simulation now', nowReal:'Today',
+    monthNames:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    tbl:['Star','Constellation','Ecliptic latitude','Series length','Occultations per series','Series per 18.6 yr','Current / latest series','Next series'],
+    perCycle1:'one, long', perCycle2:'two, short', neverTbl:'never (misses by 0.3°)',
+    ev:'occultations',
+    expl:`<p><b>Only four first-magnitude stars — plus one cluster.</b> The Moon travels in a narrow lane around the ecliptic: its orbit is tilted 5.145°, so the Moon’s centre never strays more than 5.145° from the ecliptic. Thanks to parallax (observers at different places on Earth see the Moon shifted by up to 0.95°) plus the Moon’s own radius (0.26°), a star can be occulted if it lies within about 6.4° of the ecliptic. Of all the bright stars, only four qualify: <b>Aldebaran</b> (−5.5°), <b>Antares</b> (−4.6°), <b>Spica</b> (−2.1°) and <b>Regulus</b> (+0.5°) — joined by the <b>Pleiades</b> cluster (+4.1°). Pollux, at +6.7°, misses by just 0.3° and is never occulted. Sirius, Betelgeuse, Vega and Arcturus are tens of degrees away — the Moon can never touch them.</p>
+<p><b>Why series?</b> The Moon returns to a given star’s longitude every sidereal month — 27.3 days. But does it cover the star or miss it? That depends on where the <b>nodes</b> are — the points where the Moon’s orbit crosses the ecliptic. The nodes are not fixed: they regress westward, one full lap every <b>18.61 years</b>. So the latitude at which the Moon crosses the star’s longitude drifts slowly, like a slow wave (middle chart). While the wave is within the star’s reach, the Moon occults it <b>every month, somewhere on Earth</b> — that is a series. When the wave moves out — years of nothing.</p>
+<p><b>Why are some series so long?</b> Here the geometry is especially pretty. A star sitting near the edge of the zone — Aldebaran (−5.5°), Antares (−4.6°), Alcyone (+4.1°) — is reachable only when the wave is near its extreme. But near the extreme the wave changes slowly (a flat crest!), so it stays within reach for <b>years</b>: one long series — 3.5 years for Aldebaran, 5 for Antares, nearly 6 for the Pleiades — once every 18.6 years. A star near the ecliptic — Regulus (+0.5°), Spica (−2.1°) — is crossed on the steep part of the wave, quickly, but twice per cycle: two short series (~1.5 yr) instead of one long one. And a neat symmetry: Aldebaran and Antares sit almost exactly opposite each other in the sky (70° vs 250°), both south of the ecliptic — so their series alternate about 9.3 years apart, exactly half a cycle.</p>
+<p><b>What do you actually see?</b> Disappearance at the Moon’s dark limb is <b>instantaneous</b> — the star is a point source and switches off "like a lamp". That very fact historically proved that stars have tiny angular diameters. Antares adds a bonus: its greenish companion (Antares B, magnitude 5.4) emerges from behind the Moon a few seconds before the main star! Each event in a series is visible only from a limited region of Earth (because of parallax) — so from any one home town you catch only part of the series. At the edges of a series come <b>grazing occultations</b> — the star blinking between lunar mountains at the very limb.</p>
+<p class="note"><b>Model note:</b> this demonstration uses a mean lunar orbit (fixed 5.145° inclination, uniform node regression, mean sidereal month). The computed series dates match real observations to within a month or two; the ±1.22° reach is an average (it varies 1.1°–1.35° with the Moon’s distance). The same 18.61-year cycle also drives the "major lunar standstills" — the extreme points of the Moon’s path in our sky.</p>`,
+    attr:'Look Toward Heaven — Gadi Eidelheit', ghub:'GitHub',
+  },
+};
+let currentLang = 'he';
+
+/* ---------------- state ---------------- */
+let simY = Math.min(Math.max(NOW_Y, YR0), YR1);
+let paused = true, lastTS = null, speedYps = 1.5;
+let selIdx = 0;                                    // Antares default
+const flashes = {};                                // star id -> until (perf ms)
+const byId = id => document.getElementById(id);
+
+/* ---------------- canvas helpers ---------------- */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const CANVAS_IDS = ['cvBand','cvChart','cvGantt'];
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+
+/* ---------------- band view ---------------- */
+function drawBand() {
+  const cv = byId('cvBand'), ctx = cv.getContext('2d');
+  const W = +cv.dataset.lw, H = +cv.dataset.lh, t = T[currentLang];
+  const dark = document.body.classList.contains('dark');
+  const ML = 46, MR = 14, MT = 26, MB = 40;
+  const pw = W - ML - MR, ph = H - MT - MB;
+  const BMAX = 8;
+  const xOf = lam => ML + (1 - lam/360) * pw;      // east-left: λ grows leftward
+  const yOf = b => MT + (BMAX - b)/(2*BMAX) * ph;
+  const d = yr2d(simY), Om = ((omegaAt(d) % 360)+360)%360;
+  const fs = Math.max(15, Math.round(W/60));
+
+  ctx.clearRect(0,0,W,H);
+  // never-zones (outside ±6.37)
+  ctx.fillStyle = dark ? 'rgba(120,40,40,.13)' : 'rgba(160,60,60,.08)';
+  ctx.fillRect(ML, MT, pw, yOf(INC+REACH)-MT);
+  ctx.fillRect(ML, yOf(-INC-REACH), pw, MT+ph-yOf(-INC-REACH));
+  // zone
+  ctx.fillStyle = dark ? 'rgba(90,130,200,.10)' : 'rgba(70,110,190,.08)';
+  ctx.fillRect(ML, yOf(INC+REACH), pw, yOf(-INC-REACH)-yOf(INC+REACH));
+
+  // grid: latitude lines
+  ctx.strokeStyle = dark ? 'rgba(160,180,210,.14)' : 'rgba(60,80,110,.12)';
+  ctx.fillStyle = cssVar('--note'); ctx.font = fs + 'px sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let b = -8; b <= 8; b += 4) {
+    ctx.beginPath(); ctx.moveTo(ML, yOf(b)); ctx.lineTo(ML+pw, yOf(b)); ctx.stroke();
+    ctx.fillText((b>0?'+':'') + b + '°', ML-5, yOf(b));
+  }
+  // ecliptic
+  ctx.strokeStyle = dark ? 'rgba(255,212,121,.55)' : 'rgba(138,90,0,.55)';
+  ctx.setLineDash([7,5]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(ML, yOf(0)); ctx.lineTo(ML+pw, yOf(0)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.textAlign = 'left'; ctx.fillStyle = dark ? 'rgba(255,212,121,.8)' : 'rgba(138,90,0,.85)';
+  ctx.fillText(t.ecliptic, ML+6, yOf(0)-fs*0.75);
+
+  // reach band around moon path, then the path
+  const pts = [];
+  for (let lam = 0; lam <= 360; lam += 2) pts.push([xOf(lam), betaAtStar(lam, d)]);
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ const y=yOf(p[1]+REACH); i?ctx.lineTo(p[0],y):ctx.moveTo(p[0],y); });
+  for (let i = pts.length-1; i >= 0; i--) ctx.lineTo(pts[i][0], yOf(pts[i][1]-REACH));
+  ctx.closePath();
+  ctx.fillStyle = dark ? 'rgba(190,205,230,.13)' : 'rgba(90,110,150,.12)';
+  ctx.fill();
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ const y=yOf(p[1]); i?ctx.lineTo(p[0],y):ctx.moveTo(p[0],y); });
+  ctx.strokeStyle = dark ? '#cdd9ee' : '#41546e'; ctx.lineWidth = 2.2; ctx.stroke();
+
+  // nodes
+  ctx.font = fs + 'px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = cssVar('--accent');
+  ctx.fillText('☊', xOf(Om), yOf(0) + fs*1.1);
+  ctx.fillText('☋', xOf((Om+180)%360), yOf(0) + fs*1.1);
+
+  // off-scale reminder
+  ctx.fillStyle = cssVar('--note'); ctx.font = (fs-1) + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(t.offscale + ' ↓', ML + pw/2, yOf(-INC-REACH) + (MT+ph-yOf(-INC-REACH))/2 + 2);
+  ctx.fillText(t.never, ML + pw/2, MT + (yOf(INC+REACH)-MT)/2 + 2);
+
+  // Pollux (never)
+  ctx.beginPath(); ctx.arc(xOf(POLLUX.lam), yOf(POLLUX.beta), 5, 0, 7);
+  ctx.fillStyle = POLLUX.col; ctx.fill();
+  ctx.font = (fs-1) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = cssVar('--note');
+  ctx.fillText(SN.pollux[currentLang] + ' +6.7° ✕', xOf(POLLUX.lam), yOf(POLLUX.beta) - fs*0.8);
+
+  // stars
+  const now = performance.now();
+  STARS.forEach((s, i) => {
+    const x = xOf(s.lam), y = yOf(s.beta);
+    const active = Math.abs(betaAtStar(s.lam, d) - s.beta) < REACH;
+    const fl = flashes[s.id] && now < flashes[s.id];
+    if (fl) {   // expanding flash ring
+      const k = 1 - (flashes[s.id] - now)/700;
+      ctx.beginPath(); ctx.arc(x, y, 8 + k*16, 0, 7);
+      ctx.strokeStyle = eCol(s); ctx.globalAlpha = 1-k; ctx.lineWidth = 3; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (active) {
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, 7);
+      ctx.strokeStyle = eCol(s); ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(x, y, i === selIdx ? 6.5 : 5, 0, 7);
+    ctx.fillStyle = eCol(s);
+    ctx.shadowColor = eCol(s); ctx.shadowBlur = 9; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.font = (i === selIdx ? 'bold ' : '') + fs + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = i === selIdx ? cssVar('--text') : cssVar('--note');
+    const above = s.beta < 0 || Math.abs(s.beta) < 1.5;
+    let label = SN[s.id][currentLang];
+    const win = curWin(s), tot = win ? winEvents(win) : 0;
+    if (active && win) label += '  ' + evSoFar(s, win) + '/' + tot;
+    ctx.fillText(label, x, y + (above ? -fs*1.0 : fs*1.6));
+  });
+
+  // Moon: swept arc this frame + dot
+  const lm = moonLam(d);
+  if (drawBand._prevD !== undefined && !paused) {
+    let dd = d - drawBand._prevD;
+    if (dd > 0 && dd < SIDMONTH) {                 // short sweep: comet tail
+      const steps = Math.min(40, Math.ceil(dd*LRATE/4));
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const di = drawBand._prevD + dd*i/steps, li = moonLam(di);
+        const x = xOf(li), y = yOf(betaAtStar(li, di));
+        i ? (Math.abs(x - drawBand._lx) > pw/2 ? ctx.moveTo(x,y) : ctx.lineTo(x,y)) : ctx.moveTo(x,y);
+        drawBand._lx = x;
+      }
+      ctx.strokeStyle = dark ? 'rgba(240,245,255,.5)' : 'rgba(60,80,110,.4)';
+      ctx.lineWidth = 3; ctx.stroke();
+    } else if (dd >= SIDMONTH) {                   // ≥1 lap/frame: whole path glows
+      ctx.beginPath();
+      pts.forEach((p,i)=>{ const y=yOf(p[1]); i?ctx.lineTo(p[0],y):ctx.moveTo(p[0],y); });
+      ctx.strokeStyle = dark ? 'rgba(240,245,255,.35)' : 'rgba(60,80,110,.3)';
+      ctx.lineWidth = 4; ctx.stroke();
+    }
+  }
+  drawBand._prevD = d;
+  const mx = xOf(lm), my = yOf(betaAtStar(lm, d));
+  ctx.beginPath(); ctx.arc(mx, my, 8, 0, 7);
+  ctx.fillStyle = dark ? '#eef2fa' : '#5a6a80';
+  ctx.shadowColor = dark ? '#fff' : '#5a6a80'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+
+  // legend line (bottom)
+  ctx.font = fs + 'px sans-serif'; ctx.fillStyle = cssVar('--note');
+  ctx.textAlign = 'center';
+  ctx.fillText(t.moonpath + ' · ' + t.reach + ' · ' + t.node_asc + ' · ' + t.node_desc, ML + pw/2, H - 10);
+}
+
+/* current / next window helpers */
+function curWin(s){ return s.wins.find(w => simY >= w.a && simY <= w.b) || null; }
+function nextWin(s){ return s.wins.find(w => w.a > simY) || null; }
+function winEvents(w){ return Math.round((w.b - w.a)*365.25/SIDMONTH); }
+function evSoFar(s, w){ return Math.max(1, Math.min(winEvents(w), 1 + Math.floor((simY - w.a)*365.25/SIDMONTH))); }
+function fmtYM(y){
+  const t = T[currentLang];
+  const yy = Math.floor(y), m = Math.min(11, Math.floor((y - yy)*12));
+  return t.monthNames[m] + ' ' + yy;
+}
+
+/* ---------------- 18.6-yr chart (selected star) ---------------- */
+function drawChart() {
+  const cv = byId('cvChart'), ctx = cv.getContext('2d');
+  const W = +cv.dataset.lw, H = +cv.dataset.lh, t = T[currentLang];
+  const dark = document.body.classList.contains('dark');
+  const s = STARS[selIdx];
+  const ML = 46, MR = 14, MT = 30, MB = 42;
+  const pw = W - ML - MR, ph = H - MT - MB, BMAX = 7;
+  const xOf = y => ML + (y - YR0)/(YR1 - YR0)*pw;
+  const yOf = b => MT + (BMAX - b)/(2*BMAX)*ph;
+  const fs = Math.max(15, Math.round(W/60));
+  ctx.clearRect(0,0,W,H);
+
+  // grid years
+  ctx.font = fs + 'px sans-serif'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = dark ? 'rgba(160,180,210,.13)' : 'rgba(60,80,110,.12)';
+  ctx.fillStyle = cssVar('--note');
+  for (let y = 2010; y <= YR1; y += 5) {
+    ctx.beginPath(); ctx.moveTo(xOf(y), MT); ctx.lineTo(xOf(y), MT+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(y, xOf(y), MT + ph + fs*1.1);
+  }
+  ctx.textAlign = 'right';
+  for (let b = -6; b <= 6; b += 3) {
+    ctx.beginPath(); ctx.moveTo(ML, yOf(b)); ctx.lineTo(ML+pw, yOf(b)); ctx.stroke();
+    ctx.fillText((b>0?'+':'') + b + '°', ML-5, yOf(b));
+  }
+  // ecliptic zero
+  ctx.strokeStyle = dark ? 'rgba(255,212,121,.4)' : 'rgba(138,90,0,.4)';
+  ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(ML, yOf(0)); ctx.lineTo(ML+pw, yOf(0)); ctx.stroke(); ctx.setLineDash([]);
+
+  // star reach band
+  ctx.fillStyle = eCol(s) + '30';
+  ctx.fillRect(ML, yOf(s.beta + REACH), pw, yOf(s.beta - REACH) - yOf(s.beta + REACH));
+  ctx.strokeStyle = eCol(s); ctx.setLineDash([4,4]); ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(ML, yOf(s.beta)); ctx.lineTo(ML+pw, yOf(s.beta)); ctx.stroke(); ctx.setLineDash([]);
+
+  // series windows shading + labels
+  s.wins.forEach(w => {
+    ctx.fillStyle = eCol(s) + '55';
+    ctx.fillRect(xOf(w.a), yOf(s.beta + REACH), xOf(w.b) - xOf(w.a), yOf(s.beta - REACH) - yOf(s.beta + REACH));
+    ctx.fillStyle = cssVar('--text'); ctx.font = 'bold ' + (fs-1) + 'px sans-serif'; ctx.textAlign = 'center';
+    const lbl = Math.floor(w.a) + '–' + Math.floor(w.b);
+    const yLbl = s.beta > 0 ? yOf(s.beta + REACH) - fs*0.7 : yOf(s.beta - REACH) + fs*1.1;
+    ctx.fillText(lbl, (xOf(w.a) + xOf(w.b))/2, yLbl);
+  });
+
+  // moon-latitude wave at star longitude
+  ctx.beginPath();
+  for (let y = YR0; y <= YR1; y += 0.04) {
+    const b = betaAtStar(s.lam, yr2d(y));
+    const x = xOf(y), yy = yOf(b);
+    y === YR0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+  }
+  ctx.strokeStyle = dark ? '#cdd9ee' : '#41546e'; ctx.lineWidth = 2.4; ctx.stroke();
+
+  // now cursor + marker
+  const xN = xOf(simY);
+  ctx.strokeStyle = cssVar('--accent'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xN, MT); ctx.lineTo(xN, MT+ph); ctx.stroke();
+  const bN = betaAtStar(s.lam, yr2d(simY));
+  ctx.beginPath(); ctx.arc(xN, yOf(bN), 6, 0, 7);
+  ctx.fillStyle = cssVar('--accent'); ctx.fill();
+
+  // titles
+  ctx.font = 'bold ' + fs + 'px sans-serif'; ctx.fillStyle = cssVar('--text');
+  ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
+  const tx = currentLang === 'he' ? ML + pw - 4 : ML + 4;
+  ctx.fillText(t.curveLbl + ' ' + SN[s.id][currentLang], tx, MT - fs*0.6);
+  ctx.font = fs + 'px sans-serif'; ctx.fillStyle = eCol(s);
+  ctx.fillText(t.bandLbl + ' β = ' + (s.beta>0?'+':'') + s.beta.toFixed(1) + '°', tx, MT + fs*0.9);
+}
+
+/* ---------------- gantt ---------------- */
+const GANTT_ROWS = ['pleiades','aldebaran','pollux','regulus','spica','antares'];
+function drawGantt() {
+  const cv = byId('cvGantt'), ctx = cv.getContext('2d');
+  const W = +cv.dataset.lw, H = +cv.dataset.lh, t = T[currentLang];
+  const dark = document.body.classList.contains('dark');
+  const he = currentLang === 'he';
+  const LBL = Math.min(150, W*0.19);
+  const ML = he ? 14 : LBL, MR = he ? LBL : 14, MT = 12, MB = 36;
+  const pw = W - ML - MR, ph = H - MT - MB;
+  const rows = GANTT_ROWS.length, rh = ph/rows;
+  const xOf = y => ML + (y - YR0)/(YR1 - YR0)*pw;
+  const fs = Math.max(15, Math.round(W/60));
+  ctx.clearRect(0,0,W,H);
+
+  ctx.font = fs + 'px sans-serif'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = dark ? 'rgba(160,180,210,.13)' : 'rgba(60,80,110,.12)';
+  ctx.fillStyle = cssVar('--note');
+  for (let y = 2010; y <= YR1; y += 5) {
+    ctx.beginPath(); ctx.moveTo(xOf(y), MT); ctx.lineTo(xOf(y), MT+ph); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(y, xOf(y), MT + ph + fs*1.0);
+  }
+  GANTT_ROWS.forEach((id, i) => {
+    const yC = MT + rh*(i + 0.5);
+    const st = STARS.find(x => x.id === id);
+    const col = st ? eCol(st) : POLLUX.col;
+    ctx.textAlign = he ? 'left' : 'right';
+    const lx = he ? W - MR + 8 : ML - 8;
+    ctx.fillStyle = (st && STARS[selIdx].id === id) ? cssVar('--accent') : cssVar('--text');
+    ctx.font = ((st && STARS[selIdx].id === id) ? 'bold ' : '') + fs + 'px sans-serif';
+    ctx.fillText(SN[id][currentLang], lx, yC);
+    if (!st) {   // pollux: empty row
+      ctx.fillStyle = cssVar('--note'); ctx.font = (fs-1) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✕ ' + t.neverPollux, ML + pw/2, yC);
+      return;
+    }
+    st.wins.forEach(w => {
+      const x0 = xOf(w.a), x1 = xOf(w.b);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.roundRect(x0, yC - rh*0.28, Math.max(3, x1-x0), rh*0.56, 5); ctx.fill();
+      if (x1 - x0 > fs*3.2) {
+        ctx.fillStyle = '#10151f'; ctx.font = 'bold ' + (fs-2) + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(winEvents(w) + '×', (x0+x1)/2, yC);
+      }
+    });
+  });
+  // now cursor
+  const xN = xOf(Math.min(Math.max(simY, YR0), YR1));
+  ctx.strokeStyle = cssVar('--accent'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xN, MT); ctx.lineTo(xN, MT + ph); ctx.stroke();
+  ctx.fillStyle = cssVar('--accent'); ctx.font = 'bold ' + fs + 'px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('▲', xN, MT + ph + fs*0.55);
+}
+
+/* ---------------- status + table ---------------- */
+function updateStatus() {
+  const t = T[currentLang], s = STARS[selIdx];
+  const d = yr2d(simY), bM = betaAtStar(s.lam, d);
+  const win = curWin(s), nxt = nextWin(s);
+  let html = '<b style="color:' + eCol(s) + '">' + SN[s.id][currentLang] + '</b> — ' +
+    t.st_star_beta + ' <b>' + (s.beta>0?'+':'') + s.beta.toFixed(1) + '°</b> · ' +
+    t.st_now_beta + ' <b>' + (bM>0?'+':'') + bM.toFixed(1) + '°</b> · ' +
+    t.st_gap + ' <b>' + Math.abs(bM - s.beta).toFixed(1) + '°</b><br>';
+  if (win) {
+    html += '<span class="act">● ' + t.st_active + '</span> ' +
+      fmtYM(win.a) + ' – ' + fmtYM(win.b) + ' · ' +
+      t.st_ev + ' <b>' + evSoFar(s, win) + '</b> ' + t.st_of + ' ~' + winEvents(win);
+  } else if (nxt) {
+    html += '<span class="nxt">○ ' + t.st_next + ' <b>' + fmtYM(nxt.a) + ' – ' + fmtYM(nxt.b) +
+      '</b> (~' + winEvents(nxt) + ' ' + t.ev + ')</span>';
+  }
+  byId('statusBox').innerHTML = html;
+  byId('dateRead').textContent = t.date + ' ' + fmtYM(simY);
+}
+
+function buildTable() {
+  const t = T[currentLang];
+  let h = '<tr>' + t.tbl.map(x => '<th>' + x + '</th>').join('') + '</tr>';
+  const rows = [...STARS].sort((a,b) => a.lam - b.lam);
+  rows.forEach(s => {
+    const len = s.wins.length ? (s.wins[0].b - s.wins[0].a) : 0;
+    const two = Math.abs(s.beta) < INC - REACH;
+    const cur = s.wins.find(w => NOW_Y >= w.a && NOW_Y <= w.b) ||
+                [...s.wins].reverse().find(w => w.b < NOW_Y);
+    const nx = s.wins.find(w => w.a > (cur ? cur.b : NOW_Y));
+    h += '<tr><td><b style="color:' + eCol(s) + '">' + SN[s.id][currentLang] + '</b></td>' +
+      '<td>' + (currentLang==='he' ? CONST_HE[s.id] : CONST_EN[s.id]) + '</td>' +
+      '<td>' + (s.beta>0?'+':'') + s.beta.toFixed(1) + '°</td>' +
+      '<td>' + len.toFixed(1) + ' ' + (currentLang==='he'?'שנים':'yr') + '</td>' +
+      '<td>~' + (s.wins.length?winEvents(s.wins[0]):0) + '</td>' +
+      '<td>' + (two ? t.perCycle2 : t.perCycle1) + '</td>' +
+      '<td>' + (cur ? Math.floor(cur.a) + '–' + Math.floor(cur.b) : '—') + '</td>' +
+      '<td>' + (nx ? Math.floor(nx.a) + '–' + Math.floor(nx.b) : '—') + '</td></tr>';
+  });
+  h += '<tr><td><b style="color:' + POLLUX.col + '">' + SN.pollux[currentLang] + '</b></td>' +
+    '<td>' + (currentLang==='he' ? CONST_HE.pollux : CONST_EN.pollux) + '</td>' +
+    '<td>+6.7°</td><td colspan="5">' + t.neverTbl + '</td></tr>';
+  byId('dataTable').innerHTML = h;
+}
+
+/* ---------------- events (occultation flashes) ---------------- */
+function detectEvents(dOld, dNew) {
+  if (dNew <= dOld || dNew - dOld > 400*SIDMONTH) return;
+  STARS.forEach(s => {
+    // conjunction times: L0 + LRATE·d ≡ lam (mod 360)
+    const k0 = Math.ceil((LRATE*dOld + L0 - s.lam)/360);
+    const k1 = Math.floor((LRATE*dNew + L0 - s.lam)/360);
+    for (let k = k0; k <= k1; k++) {
+      const dc = (s.lam - L0 + 360*k)/LRATE;
+      if (dc < dOld || dc > dNew) continue;
+      if (Math.abs(betaAtStar(s.lam, dc) - s.beta) < REACH)
+        flashes[s.id] = performance.now() + 700;
+    }
+  });
+}
+
+/* ---------------- UI ---------------- */
+function buildStarBtns() {
+  const box = byId('starBtns');
+  box.innerHTML = '';
+  STARS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = i === selIdx ? 'on' : '';
+    const active = curWin(s);
+    b.innerHTML = '<span class="sdot" style="background:' + eCol(s) + '; color:' + eCol(s) + '"></span>' +
+      SN[s.id][currentLang] + (active ? ' <span class="badge">●</span>' : '');
+    b.onclick = () => { selIdx = i; buildStarBtns(); redrawAll(); };
+    box.appendChild(b);
+  });
+}
+
+function applyLang(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir = t.dir;
+  byId('langBtn').textContent = lang === 'he' ? '🌐 English' : '🌐 עברית';
+  byId('title').textContent = t.title;
+  document.title = t.title;
+  byId('subtitle').textContent = t.subtitle;
+  byId('pickLbl').textContent = t.pick;
+  ['h_band','h_chart','h_gantt','h_table','h_expl'].forEach(id => byId(id).textContent = t[id]);
+  byId('bandNote').textContent = t.bandNote;
+  byId('chartNote').textContent = t.chartNote;
+  byId('ganttNote').textContent = t.ganttNote;
+  byId('playBtn').textContent = paused ? t.play : t.pause;
+  byId('todayBtn').textContent = t.today;
+  byId('spdLbl').textContent = t.spd;
+  byId('explBox').innerHTML = t.expl;
+  byId('attrText').textContent = t.attr;
+  byId('footLink').textContent = t.ghub;
+  updateThemeBtn();
+  updateSpeedRead();
+  buildStarBtns();
+  buildTable();
+  redrawAll();
+}
+function toggleLang(){ currentLang = currentLang === 'he' ? 'en' : 'he'; applyLang(currentLang); }
+function updateThemeBtn(){
+  const t = T[currentLang];
+  byId('themeBtn').textContent = document.body.classList.contains('dark') ? t.theme_light : t.theme_dark;
+}
+function toggleTheme(){ document.body.classList.toggle('dark'); updateThemeBtn(); buildStarBtns(); buildTable(); redrawAll(); }
+
+function togglePlay(){
+  paused = !paused; lastTS = null; drawBand._prevD = undefined;
+  byId('playBtn').textContent = paused ? T[currentLang].play : T[currentLang].pause;
+}
+function stepT(dy){ setSimY(simY + dy); }
+function goToday(){ setSimY(Math.min(Math.max(NOW_Y, YR0), YR1)); }
+function setSimY(y){
+  simY = Math.min(Math.max(y, YR0), YR1);
+  drawBand._prevD = undefined;
+  redrawAll();
+}
+byId('spd').addEventListener('input', () => { updateSpeedRead(); });
+function updateSpeedRead(){
+  // log slider: 0.02 – 20 yr/s
+  speedYps = Math.pow(10, byId('spd').value/100*3 - 1.7);
+  byId('spdVal').textContent = (speedYps < 0.1 ? speedYps.toFixed(2) : speedYps.toFixed(1)) + ' ' + T[currentLang].yrs;
+}
+
+/* scrub on chart/gantt */
+function attachScrub(cv) {
+  let drag = false;
+  const toY = e => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (+cv.dataset.lw / r.width);
+    const W = +cv.dataset.lw;
+    const he = currentLang === 'he';
+    let ML = 46, MR = 14;
+    if (cv.id === 'cvGantt') { const LBL = Math.min(150, W*0.19); ML = he ? 14 : LBL; MR = he ? LBL : 14; }
+    const pw = W - ML - MR;
+    return YR0 + Math.min(Math.max((x - ML)/pw, 0), 1) * (YR1 - YR0);
+  };
+  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); setSimY(toY(e)); });
+  cv.addEventListener('pointermove', e => { if (drag) setSimY(toY(e)); });
+  cv.addEventListener('pointerup',   () => { drag = false; });
+}
+/* click star on band view */
+byId('cvBand').addEventListener('click', e => {
+  const cv = byId('cvBand'), r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left)*(+cv.dataset.lw/r.width);
+  const y = (e.clientY - r.top)*(+cv.dataset.lh/r.height);
+  const W = +cv.dataset.lw, H = +cv.dataset.lh;
+  const ML = 46, MR = 14, MT = 26, MB = 40, pw = W-ML-MR, ph = H-MT-MB, BMAX = 8;
+  let best = -1, bd = 1e9;
+  STARS.forEach((s, i) => {
+    const sx = ML + (1 - s.lam/360)*pw, sy = MT + (BMAX - s.beta)/(2*BMAX)*ph;
+    const dd = (sx-x)**2 + (sy-y)**2;
+    if (dd < bd) { bd = dd; best = i; }
+  });
+  if (best >= 0 && bd < 45**2) { selIdx = best; buildStarBtns(); redrawAll(); }
+});
+
+/* ---------------- loop ---------------- */
+function redrawAll(){ drawBand(); drawChart(); drawGantt(); updateStatus(); }
+function loop(ts) {
+  if (lastTS !== null && !paused) {
+    const dOld = yr2d(simY);
+    simY += (ts - lastTS)/1000 * speedYps;
+    if (simY > YR1) { simY = YR0; drawBand._prevD = undefined; }
+    detectEvents(dOld, yr2d(simY));
+    redrawAll();
+    buildStarBtnsIfChanged();
+  } else if (Object.keys(flashes).some(k => performance.now() < flashes[k])) {
+    drawBand();
+  }
+  lastTS = ts;
+  requestAnimationFrame(loop);
+}
+/* refresh star-button badges only when an active-state flips */
+let _actKey = '';
+function buildStarBtnsIfChanged(){
+  const k = STARS.map(s => curWin(s) ? 1 : 0).join('');
+  if (k !== _actKey) { _actKey = k; buildStarBtns(); }
+}
+
+/* ---------------- init ---------------- */
+window.addEventListener('resize', () => { CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id))); redrawAll(); });
+CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id)));
+attachScrub(byId('cvChart'));
+attachScrub(byId('cvGantt'));
+updateSpeedRead();
+applyLang(currentLang);
+_actKey = STARS.map(s => curWin(s) ? 1 : 0).join('');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
