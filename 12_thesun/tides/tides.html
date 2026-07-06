@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>גאות ושפל — הירח, השמש והנהרות</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#070b14; --glow:rgba(84,168,255,.25);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.25rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:66ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:1rem 1.4rem; }
+  .ctrl label{ display:block; font-size:1.06rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; min-width:0; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .rivctrl-row{ display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; margin-top:.55rem; }
+  .rivctrl-row #rivCtrlRO{ font-size:1.06rem; color:var(--note); }
+  .rivctrl-row #rivCtrlRO b{ color:var(--accent2); }
+  .simnote{ font-size:1.02rem; color:var(--note); font-style:italic;
+    line-height:1.5; margin:-.2rem .1rem .9rem; max-width:70ch; }
+  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+    color:var(--accent); border:1px solid var(--sec-bdr); }
+  .presets button.on{ background:var(--btn-bg); color:var(--btn-txt); border-color:var(--accent); }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 440px; max-width:620px; min-width:0; }
+  .sidecol{ flex:1 1 320px; min-width:0; }
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+  }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  canvas#curveCv{ height:250px; }
+  canvas#thamesCv{ height:290px; }
+  .interactive-canvas{ touch-action:none; }
+  .cap{ font-size:1.05rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .ro{ font-size:1.12rem; margin:.3rem 0; }
+  .ro b{ color:var(--accent); }
+  .verdict{ font-size:1.25rem; font-weight:800; color:var(--accent2); margin-bottom:.35rem; }
+  .phaseBig{ font-size:2.2rem; line-height:1; }
+
+  h2.secH{ font-size:clamp(1.35rem,3vw,1.7rem); margin:1.2rem 0 .6rem; }
+
+  .chips{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.2rem 0 .9rem; }
+  .chip{ font-size:1.05rem; padding:.35rem .7rem; border-radius:1.2rem;
+    border:1.5px solid var(--sec-bdr); background:transparent; color:var(--text); cursor:pointer; }
+  .chip.active{ border-color:var(--accent); background:var(--glow); font-weight:700; }
+
+  .factbox h3{ font-size:1.35rem; margin-bottom:.3rem; }
+  .factrow{ display:flex; justify-content:space-between; gap:.8rem;
+    font-size:1.08rem; padding:.22rem 0; border-bottom:1px dashed var(--sec-bdr); }
+  .factrow .fk{ color:var(--note); flex-shrink:0; }
+  .factrow .fv{ font-weight:600; text-align:end; }
+  .borebadge{ display:inline-block; font-size:1.02rem; font-weight:700; color:#fff;
+    background:#2e7dbd; border-radius:.5rem; padding:.1rem .55rem; }
+  .funfact{ font-size:1.06rem; color:var(--note); margin-top:.55rem; line-height:1.5; }
+  .funfact b{ color:var(--accent2); }
+
+  /* range comparison bars (HTML, theme-aware) */
+  .bars{ display:flex; flex-direction:column; gap:.5rem; }
+  .barrow{ display:flex; align-items:center; gap:.6rem; cursor:pointer; }
+  .barlabel{ flex:0 0 11.5rem; font-size:1.06rem; text-align:end; }
+  .bartrack{ flex:1 1 auto; min-width:0; background:var(--glow); border-radius:.4rem; height:1.55rem; position:relative; }
+  .barfill{ height:100%; border-radius:.4rem; background:linear-gradient(90deg,#2e7dbd,#54a8ff); }
+  .barval{ position:absolute; inset-inline-start:.5rem; top:50%; transform:translateY(-50%);
+    font-size:1.02rem; font-weight:700; color:var(--text); white-space:nowrap; }
+  .barrow.active .barlabel{ color:var(--accent); font-weight:700; }
+  @media (max-width:720px){ .barlabel{ flex-basis:8.5rem; } }
+
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctrl">
+        <label id="dayLbl">יום במחזור: <span class="val" id="dayVal"></span></label>
+        <input type="range" id="daySlider" min="0" max="29.5" step="0.02" value="0" oninput="onDay(this.value)">
+        <div class="presets" id="phasePresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="playLbl"></label>
+        <div class="presets">
+          <button id="playBtn" onclick="togglePlay()" style="font-size:18px"></button>
+          <span id="speedBtns"></span>
+        </div>
+        <div class="cap" id="playCap" style="margin-bottom:0"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="orrCv" class="interactive-canvas" width="680" height="680"></canvas></div>
+      <div class="cap" id="orrCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel">
+        <div class="verdict" id="roTide"></div>
+        <div class="ro"><span class="phaseBig" id="roPhaseIcon"></span> <b id="roPhaseName"></b></div>
+        <div class="ro" id="roDay"></div>
+        <div class="ro" id="roLevel"></div>
+        <div class="ro" id="roNext"></div>
+      </div>
+      <div class="panel">
+        <div class="ro" id="roWhy1"></div>
+        <div class="ro" id="roWhy2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cw"><canvas id="curveCv" class="interactive-canvas" width="1100" height="250"></canvas></div>
+  <div class="cap" id="curveCap"></div>
+
+  <h2 class="secH" id="rivH"></h2>
+  <div class="simnote" id="simNote"></div>
+  <div class="chips" id="rivChips"></div>
+  <div class="panel">
+    <div class="ctrl">
+      <label id="dayLbl2">יום במחזור: <span class="val" id="dayVal2"></span></label>
+      <input type="range" id="daySlider2" min="0" max="29.5" step="0.02" value="0" oninput="onDay(this.value)">
+      <div class="rivctrl-row">
+        <button id="playBtn2" onclick="togglePlay()" style="font-size:18px"></button>
+        <span id="rivCtrlRO"></span>
+      </div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="sceneCv" width="620" height="400"></canvas></div>
+      <div class="cap" id="sceneCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel factbox">
+        <h3 id="rvName"></h3>
+        <div id="rvRows"></div>
+        <div class="funfact" id="rvFact"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="thamesWrap">
+    <div class="cw"><canvas id="thamesCv" width="1100" height="290"></canvas></div>
+    <div class="cap" id="thamesCap"></div>
+  </div>
+
+  <div class="panel">
+    <h2 class="secH" id="barsH" style="margin-top:0"></h2>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="panel explain">
+    <h2 class="secH" id="exH1" style="margin-top:0"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <h2 class="secH" id="exH2"></h2>
+    <p id="exP3"></p>
+    <p id="exP4"></p>
+    <h2 class="secH" id="exH3"></h2>
+    <p id="exP5"></p>
+    <p id="exP6"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== model ===================== */
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const SYN=29.530589*24;           // synodic month, hours
+const SOLR=0.46;                  // solar/lunar tidal amplitude ratio
+
+let lang='he', t=0, playing=false, speed=3, river='thames';
+
+/* moon elongation from the sun (deg, ccw) and hour angles at time t (hours) */
+function lamM(tt){ return 360*tt/SYN % 360; }
+function haSun(tt){ return 360*tt/24 % 360; }
+function haMoon(tt){ return ((haSun(tt)-lamM(tt))%360+360)%360; }
+/* normalized equilibrium tide −1..1 (lunar + solar semidiurnal terms) */
+function tideN(tt){
+  return (Math.cos(2*haMoon(tt)*D2R) + SOLR*Math.cos(2*haSun(tt)*D2R))/(1+SOLR);
+}
+/* slow envelope 0.37..1 (spring-neap beat) */
+function envN(tt){
+  const d=2*lamM(tt)*D2R;
+  return Math.sqrt(1+SOLR*SOLR+2*SOLR*Math.cos(d))/(1+SOLR);
+}
+/* per-river: half-amplitudes from spring/neap ranges */
+function rAmp(rv){ return { Am:(rv.Rs+rv.Rn)/4, As:(rv.Rs-rv.Rn)/4 }; }
+function rLevel(rv,tt){
+  const {Am,As}=rAmp(rv);
+  return Am*Math.cos(2*haMoon(tt)*D2R) + As*Math.cos(2*haSun(tt)*D2R);
+}
+function rEnv(rv,tt){
+  const {Am,As}=rAmp(rv), d=2*lamM(tt)*D2R;
+  return Math.sqrt(Am*Am+As*As+2*Am*As*Math.cos(d));
+}
+
+/* ===================== river data ===================== */
+/* Rs/Rn = typical spring/neap tidal range (m). Approximate published values. */
+const RIVERS={
+  thames:  { Rs:6.6,  Rn:4.6,  bore:false },
+  severn:  { Rs:12.3, Rn:6.5,  bore:true  },
+  qiantang:{ Rs:8.9,  Rn:5.0,  bore:true  },
+  amazon:  { Rs:3.2,  Rn:1.8,  bore:true  },
+  fundy:   { Rs:15.5, Rn:11.0, bore:true  },
+  telaviv: { Rs:0.4,  Rn:0.15, bore:false },
+};
+const RIVER_ORDER=['thames','severn','qiantang','amazon','fundy','telaviv'];
+/* Thames profile: km from the open sea (Sheerness) -> spring range (m) */
+const THAMES_PTS=[[0,5.2],[30,6.0],[60,6.3],[70,6.6],[88,5.0],[100,0.6]];
+const THAMES_SPEED=53;            // tide-wave speed up the river, km/h (→ ~1:20 lag to London)
+function thamesShape(x){
+  for(let i=1;i<THAMES_PTS.length;i++){
+    if(x<=THAMES_PTS[i][0]){
+      const [x0,a0]=THAMES_PTS[i-1],[x1,a1]=THAMES_PTS[i];
+      return (a0+(a1-a0)*(x-x0)/(x1-x0))/6.6;
+    }
+  }
+  return THAMES_PTS[THAMES_PTS.length-1][1]/6.6;
+}
+
+/* ===================== language ===================== */
+const PHASE_ICONS=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+const T_={
+he:{ dir:'rtl', lang:'he',
+  title:'גאות ושפל — הירח, השמש והנהרות',
+  sub:'הירח (ובמידה פחותה השמש) מותחים את מי האוקיינוסים לשתי בליטות, וכדור הארץ מסתובב דרכן — כך נולדות שתי גאויות ושני שפלים ביממה. גררו את הזמן לאורך חודש ירחי, ראו מתי הירח והשמש משתפים פעולה (גאות שיא) ומתי מתקזזים (גאות מתה) — ומה כל זה עושה לנהרות אמיתיים, ובראשם התמזה בלונדון.',
+  dayLbl:'יום במחזור:', playLbl:'אנימציה:',
+  phasePresets:[['🌑 ירח חדש',0],['🌓 רבע ראשון',7.38],['🌕 ירח מלא',14.77],['🌗 רבע אחרון',22.15]],
+  play:'▶ הפעלה', pause:'⏸ עצירה',
+  speeds:[['איטי',0.75],['רגיל',3],['מהיר',12]],
+  playCap:'האנימציה מריצה את הזמן: כדור הארץ מסתובב דרך הבליטות, הירח מתקדם במסלולו, והעקומה למטה מסמנת את הרגע הנוכחי.',
+  orrCap:'<b>מבט מעל הקוטב הצפוני</b> (לא בקנה מידה; הבליטות מוגזמות פי מיליוני). עטיפת המים נמתחת לאורך ציר הירח — ובמידה פחותה לאורך ציר השמש. הנקודה האדומה: נמל שנוסע עם סיבוב כדור הארץ דרך גאות–שפל–גאות–שפל. אפשר לגרור את הירח לאורך מסלולו.',
+  curveCap:'<b>מפלס המים לאורך חודש ירחי שלם</b> (במקום הנבחר למטה). שתי גאויות ביממה, אבל שימו לב למעטפת: סביב ירח חדש ומלא ההפרשים גדולים (גאות שיא), סביב הרבעים — קטנים (גאות מתה). גררו לאורך העקומה לשינוי הזמן.',
+  roDayTpl:'יום <b>{d}</b> בחודש הירחי · שעה {h}',
+  roLevelTpl:'מפלס ב{place}: <b>{v} מ׳</b> {arrow}',
+  roNextHigh:'הגאות הבאה בעוד ~<b>{h}</b> שע׳', roNextLow:'השפל הבא בעוד ~<b>{h}</b> שע׳',
+  spring:'גאות שיא — הירח והשמש מיושרים!', neap:'גאות מתה — הירח והשמש מתקזזים', mid:'בין גאות שיא לגאות מתה',
+  phases:['ירח חדש','סהר מתמלא','רבע ראשון','גיבן מתמלא','ירח מלא','גיבן מתחסר','רבע אחרון','סהר מתחסר'],
+  roWhy1:'💡 <b>שתי גאויות ביממה:</b> בליטה אחת מול הירח, ובליטה שנייה — מפתיע! — בצד הרחוק ממנו.',
+  roWhy2:'⏰ הירח מתקדם במסלולו, ולכן מחזור הגאות הוא ~12 שע׳ ו־25 דק׳ — הגאות מאחרת כ־50 דקות מיום ליום.',
+  rivH:'🌊 וזה קורה באמת — נהרות וים אמיתיים',
+  simNote:'ℹ️ זוהי הדמיה. ערכי המפלס הם הערכות אופייניות לכל נהר (טווחי גאות שיא/מתה טיפוסיים), ואינם קשורים לתאריך או שעה מסוימים — לחיזוי אמיתי היעזרו בלוחות גאות מקומיים.',
+  rivNames:{ thames:'התמזה — לונדון', severn:'הסוורן — בריטניה', qiantang:'צ׳יאנטאנג — סין',
+             amazon:'האמזונס — ברזיל', fundy:'מפרץ פאנדי — קנדה', telaviv:'תל אביב — הים התיכון' },
+  rk:{ rs:'טווח בגאות שיא', rn:'טווח בגאות מתה', bore:'נחשול גאות (בּוֹר)', now:'ההפרש עכשיו' },
+  yes:'יש! 🌊', no:'אין',
+  facts:{
+    thames:'התמזה גאותית לאורך <b>99 ק״מ</b> — עד סכר טדינגטון. בגשר לונדון ההפרש מגיע ל־7 מ׳: בשפל נחשפות גדות בוץ רחבות וסירות פשוט יושבות על הקרקעית. שיא הגאות מגיע ללונדון כ־<b>שעה ורבע אחרי הים הפתוח</b> (ראו את הגל מטפס בנהר למטה). מחסום התמזה (1984) נסגר כשנחשול סערה מצטרף לגאות — והציל את לונדון מהצפה מאות פעמים.',
+    severn:'טווח הגאות מהגדולים בעולם — עד <b>~15 מ׳</b>. השפך בצורת משפך דוחס את גל הגאות, ובימי גאות שיא נוצר <b>נחשול הסוורן</b> — גל יחיד שמטפס בנהר, וגולשים רוכבים עליו קילומטרים רבים במעלה הזרם.',
+    qiantang:'נחשול הגאות הגדול בעולם — <b>"הדרקון הכסוף"</b>: חומת מים בגובה של עד ~9 מ׳ הדוהרת במעלה הנהר בכ־40 קמ״ש. מדי שנה, סביב ירח מלא של ספטמבר, מאות אלפים באים לצפות בו.',
+    amazon:'ה<b>פּוֹרוֹרוֹקָה</b> — נחשול שמטפס מאות ק״מ במעלה הנהר הגדול בעולם; את שאגת הגל שומעים חצי שעה לפני בואו. השם בשפת הטוּפִּי: "הרעש הגדול ההורס".',
+    fundy:'<b>השיא העולמי: עד ~16 מ׳</b> בין שפל לגאות — בניין בן חמש קומות! הסוד: תהודה — הזמן הטבעי של המפרץ כמעט זהה למחזור הגאות (12.4 שע׳), כמו דחיפת נדנדה בקצב המדויק. בנהר פטיקודיאק הסמוך נוצר נחשול גאות על "נהר השוקולד".',
+    telaviv:'ולמה אצלנו לא מרגישים? הים התיכון כמעט סגור — הגאות בו סנטימטרים בודדים עד ~40 ס״מ. שינויי לחץ אוויר ורוח מזיזים את מפלס המים יותר מהירח! כדי לראות גאות של ממש צריך אוקיינוס פתוח — או שפך נהר בצורת משפך.',
+  },
+  sceneCap:'<b>קיר רציף בקנה מידה קבוע</b> (16 מ׳) — כך נראים אותם ירח ושמש במקומות שונים. קווים מקווקווים: גאות/שפל בגאות שיא. כשמפלס המים יורד מתחת לקו הבוץ — הסירה נתקעת על הקרקעית, בדיוק כמו בתמזה.',
+  thamesCap:'<b>גל הגאות מטפס בתמזה</b> — אותו רגע לאורך הנהר, מהים (שירנס) ועד סכר טדינגטון. הגל נע בכ־50 קמ״ש: שיא הגאות מגיע לגשר לונדון כ־1:20 אחרי הים, והטווח אף גדל בדרך (השפך המתצר דוחס אותו) — עד שהסכר בטדינגטון עוצר הכול.',
+  thamesLbls:[[0,'שירנס (הים)'],[30,'גרייבסנד'],[60,'מחסום התמזה'],[70,'גשר לונדון'],[88,'ריצ׳מונד'],[100,'טדינגטון']],
+  barsH:'השוואת טווחי גאות (בגאות שיא)',
+  barNote:'עד ~16 מ׳',
+  exH1:'למה יש גאות ושפל?',
+  exP1:'<span class="k">כוח הגאות הוא הפרש:</span> הירח מושך את הצד הקרוב של כדור הארץ חזק יותר מאשר את מרכזו, ואת הצד הרחוק — חלש יותר. התוצאה: המים נמתחים לשתי בליטות, אחת מול הירח ואחת בצד הנגדי. כדור הארץ מסתובב דרך שתי הבליטות — ולכן כמעט בכל חוף יש <span class="k">שתי גאויות ושני שפלים ביממה</span>, בהפרש של כ־12 שעות ו־25 דקות (הירח בינתיים התקדם, ולכן הגאות מאחרת כ־50 דקות מיום ליום — בדיוק כמו זריחת הירח).',
+  exP2:'<span class="k">ומה עם השמש?</span> גם לשמש יש כוח גאות — כמחצית (46%) מזה של הירח. כשהירח והשמש באותו קו — בירח חדש <em>וגם</em> בירח מלא — הבליטות מצטרפות ונוצרת <span class="k">גאות שיא</span>; כשהם בזווית ישרה (רבעים) הן מתקזזות חלקית — <span class="k">גאות מתה</span>. בים האמיתי השיא מפגר יום־יומיים אחרי הירח המלא (למים לוקח זמן להגיב); הדגם כאן מיושר ומיידי.',
+  exH2:'למה בישראל לא רואים את זה?',
+  exP3:'הים התיכון מחובר לאוקיינוס רק דרך מצר גיברלטר הצר, ולגל הגאות אין מקום ולא זמן להתפתח בו — ההפרש אצלנו סנטימטרים בודדים. <span class="k">באוקיינוסים הפתוחים</span> הגאות בלב ים היא כחצי מטר, אבל <span class="k">המדפים והשפכים מגבירים אותה</span>: כששפך נהר מתצר כמו משפך, אותה כמות מים נדחסת לרוחב הולך וקטן — והטווח מזנק למטרים רבים. במפרץ פאנדי מצטרפת גם תהודה, והתוצאה היא שיא עולמי של ~16 מ׳.',
+  exP4:'<span class="k">נחשול גאות (bore):</span> כשהטווח גדול והנהר רדוד ומתצר, חזית הגאות מתחדדת לגל יחיד שמטפס במעלה הזרם נגד הכיוון — הסוורן, הצ׳יאנטאנג והפורורוקה של האמזונס הם המפורסמים שבהם.',
+  exH3:'התמזה — נהר שנושם פעמיים ביום',
+  exP5:'לונדון יושבת 70 ק״מ מהים הפתוח, ובכל זאת הנהר בלב העיר עולה ויורד כ־7 מטרים פעמיים ביממה. גל הגאות נכנס מהשפך ומטפס במעלה הנהר בכ־50 קמ״ש: שיא הגאות מגיע לגשר לונדון כשעה ורבע אחרי הים, ולריצ׳מונד עוד אחריו — עד <span class="k">סכר טדינגטון</span>, קו הקץ של הגאות, 99 ק״מ מהים.',
+  exP6:'בשפל נחשפות לאורך הגדות רצועות בוץ רחבות (חובבי "mudlarking" מחפשים בהן מטבעות עתיקים), וסירות עוגנות פשוט נחות על הקרקעית עד שהמים ישובו. וכשנחשול סערה מצפון הים מצטרף לגאות שיא — נסגר <span class="k">מחסום התמזה</span>, שערי הפלדה הענקיים שהגנו על לונדון מאות פעמים מאז 1984.',
+  attr:'הבט נא השמיימה — גדי איידלהייט',
+  themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+  moon:'הירח', sun:'אל השמש ←', youHere:'נמל', high:'גאות', low:'שפל',
+  m:'מ׳', km:'ק״מ', day:'יום', hour:'שע׳',
+  sceneNow:'עכשיו: {v} מ׳', sceneRange:'הפרש עכשיו: {r} מ׳', mud:'בוץ!', mhws:'גאות שיא', mlws:'שפל שיא',
+  lagNote:'הגל נע ← במעלה הנהר', person:'אדם (1.8 מ׳)',
+},
+en:{ dir:'ltr', lang:'en',
+  title:'Tides — the Moon, the Sun and the rivers',
+  sub:'The Moon (and, less strongly, the Sun) stretch the oceans into two bulges, and the Earth rotates through them — giving two high and two low tides a day. Drag time through a lunar month, see when the Moon and Sun team up (spring tides) or cancel (neap tides) — and what it all does to real rivers, above all the Thames in London.',
+  dayLbl:'Day in the cycle:', playLbl:'Animation:',
+  phasePresets:[['🌑 New moon',0],['🌓 First quarter',7.38],['🌕 Full moon',14.77],['🌗 Last quarter',22.15]],
+  play:'▶ Play', pause:'⏸ Pause',
+  speeds:[['Slow',0.75],['Normal',3],['Fast',12]],
+  playCap:'The animation runs time forward: Earth spins through the bulges, the Moon advances along its orbit, and the curve below tracks the current moment.',
+  orrCap:'<b>View from above the North Pole</b> (not to scale; bulges exaggerated millions of times). The water envelope stretches along the Moon’s axis — and, more weakly, along the Sun’s. The red dot is a harbour riding Earth’s rotation through high–low–high–low. You can drag the Moon along its orbit.',
+  curveCap:'<b>Water level through one full lunar month</b> (at the place chosen below). Two highs a day — but watch the envelope: around new and full moon the swings are big (spring tides), around the quarters small (neap tides). Drag along the curve to change the time.',
+  roDayTpl:'Day <b>{d}</b> of the lunar month · hour {h}',
+  roLevelTpl:'Level at {place}: <b>{v} m</b> {arrow}',
+  roNextHigh:'Next high tide in ~<b>{h}</b> h', roNextLow:'Next low tide in ~<b>{h}</b> h',
+  spring:'Spring tides — Moon and Sun aligned!', neap:'Neap tides — Moon and Sun cancelling', mid:'Between spring and neap',
+  phases:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'],
+  roWhy1:'💡 <b>Two highs a day:</b> one bulge faces the Moon — and a second one, surprisingly, sits on the far side.',
+  roWhy2:'⏰ The Moon moves along its orbit, so the tidal cycle is ~12 h 25 min — each day’s tides run ~50 minutes later.',
+  rivH:'🌊 And it really happens — real rivers and seas',
+  simNote:'ℹ️ This is a simulation. The level values are typical estimates for each river (representative spring/neap ranges), not tied to any specific date or time — for real predictions use local tide tables.',
+  rivNames:{ thames:'Thames — London', severn:'Severn — Britain', qiantang:'Qiantang — China',
+             amazon:'Amazon — Brazil', fundy:'Bay of Fundy — Canada', telaviv:'Tel Aviv — Mediterranean' },
+  rk:{ rs:'Spring-tide range', rn:'Neap-tide range', bore:'Tidal bore', now:'Range right now' },
+  yes:'Yes! 🌊', no:'None',
+  facts:{
+    thames:'The Thames is tidal for <b>99 km</b> — up to Teddington Lock. At London Bridge the range reaches 7 m: at low tide wide mud banks emerge and moored boats simply sit on the bottom. High water reaches London about <b>1¼ hours after the open sea</b> (watch the wave climb the river below). The Thames Barrier (1984) closes when a storm surge rides on the tide — it has saved London from flooding hundreds of times.',
+    severn:'One of the greatest tidal ranges on Earth — up to <b>~15 m</b>. The funnel-shaped estuary squeezes the tidal wave, and on spring tides it steepens into the <b>Severn Bore</b> — a single wave running up the river, which surfers ride for many kilometres upstream.',
+    qiantang:'The world’s largest tidal bore — the <b>“Silver Dragon”</b>: a wall of water up to ~9 m high charging upriver at ~40 km/h. Every year, around the September full moon, hundreds of thousands come to watch it.',
+    amazon:'The <b>pororoca</b> — a bore that climbs hundreds of kilometres up the world’s greatest river; you hear the wave’s roar half an hour before it arrives. The name, in Tupi: “the great destructive noise”.',
+    fundy:'<b>The world record: up to ~16 m</b> between low and high water — a five-storey building! The secret is resonance: the bay’s natural sloshing period nearly matches the tidal cycle (12.4 h), like pushing a swing exactly in rhythm. The nearby Petitcodiac — the “Chocolate River” — carries a tidal bore.',
+    telaviv:'So why do we never notice it in Israel? The Mediterranean is nearly land-locked — its tide is a few centimetres up to ~40 cm. Air-pressure changes and wind move the water level more than the Moon does! To see a real tide you need an open ocean — or a funnel-shaped river mouth.',
+  },
+  sceneCap:'<b>A quay wall at a fixed scale</b> (16 m) — how the same Moon and Sun look in different places. Dashed lines: high/low water at spring tide. When the water drops below the mud line, the boat grounds on the bottom — exactly as on the Thames.',
+  thamesCap:'<b>The tidal wave climbing the Thames</b> — one moment along the river, from the sea (Sheerness) to Teddington Lock. The wave travels at ~50 km/h: high water reaches London Bridge ~1:20 after the sea, and the range even grows on the way (the narrowing estuary squeezes it) — until Teddington’s weir stops everything.',
+  thamesLbls:[[0,'Sheerness (sea)'],[30,'Gravesend'],[60,'Thames Barrier'],[70,'London Bridge'],[88,'Richmond'],[100,'Teddington']],
+  barsH:'Tidal-range comparison (at spring tide)',
+  barNote:'up to ~16 m',
+  exH1:'Why are there tides?',
+  exP1:'<span class="k">The tidal force is a difference:</span> the Moon pulls Earth’s near side harder than Earth’s centre, and the far side more weakly. The water stretches into two bulges — one facing the Moon, one opposite it. Earth rotates through both, so nearly every coast gets <span class="k">two highs and two lows a day</span>, about 12 h 25 min apart (the Moon has meanwhile moved on, so each day’s tides — like moonrise — run ~50 minutes later).',
+  exP2:'<span class="k">And the Sun?</span> The Sun raises tides too — about half (46%) the Moon’s. When Moon and Sun line up — at new moon <em>and</em> at full moon — the bulges add: <span class="k">spring tides</span>. At right angles (the quarters) they partly cancel: <span class="k">neap tides</span>. On real coasts the peak lags the full moon by a day or two (water takes time to respond); the model here is idealised and instant.',
+  exH2:'Why do we never see it in Israel?',
+  exP3:'The Mediterranean connects to the ocean only through the narrow Strait of Gibraltar, and the tidal wave has neither room nor time to develop — our range is a few centimetres. <span class="k">In the open oceans</span> the mid-sea tide is about half a metre, but <span class="k">shelves and estuaries amplify it</span>: when a river mouth narrows like a funnel, the same water is squeezed into an ever-smaller width — and the range leaps to many metres. In the Bay of Fundy resonance joins in, producing the world record of ~16 m.',
+  exP4:'<span class="k">A tidal bore:</span> when the range is large and the river shallow and narrowing, the front of the flood steepens into a single wave that runs upstream against the current — the Severn, the Qiantang and the Amazon’s pororoca are the famous ones.',
+  exH3:'The Thames — a river that breathes twice a day',
+  exP5:'London lies 70 km from the open sea, yet the river in the heart of the city rises and falls ~7 metres twice a day. The tidal wave enters the estuary and climbs the river at ~50 km/h: high water reaches London Bridge about 1¼ hours after the sea, and Richmond later still — up to <span class="k">Teddington Lock</span>, the tidal limit, 99 km from the sea.',
+  exP6:'At low tide wide mud banks appear along the banks (mudlarkers comb them for ancient coins), and moored boats simply rest on the bottom until the water returns. And when a North Sea storm surge rides on a spring tide, the <span class="k">Thames Barrier</span> closes — the giant steel gates that have protected London hundreds of times since 1984.',
+  attr:'Look Toward Heaven — Gadi Eidelheit',
+  themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+  moon:'Moon', sun:'to the Sun →', youHere:'harbour', high:'high', low:'low',
+  m:'m', km:'km', day:'day', hour:'h',
+  sceneNow:'now: {v} m', sceneRange:'range now: {r} m', mud:'mud!', mhws:'spring high', mlws:'spring low',
+  lagNote:'the wave moves → upstream', person:'person (1.8 m)',
+},
+};
+
+function byId(id){ return document.getElementById(id); }
+
+function applyLang(l){
+  lang=l; const t_=T_[l];
+  document.documentElement.lang=t_.lang; document.documentElement.dir=t_.dir;
+  byId('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  byId('ttl').textContent=t_.title; byId('subttl').textContent=t_.sub;
+  byId('dayLbl').firstChild.textContent=t_.dayLbl+' ';
+  byId('dayLbl2').firstChild.textContent=t_.dayLbl+' ';
+  byId('playLbl').textContent=t_.playLbl;
+  byId('playCap').textContent=t_.playCap;
+  byId('orrCap').innerHTML=t_.orrCap;
+  byId('curveCap').innerHTML=t_.curveCap;
+  byId('rivH').textContent=t_.rivH;
+  byId('simNote').textContent=t_.simNote;
+  byId('sceneCap').innerHTML=t_.sceneCap;
+  byId('thamesCap').innerHTML=t_.thamesCap;
+  byId('barsH').textContent=t_.barsH;
+  byId('exH1').textContent=t_.exH1; byId('exP1').innerHTML=t_.exP1; byId('exP2').innerHTML=t_.exP2;
+  byId('exH2').textContent=t_.exH2; byId('exP3').innerHTML=t_.exP3; byId('exP4').innerHTML=t_.exP4;
+  byId('exH3').textContent=t_.exH3; byId('exP5').innerHTML=t_.exP5; byId('exP6').innerHTML=t_.exP6;
+  byId('roWhy1').innerHTML=t_.roWhy1; byId('roWhy2').innerHTML=t_.roWhy2;
+  byId('attrText').textContent=t_.attr;
+  byId('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t_.themeDark:t_.themeLight;
+  buildPresets(); buildChips(); buildBars(); refresh();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refresh();
+}
+function buildPresets(){
+  const t_=T_[lang];
+  const host=byId('phasePresets'); host.innerHTML='';
+  t_.phasePresets.forEach(([label,val])=>{
+    const b=document.createElement('button'); b.textContent=label;
+    b.onclick=()=>{ t=val*24; refresh(); }; host.appendChild(b);
+  });
+  updatePlayBtns();
+  const sb=byId('speedBtns'); sb.innerHTML='';
+  t_.speeds.forEach(([label,val])=>{
+    const b=document.createElement('button'); b.textContent=label;
+    b.className=(val===speed)?'on':'';
+    b.onclick=()=>{ speed=val; buildPresets(); }; sb.appendChild(b);
+  });
+}
+function updatePlayBtns(){
+  const lab=playing?T_[lang].pause:T_[lang].play;
+  byId('playBtn').textContent=lab;
+  const p2=byId('playBtn2'); if(p2) p2.textContent=lab;
+}
+function togglePlay(){ playing=!playing; updatePlayBtns(); }
+function onDay(v){ t=(+v)*24; refresh(); }
+
+function buildChips(){
+  const host=byId('rivChips'); host.innerHTML='';
+  RIVER_ORDER.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='chip'+(k===river?' active':'');
+    b.textContent=(RIVERS[k].bore?'🌊 ':'')+T_[lang].rivNames[k];
+    b.onclick=()=>selectRiver(k);
+    host.appendChild(b);
+  });
+}
+function selectRiver(k){
+  river=k; buildChips(); buildBars();
+  const show=(k==='thames');
+  byId('thamesWrap').style.display=show?'':'none';
+  if(show){ fitPinned(byId('thamesCv')); }
+  refresh();
+}
+function buildBars(){
+  const host=byId('bars'); host.innerHTML='';
+  const t_=T_[lang];
+  const sorted=[...RIVER_ORDER].sort((a,b)=>RIVERS[b].Rs-RIVERS[a].Rs);
+  sorted.forEach(k=>{
+    const rv=RIVERS[k];
+    const row=document.createElement('div'); row.className='barrow'+(k===river?' active':'');
+    row.onclick=()=>selectRiver(k);
+    const lb=document.createElement('div'); lb.className='barlabel'; lb.textContent=t_.rivNames[k];
+    const tr=document.createElement('div'); tr.className='bartrack';
+    const f=document.createElement('div'); f.className='barfill';
+    f.style.width=Math.max(1.5,rv.Rs/16*100)+'%';
+    const v=document.createElement('div'); v.className='barval';
+    v.textContent=(k==='fundy')?t_.barNote:(rv.Rs+' '+t_.m);
+    tr.appendChild(f); tr.appendChild(v); row.appendChild(lb); row.appendChild(tr);
+    host.appendChild(row);
+  });
+}
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+/* CSS-pinned-height variant (curve + Thames profile) */
+function fitPinned(cv){
+  fitCanvasDPR(cv);
+  const dpr=window.devicePixelRatio||1, lh=Math.max(1,Math.round(cv.clientHeight||+cv.dataset.dh));
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function fitAll(){
+  fitCanvasDPR(byId('orrCv')); fitCanvasDPR(byId('sceneCv'));
+  fitPinned(byId('curveCv'));
+  if(byId('thamesWrap').style.display!=='none') fitPinned(byId('thamesCv'));
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+
+/* ===================== orrery ===================== */
+let moonHit=null;
+function drawOrr(){
+  const cv=byId('orrCv'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, s=W/680;
+  const dark=document.body.classList.contains('dark');
+  const t_=T_[lang];
+  const RE=62*s, ORB=250*s, lm=lamM(t)*D2R;
+  const XY=(a,r)=>[cx+r*Math.cos(a), cy-r*Math.sin(a)];
+
+  // space bg
+  c.fillStyle=dark?'#070b14':'#0e1930';
+  c.fillRect(0,0,W,H);
+  let seed=4242; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  c.fillStyle='rgba(230,238,255,.5)';
+  for(let i=0;i<90;i++){ c.beginPath(); c.arc(rnd()*W,rnd()*H,rnd()*1.1+0.3,0,7); c.fill(); }
+
+  // sun glow at right edge
+  const sunX=W-6, sunY=cy;
+  const sg=c.createRadialGradient(sunX,sunY,0,sunX,sunY,110*s);
+  sg.addColorStop(0,'rgba(255,210,90,.95)'); sg.addColorStop(1,'rgba(255,210,90,0)');
+  c.fillStyle=sg; c.beginPath(); c.arc(sunX,sunY,110*s,0,7); c.fill();
+  c.fillStyle='#ffd54a'; c.beginPath(); c.arc(sunX,sunY,26*s,0,7); c.fill();
+  c.fillStyle=dark?'#ffd98a':'#ffe1a0'; c.font='bold 16px sans-serif';
+  c.textAlign=lang==='he'?'right':'right'; c.textBaseline='bottom';
+  c.fillText(t_.sun, W-14, cy-32*s);
+
+  // moon orbit
+  c.strokeStyle='rgba(150,160,185,.3)'; c.lineWidth=1; c.setLineDash([4,5]);
+  c.beginPath(); c.arc(cx,cy,ORB,0,7); c.stroke(); c.setLineDash([]);
+
+  // water envelope: bulges along moon axis + weaker along sun axis
+  const bulge=a=>(Math.cos(2*(a-lm))+SOLR*Math.cos(2*a))/(1+SOLR);
+  c.beginPath();
+  for(let i=0;i<=180;i++){
+    const a=i/180*2*Math.PI, r=RE+16*s+15*s*bulge(a);
+    const [x,y]=XY(a,r);
+    if(i===0) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+  c.closePath();
+  c.fillStyle=dark?'rgba(72,150,235,.42)':'rgba(72,150,235,.5)';
+  c.fill();
+  c.strokeStyle='rgba(120,190,255,.85)'; c.lineWidth=1.6; c.stroke();
+
+  // Earth
+  const eg=c.createRadialGradient(cx-RE*0.3,cy-RE*0.3,RE*0.2,cx,cy,RE);
+  eg.addColorStop(0,'#3f8edb'); eg.addColorStop(1,'#1b4e8c');
+  c.fillStyle=eg; c.beginPath(); c.arc(cx,cy,RE,0,7); c.fill();
+  c.fillStyle='rgba(90,170,90,.75)';
+  c.beginPath(); c.ellipse(cx-RE*0.35,cy-RE*0.28,RE*0.32,RE*0.22,0.5,0,7); c.fill();
+  c.beginPath(); c.ellipse(cx+RE*0.3,cy+RE*0.32,RE*0.24,RE*0.17,-0.4,0,7); c.fill();
+
+  // high/low labels on the instantaneous max/min axes (≈ moon axis when lunar-dominated)
+  let bestA=0,bestV=-9; for(let i=0;i<360;i+=2){ const a=i*D2R, v=bulge(a); if(v>bestV){bestV=v;bestA=a;} }
+  c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  for(const a of [bestA,bestA+Math.PI]){
+    const [x,y]=XY(a,RE+44*s); c.fillStyle='#7fc4ff'; c.fillText(t_.high,x,y);
+  }
+  for(const a of [bestA+Math.PI/2,bestA+3*Math.PI/2]){
+    const [x,y]=XY(a,RE+40*s); c.fillStyle='rgba(160,172,200,.9)'; c.fillText(t_.low,x,y);
+  }
+
+  // harbour marker riding Earth's rotation
+  const am=haSun(t)*D2R;
+  const [mx,my]=XY(am,RE);
+  c.fillStyle='#ff5252'; c.beginPath(); c.arc(mx,my,6*Math.max(1,s),0,7); c.fill();
+  c.strokeStyle='#ff5252'; c.lineWidth=1.5;
+  const [lx,ly]=XY(am,RE+14*s);
+  c.beginPath(); c.moveTo(mx,my); c.lineTo(lx,ly); c.stroke();
+  c.fillStyle='#ff8a80'; c.font='15px sans-serif';
+  c.textAlign='center'; c.textBaseline=(my<cy)?'bottom':'top';
+  c.fillText(t_.youHere, lx, ly+((my<cy)?-3:3));
+
+  // Moon (half lit toward the Sun — top-down view)
+  const [ox,oy]=XY(lm,ORB), mr=15*s;
+  c.fillStyle='#6a7080'; c.beginPath(); c.arc(ox,oy,mr,0,7); c.fill();
+  c.save(); c.beginPath(); c.arc(ox,oy,mr,0,7); c.clip();
+  c.fillStyle='#d8dde8'; c.fillRect(ox,oy-mr,mr,2*mr); c.restore();
+  c.strokeStyle='rgba(220,226,240,.5)'; c.lineWidth=1; c.beginPath(); c.arc(ox,oy,mr,0,7); c.stroke();
+  c.fillStyle=cssVar('--note'); c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t_.moon, ox, oy+mr+5);
+  moonHit=[ox,oy,mr+16];
+}
+
+/* ===================== month curve ===================== */
+function drawCurve(){
+  const cv=byId('curveCv'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const rv=RIVERS[river], {Am,As}=rAmp(rv), A=Am+As;
+  const mL=52, mR=14, mT=26, mB=30;
+  const x0=mL, x1=W-mR, y0=mT, y1=H-mB, ym=(y0+y1)/2;
+  const txf=tt=>x0+tt/SYN*(x1-x0);
+  const yf=h=>ym-(h/A)*(y1-y0)/2*0.92;
+  // axes
+  c.strokeStyle='rgba(140,150,170,.25)'; c.lineWidth=1;
+  c.fillStyle=cssVar('--note'); c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  for(let d=0;d<=28;d+=7){
+    c.beginPath(); c.moveTo(txf(d*24),y0); c.lineTo(txf(d*24),y1); c.stroke();
+    c.fillText(T_[lang].day+' '+d, txf(d*24), y1+6);
+  }
+  c.textAlign='right'; c.textBaseline='middle';
+  const yt=A>=1?A.toFixed(1):A.toFixed(2);
+  c.fillText('+'+yt, x0-6, yf(A)); c.fillText('0', x0-6, ym); c.fillText('−'+yt, x0-6, yf(-A));
+  c.strokeStyle='rgba(140,150,170,.4)';
+  c.beginPath(); c.moveTo(x0,ym); c.lineTo(x1,ym); c.stroke();
+  // phase icons
+  c.font='16px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  [[0,'🌑'],[7.38,'🌓'],[14.77,'🌕'],[22.15,'🌗'],[29.53,'🌑']].forEach(([d,ic])=>{
+    c.fillText(ic, clamp(txf(d*24),14,W-14), y0-4);
+  });
+  // envelope
+  c.strokeStyle='rgba(255,174,94,.55)'; c.lineWidth=1.4; c.setLineDash([5,4]);
+  for(const sgn of [1,-1]){
+    c.beginPath();
+    for(let i=0;i<=200;i++){ const tt=i/200*SYN; const e=rEnv(rv,tt);
+      const X=txf(tt), Y=yf(sgn*e); if(i===0) c.moveTo(X,Y); else c.lineTo(X,Y); }
+    c.stroke();
+  }
+  c.setLineDash([]);
+  // tide curve
+  c.strokeStyle=cssVar('--accent'); c.lineWidth=1.7;
+  c.beginPath();
+  const N=Math.min(2400,Math.max(1200,W*3));
+  for(let i=0;i<=N;i++){ const tt=i/N*SYN;
+    const X=txf(tt), Y=yf(rLevel(rv,tt)); if(i===0) c.moveTo(X,Y); else c.lineTo(X,Y); }
+  c.stroke();
+  // river name + unit
+  c.fillStyle=cssVar('--text'); c.font='bold 16px sans-serif';
+  c.textAlign=(lang==='he')?'right':'left'; c.textBaseline='top';
+  c.fillText(T_[lang].rivNames[river]+' ('+T_[lang].m+')', (lang==='he')?W-10:x0+8, 6);
+  // now marker
+  c.strokeStyle=cssVar('--accent2'); c.lineWidth=2;
+  c.beginPath(); c.moveTo(txf(t),y0); c.lineTo(txf(t),y1); c.stroke();
+  c.fillStyle=cssVar('--accent2');
+  c.beginPath(); c.arc(txf(t),yf(rLevel(rv,t)),4.5,0,7); c.fill();
+  cv.dataset.geo=JSON.stringify({x0,x1});
+}
+
+/* ===================== harbour scene ===================== */
+function drawScene(){
+  const cv=byId('sceneCv'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const dark=document.body.classList.contains('dark');
+  const t_=T_[lang], rv=RIVERS[river];
+  const SCALE=16;                                   // metres shown top-to-bottom
+  const pad=26, quayW=86*(W/620);
+  const y_of=m=>H-pad-( (m+SCALE/2)/SCALE )*(H-2*pad);   // m relative to mean level
+  const h=rLevel(rv,t);
+  const yW=y_of(h), yMean=y_of(0);
+  // bed clearance shrinks with range: big-tide places expose mud & ground boats at low
+  // water (Thames/Fundy), small-tide places (Med, Amazon) keep enough depth to stay afloat
+  const clearance=clamp(1.4-rv.Rs*0.09,0.4,1.4);
+  const bedM=-(rv.Rs/2+clearance), yBed=y_of(bedM);
+  const quayX=(lang==='he')?0:W-quayW;              // quay on the start side
+  const waterX0=(lang==='he')?quayW:0, waterX1=(lang==='he')?W:W-quayW;
+
+  // sky
+  const sk=c.createLinearGradient(0,0,0,H);
+  if(dark){ sk.addColorStop(0,'#0b1526'); sk.addColorStop(1,'#14243c'); }
+  else{ sk.addColorStop(0,'#bcd9f5'); sk.addColorStop(1,'#e6f1fb'); }
+  c.fillStyle=sk; c.fillRect(0,0,W,H);
+  // mud / bed
+  c.fillStyle=dark?'#4a3826':'#8a6b45';
+  c.fillRect(waterX0,yBed,waterX1-waterX0,H-pad-yBed+6);
+  // water
+  const wg=c.createLinearGradient(0,yW,0,yBed);
+  wg.addColorStop(0,dark?'rgba(70,150,230,.85)':'rgba(60,140,220,.8)');
+  wg.addColorStop(1,dark?'rgba(25,70,130,.9)':'rgba(30,80,150,.85)');
+  if(yW<yBed){ c.fillStyle=wg; c.fillRect(waterX0,yW,waterX1-waterX0,yBed-yW); }
+  // gentle surface wave line
+  c.strokeStyle='rgba(200,230,255,.8)'; c.lineWidth=2;
+  c.beginPath();
+  for(let x=waterX0;x<=waterX1;x+=6){
+    const y=yW+Math.sin(x/26+t*4)*2;
+    if(x===waterX0) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+  c.stroke();
+
+  // spring high/low dashed guides
+  c.setLineDash([6,5]); c.lineWidth=1.3; c.font='15px sans-serif';
+  c.textBaseline='bottom';
+  for(const [lv,lab] of [[rv.Rs/2,t_.mhws],[-rv.Rs/2,t_.mlws]]){
+    const y=y_of(lv);
+    c.strokeStyle='rgba(255,174,94,.7)';
+    c.beginPath(); c.moveTo(waterX0,y); c.lineTo(waterX1,y); c.stroke();
+    c.fillStyle='rgba(255,174,94,.95)';
+    c.textAlign=(lang==='he')?'left':'right';
+    c.fillText(lab,(lang==='he')?waterX0+6:waterX1-6, y-2);
+  }
+  c.setLineDash([]);
+
+  // boat (grounds when water shallower than its draft)
+  const draft=0.9, bx=(waterX0+waterX1)/2, bw=74*(W/620), bh=20*(W/620);
+  const depth=h-bedM;
+  const aground=depth<draft;
+  const by=aground? yBed-bh*0.45 : yW+ (draft/SCALE)*(H-2*pad) - bh*0.5;
+  c.save();
+  c.translate(bx,by);
+  if(aground) c.rotate(0.16);
+  c.fillStyle=dark?'#c85a3a':'#b34a2c';
+  c.beginPath();
+  c.moveTo(-bw/2,0); c.lineTo(bw/2,0); c.lineTo(bw/2-12,bh*0.7); c.lineTo(-bw/2+12,bh*0.7); c.closePath(); c.fill();
+  c.fillStyle=dark?'#e8e2d2':'#f4efe2';
+  c.fillRect(-bw*0.18,-bh*0.75,bw*0.36,bh*0.75);
+  c.strokeStyle=dark?'#8899aa':'#556'; c.lineWidth=2;
+  c.beginPath(); c.moveTo(0,-bh*0.75); c.lineTo(0,-bh*1.9); c.stroke();
+  c.restore();
+  if(aground){
+    c.fillStyle='#e0b06a'; c.font='bold 16px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(t_.mud, bx, yBed-bh*1.6);
+  }
+
+  // quay wall + metre scale
+  c.fillStyle=dark?'#39434f':'#9aa5b1';
+  c.fillRect(quayX,pad-8,quayW,H-2*pad+14);
+  c.fillStyle=dark?'#2c343e':'#7d8894';
+  c.fillRect(quayX,pad-14,quayW,10);
+  const tickX=(lang==='he')?quayW:W-quayW;
+  c.strokeStyle=dark?'#aab7c4':'#3c4650'; c.lineWidth=1.4;
+  c.fillStyle=dark?'#cfd9e4':'#2c3640'; c.font='15px sans-serif';
+  c.textAlign=(lang==='he')?'left':'right'; c.textBaseline='middle';
+  for(let m=-8;m<=8;m+=2){
+    const y=y_of(m);
+    c.beginPath(); c.moveTo(tickX,y); c.lineTo(tickX+((lang==='he')?-10:10),y); c.stroke();
+    c.fillText((m>0?'+':'')+m, tickX+((lang==='he')?-14:14), y);
+  }
+  // person on the quay (1.8 m tall)
+  const ph=(1.8/SCALE)*(H-2*pad), px=quayX+quayW*0.45, pyTop=pad-14-ph;
+  c.strokeStyle=dark?'#e7ecf4':'#222b36'; c.lineWidth=2;
+  c.beginPath(); c.arc(px,pyTop+ph*0.14,ph*0.14,0,7); c.stroke();
+  c.beginPath(); c.moveTo(px,pyTop+ph*0.28); c.lineTo(px,pyTop+ph*0.66);
+  c.moveTo(px,pyTop+ph*0.38); c.lineTo(px-ph*0.16,pyTop+ph*0.52);
+  c.moveTo(px,pyTop+ph*0.38); c.lineTo(px+ph*0.16,pyTop+ph*0.52);
+  c.moveTo(px,pyTop+ph*0.66); c.lineTo(px-ph*0.13,pyTop+ph);
+  c.moveTo(px,pyTop+ph*0.66); c.lineTo(px+ph*0.13,pyTop+ph); c.stroke();
+
+  // current level marker on the quay side
+  c.fillStyle=cssVar('--accent2');
+  c.beginPath();
+  const arrX=(lang==='he')?quayW:W-quayW;
+  c.moveTo(arrX,yW); c.lineTo(arrX+((lang==='he')?14:-14),yW-6); c.lineTo(arrX+((lang==='he')?14:-14),yW+6);
+  c.closePath(); c.fill();
+
+  // readouts
+  c.fillStyle=cssVar('--accent2'); c.font='bold 17px sans-serif';
+  c.textAlign=(lang==='he')?'right':'left'; c.textBaseline='top';
+  const infoX=(lang==='he')?W-10:10;
+  c.fillText(t_.sceneNow.replace('{v}',(h>=0?'+':'')+h.toFixed(rv.Rs<1?2:1)), infoX, 8);
+  c.fillStyle=cssVar('--text'); c.font='15px sans-serif';
+  c.fillText(t_.sceneRange.replace('{r}',(2*rEnv(rv,t)).toFixed(rv.Rs<1?2:1)), infoX, 30);
+}
+
+/* ===================== Thames profile ===================== */
+function drawThames(){
+  const cv=byId('thamesCv'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const dark=document.body.classList.contains('dark');
+  const t_=T_[lang], rv=RIVERS.thames;
+  const mL=14, mR=14, mT=30, mB=44;
+  const x0=mL, x1=W-mR, y0=mT, y1=H-mB;
+  const xf=km=>{ const f=km/105; return (lang==='he')? x1-f*(x1-x0) : x0+f*(x1-x0); };
+  const ym=(y0+y1)*0.52, half=(y1-y0)*0.40;
+  const yf=m=>ym-m/(rv.Rs/2)*half*0.5;
+  // sky / bg
+  c.fillStyle=dark?'#0b1526':'#e8f2fb'; c.fillRect(0,0,W,H);
+  // water surface samples
+  const surf=[];
+  for(let i=0;i<=220;i++){
+    const km=i/220*105;
+    surf.push([xf(km), yf(thamesShape(km)*rLevel(rv,t-km/THAMES_SPEED))]);
+  }
+  // river bed
+  const yBed=y1;
+  // water fill
+  c.beginPath();
+  c.moveTo(surf[0][0],surf[0][1]);
+  for(const [X,Y] of surf) c.lineTo(X,Y);
+  c.lineTo(surf[surf.length-1][0],yBed); c.lineTo(surf[0][0],yBed); c.closePath();
+  const wg=c.createLinearGradient(0,y0,0,yBed);
+  wg.addColorStop(0,dark?'rgba(70,150,230,.8)':'rgba(70,150,230,.75)');
+  wg.addColorStop(1,dark?'rgba(25,70,130,.9)':'rgba(30,80,150,.8)');
+  c.fillStyle=wg; c.fill();
+  c.strokeStyle='rgba(180,220,255,.9)'; c.lineWidth=2;
+  c.beginPath(); for(let i=0;i<surf.length;i++){ const [X,Y]=surf[i]; if(i===0) c.moveTo(X,Y); else c.lineTo(X,Y); } c.stroke();
+  // mean level dashed
+  c.strokeStyle='rgba(150,160,180,.5)'; c.lineWidth=1; c.setLineDash([5,5]);
+  c.beginPath(); c.moveTo(x0,ym); c.lineTo(x1,ym); c.stroke(); c.setLineDash([]);
+  // bed
+  c.fillStyle=dark?'#4a3826':'#8a6b45'; c.fillRect(x0,yBed,x1-x0,6);
+  // city markers (two label lanes to avoid collisions)
+  c.font='15px sans-serif'; c.textAlign='center';
+  t_.thamesLbls.forEach(([km,name],i)=>{
+    const X=xf(km);
+    c.strokeStyle='rgba(150,160,180,.45)'; c.lineWidth=1; c.setLineDash([3,4]);
+    c.beginPath(); c.moveTo(X,y0-4); c.lineTo(X,yBed+6); c.stroke(); c.setLineDash([]);
+    c.fillStyle=cssVar('--text'); c.textBaseline='top';
+    // edge labels: align to the edge (by screen position) so they aren't clipped
+    let ta='center', lx=X;
+    if(X<64){ ta='left'; lx=x0; }
+    else if(X>W-64){ ta='right'; lx=x1; }
+    c.textAlign=ta;
+    c.fillText(name, lx, yBed+9+(i%2)*16);
+  });
+  // crest marker + direction note
+  let ci=0; for(let i=1;i<surf.length;i++) if(surf[i][1]<surf[ci][1]) ci=i;
+  c.fillStyle=cssVar('--accent2');
+  c.beginPath(); c.arc(surf[ci][0],surf[ci][1]-6,4.5,0,7); c.fill();
+  c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  c.fillText(t_.high, surf[ci][0], surf[ci][1]-13);
+  c.fillStyle=cssVar('--note'); c.font='15px sans-serif';
+  c.textAlign=(lang==='he')?'right':'left'; c.textBaseline='top';
+  c.fillText(t_.lagNote, (lang==='he')?W-12:12, 8);
+}
+
+/* ===================== readout ===================== */
+function nextExtreme(rv){
+  // scan forward for next local max (high) and min (low)
+  let ph=rLevel(rv,t), dirUp=rLevel(rv,t+0.05)>ph;
+  let hiIn=null, loIn=null, prev=ph;
+  for(let dt=0.05; dt<15 && (hiIn===null||loIn===null); dt+=0.05){
+    const v=rLevel(rv,t+dt);
+    if(v<prev && dirUp && hiIn===null) hiIn=dt;
+    if(v>prev && !dirUp && loIn===null) loIn=dt;
+    if(v!==prev) dirUp=v>prev;
+    prev=v;
+  }
+  return {hiIn,loIn};
+}
+function refresh(){
+  byId('daySlider').value=(t/24).toFixed(2);
+  byId('daySlider2').value=(t/24).toFixed(2);
+  const t_=T_[lang], rv=RIVERS[river];
+  drawOrr(); drawCurve(); drawScene();
+  if(river==='thames') drawThames();
+  const d=t/24;
+  byId('dayVal').textContent=d.toFixed(1);
+  byId('dayVal2').textContent=d.toFixed(1);
+  const lmDeg=lamM(t);
+  const pi=Math.round(lmDeg/45)%8;
+  byId('roPhaseIcon').textContent=PHASE_ICONS[pi];
+  byId('roPhaseName').textContent=t_.phases[pi];
+  byId('roDay').innerHTML=t_.roDayTpl.replace('{d}',d.toFixed(1)).replace('{h}',(t%24).toFixed(1));
+  const dSyz=Math.min(lmDeg%180,180-lmDeg%180), dQuad=Math.abs(90-lmDeg%180);
+  byId('roTide').textContent=(dSyz<25)?t_.spring:(dQuad<25)?t_.neap:t_.mid;
+  const h=rLevel(rv,t), rising=rLevel(rv,t+0.05)>h;
+  byId('roLevel').innerHTML=t_.roLevelTpl
+    .replace('{place}',t_.rivNames[river])
+    .replace('{v}',(h>=0?'+':'')+h.toFixed(rv.Rs<1?2:1))
+    .replace('{arrow}',rising?'↑':'↓');
+  byId('rivCtrlRO').innerHTML=PHASE_ICONS[pi]+' '+t_.phases[pi]+' · <b>'
+    +(h>=0?'+':'')+h.toFixed(rv.Rs<1?2:1)+' '+t_.m+'</b> '+(rising?'↑':'↓');
+  const nx=nextExtreme(rv);
+  byId('roNext').innerHTML=rising
+    ? t_.roNextHigh.replace('{h}',(nx.hiIn||0).toFixed(1))
+    : t_.roNextLow.replace('{h}',(nx.loIn||0).toFixed(1));
+  // facts card
+  byId('rvName').textContent=t_.rivNames[river];
+  const rows=[
+    [t_.rk.rs, rv.Rs+' '+t_.m + (river==='fundy'?' ('+t_.barNote+')':'')],
+    [t_.rk.rn, rv.Rn+' '+t_.m],
+    [t_.rk.bore, rv.bore?('<span class="borebadge">'+t_.yes+'</span>'):t_.no],
+    [t_.rk.now, (2*rEnv(rv,t)).toFixed(rv.Rs<1?2:1)+' '+t_.m],
+  ];
+  byId('rvRows').innerHTML=rows.map(([k,v])=>
+    '<div class="factrow"><span class="fk">'+k+'</span><span class="fv">'+v+'</span></div>').join('');
+  byId('rvFact').innerHTML='💡 '+t_.facts[river];
+}
+
+/* ===================== interaction ===================== */
+function cvPos(cv,ev){
+  const r=cv.getBoundingClientRect();
+  return { x:(ev.clientX-r.left)*(+cv.dataset.lw/r.width),
+           y:(ev.clientY-r.top )*(+cv.dataset.lh/r.height) };
+}
+let dragMoon=false, dragCurve=false;
+function initPointer(){
+  const orr=byId('orrCv');
+  orr.addEventListener('pointerdown', e=>{
+    const p=cvPos(orr,e);
+    if(moonHit && Math.hypot(p.x-moonHit[0],p.y-moonHit[1])<moonHit[2]+8){
+      dragMoon=true; orr.setPointerCapture(e.pointerId); e.preventDefault(); moonDrag(e);
+    }
+  });
+  orr.addEventListener('pointermove', e=>{ if(dragMoon){ e.preventDefault(); moonDrag(e); } });
+  orr.addEventListener('pointerup',   ()=>{ dragMoon=false; });
+  orr.addEventListener('pointercancel',()=>{ dragMoon=false; });
+  const cu=byId('curveCv');
+  cu.addEventListener('pointerdown', e=>{ dragCurve=true; cu.setPointerCapture(e.pointerId); e.preventDefault(); curveDrag(e); });
+  cu.addEventListener('pointermove', e=>{ if(dragCurve){ e.preventDefault(); curveDrag(e); } });
+  cu.addEventListener('pointerup',   ()=>{ dragCurve=false; });
+  cu.addEventListener('pointercancel',()=>{ dragCurve=false; });
+}
+function moonDrag(e){
+  const cv=byId('orrCv'), p=cvPos(cv,e);
+  const cx=+cv.dataset.lw/2, cy=+cv.dataset.lh/2;
+  let a=Math.atan2(cy-p.y,p.x-cx)*R2D; a=((a%360)+360)%360;
+  playing=false; updatePlayBtns();
+  t=a/360*SYN; refresh();
+}
+function curveDrag(e){
+  const cv=byId('curveCv'), p=cvPos(cv,e);
+  const g=JSON.parse(cv.dataset.geo||'{"x0":52,"x1":1086}');
+  playing=false; updatePlayBtns();
+  t=clamp((p.x-g.x0)/(g.x1-g.x0),0,1)*SYN; refresh();
+}
+
+/* ===================== loop ===================== */
+let lastTS=null;
+function loop(ts){
+  const dt=lastTS!==null?(ts-lastTS)/1000:0; lastTS=ts;
+  if(playing){ t=(t+dt*speed)%SYN; refresh(); }
+  requestAnimationFrame(loop);
+}
+
+/* ===================== init ===================== */
+function init(){
+  fitAll();
+  initPointer();
+  applyLang('he');
+  selectRiver('thames');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', ()=>{ fitAll(); refresh(); });
+init();
+</script>
+</body>
+</html>
