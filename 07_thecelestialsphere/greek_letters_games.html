@@ -190,6 +190,17 @@
   /* Bilingual name spans — English on top, Hebrew under, equal font & size, centred */
   .nm { display: block; text-align: center; font-family: var(--ui-font); font-weight: 600; line-height: 1.25; }
 
+  /* Flashcard correct/wrong feedback line */
+  .fc-feedback {
+    min-height: 1.6em;
+    margin-top: 6px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    transition: color 0.2s ease;
+  }
+  .fc-feedback.ok { color: var(--success); }
+  .fc-feedback.bad { color: var(--error); }
+
   /* Quiz Section */
   .quiz-question {
     background: var(--surface);
@@ -402,7 +413,8 @@
         <div style="font-family: var(--greek-font); font-size: 4.72rem; color: var(--accent-text); margin: 20px 0;" id="fc-letter">α</div>
         <p style="color: var(--text-muted); margin-bottom: 20px;" id="fc-instruction" data-i18n="fcInstruction">Click buttons to reveal Greek letter name</p>
         <div class="cards-grid" id="fc-options"></div>
-        <button class="btn" onclick="nextFlashcard()" style="margin-top: 20px;" id="fc-next-btn" data-i18n="fcNext">Next →</button>
+        <div class="fc-feedback" id="fc-feedback"></div>
+        <button class="btn" onclick="nextFlashcard()" style="margin-top: 14px;" id="fc-next-btn" data-i18n="fcNext">Next →</button>
       </div>
     </section>
 
@@ -517,7 +529,7 @@
   let darkMode = true;
 
   // Flashcard Game State
-  let fcIndex = 0, fcCorrect = 0, fcTotal = 0, fcShuffled = [];
+  let fcIndex = 0, fcCorrect = 0, fcTotal = 0, fcShuffled = [], fcAnswered = false;
   // Quiz Game State
   let qIndex = 0, qScore = 0, qStreak = 0;
   // Memory Game State
@@ -537,6 +549,8 @@
       fcCorrectLabel: 'Correct',
       fcAccuracyLabel: 'Accuracy',
       fcNext: 'Next →',
+      fcRight: '✓ Correct!',
+      fcWrong: '✗ Wrong — the answer is: {name}',
       qPrompt: 'What is this letter?',
       qProgressLabel: 'Progress',
       qScoreLabel: 'Score',
@@ -568,6 +582,8 @@
       fcCorrectLabel: 'נכון',
       fcAccuracyLabel: 'דיוק',
       fcNext: '← הבא',
+      fcRight: '✓ נכון!',
+      fcWrong: '✗ טעות — התשובה הנכונה: {name}',
       qPrompt: 'מהי האות הזו?',
       qProgressLabel: 'התקדמות',
       qScoreLabel: 'ניקוד',
@@ -662,8 +678,12 @@
     }
 
     const current = fcShuffled[fcIndex];
+    fcAnswered = false;
     document.getElementById('fc-letter').textContent = current.letter;
     document.getElementById('fc-instruction').textContent = strings[currentLanguage].fcInstruction;
+    const feedback = document.getElementById('fc-feedback');
+    feedback.textContent = '';
+    feedback.className = 'fc-feedback';
 
     const options = getShuffled([current, ...getRandomItems(greekAlphabet, 3, [current])]);
     const container = document.getElementById('fc-options');
@@ -674,10 +694,27 @@
       card.className = 'card name-card';
       card.innerHTML = nameHTML(item);
       card.onclick = () => {
+        if (fcAnswered) return;           // lock the round after the first pick
+        fcAnswered = true;
         fcTotal++;
-        if (item.letter === current.letter) { fcCorrect++; card.classList.add('matched'); }
-        else { card.classList.add('wrong'); }
-        card.style.pointerEvents = 'none';
+        const correct = item.letter === current.letter;
+        if (correct) fcCorrect++;
+        // lock all cards and always reveal the correct one in green
+        [...container.children].forEach((c, i) => {
+          c.style.pointerEvents = 'none';
+          if (options[i].letter === current.letter) c.classList.add('matched');
+        });
+        if (!correct) card.classList.add('wrong');
+        // clear correct/wrong verdict line
+        const t = strings[currentLanguage];
+        if (correct) {
+          feedback.textContent = t.fcRight;
+          feedback.className = 'fc-feedback ok';
+        } else {
+          const name = currentLanguage === 'he' ? `${current.he} (${current.en})` : current.en;
+          feedback.textContent = t.fcWrong.replace('{name}', name);
+          feedback.className = 'fc-feedback bad';
+        }
         updateFlashcardStats();
       };
       container.appendChild(card);
