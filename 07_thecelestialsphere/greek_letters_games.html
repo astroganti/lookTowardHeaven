@@ -207,6 +207,10 @@
     gap: 12px;
     margin-top: 20px;
   }
+  /* Quiz: keep the 4 answer options on a single row at every width — the names
+     are short, so they fit even on a phone (minmax(0,…) lets columns shrink). */
+  #q-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  #q-options .option-btn { overflow-wrap: break-word; }
   .option-btn {
     background: var(--surface-light);
     border: 2px solid var(--border);
@@ -333,7 +337,13 @@
     header h1 { font-size: 2.1rem; }
     .cards-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
     .question-letter { font-size: 3.54rem; }
-    .options-grid { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }   /* progressive: stack */
+    #q-options { gap: 6px; }                          /* quiz: stays 4-across */
+    #q-options .option-btn { padding: 12px 5px; }
+    /* Flashcard: keep the 4 answer cards on ONE row too — drop the square
+       aspect so they become compact bars instead of tiny squares, font unchanged */
+    #fc-options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    #fc-options .card.name-card { aspect-ratio: auto; min-height: 84px; padding: 8px 4px; }
     nav { flex-direction: column; }
     .nav-btn { width: 100%; }
   }
