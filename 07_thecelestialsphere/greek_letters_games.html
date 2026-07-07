@@ -1,128 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Greek Letters Learning Suite / סוויטת למידה של אותיות יווניות</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600;700&family=Noto+Sans+Hebrew:wght@400;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  /* ---- LIGHT / print theme (default vars) ---- */
+  :root {
+    --bg: #eef1f7;
+    --bg2: #e0e7f1;
+    --surface: #ffffff;
+    --surface-light: #eef2f8;
+    --text: #1b2536;
+    --text-muted: #5a6474;
+    --border: #c6cfdd;
+    --accent: #c99a2b;       /* gold — button / highlight backgrounds */
+    --accent-2: #b8860b;
+    --accent-text: #7c5e10;  /* accent-coloured TEXT (readable on light) */
+    --primary: #16324a;      /* ink used on top of gold */
+    --primary-light: #dbe4f1;
+    --success: #2e8b6b;
+    --error: #c0392b;
+    --shadow: rgba(20,30,50,0.12);
+
+    --ui-font: 'Segoe UI', Tahoma, Arial, 'Noto Sans Hebrew', sans-serif;
+    --greek-font: Georgia, 'Times New Roman', 'DejaVu Serif', serif;
   }
 
-  :root {
-    --primary: #1a3a52;
-    --primary-light: #2d5a7b;
-    --accent: #d4af37;
-    --accent-light: #e8c547;
-    --success: #4a9d83;
-    --warning: #d97706;
-    --error: #dc2626;
+  /* ---- DARK / screen theme ---- */
+  body.dark {
     --bg: #0f1419;
+    --bg2: #1a2e3f;
     --surface: #1a2332;
     --surface-light: #252f3f;
     --text: #e8eef7;
     --text-muted: #9ca3af;
     --border: #374151;
+    --accent: #d4af37;
+    --accent-2: #e8c547;
+    --accent-text: #e8c547;
+    --primary: #16324a;
+    --primary-light: #2d5a7b;
+    --success: #4a9d83;
+    --error: #dc2626;
+    --shadow: rgba(0,0,0,0.4);
   }
 
-  html.he {
-    direction: rtl;
-  }
+  html.he { direction: rtl; }
 
   body {
-    font-family: 'Inter', sans-serif;
-    background: linear-gradient(135deg, var(--bg) 0%, #1a2e3f 100%);
+    font-family: var(--ui-font);
+    background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 100%);
     color: var(--text);
     min-height: 100vh;
     overflow-x: hidden;
+    font-size: 1.18rem;
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
-  /* Container & Layout */
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
 
   /* Header */
-  header {
-    text-align: center;
-    margin-bottom: 40px;
-    animation: fadeInDown 0.8s ease;
-  }
-
+  header { text-align: center; margin-bottom: 28px; animation: fadeInDown 0.8s ease; }
   header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.95rem;
+    font-family: var(--greek-font);
+    font-size: clamp(2rem, 4vw, 2.95rem);
     font-weight: 700;
     margin-bottom: 8px;
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    background: linear-gradient(135deg, var(--accent-text) 0%, var(--accent-2) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+  header p { font-size: 1.12rem; color: var(--text-muted); margin-bottom: 20px; }
 
-  header p {
-    font-size: 1.12rem;
-    color: var(--text-muted);
-    margin-bottom: 20px;
-  }
-
-  /* Language Toggle */
-  .lang-toggle {
+  /* Top controls: language + theme */
+  .top-controls {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     justify-content: center;
-    margin-bottom: 30px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
     direction: ltr;
   }
-
+  .lang-toggle { display: flex; gap: 8px; direction: ltr; }
   .lang-btn {
     background: var(--surface);
     border: 2px solid var(--border);
     color: var(--text-muted);
-    padding: 8px 16px;
+    padding: 9px 16px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
     font-size: 1.06rem;
     transition: all 0.3s ease;
-    direction: ltr;
   }
+  .lang-btn.active { background: var(--accent); color: var(--primary); border-color: var(--accent); }
+  .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--text); }
 
-  .lang-btn:first-child {
-    order: 1;
-  }
-
-  .lang-btn:last-child {
-    order: 2;
-  }
-
-  .lang-btn.active {
-    background: var(--accent);
-    color: var(--primary);
-    border-color: var(--accent);
-  }
-
-  .lang-btn:hover:not(.active) {
-    border-color: var(--accent);
+  .theme-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
     color: var(--text);
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.06rem;
+    transition: all 0.3s ease;
   }
+  .theme-btn:hover { border-color: var(--accent); }
 
   /* Navigation */
   nav {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 40px;
-    animation: fadeInUp 0.8s ease 0.2s both;
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 40px; animation: fadeInUp 0.8s ease 0.2s both;
   }
-
   .nav-btn {
     background: var(--surface);
     border: 2px solid var(--border);
@@ -133,33 +129,17 @@
     font-weight: 600;
     font-size: 1.18rem;
     transition: all 0.3s ease;
-    position: relative;
   }
-
-  .nav-btn:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-  }
-
+  .nav-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
   .nav-btn.active {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
     color: var(--primary);
     border-color: var(--accent);
   }
 
-  /* Main Content */
-  main {
-    animation: fadeIn 0.6s ease 0.3s both;
-  }
-
-  .game-section {
-    display: none;
-    animation: fadeIn 0.5s ease;
-  }
-
-  .game-section.active {
-    display: block;
-  }
+  main { animation: fadeIn 0.6s ease 0.3s both; }
+  .game-section { display: none; animation: fadeIn 0.5s ease; }
+  .game-section.active { display: block; }
 
   /* Cards Grid */
   .cards-grid {
@@ -168,7 +148,6 @@
     gap: 16px;
     margin-bottom: 30px;
   }
-
   .card {
     background: var(--surface-light);
     border: 2px solid var(--border);
@@ -180,52 +159,36 @@
     cursor: pointer;
     transition: all 0.3s ease;
     font-size: 2.95rem;
-    font-family: 'Playfair Display', serif;
+    font-family: var(--greek-font);
     position: relative;
     overflow: hidden;
+    color: var(--text);
   }
-
-  /* cards that show a letter NAME (not a single glyph): smaller, wrappable text
-     so long names (אפסילון / Epsilon) aren't clipped by overflow:hidden */
+  /* cards that show a letter NAME (not a single glyph): stack the two lines
+     vertically (the card is a flex box, so column direction keeps EN over HE) */
   .card.name-card {
-    font-size: clamp(1.25rem, 2.4vw + 0.65rem, 2.2rem);
+    flex-direction: column;
+    gap: 3px;
+    font-size: clamp(1.2rem, 2.2vw + 0.55rem, 1.9rem);
     text-align: center;
-    padding: 4px;
-    line-height: 1.2;
+    padding: 6px;
+    line-height: 1.25;
     word-break: break-word;
   }
-
   .card::before {
     content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: absolute; inset: 0;
     background: linear-gradient(135deg, transparent, rgba(212, 175, 55, 0.1));
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    opacity: 0; transition: opacity 0.3s ease;
   }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 8px 24px var(--shadow); }
+  .card:hover::before { opacity: 1; }
+  .card.matched { background: rgba(74, 157, 131, 0.22); border-color: var(--success); }
+  .card.wrong { background: rgba(220, 38, 38, 0.18); border-color: var(--error); }
+  .card.flipped { background: var(--primary-light); border-color: var(--accent); }
 
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
-    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.15);
-  }
-
-  .card:hover::before {
-    opacity: 1;
-  }
-
-  .card.matched {
-    background: rgba(74, 157, 131, 0.2);
-    border-color: var(--success);
-  }
-
-  .card.flipped {
-    background: var(--primary-light);
-    border-color: var(--accent);
-  }
+  /* Bilingual name spans — English on top, Hebrew under, equal font & size, centred */
+  .nm { display: block; text-align: center; font-family: var(--ui-font); font-weight: 600; line-height: 1.25; }
 
   /* Quiz Section */
   .quiz-question {
@@ -236,27 +199,14 @@
     margin-bottom: 30px;
     text-align: center;
   }
-
-  .question-letter {
-    font-family: 'Playfair Display', serif;
-    font-size: 4.72rem;
-    margin: 20px 0;
-    color: var(--accent);
-  }
-
-  .question-text {
-    font-size: 1.3rem;
-    color: var(--text-muted);
-    margin-bottom: 20px;
-  }
-
+  .question-letter { font-family: var(--greek-font); font-size: 4.72rem; margin: 20px 0; color: var(--accent-text); }
+  .question-text { font-size: 1.3rem; color: var(--text-muted); margin-bottom: 20px; }
   .options-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
     margin-top: 20px;
   }
-
   .option-btn {
     background: var(--surface-light);
     border: 2px solid var(--border);
@@ -265,41 +215,18 @@
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
+    font-size: 1.1rem;
     transition: all 0.3s ease;
     text-align: center;
+    line-height: 1.25;
   }
-
-  .option-btn:hover {
-    border-color: var(--accent);
-    transform: translateX(4px);
-  }
-
-  .option-btn.correct {
-    background: rgba(74, 157, 131, 0.2);
-    border-color: var(--success);
-    color: var(--success);
-  }
-
-  .option-btn.incorrect {
-    background: rgba(220, 38, 38, 0.2);
-    border-color: var(--error);
-    color: var(--error);
-  }
-
-  .option-btn.disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
+  .option-btn:hover { border-color: var(--accent); transform: translateX(4px); }
+  .option-btn.correct { background: rgba(74, 157, 131, 0.22); border-color: var(--success); color: var(--success); }
+  .option-btn.incorrect { background: rgba(220, 38, 38, 0.2); border-color: var(--error); color: var(--error); }
+  .option-btn.disabled { cursor: not-allowed; opacity: 0.55; }
 
   /* Stats */
-  .stats {
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 30px;
-  }
-
+  .stats { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
   .stat-box {
     background: var(--surface);
     border: 2px solid var(--border);
@@ -308,20 +235,8 @@
     text-align: center;
     min-width: 150px;
   }
-
-  .stat-label {
-    font-size: 1rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-  }
-
-  .stat-value {
-    font-size: 2.12rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
+  .stat-label { font-size: 1.05rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-value { font-size: 2.12rem; font-weight: 700; color: var(--accent-text); }
 
   /* Progress Bar */
   .progress-bar {
@@ -332,22 +247,17 @@
     overflow: hidden;
     margin-bottom: 20px;
   }
-
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
     transition: width 0.5s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.02rem; font-weight: 600; color: var(--primary);
   }
 
   /* Buttons */
   .btn {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
     color: var(--primary);
     border: none;
     padding: 12px 24px;
@@ -357,27 +267,12 @@
     transition: all 0.3s ease;
     font-size: 1.18rem;
   }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px var(--shadow); }
+  .btn:active { transform: translateY(0); }
+  .btn-secondary { background: var(--surface-light); color: var(--text); border: 2px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
 
-  .btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(212, 175, 55, 0.3);
-  }
-
-  .btn:active {
-    transform: translateY(0);
-  }
-
-  .btn-secondary {
-    background: var(--surface-light);
-    color: var(--text);
-    border: 2px solid var(--border);
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--accent);
-  }
-
-  /* Game Over / Results */
+  /* Results */
   .results {
     background: var(--surface);
     border: 2px solid var(--border);
@@ -386,135 +281,65 @@
     text-align: center;
     animation: scaleIn 0.5s ease;
   }
-
-  .results h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.36rem;
-    margin-bottom: 20px;
-    color: var(--accent);
-  }
-
-  .results-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 20px;
-    margin: 30px 0;
-  }
+  .results h2 { font-family: var(--greek-font); font-size: 2.36rem; margin-bottom: 20px; color: var(--accent-text); }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin: 30px 0; }
 
   /* Memory Grid */
-  .memory-grid {
-    display: grid;
-    gap: 12px;
-    margin-bottom: 30px;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
+  .memory-grid { display: grid; gap: 12px; margin: 0 auto 30px; max-width: 800px; }
   .memory-card {
     aspect-ratio: 1 / 1;
     background: var(--surface-light);
     border: 2px solid var(--border);
     border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    font-size: clamp(1.77rem, 3vw, 2.36rem);
-    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-family: var(--greek-font);
     transition: all 0.3s ease;
     user-select: none;
     min-height: 80px;
+    color: var(--text);
+    text-align: center;
+    padding: 4px;
+    line-height: 1.15;
   }
+  .memory-card:hover:not(.matched) { transform: scale(1.05); border-color: var(--accent); }
+  .memory-card.flipped { background: var(--primary-light); border-color: var(--accent); }
+  .memory-card.matched { background: rgba(74, 157, 131, 0.22); border-color: var(--success); cursor: default; }
+  .memory-card { flex-direction: column; gap: 2px; }
+  .memory-card .nm { font-size: 0.7em; }
 
-  .memory-card:hover:not(.matched) {
-    transform: scale(1.05);
-    border-color: var(--accent);
+  /* Footer */
+  footer {
+    max-width: 1200px;
+    margin: 40px auto 0;
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 1.02rem;
   }
-
-  .memory-card.flipped {
-    background: var(--primary-light);
-    border-color: var(--accent);
-  }
-
-  .memory-card.matched {
-    background: rgba(74, 157, 131, 0.2);
-    border-color: var(--success);
-    cursor: default;
-  }
+  footer a { color: var(--accent-text); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 
   /* Animations */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes fadeInDown {
-    from {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes scaleIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 
   /* Responsive */
   @media (max-width: 768px) {
-    header h1 {
-      font-size: 2.36rem;
-    }
-
-    .cards-grid {
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    }
-
-    .question-letter {
-      font-size: 3.54rem;
-    }
-
-    .options-grid {
-      grid-template-columns: 1fr;
-    }
-
-    nav {
-      flex-direction: column;
-    }
-
-    .nav-btn {
-      width: 100%;
-    }
+    header h1 { font-size: 2.1rem; }
+    .cards-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+    .question-letter { font-size: 3.54rem; }
+    .options-grid { grid-template-columns: 1fr; }
+    nav { flex-direction: column; }
+    .nav-btn { width: 100%; }
   }
 </style>
 </head>
-<body>
+<body class="dark">
 
 <div class="container">
   <header>
@@ -522,9 +347,12 @@
     <p id="subtitle">Master the Greek alphabet for astronomy • שלטו באלפבית היווני לאסטרונומיה</p>
   </header>
 
-  <div class="lang-toggle">
-    <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
-    <button class="lang-btn" data-lang="he" onclick="setLanguage('he')">עברית</button>
+  <div class="top-controls">
+    <div class="lang-toggle">
+      <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">English</button>
+      <button class="lang-btn active" data-lang="he" onclick="setLanguage('he')">עברית</button>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
   </div>
 
   <nav>
@@ -561,7 +389,7 @@
       </div>
 
       <div style="text-align: center; margin-bottom: 30px;">
-        <div style="font-family: 'Playfair Display', serif; font-size: 4.72rem; color: var(--accent); margin: 20px 0;" id="fc-letter">α</div>
+        <div style="font-family: var(--greek-font); font-size: 4.72rem; color: var(--accent-text); margin: 20px 0;" id="fc-letter">α</div>
         <p style="color: var(--text-muted); margin-bottom: 20px;" id="fc-instruction" data-i18n="fcInstruction">Click buttons to reveal Greek letter name</p>
         <div class="cards-grid" id="fc-options"></div>
         <button class="btn" onclick="nextFlashcard()" style="margin-top: 20px;" id="fc-next-btn" data-i18n="fcNext">Next →</button>
@@ -616,14 +444,13 @@
       <div class="memory-grid" id="memory-grid"></div>
       <div style="text-align: center;">
         <button class="btn" onclick="resetMemory();" id="m-reset-btn" data-i18n="mReset">New Game</button>
-        <button class="btn btn-secondary" onclick="switchGame('memory')" style="margin-left: 10px;" id="m-menu-btn" data-i18n="mMenu">Back to Menu</button>
       </div>
     </section>
 
     <!-- Progressive Game -->
     <section class="game-section" id="progressive-game">
       <div style="text-align: center; margin-bottom: 40px;">
-        <h2 style="font-family: 'Playfair Display', serif; font-size: 2.36rem; margin-bottom: 20px;" id="prog-level">Level 1: Learn (5 Letters)</h2>
+        <h2 style="font-family: var(--greek-font); font-size: 2.36rem; margin-bottom: 20px; color: var(--accent-text);" id="prog-level">Level 1: Learn (5 Letters)</h2>
         <p style="color: var(--text-muted); margin-bottom: 20px;" id="prog-instruction" data-i18n="progInstruction">Match the Greek letters with their names</p>
       </div>
 
@@ -635,14 +462,19 @@
 
       <div style="text-align: center; margin-top: 30px;">
         <button class="btn" onclick="resetProgressive();" id="prog-reset-btn" data-i18n="progReset">Reset Progress</button>
-        <button class="btn btn-secondary" onclick="switchGame('progressive')" style="margin-left: 10px;" data-i18n="mMenu">Back to Menu</button>
       </div>
     </section>
   </main>
 </div>
 
+<footer>
+  <span id="attrText">Part of Look Toward Heaven / הבט נא השמיימה</span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">github.com/gadieid/lookTowardHeaven</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
 <script>
-  // Greek Alphabet Data
+  // Greek Alphabet Data — Hebrew name (he) + English name (en) of each Greek letter
   const greekAlphabet = [
     { he: 'אלפא', en: 'Alpha', letter: 'α' },
     { he: 'בטא', en: 'Beta', letter: 'β' },
@@ -670,28 +502,16 @@
     { he: 'אומגה', en: 'Omega', letter: 'ω' }
   ];
 
-  let currentLanguage = 'en';
+  let currentLanguage = 'he';
   let currentGame = 'flashcard';
+  let darkMode = true;
 
   // Flashcard Game State
-  let fcIndex = 0;
-  let fcCorrect = 0;
-  let fcTotal = 0;
-  let fcShuffled = [];
-
+  let fcIndex = 0, fcCorrect = 0, fcTotal = 0, fcShuffled = [];
   // Quiz Game State
-  let qIndex = 0;
-  let qScore = 0;
-  let qStreak = 0;
-  let qAsked = [];
-
+  let qIndex = 0, qScore = 0, qStreak = 0;
   // Memory Game State
-  let memoryCards = [];
-  let memoryFlipped = [];
-  let memoryMatches = 0;
-  let memoryMoves = 0;
-  let memoryTime = 0;
-  let memoryTimer = null;
+  let memoryCards = [], memoryFlipped = [], memoryMatches = 0, memoryMoves = 0, memoryTime = 0, memoryTimer = null;
 
   // Language strings
   const strings = {
@@ -702,7 +522,7 @@
       quizTitle: '❓ Quiz',
       memoryTitle: '🧠 Memory',
       progressiveTitle: '📈 Progressive',
-      fcInstruction: 'Click buttons to reveal Greek letter name',
+      fcInstruction: 'Pick the name of the Greek letter shown above',
       fcProgressLabel: 'Progress',
       fcCorrectLabel: 'Correct',
       fcAccuracyLabel: 'Accuracy',
@@ -712,55 +532,83 @@
       qScoreLabel: 'Score',
       qStreakLabel: 'Streak',
       qFinish: 'Finish Quiz',
+      qComplete: 'Quiz Complete!',
       mMatchesLabel: 'Matches',
       mMovesLabel: 'Moves',
       mTimeLabel: 'Time',
       mReset: 'New Game',
-      mMenu: 'Back to Menu',
+      mWon: '🎉 You won!',
       progLevel: 'Level {n}: Learn ({c} Letters)',
       progInstruction: 'Match the Greek letters with their names',
       progReset: 'Reset Progress',
-      progComplete: '🎉 All levels complete! You have learned every Greek letter.'
+      progComplete: '🎉 All levels complete! You have learned every Greek letter.',
+      themeDark: '🌙 Dark mode',
+      themeLight: '☀️ Light mode',
+      attr: 'Part of Look Toward Heaven / הבט נא השמיימה'
     },
     he: {
       mainTitle: 'סוויטת למידה של אותיות יווניות',
-      subtitle: 'שלוט באלפבית היווני לאסטרונומיה • Master the Greek alphabet for astronomy',
+      subtitle: 'שלטו באלפבית היווני לאסטרונומיה • Master the Greek alphabet for astronomy',
       flashcardTitle: '📇 כרטיסיות',
       quizTitle: '❓ חידון',
       memoryTitle: '🧠 זיכרון',
       progressiveTitle: '📈 הדרגתי',
-      fcInstruction: 'לחץ על כפתורים כדי לחשוף שם של אות יוונית',
+      fcInstruction: 'בחרו את שם האות היוונית המוצגת למעלה',
       fcProgressLabel: 'התקדמות',
       fcCorrectLabel: 'נכון',
       fcAccuracyLabel: 'דיוק',
       fcNext: '← הבא',
-      qPrompt: 'מה היא האות הזו?',
+      qPrompt: 'מהי האות הזו?',
       qProgressLabel: 'התקדמות',
       qScoreLabel: 'ניקוד',
       qStreakLabel: 'סדרה',
       qFinish: 'סיים',
+      qComplete: 'החידון הסתיים!',
       mMatchesLabel: 'התאמות',
       mMovesLabel: 'מהלכים',
       mTimeLabel: 'זמן',
       mReset: 'משחק חדש',
-      mMenu: 'חזור לתפריט',
+      mWon: '🎉 ניצחת!',
       progLevel: 'שלב {n}: למידה ({c} אותיות)',
       progInstruction: 'התאימו את האותיות היווניות לשמותיהן',
       progReset: 'איפוס התקדמות',
-      progComplete: '🎉 סיימת את כל השלבים! למדת את כל האותיות היווניות.'
+      progComplete: '🎉 סיימת את כל השלבים! למדת את כל האותיות היווניות.',
+      themeDark: '🌙 תצוגת מסך',
+      themeLight: '☀️ תצוגת הדפסה',
+      attr: 'חלק מתוך הבט נא השמיימה / Look Toward Heaven'
     }
   };
+
+  // In Hebrew mode show BOTH names, equal size, English on top / Hebrew under.
+  // In English mode just the English name.
+  function nameHTML(item) {
+    if (currentLanguage === 'he') {
+      return `<span class="nm">${item.en}</span><span class="nm">${item.he}</span>`;
+    }
+    return `<span class="nm">${item.en}</span>`;
+  }
 
   function setLanguage(lang) {
     currentLanguage = lang;
     document.documentElement.classList.toggle('he', lang === 'he');
-    document.body.lang = lang;
-
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.lang === lang);
     });
-
     updateUI();
+    // Rebuild the active game so already-drawn cards/options pick up the new language.
+    switchGame(currentGame);
+  }
+
+  function toggleTheme() {
+    darkMode = !darkMode;
+    document.body.classList.toggle('dark', darkMode);
+    updateThemeBtn();
+  }
+  function updateThemeBtn() {
+    const t = strings[currentLanguage];
+    document.getElementById('themeBtn').textContent = darkMode ? t.themeDark : t.themeLight;
   }
 
   function switchGame(game) {
@@ -780,18 +628,19 @@
   }
 
   function updateUI() {
-    // Update button labels based on language
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.dataset.i18n;
       el.textContent = strings[currentLanguage][key];
     });
+    document.getElementById('main-title').textContent = strings[currentLanguage].mainTitle;
+    document.getElementById('subtitle').textContent = strings[currentLanguage].subtitle;
+    document.getElementById('attrText').textContent = strings[currentLanguage].attr;
+    updateThemeBtn();
   }
 
   // ===== FLASHCARD GAME =====
   function initFlashcard() {
-    fcIndex = 0;
-    fcCorrect = 0;
-    fcTotal = 0;
+    fcIndex = 0; fcCorrect = 0; fcTotal = 0;
     fcShuffled = getShuffled([...greekAlphabet]);
     nextFlashcard();
   }
@@ -810,19 +659,16 @@
     const container = document.getElementById('fc-options');
     container.innerHTML = '';
 
-    options.forEach((item, idx) => {
+    options.forEach(item => {
       const card = document.createElement('div');
       card.className = 'card name-card';
-      card.textContent = currentLanguage === 'en' ? item.en : item.he;
+      card.innerHTML = nameHTML(item);
       card.onclick = () => {
         fcTotal++;
-        if (item.letter === current.letter) {
-          fcCorrect++;
-          card.classList.add('matched');
-        } else {
-          card.style.background = 'rgba(220, 38, 38, 0.2)';
-        }
+        if (item.letter === current.letter) { fcCorrect++; card.classList.add('matched'); }
+        else { card.classList.add('wrong'); }
         card.style.pointerEvents = 'none';
+        updateFlashcardStats();
       };
       container.appendChild(card);
     });
@@ -840,18 +686,13 @@
 
   // ===== QUIZ GAME =====
   function initQuiz() {
-    qIndex = 0;
-    qScore = 0;
-    qStreak = 0;
-    qAsked = [];
+    qIndex = 0; qScore = 0; qStreak = 0;
+    document.getElementById('q-finish-btn').style.display = 'none';
     nextQuiz();
   }
 
   function nextQuiz() {
-    if (qIndex >= 10) {
-      showQuizResults();
-      return;
-    }
+    if (qIndex >= 10) { showQuizResults(); return; }
 
     const current = greekAlphabet[Math.floor(Math.random() * greekAlphabet.length)];
     document.getElementById('q-letter').textContent = current.letter;
@@ -864,24 +705,12 @@
     options.forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
-      btn.textContent = currentLanguage === 'en' ? item.en : item.he;
+      btn.innerHTML = nameHTML(item);
       btn.onclick = () => {
-        const correct = item.letter === current.letter;
-        if (correct) {
-          qScore++;
-          qStreak++;
-          btn.classList.add('correct');
-        } else {
-          qStreak = 0;
-          btn.classList.add('incorrect');
-        }
-
+        if (item.letter === current.letter) { qScore++; qStreak++; btn.classList.add('correct'); }
+        else { qStreak = 0; btn.classList.add('incorrect'); }
         document.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
-
-        setTimeout(() => {
-          qIndex++;
-          nextQuiz();
-        }, 800);
+        setTimeout(() => { qIndex++; nextQuiz(); }, 800);
       };
       container.appendChild(btn);
     });
@@ -896,69 +725,56 @@
   }
 
   function showQuizResults() {
+    const t = strings[currentLanguage];
+    const verdict = qScore === 10 ? '🌟 Perfect!' : qScore >= 8 ? '✓ Great job!' : qScore >= 5 ? 'Good try!' : 'Keep practicing!';
     document.getElementById('quiz-container').innerHTML = `
       <div class="results">
-        <h2>Quiz Complete!</h2>
+        <h2>${t.qComplete}</h2>
         <div class="results-grid">
           <div class="stat-box">
-            <div class="stat-label">${strings[currentLanguage].qScoreLabel}</div>
+            <div class="stat-label">${t.qScoreLabel}</div>
             <div class="stat-value">${qScore}/10</div>
           </div>
         </div>
-        <p style="color: var(--text-muted); margin-top: 20px;">
-          ${qScore === 10 ? '🌟 Perfect!' : qScore >= 8 ? '✓ Great job!' : qScore >= 5 ? 'Good try!' : 'Keep practicing!'}
-        </p>
+        <p style="color: var(--text-muted); margin-top: 20px;">${verdict}</p>
       </div>
     `;
     document.getElementById('q-finish-btn').style.display = 'block';
   }
 
   function resetQuiz() {
+    // rebuild the quiz container (it was replaced by results HTML)
+    document.getElementById('quiz-container').innerHTML =
+      `<p id="q-prompt" style="color: var(--text-muted);"></p>
+       <div class="question-letter" id="q-letter">α</div>
+       <div class="options-grid" id="q-options"></div>`;
     initQuiz();
-    document.getElementById('q-finish-btn').style.display = 'none';
   }
 
   // ===== MEMORY GAME =====
   function getOptimalGridColumns() {
-    const containerWidth = window.innerWidth - 80; // Account for padding
-    const cardSize = 120; // Min card size in pixels
+    const containerWidth = window.innerWidth - 80;
+    const cardSize = 120;
     const maxCols = Math.floor(containerWidth / cardSize);
-    const totalCards = 24;
-
-    // Calculate best square layout for 24 cards
-    // Prefer layouts closest to square: 4x6, 6x4, etc.
-    const divisors = [6, 4, 3, 2]; // Try these column counts (divisors of 24)
-
-    for (const cols of divisors) {
-      if (cols <= maxCols) {
-        return cols;
-      }
-    }
-    return 2; // Fallback for very small screens
+    const divisors = [6, 4, 3, 2];
+    for (const cols of divisors) { if (cols <= maxCols) return cols; }
+    return 2;
   }
 
   function initMemory() {
-    memoryCards = [];
-    memoryFlipped = [];
-    memoryMatches = 0;
-    memoryMoves = 0;
-    memoryTime = 0;
+    memoryCards = []; memoryFlipped = []; memoryMatches = 0; memoryMoves = 0; memoryTime = 0;
 
     const selected = getRandomItems(greekAlphabet, 12);
     const pairs = [];
-
     selected.forEach(item => {
       pairs.push({ type: 'letter', data: item });
       pairs.push({ type: 'name', data: item });
     });
-
     memoryCards = getShuffled(pairs);
 
     const grid = document.getElementById('memory-grid');
     grid.innerHTML = '';
-
-    const cols = getOptimalGridColumns();
-    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    grid.style.gridTemplateColumns = `repeat(${getOptimalGridColumns()}, 1fr)`;
 
     memoryCards.forEach((card, idx) => {
       const el = document.createElement('div');
@@ -969,21 +785,22 @@
       grid.appendChild(el);
     });
 
+    document.getElementById('m-matches').textContent = '0/12';
+    document.getElementById('m-moves').textContent = '0';
+    document.getElementById('m-time').textContent = '0s';
+
     if (memoryTimer) clearInterval(memoryTimer);
     memoryTimer = setInterval(() => {
       memoryTime++;
       document.getElementById('m-time').textContent = memoryTime + 's';
     }, 1000);
-
   }
 
-  // Handle window resize to recalculate the memory grid — registered once (was
-  // previously added inside initMemory, stacking a new listener on every New Game).
+  // Registered once (previously stacked a listener on every New Game).
   window.addEventListener('resize', () => {
     const grid = document.getElementById('memory-grid');
     if (grid && currentGame === 'memory') {
-      const cols = getOptimalGridColumns();
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.style.gridTemplateColumns = `repeat(${getOptimalGridColumns()}, 1fr)`;
     }
   });
 
@@ -991,7 +808,8 @@
     if (memoryFlipped.length >= 2 || memoryFlipped.includes(idx) || el.classList.contains('matched')) return;
 
     const card = memoryCards[idx];
-    el.textContent = card.type === 'letter' ? card.data.letter : (currentLanguage === 'en' ? card.data.en : card.data.he);
+    if (card.type === 'letter') el.textContent = card.data.letter;
+    else el.innerHTML = nameHTML(card.data);
     el.classList.add('flipped');
     memoryFlipped.push(idx);
 
@@ -999,12 +817,8 @@
       memoryMoves++;
       document.getElementById('m-moves').textContent = memoryMoves;
 
-      const idx1 = memoryFlipped[0];
-      const idx2 = memoryFlipped[1];
-      const card1 = memoryCards[idx1];
-      const card2 = memoryCards[idx2];
-
-      const match = card1.data.letter === card2.data.letter;
+      const [idx1, idx2] = memoryFlipped;
+      const match = memoryCards[idx1].data.letter === memoryCards[idx2].data.letter;
 
       setTimeout(() => {
         if (match) {
@@ -1015,32 +829,30 @@
 
           if (memoryMatches === 12) {
             clearInterval(memoryTimer);
-            document.getElementById('memory-grid').innerHTML += `<div style="grid-column:1/-1;text-align:center;padding:20px;"><h2 style="color:var(--accent);">🎉 You won!</h2><p style="color:var(--text-muted);">Time: ${memoryTime}s | Moves: ${memoryMoves}</p></div>`;
+            const t = strings[currentLanguage];
+            document.getElementById('memory-grid').innerHTML +=
+              `<div style="grid-column:1/-1;text-align:center;padding:20px;"><h2 style="color:var(--accent-text);">${t.mWon}</h2><p style="color:var(--text-muted);">${t.mTimeLabel}: ${memoryTime}s | ${t.mMovesLabel}: ${memoryMoves}</p></div>`;
           }
         } else {
-          document.querySelector(`[data-index="${idx1}"]`).textContent = '?';
-          document.querySelector(`[data-index="${idx1}"]`).classList.remove('flipped');
-          document.querySelector(`[data-index="${idx2}"]`).textContent = '?';
-          document.querySelector(`[data-index="${idx2}"]`).classList.remove('flipped');
+          [idx1, idx2].forEach(i => {
+            const c = document.querySelector(`[data-index="${i}"]`);
+            c.textContent = '?';
+            c.classList.remove('flipped');
+          });
         }
         memoryFlipped = [];
       }, 800);
     }
   }
 
-  function resetMemory() {
-    initMemory();
-  }
+  function resetMemory() { initMemory(); }
 
   // ===== PROGRESSIVE GAME =====
-  let progressiveLevel = 1;
-  let progressiveCorrect = 0;
-  let progressiveTotal = 0;
+  let progressiveLevel = 1, progressiveCorrect = 0, progressiveTotal = 0;
 
   function initProgressive() {
     progressiveLevel = localStorage.getItem('greekProgressLevel') ? parseInt(localStorage.getItem('greekProgressLevel')) : 1;
-    progressiveCorrect = 0;
-    progressiveTotal = 0;
+    progressiveCorrect = 0; progressiveTotal = 0;
     renderProgressive();
   }
 
@@ -1053,8 +865,6 @@
     document.getElementById('prog-level').textContent =
       strings[currentLanguage].progLevel.replace('{n}', progressiveLevel).replace('{c}', end - start);
 
-    // Build the whole view with DOM nodes — never innerHTML +=, which reparses the
-    // container and drops the option buttons' onclick property handlers (dead buttons).
     const container = document.getElementById('prog-game-container');
     container.innerHTML = '';
 
@@ -1082,7 +892,7 @@
     options.forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
-      btn.textContent = currentLanguage === 'en' ? item.en : item.he;
+      btn.innerHTML = nameHTML(item);
       btn.onclick = () => {
         if (btn.classList.contains('disabled')) return;
         progressiveTotal++;
@@ -1107,7 +917,7 @@
       const container = document.getElementById('prog-game-container');
       const done = document.createElement('div');
       done.style.cssText = 'text-align:center;padding:20px;';
-      done.innerHTML = `<h2 style="color:var(--accent);">${strings[currentLanguage].progComplete}</h2>`;
+      done.innerHTML = `<h2 style="color:var(--accent-text);">${strings[currentLanguage].progComplete}</h2>`;
       container.appendChild(done);
       return;
     }
@@ -1118,8 +928,9 @@
 
   function updateProgressBar() {
     const percent = progressiveTotal > 0 ? Math.round((progressiveCorrect / progressiveTotal) * 100) : 0;
-    document.getElementById('prog-bar').style.width = percent + '%';
-    document.getElementById('prog-bar').textContent = percent + '%';
+    const bar = document.getElementById('prog-bar');
+    bar.style.width = percent + '%';
+    bar.textContent = percent + '%';
   }
 
   function resetProgressive() {
@@ -1149,9 +960,9 @@
     return copy;
   }
 
-  // Initialize
-  setLanguage('en');
-  initFlashcard();
+  // Initialize — Hebrew + dark by default (project standard)
+  updateThemeBtn();
+  setLanguage('he');
 </script>
 
 </body>
