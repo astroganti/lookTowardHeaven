@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בהירות שטח — למה קשה לראות את אנדרומדה</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
+    --ok:#1f9d55; --warn:#d4762a; --bad:#c0392b;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#050810; --glow:rgba(84,168,255,.25); --grid:#22304a;
+    --ok:#4cd07d; --warn:#ffae5e; --bad:#ff6f61;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:66ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:1rem 1.4rem; }
+  .ctrl label{ display:block; font-size:1.06rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); min-width:0; }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+    color:var(--accent); border:1px solid var(--sec-bdr); }
+  .objrow{ display:flex; gap:.4rem; flex-wrap:wrap; }
+  .objrow button{ font-size:1.02rem; padding:.35rem .6rem; background:transparent;
+    color:var(--text); border:1px solid var(--sec-bdr); }
+  .objrow button.sel{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 440px; max-width:620px; min-width:0; }
+  .sidecol{ flex:1 1 320px; min-width:0; }
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+  }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .ro{ font-size:1.1rem; margin:.28rem 0; }
+  .ro b{ color:var(--accent); }
+  .objName{ font-size:1.3rem; font-weight:800; color:var(--accent2); margin-bottom:.2rem; }
+  .verdict{ font-size:1.16rem; font-weight:700; margin:.5rem 0 .2rem; }
+  .fact{ font-size:1.05rem; color:var(--note); margin-top:.5rem; border-top:1px solid var(--sec-bdr); padding-top:.5rem; }
+  .divtbl{ margin-top:.5rem; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="ctrl" style="margin-bottom:.9rem;">
+      <label id="objLbl"></label>
+      <div class="objrow" id="objRow"></div>
+    </div>
+    <div class="ctrls">
+      <div class="ctrl">
+        <label id="sizeLbl">גודל זוויתי מוצג: <span class="val" id="sizeVal"></span></label>
+        <input type="range" id="sizeSlider" min="0" max="1000" step="1" value="700" oninput="onSize(this.value)">
+        <div class="presets" id="sizePresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="bortleLbl">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
+        <input type="range" id="bortleSlider" min="1" max="9" step="1" value="4" oninput="onBortle(this.value)">
+        <div class="presets" id="bortlePresets"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="demoCanvas" width="580" height="440"></canvas></div>
+      <div class="cap" id="demoCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel">
+        <div class="objName" id="roName"></div>
+        <div class="ro" id="roDist"></div>
+        <div class="ro" id="roMag"></div>
+        <div class="ro" id="roSize"></div>
+        <div class="ro" id="roCoreSB"></div>
+        <div class="divtbl">
+          <div class="ro" id="roDemoSize"></div>
+          <div class="ro" id="roMu"></div>
+          <div class="ro" id="roSky"></div>
+        </div>
+        <div class="verdict" id="roVerdict"></div>
+        <div class="fact" id="roFact"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 id="chartH" style="font-size:clamp(1.2rem,3vw,1.5rem); margin-bottom:.4rem;"></h2>
+    <div class="cw"><canvas id="chartCanvas" width="1080" height="360"></canvas></div>
+    <div class="cap" id="chartCap"></div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+/* ===================== constants ===================== */
+const MOON_DEG=0.5;                 // full-Moon angular diameter
+const FRAME_DEG=4.2;                // degrees spanned across the demo canvas width
+// zenith sky-background surface brightness (mag/arcsec^2) per Bortle 1..9
+const SKY_SB=[0, 21.9, 21.6, 21.3, 20.4, 19.1, 18.4, 18.0, 17.5, 17.0];
+const LIM_MAG=[0, 7.8, 7.3, 6.7, 6.2, 5.6, 5.1, 4.6, 4.2, 4.0];
+
+/* galaxies: enName, heName, mag, aMaj(arcmin), aMin(arcmin), coreSB(mag/as^2), distMly, tint[r,g,b] */
+const GAL=[
+  {en:'M31 Andromeda', he:'גלקסיית אנדרומדה', short:'M31', mag:3.4, aMaj:190, aMin:60, sb:13.5, dist:2.5, rgb:[255,238,214],
+    factHe:'הגלקסיה הרחוקה ביותר הנראית בעין בלתי-מזוינת. רוחבה בשמיים פי 6 מהירח — אך רואים רק את הגרעין הבוהק.',
+    factEn:'The farthest thing visible to the unaided eye. It spans 6× the Moon, yet only the bright core shows.'},
+  {en:'M33 Triangulum', he:'גלקסיית המשולש', short:'M33', mag:5.7, aMaj:71, aMin:42, sb:14.2, dist:2.7, rgb:[220,232,255],
+    factHe:'בהירה ממגניטודה 6, אך בעלת בהירות-השטח הנמוכה מכולן — מבחן שמיים חשוכים אמיתי. תחת בורטל 5 היא כבר נעלמת.',
+    factEn:'Brighter than magnitude 6, yet the lowest surface brightness of all — a true dark-sky test. Under Bortle 5 it is already gone.'},
+  {en:'LMC (Large Magellanic Cloud)', he:'ענן מגלן הגדול', short:'LMC', mag:0.9, aMaj:645, aMin:550, sb:14.0, dist:0.16, rgb:[214,226,255],
+    factHe:'הגלקסיה הבהירה ביותר בעין — פי 20 מרוחב הירח! אך נראית רק מקווי רוחב דרומיים (לא מישראל).',
+    factEn:'The brightest galaxy to the eye — 20× the Moon’s width! But visible only from far-southern latitudes (not from Israel).'},
+  {en:'M81 Bode’s Galaxy', he:'גלקסיית בּוֹדֶה', short:'M81', mag:6.9, aMaj:27, aMin:14, sb:13.0, dist:12, rgb:[255,244,224],
+    factHe:'מזווגת עם השכנה M82. בהירות-שטח נאה בגרעין — יעד קל תחת שמי כפר.',
+    factEn:'Paired with its neighbour M82. A decent core surface brightness makes it an easy rural-sky target.'},
+  {en:'M104 Sombrero', he:'גלקסיית הסומבררו', short:'M104', mag:8.0, aMaj:9, aMin:4, sb:11.6, dist:29, rgb:[255,240,220],
+    factHe:'קטנה ודחוסה → בהירות-שטח גבוהה. לכן היא קלה בטלסקופ קטן, למרות שהמגניטודה שלה חלשה יותר מ-M33.',
+    factEn:'Small and concentrated → high surface brightness. So it is easy in a small scope, even though its total magnitude is fainter than M33.'},
+  {en:'M51 Whirlpool', he:'גלקסיית המערבולת', short:'M51', mag:8.4, aMaj:11, aMin:7, sb:13.1, dist:31, rgb:[224,236,255],
+    factHe:'הגלקסיה הראשונה שבה נצפה מבנה ספירלי (לורד רוס, 1845).',
+    factEn:'The first galaxy in which spiral structure was ever seen (Lord Rosse, 1845).'},
+];
+
+/* ===================== state ===================== */
+let lang='he', sel=0, sizeDeg=GAL[0].aMaj/60, bortle=4, animating=false, animPhase=0;
+
+/* ===================== language ===================== */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'בהירות שטח — למה קשה לראות את אנדרומדה',
+    sub:'אנדרומדה בהירה ממגניטודה 3.4 — בהירה מרוב הכוכבים שאתם מכירים בשם. אז למה כמעט אף אחד לא ראה אותה? כי כל האור הזה מרוח על פני שטח ענק בשמיים. מה שקובע אם רואים גלקסיה זו לא הבהירות הכוללת אלא בהירות-השטח: כמה אור לכל יחידת שטח. גררו את הגודל וראו את האור מתפזר ונעלם.',
+    objLbl:'בחרו גלקסיה:',
+    sizeLbl:'גודל זוויתי מוצג:', bortleLbl:'זיהום אור (סולם בורטל):',
+    sizePresets:[['גודל אמיתי',null],['רכזו לנקודה',0.03],['▶︎ הדגמה',-1]],
+    bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — מרכז עיר',9]],
+    demoCap:'<b>אותה כמות אור — פרוסה אחרת.</b> הכתם הוא הגלקסיה בגודלה הזוויתי הנוכחי; המעגל המקווקו הוא הירח (½°) לקנה מידה; מימין למטה — אותו סך-אור בדיוק כ<b>נקודה</b> (ככה נראה כוכב באותה מגניטודה). רכזו את האור → כוכב בוהק. פזרו אותו → נבלע ברקע. הגרעין הקטן שורד גם כשההילה נעלמת — וזה מה שבאמת רואים בטלסקופ.',
+    chartH:'המגניטודה הכוללת משקרת — בהירות-השטח קובעת',
+    chartCap:'<b>כל גלקסיה = קו.</b> משמאל המגניטודה הכוללת (בהיר למעלה), מימין בהירות-השטח בגרעין. שימו לב שהקווים <b>מצטלבים</b>: M104 חלשה יותר בסך-הכול מ-M33, אך בהירות-השטח שלה גבוהה בהרבה — ולכן קל יותר לראות אותה. הקו הצהוב = רקע השמיים בבורטל הנוכחי; מה שמתחתיו (מימין) נבלע ברקע. לחצו על גלקסיה לבחור אותה.',
+    exH:'בהירות שטח — המדד האמיתי',
+    exP1:'<span class="k">מגניטודה כוללת מול בהירות-שטח.</span> המגניטודה של גלקסיה מודדת את כל האור שלה יחד. אבל האור הזה מרוח על שטח גדול, ולכן מה שהעין באמת מרגישה הוא בהירות-השטח — האור לכל שנייה-קשתית בריבוע (mag/arcsec²). אנדרומדה במגניטודה 3.4, אבל פרוסה על ~3° — לו האור היה אחיד, בהירות-השטח הממוצעת שלה הייתה כ-22, מתחת לכל שמיים. רואים אותה רק מפני שהגרעין מרכז את האור לכ-13.5.',
+    exP2:'<span class="k">פי 6 מהירח.</span> אנדרומדה משתרעת על כ-3° — רוחב של שש לבנות זו לצד זו. רוב האנשים מדמיינים אותה כנקודה קטנה ומופתעים לגלות ענן ענק וחיוור. ככל שהעצם גדול יותר בשמיים, כך אותו סך-אור נמרח דק יותר — ולכן דווקא גלקסיות קטנות ודחוסות (כמו הסומבררו) קלות יותר לצפייה מגלקסיות ענקיות וחיוורות.',
+    exP3:'<span class="k">מיתוס הפתח הגדול.</span> טלסקופ גדול אוסף יותר אור — אבל גם מגדיל את התמונה, ולכן בהירות-השטח של עצם פרוס לעולם אינה עולה על מה שרואים בעין; היא רק יורדת עם ההגדלה. מה שטלסקופ באמת נותן זה ניגוד מול רקע כהה, ופתח שאוסף מספיק אור כדי לחצות את סף הראייה. לכן זיהום-אור (שמאיר את הרקע) הוא האויב הגדול: כשרקע השמיים בהיר מהגלקסיה — היא נעלמת.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    roDistTpl:'מרחק: <b>{d}</b> מיליון שנות אור',
+    roMagTpl:'מגניטודה כוללת: <b>{m}</b>',
+    roSizeTpl:'גודל אמיתי: <b>{a}</b> (פי {x} מהירח)',
+    roCoreTpl:'בהירות-שטח בגרעין: <b>{s}</b> mag/arcsec²',
+    roDemoTpl:'קוטר מוצג עכשיו: <b>{d}</b> (פי {x} מהירח)',
+    roMuTpl:'בהירות-שטח ממוצעת כעת: <b>{m}</b> mag/arcsec²',
+    roSkyTpl:'רקע השמיים (בורטל {b}): <b>{s}</b> mag/arcsec²',
+    verdicts:['✓ קל — בולט מעל רקע השמיים','✓ נראית בבירור','◐ קשה — רק בראייה עקיפה','✗ נבלעת ברקע — כמעט בלתי-נראית'],
+    dimUnitDeg:'°', dimUnitAmin:'′',
+    refLbl:'אותו אור, כנקודה', moonLbl:'ירח ½°', scaleLbl:'1°',
+    faintLbl:'ממוצע מתחת לרקע → נעלם', magAxis:'מגניטודה כוללת', sbAxis:'בהירות-שטח בגרעין',
+    brightTop:'בהיר', faintBot:'חלש', skyLine:'רקע השמיים' },
+  en:{ dir:'ltr', lang:'en',
+    title:'Surface brightness — why Andromeda is hard to see',
+    sub:'Andromeda shines at magnitude 3.4 — brighter than most stars you could name. So why has almost nobody seen it? Because all that light is smeared over a huge patch of sky. What decides whether you see a galaxy is not its total brightness but its surface brightness: how much light per unit area. Drag the size and watch the light spread out and vanish.',
+    objLbl:'Choose a galaxy:',
+    sizeLbl:'Displayed angular size:', bortleLbl:'Light pollution (Bortle):',
+    sizePresets:[['Real size',null],['Concentrate to a point',0.03],['▶︎ Animate',-1]],
+    bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city core',9]],
+    demoCap:'<b>The same amount of light — spread differently.</b> The glow is the galaxy at its current angular size; the dashed circle is the Moon (½°) for scale; lower-right is that exact same total light as a <b>point</b> (how a star of the same magnitude looks). Concentrate the light → a brilliant star. Spread it out → it drowns in the background. The tiny core survives even when the halo is gone — and that is what you actually see in a telescope.',
+    chartH:'Total magnitude lies — surface brightness decides',
+    chartCap:'<b>Each galaxy = one line.</b> Left is total magnitude (bright at top), right is core surface brightness. Notice the lines <b>cross</b>: M104 is fainter overall than M33, yet its surface brightness is far higher — so it is easier to see. The yellow line is the sky background at the current Bortle; anything below it (on the right) drowns in the sky. Click a galaxy to select it.',
+    exH:'Surface brightness — the real yardstick',
+    exP1:'<span class="k">Total magnitude vs surface brightness.</span> A galaxy’s magnitude measures all its light together. But that light is smeared over a large area, so what your eye really responds to is surface brightness — light per square arcsecond (mag/arcsec²). Andromeda is magnitude 3.4, but spread over ~3°: if the light were uniform its average surface brightness would be about 22, below any sky. You see it only because the core concentrates the light to about 13.5.',
+    exP2:'<span class="k">Six times the Moon.</span> Andromeda spans about 3° — six full Moons side by side. Most people picture a tiny dot and are stunned to find a huge, pale cloud. The bigger an object is on the sky, the thinner the same total light is smeared — which is why small, concentrated galaxies (like the Sombrero) are often easier to see than giant, pale ones.',
+    exP3:'<span class="k">The big-aperture myth.</span> A large telescope gathers more light — but it also magnifies, so the surface brightness of an extended object can never exceed what the naked eye sees; it only drops as you magnify. What a telescope really buys you is contrast against a dark background, and enough aperture to cross the detection threshold. That is why light pollution — which brightens the background — is the great enemy: when the sky is brighter than the galaxy, the galaxy disappears.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    roDistTpl:'Distance: <b>{d}</b> million light-years',
+    roMagTpl:'Total magnitude: <b>{m}</b>',
+    roSizeTpl:'Real size: <b>{a}</b> ({x}× the Moon)',
+    roCoreTpl:'Core surface brightness: <b>{s}</b> mag/arcsec²',
+    roDemoTpl:'Diameter shown now: <b>{d}</b> ({x}× the Moon)',
+    roMuTpl:'Average surface brightness now: <b>{m}</b> mag/arcsec²',
+    roSkyTpl:'Sky background (Bortle {b}): <b>{s}</b> mag/arcsec²',
+    verdicts:['✓ Easy — stands well above the sky','✓ Clearly visible','◐ Hard — averted vision only','✗ Lost in the background — nearly invisible'],
+    dimUnitDeg:'°', dimUnitAmin:'′',
+    refLbl:'same light, as a point', moonLbl:'Moon ½°', scaleLbl:'1°',
+    faintLbl:'average below sky → gone', magAxis:'total magnitude', sbAxis:'core surface brightness',
+    brightTop:'bright', faintBot:'faint', skyLine:'sky background' },
+};
+
+/* ===================== helpers ===================== */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+// slider (0..1000) <-> displayed diameter in degrees, logarithmic 0.03..11
+const S_MIN=0.03, S_MAX=11, S_LN=Math.log(S_MAX/S_MIN);
+const sliderToDeg=v=>S_MIN*Math.exp(S_LN*v/1000);
+const degToSlider=d=>Math.round(1000*Math.log(clamp(d,S_MIN,S_MAX)/S_MIN)/S_LN);
+// average surface brightness of a uniform ellipse of given total mag & axes (arcmin)
+function avgMu(mag, aMajArcmin, aMinArcmin){
+  const a=aMajArcmin*60/2, b=aMinArcmin*60/2;     // semi-axes in arcsec
+  const area=Math.PI*a*b;                          // arcsec^2
+  return mag + 2.5*Math.log10(area);
+}
+function fmtMoon(x){ return x>=1 ? x.toFixed(1) : x.toFixed(2); }
+function fmtSize(aMajArcmin){
+  const t=T_[lang];
+  return aMajArcmin>=60 ? (aMajArcmin/60).toFixed(aMajArcmin/60<10?1:0)+t.dimUnitDeg
+                        : Math.round(aMajArcmin)+t.dimUnitAmin;
+}
+// visibility tier (0 easy .. 3 washed) from contrast between object SB and sky SB
+function tierFromSB(sb){
+  const c=SKY_SB[bortle]-sb;          // positive = object brighter than sky
+  return c>2.5?0 : c>1.2?1 : c>0.3?2 : 3;
+}
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+
+/* ===================== demo canvas ===================== */
+function drawDemo(){
+  const cv=document.getElementById('demoCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const g=GAL[sel], t=T_[lang];
+  const lp=(bortle-1)/8;
+  // --- sky background: dark navy -> murky brown as Bortle rises ---
+  const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const c1=p('#05070e'), c2=p('#403626');
+  const bg=`rgb(${Math.round(lerp(c1[0],c2[0],lp))},${Math.round(lerp(c1[1],c2[1],lp))},${Math.round(lerp(c1[2],c2[2],lp))})`;
+  c.fillStyle=bg; c.fillRect(0,0,W,H);
+  // faint field stars, thinned by light pollution
+  let seed=98765; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const lim=LIM_MAG[bortle];
+  for(let i=0;i<420;i++){
+    const x=rnd()*W, y=rnd()*H, mag=1.5+Math.pow(rnd(),0.6)*6.5;
+    if(mag>lim) continue;
+    const a=clamp((lim-mag)/2.4,0,1);
+    c.fillStyle=`rgba(228,235,255,${0.18+0.5*a})`;
+    c.beginPath(); c.arc(x,y,0.6+(lim-mag)*0.16,0,2*Math.PI); c.fill();
+  }
+
+  const ppd=W/FRAME_DEG;                    // pixels per degree (fixed scale)
+  const gx=W*0.40, gy=H*0.52;
+  const q=g.aMin/g.aMaj;                    // axis ratio
+  const rMaj=sizeDeg*ppd/2, rMin=rMaj*q;    // on-screen semi-axes
+  const muAvg=avgMu(g.mag, sizeDeg*60, sizeDeg*60*q);
+  const skySB=SKY_SB[bortle];
+  // contrast of the diffuse halo vs sky -> peak alpha (small floor keeps the
+  // full extent a faint ghost even below sky, so its true size stays legible)
+  const cHalo=skySB-muAvg;
+  const haloA=clamp((cHalo+2.0)/5.0, 0.022, 0.85);
+  const [R,Gc,B]=g.rgb;
+  // diffuse halo (uniform-ish oval, soft edge)
+  if(haloA>0.012){
+    c.save(); c.globalCompositeOperation='lighter';
+    c.translate(gx,gy); c.scale(1,q);
+    const rg=c.createRadialGradient(0,0,0,0,0,rMaj);
+    rg.addColorStop(0,`rgba(${R},${Gc},${B},${haloA})`);
+    rg.addColorStop(0.6,`rgba(${R},${Gc},${B},${haloA*0.6})`);
+    rg.addColorStop(1,`rgba(${R},${Gc},${B},0)`);
+    c.fillStyle=rg; c.beginPath(); c.arc(0,0,rMaj,0,2*Math.PI); c.fill();
+    c.restore();
+  }
+  // bright core (concentrated) — survives even when halo fades
+  const cCore=skySB-g.sb;
+  const coreA=clamp((cCore+0.6)/4.0, 0.06, 1);
+  const coreR=clamp(rMaj*0.13, 1.6, 9);
+  c.save(); c.globalCompositeOperation='lighter';
+  const cg=c.createRadialGradient(gx,gy,0,gx,gy,coreR*2.2);
+  cg.addColorStop(0,`rgba(255,255,255,${coreA})`);
+  cg.addColorStop(0.5,`rgba(${R},${Gc},${B},${coreA*0.7})`);
+  cg.addColorStop(1,`rgba(${R},${Gc},${B},0)`);
+  c.fillStyle=cg; c.beginPath(); c.arc(gx,gy,coreR*2.2,0,2*Math.PI); c.fill();
+  c.restore();
+
+  // --- Moon reference (½°) ---
+  const mR=MOON_DEG*ppd/2, mx=W*0.83, my=H*0.26;
+  c.strokeStyle='rgba(210,220,240,.75)'; c.lineWidth=1.5; c.setLineDash([5,4]);
+  c.beginPath(); c.arc(mx,my,Math.max(2,mR),0,2*Math.PI); c.stroke(); c.setLineDash([]);
+  c.fillStyle=cssVar('--note'); c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.moonLbl, mx, my+Math.max(2,mR)+4);
+
+  // --- reference point source (same total mag) ---
+  const rx=W*0.83, ry=H*0.72;
+  const starR=2.2+(6-clamp(g.mag,-1,6))*0.7;
+  c.save(); c.shadowColor='#ddeaff'; c.shadowBlur=10;
+  c.fillStyle='#ffffff'; c.beginPath(); c.arc(rx,ry,starR,0,2*Math.PI); c.fill();
+  c.shadowBlur=0;
+  // diffraction spikes
+  c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(rx-starR*2.6,ry); c.lineTo(rx+starR*2.6,ry);
+  c.moveTo(rx,ry-starR*2.6); c.lineTo(rx,ry+starR*2.6); c.stroke();
+  c.restore();
+  c.fillStyle=cssVar('--note'); c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.refLbl, rx, ry+starR+8);
+
+  // --- 1° scale bar ---
+  const bx=14, by=H-18, bw=ppd*1;
+  c.strokeStyle=cssVar('--note'); c.lineWidth=2;
+  c.beginPath(); c.moveTo(bx,by); c.lineTo(bx+bw,by);
+  c.moveTo(bx,by-4); c.lineTo(bx,by+4); c.moveTo(bx+bw,by-4); c.lineTo(bx+bw,by+4); c.stroke();
+  c.fillStyle=cssVar('--note'); c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillText(t.scaleLbl, bx+bw+6, by+5);
+}
+
+/* ===================== parallel-coordinates chart ===================== */
+let chartHit=[];   // [{x,y,r,idx}] for click selection
+function drawChart(){
+  const cv=document.getElementById('chartCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const t=T_[lang];
+  const padT=34, padB=26, padX=Math.max(60, W*0.16);
+  const xL=padX, xR=W-padX, yTop=padT, yBot=H-padB;
+  const magTop=0, magBot=9.2;         // left axis (bright top)
+  const sbTop=11, sbBot=22.3;         // right axis (bright top)
+  const yMag=m=>lerp(yTop,yBot,(m-magTop)/(magBot-magTop));
+  const ySB =s=>lerp(yTop,yBot,(s-sbTop)/(sbBot-sbTop));
+  const note=cssVar('--note'), text=cssVar('--text'), grid=cssVar('--grid');
+  // axes
+  c.strokeStyle=grid; c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(xL,yTop); c.lineTo(xL,yBot); c.moveTo(xR,yTop); c.lineTo(xR,yBot); c.stroke();
+  // axis titles
+  c.fillStyle=text; c.font='bold 14px sans-serif'; c.textBaseline='alphabetic';
+  c.textAlign='center'; c.fillText(t.magAxis, xL, yTop-12);
+  c.fillText(t.sbAxis, xR, yTop-12);
+  // bright/faint hints
+  c.fillStyle=note; c.font='12px sans-serif';
+  c.textAlign=lang==='he'?'right':'left';
+  const eLbl=lang==='he'?xL-8:xL+8;
+  c.fillText(t.brightTop, eLbl, yTop+6); c.fillText(t.faintBot, eLbl, yBot-2);
+
+  // sky-background line + washed-out shading on the SB (right) axis
+  const ySky=ySB(SKY_SB[bortle]);
+  c.fillStyle='rgba(140,150,170,.13)'; c.fillRect(0,ySky,W,yBot-ySky);
+  c.strokeStyle=cssVar('--accent2'); c.lineWidth=2; c.setLineDash([7,5]);
+  c.beginPath(); c.moveTo(xL,ySky); c.lineTo(xR,ySky); c.stroke(); c.setLineDash([]);
+  const xMid=(xL+xR)/2;
+  c.textAlign='center';
+  c.fillStyle=cssVar('--accent2'); c.font='bold 12.5px sans-serif'; c.textBaseline='bottom';
+  c.fillText(t.skyLine+' (B'+bortle+')', xMid, ySky-4);
+  c.textBaseline='top'; c.fillStyle=note; c.font='12px sans-serif';
+  c.fillText(t.faintLbl, xMid, ySky+3);
+
+  // lines + endpoints per galaxy (labels drawn afterwards, de-collided)
+  chartHit=[];
+  const leftL=[], rightL=[];
+  GAL.forEach((g,i)=>{
+    const y1=yMag(g.mag), y2=ySB(g.sb);
+    const isSel=i===sel;
+    const tier=tierFromSB(g.sb);
+    const col= tier<=1 ? cssVar('--ok') : tier===2 ? cssVar('--warn') : cssVar('--bad');
+    c.strokeStyle=col; c.lineWidth=isSel?4:2; c.globalAlpha=isSel?1:0.65;
+    c.beginPath(); c.moveTo(xL,y1); c.lineTo(xR,y2); c.stroke();
+    c.globalAlpha=1;
+    c.fillStyle=col; c.beginPath(); c.arc(xL,y1,isSel?6:4,0,2*Math.PI); c.fill();
+    c.beginPath(); c.arc(xR,y2,isSel?6:4,0,2*Math.PI); c.fill();
+    if(isSel){ c.strokeStyle=text; c.lineWidth=1.5; c.beginPath(); c.arc(xL,y1,8,0,2*Math.PI); c.stroke();
+      c.beginPath(); c.arc(xR,y2,8,0,2*Math.PI); c.stroke(); }
+    leftL.push({y:y1, ly:y1, text:g.short+'  '+g.mag.toFixed(1), sel:isSel});
+    rightL.push({y:y2, ly:y2, text:g.sb.toFixed(1)+'  '+g.short, sel:isSel});
+    chartHit.push({x1:xL,y1:y1,x2:xR,y2:y2, idx:i});
+  });
+  // push apart labels that are closer than minGap, keeping them inside the plot
+  const spread=(arr)=>{ const g=15.5; arr.sort((a,b)=>a.y-b.y);
+    for(let i=1;i<arr.length;i++) if(arr[i].ly-arr[i-1].ly<g) arr[i].ly=arr[i-1].ly+g;
+    const over=arr[arr.length-1].ly-(yBot-2); if(over>0) arr.forEach(o=>o.ly-=over);
+    const under=(yTop+2)-arr[0].ly; if(under>0) arr.forEach(o=>o.ly+=under); };
+  spread(leftL); spread(rightL);
+  const drawLabels=(arr,anchorX,dir)=>{           // dir: +1 label sits to the right of anchor
+    arr.forEach(o=>{
+      c.textBaseline='middle';
+      // faint connector when the label was nudged off its dot
+      if(Math.abs(o.ly-o.y)>1.5){ c.strokeStyle=grid; c.lineWidth=1;
+        c.beginPath(); c.moveTo(anchorX+dir*3,o.y); c.lineTo(anchorX+dir*11,o.ly); c.stroke(); }
+      c.fillStyle=o.sel?text:note; c.font=(o.sel?'bold ':'')+'13px sans-serif';
+      c.textAlign=dir>0?'left':'right';
+      c.fillText(o.text, anchorX+dir*12, o.ly);
+    });
+  };
+  drawLabels(leftL, xL, lang==='he'?+1:-1);
+  drawLabels(rightL, xR, lang==='he'?-1:+1);
+}
+
+/* ===================== readout ===================== */
+function refresh(){
+  drawDemo(); drawChart();
+  const g=GAL[sel], t=T_[lang];
+  document.getElementById('sizeVal').textContent=fmtSize(sizeDeg*60);
+  document.getElementById('bortleVal').textContent=bortle;
+  document.getElementById('roName').textContent=(lang==='he'?g.he:g.en);
+  document.getElementById('roDist').innerHTML=t.roDistTpl.replace('{d}', g.dist<1?(g.dist*1000).toFixed(0)+(lang==='he'?' אלף':'k'):g.dist);
+  document.getElementById('roMag').innerHTML=t.roMagTpl.replace('{m}',g.mag.toFixed(1));
+  document.getElementById('roSize').innerHTML=t.roSizeTpl.replace('{a}',fmtSize(g.aMaj)).replace('{x}',fmtMoon(g.aMaj/30));
+  document.getElementById('roCoreSB').innerHTML=t.roCoreTpl.replace('{s}',g.sb.toFixed(1));
+  document.getElementById('roDemoSize').innerHTML=t.roDemoTpl.replace('{d}',fmtSize(sizeDeg*60)).replace('{x}',fmtMoon(sizeDeg*60/30));
+  const muAvg=avgMu(g.mag, sizeDeg*60, sizeDeg*60*(g.aMin/g.aMaj));
+  document.getElementById('roMu').innerHTML=t.roMuTpl.replace('{m}',muAvg.toFixed(1));
+  document.getElementById('roSky').innerHTML=t.roSkyTpl.replace('{b}',bortle).replace('{s}',SKY_SB[bortle].toFixed(1));
+  const tier=tierFromSB(g.sb);
+  const vEl=document.getElementById('roVerdict');
+  vEl.textContent=t.verdicts[tier];
+  vEl.style.color= tier<=1?cssVar('--ok') : tier===2?cssVar('--warn') : cssVar('--bad');
+  document.getElementById('roFact').textContent=(lang==='he'?g.factHe:g.factEn);
+  // object buttons selected state
+  [...document.querySelectorAll('#objRow button')].forEach((b,i)=>b.classList.toggle('sel',i===sel));
+}
+
+/* ===================== controls ===================== */
+function onSize(v){ animating=false; sizeDeg=sliderToDeg(+v); refresh(); }
+function onBortle(v){ bortle=+v; refresh(); }
+function selectObj(i){
+  sel=i; sizeDeg=GAL[i].aMaj/60; animating=false;
+  document.getElementById('sizeSlider').value=degToSlider(sizeDeg);
+  refresh();
+}
+function setRealSize(){ animating=false; sizeDeg=GAL[sel].aMaj/60;
+  document.getElementById('sizeSlider').value=degToSlider(sizeDeg); refresh(); }
+function setSizeDeg(d){ animating=false; sizeDeg=d;
+  document.getElementById('sizeSlider').value=degToSlider(d); refresh(); }
+function toggleAnimate(){ animating=!animating; animPhase=Math.PI/2; }
+
+/* ===================== language / theme ===================== */
+function buildObjRow(){
+  const host=document.getElementById('objRow'); host.innerHTML='';
+  GAL.forEach((g,i)=>{ const b=document.createElement('button');
+    b.textContent=g.short; b.onclick=()=>selectObj(i); host.appendChild(b); });
+}
+function buildPresets(){
+  const t=T_[lang];
+  const mkSize=host=>{ host.innerHTML='';
+    t.sizePresets.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label;
+      b.onclick=()=>{ if(val===null) setRealSize(); else if(val===-1) toggleAnimate(); else setSizeDeg(val); };
+      host.appendChild(b); }); };
+  const mkB=host=>{ host.innerHTML='';
+    t.bortlePresets.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label;
+      b.onclick=()=>{ document.getElementById('bortleSlider').value=val; onBortle(val); }; host.appendChild(b); }); };
+  mkSize(document.getElementById('sizePresets'));
+  mkB(document.getElementById('bortlePresets'));
+}
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('objLbl').textContent=t.objLbl;
+  document.getElementById('sizeLbl').firstChild.textContent=t.sizeLbl+' ';
+  document.getElementById('bortleLbl').firstChild.textContent=t.bortleLbl+' ';
+  document.getElementById('demoCap').innerHTML=t.demoCap;
+  document.getElementById('chartH').textContent=t.chartH;
+  document.getElementById('chartCap').innerHTML=t.chartCap;
+  document.getElementById('exH').textContent=t.exH;
+  document.getElementById('exP1').innerHTML=t.exP1;
+  document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('exP3').innerHTML=t.exP3;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  buildPresets(); refresh();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refresh();
+}
+
+/* ===================== chart click selection ===================== */
+function chartPick(src){
+  const cv=document.getElementById('chartCanvas'), r=cv.getBoundingClientRect();
+  const x=(src.clientX-r.left)*(+cv.dataset.lw/r.width);
+  const y=(src.clientY-r.top )*(+cv.dataset.lh/r.height);
+  let best=-1, bd=1e9;
+  chartHit.forEach(h=>{
+    // distance to the line segment (x1,y1)-(x2,y2)
+    const dx=h.x2-h.x1, dy=h.y2-h.y1, L2=dx*dx+dy*dy;
+    let tt=L2? ((x-h.x1)*dx+(y-h.y1)*dy)/L2 : 0; tt=clamp(tt,0,1);
+    const px=h.x1+tt*dx, py=h.y1+tt*dy;
+    const d=Math.hypot(x-px,y-py);
+    if(d<bd){ bd=d; best=h.idx; }
+  });
+  if(best>=0 && bd<26) selectObj(best);
+}
+
+/* ===================== animation loop ===================== */
+let lastTS=null;
+function loop(ts){
+  const dt=lastTS!==null?(ts-lastTS)/1000:0; lastTS=ts;
+  if(animating){
+    animPhase+=dt*0.8;
+    const f=Math.sin(animPhase)*0.5+0.5;               // 0..1
+    const realDeg=GAL[sel].aMaj/60;
+    sizeDeg=Math.exp(lerp(Math.log(0.05), Math.log(realDeg), f));
+    document.getElementById('sizeSlider').value=degToSlider(sizeDeg);
+    refresh();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ===================== init ===================== */
+function init(){
+  ['demoCanvas','chartCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  buildObjRow();
+  const cc=document.getElementById('chartCanvas');
+  cc.addEventListener('click', e=>chartPick(e));
+  cc.addEventListener('touchstart', e=>{ e.preventDefault(); chartPick(e.touches[0]); }, {passive:false});
+  applyLang('he');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', ()=>{ ['demoCanvas','chartCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); refresh(); });
+init();
+</script>
+</body>
+</html>

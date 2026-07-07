@@ -1,1 +1,11 @@
-# GAlaxies
+# Chapter 17: Deep Sky Objects — Galaxies / גלקסיות
+
+External galaxies as an observer actually meets them: faint smudges whose
+visibility is governed not by their total brightness but by their **surface
+brightness** — how thinly that light is smeared across the sky.
+
+## Simulations
+
+| File | Description |
+|------|-------------|
+| `surface-brightness.html` | **בהירות שטח — למה קשה לראות את אנדרומדה** / Surface brightness — why Andromeda is hard to see. Andromeda shines at magnitude 3.4 (brighter than most named stars), yet almost nobody has seen it, because that light is spread over ~3° — six full Moons. The page teaches **surface brightness** (mag/arcsec²) as the real predictor of visibility. **① "Spread the light" demo:** a sky patch shows the selected galaxy as a diffuse glow whose diameter you drag; total magnitude is fixed, so concentrating the light makes it a brilliant star and spreading it makes it drown in the sky. A dashed ½° Moon disk gives scale, and the *same total light as a point* sits alongside as a reference star. A small bright core survives even when the diffuse halo washes out — exactly the real eyepiece view. An "animate" preset sweeps concentrated↔real. **② Parallel-coordinates chart:** each of 6 real galaxies (M31, M33, LMC, M81, M104, M51) is one line from its total magnitude (left, bright at top) to its core surface brightness (right); the lines **cross** — M104 is fainter overall than M33 yet far higher surface brightness, so it is the easier target. A yellow sky-background line (set by the Bortle slider) marks where objects wash out; click a line to select. **Physics:** average surface brightness μ = m + 2.5·log₁₀(area in arcsec²); at M31's full 3° extent a uniform disk averages μ≈22 (below any sky) — you see it only because the core concentrates the light to ~13.5. Bortle 1–9 sets both the sky glow in the demo and the sky line in the chart. A three-paragraph explainer covers total-magnitude-vs-surface-brightness, the 6×-the-Moon size, and the big-aperture myth (magnification can only *lower* an extended object's surface brightness; light pollution is the enemy). Bilingual (HE/RTL default, EN toggle), dark/light themes, adaptive `fitCanvasDPR`, pointer + touch, mobile-clean at 390/360px. |
