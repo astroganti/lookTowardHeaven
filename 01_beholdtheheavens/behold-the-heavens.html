@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הבט נא השמיימה — מסע מכדור הארץ אל קצה היקום</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#05070f;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#05070f;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:64ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+  button:disabled{ opacity:.4; cursor:default; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .cw{ width:100%; }
+  #stageCanvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:pointer; touch-action:none; }
+
+  .ctrlrow{ display:flex; gap:.8rem 1.1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
+  .ctrlrow .grow{ flex:1 1 240px; min-width:0; }
+  .ctrlrow input[type=range]{ width:100%; accent-color:var(--accent); }
+  .ctrlrow input[type=range].speed{ max-width:190px; min-width:0; }
+  .lbl{ font-size:1.05rem; font-weight:600; white-space:nowrap; }
+  .lbl .val{ color:var(--accent); font-weight:700; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  .explain ul{ margin:.2rem 1.2rem .7rem; }
+  .explain li{ margin-bottom:.25rem; }
+
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+  .hidden{ display:none !important; }
+
+  /* ===================== REEL (vertical video) MODE ===================== */
+  #reelStage{ display:none; }
+  body.reel{ padding:0; background:#000; overflow:hidden; }
+  body.reel .wrap{ display:none; }
+  body.reel #reelStage{
+    display:flex; position:fixed; inset:0; z-index:50;
+    align-items:center; justify-content:center; background:#000;
+  }
+  #reelCanvas{
+    height:100vh; width:auto; max-width:100vw; display:block;
+    box-shadow:0 0 40px rgba(0,0,0,.8);
+  }
+  #reelBar{
+    position:fixed; z-index:60; left:50%; bottom:16px; transform:translateX(-50%);
+    display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; justify-content:center;
+    background:rgba(10,14,22,.72); border:1px solid rgba(120,150,190,.35);
+    border-radius:.7rem; padding:.5rem .7rem; backdrop-filter:blur(6px);
+    transition:opacity .4s; max-width:96vw;
+  }
+  #reelBar.dim{ opacity:0; pointer-events:none; }
+  #reelBar button{ font-size:16px; padding:.4rem .7rem; }
+  #recDot{ color:#ff5a5a; font-weight:700; font-size:15px; white-space:nowrap; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">הבט נא השמיימה</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="cw"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
+
+  <div class="panel">
+    <div class="ctrlrow">
+      <button id="playBtn" onclick="togglePlay()"></button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()"></button>
+      <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
+      <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)">⏭</button>
+      <div class="grow">
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
+      </div>
+    </div>
+    <div class="ctrlrow">
+      <span class="lbl" id="speedLbl"></span>
+      <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)">
+      <button id="reelBtn" onclick="enterReel()"></button>
+    </div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exReelH" style="font-weight:700;color:var(--accent);margin-bottom:.2rem"></p>
+    <ul id="exReelList"></ul>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<!-- Reel (vertical 9:16) stage -->
+<div id="reelStage">
+  <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+</div>
+<div id="reelBar" class="hidden">
+  <button id="rPlay" onclick="togglePlay()"></button>
+  <button id="rRestart" class="ghostbtn" onclick="restart()"></button>
+  <button id="rRecord" onclick="toggleRecord()"></button>
+  <span id="recDot" class="hidden">⏺ REC</span>
+  <button id="rExit" class="ghostbtn" onclick="exitReel()"></button>
+</div>
+
+<script>
+/* ============================================================
+   הבט נא השמיימה — Behold the Heavens
+   Chapter 1 intro: a journey outward from Earth through the book.
+   Two modes: regular (landscape) + Reel (vertical 1080x1920, 9:16)
+   with an in-browser canvas recorder that exports WebM.
+   ============================================================ */
+
+let lang='he', mode='regular';
+const byId = id => document.getElementById(id);
+
+/* ---------- language / strings ---------- */
+const T_ = {
+  he:{ dir:'rtl', lang:'he',
+    title:'הבט נא השמיימה',
+    sub:'מסע אחד רצוף מכדור הארץ ועד קצה היקום — כל פרק בספר, שכבה אחר שכבה, הרחק והלאה מהבית. ההדמיה בנויה כדי לנגן, להקליט ולהוסיף קריינות.',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    langBtn:'🌐 English',
+    play:'▶️ נגן', pause:'⏸️ השהה', restart:'↺ מהתחלה',
+    speed:'מהירות', reel:'🎬 מצב סרטון (Reel)',
+    exH:'על ההדמיה',
+    exP1:'ההדמיה מציגה את רעיון הספר במבט אחד: אנחנו מתחילים על פני כדור הארץ, מרימים מבט — ומשם ממריאים החוצה. שכבה אחר שכבה מתרחקים מהבית: האטמוספרה הנמוכה והגבוהה, הירח, השמש, מערכת השמש, הכוכבים, ולבסוף מעמקי היקום. אין צורך לפרט כל נושא — רק להרגיש את המסע ואת הסדר של פרקי הספר.',
+    exP2:'הכיתוב על המסך גדול בכוונה: הוא משמש כתובית לסרטון. נַגְּנו את ההדמיה, הקליטו את המסך, והוסיפו קריינות משלכם. אפשר להשהות, לגרור על ציר הזמן, ולדלג בין תחנות.',
+    exReelH:'מצב סרטון (Reel) — להקלטה לנייד',
+    exReelList:[
+      'לחיצה על «מצב סרטון» פותחת קנבס אנכי 1080×1920 (יחס 9:16) — בדיוק היחס והרזולוציה של Facebook Reels ו־YouTube Shorts.',
+      'כפתור «הקלט» מקליט את הקנבס עצמו ומוריד קובץ WebM באיכות מלאה — לא צריך תוכנת הקלטת מסך.',
+      'ההקלטה מתחילה את המסע מהתחלה ונעצרת אוטומטית בסוף. אפשר להוסיף קריינות בעורך וידאו אחרי כן.',
+      'מקשים: רווח = נגן/השהה, R = מהתחלה.'
+    ],
+    attr:'הבט נא השמיימה · גדי איידלהייט',
+    reelBar:{ record:'⏺ הקלט', stop:'⏹ עצור והורד', exit:'✕ יציאה', rec:'⏺ מקליט…' },
+    surface:'על פני כדור הארץ',
+  },
+  en:{ dir:'ltr', lang:'en',
+    title:'Look Toward Heaven',
+    sub:'One continuous journey from Earth to the edge of the universe — every chapter of the book, layer by layer, farther and farther from home. Built to be played, screen-recorded and narrated.',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    langBtn:'🌐 עברית',
+    play:'▶️ Play', pause:'⏸️ Pause', restart:'↺ Restart',
+    speed:'Speed', reel:'🎬 Reel mode',
+    exH:'About this simulation',
+    exP1:'This simulation captures the idea of the book in a single view: we start on the surface of the Earth, look up — and lift off. Layer by layer we move away from home: the low and high atmosphere, the Moon, the Sun, the Solar System, the stars, and finally the depths of the universe. It does not detail every topic — it lets you feel the journey and the order of the book’s chapters.',
+    exP2:'The on-screen text is deliberately large: it serves as the video caption. Play the animation, record your screen, and add your own narration. You can pause, scrub the timeline, and step between stops.',
+    exReelH:'Reel mode — record for mobile',
+    exReelList:[
+      'Clicking “Reel mode” opens a vertical 1080×1920 canvas (9:16) — exactly the ratio and resolution of Facebook Reels and YouTube Shorts.',
+      'The “Record” button records the canvas itself and downloads a full-quality WebM — no screen-capture software needed.',
+      'Recording restarts the journey and stops automatically at the end. Add narration later in a video editor.',
+      'Keys: Space = play/pause, R = restart.'
+    ],
+    attr:'Look Toward Heaven · Gadi Eidelheit',
+    reelBar:{ record:'⏺ Record', stop:'⏹ Stop & download', exit:'✕ Exit', rec:'⏺ Recording…' },
+    surface:'On Earth’s surface',
+  }
+};
+
+/* ---------- stages: caption + altitude label per stop ---------- */
+const STAGES = [
+  { key:'earth',
+    cap_he:'הבט נא השמיימה', sub_he:'הכול מתחיל במבט אחד למעלה',
+    cap_en:'Look Toward Heaven', sub_en:'It all begins with a single look up',
+    alt_he:'על פני כדור הארץ', alt_en:'On Earth’s surface' },
+  { key:'lowatm',
+    cap_he:'האטמוספרה', sub_he:'כחול השמיים, העננים והקשת',
+    cap_en:'The Atmosphere', sub_en:'Blue skies, clouds and rainbows',
+    alt_he:'גובה ~10 ק״מ', alt_en:'~10 km up' },
+  { key:'highatm',
+    cap_he:'קצה האוויר', sub_he:'מטאורים, זוהר וענני לילה זוהרים',
+    cap_en:'The Edge of the Air', sub_en:'Meteors, auroras and glowing clouds',
+    alt_he:'גובה ~100 ק״מ', alt_en:'~100 km up' },
+  { key:'moon',
+    cap_he:'הירח', sub_he:'שכננו הקרוב ביותר בחלל',
+    cap_en:'The Moon', sub_en:'Our nearest neighbor in space',
+    alt_he:'384,000 ק״מ', alt_en:'384,000 km' },
+  { key:'sun',
+    cap_he:'השמש', sub_he:'הכוכב שמאיר את ימינו',
+    cap_en:'The Sun', sub_en:'The star that lights our days',
+    alt_he:'150 מיליון ק״מ', alt_en:'150 million km' },
+  { key:'solar',
+    cap_he:'מערכת השמש', sub_he:'כוכבי הלכת במסעם סביב השמש',
+    cap_en:'The Solar System', sub_en:'The planets on their journey',
+    alt_he:'מיליארדי ק״מ', alt_en:'billions of km' },
+  { key:'stars',
+    cap_he:'הכוכבים', sub_he:'שמשות רחוקות וקבוצות הכוכבים',
+    cap_en:'The Stars', sub_en:'Distant suns and the constellations',
+    alt_he:'שנות אור', alt_en:'light-years' },
+  { key:'deep',
+    cap_he:'מעמקי היקום', sub_he:'ערפיליות, צבירים וגלקסיות',
+    cap_en:'The Deep Universe', sub_en:'Nebulae, clusters and galaxies',
+    alt_he:'מיליוני שנות אור', alt_en:'millions of light-years' },
+  { key:'close',
+    cap_he:'כל זה מחכה לך', sub_he:'הבט נא השמיימה',
+    cap_en:'All of this awaits you', sub_en:'Look toward heaven',
+    alt_he:'היקום כולו', alt_en:'the whole universe' },
+];
+const N = STAGES.length;
+
+/* ---------- timeline ---------- */
+const DUR = 5.2;                 // seconds per stage (before speed)
+const TR  = 0.24;                // crossfade fraction at end of each stage
+let tSec = 0, paused = true, lastTS = null, speed = 1.0;
+
+/* ---------- deterministic RNG + starfields ---------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const STAR_COLS = ['#ffffff','#dfe7ff','#cfe0ff','#fff0d8','#ffe0b8','#ffd0b0','#d8e8ff'];
+function makeStars(n, seed, ymax){
+  const r=mulberry32(seed), a=[];
+  for(let i=0;i<n;i++) a.push({ x:r(), y:r()*(ymax||1), r:0.4+r()*1.7, ph:r()*6.28,
+    col:STAR_COLS[(r()*STAR_COLS.length)|0], sp:0.6+r()*2.2 });
+  return a;
+}
+const STARS   = makeStars(240, 12345, 1);
+const STARS2  = makeStars(320, 777, 1);       // dense (stars/deep stages)
+const GALAXIES= (()=>{ const r=mulberry32(9182), a=[]; for(let i=0;i<70;i++){
+  a.push({ x:r(), y:r(), s:0.6+r()*1.9, ang:r()*6.28, hue:[200,40,320,180,280][(r()*5)|0], k:0.3+r()*0.7 }); }
+  return a; })();
+
+/* ---------- offscreen buffers for crossfade ---------- */
+let bufA, bufB, bctxA, bctxB, bufW=0, bufH=0;
+function ensureBuf(W,H){
+  if(!bufA){ bufA=document.createElement('canvas'); bctxA=bufA.getContext('2d');
+             bufB=document.createElement('canvas'); bctxB=bufB.getContext('2d'); }
+  if(bufW!==W||bufH!==H){ bufA.width=W; bufA.height=H; bufB.width=W; bufB.height=H; bufW=W; bufH=H; }
+}
+
+/* ============================================================
+   DRAWING HELPERS
+   ============================================================ */
+function vgrad(ctx,W,H,c1,c2,y0,y1){
+  const g=ctx.createLinearGradient(0,y0!=null?y0:0,0,y1!=null?y1:H);
+  g.addColorStop(0,c1); g.addColorStop(1,c2); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function drawStars(ctx,W,H,arr,t,k,ymax,alpha){
+  ctx.save();
+  for(const s of arr){
+    const y=s.y*(ymax||1)*H; if(y> (ymax||1)*H) continue;
+    const tw=0.55+0.45*Math.sin(t*s.sp+s.ph);
+    ctx.globalAlpha=(alpha==null?1:alpha)*tw;
+    ctx.fillStyle=s.col;
+    ctx.beginPath(); ctx.arc(s.x*W, y, s.r*k, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+}
+function shootingStar(ctx,W,H,t,period,seed,k){
+  const cy=(t/period)%1; if(cy>0.16) return;            // brief streak
+  const r=mulberry32(seed+Math.floor(t/period));
+  const x0=(0.2+r()*0.6)*W, y0=(0.1+r()*0.35)*H, len=(80+r()*90)*k, a=0.6+r()*0.5;
+  const p=cy/0.16, x=x0+Math.cos(a)*len*p, y=y0+Math.sin(a)*len*p;
+  const g=ctx.createLinearGradient(x-Math.cos(a)*len*0.4, y-Math.sin(a)*len*0.4, x, y);
+  g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(255,255,255,0.9)');
+  ctx.strokeStyle=g; ctx.lineWidth=2*k; ctx.beginPath();
+  ctx.moveTo(x-Math.cos(a)*len*0.4, y-Math.sin(a)*len*0.4); ctx.lineTo(x,y); ctx.stroke();
+}
+function drawPerson(ctx,x,gy,h,col){
+  ctx.save(); ctx.fillStyle=col; ctx.strokeStyle=col; ctx.lineCap='round';
+  const hh=h*0.16;                                   // head radius
+  ctx.beginPath(); ctx.arc(x, gy-h+hh, hh, 0, 6.2832); ctx.fill();
+  ctx.lineWidth=h*0.11;
+  ctx.beginPath(); ctx.moveTo(x, gy-h+2*hh); ctx.lineTo(x, gy-h*0.42); ctx.stroke(); // torso
+  // legs
+  ctx.lineWidth=h*0.1;
+  ctx.beginPath(); ctx.moveTo(x, gy-h*0.42); ctx.lineTo(x-h*0.14, gy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, gy-h*0.42); ctx.lineTo(x+h*0.14, gy); ctx.stroke();
+  // one arm raised (looking up / pointing to sky)
+  ctx.lineWidth=h*0.085;
+  ctx.beginPath(); ctx.moveTo(x, gy-h+2.2*hh); ctx.lineTo(x+h*0.22, gy-h+0.2*hh); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, gy-h+2.2*hh); ctx.lineTo(x-h*0.2, gy-h*0.55); ctx.stroke();
+  ctx.restore();
+}
+function drawEarth(ctx,cx,cy,r,rot){
+  ctx.save();
+  // atmosphere glow
+  const ga=ctx.createRadialGradient(cx,cy,r*0.92,cx,cy,r*1.16);
+  ga.addColorStop(0,'rgba(120,180,255,0.45)'); ga.addColorStop(1,'rgba(120,180,255,0)');
+  ctx.fillStyle=ga; ctx.beginPath(); ctx.arc(cx,cy,r*1.16,0,6.2832); ctx.fill();
+  // ocean
+  const g=ctx.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.2, cx,cy,r);
+  g.addColorStop(0,'#2f7ecb'); g.addColorStop(0.7,'#175aa8'); g.addColorStop(1,'#0a2b56');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.fill();
+  // continents (deterministic blobs, rotating)
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.clip();
+  const rnd=mulberry32(4242); ctx.fillStyle='#3a9d55';
+  for(let i=0;i<14;i++){ const a=rnd()*6.28+rot, rr=rnd()*0.8*r, bx=cx+Math.cos(a)*rr, by=cy+Math.sin(a)*rr*0.9;
+    ctx.beginPath(); ctx.ellipse(bx,by,r*(0.1+rnd()*0.18), r*(0.08+rnd()*0.14), rnd()*6.28,0,6.2832); ctx.fill(); }
+  // clouds
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  const rc=mulberry32(99); for(let i=0;i<10;i++){ const a=rc()*6.28+rot*0.6, rr=rc()*0.85*r;
+    ctx.beginPath(); ctx.ellipse(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr*0.9, r*(0.12+rc()*0.16), r*0.06, rc()*6.28,0,6.2832); ctx.fill(); }
+  ctx.restore();
+  // terminator shading
+  const sh=ctx.createRadialGradient(cx-r*0.5,cy-r*0.5,r*0.3, cx+r*0.25,cy+r*0.25,r*1.25);
+  sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,10,0.6)');
+  ctx.fillStyle=sh; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.fill();
+  ctx.restore();
+}
+function drawMoon(ctx,cx,cy,r){
+  ctx.save();
+  const g=ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.2, cx,cy,r);
+  g.addColorStop(0,'#e6e3dc'); g.addColorStop(0.7,'#b9b6ad'); g.addColorStop(1,'#8b887f');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.clip();
+  const rnd=mulberry32(555);
+  for(let i=0;i<22;i++){ const a=rnd()*6.28, rr=rnd()*0.85*r, cr=r*(0.03+rnd()*0.1);
+    const mx=cx+Math.cos(a)*rr, my=cy+Math.sin(a)*rr;
+    ctx.fillStyle='rgba(90,88,80,0.5)'; ctx.beginPath(); ctx.arc(mx,my,cr,0,6.2832); ctx.fill();
+    ctx.fillStyle='rgba(255,255,250,0.18)'; ctx.beginPath(); ctx.arc(mx-cr*0.25,my-cr*0.25,cr*0.7,0,6.2832); ctx.fill(); }
+  // maria
+  ctx.fillStyle='rgba(80,80,88,0.35)';
+  ctx.beginPath(); ctx.ellipse(cx-r*0.2,cy-r*0.25,r*0.35,r*0.28,0.4,0,6.2832); ctx.fill();
+  ctx.restore();
+  const sh=ctx.createRadialGradient(cx-r*0.4,cy-r*0.4,r*0.3, cx+r*0.3,cy+r*0.3,r*1.2);
+  sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=sh; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.fill();
+  ctx.restore();
+}
+function drawSun(ctx,cx,cy,r,t){
+  ctx.save();
+  // corona
+  ctx.translate(cx,cy);
+  const cg=ctx.createRadialGradient(0,0,r*0.7,0,0,r*2.1);
+  cg.addColorStop(0,'rgba(255,200,90,0.55)'); cg.addColorStop(0.5,'rgba(255,140,40,0.22)');
+  cg.addColorStop(1,'rgba(255,120,30,0)');
+  ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,0,r*2.1,0,6.2832); ctx.fill();
+  // rays
+  ctx.strokeStyle='rgba(255,190,90,0.35)';
+  for(let i=0;i<40;i++){ const a=i/40*6.2832+t*0.05; const l=r*(1.25+0.28*Math.sin(t*1.3+i));
+    ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(Math.cos(a)*r*1.02, Math.sin(a)*r*1.02);
+    ctx.lineTo(Math.cos(a)*l, Math.sin(a)*l); ctx.stroke(); }
+  // disk
+  const g=ctx.createRadialGradient(-r*0.2,-r*0.2,r*0.1, 0,0,r);
+  g.addColorStop(0,'#fff6e0'); g.addColorStop(0.5,'#ffd257'); g.addColorStop(0.85,'#ff9a2e'); g.addColorStop(1,'#e5661d');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,6.2832); ctx.fill();
+  // granulation / spots
+  const rnd=mulberry32(31);
+  for(let i=0;i<26;i++){ const a=rnd()*6.28, rr=rnd()*0.9*r;
+    ctx.fillStyle='rgba(200,90,20,'+(0.08+rnd()*0.12)+')';
+    ctx.beginPath(); ctx.arc(Math.cos(a)*rr, Math.sin(a)*rr, r*(0.03+rnd()*0.06),0,6.2832); ctx.fill(); }
+  // prominences
+  ctx.strokeStyle='rgba(255,120,60,0.8)'; ctx.lineWidth=r*0.03;
+  for(let i=0;i<5;i++){ const a=i/5*6.28+t*0.1; ctx.beginPath();
+    ctx.arc(Math.cos(a)*r, Math.sin(a)*r, r*(0.1+0.05*Math.sin(t*2+i)), a-0.4, a+0.4); ctx.stroke(); }
+  ctx.restore();
+}
+const PLANETS=[
+  {r:0.10,col:'#b9a08a',sz:2.4,sp:1.6},{r:0.16,col:'#e3c07a',sz:3.6,sp:1.17},
+  {r:0.22,col:'#5aa0ff',sz:3.8,sp:1.0,earth:true},{r:0.28,col:'#e2744a',sz:2.9,sp:0.8},
+  {r:0.40,col:'#e0b070',sz:6.5,sp:0.43},{r:0.52,col:'#e8cf8a',sz:5.8,sp:0.32,ring:true},
+  {r:0.64,col:'#8fd0e0',sz:4.6,sp:0.22},{r:0.75,col:'#5a78e0',sz:4.4,sp:0.18}];
+function drawSolar(ctx,cx,cy,scale,t){
+  ctx.save();
+  // orbits
+  ctx.strokeStyle='rgba(150,170,210,0.28)'; ctx.lineWidth=1;
+  for(const p of PLANETS){ ctx.beginPath(); ctx.arc(cx,cy,p.r*scale,0,6.2832); ctx.stroke(); }
+  // sun
+  const g=ctx.createRadialGradient(cx,cy,1,cx,cy,scale*0.09);
+  g.addColorStop(0,'#fff4d6'); g.addColorStop(0.5,'#ffcb47'); g.addColorStop(1,'rgba(255,150,40,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,scale*0.09,0,6.2832); ctx.fill();
+  ctx.fillStyle='#ffdd66'; ctx.beginPath(); ctx.arc(cx,cy,scale*0.03,0,6.2832); ctx.fill();
+  // planets
+  for(const p of PLANETS){ const a=t*p.sp*0.5+p.r*11; const x=cx+Math.cos(a)*p.r*scale, y=cy+Math.sin(a)*p.r*scale*0.62;
+    if(p.ring){ ctx.strokeStyle='rgba(220,200,150,0.75)'; ctx.lineWidth=p.sz*0.5;
+      ctx.beginPath(); ctx.ellipse(x,y,p.sz*2.1,p.sz*0.7,0.5,0,6.2832); ctx.stroke(); }
+    ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(x,y,p.sz,0,6.2832); ctx.fill();
+    if(p.earth){ ctx.strokeStyle='rgba(120,200,255,0.9)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.arc(x,y,p.sz+3,0,6.2832); ctx.stroke(); } }
+  ctx.restore();
+}
+function drawGalaxy(ctx,cx,cy,r,rot,hue){
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
+  const core=ctx.createRadialGradient(0,0,1,0,0,r*0.5);
+  core.addColorStop(0,'#fff3d6'); core.addColorStop(0.4,'hsla('+hue+',70%,70%,0.7)'); core.addColorStop(1,'hsla('+hue+',70%,50%,0)');
+  ctx.fillStyle=core; ctx.beginPath(); ctx.ellipse(0,0,r*0.55,r*0.28,0,0,6.2832); ctx.fill();
+  const rnd=mulberry32(707);
+  for(let arm=0;arm<2;arm++){ const off=arm*Math.PI;
+    for(let i=0;i<160;i++){ const f=i/160; const a=off+f*5.2; const rr=f*r;
+      const x=Math.cos(a)*rr, y=Math.sin(a)*rr*0.5;
+      const jt=(rnd()-0.5)*r*0.06;
+      ctx.fillStyle='hsla('+hue+','+(60+rnd()*30)+'%,'+(70-f*20)+'%,'+(0.7-f*0.5)+')';
+      ctx.beginPath(); ctx.arc(x+jt,y+jt*0.5, (1.4-f)*1.6+0.4,0,6.2832); ctx.fill(); } }
+  ctx.restore();
+}
+function drawNebula(ctx,cx,cy,r,t){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  const cols=[[255,80,160],[80,160,255],[160,80,255],[80,255,180]];
+  const rnd=mulberry32(313);
+  for(let i=0;i<14;i++){ const a=rnd()*6.28, rr=rnd()*r, x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr;
+    const c=cols[(rnd()*cols.length)|0], rad=r*(0.25+rnd()*0.5);
+    const g=ctx.createRadialGradient(x,y,1,x,y,rad);
+    g.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+',0.28)'); g.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,rad,0,6.2832); ctx.fill(); }
+  ctx.restore();
+  // embedded stars
+  ctx.save(); const rs=mulberry32(88);
+  for(let i=0;i<40;i++){ const x=cx+(rs()-0.5)*2*r, y=cy+(rs()-0.5)*2*r;
+    ctx.fillStyle='rgba(255,255,255,'+(0.4+rs()*0.6)+')'; ctx.beginPath(); ctx.arc(x,y,rs()*1.3+0.4,0,6.2832); ctx.fill(); }
+  ctx.restore();
+}
+function drawCluster(ctx,cx,cy,r,seed){
+  ctx.save(); const rnd=mulberry32(seed);
+  for(let i=0;i<90;i++){ // gaussian-ish
+    const g=(rnd()+rnd()+rnd()-1.5), h=(rnd()+rnd()+rnd()-1.5);
+    const x=cx+g*r*0.5, y=cy+h*r*0.5;
+    ctx.fillStyle=STAR_COLS[(rnd()*STAR_COLS.length)|0];
+    ctx.beginPath(); ctx.arc(x,y,rnd()*1.6+0.5,0,6.2832); ctx.fill(); }
+  ctx.restore();
+}
+
+/* ============================================================
+   SCENES  (each fills the full W×H, opaque)
+   ============================================================ */
+function scene_earth(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#05060f','#0a1730');
+  // faint milky way band
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  const g=ctx.createLinearGradient(0,H*0.1,W,H*0.5);
+  g.addColorStop(0,'rgba(120,140,200,0)'); g.addColorStop(0.5,'rgba(150,160,210,0.12)'); g.addColorStop(1,'rgba(120,140,200,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.7); ctx.restore();
+  drawStars(ctx,W,H,STARS,t,k,0.82,1);
+  shootingStar(ctx,W,H,t,7,1,k);
+  // ground hills
+  const gy=H*(0.86 - lp*0.02);
+  ctx.fillStyle='#04060b'; ctx.beginPath(); ctx.moveTo(0,gy);
+  for(let x=0;x<=W;x+=W/40){ ctx.lineTo(x, gy - Math.sin(x/W*3.1+1)*H*0.02 - H*0.01); }
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  // person on the hill, slowly receding
+  const ph=H*(0.14 - lp*0.05);
+  drawPerson(ctx, W*0.5, gy-H*0.005, ph, '#020304');
+}
+function scene_lowatm(ctx,W,H,lp,t,k){
+  // sky darkens at top as we climb
+  const top = lp<0.5? '#2f74d0' : '#123a86';
+  vgrad(ctx,W,H, lp>0.6?'#0a1f4d':top, '#bcdcff', 0, H*0.9);
+  // faint stars appearing at top as we rise
+  if(lp>0.35) drawStars(ctx,W,H,STARS,t,k,0.4, (lp-0.35)/0.65*0.8);
+  // sun glow
+  const sg=ctx.createRadialGradient(W*0.82,H*0.2,4,W*0.82,H*0.2,W*0.4);
+  sg.addColorStop(0,'rgba(255,250,220,0.9)'); sg.addColorStop(1,'rgba(255,250,220,0)');
+  ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
+  // rainbow arc
+  ctx.save(); ctx.lineWidth=Math.max(3,W*0.006); ctx.globalAlpha=0.55;
+  const rc=['#e0554b','#e0994b','#e0d24b','#5bb45b','#4b7fe0','#7a4be0'];
+  rc.forEach((c,i)=>{ ctx.strokeStyle=c; ctx.beginPath();
+    ctx.arc(W*0.22,H*1.0, W*0.30 + i*W*0.012, Math.PI*1.12, Math.PI*1.88); ctx.stroke(); });
+  ctx.restore();
+  // clouds drifting, sinking as we climb
+  ctx.fillStyle='rgba(255,255,255,0.92)';
+  for(let i=0;i<5;i++){ const cx=((i*0.27 + t*0.02)%1.2-0.1)*W; const cy=H*(0.35+i*0.11)+lp*H*0.25;
+    puff(ctx,cx,cy,W*0.09,k); }
+  // birds
+  ctx.strokeStyle='rgba(20,30,40,0.6)'; ctx.lineWidth=2*k;
+  for(let i=0;i<5;i++){ const bx=W*(0.3+i*0.11)+Math.sin(t+i)*10, by=H*(0.22+0.03*Math.sin(t*0.7+i));
+    ctx.beginPath(); ctx.moveTo(bx-8*k,by); ctx.quadraticCurveTo(bx,by-6*k,bx+2*k,by);
+    ctx.quadraticCurveTo(bx+4*k,by-6*k,bx+12*k,by); ctx.stroke(); }
+  // ground receding
+  const gy=H*(0.9 + lp*0.12);
+  ctx.fillStyle='#3a6b3a'; ctx.beginPath(); ctx.moveTo(0,gy);
+  for(let x=0;x<=W;x+=W/30){ ctx.lineTo(x, gy - Math.sin(x/W*4)*H*0.015); }
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+}
+function puff(ctx,x,y,r,k){
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.28); ctx.arc(x+r*0.8,y+r*0.15,r*0.75,0,6.28);
+  ctx.arc(x-r*0.8,y+r*0.15,r*0.7,0,6.28); ctx.arc(x+r*0.3,y-r*0.4,r*0.6,0,6.28); ctx.fill();
+}
+function scene_highatm(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#02030a','#071233');
+  drawStars(ctx,W,H,STARS,t,k,0.72,1);
+  // meteors
+  shootingStar(ctx,W,H,t,2.3,10,k);
+  shootingStar(ctx,W,H,t,3.1,20,k);
+  shootingStar(ctx,W,H,t*1.3,2.7,30,k);
+  // Earth limb at the bottom, receding (radius grows small -> more globe-like)
+  const R=W*(1.9 - lp*0.7), cx=W*0.5, cy=H*1.0 + R - H*(0.16 - lp*0.02);
+  // atmosphere glow line above the limb
+  ctx.save();
+  const ag=ctx.createRadialGradient(cx,cy,R*0.99,cx,cy,R*1.06);
+  ag.addColorStop(0,'rgba(90,160,255,0)'); ag.addColorStop(0.6,'rgba(90,170,255,0.55)'); ag.addColorStop(1,'rgba(120,200,255,0)');
+  ctx.fillStyle=ag; ctx.beginPath(); ctx.arc(cx,cy,R*1.06,0,6.2832); ctx.fill();
+  // aurora curtains near the limb (left side)
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<3;i++){ const base=W*(0.15+i*0.08);
+    const ag2=ctx.createLinearGradient(0,cy-R-H*0.28,0,cy-R+H*0.02);
+    ag2.addColorStop(0,'rgba(80,255,160,0)'); ag2.addColorStop(0.6,'rgba(80,255,160,0.35)'); ag2.addColorStop(1,'rgba(120,120,255,0.05)');
+    ctx.fillStyle=ag2; ctx.beginPath(); ctx.moveTo(base,cy-R);
+    for(let y=0;y<=H*0.3;y+=H*0.03){ ctx.lineTo(base+Math.sin(y/40+t*1.5+i)*W*0.03, cy-R-y); }
+    ctx.lineTo(base+W*0.04,cy-R); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // the limb itself
+  const g=ctx.createRadialGradient(cx-R*0.3,cy-R*0.3,R*0.6, cx,cy,R);
+  g.addColorStop(0,'#3a86d0'); g.addColorStop(0.85,'#0f3d78'); g.addColorStop(1,'#08203f');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.fill();
+  // noctilucent wisps along the limb
+  ctx.strokeStyle='rgba(200,225,255,0.5)'; ctx.lineWidth=2*k;
+  for(let i=0;i<4;i++){ ctx.beginPath();
+    for(let a=-0.5;a<=0.5;a+=0.04){ const rr=R*1.02+i*6*k; const x=cx+Math.sin(a)*rr, y=cy-Math.cos(a)*rr;
+      a===-0.5?ctx.moveTo(x,y):ctx.lineTo(x,y+Math.sin(a*10+t+i)*3*k); } ctx.stroke(); }
+}
+function scene_moon(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#010208','#04081a');
+  drawStars(ctx,W,H,STARS2,t,k,1,1);
+  const mn=Math.min(W,H);
+  // Earth shrinking on one side
+  drawEarth(ctx, W*0.26, H*0.34, mn*(0.20-lp*0.05), t*0.05);
+  // Moon prominent, drifting closer
+  drawMoon(ctx, W*0.66, H*0.62, mn*(0.16+lp*0.05));
+}
+function scene_sun(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#050208','#0a0512');
+  drawStars(ctx,W,H,STARS2,t,k,1,0.7);
+  const mn=Math.min(W,H);
+  drawSun(ctx, W*0.42, H*0.5, mn*0.24, t);
+  // tiny distant Earth
+  const ex=W*0.82, ey=H*0.72;
+  drawEarth(ctx,ex,ey,mn*0.028,t*0.1);
+}
+function scene_solar(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#02030a','#05081a');
+  drawStars(ctx,W,H,STARS2,t,k,1,0.55);
+  drawSolar(ctx, W*0.5, H*0.5, Math.min(W,H*1.5)*0.62, t);
+}
+function scene_stars(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#01020a','#03041a');
+  // colored dense starfield
+  ctx.save();
+  for(const s of STARS2){ const tw=0.5+0.5*Math.sin(t*s.sp+s.ph);
+    ctx.globalAlpha=tw; ctx.fillStyle=s.col;
+    ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.r*k*1.2,0,6.2832); ctx.fill(); }
+  ctx.restore();
+  // a simple constellation (asterism) drawn from fixed points
+  const pts=[[0.2,0.3],[0.28,0.24],[0.37,0.28],[0.44,0.2],[0.5,0.32],[0.58,0.26]];
+  ctx.strokeStyle='rgba(120,180,255,0.5)'; ctx.lineWidth=1.6*k; ctx.beginPath();
+  pts.forEach((p,i)=>{ const x=p[0]*W,y=p[1]*H; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+  ctx.fillStyle='#dce9ff'; pts.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0]*W,p[1]*H,2.6*k,0,6.2832); ctx.fill(); });
+  // second small asterism
+  const pts2=[[0.68,0.62],[0.74,0.58],[0.8,0.64],[0.78,0.72],[0.7,0.72]];
+  ctx.strokeStyle='rgba(255,180,120,0.45)'; ctx.beginPath();
+  pts2.forEach((p,i)=>{ const x=p[0]*W,y=p[1]*H; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
+  ctx.fillStyle='#ffe0c0'; pts2.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0]*W,p[1]*H,2.6*k,0,6.2832); ctx.fill(); });
+  // highlight "our Sun" as one ordinary star
+  const sx=W*0.5, sy=H*0.52;
+  ctx.save(); ctx.strokeStyle='rgba(255,220,120,0.9)'; ctx.lineWidth=1.6*k; ctx.setLineDash([5*k,4*k]);
+  ctx.beginPath(); ctx.arc(sx,sy,mnpx(W,H)*0.02,0,6.2832); ctx.stroke(); ctx.restore();
+  ctx.fillStyle='#fff2c0'; ctx.beginPath(); ctx.arc(sx,sy,3.4*k,0,6.2832); ctx.fill();
+}
+function mnpx(W,H){ return Math.min(W,H); }
+function scene_deep(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#020109','#050216');
+  drawStars(ctx,W,H,STARS2,t,k,1,0.6);
+  const mn=Math.min(W,H);
+  drawNebula(ctx, W*0.3, H*0.34, mn*0.22, t);
+  drawGalaxy(ctx, W*0.7, H*0.62, mn*0.26, t*0.15+0.4, 210);
+  drawCluster(ctx, W*0.78, H*0.28, mn*0.16, 4);
+}
+function scene_close(ctx,W,H,lp,t,k){
+  vgrad(ctx,W,H,'#010008','#030113');
+  // field of galaxies, gently drifting outward
+  ctx.save();
+  const z=1+lp*0.25;
+  for(const g of GALAXIES){
+    const x=(g.x-0.5)*W*z+W*0.5, y=(g.y-0.5)*H*z+H*0.5;
+    const r=g.s*mnpx(W,H)*0.03;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(g.ang+t*0.02);
+    const gg=ctx.createRadialGradient(0,0,0.5,0,0,r);
+    gg.addColorStop(0,'hsla('+g.hue+',70%,80%,'+(0.8*g.k)+')');
+    gg.addColorStop(0.5,'hsla('+g.hue+',70%,60%,'+(0.35*g.k)+')');
+    gg.addColorStop(1,'hsla('+g.hue+',70%,50%,0)');
+    ctx.fillStyle=gg; ctx.beginPath(); ctx.ellipse(0,0,r,r*0.45,0,0,6.2832); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+  drawStars(ctx,W,H,STARS,t,k,1,0.5);
+}
+const SCENES=[scene_earth,scene_lowatm,scene_highatm,scene_moon,scene_sun,scene_solar,scene_stars,scene_deep,scene_close];
+
+/* ============================================================
+   OVERLAY: caption, altitude chip, progress
+   ============================================================ */
+function wrapText(ctx,text,maxW){
+  const words=text.split(' '), lines=[]; let cur='';
+  for(const w of words){ const test=cur?cur+' '+w:w;
+    if(ctx.measureText(test).width>maxW && cur){ lines.push(cur); cur=w; } else cur=test; }
+  if(cur) lines.push(cur); return lines;
+}
+function drawCaption(ctx,W,H,st,alpha){
+  if(!st||alpha<=0.01) return;
+  const cap = lang==='he'?st.cap_he:st.cap_en;
+  const sub = lang==='he'?st.sub_he:st.sub_en;
+  ctx.save(); ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.direction=T_[lang].dir;
+  const mainF=Math.round(W*0.062), subF=Math.round(W*0.036);
+  const maxW=W*0.88;
+  // Caption sits in the mobile-video "safe zone": clear of the bottom ~18%
+  // (where Reels/Shorts overlay their own UI) and readable over any scene.
+  const blockBottom=H*0.82;
+  // scrim behind text
+  const scrimTop=H*0.50;
+  const sg=ctx.createLinearGradient(0,scrimTop,0,H*0.90);
+  sg.addColorStop(0,'rgba(0,0,0,0)'); sg.addColorStop(0.55,'rgba(0,0,0,0.5)'); sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg; ctx.fillRect(0,scrimTop,W,H*0.90-scrimTop);
+  // main caption (wrapped) — measure with the main font
+  ctx.font='800 '+mainF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const lines=wrapText(ctx,cap,maxW);
+  // subtitle (wrapped) — measure with the sub font
+  ctx.font='600 '+subF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const subLines=sub?wrapText(ctx,sub,maxW):[];
+  const lineH=mainF*1.14, subH=subF*1.3;
+  const totalH=lines.length*lineH + (sub?subLines.length*subH+subF*0.5:0);
+  let y=blockBottom - totalH + lineH*0.8;
+  ctx.shadowColor='rgba(0,0,0,0.7)'; ctx.shadowBlur=W*0.012; ctx.shadowOffsetY=2;
+  ctx.fillStyle='#ffffff';
+  for(const l of lines){ ctx.fillText(l, W/2, y); y+=lineH; }
+  // subtitle
+  if(sub){ y+=subF*0.3; ctx.font='600 '+subF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+    ctx.fillStyle='#ffd98a';
+    for(const l of subLines){ ctx.fillText(l, W/2, y); y+=subH; } }
+  ctx.restore();
+}
+function drawChip(ctx,W,H,st,alpha){
+  if(!st) return;
+  ctx.save(); ctx.globalAlpha=alpha!=null?alpha:1;
+  const txt='⬆ '+(lang==='he'?st.alt_he:st.alt_en);
+  const f=Math.round(W*0.032); ctx.font='700 '+f+'px -apple-system,Arial,sans-serif';
+  ctx.textAlign='center'; ctx.direction=T_[lang].dir;
+  const tw=ctx.measureText(txt).width, padX=f*0.7, padY=f*0.42;
+  const bw=tw+padX*2, bh=f+padY*2, bx=W/2-bw/2, by=H*0.085;
+  ctx.fillStyle='rgba(10,16,28,0.6)'; roundRect(ctx,bx,by,bw,bh,bh/2); ctx.fill();
+  ctx.strokeStyle='rgba(120,170,255,0.5)'; ctx.lineWidth=1.5; roundRect(ctx,bx,by,bw,bh,bh/2); ctx.stroke();
+  ctx.fillStyle='#cfe2ff'; ctx.textBaseline='middle'; ctx.fillText(txt, W/2, by+bh/2+1);
+  ctx.textBaseline='alphabetic'; ctx.restore();
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawProgress(ctx,W,H,p){
+  const y=H-Math.max(4,H*0.006), h=Math.max(4,H*0.006);
+  ctx.fillStyle='rgba(255,255,255,0.15)'; ctx.fillRect(0,y,W,h);
+  ctx.fillStyle='#ffd98a'; ctx.fillRect(0,y,W*p,h);
+  // stage dots
+  for(let i=0;i<N;i++){ const x=W*(i/(N-1)); ctx.fillStyle= (p*(N-1)>=i-0.02)?'#ffd98a':'rgba(255,255,255,0.3)';
+    ctx.beginPath(); ctx.arc(x,y+h/2,Math.max(2.5,W*0.004),0,6.2832); ctx.fill(); }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function stageInfo(){
+  const total=N*DUR;
+  const tt=Math.min(tSec,total-1e-4);
+  const u=tt/DUR; let i=Math.floor(u); if(i>=N)i=N-1; if(i<0)i=0;
+  const lp=Math.min(1,u-i);
+  let fade=0; if(lp>1-TR && i<N-1) fade=(lp-(1-TR))/TR;
+  return {i,lp,fade,p:tSec/total};
+}
+function render(ctx,W,H,t){
+  const k=W/1000;                    // size scale (fonts/lines) relative to design width
+  const {i,lp,fade}=stageInfo();
+  ensureBuf(W,H);
+  // scene i into bufA
+  bctxA.setTransform(1,0,0,1,0,0); bctxA.clearRect(0,0,W,H);
+  SCENES[i](bctxA,W,H,lp,t,k);
+  ctx.clearRect(0,0,W,H);
+  ctx.globalAlpha=1; ctx.drawImage(bufA,0,0,W,H);
+  if(fade>0 && i<N-1){
+    bctxB.setTransform(1,0,0,1,0,0); bctxB.clearRect(0,0,W,H);
+    SCENES[i+1](bctxB,W,H,0,t,k);
+    ctx.globalAlpha=fade; ctx.drawImage(bufB,0,0,W,H); ctx.globalAlpha=1;
+  }
+  // overlays (crossfade caption + chip)
+  drawChip(ctx,W,H,STAGES[i], 1-fade);
+  if(fade>0&&i<N-1) drawChip(ctx,W,H,STAGES[i+1], fade);
+  drawCaption(ctx,W,H,STAGES[i], 1-fade);
+  if(fade>0&&i<N-1) drawCaption(ctx,W,H,STAGES[i+1], fade);
+  drawProgress(ctx,W,H, Math.min(1,tSec/(N*DUR)));
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+function activeCanvas(){ return mode==='reel'? byId('reelCanvas') : byId('stageCanvas'); }
+function loop(ts){
+  if(lastTS!==null && !paused){
+    tSec += (ts-lastTS)/1000 * speed;
+    const total=N*DUR;
+    if(tSec>=total){ tSec=total; paused=true; onEnd(); }
+    syncScrub();
+  }
+  lastTS=ts;
+  const cv=activeCanvas();
+  if(mode==='reel'){
+    const ctx=cv.getContext('2d'); ctx.setTransform(1,0,0,1,0,0);
+    render(ctx,1080,1920,tSec);
+  } else {
+    const ctx=cv.getContext('2d');
+    render(ctx, +cv.dataset.lw, +cv.dataset.lh, tSec);
+  }
+  requestAnimationFrame(loop);
+}
+function onEnd(){ updatePlay(); if(recording) stopRecord(); }
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+function togglePlay(){
+  if(tSec>=N*DUR) tSec=0;
+  paused=!paused; updatePlay();
+}
+function updatePlay(){
+  const lbl=paused?T_[lang].play:T_[lang].pause;
+  byId('playBtn').textContent=lbl; byId('rPlay').textContent=lbl;
+}
+function restart(){ tSec=0; paused=false; updatePlay(); syncScrub(); }
+function stepStage(d){ const {i}=stageInfo(); let j=Math.max(0,Math.min(N-1,i+d));
+  tSec=j*DUR; paused=true; updatePlay(); syncScrub(); }
+function onScrub(v){ tSec=(v/1000)*(N*DUR); paused=true; updatePlay(); }
+function syncScrub(){ byId('scrub').value=Math.round(tSec/(N*DUR)*1000); }
+function onSpeed(v){ speed=v/100; byId('speedLbl').innerHTML=T_[lang].speed+': <span class="val">'+speed.toFixed(1)+'×</span>'; }
+
+/* ---------- reel mode ---------- */
+let barTimer=null;
+function enterReel(){
+  mode='reel'; document.body.classList.add('reel');
+  byId('reelBar').classList.remove('hidden');
+  tSec=0; paused=false; updatePlay();
+  showBar();
+}
+function exitReel(){
+  if(recording) stopRecord();
+  mode='regular'; document.body.classList.remove('reel');
+  byId('reelBar').classList.add('hidden');
+  paused=true; updatePlay();
+}
+function showBar(){ const b=byId('reelBar'); b.classList.remove('dim');
+  clearTimeout(barTimer); barTimer=setTimeout(()=>{ if(!recording) b.classList.add('dim'); },2600); }
+
+/* ---------- recorder ---------- */
+let recording=false, rec=null, chunks=[];
+function pickMime(){ const c=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(const m of c){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } return ''; }
+function toggleRecord(){ recording?stopRecord():startRecord(); }
+function startRecord(){
+  const cv=byId('reelCanvas');
+  if(!cv.captureStream || !window.MediaRecorder){ alert('הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.'); return; }
+  const stream=cv.captureStream(30);
+  const mime=pickMime();
+  try{ rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6}); }
+  catch(e){ alert('לא ניתן להתחיל הקלטה: '+e.message); return; }
+  chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  rec.onstop=()=>{ const blob=new Blob(chunks,{type:'video/webm'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download='look-toward-heaven-reel.webm'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),4000); };
+  rec.start();
+  recording=true; tSec=0; paused=false; updatePlay();
+  byId('recDot').classList.remove('hidden'); byId('recDot').textContent=T_[lang].reelBar.rec;
+  byId('rRecord').textContent=T_[lang].reelBar.stop;
+  byId('reelBar').classList.remove('dim');
+}
+function stopRecord(){ if(!recording) return; recording=false;
+  try{ rec.stop(); }catch(e){}
+  byId('recDot').classList.add('hidden');
+  byId('rRecord').textContent=T_[lang].reelBar.record;
+}
+
+/* ============================================================
+   LANGUAGE / THEME
+   ============================================================ */
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
+  byId('langBtn').textContent=t.langBtn;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  byId('restartBtn').textContent=t.restart; byId('rRestart').textContent=t.restart;
+  byId('reelBtn').textContent=t.reel;
+  byId('exH').textContent=t.exH; byId('exP1').textContent=t.exP1; byId('exP2').textContent=t.exP2;
+  byId('exReelH').textContent=t.exReelH;
+  byId('exReelList').innerHTML=t.exReelList.map(x=>'<li>'+x+'</li>').join('');
+  byId('rRecord').textContent=recording?t.reelBar.stop:t.reelBar.record;
+  byId('rExit').textContent=t.reelBar.exit;
+  byId('attrText').textContent=t.attr;
+  byId('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  onSpeed(byId('speed').value); updatePlay();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function initEvents(){
+  const sc=byId('stageCanvas');
+  sc.addEventListener('click', ()=>togglePlay());
+  window.addEventListener('resize', ()=>{ fitCanvasDPR(sc); });
+  window.addEventListener('keydown', e=>{
+    if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+    else if(e.key==='r'||e.key==='R'){ restart(); }
+    else if(e.key==='Escape' && mode==='reel'){ exitReel(); }
+  });
+  const reelStage=byId('reelStage');
+  reelStage.addEventListener('mousemove', showBar);
+  reelStage.addEventListener('touchstart', showBar, {passive:true});
+  reelStage.addEventListener('click', ()=>{ if(byId('reelBar').classList.contains('dim')) showBar(); });
+}
+window.addEventListener('load', ()=>{
+  fitCanvasDPR(byId('stageCanvas'));
+  initEvents();
+  applyLang('he');
+  updatePlay(); syncScrub();
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
