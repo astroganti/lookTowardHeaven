@@ -62,6 +62,18 @@ seconds and reappears on mouse move/tap. **Esc** also exits Reel mode.
 > desktop-and-mobile-responsive page. This one additionally produces a portrait
 > 9:16 video file, on purpose, for social-media promotion of the book.
 
-Technology: plain HTML5 Canvas + JS, no framework, no external assets (all scenes are
-procedural), works from `file://`. Bilingual (`T_` object), dark/light page chrome,
-adaptive `fitCanvasDPR` for the regular-mode canvas, pointer/touch + keyboard controls.
+### Imagery
+
+The Earth, Moon, Sun, nebula, galaxy and star-cluster scenes use **real public-domain
+photos** (NASA / NASA-ESA Hubble / STScI). Sources, credits and licenses are in
+[`img/CREDITS.md`](img/CREDITS.md); the originals live in `img/*-src.jpg`. They are
+embedded — resized and re-encoded — as **data URIs in `images.js`**, so the page stays
+self-contained, works from `file://`, and (crucially) the Reel-mode canvas stays
+*untainted* — a `file://` `<img>` would taint the canvas and break `MediaRecorder`, but
+a same-origin data URI does not. Round bodies are circle-clipped and the deep-sky photos
+are edge-vignetted to black and additively blended, so they glow seamlessly on the star
+field. If `images.js` is ever missing, every scene falls back to its procedural drawing.
+
+Technology: plain HTML5 Canvas + JS, no framework, works from `file://`.
+Bilingual (`T_` object), dark/light page chrome, adaptive `fitCanvasDPR` for the
+regular-mode canvas, pointer/touch + keyboard controls.

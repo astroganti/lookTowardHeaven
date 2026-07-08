@@ -141,6 +141,8 @@
   <button id="rExit" class="ghostbtn" onclick="exitReel()"></button>
 </div>
 
+<!-- Public-domain NASA/Hubble imagery embedded as data URIs (see img/CREDITS.md) -->
+<script src="images.js"></script>
 <script>
 /* ============================================================
    הבט נא השמיימה — Behold the Heavens
@@ -259,6 +261,56 @@ const STARS2  = makeStars(320, 777, 1);       // dense (stars/deep stages)
 const GALAXIES= (()=>{ const r=mulberry32(9182), a=[]; for(let i=0;i<70;i++){
   a.push({ x:r(), y:r(), s:0.6+r()*1.9, ang:r()*6.28, hue:[200,40,320,180,280][(r()*5)|0], k:0.3+r()*0.7 }); }
   return a; })();
+
+/* ---------- real public-domain photos (data URIs from images.js) ---------- */
+const IMGS = {};
+(function preloadImages(){
+  if(typeof IMG==='undefined') return;               // images.js missing -> procedural fallback
+  for(const k in IMG){ const im=new Image(); im.src=IMG[k]; IMGS[k]=im; }
+})();
+function imgReady(k){ const im=IMGS[k]; return im && im.complete && im.naturalWidth>0; }
+// draw a photo cropped into a circle (Earth / Moon / Sun), optional slow spin
+function drawCircleImg(ctx,k,cx,cy,r,rot){
+  const im=IMGS[k]; ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.clip();
+  ctx.translate(cx,cy); if(rot) ctx.rotate(rot);
+  ctx.drawImage(im,-r,-r,2*r,2*r);
+  ctx.restore();
+}
+// deep-sky photos are additively blended so they glow on black space. But JPEG
+// corners aren't pure black, so a raw 'lighter' draw leaves a visible rectangle.
+// Fix: pre-vignette each photo's edges to true black in a cached offscreen buffer
+// (multiply by a radial white->black), so the rectangle fades out and only the
+// bright nebulosity/stars add. Cached per (key,width) — cheap.
+const _glowCache={};
+function getGlowCanvas(k,w){
+  const im=IMGS[k]; const h=Math.round(w*im.naturalHeight/im.naturalWidth);
+  const key=k+'_'+w; if(_glowCache[key]) return _glowCache[key];
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const g=c.getContext('2d');
+  g.drawImage(im,0,0,w,h);
+  g.globalCompositeOperation='multiply';
+  const rad=g.createRadialGradient(w/2,h/2, Math.min(w,h)*0.10, w/2,h/2, Math.min(w,h)*0.52);
+  rad.addColorStop(0,'#ffffff'); rad.addColorStop(0.55,'#b4b4b4'); rad.addColorStop(0.85,'#141414'); rad.addColorStop(1,'#000000');
+  g.fillStyle=rad; g.fillRect(0,0,w,h);
+  _glowCache[key]=c; return c;
+}
+function drawGlowImg(ctx,k,cx,cy,w,rot){
+  const im=IMGS[k]; const wr=Math.round(w);
+  const gc=getGlowCanvas(k,wr); const h=gc.height;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  ctx.translate(cx,cy); if(rot) ctx.rotate(rot);
+  ctx.drawImage(gc,-wr/2,-h/2);
+  ctx.restore();
+}
+// blue atmosphere rim added on top of the Earth photo
+function rimGlow(ctx,cx,cy,r){
+  ctx.save();
+  const g=ctx.createRadialGradient(cx,cy,r*0.9,cx,cy,r*1.18);
+  g.addColorStop(0,'rgba(120,180,255,0)'); g.addColorStop(0.72,'rgba(120,185,255,0.35)'); g.addColorStop(1,'rgba(120,185,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r*1.18,0,6.2832); ctx.fill();
+  ctx.restore();
+}
 
 /* ---------- offscreen buffers for crossfade ---------- */
 let bufA, bufB, bctxA, bctxB, bufW=0, bufH=0;
@@ -396,11 +448,12 @@ function drawSolar(ctx,cx,cy,scale,t){
   // orbits
   ctx.strokeStyle='rgba(150,170,210,0.28)'; ctx.lineWidth=1;
   for(const p of PLANETS){ ctx.beginPath(); ctx.arc(cx,cy,p.r*scale,0,6.2832); ctx.stroke(); }
-  // sun
+  // sun (glow + real photo if available)
   const g=ctx.createRadialGradient(cx,cy,1,cx,cy,scale*0.09);
   g.addColorStop(0,'#fff4d6'); g.addColorStop(0.5,'#ffcb47'); g.addColorStop(1,'rgba(255,150,40,0)');
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,scale*0.09,0,6.2832); ctx.fill();
-  ctx.fillStyle='#ffdd66'; ctx.beginPath(); ctx.arc(cx,cy,scale*0.03,0,6.2832); ctx.fill();
+  if(imgReady('sun')) drawCircleImg(ctx,'sun',cx,cy,scale*0.035,t*0.02);
+  else { ctx.fillStyle='#ffdd66'; ctx.beginPath(); ctx.arc(cx,cy,scale*0.03,0,6.2832); ctx.fill(); }
   // planets
   for(const p of PLANETS){ const a=t*p.sp*0.5+p.r*11; const x=cx+Math.cos(a)*p.r*scale, y=cy+Math.sin(a)*p.r*scale*0.62;
     if(p.ring){ ctx.strokeStyle='rgba(220,200,150,0.75)'; ctx.lineWidth=p.sz*0.5;
@@ -544,18 +597,36 @@ function scene_moon(ctx,W,H,lp,t,k){
   drawStars(ctx,W,H,STARS2,t,k,1,1);
   const mn=Math.min(W,H);
   // Earth shrinking on one side
-  drawEarth(ctx, W*0.26, H*0.34, mn*(0.20-lp*0.05), t*0.05);
+  const ex=W*0.26, ey=H*0.34, er=mn*(0.20-lp*0.05);
+  if(imgReady('earth')){ drawCircleImg(ctx,'earth',ex,ey,er,t*0.03); rimGlow(ctx,ex,ey,er); }
+  else drawEarth(ctx,ex,ey,er,t*0.05);
   // Moon prominent, drifting closer
-  drawMoon(ctx, W*0.66, H*0.62, mn*(0.16+lp*0.05));
+  const mx=W*0.66, my=H*0.62, mr=mn*(0.16+lp*0.05);
+  if(imgReady('moon')) drawCircleImg(ctx,'moon',mx,my,mr,0);
+  else drawMoon(ctx,mx,my,mr);
 }
 function scene_sun(ctx,W,H,lp,t,k){
   vgrad(ctx,W,H,'#050208','#0a0512');
   drawStars(ctx,W,H,STARS2,t,k,1,0.7);
-  const mn=Math.min(W,H);
-  drawSun(ctx, W*0.42, H*0.5, mn*0.24, t);
+  const mn=Math.min(W,H), sx=W*0.42, sy=H*0.5, sr=mn*0.24;
+  if(imgReady('sun')){ sunGlow(ctx,sx,sy,sr,t); drawCircleImg(ctx,'sun',sx,sy,sr,t*0.02); }
+  else drawSun(ctx,sx,sy,sr,t);
   // tiny distant Earth
-  const ex=W*0.82, ey=H*0.72;
-  drawEarth(ctx,ex,ey,mn*0.028,t*0.1);
+  const ex=W*0.82, ey=H*0.72, er=mn*0.03;
+  if(imgReady('earth')) drawCircleImg(ctx,'earth',ex,ey,er,t*0.1);
+  else drawEarth(ctx,ex,ey,er,t*0.1);
+}
+// warm corona/glow + rays behind the Sun photo
+function sunGlow(ctx,cx,cy,r,t){
+  ctx.save(); ctx.translate(cx,cy);
+  const cg=ctx.createRadialGradient(0,0,r*0.85,0,0,r*2.1);
+  cg.addColorStop(0,'rgba(255,200,90,0.5)'); cg.addColorStop(0.5,'rgba(255,140,40,0.2)'); cg.addColorStop(1,'rgba(255,120,30,0)');
+  ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,0,r*2.1,0,6.2832); ctx.fill();
+  ctx.strokeStyle='rgba(255,190,90,0.3)';
+  for(let i=0;i<40;i++){ const a=i/40*6.2832+t*0.05; const l=r*(1.2+0.26*Math.sin(t*1.3+i));
+    ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(Math.cos(a)*r*1.02,Math.sin(a)*r*1.02);
+    ctx.lineTo(Math.cos(a)*l,Math.sin(a)*l); ctx.stroke(); }
+  ctx.restore();
 }
 function scene_solar(ctx,W,H,lp,t,k){
   vgrad(ctx,W,H,'#02030a','#05081a');
@@ -591,9 +662,13 @@ function scene_deep(ctx,W,H,lp,t,k){
   vgrad(ctx,W,H,'#020109','#050216');
   drawStars(ctx,W,H,STARS2,t,k,1,0.6);
   const mn=Math.min(W,H);
-  drawNebula(ctx, W*0.3, H*0.34, mn*0.22, t);
-  drawGalaxy(ctx, W*0.7, H*0.62, mn*0.26, t*0.15+0.4, 210);
-  drawCluster(ctx, W*0.78, H*0.28, mn*0.16, 4);
+  // real Hubble/NASA photos, additively blended onto black space
+  if(imgReady('nebula')) drawGlowImg(ctx,'nebula', W*0.3, H*0.36, mn*0.62, 0);
+  else drawNebula(ctx, W*0.3, H*0.34, mn*0.22, t);
+  if(imgReady('galaxy')) drawGlowImg(ctx,'galaxy', W*0.72, H*0.62, mn*0.72, t*0.02);
+  else drawGalaxy(ctx, W*0.7, H*0.62, mn*0.26, t*0.15+0.4, 210);
+  if(imgReady('cluster')) drawGlowImg(ctx,'cluster', W*0.78, H*0.26, mn*0.5, 0);
+  else drawCluster(ctx, W*0.78, H*0.28, mn*0.16, 4);
 }
 function scene_close(ctx,W,H,lp,t,k){
   vgrad(ctx,W,H,'#010008','#030113');
