@@ -633,35 +633,46 @@ function scene_solar(ctx,W,H,lp,t,k){
   drawStars(ctx,W,H,STARS2,t,k,1,0.55);
   drawSolar(ctx, W*0.5, H*0.5, Math.min(W,H*1.5)*0.62, t);
 }
-/* Two well-known constellations, drawn to real (schematic) shape.
-   Coords normalised 0..1 inside a placement box (y down); mag drives dot size.
+/* Two well-known constellations, drawn to REAL shape: coords projected from the
+   stars' RA/Dec (x = RA·cos(dec₀) mirrored so the handle points left, y = dec,
+   both normalised 0..1 in the pattern's bounding box). `aspect` = true width/height
+   of the pattern on the sky — the placement box MUST honour it (h = w/aspect) or
+   the figure gets squashed. Mag drives dot size.
    Hebrew names from 09_constellations/constellations-heb.csv. */
-const BIG_DIPPER = { he:'העגלה הגדולה', en:'Big Dipper',
-  // 0 Dubhe 1 Merak 2 Phecda 3 Megrez 4 Alioth 5 Mizar 6 Alkaid  (+7 Alcor)
-  stars:[ {x:0.70,y:0.16,mag:1.8,col:'#ffe6c8'}, {x:0.72,y:0.52,mag:2.4},
-          {x:0.52,y:0.58,mag:2.4}, {x:0.50,y:0.24,mag:3.3},
-          {x:0.34,y:0.18,mag:1.8}, {x:0.18,y:0.11,mag:2.1},
-          {x:0.02,y:0.03,mag:1.9}, {x:0.205,y:0.075,mag:3.9} ],
+const BIG_DIPPER = { he:'העגלה הגדולה', en:'Big Dipper', aspect:1.86,
+  // 0 Dubhe 1 Merak 2 Phecda 3 Megrez 4 Alioth 5 Mizar 6 Alkaid  (+7 Alcor, tiny rider)
+  stars:[ {x:0.988,y:0.000,mag:1.8,col:'#ffe6c8'}, {x:1.000,y:0.432,mag:2.4},
+          {x:0.686,y:0.648,mag:2.4}, {x:0.556,y:0.379,mag:3.3},
+          {x:0.323,y:0.465,mag:1.8}, {x:0.142,y:0.548,mag:2.1},
+          {x:0.000,y:1.000,mag:1.9}, {x:0.160,y:0.500,mag:3.9,tiny:true} ],
   links:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] };   // Dubhe(0)+Merak(1) = the pointers
-const CASSIOPEIA = { he:'קאסיופיאה', en:'Cassiopeia',
+const CASSIOPEIA = { he:'קאסיופיאה', en:'Cassiopeia', aspect:1.85,
   // Caph β · Schedar α · Gamma γ · Ruchbah δ · Segin ε  — the classic "W"
-  stars:[ {x:0.02,y:0.30,mag:2.3,col:'#fff0dc'}, {x:0.27,y:0.66,mag:2.2,col:'#ffe2c0'},
-          {x:0.50,y:0.28,mag:2.2}, {x:0.74,y:0.60,mag:2.7}, {x:0.98,y:0.20,mag:3.4} ],
+  stars:[ {x:0.000,y:0.634,mag:2.3,col:'#fff0dc'}, {x:0.298,y:1.000,mag:2.2,col:'#ffe2c0'},
+          {x:0.452,y:0.414,mag:2.2}, {x:0.728,y:0.481,mag:2.7}, {x:1.000,y:0.000,mag:3.4} ],
   links:[[0,1],[1,2],[2,3],[3,4]] };
 function mapPt(box,s){ return [box.x+s.x*box.w, box.y+s.y*box.h]; }
 function starR(mag,k){ return Math.max(1.6*k, k*(1.9 + (3.4-mag)*0.95)); }
 function drawStarDot(ctx,x,y,r,col){
-  const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);
-  g.addColorStop(0,col); g.addColorStop(0.35,'rgba(200,220,255,0.4)'); g.addColorStop(1,'rgba(200,220,255,0)');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*3.2,0,6.2832); ctx.fill();
+  // tight halo — a wide one made the constellations look smudged
+  const R=r*2.3;
+  const g=ctx.createRadialGradient(x,y,0,x,y,R);
+  g.addColorStop(0,col); g.addColorStop(0.4,'rgba(200,220,255,0.28)'); g.addColorStop(1,'rgba(200,220,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R,0,6.2832); ctx.fill();
   ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
 }
 function drawConstel(ctx,box,C,k){
   ctx.save();
-  ctx.strokeStyle='rgba(150,195,255,0.5)'; ctx.lineWidth=1.6*k; ctx.lineCap='round';
+  ctx.strokeStyle='rgba(150,195,255,0.55)'; ctx.lineWidth=1.6*k; ctx.lineCap='round';
   C.links.forEach(([a,b])=>{ const p=mapPt(box,C.stars[a]), q=mapPt(box,C.stars[b]);
-    ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); });
-  C.stars.forEach(s=>{ const p=mapPt(box,s); drawStarDot(ctx,p[0],p[1],starR(s.mag,k),s.col||'#dbe6ff'); });
+    // star-chart style: stop each line short of the star dots
+    let dx=q[0]-p[0], dy=q[1]-p[1]; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
+    const ga=starR(C.stars[a].mag,k)+2.6*k, gb=starR(C.stars[b].mag,k)+2.6*k;
+    if(L<=ga+gb+2*k) return;
+    ctx.beginPath(); ctx.moveTo(p[0]+dx*ga,p[1]+dy*ga); ctx.lineTo(q[0]-dx*gb,q[1]-dy*gb); ctx.stroke(); });
+  C.stars.forEach(s=>{ const p=mapPt(box,s);
+    if(s.tiny){ ctx.fillStyle='rgba(219,230,255,0.85)'; ctx.beginPath(); ctx.arc(p[0],p[1],1.2*k,0,6.2832); ctx.fill(); return; }
+    drawStarDot(ctx,p[0],p[1],starR(s.mag,k),s.col||'#dbe6ff'); });
   ctx.restore();
 }
 function constelLabel(ctx,box,C,k){
@@ -681,8 +692,12 @@ function scene_stars(ctx,W,H,lp,t,k){
     ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.r*k*1.2,0,6.2832); ctx.fill(); }
   ctx.restore();
   const mn=Math.min(W,H);
+  const port = H > W*1.1;   // Reel / portrait layout
   // --- Big Dipper (upper-left; pointer lands left of the top-centre chip) ---
-  const bdBox={ x:W*0.03, y:H*0.21, w:W*0.47, h:H*0.24 };
+  // box height derives from the pattern's true aspect — never from H directly
+  // landscape: keep Dubhe + the Polaris pointer LEFT of the top-centre chip (chip left edge ≈ W*0.40)
+  const bdW = port ? W*0.62 : W*0.345;
+  const bdBox={ x:port?W*0.04:W*0.02, y:port?H*0.165:H*0.21, w:bdW, h:bdW/BIG_DIPPER.aspect };
   drawConstel(ctx,bdBox,BIG_DIPPER,k);
   // "the pointers": Merak(1)->Dubhe(0) extended to Polaris (finding North)
   const d=mapPt(bdBox,BIG_DIPPER.stars[0]), m=mapPt(bdBox,BIG_DIPPER.stars[1]);
@@ -699,11 +714,12 @@ function scene_stars(ctx,W,H,lp,t,k){
   ctx.restore();
   constelLabel(ctx,bdBox,BIG_DIPPER,k);
   // --- Cassiopeia (right) ---
-  const casBox={ x:W*0.56, y:H*0.34, w:W*0.38, h:H*0.20 };
+  const casW = port ? W*0.50 : W*0.30;
+  const casBox={ x:port?W*0.44:W*0.62, y:port?H*0.42:H*0.32, w:casW, h:casW/CASSIOPEIA.aspect };
   drawConstel(ctx,casBox,CASSIOPEIA,k);
   constelLabel(ctx,casBox,CASSIOPEIA,k);
   // --- highlight "our Sun" as one ordinary star among them ---
-  const sx=W*0.30, sy=H*0.66;
+  const sx=port?W*0.16:W*0.12, sy=port?H*0.52:H*0.72;
   ctx.save(); ctx.strokeStyle='rgba(255,220,120,0.9)'; ctx.lineWidth=1.6*k; ctx.setLineDash([5*k,4*k]);
   ctx.beginPath(); ctx.arc(sx,sy,mn*0.022,0,6.2832); ctx.stroke(); ctx.restore();
   drawStarDot(ctx,sx,sy,3.2*k,'#fff2c0');
