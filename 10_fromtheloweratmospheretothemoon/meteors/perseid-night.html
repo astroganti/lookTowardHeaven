@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ליל הפרסאידים — לילה שלם של מטאורים</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#050810; --glow:rgba(29,111,208,.18);
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#050810; --glow:rgba(84,168,255,.25);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:66ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+  canvas:fullscreen{ border:none; border-radius:0; object-fit:contain; background:#000; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrlbar{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.7rem; }
+  .ctrlbar .grow{ flex:1 1 220px; min-width:0; display:flex; align-items:center; gap:.6rem; }
+  .ctrlbar input[type=range]{ flex:1; min-width:0; accent-color:var(--accent); }
+  .ctrlbar label{ font-size:1.02rem; color:var(--note); white-space:nowrap; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain h3{ font-size:clamp(1.15rem,2.5vw,1.32rem); margin:.9rem 0 .3rem; color:var(--accent); }
+  .explain p{ margin-bottom:.7rem; }
+  .explain ul{ margin:0 1.4rem .7rem; }
+  .explain li{ margin-bottom:.3rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  .explain a{ color:var(--accent); }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; }
+  }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="cw"><canvas id="stage" width="1080" height="620"></canvas></div>
+  <div class="ctrlbar">
+    <button id="playBtn" onclick="togglePlay()">⏸</button>
+    <button id="restartBtn" class="ghostbtn" onclick="restart()">↻</button>
+    <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
+    <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)">⏭</button>
+    <div class="grow">
+      <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(+this.value)">
+    </div>
+    <div class="grow" style="flex:0 1 200px;">
+      <label id="spdLbl">מהירות</label>
+      <input type="range" id="speedSlider" min="0.4" max="3" step="0.1" value="1" oninput="speed=+this.value">
+    </div>
+    <button id="fsBtn" class="ghostbtn" onclick="goFullscreen()">⛶</button>
+  </div>
+  <div class="cap" id="stageCap"></div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <h3 id="ex1H"></h3><p id="ex1P"></p><ul id="ex1L"></ul>
+    <h3 id="ex2H"></h3><p id="ex2P"></p>
+    <h3 id="ex3H"></h3><p id="ex3P"></p>
+    <h3 id="ex4H"></h3><p id="ex4P"></p>
+    <h3 id="ex5H"></h3><p id="ex5P"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script src="perseid-stars.js"></script>
+<script>
+'use strict';
+/* ============ astronomy (Israel, night of Aug 12→13, 2026) ============ */
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const LAT=31.8, LON=35.0;                       // observer
+const RAD_RA=46.2, RAD_DEC=57.8;                // Perseid radiant (J2000)
+const SUN={ra:141.9, dec:14.8};                 // Sun on Aug 12 (varies little over one night)
+const BASE_MS=Date.UTC(2026,7,12);              // Aug 12 2026 00:00 UT
+/* clock = local IDT hours since midnight Aug 12 (e.g. 25.5 = 01:30 on Aug 13) */
+function lstDeg(clock){
+  const d=(BASE_MS/86400000-10957.5)+(clock-3)/24;      // days since J2000 (IDT=UT+3)
+  return ((280.46061837+360.98564736629*d)%360+360)%360+LON;
+}
+function eq2hor(ra,dec,clock){
+  const H=(lstDeg(clock)-ra)*D2R, phi=LAT*D2R, de=dec*D2R;
+  const sa=Math.sin(phi)*Math.sin(de)+Math.cos(phi)*Math.cos(de)*Math.cos(H);
+  const alt=Math.asin(Math.max(-1,Math.min(1,sa)))*R2D;
+  const az=(180+Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(de)*Math.cos(phi))*R2D+360)%360;
+  return {alt,az};
+}
+/* galactic → equatorial (for the Milky Way band), standard J2000 constants */
+function gal2eq(l,b){
+  const lr=l*D2R, br=b*D2R, l0=122.932*D2R, dNGP=27.128*D2R, aNGP=192.859*D2R;
+  const sd=Math.sin(br)*Math.sin(dNGP)+Math.cos(br)*Math.cos(dNGP)*Math.cos(l0-lr);
+  const dec=Math.asin(Math.max(-1,Math.min(1,sd)));
+  const y=Math.cos(br)*Math.sin(l0-lr);
+  const x=Math.sin(br)*Math.cos(dNGP)-Math.cos(br)*Math.sin(dNGP)*Math.cos(l0-lr);
+  return {ra:((aNGP+Math.atan2(y,x))*R2D%360+360)%360, dec:dec*R2D};
+}
+const smooth=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+
+/* ============ timeline: real seconds → clock hours ============ */
+const SEG=[ [0,3,18.7,18.7],[3,11,18.7,19.2],[11,19,19.2,19.95],[19,30,19.95,21.0],
+            [30,42,21.0,23.3],[42,54,23.3,26.0],[54,66,26.0,28.3],[66,73,28.3,29.0],[73,76,29.0,29.0] ];
+const TOTAL=76, STAGES=[0,3,11,19,30,42,54,66];
+function clockAt(t){
+  t=Math.max(0,Math.min(TOTAL,t));
+  for(const [a,b,c0,c1] of SEG) if(t<=b) return c0+(c1-c0)*(b>a?(t-a)/(b-a):0);
+  return SEG[SEG.length-1][3];
+}
+const fmtClock=c=>{ const h=Math.floor(c)%24, m=Math.floor((c%1)*60);
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); };
+
+/* ============ i18n ============ */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'ליל הפרסאידים — לילה שלם של מטאורים',
+    sub:'ליל התצפית המושלם, מההגעה בשעות האור ועד עלות השחר: התארגנות, חוקי פנס אדום, זריחת הרדיאנט בצפון-מזרח — והמטאורים שמתרבים ככל שהלילה מעמיק. עשר שעות בדקה אחת, מוכן להקלטה ולהקרנה.',
+    spdLbl:'מהירות', play:'▶', pause:'⏸',
+    cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, או ⛶ למסך מלא (נוח להקלטה).',
+    chipRad:'גובה הרדיאנט: ', chipRate:'קצב משוער: ', chipRateU:' בשעה', chipCount:'מטאורים: ',
+    chipWait:'עוד אין מטאורים', dirN:'צפון', dirNE:'צפון-מזרח', dirE:'מזרח',
+    radLbl:'הרדיאנט', plei:'הפליאדות', dbl:'הצביר הכפול', m31:'M31',
+    conNames:{Per:'פרסאוס',Cas:'קאסיופיאה',And:'אנדרומדה',Aur:'עגלון',Tau:'שור',UMi:'',Cep:'קפיאוס'},
+    starNames:{Polaris:'הכוכב הצפוני',Capella:'קפלה',Mirfak:'מירפק',Algol:'אלגול',Aldebaran:'אלדברן'},
+    caps:[
+      [0,4.4,'ליל הפרסאידים','12–13 באוגוסט · שיא מטר המטאורים'],
+      [4.8,10.8,'מגיעים לאתר חשוך בעוד אור יום','בוחרים מקום בנחת, רואים לאן דורכים'],
+      [11.4,18.8,'שקיעה. פורסים מחצלות, מוציאים בגדים חמים','עוד אין מטאורים — יש זמן להתארגן'],
+      [19.4,29.4,'חוקי האור: פנס אדום בלבד!','העיניים צריכות 20–30 דקות להתרגל לחושך — הבזק לבן אחד מוחק הכול'],
+      [30.6,37.2,'חושך מלא. שביל החלב נגלה','הרדיאנט — בקבוצת פרסאוס — עדיין נמוך בצפון-מזרח'],
+      [37.8,45,'מוקדם בלילה: מעט מטאורים, אבל ארוכים','"מלחכי אופק" שחוצים חצי שמיים'],
+      [46,53.4,'שוכבים על הגב ומביטים גבוה','לא אל הרדיאנט עצמו — המטאורים הארוכים נראים 40–60° ממנו'],
+      [54.6,61.4,'אחרי חצות: השעות הטובות ביותר','פרסאוס מטפס — עשרות מטאורים בשעה'],
+      [62,68.4,'2026: השיא נופל בדיוק במולד','לילה שלם ללא ירח — שנת פרסאידים מושלמת'],
+      [69,76,'אור ראשון במזרח','לילה שלא שוכחים. נתראה באוגוסט!'],
+    ],
+    attr:'הבט נא השמיימה — גדי איידלהייט',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'🌐 English',
+    exH:'המדריך המלא לליל מטאורים',
+    ex1H:'תוכנית הערב',
+    ex1P:'מגיעים בשעות האור: בוחרים שטח פתוח וחשוך, רחוק מאורות, עם קו אופק פתוח לצפון-מזרח. מכבים את אורות הרכב מיד. ואז — סבלנות: המטאורים באים אל מי שנשאר.',
+    ex1L:['מחצלת או שק שינה — שוכבים על הגב, לא עומדים','בגדים חמים (כן, גם באוגוסט — בשלוש לפנות בוקר קר)','שתייה חמה ונשנושים','פנס אדום — ורק אדום','בלי טלפון! מסך אחד מוחק חצי שעה של הסתגלות'],
+    ex2H:'חוקי האור',
+    ex2P:'העין מסתגלת לחושך בהדרגה: כ־20–30 דקות עד רגישות מלאה (פי ~10,000!). אור אדום כמעט שאינו פוגע בהסתגלות — אור לבן מאפס אותה בשניות. לכן: פנס אדום בלבד, מסכי טלפון כבויים או במצב לילה אדום. עוד על כך בעמוד <a href="../../07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html">ראיית לילה</a>.',
+    ex3H:'הרדיאנט — ולמה דווקא אחרי חצות',
+    ex3P:'כל מטאורי המטר נעים במסלולים מקבילים, אך בגלל הפרספקטיבה הם נראים כיוצאים מנקודה אחת — <span class="k">הרדיאנט</span> — בקבוצת פרסאוס (ומכאן שמם). ככל שהרדיאנט גבוה יותר, רואים יותר מטאורים: בערב הוא נמוך ורואים מעטים (אך ארוכים ומרהיבים — "מלחכי אופק"); אחרי חצות אנחנו בצד של כדור הארץ הפונה קדימה בתנועתו, הרדיאנט מטפס, והקצב מזנק. אל תביטו אל הרדיאנט עצמו: המטאורים שם קצרים; הארוכים מופיעים 40–60° ממנו. עוד: <a href="meteors.html">נקודת הרדיאנט</a> · <a href="sporadic.html">מטאורים ספורדיים</a>.',
+    ex4H:'הפרסאידים',
+    ex4P:'שאריות אבק של השביט <span class="k">109P/סוויפט–טאטל</span> (מקיף את השמש אחת ל־133 שנה). כדור הארץ חוצה את הזרם בכל אוגוסט, והפגיעה כמעט חזיתית — <span class="k">59 ק"מ בשנייה</span>: מטאורים מהירים, בהירים, ירקרקים, עם עקבות שנמשכים שניות (<a href="shower-speeds.html">למה יש מטרים מהירים ואיטיים</a>). בשיא, בשמיים חשוכים באמת: 60–100 בשעה. <b>ב־2026 השיא (ליל 12–13.8) נופל בדיוק במולד — אפס ירח כל הלילה.</b> באותו יום ממש ייראה ליקוי חמה מלא באיסלנד ובספרד — אבל בשביל הפרסאידים, ישראל היא מקום מצוין.',
+    ex5H:'על הזמן בהדמיה',
+    ex5P:'עשר שעות נדחסו כאן לכדקה, ולכן המטאורים מופיעים ברצף. במציאות, גם בשיא, עוברות דקה–שתיים בין מטאור למטאור — וזה בדיוק הקסם: השמיים שקטים, ופתאום — פס אור.',
+  },
+  en:{ dir:'ltr', lang:'en',
+    title:'A Perseid Night — a Whole Night of Meteors',
+    sub:'The perfect observing night, from arrival in daylight to dawn: setting up, red-flashlight rules, the radiant rising in the northeast — and meteors multiplying as the night deepens. Ten hours in one minute, ready to record and screen.',
+    spdLbl:'Speed', play:'▶', pause:'⏸',
+    cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. Time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, or ⛶ for fullscreen (handy for recording).',
+    chipRad:'Radiant altitude: ', chipRate:'Est. rate: ', chipRateU:'/hr', chipCount:'Meteors: ',
+    chipWait:'no meteors yet', dirN:'N', dirNE:'NE', dirE:'E',
+    radLbl:'the radiant', plei:'Pleiades', dbl:'Double Cluster', m31:'M31',
+    conNames:{Per:'Perseus',Cas:'Cassiopeia',And:'Andromeda',Aur:'Auriga',Tau:'Taurus',UMi:'',Cep:'Cepheus'},
+    starNames:{Polaris:'Polaris',Capella:'Capella',Mirfak:'Mirfak',Algol:'Algol',Aldebaran:'Aldebaran'},
+    caps:[
+      [0,4.4,'A Perseid Night','August 12–13 · the meteor shower\'s peak'],
+      [4.8,10.8,'Arrive at a dark site while it\'s still light','Pick your spot calmly, see where you step'],
+      [11.4,18.8,'Sunset. Roll out the mats, dig out warm clothes','No meteors yet — time to get organized'],
+      [19.4,29.4,'Light rules: red flashlight only!','Eyes need 20–30 minutes to adapt — one white flash erases it all'],
+      [30.6,37.2,'Full darkness. The Milky Way appears','The radiant — in Perseus — is still low in the northeast'],
+      [37.8,45,'Early night: few meteors, but long ones','"Earthgrazers" that cross half the sky'],
+      [46,53.4,'Lie on your back and look high','Not at the radiant itself — the long meteors appear 40–60° away'],
+      [54.6,61.4,'After midnight: the best hours','Perseus climbs — dozens of meteors per hour'],
+      [62,68.4,'2026: the peak lands exactly on new moon','A whole night with zero Moon — a perfect Perseid year'],
+      [69,76,'First light in the east','A night to remember. See you in August!'],
+    ],
+    attr:'Look Toward Heaven — Gadi Eidelheit',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode', langBtn:'🌐 עברית',
+    exH:'The complete meteor-night guide',
+    ex1H:'The plan of the evening',
+    ex1P:'Arrive in daylight: choose an open, dark spot far from lights, with a clear northeastern horizon. Switch the car lights off at once. Then — patience: meteors come to those who stay.',
+    ex1L:['A mat or sleeping bag — you lie on your back, not stand','Warm clothes (yes, in August — 3 a.m. is cold)','Hot drink and snacks','A red flashlight — and only red','No phone! One screen erases half an hour of adaptation'],
+    ex2H:'Light rules',
+    ex2P:'The eye adapts to darkness gradually: ~20–30 minutes to full sensitivity (about ×10,000!). Red light barely harms the adaptation — white light resets it in seconds. So: red flashlight only, phone screens off or in red night mode. More on the <a href="../../07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html">night-vision page</a>.',
+    ex3H:'The radiant — and why after midnight',
+    ex3P:'All shower meteors travel on parallel paths, but perspective makes them appear to fly out of one point — <span class="k">the radiant</span> — in Perseus (hence the name). The higher the radiant, the more meteors you see: in the evening it is low and meteors are few (but long and spectacular — "earthgrazers"); after midnight we are on Earth\'s leading side, the radiant climbs, and the rate soars. Don\'t stare at the radiant itself: meteors there are short; the long ones appear 40–60° away. More: <a href="meteors.html">the radiant point</a> · <a href="sporadic.html">sporadic meteors</a>.',
+    ex4H:'The Perseids',
+    ex4P:'Dust shed by comet <span class="k">109P/Swift–Tuttle</span> (orbiting the Sun once in 133 years). Earth crosses the stream every August, nearly head-on — <span class="k">59 km/s</span>: fast, bright, greenish meteors with trains lingering for seconds (<a href="shower-speeds.html">why showers are fast or slow</a>). At the peak under a truly dark sky: 60–100 per hour. <b>In 2026 the peak (night of Aug 12–13) lands exactly on new moon — zero Moon all night.</b> That very day a total solar eclipse crosses Iceland and Spain — but for the Perseids, Israel is a great place to be.',
+    ex5H:'About time in this simulation',
+    ex5P:'Ten hours are squeezed into about a minute, so meteors appear back-to-back. In reality, even at the peak, a minute or two passes between meteors — and that is exactly the magic: a quiet sky, and suddenly — a streak of light.',
+  },
+};
+
+/* ============ state ============ */
+let lang='he', tSec=0, paused=false, speed=1, lastTS=null, count=0;
+const byId=id=>document.getElementById(id);
+const hasSD=typeof SD!=='undefined';
+
+/* ============ fitCanvasDPR (adaptive, standard) ============ */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+
+/* ============ view mapping: panorama facing NE ============ */
+const AZ0=340, AZSPAN=150;                       // az 340°→130°, N–NE–E
+function view(W,H){
+  const px=W/AZSPAN, horY=H*0.84;
+  return { px, horY,
+    X:az=>{ const a=((az-AZ0)%360+360)%360; return a<=AZSPAN+8||a>=352 ? (a>=352?a-360:a)*px : null; },
+    Y:alt=>horY-alt*px };
+}
+function bvRGB(ci){
+  const st=[[-0.2,[168,192,255]],[0.0,[202,216,255]],[0.4,[248,247,255]],[0.8,[255,241,213]],[1.2,[255,215,160]],[1.8,[255,180,120]]];
+  let a=st[0], b=st[st.length-1];
+  for(let i=0;i<st.length-1;i++) if(ci>=st[i][0]&&ci<=st[i+1][0]){ a=st[i]; b=st[i+1]; break; }
+  const t=Math.max(0,Math.min(1,(ci-a[0])/((b[0]-a[0])||1)));
+  return a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*t));
+}
+const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
+const lerpC=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+
+/* ============ meteors ============ */
+let meteors=[], lastSpawnT=-1;
+function visualRate(clock, radAlt){              // on-screen meteors per real second
+  if(radAlt===null) return 0;
+  const dark=smooth(-9,-14,sunAltAt(clock));
+  if(dark<=0) return 0;
+  return dark*(0.08+0.9*Math.max(0,Math.sin(Math.max(0,radAlt)*D2R)));
+}
+function sunAltAt(clock){ return eq2hor(SUN.ra,SUN.dec,clock).alt; }
+function spawnMeteor(t, rx, ry, radAlt, W, H){
+  const grazer=radAlt<16 && Math.random()<0.65;
+  const sporadic=Math.random()<0.07;
+  const ang=Math.random()*Math.PI*2;
+  const d0=grazer? 60+Math.random()*80 : 40+Math.random()*180;
+  const m={ t0:t, dur:grazer?2.4:(0.45+Math.random()*0.6),
+    fireball:!sporadic && Math.random()<0.07,
+    sporadic, ang, d0,
+    len:grazer? 260+Math.random()*260 : Math.min(240, d0*0.9+30+Math.random()*60),
+    rx: sporadic? Math.random()*W : rx,
+    ry: sporadic? Math.random()*H*0.5 : ry,
+    trainT:0 };
+  if(m.fireball){ m.len*=1.4; m.dur+=0.3; m.trainDur=2.5+Math.random()*2; }
+  // keep the streak on screen-ish: bias angle downward-outward when radiant high up
+  meteors.push(m); count++;
+}
+function drawMeteors(ctx, t, W, H, k){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  meteors=meteors.filter(m=>t-m.t0 < m.dur+(m.trainDur||0)+0.2 && t>=m.t0);
+  meteors.forEach(m=>{
+    const age=(t-m.t0)/m.dur;
+    const col=m.sporadic?[255,235,190]:[210,255,225];
+    if(age<=1){
+      const headD=m.d0+m.len*age;
+      const tailD=Math.max(m.d0, headD-m.len*Math.min(1,age*1.6));
+      const hx=m.rx+Math.cos(m.ang)*headD*k, hy=m.ry+Math.sin(m.ang)*headD*k;
+      const tx=m.rx+Math.cos(m.ang)*tailD*k, ty=m.ry+Math.sin(m.ang)*tailD*k;
+      const g=ctx.createLinearGradient(tx,ty,hx,hy);
+      const A=m.fireball?0.95:0.75;
+      g.addColorStop(0,'rgba('+col+',0)');
+      g.addColorStop(1,'rgba('+col+','+A+')');
+      ctx.strokeStyle=g; ctx.lineWidth=(m.fireball?3.2:1.6)*k; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(hx,hy); ctx.stroke();
+      const hr=(m.fireball?7:3.2)*k;
+      const hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr);
+      hg.addColorStop(0,'rgba(255,255,240,'+A+')'); hg.addColorStop(1,'rgba(255,255,240,0)');
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr,0,7); ctx.fill();
+      if(m.fireball){ m.endX=hx; m.endY=hy; m.endTX=tx; m.endTY=ty; }
+    } else if(m.fireball && m.trainDur){
+      const f=1-Math.min(1,(t-m.t0-m.dur)/m.trainDur);
+      if(f>0 && m.endX!==undefined){
+        ctx.strokeStyle='rgba(190,230,205,'+(0.3*f)+')'; ctx.lineWidth=2*k*f+0.5;
+        ctx.beginPath(); ctx.moveTo(m.endTX,m.endTY); ctx.lineTo(m.endX,m.endY); ctx.stroke();
+      }
+    }
+  });
+  ctx.restore();
+}
+
+/* ============ foreground: ground, car, people ============ */
+function drawGround(ctx,W,H,V,k,darkF,dawnGlow){
+  const gg=ctx.createLinearGradient(0,V.horY,0,H);
+  const gt=lerpC([52,58,44],[10,12,9],darkF), gb=lerpC([28,32,24],[4,5,4],darkF);
+  gg.addColorStop(0,rgb(gt)); gg.addColorStop(1,rgb(gb));
+  ctx.fillStyle=gg; ctx.fillRect(0,V.horY,W,H-V.horY);
+  // low hills on the horizon
+  ctx.fillStyle='rgba(0,0,0,'+(0.25+0.3*darkF)+')';
+  ctx.beginPath(); ctx.moveTo(0,V.horY);
+  for(let x=0;x<=W;x+=W/24) ctx.lineTo(x, V.horY-(6+5*Math.sin(x*0.013+2)+3*Math.sin(x*0.031))*k);
+  ctx.lineTo(W,V.horY); ctx.closePath(); ctx.fill();
+}
+function person(ctx,x,y,s,pose,alpha){          // simple silhouettes
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle='#020304'; ctx.strokeStyle='#020304';
+  ctx.lineWidth=3.2*s; ctx.lineCap='round';
+  if(pose==='stand'){
+    ctx.beginPath(); ctx.arc(x,y-30*s,5.5*s,0,7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x,y-24*s); ctx.lineTo(x,y-8*s);
+    ctx.moveTo(x,y-20*s); ctx.lineTo(x-6*s,y-12*s); ctx.moveTo(x,y-20*s); ctx.lineTo(x+6*s,y-13*s);
+    ctx.moveTo(x,y-8*s); ctx.lineTo(x-4.5*s,y); ctx.moveTo(x,y-8*s); ctx.lineTo(x+4.5*s,y); ctx.stroke();
+  } else if(pose==='crouch'){
+    ctx.beginPath(); ctx.arc(x+6*s,y-16*s,5*s,0,7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x+4*s,y-11*s); ctx.lineTo(x-2*s,y-4*s);
+    ctx.moveTo(x+5*s,y-9*s); ctx.lineTo(x+12*s,y-4*s);
+    ctx.moveTo(x-2*s,y-4*s); ctx.lineTo(x-4*s,y); ctx.moveTo(x-2*s,y-4*s); ctx.lineTo(x+3*s,y); ctx.stroke();
+  } else {                                       // lying, head to the right (toward NE sky)
+    ctx.beginPath(); ctx.arc(x+16*s,y-3.5*s,4.6*s,0,7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x+11*s,y-2.5*s); ctx.lineTo(x-12*s,y-1.5*s);
+    ctx.moveTo(x-4*s,y-2*s); ctx.lineTo(x-14*s,y-6*s); ctx.stroke();  // a knee up
+  }
+  ctx.restore();
+}
+function mat(ctx,x,y,w,h,alpha){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle='#101820';
+  ctx.beginPath();
+  const r=h/2;
+  ctx.moveTo(x-w/2+r,y-h); ctx.lineTo(x+w/2-r,y-h); ctx.arc(x+w/2-r,y-h/2,r,-Math.PI/2,Math.PI/2);
+  ctx.lineTo(x-w/2+r,y); ctx.arc(x-w/2+r,y-h/2,r,Math.PI/2,-Math.PI/2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function car(ctx,x,y,s,headlights){
+  ctx.fillStyle='#04060a';
+  ctx.beginPath();
+  ctx.moveTo(x-46*s,y); ctx.lineTo(x-46*s,y-14*s); ctx.quadraticCurveTo(x-40*s,y-15*s,x-30*s,y-16*s);
+  ctx.quadraticCurveTo(x-22*s,y-26*s,x-6*s,y-26*s); ctx.quadraticCurveTo(x+12*s,y-26*s,x+20*s,y-16*s);
+  ctx.quadraticCurveTo(x+40*s,y-14*s,x+44*s,y-11*s); ctx.lineTo(x+44*s,y); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(x-28*s,y,7*s,0,7); ctx.arc(x+26*s,y,7*s,0,7); ctx.fill();
+  if(headlights>0){
+    ctx.save(); ctx.globalAlpha=0.30*headlights;
+    const g=ctx.createLinearGradient(x+44*s,y-10*s,x+150*s,y);
+    g.addColorStop(0,'rgba(255,240,190,0.9)'); g.addColorStop(1,'rgba(255,240,190,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(x+42*s,y-12*s); ctx.lineTo(x+150*s,y-26*s); ctx.lineTo(x+150*s,y+6*s); ctx.lineTo(x+42*s,y-6*s);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+}
+function redCone(ctx,x,y,ang,len,alpha){
+  ctx.save(); ctx.globalAlpha=alpha;
+  const ex=x+Math.cos(ang)*len, ey=y+Math.sin(ang)*len;
+  const g=ctx.createLinearGradient(x,y,ex,ey);
+  g.addColorStop(0,'rgba(255,60,40,0.65)'); g.addColorStop(1,'rgba(255,60,40,0)');
+  ctx.fillStyle=g;
+  const sp=0.30;
+  ctx.beginPath(); ctx.moveTo(x,y);
+  ctx.lineTo(x+Math.cos(ang-sp)*len, y+Math.sin(ang-sp)*len);
+  ctx.lineTo(x+Math.cos(ang+sp)*len, y+Math.sin(ang+sp)*len);
+  ctx.closePath(); ctx.fill();
+  // red pool on the ground
+  ctx.fillStyle='rgba(255,60,40,'+(0.22*alpha)+')';
+  ctx.beginPath(); ctx.ellipse(ex,ey+3,len*0.35,len*0.10,0,0,7); ctx.fill();
+  ctx.restore();
+}
+
+/* ============ main render ============ */
+const cv=byId('stage');
+function render(t){
+  const ctx=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/1080;
+  const V=view(W,H), tl=T_[lang];
+  const clock=clockAt(t);
+  const sunH=eq2hor(SUN.ra,SUN.dec,clock);
+  const sunAlt=sunH.alt;
+  const nightF=smooth(5,15,-sunAlt);             // 0 day → 1 night (sunAlt −5→−15)
+  const stF=smooth(4,13,-sunAlt);                // star visibility
+  const mwF=smooth(11,16,-sunAlt);               // Milky Way
+
+  /* ---- sky ---- */
+  const top=lerpC([98,156,224],[4,7,17],nightF);
+  const bot=lerpC([172,206,240],[10,15,30],nightF);
+  const g=ctx.createLinearGradient(0,0,0,V.horY);
+  g.addColorStop(0,rgb(top)); g.addColorStop(1,rgb(bot));
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,V.horY+2);
+
+  /* twilight / dawn glow at the sun's azimuth (dawn az ~71° is INSIDE the view) */
+  if(sunAlt>-18){
+    const sx=V.X(sunH.az);
+    const gi=smooth(-18,-2,sunAlt)*0.9+0.1;
+    if(sx!==null){
+      const gl=ctx.createRadialGradient(sx,V.horY,0,sx,V.horY,W*0.45);
+      gl.addColorStop(0,'rgba(255,170,90,'+(0.55*gi)+')');
+      gl.addColorStop(0.5,'rgba(255,140,80,'+(0.18*gi)+')');
+      gl.addColorStop(1,'rgba(255,140,80,0)');
+      ctx.fillStyle=gl; ctx.fillRect(0,0,W,V.horY+2);
+    } else {
+      // sun outside the frame (evening, WNW): soft warm wash near the left edge (north side)
+      const gl=ctx.createLinearGradient(0,0,W*0.45,0);
+      gl.addColorStop(0,'rgba(255,160,90,'+(0.30*gi)+')'); gl.addColorStop(1,'rgba(255,160,90,0)');
+      ctx.fillStyle=gl; ctx.fillRect(0,0,W*0.45,V.horY+2);
+    }
+  }
+
+  /* ---- Milky Way band (galactic equator, real position) ---- */
+  if(hasSD && mwF>0.02){
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    for(const bw of [[16,0.045],[9,0.06],[4.5,0.075]]){
+      ctx.strokeStyle='rgba(190,205,235,'+(bw[1]*mwF)+')';
+      ctx.lineWidth=bw[0]*2.4*k; ctx.lineCap='round';
+      ctx.beginPath(); let pen=false;
+      for(let l=25;l<=175;l+=4){
+        const e=gal2eq(l,0), h=eq2hor(e.ra,e.dec,clock);
+        const x=V.X(h.az);
+        if(x===null||h.alt<-6){ pen=false; continue; }
+        const y=V.Y(h.alt);
+        if(!pen){ ctx.moveTo(x,y); pen=true; } else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ---- stars ---- */
+  const drawStar=(ra,dec,mag,ci,boost)=>{
+    const h=eq2hor(ra,dec,clock);
+    if(h.alt<-0.5) return null;
+    const x=V.X(h.az); if(x===null||x<-6||x>W+6) return null;
+    const y=V.Y(h.alt); if(y<-6) return null;
+    const ext=Math.min(1,0.25+h.alt/12);                      // horizon extinction
+    const a=stF*ext*Math.min(1,(5.1-mag)/3.4+0.18)*(boost||1);
+    if(a<=0.02) return {x,y,a:0};
+    const c=bvRGB(ci), r=Math.max(0.8,(4.9-mag)*0.62)*k;
+    ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+Math.min(1,a).toFixed(2)+')';
+    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+    return {x,y,a};
+  };
+  let starPos=[];
+  if(hasSD && stF>0.02){
+    SD.bg.forEach(s=>drawStar(s[0],s[1],s[2],s[3]));
+    starPos=SD.stars.map(s=>drawStar(s[0],s[1],s[2],s[3],1.05));
+    /* constellation figures */
+    const lineA=stF*0.5;
+    for(const con in SD.lines){
+      const isPer=con==='Per';
+      ctx.strokeStyle=isPer?'rgba(140,195,255,'+(lineA*0.9)+')':'rgba(140,165,205,'+(lineA*0.45)+')';
+      ctx.lineWidth=(isPer?1.8:1.2)*k;
+      ctx.beginPath(); let n=0, sx=0, sy=0;
+      SD.lines[con].forEach(([a,b])=>{
+        const p=starPos[a], q=starPos[b];
+        if(!p||!q) return;
+        ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); n++; sx+=p.x+q.x; sy+=p.y+q.y;
+      });
+      ctx.stroke();
+      const cname=tl.conNames[con];
+      if(cname && n>=3){
+        ctx.font='600 '+Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
+        ctx.fillStyle=isPer?'rgba(160,210,255,'+(stF*0.85)+')':'rgba(150,175,215,'+(stF*0.5)+')';
+        ctx.fillText(cname, sx/(2*n), sy/(2*n)-10*k);
+      }
+    }
+    /* star name labels (skipped on very narrow canvases — they collide) */
+    ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='center';
+    if(k>0.45) SD.names.forEach(([i,nm])=>{
+      const lbl=tl.starNames[nm]; if(!lbl) return;
+      const p=starPos[i]; if(!p||p.a<0.25) return;
+      ctx.fillStyle='rgba(235,240,255,'+(0.6*stF)+')';
+      ctx.fillText(lbl,p.x,p.y+18*k);
+    });
+    /* deep-sky touches: Pleiades, Double Cluster, M31 */
+    [[56.75,24.12,tl.plei,9,0.5],[34.8,57.15,tl.dbl,7,0.4],[10.68,41.27,tl.m31,8,0.3]].forEach(([ra,dec,lbl,r,ga])=>{
+      const h=eq2hor(ra,dec,clock); if(h.alt<2) return;
+      const x=V.X(h.az); if(x===null) return;
+      const y=V.Y(h.alt);
+      const gg2=ctx.createRadialGradient(x,y,0,x,y,r*k*2.2);
+      gg2.addColorStop(0,'rgba(210,225,255,'+(ga*stF)+')'); gg2.addColorStop(1,'rgba(210,225,255,0)');
+      ctx.fillStyle=gg2; ctx.beginPath(); ctx.arc(x,y,r*k*2.2,0,7); ctx.fill();
+      if(k>0.45){
+        ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='center';
+        ctx.fillStyle='rgba(205,220,250,'+(0.55*stF)+')';
+        ctx.fillText(lbl,x,y+r*k*2.2+14*k);
+      }
+    });
+  }
+
+  /* ---- radiant ---- */
+  const radH=eq2hor(RAD_RA,RAD_DEC,clock);
+  const rx=V.X(radH.az), ry=V.Y(radH.alt);
+  if(stF>0.25 && rx!==null && radH.alt>1){
+    ctx.strokeStyle='rgba(255,215,120,'+(0.65*stF)+')'; ctx.lineWidth=1.4*k;
+    ctx.setLineDash([4*k,4*k]);
+    ctx.beginPath(); ctx.arc(rx,ry,15*k,0,7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font='600 '+Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle='rgba(255,225,150,'+(0.85*stF)+')';
+    ctx.fillText(tl.radLbl, rx, ry-22*k);
+  }
+
+  /* ---- meteors (spawn while playing, draw always) ---- */
+  if(!paused && stF>0.3 && rx!==null){
+    const rate=visualRate(clock,radH.alt);
+    const dt=lastSpawnT<0?0:Math.max(0,t-lastSpawnT);   // presentation seconds (already speed-scaled)
+    if(Math.random()<rate*dt) spawnMeteor(t, rx, ry, radH.alt, W, H);
+  }
+  lastSpawnT=t;
+  drawMeteors(ctx,t,W,H,k);
+
+  /* ---- horizon line + compass ---- */
+  ctx.strokeStyle='rgba(190,205,190,'+(0.35+0.2*nightF)+')'; ctx.lineWidth=1.2*k;
+  ctx.beginPath(); ctx.moveTo(0,V.horY); ctx.lineTo(W,V.horY); ctx.stroke();
+
+  /* ---- ground + props ---- */
+  const dawnGlow=0;
+  drawGround(ctx,W,H,V,k,nightF,dawnGlow);
+  ctx.font=Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(225,235,225,'+(0.75)+')';
+  [[360,tl.dirN],[45,tl.dirNE],[90,tl.dirE]].forEach(([az,lbl])=>{
+    const x=V.X(az); if(x===null) return;
+    ctx.beginPath(); ctx.moveTo(x,V.horY); ctx.lineTo(x,V.horY+6*k);
+    ctx.strokeStyle='rgba(225,235,225,0.6)'; ctx.stroke();
+    ctx.fillText(lbl,x,V.horY+22*k);
+  });
+
+  const gy=H*0.955;
+  car(ctx, W*0.115, gy, k*1.05, clock<19.1 ? smooth(19.1,18.8,clock) : 0);
+  /* people: stand → crouch/setup → lie */
+  const pStand=1-smooth(19.3,19.8,clock);
+  const pSetup=smooth(19.3,19.8,clock)*(1-smooth(20.2,20.8,clock));
+  const pLie=smooth(20.2,20.8,clock);
+  if(pLie>0.05){
+    mat(ctx, W*0.52, gy, 120*k, 12*k, pLie);
+    mat(ctx, W*0.66, gy-4*k, 120*k, 12*k, pLie);
+    mat(ctx, W*0.80, gy, 120*k, 12*k, pLie);
+  }
+  if(pStand>0.05){
+    person(ctx, W*0.53, gy, k*1.05, 'stand', pStand);
+    person(ctx, W*0.60, gy-3*k, k*1.0, 'stand', pStand);
+    person(ctx, W*0.79, gy, k*1.05, 'stand', pStand);
+  }
+  if(pSetup>0.05){
+    person(ctx, W*0.50, gy, k*1.05, 'crouch', pSetup);
+    person(ctx, W*0.67, gy-3*k, k*1.0, 'crouch', pSetup);
+    person(ctx, W*0.80, gy, k*1.05, 'stand', pSetup);
+  }
+  if(pLie>0.05){
+    person(ctx, W*0.52, gy-8*k, k*1.05, 'lie', pLie);
+    person(ctx, W*0.66, gy-11*k, k*1.0, 'lie', pLie);
+    person(ctx, W*0.80, gy-8*k, k*1.05, 'lie', pLie);
+  }
+  /* red flashlight: during setup, then brief pulses later in the night */
+  let redA=0, redX=W*0.50, redY=gy-14*k;
+  if(clock>19.6&&clock<21.1) redA=smooth(19.6,19.9,clock)*(1-smooth(20.8,21.1,clock));
+  else if(clock>22 && Math.sin(clock*5.1)>0.965) redA=0.5;    // occasional chart-check
+  if(redA>0.02){
+    if(clock>21) { redX=W*0.66; redY=gy-16*k; }
+    redCone(ctx, redX, redY, Math.PI*0.34, 90*k, redA);
+  }
+
+  /* ---- chips ---- */
+  /* clock — top corner (positions need px floors like the fonts, or rows collide on phones) */
+  ctx.font='700 '+Math.max(20,30*k)+'px ui-monospace,Consolas,monospace';
+  ctx.fillStyle='rgba(235,242,255,0.92)'; ctx.textAlign='right';
+  ctx.fillText(fmtClock(clock), W-18*k, Math.max(28,40*k));
+  ctx.font=Math.max(14,15.5*k)+'px sans-serif'; ctx.fillStyle='rgba(200,215,240,0.75)';
+  ctx.fillText(lang==='he'?(clock<24?'12 באוגוסט':'13 באוגוסט'):(clock<24?'August 12':'August 13'), W-18*k, Math.max(48,62*k));
+  /* left chips */
+  ctx.textAlign='left';
+  const lx=18*k;
+  ctx.font='600 '+Math.max(15,17*k)+'px sans-serif';
+  let ly=Math.max(26,34*k);
+  const chip=(txt,col)=>{ ctx.fillStyle=col||'rgba(215,228,250,0.85)'; ctx.fillText(txt, lx, ly); ly+=Math.max(22,26*k); };
+  if(stF>0.3){
+    chip(tl.chipRad+Math.max(0,radH.alt).toFixed(0)+'°');
+    const rate=Math.round(100*Math.max(0,Math.sin(Math.max(0,radH.alt)*D2R))*0.85);
+    chip(tl.chipRate+(rate>0?rate+tl.chipRateU:'—'));
+    chip(tl.chipCount+count,'rgba(255,225,150,0.9)');
+  } else if(sunAlt<5){
+    chip(tl.chipWait,'rgba(200,212,235,0.6)');
+  }
+
+  /* ---- captions (video-sized, bottom, over the ground) ---- */
+  const fitFont=(txt,base,weight)=>{            // shrink to fit narrow screens
+    ctx.font=(weight?weight+' ':'')+base+'px sans-serif';
+    const w=ctx.measureText(txt).width;
+    if(w>W*0.94) ctx.font=(weight?weight+' ':'')+Math.max(11,Math.floor(base*W*0.94/w))+'px sans-serif';
+  };
+  for(const [a,b,l1,l2] of tl.caps){
+    if(t<a||t>b) continue;
+    const al=Math.min(1,(t-a)/0.5,(b-t)/0.5);
+    const y1=H*0.885;
+    ctx.save(); ctx.globalAlpha=Math.max(0,al);
+    ctx.fillStyle='rgba(3,5,8,0.55)';
+    ctx.fillRect(0,y1-34*k,W,64*k);
+    ctx.textAlign='center';
+    fitFont(l1, Math.max(19,27*k), '800');
+    ctx.fillStyle='#f2f6ff';
+    ctx.fillText(l1, W/2, y1-6*k);
+    fitFont(l2, Math.max(15,18.5*k), '');
+    ctx.fillStyle='rgba(215,228,250,0.95)';
+    ctx.fillText(l2, W/2, y1+20*k);
+    ctx.restore();
+  }
+
+  /* ---- progress bar ---- */
+  const pb=H-6*k;
+  ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
+  ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
+}
+
+/* ============ loop & controls ============ */
+function loop(ts){
+  if(lastTS!==null && !paused){
+    tSec+=(ts-lastTS)/1000*speed;
+    if(tSec>=TOTAL){ tSec=TOTAL; paused=true; updatePlay(); }
+    byId('scrub').value=tSec/TOTAL*1000;
+  }
+  lastTS=ts;
+  render(tSec);
+  requestAnimationFrame(loop);
+}
+function togglePlay(){ paused=!paused; if(!paused&&tSec>=TOTAL) restart(); updatePlay(); }
+function updatePlay(){ byId('playBtn').textContent=paused?T_[lang].play:T_[lang].pause; }
+function restart(){ tSec=0; count=0; meteors=[]; lastSpawnT=-1; paused=false; updatePlay(); }
+function onScrub(v){ tSec=v/1000*TOTAL; meteors=[]; lastSpawnT=-1; }
+function stepStage(d){
+  let i=STAGES.findIndex((s,j)=>tSec>=s && (j===STAGES.length-1||tSec<STAGES[j+1]));
+  i=Math.max(0,Math.min(STAGES.length-1,i+d));
+  tSec=STAGES[i]+0.01; meteors=[]; lastSpawnT=-1;
+  byId('scrub').value=tSec/TOTAL*1000;
+}
+function goFullscreen(){ (cv.requestFullscreen||cv.webkitRequestFullscreen).call(cv); }
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  else if(e.key==='r'||e.key==='R') restart();
+  else if(e.key==='ArrowRight') stepStage(document.documentElement.dir==='rtl'?-1:1);
+  else if(e.key==='ArrowLeft')  stepStage(document.documentElement.dir==='rtl'?1:-1);
+});
+
+/* ============ theme & language ============ */
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
+  byId('langBtn').textContent=t.langBtn;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  byId('spdLbl').textContent=t.spdLbl;
+  byId('stageCap').innerHTML=t.cap;
+  byId('exH').textContent=t.exH;
+  ['ex1H','ex1P','ex2H','ex2P','ex3H','ex3P','ex4H','ex4P','ex5H','ex5P'].forEach(id=>byId(id).innerHTML=t[id]);
+  const ul=byId('ex1L'); ul.innerHTML='';
+  t.ex1L.forEach(li=>{ const e=document.createElement('li'); e.textContent=li; ul.appendChild(e); });
+  byId('attrText').textContent=t.attr;
+  byId('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  updatePlay();
+}
+
+/* ============ init ============ */
+window.addEventListener('resize',()=>{ fitCanvasDPR(cv); });
+fitCanvasDPR(cv);
+applyLang('he');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

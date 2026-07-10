@@ -1,5 +1,41 @@
 # Meteors — מטאורים
 
+## ליל הפרסאידים / A Perseid Night
+
+**Files:** `perseid-night.html` + `perseid-stars.js` (star data)
+
+A continuous **staged presentation of a whole observing night** — the night of the
+Perseid peak, **August 12→13, 2026**, looking northeast from a dark site in Israel.
+Ten hours compressed into ~75 seconds, built to be screen-recorded and narrated
+(oversized on-canvas bilingual captions, on-canvas clock/date and chips, a ⛶
+fullscreen button for a clean capture — no built-in recorder).
+
+**The story:** arrive in daylight and pick a spot → sunset, mats and warm clothes
+come out (car headlights switch off) → **light rules: red flashlight only**
+(20–30 min dark adaptation) → full darkness, the Milky Way appears, the radiant
+still low in the NE → early-night **earthgrazers** (few but very long) → after
+midnight the radiant climbs and rates soar → pre-dawn peak → first light in the
+east.
+
+**The sky is real:** stars (HYG v4.1, mag ≤ 4.3), constellation figures
+(Perseus highlighted, Cassiopeia, Andromeda, Auriga, Taurus, Cepheus + Polaris),
+the Milky Way band (true galactic-equator geometry), the Pleiades, Double
+Cluster and M31, and the Perseid radiant — all computed from date + clock via
+GMST/LST + alt-az. Verified: sunset 19:21 IDT, astronomical darkness ~21:00,
+radiant 0°→57° through the night, dawn glow rising at azimuth ~64° (in frame).
+Meteors radiate from the radiant with perspective lengths, occasional fireballs
+with persistent trains, and a few sporadics; chips show radiant altitude,
+estimated hourly rate (~ZHR·sin alt) and a night meteor counter.
+
+**2026 hook (in captions + explainer):** the peak falls exactly on new moon — a
+perfect, moonless Perseid year (the same day as the Iceland/Spain total solar
+eclipse). Explainer sections cover the packing list, light rules
+(→ `night-vision.html`), the radiant and why after midnight (→ `meteors.html`,
+`sporadic.html`), Swift–Tuttle and the 59 km/s speed (→ `shower-speeds.html`),
+and an honest time-compression note.
+
+---
+
 ## מטאורי קרינה / Meteor Radiant
 
 **File:** `meteors.html`
