@@ -10,6 +10,14 @@ Ten hours compressed into ~75 seconds, built to be screen-recorded and narrated
 (oversized on-canvas bilingual captions, on-canvas clock/date and chips, a ⛶
 fullscreen button for a clean capture — no built-in recorder).
 
+**🎬 9:16 Reel mode** for external recording: a fixed **1080×1920** vertical
+canvas (Facebook Reels / YouTube Shorts resolution and ratio) with a
+portrait-specific sky window (azimuth 8°→68°, radiant and dawn glow stay in
+frame), enlarged captions/chips kept inside the mobile safe zones (clear of the
+top ~10% and bottom ~18% platform UI), and the progress bar hidden for a clean
+capture. Floating play/restart/exit bar auto-dims; Esc exits. Record it with
+any screen recorder — there is deliberately no built-in recorder here.
+
 **The story:** arrive in daylight and pick a spot → sunset, mats and warm clothes
 come out (car headlights switch off) → **light rules: red flashlight only**
 (20–30 min dark adaptation) → full darkness, the Milky Way appears, the radiant

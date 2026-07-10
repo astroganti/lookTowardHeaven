@@ -38,6 +38,17 @@
     border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
   canvas:fullscreen{ border:none; border-radius:0; object-fit:contain; background:#000; }
 
+  /* Reel mode: fixed 1080×1920 (9:16) canvas for external screen recording */
+  #reelStage{ display:none; }
+  body.reel #reelStage{ display:flex; position:fixed; inset:0; background:#000;
+    z-index:50; align-items:center; justify-content:center; }
+  body.reel #reelStage #reelCanvas{ width:auto; height:100vh; max-width:100vw;
+    border:none; border-radius:0; }
+  #reelBar{ position:fixed; top:12px; inset-inline-start:12px; display:none;
+    gap:.5rem; z-index:60; transition:opacity .4s; }
+  body.reel #reelBar{ display:flex; }
+  #reelBar.dim{ opacity:.08; }
+
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
     border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
   .ctrlbar{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.7rem; }
@@ -90,6 +101,7 @@
       <input type="range" id="speedSlider" min="0.4" max="3" step="0.1" value="1" oninput="speed=+this.value">
     </div>
     <button id="fsBtn" class="ghostbtn" onclick="goFullscreen()">⛶</button>
+    <button id="reelBtn" class="ghostbtn" onclick="enterReel()">🎬 9:16</button>
   </div>
   <div class="cap" id="stageCap"></div>
 
@@ -107,6 +119,13 @@
     <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
     &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
+</div>
+
+<div id="reelStage"><canvas id="reelCanvas" width="1080" height="1920"></canvas></div>
+<div id="reelBar">
+  <button id="playBtn2" onclick="togglePlay()">⏸</button>
+  <button onclick="restart()">↻</button>
+  <button onclick="exitReel()">✕ Esc</button>
 </div>
 
 <script src="perseid-stars.js"></script>
@@ -159,7 +178,7 @@ const T_={
     title:'ליל הפרסאידים — לילה שלם של מטאורים',
     sub:'ליל התצפית המושלם, מההגעה בשעות האור ועד עלות השחר: התארגנות, חוקי פנס אדום, זריחת הרדיאנט בצפון-מזרח — והמטאורים שמתרבים ככל שהלילה מעמיק. עשר שעות בדקה אחת, מוכן להקלטה ולהקרנה.',
     spdLbl:'מהירות', play:'▶', pause:'⏸',
-    cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, או ⛶ למסך מלא (נוח להקלטה).',
+    cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, ⛶ למסך מלא, או 🎬 9:16 — קנבס אנכי 1080×1920 (רזולוציית Reels/Shorts) להקלטת מסך חיצונית; Esc ליציאה.',
     chipRad:'גובה הרדיאנט: ', chipRate:'קצב משוער: ', chipRateU:' בשעה', chipCount:'מטאורים: ',
     chipWait:'עוד אין מטאורים', dirN:'צפון', dirNE:'צפון-מזרח', dirE:'מזרח',
     radLbl:'הרדיאנט', plei:'הפליאדות', dbl:'הצביר הכפול', m31:'M31',
@@ -196,7 +215,7 @@ const T_={
     title:'A Perseid Night — a Whole Night of Meteors',
     sub:'The perfect observing night, from arrival in daylight to dawn: setting up, red-flashlight rules, the radiant rising in the northeast — and meteors multiplying as the night deepens. Ten hours in one minute, ready to record and screen.',
     spdLbl:'Speed', play:'▶', pause:'⏸',
-    cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. Time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, or ⛶ for fullscreen (handy for recording).',
+    cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. Time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, ⛶ for fullscreen, or 🎬 9:16 — a vertical 1080×1920 canvas (Reels/Shorts resolution) for external screen recording; Esc to exit.',
     chipRad:'Radiant altitude: ', chipRate:'Est. rate: ', chipRateU:'/hr', chipCount:'Meteors: ',
     chipWait:'no meteors yet', dirN:'N', dirNE:'NE', dirE:'E',
     radLbl:'the radiant', plei:'Pleiades', dbl:'Double Cluster', m31:'M31',
@@ -250,11 +269,13 @@ function fitCanvasDPR(canvas){
 }
 
 /* ============ view mapping: panorama facing NE ============ */
-const AZ0=340, AZSPAN=150;                       // az 340°→130°, N–NE–E
+const AZ0=340, AZSPAN=150;                       // landscape: az 340°→130°, N–NE–E
 function view(W,H){
-  const px=W/AZSPAN, horY=H*0.84;
-  return { px, horY,
-    X:az=>{ const a=((az-AZ0)%360+360)%360; return a<=AZSPAN+8||a>=352 ? (a>=352?a-360:a)*px : null; },
+  const port=H>W*1.1;                            // 9:16 reel: narrower az window, same uniform scale
+  const A0=port?8:AZ0, SPAN=port?60:AZSPAN;      // portrait az 8°→68° (radiant + dawn glow stay in frame)
+  const px=W/SPAN, horY=H*(port?0.78:0.84);
+  return { px, horY, port,
+    X:az=>{ const a=((az-A0)%360+360)%360; return a<=SPAN+8||a>=352 ? (a>=352?a-360:a)*px : null; },
     Y:alt=>horY-alt*px };
 }
 function bvRGB(ci){
@@ -404,9 +425,11 @@ function redCone(ctx,x,y,ang,len,alpha){
 /* ============ main render ============ */
 const cv=byId('stage');
 function render(t){
-  const ctx=cv.getContext('2d');
-  const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/1080;
+  const cc=activeCanvas(), ctx=cc.getContext('2d');
+  const W=+cc.dataset.lw, H=+cc.dataset.lh, k=W/1080;
   const V=view(W,H), tl=T_[lang];
+  const port=V.port, bf=port?1.5:1;              // reel: bigger text, safe-zone offsets
+  const topOff=port?H*0.105:0;                   // clear of the top ~10% platform UI
   const clock=clockAt(t);
   const sunH=eq2hor(SUN.ra,SUN.dec,clock);
   const sunAlt=sunH.alt;
@@ -596,17 +619,17 @@ function render(t){
 
   /* ---- chips ---- */
   /* clock — top corner (positions need px floors like the fonts, or rows collide on phones) */
-  ctx.font='700 '+Math.max(20,30*k)+'px ui-monospace,Consolas,monospace';
+  ctx.font='700 '+Math.max(20,30*k*bf)+'px ui-monospace,Consolas,monospace';
   ctx.fillStyle='rgba(235,242,255,0.92)'; ctx.textAlign='right';
-  ctx.fillText(fmtClock(clock), W-18*k, Math.max(28,40*k));
-  ctx.font=Math.max(14,15.5*k)+'px sans-serif'; ctx.fillStyle='rgba(200,215,240,0.75)';
-  ctx.fillText(lang==='he'?(clock<24?'12 באוגוסט':'13 באוגוסט'):(clock<24?'August 12':'August 13'), W-18*k, Math.max(48,62*k));
+  ctx.fillText(fmtClock(clock), W-18*k, topOff+Math.max(28,40*k*bf));
+  ctx.font=Math.max(14,15.5*k*bf)+'px sans-serif'; ctx.fillStyle='rgba(200,215,240,0.75)';
+  ctx.fillText(lang==='he'?(clock<24?'12 באוגוסט':'13 באוגוסט'):(clock<24?'August 12':'August 13'), W-18*k, topOff+Math.max(48,62*k*bf));
   /* left chips */
   ctx.textAlign='left';
   const lx=18*k;
-  ctx.font='600 '+Math.max(15,17*k)+'px sans-serif';
-  let ly=Math.max(26,34*k);
-  const chip=(txt,col)=>{ ctx.fillStyle=col||'rgba(215,228,250,0.85)'; ctx.fillText(txt, lx, ly); ly+=Math.max(22,26*k); };
+  ctx.font='600 '+Math.max(15,17*k*bf)+'px sans-serif';
+  let ly=topOff+Math.max(26,34*k*bf);
+  const chip=(txt,col)=>{ ctx.fillStyle=col||'rgba(215,228,250,0.85)'; ctx.fillText(txt, lx, ly); ly+=Math.max(22,26*k*bf); };
   if(stF>0.3){
     chip(tl.chipRad+Math.max(0,radH.alt).toFixed(0)+'°');
     const rate=Math.round(100*Math.max(0,Math.sin(Math.max(0,radH.alt)*D2R))*0.85);
@@ -625,24 +648,26 @@ function render(t){
   for(const [a,b,l1,l2] of tl.caps){
     if(t<a||t>b) continue;
     const al=Math.min(1,(t-a)/0.5,(b-t)/0.5);
-    const y1=H*0.885;
+    const y1=H*(port?0.735:0.885);               // reel: above the bottom ~18% platform UI
     ctx.save(); ctx.globalAlpha=Math.max(0,al);
     ctx.fillStyle='rgba(3,5,8,0.55)';
-    ctx.fillRect(0,y1-34*k,W,64*k);
+    ctx.fillRect(0,y1-34*k*bf,W,64*k*bf);
     ctx.textAlign='center';
-    fitFont(l1, Math.max(19,27*k), '800');
+    fitFont(l1, Math.max(19,27*k*bf), '800');
     ctx.fillStyle='#f2f6ff';
-    ctx.fillText(l1, W/2, y1-6*k);
-    fitFont(l2, Math.max(15,18.5*k), '');
+    ctx.fillText(l1, W/2, y1-6*k*bf);
+    fitFont(l2, Math.max(15,18.5*k*bf), '');
     ctx.fillStyle='rgba(215,228,250,0.95)';
-    ctx.fillText(l2, W/2, y1+20*k);
+    ctx.fillText(l2, W/2, y1+20*k*bf);
     ctx.restore();
   }
 
-  /* ---- progress bar ---- */
-  const pb=H-6*k;
-  ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
-  ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
+  /* ---- progress bar (hidden in reel — keeps the recording clean) ---- */
+  if(!port){
+    const pb=H-6*k;
+    ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
+    ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
+  }
 }
 
 /* ============ loop & controls ============ */
@@ -657,7 +682,8 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 function togglePlay(){ paused=!paused; if(!paused&&tSec>=TOTAL) restart(); updatePlay(); }
-function updatePlay(){ byId('playBtn').textContent=paused?T_[lang].play:T_[lang].pause; }
+function updatePlay(){ const s=paused?T_[lang].play:T_[lang].pause;
+  byId('playBtn').textContent=s; byId('playBtn2').textContent=s; }
 function restart(){ tSec=0; count=0; meteors=[]; lastSpawnT=-1; paused=false; updatePlay(); }
 function onScrub(v){ tSec=v/1000*TOTAL; meteors=[]; lastSpawnT=-1; }
 function stepStage(d){
@@ -667,9 +693,23 @@ function stepStage(d){
   byId('scrub').value=tSec/TOTAL*1000;
 }
 function goFullscreen(){ (cv.requestFullscreen||cv.webkitRequestFullscreen).call(cv); }
+
+/* ---- Reel mode: fixed 1080×1920 canvas for external screen recording ---- */
+let reelMode=false, barTO=null;
+const reelCv=byId('reelCanvas');
+reelCv.dataset.lw=1080; reelCv.dataset.lh=1920;   // fixed backing store — never fitCanvasDPR'd
+function activeCanvas(){ return reelMode?reelCv:cv; }
+function enterReel(){ reelMode=true; document.body.classList.add('reel'); showBar(); }
+function exitReel(){ reelMode=false; document.body.classList.remove('reel'); clearTimeout(barTO); }
+function showBar(){ const b=byId('reelBar'); b.classList.remove('dim');
+  clearTimeout(barTO); barTO=setTimeout(()=>b.classList.add('dim'),2500); }
+['mousemove','pointerdown','touchstart'].forEach(ev=>
+  document.addEventListener(ev,()=>{ if(reelMode) showBar(); },{passive:true}));
+
 document.addEventListener('keydown',e=>{
   if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
   else if(e.key==='r'||e.key==='R') restart();
+  else if(e.key==='Escape') exitReel();
   else if(e.key==='ArrowRight') stepStage(document.documentElement.dir==='rtl'?-1:1);
   else if(e.key==='ArrowLeft')  stepStage(document.documentElement.dir==='rtl'?1:-1);
 });
