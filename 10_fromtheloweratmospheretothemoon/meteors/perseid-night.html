@@ -326,19 +326,22 @@ function drawMeteors(ctx, t, W, H, k){
 }
 
 /* ============ foreground: ground, car, people ============ */
+let NF=0;                                        // nightF, set each frame — props read it
+const propCol=()=>rgb(lerpC([10,12,14],[38,47,62],NF));   // silhouettes: near-black by day,
+                                                          // bluish-grey at night (visible on dark ground)
 function drawGround(ctx,W,H,V,k,darkF,dawnGlow){
   const gg=ctx.createLinearGradient(0,V.horY,0,H);
-  const gt=lerpC([52,58,44],[10,12,9],darkF), gb=lerpC([28,32,24],[4,5,4],darkF);
+  const gt=lerpC([104,112,84],[14,17,14],darkF), gb=lerpC([70,77,57],[7,9,8],darkF);
   gg.addColorStop(0,rgb(gt)); gg.addColorStop(1,rgb(gb));
   ctx.fillStyle=gg; ctx.fillRect(0,V.horY,W,H-V.horY);
   // low hills on the horizon
-  ctx.fillStyle='rgba(0,0,0,'+(0.25+0.3*darkF)+')';
+  ctx.fillStyle='rgba(0,0,0,'+(0.12+0.3*darkF)+')';
   ctx.beginPath(); ctx.moveTo(0,V.horY);
   for(let x=0;x<=W;x+=W/24) ctx.lineTo(x, V.horY-(6+5*Math.sin(x*0.013+2)+3*Math.sin(x*0.031))*k);
   ctx.lineTo(W,V.horY); ctx.closePath(); ctx.fill();
 }
 function person(ctx,x,y,s,pose,alpha){          // simple silhouettes
-  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle='#020304'; ctx.strokeStyle='#020304';
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=propCol(); ctx.strokeStyle=propCol();
   ctx.lineWidth=3.2*s; ctx.lineCap='round';
   if(pose==='stand'){
     ctx.beginPath(); ctx.arc(x,y-30*s,5.5*s,0,7); ctx.fill();
@@ -358,7 +361,7 @@ function person(ctx,x,y,s,pose,alpha){          // simple silhouettes
   ctx.restore();
 }
 function mat(ctx,x,y,w,h,alpha){
-  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle='#101820';
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=rgb(lerpC([22,30,40],[52,64,84],NF));
   ctx.beginPath();
   const r=h/2;
   ctx.moveTo(x-w/2+r,y-h); ctx.lineTo(x+w/2-r,y-h); ctx.arc(x+w/2-r,y-h/2,r,-Math.PI/2,Math.PI/2);
@@ -366,7 +369,7 @@ function mat(ctx,x,y,w,h,alpha){
   ctx.restore();
 }
 function car(ctx,x,y,s,headlights){
-  ctx.fillStyle='#04060a';
+  ctx.fillStyle=propCol();
   ctx.beginPath();
   ctx.moveTo(x-46*s,y); ctx.lineTo(x-46*s,y-14*s); ctx.quadraticCurveTo(x-40*s,y-15*s,x-30*s,y-16*s);
   ctx.quadraticCurveTo(x-22*s,y-26*s,x-6*s,y-26*s); ctx.quadraticCurveTo(x+12*s,y-26*s,x+20*s,y-16*s);
@@ -545,6 +548,7 @@ function render(t){
 
   /* ---- ground + props ---- */
   const dawnGlow=0;
+  NF=nightF;
   drawGround(ctx,W,H,V,k,nightF,dawnGlow);
   ctx.font=Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
   ctx.fillStyle='rgba(225,235,225,'+(0.75)+')';
