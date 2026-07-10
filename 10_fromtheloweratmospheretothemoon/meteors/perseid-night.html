@@ -428,7 +428,8 @@ function render(t){
   const cc=activeCanvas(), ctx=cc.getContext('2d');
   const W=+cc.dataset.lw, H=+cc.dataset.lh, k=W/1080;
   const V=view(W,H), tl=T_[lang];
-  const port=V.port, bf=port?1.5:1;              // reel: bigger text, safe-zone offsets
+  const port=V.port, bf=port?2.0:1;              // reel: bigger captions/chips, safe-zone offsets
+  const lf=port?1.6:1;                           // reel: bigger sky labels too
   const topOff=port?H*0.105:0;                   // clear of the top ~10% platform UI
   const clock=clockAt(t);
   const sunH=eq2hor(SUN.ra,SUN.dec,clock);
@@ -514,13 +515,13 @@ function render(t){
       ctx.stroke();
       const cname=tl.conNames[con];
       if(cname && n>=3){
-        ctx.font='600 '+Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
+        ctx.font='600 '+Math.max(15,16*k*lf)+'px sans-serif'; ctx.textAlign='center';
         ctx.fillStyle=isPer?'rgba(160,210,255,'+(stF*0.85)+')':'rgba(150,175,215,'+(stF*0.5)+')';
         ctx.fillText(cname, sx/(2*n), sy/(2*n)-10*k);
       }
     }
     /* star name labels (skipped on very narrow canvases — they collide) */
-    ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='center';
+    ctx.font=Math.max(15,15*k*lf)+'px sans-serif'; ctx.textAlign='center';
     if(k>0.45) SD.names.forEach(([i,nm])=>{
       const lbl=tl.starNames[nm]; if(!lbl) return;
       const p=starPos[i]; if(!p||p.a<0.25) return;
@@ -536,9 +537,9 @@ function render(t){
       gg2.addColorStop(0,'rgba(210,225,255,'+(ga*stF)+')'); gg2.addColorStop(1,'rgba(210,225,255,0)');
       ctx.fillStyle=gg2; ctx.beginPath(); ctx.arc(x,y,r*k*2.2,0,7); ctx.fill();
       if(k>0.45){
-        ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='center';
+        ctx.font=Math.max(15,15*k*lf)+'px sans-serif'; ctx.textAlign='center';
         ctx.fillStyle='rgba(205,220,250,'+(0.55*stF)+')';
-        ctx.fillText(lbl,x,y+r*k*2.2+14*k);
+        ctx.fillText(lbl,x,y+r*k*2.2+14*k*lf);
       }
     });
   }
@@ -551,9 +552,9 @@ function render(t){
     ctx.setLineDash([4*k,4*k]);
     ctx.beginPath(); ctx.arc(rx,ry,15*k,0,7); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.font='600 '+Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
+    ctx.font='600 '+Math.max(15,16*k*lf)+'px sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='rgba(255,225,150,'+(0.85*stF)+')';
-    ctx.fillText(tl.radLbl, rx, ry-22*k);
+    ctx.fillText(tl.radLbl, rx, ry-22*k*lf);
   }
 
   /* ---- meteors (spawn while playing, draw always) ---- */
@@ -573,13 +574,13 @@ function render(t){
   const dawnGlow=0;
   NF=nightF;
   drawGround(ctx,W,H,V,k,nightF,dawnGlow);
-  ctx.font=Math.max(15,16*k)+'px sans-serif'; ctx.textAlign='center';
+  ctx.font=Math.max(15,16*k*lf)+'px sans-serif'; ctx.textAlign='center';
   ctx.fillStyle='rgba(225,235,225,'+(0.75)+')';
   [[360,tl.dirN],[45,tl.dirNE],[90,tl.dirE]].forEach(([az,lbl])=>{
     const x=V.X(az); if(x===null) return;
     ctx.beginPath(); ctx.moveTo(x,V.horY); ctx.lineTo(x,V.horY+6*k);
     ctx.strokeStyle='rgba(225,235,225,0.6)'; ctx.stroke();
-    ctx.fillText(lbl,x,V.horY+22*k);
+    ctx.fillText(lbl,x,V.horY+22*k*lf);
   });
 
   const gy=H*0.955;
