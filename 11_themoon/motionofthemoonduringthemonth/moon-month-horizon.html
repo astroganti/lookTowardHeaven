@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הירח מליל לליל — חודש ירחי שלם</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#05070f;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#05070f;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:64ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+  button:disabled{ opacity:.4; cursor:default; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .cw{ width:100%; }
+  #stageCanvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:pointer; touch-action:none; }
+
+  .ctrlrow{ display:flex; gap:.8rem 1.1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
+  .ctrlrow .grow{ flex:1 1 240px; min-width:0; }
+  .ctrlrow input[type=range]{ width:100%; accent-color:var(--accent); }
+  .ctrlrow input[type=range].speed{ max-width:190px; min-width:0; }
+  .lbl{ font-size:1.05rem; font-weight:600; white-space:nowrap; }
+  .lbl .val{ color:var(--accent); font-weight:700; }
+  #recDotMain{ color:#ff5a5a; font-weight:700; font-size:1.05rem; white-space:nowrap; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  .explain ul{ margin:.2rem 1.2rem .7rem; }
+  .explain li{ margin-bottom:.25rem; }
+
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+  .hidden{ display:none !important; }
+
+  /* ===================== REEL (vertical video) MODE ===================== */
+  #reelStage{ display:none; }
+  body.reel{ padding:0; background:#000; overflow:hidden; }
+  body.reel .wrap{ display:none; }
+  body.reel #reelStage{
+    display:flex; position:fixed; inset:0; z-index:50;
+    align-items:center; justify-content:center; background:#000;
+  }
+  #reelCanvas{
+    height:100vh; width:auto; max-width:100vw; display:block;
+    box-shadow:0 0 40px rgba(0,0,0,.8);
+  }
+  #reelBar{
+    position:fixed; z-index:60; left:50%; bottom:16px; transform:translateX(-50%);
+    display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; justify-content:center;
+    background:rgba(10,14,22,.72); border:1px solid rgba(120,150,190,.35);
+    border-radius:.7rem; padding:.5rem .7rem; backdrop-filter:blur(6px);
+    transition:opacity .4s; max-width:96vw;
+  }
+  #reelBar.dim{ opacity:0; pointer-events:none; }
+  #reelBar button{ font-size:16px; padding:.4rem .7rem; }
+  #recDot{ color:#ff5a5a; font-weight:700; font-size:15px; white-space:nowrap; }
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">הירח מליל לליל</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="cw"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
+
+  <div class="panel">
+    <div class="ctrlrow">
+      <button id="playBtn" onclick="togglePlay()"></button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()"></button>
+      <button id="prevBtn" class="ghostbtn" onclick="stepDay(-1)">⏮</button>
+      <button id="nextBtn" class="ghostbtn" onclick="stepDay(1)">⏭</button>
+      <div class="grow">
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
+      </div>
+    </div>
+    <div class="ctrlrow">
+      <span class="lbl" id="speedLbl"></span>
+      <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)">
+      <button id="trailBtn" class="ghostbtn" onclick="toggleTrail()"></button>
+      <button id="recBtn" onclick="toggleRecord()"></button>
+      <span id="recDotMain" class="hidden">⏺</span>
+      <button id="reelBtn" onclick="enterReel()"></button>
+    </div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exReelH" style="font-weight:700;color:var(--accent);margin-bottom:.2rem"></p>
+    <ul id="exReelList"></ul>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<!-- Reel (vertical 9:16) stage -->
+<div id="reelStage">
+  <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+</div>
+<div id="reelBar" class="hidden">
+  <button id="rPlay" onclick="togglePlay()"></button>
+  <button id="rRestart" class="ghostbtn" onclick="restart()"></button>
+  <button id="rRecord" onclick="toggleRecord()"></button>
+  <span id="recDot" class="hidden">⏺ REC</span>
+  <button id="rExit" class="ghostbtn" onclick="exitReel()"></button>
+</div>
+
+<!-- Public-domain NASA LRO Moon photo as a data URI (see 01_beholdtheheavens/img/CREDITS.md) -->
+<script src="moon-img.js"></script>
+<script>
+/* ============================================================
+   הירח מליל לליל — The Moon from Night to Night
+   A whole synodic month as seen by one observer: first half at
+   a fixed moment just after sunset (waxing moon marching east
+   ~12°/day), second half before sunrise (waning, still east).
+   Two modes: regular (landscape) + Reel (vertical 1080x1920)
+   with an in-browser canvas recorder in BOTH modes.
+   Deliberate simplification: the Moon is drawn on a LOW arc all
+   month (in reality it crosses the sky much higher mid-half).
+   ============================================================ */
+
+let lang='he', mode='regular', trailOn=true;
+const byId = id => document.getElementById(id);
+
+/* ---------- language / strings ---------- */
+const T_ = {
+  he:{ dir:'rtl', lang:'he',
+    title:'הירח מליל לליל — חודש ירחי שלם',
+    sub:'מאותו מקום, פעם ביום: מהסהר הדקיק מיד אחרי השקיעה, דרך הירח המלא, ועד הסהר האחרון לפנות בוקר. ההדמיה בנויה לנגן, להקליט ולהוסיף קריינות.',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    langBtn:'🌐 English',
+    play:'▶️ נגן', pause:'⏸️ השהה', restart:'↺ מהתחלה',
+    speed:'מהירות', reel:'🎬 מצב סרטון (Reel)',
+    record:'⏺ הקלט', recordStop:'⏹ עצור והורד',
+    trailOnLbl:'👣 ימים קודמים: מוצגים', trailOffLbl:'👣 ימים קודמים: מוסתרים',
+    exH:'מה רואים כאן?',
+    exP1:'בכל יום נלקחת "תמונה" אחת של השמיים מאותו מקום — בלי לעקוב אחרי הירח במהלך הלילה עצמו. בחצי הראשון של החודש התמונה מצולמת מיד אחרי השקיעה, ובחצי השני — לפנות בוקר, לפני הזריחה. כך רואים בבירור את שני הדברים שמשתנים מליל לליל: הירח נודד מזרחה כ־12° בכל יום, והמופע שלו מתמלא עד ירח מלא — ואז מתמעט. המהלך הזה הוא בדיוק החודש העברי: הסהר הדקיק הראשון במערב הוא ראש חודש, הירח המלא זורח באמצע החודש (ט״ו), והיעלמות הירח בסוף החודש היא המולד.',
+    exP2:'הפשטה מכוונת: הירח מצויר נמוך מעל האופק לכל אורך החודש, כדי שהכול ייכנס לפנורמה אחת. במציאות, באמצע כל חצי־חודש הירח חוצה את השמיים גבוה הרבה יותר. שימו לב גם שהטרמינטור (קו הצל) מצויר אנכי — נטיית הסהר האמיתית מעל האופק משתנה עם השעה והעונה.',
+    exReelH:'מצב סרטון (Reel) — להקלטה לנייד',
+    exReelList:[
+      'לחיצה על «מצב סרטון» פותחת קנבס אנכי 1080×1920 (יחס 9:16) — בדיוק היחס והרזולוציה של Facebook Reels ו־YouTube Shorts.',
+      'כפתור «הקלט» קיים בשני המצבים: במצב הרגיל הוא מקליט את הקנבס הרוחבי, ובמצב Reel — את הקנבס האנכי. בשני המקרים יורד קובץ WebM באיכות מלאה, בלי תוכנת הקלטת מסך.',
+      'ההקלטה מתחילה את החודש מהתחלה ונעצרת אוטומטית בסופו. הוסיפו קריינות בעורך וידאו אחרי כן.',
+      'מקשים: רווח = נגן/השהה, R = מהתחלה, ◀/▶ = יום אחורה/קדימה.'
+    ],
+    attr:'הבט נא השמיימה · גדי איידלהייט',
+    reelBar:{ record:'⏺ הקלט', stop:'⏹ עצור והורד', exit:'✕ יציאה', rec:'⏺ מקליט…' },
+    phases:['ירח חדש','סהר מתמלא','רבע ראשון','גיבוס מתמלא','ירח מלא','גיבוס מתרוקן','רבע אחרון','סהר מתרוקן'],
+    timeEve:'🌆 מיד אחרי השקיעה', timeMorn:'🌅 לפנות בוקר, לפני הזריחה',
+    lit:'מואר', dayWord:'יום',
+    east:'מזרח', south:'דרום', west:'מערב',
+    sunSet:'☀ כאן שקעה השמש', sunRise:'☀ כאן תזרח השמש',
+  },
+  en:{ dir:'ltr', lang:'en',
+    title:'The Moon from Night to Night — a Full Lunar Month',
+    sub:'From the same spot, once a day: from the thin crescent just after sunset, through full moon, to the last crescent before dawn. Built to be played, recorded and narrated.',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    langBtn:'🌐 עברית',
+    play:'▶️ Play', pause:'⏸️ Pause', restart:'↺ Restart',
+    speed:'Speed', reel:'🎬 Reel mode',
+    record:'⏺ Record', recordStop:'⏹ Stop & download',
+    trailOnLbl:'👣 Previous days: shown', trailOffLbl:'👣 Previous days: hidden',
+    exH:'What are we looking at?',
+    exP1:'Each day we take a single "snapshot" of the sky from the same place — we do not follow the Moon through the night itself. During the first half of the month the snapshot is taken just after sunset; during the second half — before sunrise. Two things change from night to night: the Moon drifts about 12° eastward every day, and its phase waxes to full moon — then wanes until it disappears next to the rising Sun.',
+    exP2:'A deliberate simplification: the Moon is drawn low above the horizon all month long, so everything fits one panorama. In reality, mid-way through each half-month the Moon crosses the sky much higher. Note also that the terminator (shadow line) is drawn vertical — the real tilt of the crescent above the horizon changes with hour and season.',
+    exReelH:'Reel mode — record for mobile',
+    exReelList:[
+      'Clicking “Reel mode” opens a vertical 1080×1920 canvas (9:16) — exactly the ratio and resolution of Facebook Reels and YouTube Shorts.',
+      'The “Record” button exists in both modes: regular mode records the landscape canvas, Reel mode records the vertical one. Either way a full-quality WebM downloads — no screen-capture software needed.',
+      'Recording restarts the month and stops automatically at its end. Add narration later in a video editor.',
+      'Keys: Space = play/pause, R = restart, ◀/▶ = one day back/forward.'
+    ],
+    attr:'Look Toward Heaven · Gadi Eidelheit',
+    reelBar:{ record:'⏺ Record', stop:'⏹ Stop & download', exit:'✕ Exit', rec:'⏺ Recording…' },
+    phases:['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'],
+    timeEve:'🌆 Just after sunset', timeMorn:'🌅 Before sunrise (~6 am)',
+    lit:'Lit', dayWord:'Day',
+    east:'East', south:'South', west:'West',
+    sunSet:'☀ the Sun set here', sunRise:'☀ the Sun will rise here',
+  }
+};
+
+/* ---------- timeline ---------- */
+const SYN   = 29.53;             // synodic month, days
+const HALF  = SYN/2;             // full moon: switch evening -> morning view
+const SPD   = 1.6;               // seconds per day (before speed slider)
+const INTRO = 3.0, OUTRO = 3.0;  // title card / molad card hold, seconds
+const SPAN  = (SYN-1)*SPD;
+const TOTAL = INTRO + SPAN + OUTRO;
+const BLEND = 0.45;              // days of scene crossfade around full moon
+let tSec = 0, paused = true, lastTS = null, speed = 1.0;
+
+function dayAt(ts){ if(ts<=INTRO) return 1; return Math.min(SYN, 1+(ts-INTRO)/SPD); }
+function td(d){ return INTRO + (d-1)*SPD; }        // timeline second of day d
+
+/* ---------- milestone captions (built on t so intro/outro holds work) ---------- */
+const CAPS = [
+  { t0:0,        t1:INTRO+0.9,
+    he:['הירח מליל לליל','חודש ירחי שלם, תמונה אחת בכל יום'],
+    en:['The Moon from Night to Night','A full lunar month, one snapshot a day'] },
+  { t0:td(1.4),  t1:td(3.6),
+    he:['סהר דקיק מעל מערב','מיד אחרי השקיעה — ראש חודש'],
+    en:['A paper-thin crescent low in the west','Just after sunset — day 1'] },
+  { t0:td(4.6),  t1:td(6.2),
+    he:['מזרחה, כ־12° בכל יום','והסהר הולך ומתמלא'],
+    en:['Eastward, ~12° every day','and the crescent keeps filling'] },
+  { t0:td(6.7),  t1:td(8.6),
+    he:['רבע ראשון','חצי ירח בדרום בשעת השקיעה'],
+    en:['First Quarter','a half moon due south at sunset'] },
+  { t0:td(13.2), t1:td(14.7),
+    he:['ירח מלא — ט״ו בחודש','זורח במזרח בדיוק כשהשמש שוקעת'],
+    en:['Full Moon','rising in the east exactly at sunset'] },
+  { t0:td(15.0), t1:td(16.9),
+    he:['עוברים לתצפית בוקר','אותו מקום, לפנות בוקר לפני הזריחה'],
+    en:['Switching to morning watch','same spot, before sunrise'] },
+  { t0:td(21.2), t1:td(23.2),
+    he:['רבע אחרון','חצי ירח בדרום — ומתמעט'],
+    en:['Last Quarter','a half moon due south — and shrinking'] },
+  { t0:td(27.2), t1:td(28.9),
+    he:['סהר אחרון מעל מזרח','הירח קם רגע לפני השמש'],
+    en:['A last crescent low in the east','the Moon rises moments before the Sun'] },
+  { t0:td(29.25), t1:TOTAL+1,
+    he:['המולד','הירח נעלם — ומחר מתחיל חודש חדש'],
+    en:['New Moon again','the Moon vanishes — a new month begins'] },
+];
+function capAlpha(c,t){ const F=0.55;
+  return Math.max(0, Math.min(1,(t-c.t0)/F,(c.t1-t)/F)); }
+
+/* ---------- astronomy-ish helpers (simplified, honest about it) ---------- */
+function epsDeg(d){ return d/SYN*360; }                       // elongation east of Sun
+function illum(d){ return (1-Math.cos(epsDeg(d)*Math.PI/180))/2; }
+function phaseIdx(d){
+  const deg=((epsDeg(d)%360)+360)%360;
+  if(deg<22.5||deg>=337.5) return 0;
+  return Math.min(7, Math.floor((deg+22.5)/45));
+}
+// panorama: facing south — East (az 90) on the LEFT, West (az 270) on the RIGHT
+function moonAz(d){ const e=epsDeg(d);
+  return Math.max(90, Math.min(270, d<HALF ? 270-e : 450-e)); }
+function azX(az,W){ return W*(0.05 + 0.90*(az-90)/180); }
+function altFrac(az){ return Math.sin((az-90)/180*Math.PI); } // 0 at both horizons
+
+/* ---------- deterministic starfield ---------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const STAR_COLS = ['#ffffff','#dfe7ff','#cfe0ff','#fff0d8','#ffe0b8','#d8e8ff'];
+const STARS = (()=>{ const r=mulberry32(20260710), a=[];
+  for(let i=0;i<190;i++) a.push({ x:r(), y:r(), r:0.4+r()*1.6, ph:r()*6.28,
+    col:STAR_COLS[(r()*STAR_COLS.length)|0], sp:0.6+r()*2.0 });
+  return a; })();
+
+/* ---------- Moon photo (public domain, data URI) + phase mask ---------- */
+const MOONI = new Image();
+if(typeof MOON_IMG!=='undefined') MOONI.src = MOON_IMG;
+function moonReady(){ return MOONI.complete && MOONI.naturalWidth>0; }
+
+// offscreen mask: opaque black over the UNLIT part of the disc.
+// Same three-pass terminator geometry as moon-phases.html drawMoonDisc():
+// theta 0 = new (all dark), PI = full (all lit); waxing lit on the RIGHT
+// (sun to the west of the moon in the evening sky), waning lit on the LEFT.
+let maskC=null, maskX=null;
+function phaseMask(R,theta){
+  const s=Math.ceil(2*R)+4;
+  if(!maskC){ maskC=document.createElement('canvas'); maskC.width=maskC.height=s; maskX=maskC.getContext('2d'); }
+  // keep it SQUARE and big enough (a fresh canvas is 300x150 — width checks alone lie)
+  const need=Math.max(s, maskC.width, maskC.height);
+  if(maskC.width!==need || maskC.height!==need){ maskC.width=need; maskC.height=need; }
+  const g=maskX, c=maskC.width/2;
+  g.save(); g.setTransform(1,0,0,1,0,0);
+  g.clearRect(0,0,maskC.width,maskC.height);
+  const tn=((theta%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  const wax=tn<Math.PI, cosT=Math.cos(tn), eR=Math.abs(cosT)*R;
+  g.globalCompositeOperation='source-over';
+  g.fillStyle='#05070f';
+  g.beginPath(); g.arc(c,c,R,0,6.2832); g.fill();
+  // erase the lit half-disc (right if waxing, left if waning)
+  g.globalCompositeOperation='destination-out';
+  g.beginPath(); g.arc(c,c,R,-Math.PI/2,Math.PI/2,!wax); g.closePath(); g.fill();
+  // terminator semi-ellipse: paints shadow back (crescent) or erases more (gibbous)
+  if(eR>0.5){
+    g.globalCompositeOperation = cosT>0 ? 'source-over' : 'destination-out';
+    if(cosT>0) g.fillStyle='#05070f';
+    g.beginPath(); g.ellipse(c,c,eR,R,0,-Math.PI/2,Math.PI/2, wax?(cosT<0):(cosT>0));
+    g.closePath(); g.fill();
+  }
+  g.restore(); return {c:maskC, half:c};
+}
+function drawMoonProc(ctx,cx,cy,r){          // fallback if moon-img.js is missing
+  const g=ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.2, cx,cy,r);
+  g.addColorStop(0,'#e6e3dc'); g.addColorStop(0.7,'#b9b6ad'); g.addColorStop(1,'#8b887f');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,6.2832); ctx.clip();
+  const rnd=mulberry32(555);
+  for(let i=0;i<18;i++){ const a=rnd()*6.28, rr=rnd()*0.85*r, cr=r*(0.04+rnd()*0.1);
+    ctx.fillStyle='rgba(90,88,80,0.5)';
+    ctx.beginPath(); ctx.arc(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr, cr,0,6.2832); ctx.fill(); }
+  ctx.fillStyle='rgba(80,80,88,0.35)';
+  ctx.beginPath(); ctx.ellipse(cx-r*0.2,cy-r*0.25,r*0.35,r*0.28,0.4,0,6.2832); ctx.fill();
+  ctx.restore();
+}
+function drawMoonPhase(ctx,cx,cy,R,d,shadowAlpha){
+  const f=illum(d), theta=epsDeg(d)*Math.PI/180;
+  // near the exact new moon the whole thing fades away (the molad: nothing to see)
+  const vis=Math.min(1, 0.12 + f*90);
+  // glow scales with lit fraction (full moon really floods the sky)
+  const gl=ctx.createRadialGradient(cx,cy,R*0.5, cx,cy, R*(1.8+2.4*f));
+  gl.addColorStop(0,'rgba(255,248,225,'+((0.08+0.30*f)*vis).toFixed(3)+')');
+  gl.addColorStop(1,'rgba(255,248,225,0)');
+  ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(cx,cy,R*(1.8+2.4*f),0,6.2832); ctx.fill();
+  ctx.save(); ctx.globalAlpha=vis;
+  if(moonReady()){
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.clip();
+    ctx.drawImage(MOONI, cx-R, cy-R, 2*R, 2*R);
+    ctx.restore();
+  } else drawMoonProc(ctx,cx,cy,R);
+  const m=phaseMask(R,theta);
+  ctx.globalAlpha=(shadowAlpha!=null?shadowAlpha:0.94)*vis;
+  ctx.drawImage(m.c, cx-m.half, cy-m.half);
+  ctx.globalAlpha=0.14*vis; ctx.strokeStyle='#c8d4eb'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.stroke();
+  ctx.restore();
+  // a lit fraction of a few percent is thinner than a pixel — draw the young/old
+  // crescent as a bright limb arc so the "very thin crescent" is actually visible
+  if(f<0.10){
+    const wax=((epsDeg(d)%360)+360)%360<180;
+    const span=1.15;                                  // ±66° along the lit limb
+    const lw=Math.max(1.2, R*(0.03+0.9*f));
+    const a=0.9 * Math.min(1,(0.10-f)/0.04) * Math.min(1,f/0.004);
+    if(a>0.02){
+      ctx.save(); ctx.strokeStyle='rgba(250,244,226,'+a.toFixed(3)+')';
+      ctx.lineCap='round'; ctx.lineWidth=lw;
+      const mid=wax?0:Math.PI;
+      ctx.beginPath(); ctx.arc(cx,cy,R-lw*0.5, mid-span, mid+span); ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+/* ---------- offscreen buffers for the evening->morning crossfade ---------- */
+let bufA, bufB, bctxA, bctxB, bufW=0, bufH=0;
+function ensureBuf(W,H){
+  if(!bufA){ bufA=document.createElement('canvas'); bctxA=bufA.getContext('2d');
+             bufB=document.createElement('canvas'); bctxB=bufB.getContext('2d'); }
+  if(bufW!==W||bufH!==H){ bufA.width=W; bufA.height=H; bufB.width=W; bufB.height=H; bufW=W; bufH=H; }
+}
+
+/* ============================================================
+   SCENE — one horizon panorama (half = 'eve' | 'morn')
+   ============================================================ */
+function vgrad(ctx,W,H,c1,c2,y0,y1){
+  const g=ctx.createLinearGradient(0,y0!=null?y0:0,0,y1!=null?y1:H);
+  g.addColorStop(0,c1); g.addColorStop(1,c2); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function drawPerson(ctx,x,gy,h,col){
+  ctx.save(); ctx.fillStyle=col; ctx.strokeStyle=col; ctx.lineCap='round';
+  const hh=h*0.16;
+  ctx.beginPath(); ctx.arc(x, gy-h+hh, hh, 0, 6.2832); ctx.fill();
+  ctx.lineWidth=h*0.11;
+  ctx.beginPath(); ctx.moveTo(x, gy-h+2*hh); ctx.lineTo(x, gy-h*0.42); ctx.stroke();
+  ctx.lineWidth=h*0.1;
+  ctx.beginPath(); ctx.moveTo(x, gy-h*0.42); ctx.lineTo(x-h*0.14, gy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, gy-h*0.42); ctx.lineTo(x+h*0.14, gy); ctx.stroke();
+  ctx.lineWidth=h*0.085;
+  ctx.beginPath(); ctx.moveTo(x, gy-h+2.2*hh); ctx.lineTo(x+h*0.22, gy-h+0.2*hh); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, gy-h+2.2*hh); ctx.lineTo(x-h*0.2, gy-h*0.55); ctx.stroke();
+  ctx.restore();
+}
+function layout(W,H){
+  const port = H > W*1.1;
+  return { port,
+    horY: H*(port?0.615:0.76),
+    maxAlt: H*(port?0.155:0.335),
+    moonR: Math.max(14, port ? W*0.050 : Math.min(W,H)*0.052) };
+}
+function drawScene(ctx,W,H,half,d,t,k){
+  const {port,horY,maxAlt,moonR}=layout(W,H);
+  const tl=T_[lang];
+  // sky
+  vgrad(ctx,W,H,'#04081a','#101f3e',0,horY);
+  // twilight glow at the below-horizon Sun position
+  const sunAz = half==='eve'?270:90;
+  const gx=azX(sunAz,W), gy=horY+H*0.055;
+  let g=ctx.createRadialGradient(gx,gy,4, gx,gy, W*0.36);
+  g.addColorStop(0,'rgba(255,175,85,0.55)'); g.addColorStop(0.42,'rgba(235,125,60,0.22)');
+  g.addColorStop(1,'rgba(210,95,55,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // stars above the horizon (fade slightly toward the glow side)
+  ctx.save();
+  for(const s of STARS){
+    const y=s.y*horY*0.96; const x=s.x*W;
+    const glowFade=Math.min(1, Math.hypot(x-gx,y-gy)/(W*0.30));
+    const tw=0.55+0.45*Math.sin(t*s.sp+s.ph);
+    ctx.globalAlpha=0.85*tw*glowFade;
+    ctx.fillStyle=s.col; ctx.beginPath(); ctx.arc(x,y,s.r*k,0,6.2832); ctx.fill();
+  }
+  ctx.restore();
+  // ghost trail: same-half previous integer days
+  if(trailOn){
+    const dstart = half==='eve' ? 1 : Math.ceil(HALF);
+    const last = Math.floor(d-0.999);
+    ctx.save(); ctx.textAlign='center';
+    for(let j=dstart; j<=last; j++){
+      const az=moonAz(j), x=azX(az,W), y=horY-altFrac(az)*maxAlt-moonR*0.8;
+      const a=Math.max(0.10, 0.32-0.028*(Math.floor(d)-j));
+      ctx.globalAlpha=a; ctx.strokeStyle='#cfdcf5'; ctx.lineWidth=1.3*k;
+      ctx.beginPath(); ctx.arc(x,y,moonR*0.55,0,6.2832); ctx.stroke();
+      if(k>0.5){
+        ctx.fillStyle='#cfdcf5';
+        ctx.font='600 '+Math.max(11,Math.round(12*k))+'px -apple-system,Arial,sans-serif';
+        ctx.fillText(String(j), x, y+moonR*0.55+Math.max(12,13*k));
+      }
+    }
+    ctx.restore();
+  }
+  // the Moon (tonight's snapshot)
+  const az=moonAz(d), mx=azX(az,W), my=horY-altFrac(az)*maxAlt-moonR*0.8;
+  drawMoonPhase(ctx,mx,my,moonR,d,0.96);
+  const fNow=illum(d);
+  if(fNow<0.06){                        // help spot the near-invisible crescent
+    const ra=0.55*Math.min(1, fNow/0.004+0.1);   // ...but not at the molad itself
+    ctx.save(); ctx.strokeStyle='rgba(255,230,170,'+ra.toFixed(3)+')'; ctx.setLineDash([5*k,4*k]);
+    ctx.lineWidth=1.4*k; ctx.beginPath(); ctx.arc(mx,my,moonR*1.7,0,6.2832); ctx.stroke();
+    ctx.restore();
+  }
+  // ground
+  ctx.fillStyle='#04070d'; ctx.beginPath(); ctx.moveTo(0,horY);
+  for(let x=0;x<=W;x+=W/40) ctx.lineTo(x, horY - Math.sin(x/W*4.2+0.8)*H*0.011);
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(140,170,220,0.25)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,horY); ctx.lineTo(W,horY); ctx.stroke();
+  // observer
+  drawPerson(ctx, W*0.5, horY+H*0.035, H*(port?0.045:0.085), '#020304');
+  // compass labels on the ground
+  ctx.save(); ctx.textAlign='center'; ctx.direction=tl.dir;
+  ctx.font='700 '+Math.max(12,Math.round(16*k))+'px -apple-system,Arial,sans-serif';
+  ctx.fillStyle='rgba(160,190,235,0.8)';
+  const compY=horY+Math.max(20,24*k)+H*0.012;
+  [[90,tl.east],[180,tl.south],[270,tl.west]].forEach(([a,txt])=>{
+    const x=azX(a,W);
+    ctx.fillText(txt, x, compY);
+    ctx.strokeStyle='rgba(160,190,235,0.5)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x,horY-4*k); ctx.lineTo(x,horY+6*k); ctx.stroke();
+  });
+  ctx.restore();
+  // where the Sun is (below the horizon)
+  ctx.save(); ctx.textAlign='center'; ctx.direction=tl.dir;
+  ctx.font='600 '+Math.max(12,Math.round(15*k))+'px -apple-system,Arial,sans-serif';
+  ctx.fillStyle='rgba(255,205,140,0.85)';
+  ctx.shadowColor='rgba(0,0,0,0.7)'; ctx.shadowBlur=4;
+  const sx=Math.max(W*0.11,Math.min(W*0.89,gx));
+  ctx.fillText(half==='eve'?tl.sunSet:tl.sunRise, sx, horY-Math.max(10,12*k));
+  ctx.restore();
+}
+
+/* ============================================================
+   OVERLAYS: info card, captions, progress
+   ============================================================ */
+function hebDay(n){
+  const ones=['','א','ב','ג','ד','ה','ו','ז','ח','ט'];
+  let s;
+  if(n===15)s='טו'; else if(n===16)s='טז';
+  else if(n<10)s=ones[n];
+  else if(n===10)s='י';
+  else if(n<20)s='י'+ones[n-10];
+  else if(n===20)s='כ';
+  else s='כ'+ones[n-20];
+  return s.length===1 ? s+'׳' : s.slice(0,-1)+'״'+s.charAt(s.length-1);
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawInfoCard(ctx,W,H,d,k,port){
+  const tl=T_[lang];
+  const n=Math.min(29, Math.floor(d+1e-6));   // td(n) lands a hair under n (float)
+  const f=illum(d);
+  const dayF   = Math.max(13, Math.round(W*(port?0.036:0.023)));
+  const phaseF = Math.max(12, Math.round(W*(port?0.031:0.020)));
+  const smallF = Math.max(11, Math.round(W*(port?0.027:0.017)));
+  const R  = port ? W*0.135 : Math.max(26, W*0.066);
+  const pad= Math.max(8, W*0.012);
+  const lineHs=[dayF*1.35, phaseF*1.35, smallF*1.35, smallF*1.4];
+  const ph = pad + 2*R + pad*0.8 + lineHs.reduce((a,b)=>a+b,0) + pad*0.7;
+  // the fonts have px floors, so on narrow phones the card must grow to fit the text
+  const texts=[
+    ['700 '+dayF+'px -apple-system,Arial,sans-serif',
+     lang==='he' ? tl.dayWord+' '+n+' · '+hebDay(n)+' בחודש' : tl.dayWord+' '+n+' of 29.5'],
+    ['600 '+phaseF+'px -apple-system,Arial,sans-serif', tl.phases[phaseIdx(d)]],
+    ['600 '+smallF+'px -apple-system,Arial,sans-serif', (d<HALF?tl.timeEve:tl.timeMorn)]];
+  let textW=0;
+  for(const [f,s] of texts){ ctx.font=f; textW=Math.max(textW, ctx.measureText(s).width); }
+  const pw = Math.min(W*0.96,
+    Math.max(port ? W*0.60 : W*0.215, 2*R+pad*2, textW+pad*2.4));
+  const px0= port ? (W-pw)/2 : W*0.012;
+  const py0= port ? H*0.106  : H*0.032;
+  ctx.save();
+  ctx.fillStyle='rgba(8,13,24,0.68)';
+  roundRect(ctx,px0,py0,pw,ph,Math.max(10,14*k)); ctx.fill();
+  ctx.strokeStyle='rgba(120,170,255,0.4)'; ctx.lineWidth=1.5;
+  roundRect(ctx,px0,py0,pw,ph,Math.max(10,14*k)); ctx.stroke();
+  const cx=px0+pw/2;
+  drawMoonPhase(ctx, cx, py0+pad+R, R, d, 0.90);
+  let y=py0+pad+2*R+pad*0.8+dayF;
+  ctx.textAlign='center'; ctx.direction=tl.dir;
+  ctx.fillStyle='#ffffff';
+  ctx.font='700 '+dayF+'px -apple-system,Arial,sans-serif';
+  ctx.fillText(lang==='he' ? tl.dayWord+' '+n+' · '+hebDay(n)+' בחודש'
+                           : tl.dayWord+' '+n+' of 29.5', cx, y);
+  y+=lineHs[1];
+  ctx.fillStyle='#ffd98a';
+  ctx.font='600 '+phaseF+'px -apple-system,Arial,sans-serif';
+  ctx.fillText(tl.phases[phaseIdx(d)], cx, y);
+  y+=lineHs[2];
+  ctx.fillStyle='#cfe2ff';
+  ctx.font='500 '+smallF+'px -apple-system,Arial,sans-serif';
+  ctx.fillText(tl.lit+': ‎'+Math.round(f*100)+'%', cx, y);   // LRM keeps "97%" LTR in Hebrew
+  y+=lineHs[3];
+  ctx.fillStyle='#9fd0a8';
+  ctx.font='600 '+smallF+'px -apple-system,Arial,sans-serif';
+  ctx.fillText(d<HALF?tl.timeEve:tl.timeMorn, cx, y);
+  ctx.restore();
+}
+function wrapText(ctx,text,maxW){
+  const words=text.split(' '), lines=[]; let cur='';
+  for(const w of words){ const test=cur?cur+' '+w:w;
+    if(ctx.measureText(test).width>maxW && cur){ lines.push(cur); cur=w; } else cur=test; }
+  if(cur) lines.push(cur); return lines;
+}
+function drawCaption(ctx,W,H,cap,sub,alpha){
+  if(alpha<=0.01) return;
+  ctx.save(); ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.direction=T_[lang].dir;
+  const mainF=Math.round(W*0.056), subF=Math.round(W*0.034);
+  const maxW=W*0.88;
+  const blockBottom=H*0.82;                 // mobile-video safe zone
+  const scrimTop=H*0.52;
+  const sg=ctx.createLinearGradient(0,scrimTop,0,H*0.90);
+  sg.addColorStop(0,'rgba(0,0,0,0)'); sg.addColorStop(0.55,'rgba(0,0,0,0.5)'); sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg; ctx.fillRect(0,scrimTop,W,H*0.90-scrimTop);
+  ctx.font='800 '+mainF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const lines=wrapText(ctx,cap,maxW);
+  ctx.font='600 '+subF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  const subLines=sub?wrapText(ctx,sub,maxW):[];
+  const lineH=mainF*1.14, subH=subF*1.3;
+  const totalH=lines.length*lineH + (sub?subLines.length*subH+subF*0.5:0);
+  let y=blockBottom - totalH + lineH*0.8;
+  ctx.shadowColor='rgba(0,0,0,0.7)'; ctx.shadowBlur=W*0.012; ctx.shadowOffsetY=2;
+  ctx.fillStyle='#ffffff';
+  ctx.font='800 '+mainF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  for(const l of lines){ ctx.fillText(l, W/2, y); y+=lineH; }
+  if(sub){ y+=subF*0.3;
+    ctx.font='600 '+subF+'px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+    ctx.fillStyle='#ffd98a';
+    for(const l of subLines){ ctx.fillText(l, W/2, y); y+=subH; } }
+  ctx.restore();
+}
+const DOT_DAYS=[1, 7.38, 14.77, 22.15];
+function drawProgress(ctx,W,H,p){
+  const y=H-Math.max(4,H*0.006), h=Math.max(4,H*0.006);
+  ctx.fillStyle='rgba(255,255,255,0.15)'; ctx.fillRect(0,y,W,h);
+  ctx.fillStyle='#ffd98a'; ctx.fillRect(0,y,W*p,h);
+  const dots=DOT_DAYS.map(d=>td(d)/TOTAL).concat([1]);
+  for(const dp of dots){
+    ctx.fillStyle = p>=dp-0.02 ? '#ffd98a' : 'rgba(255,255,255,0.3)';
+    ctx.beginPath(); ctx.arc(W*dp, y+h/2, Math.max(2.5,W*0.004), 0, 6.2832); ctx.fill();
+  }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(ctx,W,H,t){
+  const k=W/1000, port=H>W*1.1;
+  const d=dayAt(tSec);
+  ctx.clearRect(0,0,W,H);
+  const mix=(d-(HALF-BLEND))/(2*BLEND);        // evening -> morning crossfade
+  if(mix>0 && mix<1){
+    ensureBuf(W,H);
+    bctxA.setTransform(1,0,0,1,0,0); bctxA.clearRect(0,0,W,H);
+    drawScene(bctxA,W,H,'eve',d,t,k);
+    bctxB.setTransform(1,0,0,1,0,0); bctxB.clearRect(0,0,W,H);
+    drawScene(bctxB,W,H,'morn',d,t,k);
+    ctx.globalAlpha=1; ctx.drawImage(bufA,0,0,W,H);
+    ctx.globalAlpha=Math.min(1,Math.max(0,mix)); ctx.drawImage(bufB,0,0,W,H);
+    ctx.globalAlpha=1;
+  } else {
+    drawScene(ctx,W,H, d<HALF?'eve':'morn', d,t,k);
+  }
+  drawInfoCard(ctx,W,H,d,k,port);
+  for(const c of CAPS){
+    const a=capAlpha(c,tSec);
+    if(a>0){ const [cap,sub]=lang==='he'?c.he:c.en; drawCaption(ctx,W,H,cap,sub,a); }
+  }
+  drawProgress(ctx,W,H, Math.min(1,tSec/TOTAL));
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+function activeCanvas(){ return mode==='reel'? byId('reelCanvas') : byId('stageCanvas'); }
+function loop(ts){
+  if(lastTS!==null && !paused){
+    tSec += (ts-lastTS)/1000 * speed;
+    if(tSec>=TOTAL){ tSec=TOTAL; paused=true; onEnd(); }
+    syncScrub();
+  }
+  lastTS=ts;
+  const cv=activeCanvas();
+  if(mode==='reel'){
+    const ctx=cv.getContext('2d'); ctx.setTransform(1,0,0,1,0,0);
+    render(ctx,1080,1920,tSec);
+  } else {
+    const ctx=cv.getContext('2d');
+    render(ctx, +cv.dataset.lw, +cv.dataset.lh, tSec);
+  }
+  requestAnimationFrame(loop);
+}
+function onEnd(){ updatePlay(); if(recording) stopRecord(); }
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+function togglePlay(){
+  if(tSec>=TOTAL) tSec=0;
+  paused=!paused; updatePlay();
+}
+function updatePlay(){
+  const lbl=paused?T_[lang].play:T_[lang].pause;
+  byId('playBtn').textContent=lbl; byId('rPlay').textContent=lbl;
+}
+function restart(){ tSec=0; paused=false; updatePlay(); syncScrub(); }
+function stepDay(dir){
+  const cur=Math.round(dayAt(tSec));
+  if(dir>0 && cur>=29){ tSec=TOTAL; }
+  else { const nd=Math.max(1,Math.min(29,cur+dir)); tSec=td(nd); }
+  paused=true; updatePlay(); syncScrub();
+}
+function onScrub(v){ tSec=(v/1000)*TOTAL; paused=true; updatePlay(); }
+function syncScrub(){ byId('scrub').value=Math.round(tSec/TOTAL*1000); }
+function onSpeed(v){ speed=v/100; byId('speedLbl').innerHTML=T_[lang].speed+': <span class="val">'+speed.toFixed(1)+'×</span>'; }
+function toggleTrail(){ trailOn=!trailOn; updateTrailBtn(); }
+function updateTrailBtn(){ byId('trailBtn').textContent = trailOn?T_[lang].trailOnLbl:T_[lang].trailOffLbl; }
+
+/* ---------- reel mode ---------- */
+let barTimer=null;
+function enterReel(){
+  if(recording) stopRecord();
+  mode='reel'; document.body.classList.add('reel');
+  byId('reelBar').classList.remove('hidden');
+  tSec=0; paused=false; updatePlay();
+  showBar();
+}
+function exitReel(){
+  if(recording) stopRecord();
+  mode='regular'; document.body.classList.remove('reel');
+  byId('reelBar').classList.add('hidden');
+  paused=true; updatePlay();
+}
+function showBar(){ const b=byId('reelBar'); b.classList.remove('dim');
+  clearTimeout(barTimer); barTimer=setTimeout(()=>{ if(!recording) b.classList.add('dim'); },2600); }
+
+/* ---------- recorder (works in BOTH modes) ---------- */
+let recording=false, rec=null, chunks=[];
+function pickMime(){ const c=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(const m of c){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; } return ''; }
+function toggleRecord(){ recording?stopRecord():startRecord(); }
+function startRecord(){
+  const cv=activeCanvas();
+  if(!cv.captureStream || !window.MediaRecorder){ alert('הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.'); return; }
+  const stream=cv.captureStream(30);
+  const mime=pickMime();
+  try{ rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6}); }
+  catch(e){ alert('לא ניתן להתחיל הקלטה: '+e.message); return; }
+  const fname = mode==='reel' ? 'moon-month-reel.webm' : 'moon-month-landscape.webm';
+  chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  rec.onstop=()=>{ const blob=new Blob(chunks,{type:'video/webm'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download=fname; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),4000); };
+  rec.start();
+  recording=true; tSec=0; paused=false; updatePlay();
+  updateRecUI();
+  if(mode==='reel') byId('reelBar').classList.remove('dim');
+}
+function stopRecord(){ if(!recording) return; recording=false;
+  try{ rec.stop(); }catch(e){}
+  updateRecUI();
+}
+function updateRecUI(){
+  const t=T_[lang];
+  byId('recBtn').textContent   = recording?t.recordStop:t.record;
+  byId('rRecord').textContent  = recording?t.reelBar.stop:t.reelBar.record;
+  byId('recDot').classList.toggle('hidden', !(recording && mode==='reel'));
+  byId('recDot').textContent   = t.reelBar.rec;
+  byId('recDotMain').classList.toggle('hidden', !(recording && mode==='regular'));
+  byId('recDotMain').textContent = t.reelBar.rec;
+}
+
+/* ============================================================
+   LANGUAGE / THEME
+   ============================================================ */
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
+  byId('langBtn').textContent=t.langBtn;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  byId('restartBtn').textContent=t.restart; byId('rRestart').textContent=t.restart;
+  byId('reelBtn').textContent=t.reel;
+  byId('exH').textContent=t.exH; byId('exP1').textContent=t.exP1; byId('exP2').textContent=t.exP2;
+  byId('exReelH').textContent=t.exReelH;
+  byId('exReelList').innerHTML=t.exReelList.map(x=>'<li>'+x+'</li>').join('');
+  byId('rExit').textContent=t.reelBar.exit;
+  byId('attrText').textContent=t.attr;
+  byId('footLink').textContent='github.com/gadieid/lookTowardHeaven';
+  onSpeed(byId('speed').value); updatePlay(); updateTrailBtn(); updateRecUI();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function initEvents(){
+  const sc=byId('stageCanvas');
+  sc.addEventListener('click', ()=>togglePlay());
+  window.addEventListener('resize', ()=>{ fitCanvasDPR(sc); });
+  window.addEventListener('keydown', e=>{
+    if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
+    else if(e.key==='r'||e.key==='R'){ restart(); }
+    else if(e.key==='ArrowRight'){ stepDay(1); }
+    else if(e.key==='ArrowLeft'){ stepDay(-1); }
+    else if(e.key==='Escape' && mode==='reel'){ exitReel(); }
+  });
+  const reelStage=byId('reelStage');
+  reelStage.addEventListener('mousemove', showBar);
+  reelStage.addEventListener('touchstart', showBar, {passive:true});
+  reelStage.addEventListener('click', ()=>{ if(byId('reelBar').classList.contains('dim')) showBar(); });
+}
+window.addEventListener('load', ()=>{
+  fitCanvasDPR(byId('stageCanvas'));
+  initEvents();
+  applyLang('he');
+  updatePlay(); syncScrub();
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
