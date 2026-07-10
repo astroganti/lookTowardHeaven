@@ -175,7 +175,7 @@ const T_ = {
     trailOnLbl:'👣 ימים קודמים: מוצגים', trailOffLbl:'👣 ימים קודמים: מוסתרים',
     exH:'מה רואים כאן?',
     exP1:'בכל יום נלקחת "תמונה" אחת של השמיים מאותו מקום — בלי לעקוב אחרי הירח במהלך הלילה עצמו. בחצי הראשון של החודש התמונה מצולמת מיד אחרי השקיעה, ובחצי השני — לפנות בוקר, לפני הזריחה. כך רואים בבירור את שני הדברים שמשתנים מליל לליל: הירח נודד מזרחה כ־12° בכל יום, והמופע שלו מתמלא עד ירח מלא — ואז מתמעט. המהלך הזה הוא בדיוק החודש העברי: הסהר הדקיק הראשון במערב הוא ראש חודש, הירח המלא זורח באמצע החודש (ט״ו), והיעלמות הירח בסוף החודש היא המולד.',
-    exP2:'הפשטה מכוונת: הירח מצויר נמוך מעל האופק לכל אורך החודש, כדי שהכול ייכנס לפנורמה אחת. במציאות, באמצע כל חצי־חודש הירח חוצה את השמיים גבוה הרבה יותר. שימו לב גם שהטרמינטור (קו הצל) מצויר אנכי — נטיית הסהר האמיתית מעל האופק משתנה עם השעה והעונה.',
+    exP2:'הפשטה מכוונת: הירח מצויר נמוך מעל האופק לכל אורך החודש, כדי שהכול ייכנס לפנורמה אחת. במציאות, באמצע כל חצי־חודש הירח חוצה את השמיים גבוה הרבה יותר. חשוב לדעת גם: הכיוון שבו "נשען" הסהר — נטיית קו הצל — משתנה מאוד עם עונות השנה, שעת התצפית ומיקום הצופה על פני כדור הארץ. לצורך ההדמיה לא נעשה כל ניסיון לסובב את הירח, וקו הצל מצויר תמיד אנכי.',
     exReelH:'מצב סרטון (Reel) — להקלטה לנייד',
     exReelList:[
       'לחיצה על «מצב סרטון» פותחת קנבס אנכי 1080×1920 (יחס 9:16) — בדיוק היחס והרזולוציה של Facebook Reels ו־YouTube Shorts.',
@@ -202,7 +202,7 @@ const T_ = {
     trailOnLbl:'👣 Previous days: shown', trailOffLbl:'👣 Previous days: hidden',
     exH:'What are we looking at?',
     exP1:'Each day we take a single "snapshot" of the sky from the same place — we do not follow the Moon through the night itself. During the first half of the month the snapshot is taken just after sunset; during the second half — before sunrise. Two things change from night to night: the Moon drifts about 12° eastward every day, and its phase waxes to full moon — then wanes until it disappears next to the rising Sun.',
-    exP2:'A deliberate simplification: the Moon is drawn low above the horizon all month long, so everything fits one panorama. In reality, mid-way through each half-month the Moon crosses the sky much higher. Note also that the terminator (shadow line) is drawn vertical — the real tilt of the crescent above the horizon changes with hour and season.',
+    exP2:'A deliberate simplification: the Moon is drawn low above the horizon all month long, so everything fits one panorama. In reality, mid-way through each half-month the Moon crosses the sky much higher. Also important: the way the crescent "leans" — the tilt of the shadow line — varies greatly with the seasons, the hour of observation and the observer\'s location on Earth. For the purposes of this simulation no attempt was made to rotate the Moon, and the terminator is always drawn vertical.',
     exReelH:'Reel mode — record for mobile',
     exReelList:[
       'Clicking “Reel mode” opens a vertical 1080×1920 canvas (9:16) — exactly the ratio and resolution of Facebook Reels and YouTube Shorts.',
@@ -338,15 +338,17 @@ function drawMoonProc(ctx,cx,cy,r){          // fallback if moon-img.js is missi
   ctx.beginPath(); ctx.ellipse(cx-r*0.2,cy-r*0.25,r*0.35,r*0.28,0.4,0,6.2832); ctx.fill();
   ctx.restore();
 }
-function drawMoonPhase(ctx,cx,cy,R,d,shadowAlpha){
+function drawMoonPhase(ctx,cx,cy,R,d,shadowAlpha,noGlow){
   const f=illum(d), theta=epsDeg(d)*Math.PI/180;
   // near the exact new moon the whole thing fades away (the molad: nothing to see)
   const vis=Math.min(1, 0.12 + f*90);
-  // glow scales with lit fraction (full moon really floods the sky)
-  const gl=ctx.createRadialGradient(cx,cy,R*0.5, cx,cy, R*(1.8+2.4*f));
-  gl.addColorStop(0,'rgba(255,248,225,'+((0.08+0.30*f)*vis).toFixed(3)+')');
-  gl.addColorStop(1,'rgba(255,248,225,0)');
-  ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(cx,cy,R*(1.8+2.4*f),0,6.2832); ctx.fill();
+  if(!noGlow){
+    // glow scales with lit fraction (full moon really floods the sky)
+    const gl=ctx.createRadialGradient(cx,cy,R*0.5, cx,cy, R*(1.8+2.4*f));
+    gl.addColorStop(0,'rgba(255,248,225,'+((0.08+0.30*f)*vis).toFixed(3)+')');
+    gl.addColorStop(1,'rgba(255,248,225,0)');
+    ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(cx,cy,R*(1.8+2.4*f),0,6.2832); ctx.fill();
+  }
   ctx.save(); ctx.globalAlpha=vis;
   if(moonReady()){
     ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,6.2832); ctx.clip();
@@ -374,6 +376,21 @@ function drawMoonPhase(ctx,cx,cy,R,d,shadowAlpha){
       ctx.restore();
     }
   }
+}
+// ghost-trail marker: the moon itself in that day's phase, rendered to an
+// offscreen at full alpha and blitted faint (internal alphas can't just be scaled)
+let ghostC=null, ghostX=null;
+function drawMoonGhost(ctx,cx,cy,r,dayJ,alpha){
+  const s=Math.ceil(2*r)+6;
+  if(!ghostC){ ghostC=document.createElement('canvas'); ghostC.width=ghostC.height=s; ghostX=ghostC.getContext('2d'); }
+  const need=Math.max(s, ghostC.width, ghostC.height);
+  if(ghostC.width!==need || ghostC.height!==need){ ghostC.width=need; ghostC.height=need; }
+  ghostX.clearRect(0,0,ghostC.width,ghostC.height);
+  const c=ghostC.width/2;
+  drawMoonPhase(ghostX,c,c,r,dayJ,0.94,true);
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.drawImage(ghostC, cx-c, cy-c);
+  ctx.restore();
 }
 
 /* ---------- offscreen buffers for the evening->morning crossfade ---------- */
@@ -441,13 +458,13 @@ function drawScene(ctx,W,H,half,d,t,k){
     ctx.save(); ctx.textAlign='center';
     for(let j=dstart; j<=last; j++){
       const az=moonAz(j), x=azX(az,W), y=horY-altFrac(az)*maxAlt-moonR*0.8;
-      const a=Math.max(0.10, 0.32-0.028*(Math.floor(d)-j));
-      ctx.globalAlpha=a; ctx.strokeStyle='#cfdcf5'; ctx.lineWidth=1.3*k;
-      ctx.beginPath(); ctx.arc(x,y,moonR*0.55,0,6.2832); ctx.stroke();
+      const a=Math.max(0.16, 0.55-0.035*(Math.floor(d)-j));
+      drawMoonGhost(ctx,x,y,moonR*0.55,j,a);
       if(k>0.5){
-        ctx.fillStyle='#cfdcf5';
+        ctx.globalAlpha=Math.max(0.35,a); ctx.fillStyle='#cfdcf5';
         ctx.font='600 '+Math.max(11,Math.round(12*k))+'px -apple-system,Arial,sans-serif';
         ctx.fillText(String(j), x, y+moonR*0.55+Math.max(12,13*k));
+        ctx.globalAlpha=1;
       }
     }
     ctx.restore();

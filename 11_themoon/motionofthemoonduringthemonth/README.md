@@ -16,16 +16,20 @@ one "snapshot" per day, no intraday motion:
   last old crescent rises just ahead of the Sun, and then vanishes (המולד).
 
 South-facing panorama (east on the left, west on the right), ghost trail of the
-previous days' positions (toggleable), big always-on phase card (photo + computed
+previous days — **each ghost is the Moon itself in that day's phase**, faded with
+age, with its day number (toggleable) — big always-on phase card (photo + computed
 terminator, day number, phase name, % lit, observation time), milestone captions
 sized for video narration, compass + below-horizon Sun markers.
 
 **Hebrew-calendar framing appears only in the Hebrew version** (א׳…כ״ט dates,
 ראש חודש / ט״ו / מולד); the English version is astronomy-only ("Day N of 29.5").
 
-**Deliberate simplification** (stated on the page): the Moon is drawn on a low
+**Deliberate simplifications** (stated on the page): the Moon is drawn on a low
 arc near the horizon all month so everything fits one panorama — in reality it
-crosses the sky much higher mid-way through each half.
+crosses the sky much higher mid-way through each half. And the crescent's
+orientation (the tilt of the terminator) really varies a great deal with the
+seasons, the hour and the observer's location on Earth — **no attempt was made
+to rotate the Moon** in this simulation; the shadow line is always vertical.
 
 ### 🎬 Video recording — both modes
 Like the chapter-01 intro sim, this page is built to be recorded and narrated:
