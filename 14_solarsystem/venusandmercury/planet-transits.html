@@ -97,7 +97,7 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
     <button id="nextBtn" onclick="stepTransit(1)">›</button>
     <button id="playBtn1" onclick="togglePlay1()">▶</button>
     <label id="spd1Lbl"></label>
-    <input type="range" id="spd1" min="0" max="100" value="50">
+    <input type="range" id="spd1" min="0" max="100" value="35">
   </div>
   <div class="row">
     <label id="timeLbl"></label>
@@ -229,8 +229,8 @@ he: {
   s1Note:'מבט על השמש כשצפון המילקה למעלה ומזרח משמאל. הקו המקווקו — המסלול האמיתי של המעבר שנבחר; סימוני I–IV — ארבעת המגעים. אפשר לגרור את כוכב הלכת לאורך המסלול. הזכוכית המגדלת מראה את הרגעים המעניינים: לפני מגע I כוכב הלכת פשוט בלתי נראה!',
   play:'▶ הפעלה', pause:'⏸ השהיה', speed:'מהירות', timeLbl:'זמן',
   selMer:'כוכב חמה', selVen:'נוגה',
-  phase0:'לפני המעבר — בלתי נראה', phase1:'כניסה (מגע I→II)', phase2:'המעבר בעיצומו',
-  phase3:'יציאה (מגע III→IV)', phase4:'המעבר הסתיים',
+  phase0:'לפני המעבר — בלתי נראה', phase1:'כניסה (מגע ‎I→II‎)', phase2:'המעבר בעיצומו',
+  phase3:'יציאה (מגע ‎III→IV‎)', phase4:'המעבר הסתיים',
   cI:'מגע I', cII:'מגע II', cG:'אמצע', cIII:'מגע III', cIV:'מגע IV',
   dur:'משך', sep:'מרחק מזערי ממרכז השמש', sizeRatio:'קוטר זוויתי',
   ofSun:'מקוטר השמש', series:'סדרה', seriesNote:'חוזרת כל 243 שנה',
@@ -261,7 +261,7 @@ he: {
   aboveP:'מעל המישור', belowP:'מתחת למישור', earth:'הארץ', sun:'השמש',
   tiltNote:'הנטייה מוגדלת פי 6 לשם המחשה',
   icWait:'ממתינים להתקבצות התחתונה הבאה…',
-  icMiss:(p,b)=>`התקבצות תחתונה: ${p} חולפת ${LRM+Math.abs(b).toFixed(1)}° ${b>0?'מעל':'מתחת ל'}שמש — אין מעבר`,
+  icMiss:(p,b)=>`התקבצות תחתונה: ${p} חולפת ${LRM+Math.abs(b).toFixed(1)}° ${b>0?'מעל ה':'מתחת ל'}שמש — אין מעבר`,
   icHit:(p)=>`✨ מעבר! ${p} חוצה את דיסקת השמש ✨`,
   year:'שנה',
   missTitle:'כל ההתקבצויות התחתונות — והפעמים הנדירות שבהן יש מעבר',
@@ -282,7 +282,7 @@ he: {
   cook:'תצפית 1769: טהיטי ↔ לפלנד', pole:'קו המשווה ↔ הקוטב',
   dragHint:'גררו את שני הצופים על פני כדור הארץ',
   obsA:'צופה א', obsB:'צופה ב', lat:'קו רוחב',
-  halZoom:'הגדלה ×14 של שני המסלולים',
+  halZoom:'שני המסלולים בהגדלה',
   chordSep:'היסט בין המסלולים', durDiff:'הפרש משך המעבר', baseline:'מרחק צפון–דרום בין הצופים',
   halResult:(dt)=>`מהפרש של ${LRM+dt} דקות, בשיטת האלי, חילצו האסטרונומים את פרלקסת השמש (8.79″) — ומכאן: <span class="bignum">מרחק השמש ≈ 149,600,000 ק״מ</span>`,
   earthBig:'כדור הארץ (מוגדל)', venusPt:'נוגה', minutes:'דקות',
@@ -362,7 +362,7 @@ en: {
   cook:'The 1769 campaign: Tahiti ↔ Lapland', pole:'Equator ↔ pole',
   dragHint:'Drag the two observers on the Earth',
   obsA:'Observer A', obsB:'Observer B', lat:'latitude',
-  halZoom:'the two tracks, magnified ×14',
+  halZoom:'the two tracks, magnified',
   chordSep:'Track separation', durDiff:'Duration difference', baseline:'North–south observer baseline',
   halResult:(dt)=>`From a difference of ${dt} minutes, Halley’s method let astronomers extract the solar parallax (8.79″) — and so: <span class="bignum">Sun distance ≈ 149,600,000 km</span>`,
   earthBig:'Earth (enlarged)', venusPt:'Venus', minutes:'min',
@@ -470,9 +470,10 @@ function cur(){ return ALL_TR[trIdx]; }
 function hRange(){ const r=cur().r; return [r[6]-0.75, r[7]+0.75]; }
 function fmtDate(iso){
   const [y,m,d]=iso.split('-').map(Number); const r=cur().r;
-  // if contact I clock-time is later than greatest's, ingress began the previous day
-  const cross=parseHM(r[1])>parseHM(r[3]);
-  const dd=cross?(d-1)+'–'+d:d;
+  // catalog date = day of greatest transit; contacts may fall on the adjacent day
+  const crossI=parseHM(r[1])>parseHM(r[3]);               // ingress began the previous day
+  const crossE=parseHM(r[5])<parseHM(r[3]);               // egress ends the next day
+  const dd=crossI?(d-1)+'–'+d : crossE?d+'–'+(d+1) : d;
   return currentLang==='he' ? `${dd} ב${t().monthNames[m-1]} ${y}` : `${t().monthNames[m-1]} ${dd}, ${y}`;
 }
 function parseHM(s){ const[h,m]=s.split(':').map(Number); return h+m/60; }
@@ -484,8 +485,7 @@ function contactH(i){ // hours of contact i (1..5 = I,II,G,III,IV) relative to g
 }
 function trackPos(h){ // quadratic Lagrange through (dI,pI),(0,pG),(dIV,pIV) — arcsec
   const r=cur().r, a=r[6], b=r[7];
-  const lA=h*(h-b)/(a*(a-b)), lG=(h-a)*(h-b)/(a*b*-1)*-1, lB=h*(h-a)/(b*(b-a));
-  const lg=(h-a)*(h-b)/((0-a)*(0-b));
+  const lA=h*(h-b)/(a*(a-b)), lg=(h-a)*(h-b)/(a*b), lB=h*(h-a)/(b*(b-a));
   return { x:r[8]*lA+r[10]*lg+r[12]*lB, y:r[9]*lA+r[11]*lg+r[13]*lB };
 }
 function selTransit(i){ trIdx=+i; s1h=hRange()[0]; s1play=true; refreshS1UI(); }
@@ -518,8 +518,8 @@ function nearestIC(){
 }
 function jumpNextIC(){
   const ics=ICS[mPlanet];
-  const nxt=ics.find(ic=>ic.Tc*36525 > dJ2000+6);
-  if(nxt){ dJ2000=nxt.Tc*36525-30; s2play=true; syncPlayBtns(); }
+  const nxt=ics.find(ic=>ic.Tc*36525 > dJ2000+6) || ics[0];
+  dJ2000=nxt.Tc*36525-30; s2play=true; syncPlayBtns();
 }
 
 /* ============================ SECTION ④ STATE ============================ */
@@ -645,15 +645,17 @@ function drawMagnifier(ctx,W,H,k,P,st){
     }
     ctx.save(); ctx.beginPath(); ctx.arc(st.cx,st.cy,st.R,0,7); ctx.clip();
     ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(st.px,st.py,pr,0,7); ctx.fill();
-    // black drop: near the internal contacts smear a bridge toward the limb
+    // black drop: a dark bridge in the last arcseconds before/after internal contact
     const gap=(st.sunSD-st.plSD)-st.dC;                   // >0 inside, ~0 at II/III
-    if(gap>-st.plSD*0.2 && gap<st.plSD*0.9){
+    const th=st.plSD*0.45;
+    if(gap>-st.plSD*0.25 && gap<th){
+      const fade=1-Math.max(0,gap)/th;
       const a=Math.atan2(st.py-st.cy,st.px-st.cx);
       const bx=st.cx+Math.cos(a)*st.R, by=st.cy+Math.sin(a)*st.R;
       const gr=ctx.createLinearGradient(st.px,st.py,bx,by);
-      gr.addColorStop(0,'rgba(5,5,5,.95)'); gr.addColorStop(1,'rgba(5,5,5,0)');
+      gr.addColorStop(0,'rgba(5,5,5,'+(0.95*fade)+')'); gr.addColorStop(1,'rgba(5,5,5,0)');
       ctx.fillStyle=gr;
-      ctx.beginPath(); ctx.ellipse((st.px+bx)/2,(st.py+by)/2,pr*0.75,Math.hypot(bx-st.px,by-st.py)/2,a+Math.PI/2,0,7);
+      ctx.beginPath(); ctx.ellipse((st.px+bx)/2,(st.py+by)/2,pr*0.6,Math.hypot(bx-st.px,by-st.py)/2,a+Math.PI/2,0,7);
       ctx.fill();
     }
     ctx.restore();
@@ -914,7 +916,6 @@ function drawHal(){
   const ey=H*0.42;
   const ex=W-110*k, er=54*k;                              // Earth (right)
   const sx=225*k, sr=170*k;                               // Sun (left)
-  const vx=ex+(sx-ex)*0.28, vyy=ey;                       // Venus on the axis
   // Sun + real 1769 chord scale
   drawSunDisc(ctx,sx,ey,sr,P);
   const s=sr/HAL.Re;
@@ -929,10 +930,16 @@ function drawHal(){
   // observers on the Sun-facing limb
   const oPos=lat=>[ex-er*Math.cos(lat*D2R)*0.92, ey-er*Math.sin(lat*D2R)];
   const [axp,ayp]=oPos(latA), [bxp,byp]=oPos(latB);
-  // sight lines through Venus to the Sun plane (drawn geometry, exaggerated with Earth)
+  // straight sight lines observer → own chord; Venus sits at their intersection
+  const chx=sx+sr*0.55;
+  const d1x=chx-axp, d1y=yA-ayp, d2x=chx-bxp, d2y=yB-byp;
+  const den=d1x*d2y-d1y*d2x;
+  let tI2=den?((bxp-axp)*d2y-(byp-ayp)*d2x)/den:2;
+  const vxy = (tI2>0.05&&tI2<0.95) ? [axp+d1x*tI2, ayp+d1y*tI2]
+                                   : [axp+d1x*0.55, ayp+d1y*0.55];   // near-parallel: park mid-line
   for(const [ox,oy,col,yc] of [[axp,ayp,P.gold,yA],[bxp,byp,P.cyan,yB]]){
     ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.setLineDash([6,5]);
-    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(vx,vyy); ctx.lineTo(sx+sr*0.55, yc); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(chx,yc); ctx.stroke();
     ctx.setLineDash([]);
   }
   // chords on the Sun
@@ -942,9 +949,10 @@ function drawHal(){
     ctx.beginPath(); ctx.moveTo(sx-sr,yc); ctx.lineTo(sx+sr,yc); ctx.stroke();
   }
   ctx.restore();
-  // Venus dot
-  ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(vx,vyy,5*k,0,7); ctx.fill();
-  label(ctx,t().venusPt,vx,vyy+16*k,fs(15),P.ink);
+  // Venus dot at the sight-line intersection
+  ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(vxy[0],vxy[1],5*k,0,7); ctx.fill();
+  ctx.strokeStyle=P.dim; ctx.lineWidth=1; ctx.stroke();
+  label(ctx,t().venusPt,vxy[0],vxy[1]+16*k,fs(15),P.ink);
   // observers (draggable)
   ctx.direction='ltr';
   for(const [x,y,col,name,lat] of [[axp,ayp,P.gold,t().obsA,latA],[bxp,byp,P.cyan,t().obsB,latB]]){
