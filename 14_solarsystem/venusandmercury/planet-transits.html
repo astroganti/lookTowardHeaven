@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מעברים על פני השמש — כוכב חמה ונוגה</title>
+<style>
+:root{
+  --bg:#f5f1e8; --text:#1e2430; --accent:#b3541e; --btn-bg:#e8e0d0; --btn-txt:#1e2430;
+  --sec-bg:#fbf8f1; --sec-bdr:#d8cfba; --note:#5a5648; --canv-bg:#fdfaf2; --glow:none;
+  --gold:#b3541e; --cyan:#0e7490;
+}
+body.dark{
+  --bg:#0b0e14; --text:#e8e4da; --accent:#f0a83c; --btn-bg:#1c2333; --btn-txt:#e8e4da;
+  --sec-bg:#121826; --sec-bdr:#2a3348; --note:#9aa3b5; --canv-bg:#080b12; --glow:0 0 14px rgba(240,168,60,.35);
+  --gold:#f0a83c; --cyan:#4cc3dd;
+}
+*{ box-sizing:border-box; }
+body{ margin:0; padding:1.3rem; background:var(--bg); color:var(--text);
+  font-family:"Segoe UI", Arial, sans-serif; font-size:1.27rem; line-height:1.6;
+  transition:background .3s, color .3s; }
+.wrap{ max-width:1100px; margin:0 auto; }
+header{ text-align:center; margin-bottom:.7rem; }
+h1{ font-size:clamp(1.55rem, 3.4vw, 2.25rem); margin:.2rem 0 .3rem; color:var(--accent); text-shadow:var(--glow); }
+.sub{ color:var(--note); font-size:1.12rem; max-width:860px; margin:0 auto .6rem; }
+h2{ font-size:clamp(1.35rem, 2.6vw, 1.7rem); color:var(--accent); margin:.4rem 0 .5rem; }
+h3{ font-size:1.22rem; margin:.5rem 0 .3rem; }
+.toolbar{ display:flex; gap:.55rem; justify-content:center; flex-wrap:wrap; margin:.4rem 0 .8rem; }
+button{ font-size:18px; padding:.44rem .95rem; border-radius:999px; border:1px solid var(--sec-bdr);
+  background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:transform .12s; }
+button:hover{ transform:translateY(-1px); }
+button.on{ background:var(--accent); color:#101010; border-color:var(--accent); font-weight:700; }
+select{ font-size:18px; padding:.4rem .6rem; border-radius:.6rem; border:1px solid var(--sec-bdr);
+  background:var(--btn-bg); color:var(--btn-txt); max-width:100%; }
+input[type=range]{ width:100%; max-width:260px; min-width:0; accent-color:var(--accent); }
+.jumpnav{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin:.2rem 0 1rem; }
+.jumpnav button{ font-size:17px; }
+section.panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:16px;
+  padding:1rem 1.1rem; margin:0 0 1.2rem; }
+.cw{ width:100%; }
+canvas{ width:100%; height:auto; display:block; border-radius:12px; background:var(--canv-bg); }
+.interactive-canvas{ touch-action:none; cursor:crosshair; }
+.row{ display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; margin:.5rem 0; }
+.row label{ font-size:1.06rem; color:var(--note); }
+.grid2{ display:flex; gap:1rem; align-items:flex-start; }
+.skycol{ flex:1 1 620px; min-width:0; }
+.sidecol{ flex:1 1 300px; min-width:0; }
+.card{ background:var(--btn-bg); border:1px solid var(--sec-bdr); border-radius:12px;
+  padding:.7rem .9rem; margin:.5rem 0; font-size:1.09rem; }
+.card b{ color:var(--accent); }
+.bignum{ font-size:1.5rem; font-weight:700; color:var(--accent); }
+.warn{ border:2px solid #c0392b; background:rgba(192,57,43,.12); border-radius:12px;
+  padding:.6rem .9rem; margin:.6rem 0 1rem; font-weight:600; font-size:1.12rem; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(330px,100%),1fr)); gap:.8rem; margin:.7rem 0; }
+.explain-card{ background:var(--btn-bg); border:1px solid var(--sec-bdr); border-radius:12px; padding:.75rem .95rem; }
+.explain-card h3{ margin-top:0; color:var(--accent); font-size:1.18rem; }
+.explain-card p{ margin:.3rem 0; font-size:1.07rem; }
+.note{ color:var(--note); font-size:1.05rem; }
+.ctimes{ display:flex; gap:.4rem .9rem; flex-wrap:wrap; font-size:1.08rem; }
+.ctimes span{ white-space:nowrap; }
+a{ color:var(--cyan); }
+footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0 .6rem; }
+@media (max-width:720px){
+  body{ padding:.75rem; }
+  .sub{ max-width:none; }
+  .grid2{ flex-direction:column; }
+  .skycol,.sidecol{ width:100%; max-width:100%; min-width:0; }
+}
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+<header>
+  <h1 id="hTitle"></h1>
+  <div class="sub" id="hSub"></div>
+  <div class="toolbar">
+    <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+    <button id="themeBtn" onclick="toggleTheme()"></button>
+  </div>
+  <div class="jumpnav">
+    <button onclick="jump('sec1')" id="nav1"></button>
+    <button onclick="jump('sec2')" id="nav2"></button>
+    <button onclick="jump('sec3')" id="nav3"></button>
+    <button onclick="jump('sec4')" id="nav4"></button>
+  </div>
+</header>
+
+<div class="warn" id="warnTxt"></div>
+<p class="note" id="introTxt"></p>
+
+<!-- ① The transit itself -->
+<section class="panel" id="sec1">
+  <h2 id="s1Title"></h2>
+  <div class="row">
+    <button id="prevBtn" onclick="stepTransit(-1)">‹</button>
+    <select id="trSel" onchange="selTransit(this.value)"></select>
+    <button id="nextBtn" onclick="stepTransit(1)">›</button>
+    <button id="playBtn1" onclick="togglePlay1()">▶</button>
+    <label id="spd1Lbl"></label>
+    <input type="range" id="spd1" min="0" max="100" value="50">
+  </div>
+  <div class="row">
+    <label id="timeLbl"></label>
+    <input type="range" id="timeSl" min="0" max="1000" value="0" style="max-width:520px; flex:1 1 260px;">
+  </div>
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas"></canvas></div>
+      <p class="note" id="discNote"></p>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="trCard"></div>
+      <div class="card" id="ctCard"></div>
+      <div class="card" id="noteCard" style="display:none"></div>
+      <div class="card" id="nextCard"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② Why so rare -->
+<section class="panel" id="sec2">
+  <h2 id="s2Title"></h2>
+  <p id="s2Intro"></p>
+  <div class="row">
+    <button id="pVen" class="on" onclick="setModelPlanet('venus')"></button>
+    <button id="pMer" onclick="setModelPlanet('mercury')"></button>
+    <button id="playBtn2" onclick="togglePlay2()">▶</button>
+    <button id="nextICBtn" onclick="jumpNextIC()"></button>
+    <label id="spd2Lbl"></label>
+    <input type="range" id="spd2" min="0" max="100" value="55">
+  </div>
+  <div class="cw"><canvas id="cvOrr" width="900" height="470"></canvas></div>
+  <div class="card" id="icStatus"></div>
+  <h3 id="missTitle"></h3>
+  <p class="note" id="missIntro"></p>
+  <div class="cw"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas"></canvas></div>
+  <div class="grid2" style="margin-top:.8rem">
+    <div class="skycol">
+      <div class="cw"><canvas id="cvPair" width="560" height="420"></canvas></div>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="pairCard"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ Timeline -->
+<section class="panel" id="sec3">
+  <h2 id="s3Title"></h2>
+  <p class="note" id="s3Intro"></p>
+  <div class="cw"><canvas id="cvTime" width="960" height="300" class="interactive-canvas"></canvas></div>
+  <div class="card" id="s3Hook"></div>
+</section>
+
+<!-- ④ Measuring the solar system -->
+<section class="panel" id="sec4">
+  <h2 id="s4Title"></h2>
+  <p id="s4Intro"></p>
+  <div class="row">
+    <button id="cookBtn" onclick="halPreset(70,-17.5)"></button>
+    <button id="poleBtn" onclick="halPreset(65,0)"></button>
+    <label class="note" id="dragHint"></label>
+  </div>
+  <div class="cw"><canvas id="cvHal" width="960" height="540" class="interactive-canvas"></canvas></div>
+  <div class="card" id="halCard"></div>
+  <div class="cards" id="histCards"></div>
+</section>
+
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+</div>
+
+<script>
+'use strict';
+/* ============================== REAL DATA ==================================
+   Transit catalog: Fred Espenak, NASA/GSFC (eclipse.gsfc.nasa.gov) — contact
+   times (UT geocentric) & least separation. Track geometry (positions relative
+   to Sun center, ecliptic frame, arcsec: x = ΔlonּcosLat east+, y = Δlat north+)
+   computed with astropy (ERFA) at contacts I, greatest, IV and cross-checked
+   against the catalog separations to ~1″.
+   Row: [date, tI,tII,tG,tIII,tIV, dI,dIV(h from greatest), xI,yI, xG,yG,
+         xIV,yIV, sunSD″, plSD″, sep″, durMin, (series)]                       */
+const TRV=[
+["1631-12-07","03:51","04:59","05:19","05:40","06:47",-1.467,1.467,508.2,869.0,150.3,926.4,-207.6,983.7,974.9,31.59,938.5,176,6],
+["1639-12-04","14:57","15:15","18:25","21:36","21:54",-3.467,3.483,763.0,-652.6,-82.1,-517.2,-931.3,-381.1,974.7,31.58,523.7,417,4],
+["1761-06-06","02:02","02:20","05:19","08:18","08:37",-3.283,3.3,863.5,-447.7,83.9,-564.0,-699.6,-680.9,945.0,28.86,570.2,395,3],
+["1769-06-03","19:15","19:34","22:25","01:16","01:35",-3.167,3.167,661.7,715.1,-90.4,602.8,-842.4,490.6,945.3,28.87,609.6,380,5],
+["1874-12-09","01:49","02:19","04:07","05:56","06:26",-2.3,2.317,689.4,729.6,129.2,819.5,-435.0,910.0,974.6,31.57,829.6,277,6],
+["1882-12-06","13:57","14:17","17:06","19:55","20:15",-3.15,3.15,666.8,-751.8,-100.1,-628.8,-867.0,-505.7,974.3,31.55,636.7,378,4],
+["2004-06-08","05:13","05:33","08:20","11:07","11:26",-3.117,3.1,835.3,-509.3,94.4,-619.9,-642.5,-729.9,945.4,28.88,627.1,373,3],
+["2012-06-06","22:09","22:27","01:29","04:32","04:49",-3.333,3.333,717.0,667.5,-76.1,549.2,-869.2,430.9,945.7,28.9,554.4,400,5],
+["2117-12-11","23:58","00:21","02:48","05:15","05:38",-2.833,2.833,820.1,601.4,129.5,712.1,-561.2,822.8,974.2,31.55,723.8,340,6],
+["2125-12-08","13:15","13:38","16:01","18:24","18:48",-2.767,2.783,570.5,-837.1,-103.6,-729.1,-781.8,-620.5,974.0,31.53,736.4,333,4],
+["2247-06-11","08:42","09:03","11:33","14:04","14:25",-2.85,2.867,814.2,-577.5,136.6,-678.8,-544.9,-780.7,945.7,28.9,692.4,343,3],
+["2255-06-09","01:08","01:25","04:38","07:51","08:08",-3.5,3.5,793.2,616.1,-38.8,491.7,-870.9,367.2,946.0,28.92,493.2,420,5]];
+const TRM=[
+["2003-05-07","05:13","05:17","07:52","10:27","10:32",-2.65,2.667,506.5,811.8,-125.1,697.2,-760.8,581.7,951.1,6.01,708.3,319],
+["2006-11-08","19:12","19:14","21:41","00:08","00:10",-2.483,2.483,806.3,-547.0,-61.3,-418.4,-928.4,-289.9,968.7,4.98,422.9,298],
+["2016-05-09","11:12","11:15","14:57","18:39","18:42",-3.75,3.75,945.6,-149.1,59.2,-312.8,-827.6,-476.6,950.4,6.03,318.4,450],
+["2019-11-11","12:35","12:37","15:20","18:02","18:04",-2.75,2.733,974.6,-66.7,9.9,75.4,-948.5,216.6,969.3,4.98,76.1,329],
+["2032-11-13","06:41","06:43","08:54","11:05","11:07",-2.217,2.217,863.7,451.7,83.3,566.0,-697.0,680.0,969.8,4.97,572.1,266],
+["2039-11-07","07:17","07:21","08:46","10:12","10:15",-1.483,1.483,401.8,-891.2,-114.4,-814.4,-630.5,-737.5,968.2,4.99,822.4,178],
+["2049-05-07","11:03","11:07","14:24","17:41","17:44",-3.35,3.333,708.1,648.9,-89.3,503.7,-883.1,359.0,951.0,6.02,511.6,401],
+["2052-11-09","23:53","23:55","02:29","05:04","05:06",-2.6,2.617,871.3,-451.2,-37.6,-316.6,-951.8,-181.3,968.8,4.98,318.8,313],
+["2062-05-10","18:16","18:20","21:36","00:53","00:57",-3.333,3.35,888.6,-364.8,101.6,-510.5,-689.8,-657.1,950.4,6.04,520.5,401],
+["2065-11-11","17:24","17:26","20:06","22:46","22:48",-2.7,2.7,981.5,38.4,33.8,177.8,-913.4,317.1,969.3,4.98,181.0,324],
+["2078-11-14","11:42","11:44","13:41","15:37","15:39",-1.983,1.967,805.1,563.9,106.4,666.0,-586.2,767.1,969.8,4.97,674.4,237],
+["2085-11-07","11:42","11:45","13:34","15:24","15:26",-1.867,1.867,557.6,-809.4,-92.4,-712.7,-742.2,-616.0,968.2,4.99,718.7,224],
+["2095-05-08","17:20","17:24","21:05","00:47","00:50",-3.75,3.75,845.7,469.5,-45.9,306.6,-937.9,143.4,951.0,6.02,310.0,450],
+["2098-11-10","04:35","04:37","07:16","09:56","09:57",-2.683,2.683,924.2,-353.7,-14.3,-214.9,-952.4,-76.2,968.8,4.98,215.4,322]];
+// all Mercury transits 1600–2260 (year, month, day) — timeline context
+const MER_ALL=[[1605,11,1],[1615,5,3],[1618,11,4],[1628,5,5],[1631,11,7],[1644,11,9],[1651,11,3],[1661,5,3],[1664,11,4],[1674,5,7],[1677,11,7],[1690,11,10],[1697,11,3],[1707,5,5],[1710,11,6],[1723,11,9],[1736,11,11],[1740,5,2],[1743,11,5],[1753,5,6],[1756,11,7],[1769,11,9],[1776,11,2],[1782,11,12],[1786,5,4],[1789,11,5],[1799,5,7],[1802,11,9],[1815,11,12],[1822,11,5],[1832,5,5],[1835,11,7],[1845,5,8],[1848,11,9],[1861,11,12],[1868,11,5],[1878,5,6],[1881,11,8],[1891,5,10],[1894,11,10],[1907,11,14],[1914,11,7],[1924,5,8],[1927,11,10],[1937,5,11],[1940,11,11],[1953,11,14],[1957,5,6],[1960,11,7],[1970,5,9],[1973,11,10],[1986,11,13],[1993,11,6],[1999,11,15],[2003,5,7],[2006,11,8],[2016,5,9],[2019,11,11],[2032,11,13],[2039,11,7],[2049,5,7],[2052,11,9],[2062,5,10],[2065,11,11],[2078,11,14],[2085,11,7],[2095,5,8],[2098,11,10],[2108,5,12],[2111,11,14],[2124,11,15],[2131,11,9],[2141,5,10],[2144,11,11],[2154,5,13],[2157,11,14],[2170,11,16],[2174,5,8],[2177,11,9],[2187,5,11],[2190,11,12],[2203,11,16],[2210,11,9],[2220,5,9],[2223,11,12],[2233,5,12],[2236,11,13],[2249,11,16],[2256,11,9]];
+
+/* ============================== STRINGS ================================== */
+const LRM='‎';
+const T = {
+he: {
+  dir:'rtl', lang:'he',
+  title:'מעברים על פני השמש — כוכב חמה ונוגה',
+  sub:'לפעמים אפשר לראות כוכב לכת שלם — נקודה שחורה קטנה — חוצה באיטיות את דיסקת השמש. כל התאריכים בעמוד אמיתיים.',
+  themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'🌐 English',
+  nav1:'① המעבר עצמו', nav2:'② למה כל כך נדיר?', nav3:'③ ציר הזמן', nav4:'④ מדידת מערכת השמש',
+  warn:'⚠️ לעולם אין להביט בשמש בלי מסנן שמש ייעודי — לא בעין, לא במשקפת ולא בטלסקופ. מבט אחד ללא הגנה עלול לגרום נזק בלתי הפיך לראייה.',
+  intro:'מעבר (טרנזיט) הוא ליקוי חמה זעיר: כוכב לכת פנימי — כוכב חמה או נוגה — עובר בדיוק בינינו ובין השמש, ונראה כעיגול שחור קטן הנע על פני הדיסקה במשך שעות. רק שני כוכבי הלכת הפנימיים יכולים לעשות זאת. מעברי כוכב חמה מתרחשים 13–14 פעמים במאה; מעברי נוגה הם מהמחזות הנדירים ביותר בשמים — זוגות בהפרש 8 שנים, ואחריהם המתנה של יותר ממאה שנה.',
+  s1Title:'① המעבר עצמו — מבט דרך טלסקופ (עם מסנן!)',
+  s1Note:'מבט על השמש כשצפון המילקה למעלה ומזרח משמאל. הקו המקווקו — המסלול האמיתי של המעבר שנבחר; סימוני I–IV — ארבעת המגעים. אפשר לגרור את כוכב הלכת לאורך המסלול. הזכוכית המגדלת מראה את הרגעים המעניינים: לפני מגע I כוכב הלכת פשוט בלתי נראה!',
+  play:'▶ הפעלה', pause:'⏸ השהיה', speed:'מהירות', timeLbl:'זמן',
+  selMer:'כוכב חמה', selVen:'נוגה',
+  phase0:'לפני המעבר — בלתי נראה', phase1:'כניסה (מגע I→II)', phase2:'המעבר בעיצומו',
+  phase3:'יציאה (מגע III→IV)', phase4:'המעבר הסתיים',
+  cI:'מגע I', cII:'מגע II', cG:'אמצע', cIII:'מגע III', cIV:'מגע IV',
+  dur:'משך', sep:'מרחק מזערי ממרכז השמש', sizeRatio:'קוטר זוויתי',
+  ofSun:'מקוטר השמש', series:'סדרה', seriesNote:'חוזרת כל 243 שנה',
+  sunspot:'כתם שמש', earthRef:'כדור הארץ, לקנה מידה', north:'צפון', east:'מזרח', west:'מערב',
+  magInvisible:'בלתי נראה עד מגע I', magTitle:'זכוכית מגדלת ×8',
+  blackDrop:'«הטיפה השחורה»', aureole:'טבעת האטמוספרה של נוגה',
+  utc:'זמן עולמי (UT)',
+  nextCardTitle:'המעברים הבאים',
+  nextCardBody:'<b>כוכב חמה:</b> 13 בנובמבר 2032 — נראה גם מישראל.<br><b>נוגה:</b> 11 בדצמבר 2117 — איש מאיתנו לא יראה מעבר נוגה נוסף. מי שצפה ב-2004 או 2012 זכה למחזה של פעם בחיים.',
+  notes:{
+   '1631-12-07':'המעבר המחושב הראשון (קפלר חזה אותו) — אבל הוא נראה רק מאמריקה, ואיש לא צפה בו. שימו לב כמה הוא משיק לשפה!',
+   '1639-12-04':'המעבר הראשון שנצפה אי פעם: ג׳רמיה הורוקס, בן 20, תיקן את חיזויי קפלר וצפה בו מכפר באנגליה.',
+   '1761-06-06':'מבצע מדעי בינלאומי ראשון בהיסטוריה — עשרות משלחות. לומונוסוב גילה את האטמוספרה של נוגה.',
+   '1769-06-03':'מסעו של קפטן קוק לטהיטי. מהתצפיות חושב לראשונה מרחק מדויק לשמש.',
+   '1874-12-09':'עידן הצילום — מאות לוחות צילום מהמשלחות.',
+   '1882-12-06':'המעבר הנצפה האחרון של המאה ה-19; הפרלקסה שחושבה — 8.79″ — קרובה להפליא לערך המודרני.',
+   '2004-06-08':'המעבר הראשון מאז 1882 — נראה בשלמותו מישראל.',
+   '2012-06-06':'האחרון בחיינו. שודר בשידור חי מכל העולם, נחקר גם כ«מעבדת אימון» לגילוי כוכבי לכת מחוץ למערכת השמש.',
+   '2117-12-11':'המעבר הבא של נוגה. שמרו את התאריך לנינים.',
+   '2019-11-11':'מעבר כמעט מרכזי — כוכב חמה חלף 76″ בלבד ממרכז הדיסקה.',
+   '2032-11-13':'המעבר הבא של כוכב חמה — נראה מישראל (אחר הצהריים).',
+   '2039-11-07':'מעבר משיק וקצר — פחות משלוש שעות.'},
+  s2Title:'② למה מעברי נוגה כל כך נדירים?',
+  s2Intro:'נוגה עוברת בינינו ובין השמש (התקבצות תחתונה) כל 584 ימים — אבל כמעט תמיד היא חולפת מעל השמש או מתחתיה, כי מסלולה נטוי ב-3.4° ביחס למישור המילקה. מעבר מתרחש רק כשההתקבצות התחתונה נופלת בדיוק כשנוגה חוצה את מישור המילקה — על «קו הצמתים». כדור הארץ נמצא בכיוון הזה רק פעמיים בשנה: בתחילת יוני ובתחילת דצמבר. ולכן כל מעברי נוגה בהיסטוריה אירעו ביוני או בדצמבר!',
+  pVen:'נוגה', pMer:'כוכב חמה',
+  nextIC:'⏭ להתקבצות הבאה',
+  ecliptic:'מישור המילקה', nodeLine:'קו הצמתים', ascNode:'צומת עולה ☊', descNode:'צומת יורד ☋',
+  aboveP:'מעל המישור', belowP:'מתחת למישור', earth:'הארץ', sun:'השמש',
+  tiltNote:'הנטייה מוגדלת פי 6 לשם המחשה',
+  icWait:'ממתינים להתקבצות התחתונה הבאה…',
+  icMiss:(p,b)=>`התקבצות תחתונה: ${p} חולפת ${LRM+Math.abs(b).toFixed(1)}° ${b>0?'מעל':'מתחת ל'}שמש — אין מעבר`,
+  icHit:(p)=>`✨ מעבר! ${p} חוצה את דיסקת השמש ✨`,
+  year:'שנה',
+  missTitle:'כל ההתקבצויות התחתונות — והפעמים הנדירות שבהן יש מעבר',
+  missIntroV:'כל נקודה = התקבצות תחתונה אחת של נוגה (כל 584 ימים). הגובה = כמה רחוק מעל/מתחת לשמש היא חלפה — עד כמעט 9°, פי 33 מרדיוס השמש! רק נקודות בתוך הפס הצר פוגשות את הדיסקה. לחצו על נקודה כדי לקפוץ אליה.',
+  missIntroM:'כל נקודה = התקבצות תחתונה אחת של כוכב חמה (כל 116 ימים — ולכן יש הרבה יותר הזדמנויות). הפיזור קטן יותר (עד ‎±4.5°), ולכן הפגיעות תכופות יותר: 14 מעברים במאה ה-21. לחצו על נקודה כדי לקפוץ אליה.',
+  missBand:'רוחב דיסקת השמש', missMax:(v)=>`טווח ההחטאה: עד ${LRM}±${v}°`,
+  transitPt:'מעבר!',
+  pairTitle:'הזוג של 8 השנים',
+  pairCard:'<b>למה זוגות?</b> 5 מחזורי התקבצות של נוגה (5 × 583.9 ימים) = 8 שנים פחות יומיים בלבד. לכן 8 שנים אחרי מעבר, נוגה חוזרת כמעט לאותה נקודה — אבל «כמעט»: היומיים החסרים מזיזים את המסלול בכ-20 דקות קשת. ב-2004 עברה נוגה בחצי הדרומי, ב-2012 בחצי הצפוני — ובניסיון השלישי, ביוני 2020, היא כבר החטיאה את הדיסקה ב-0.5°. עכשיו ממתינים 105 שנים, עד שההתקבצות תיפול שוב על קו הצמתים — הפעם בצומת השני (דצמבר 2117). כך נוצר המחזור המוזר: 8, 121½, 8, 105½ שנים.',
+  s3Title:'③ ציר הזמן — 660 שנים של מעברים',
+  s3Intro:'כל הסימנים — תאריכים אמיתיים מקטלוג נאס״א. לחצו על כל מעבר כדי לצפות בו בחלק ①.',
+  s3Hook:'<b>12 מעברי נוגה בלבד ב-660 שנה</b> — לעומת 89 של כוכב חמה. כל מי שחי היום וראה את מעבר 2004 או 2012 — ראה את האחרונים עד 2117. לעומת זאת, מעבר כוכב חמה הבא ממש מעבר לפינה: נובמבר 2032.',
+  lifeSpan:'אנחנו כאן',
+  vLane:'נוגה', mLane:'כוכב חמה', mayT:'מעברי מאי', novT:'מעברי נובמבר',
+  yrs:'שנים', now:'2026',
+  s4Title:'④ איך מעברים מדדו את מערכת השמש',
+  s4Intro:'עד המאה ה-18 ידעו האסטרונומים את היחסים בין מרחקי כוכבי הלכת (מחוקי קפלר) — אבל אף אחד לא ידע את המרחקים עצמם. אדמונד האלי הבין ב-1716: שני צופים בקצוות כדור הארץ יראו את נוגה חוצה את השמש על שני מסלולים מעט שונים. מדידת הפרש הזמנים בין המסלולים נותנת את זווית ההיסט — וממנה, בעזרת גודל כדור הארץ הידוע, את המרחק לשמש: היחידה האסטרונומית. גררו את הצופים וראו את השיטה פועלת (על נתוני המעבר האמיתי של 1769):',
+  cook:'תצפית 1769: טהיטי ↔ לפלנד', pole:'קו המשווה ↔ הקוטב',
+  dragHint:'גררו את שני הצופים על פני כדור הארץ',
+  obsA:'צופה א', obsB:'צופה ב', lat:'קו רוחב',
+  halZoom:'הגדלה ×14 של שני המסלולים',
+  chordSep:'היסט בין המסלולים', durDiff:'הפרש משך המעבר', baseline:'מרחק צפון–דרום בין הצופים',
+  halResult:(dt)=>`מהפרש של ${LRM+dt} דקות, בשיטת האלי, חילצו האסטרונומים את פרלקסת השמש (8.79″) — ומכאן: <span class="bignum">מרחק השמש ≈ 149,600,000 ק״מ</span>`,
+  earthBig:'כדור הארץ (מוגדל)', venusPt:'נוגה', minutes:'דקות',
+  hist:[
+   {h:'1639 — הצעיר שראה ראשון', p:'ג׳רמיה הורוקס האנגלי, בן 20, גילה טעות בלוחות של קפלר וחישב שנוגה תעבור על פני השמש ב-4 בדצמבר. הוא הקרין את דמות השמש דרך טלסקופ על דף נייר — וראה, ראשון בהיסטוריה, כוכב לכת על רקע השמש. הוא מת שנתיים אחר כך, בן 22.'},
+   {h:'1716 — הרעיון של האלי', p:'אדמונד האלי (זה של השביט) פרסם קריאה נרגשת לדור הבא: מִדדו את מעברי 1761 ו-1769 מנקודות מרוחקות על פני כדור הארץ, ותקבלו את המרחק לשמש. הוא ידע שלא יזכה לראות זאת — והדור הבא נענה.'},
+   {h:'1761 — מדע עולמי ראשון', p:'עשרות משלחות מכל אירופה יצאו לסיביר, לדרום אפריקה ולהודו — שיתוף הפעולה המדעי הבינלאומי הראשון בהיסטוריה, בעיצומה של מלחמה עולמית. מיכאיל לומונוסוב הבחין בטבעת אור סביב נוגה בכניסתה — וגילה שיש לה אטמוספרה.'},
+   {h:'1769 — קוק וטהיטי; הטרגדיה של לה-ז׳נטיי', p:'קפטן ג׳יימס קוק הפליג לטהיטי במיוחד לצורך התצפית. ואילו הצרפתי גיום לה-ז׳נטיי הפליג להודו ב-1760, החמיץ את מעבר 1761 בגלל הים, המתין שמונה שנים למעבר 1769 — וביום המעבר השמים התכסו בעננים. כששב הביתה אחרי 11 שנה, גילה שהוכרז כמת ורכושו חולק.'},
+   {h:'1874/1882 — צילום, ותשובה', p:'במעברי המאה ה-19 כבר יצאו המשלחות עם מצלמות. מעיבוד אלפי מדידות התקבלה פרלקסת שמש של 8.79 שניות קשת — מרחק של כ-149.7 מיליון ק״מ. הערך המודרני: 149,597,871 ק״מ. שיטת האלי ניצחה.'},
+   {h:'«הטיפה השחורה» — האויב הקטן', p:'בדיוק ברגעי המגע הפנימיים נראה כאילו טיפה שחורה מחברת את נוגה לשפת השמש — תעתוע של טשטוש אופטי וההחשכה בשפת הדיסקה. הטיפה מרחה את רגעי המגע בעשרות שניות והגבילה את דיוק השיטה. כיום המרחק לשמש נמדד במכ״ם — אבל את הדרך פתחו המעברים.'}],
+  attr:'גדי איידלהייט — הבט נא השמיימה', foot:'GitHub — קוד ותוכן נלווה',
+  crossNote:'עוד על כוכבי הלכת הפנימיים: <a href="venus-mercury-phases.html">מופעי נוגה וכוכב חמה</a> · <a href="../retrogrademotion/retrograde-inner-planet.html">התנועה האחורית של כוכב לכת פנימי</a>',
+  monthNames:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+},
+en: {
+  dir:'ltr', lang:'en',
+  title:'Transits Across the Sun — Mercury & Venus',
+  sub:'Sometimes you can watch an entire planet — a small black dot — slowly cross the face of the Sun. Every date on this page is real.',
+  themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode', langBtn:'🌐 עברית',
+  nav1:'① The transit', nav2:'② Why so rare?', nav3:'③ Timeline', nav4:'④ Measuring the Solar System',
+  warn:'⚠️ NEVER look at the Sun without a dedicated solar filter — not with the eye, binoculars or a telescope. One unprotected glance can cause permanent eye damage.',
+  intro:'A transit is a miniature solar eclipse: an inferior planet — Mercury or Venus — passes exactly between us and the Sun, appearing as a small black disc gliding across it for hours. Only the two inner planets can do this. Mercury transits happen 13–14 times per century; Venus transits are among the rarest predictable sights in the sky — pairs 8 years apart, separated by waits of over a century.',
+  s1Title:'① The transit itself — a telescope view (with a filter!)',
+  s1Note:'The Sun with ecliptic north up and east to the left. The dashed line is the real track of the selected transit; ticks I–IV are the four contacts. Drag the planet along its track. The magnifier shows the interesting moments — before contact I the planet is simply invisible!',
+  play:'▶ Play', pause:'⏸ Pause', speed:'Speed', timeLbl:'Time',
+  selMer:'Mercury', selVen:'Venus',
+  phase0:'Before the transit — invisible', phase1:'Ingress (contact I→II)', phase2:'Mid-transit',
+  phase3:'Egress (contact III→IV)', phase4:'Transit over',
+  cI:'Contact I', cII:'Contact II', cG:'Greatest', cIII:'Contact III', cIV:'Contact IV',
+  dur:'Duration', sep:'Least distance from Sun center', sizeRatio:'Angular diameter',
+  ofSun:'of the Sun’s diameter', series:'Series', seriesNote:'repeats every 243 years',
+  sunspot:'sunspot', earthRef:'Earth, for scale', north:'North', east:'East', west:'West',
+  magInvisible:'invisible until contact I', magTitle:'Magnifier ×8',
+  blackDrop:'the “black drop”', aureole:'Venus’s atmosphere ring',
+  utc:'Universal Time (UT)',
+  nextCardTitle:'Upcoming transits',
+  nextCardBody:'<b>Mercury:</b> November 13, 2032 — visible from Israel too.<br><b>Venus:</b> December 11, 2117 — none of us will see another Venus transit. Anyone who watched 2004 or 2012 saw a once-in-a-lifetime event.',
+  notes:{
+   '1631-12-07':'The first predicted transit (by Kepler) — but it was only visible from the Americas and nobody observed it. Note how grazing it is!',
+   '1639-12-04':'The first transit ever observed: Jeremiah Horrocks, age 20, corrected Kepler’s tables and watched it from an English village.',
+   '1761-06-06':'History’s first international scientific campaign — dozens of expeditions. Lomonosov discovered Venus’s atmosphere.',
+   '1769-06-03':'Captain Cook’s voyage to Tahiti. These observations yielded the first accurate Sun distance.',
+   '1874-12-09':'The photography era — hundreds of photographic plates from the expeditions.',
+   '1882-12-06':'The last observed transit of the 19th century; the derived parallax — 8.79″ — is astonishingly close to the modern value.',
+   '2004-06-08':'The first transit since 1882 — fully visible from Israel.',
+   '2012-06-06':'The last of our lifetime. Broadcast live worldwide, and used as a training lab for detecting exoplanets.',
+   '2117-12-11':'The next Venus transit. Save the date for your great-grandchildren.',
+   '2019-11-11':'A nearly central transit — Mercury passed only 76″ from the disc center.',
+   '2032-11-13':'The next Mercury transit — visible from Israel (afternoon).',
+   '2039-11-07':'A short, grazing transit — under three hours.'},
+  s2Title:'② Why are Venus transits so rare?',
+  s2Intro:'Venus passes between us and the Sun (inferior conjunction) every 584 days — but it almost always passes above or below the Sun, because its orbit is tilted 3.4° to the ecliptic. A transit happens only when inferior conjunction falls exactly as Venus crosses the ecliptic plane — on the “line of nodes”. Earth lies in that direction just twice a year: in early June and early December. That is why every Venus transit in history occurred in June or December!',
+  pVen:'Venus', pMer:'Mercury',
+  nextIC:'⏭ Next inferior conjunction',
+  ecliptic:'ecliptic plane', nodeLine:'line of nodes', ascNode:'ascending node ☊', descNode:'descending node ☋',
+  aboveP:'above the plane', belowP:'below the plane', earth:'Earth', sun:'Sun',
+  tiltNote:'tilt exaggerated ×6 for clarity',
+  icWait:'Waiting for the next inferior conjunction…',
+  icMiss:(p,b)=>`Inferior conjunction: ${p} passes ${Math.abs(b).toFixed(1)}° ${b>0?'above':'below'} the Sun — no transit`,
+  icHit:(p)=>`✨ Transit! ${p} crosses the Sun’s disc ✨`,
+  year:'Year',
+  missTitle:'Every inferior conjunction — and the rare ones that transit',
+  missIntroV:'Each dot = one inferior conjunction of Venus (every 584 days). Height = how far above/below the Sun it passed — up to almost 9°, 33 Sun radii! Only dots inside the narrow band meet the disc. Click a dot to jump to it.',
+  missIntroM:'Each dot = one inferior conjunction of Mercury (every 116 days — many more chances). The spread is smaller (up to ±4.5°), so hits are more frequent: 14 transits in the 21st century. Click a dot to jump to it.',
+  missBand:'width of the Sun’s disc', missMax:(v)=>`miss range: up to ±${v}°`,
+  transitPt:'transit!',
+  pairTitle:'The 8-year pair',
+  pairCard:'<b>Why pairs?</b> 5 synodic periods of Venus (5 × 583.9 days) = 8 years minus just two days. So 8 years after a transit, Venus returns to almost the same spot — but only almost: those missing two days shift the track by about 20 arcminutes. In 2004 Venus crossed the southern half, in 2012 the northern half — and on the third try, in June 2020, it missed the disc by 0.5°. Now we wait 105 years until conjunction lands on the node line again — at the other node this time (December 2117). Hence the strange rhythm: 8, 121½, 8, 105½ years.',
+  s3Title:'③ Timeline — 660 years of transits',
+  s3Intro:'Every marker is a real date from the NASA catalog. Click any transit to watch it in section ①.',
+  s3Hook:'<b>Only 12 Venus transits in 660 years</b> — versus 89 for Mercury. Everyone alive today who saw 2004 or 2012 saw the last ones before 2117. The next Mercury transit, though, is just around the corner: November 2032.',
+  lifeSpan:'we are here',
+  vLane:'Venus', mLane:'Mercury', mayT:'May transits', novT:'November transits',
+  yrs:'years', now:'2026',
+  s4Title:'④ How transits measured the Solar System',
+  s4Intro:'Until the 18th century astronomers knew the ratios of planetary distances (from Kepler’s laws) — but nobody knew the distances themselves. Edmond Halley realized in 1716: two observers at opposite ends of the Earth would see Venus cross the Sun along two slightly different tracks. Timing the difference between the tracks gives the shift angle — and from it, using Earth’s known size, the distance to the Sun: the Astronomical Unit. Drag the observers and watch the method work (using the real 1769 transit geometry):',
+  cook:'The 1769 campaign: Tahiti ↔ Lapland', pole:'Equator ↔ pole',
+  dragHint:'Drag the two observers on the Earth',
+  obsA:'Observer A', obsB:'Observer B', lat:'latitude',
+  halZoom:'the two tracks, magnified ×14',
+  chordSep:'Track separation', durDiff:'Duration difference', baseline:'North–south observer baseline',
+  halResult:(dt)=>`From a difference of ${dt} minutes, Halley’s method let astronomers extract the solar parallax (8.79″) — and so: <span class="bignum">Sun distance ≈ 149,600,000 km</span>`,
+  earthBig:'Earth (enlarged)', venusPt:'Venus', minutes:'min',
+  hist:[
+   {h:'1639 — the youth who saw it first', p:'England’s Jeremiah Horrocks, age 20, found an error in Kepler’s tables and computed that Venus would cross the Sun on December 4. He projected the Sun’s image through a telescope onto paper — and became the first human to see a planet against the Sun. He died two years later, aged 22.'},
+   {h:'1716 — Halley’s idea', p:'Edmond Halley (of comet fame) published a passionate appeal to the next generation: measure the transits of 1761 and 1769 from distant points on Earth, and you will obtain the Sun’s distance. He knew he would not live to see it — and the next generation answered.'},
+   {h:'1761 — the first global science', p:'Dozens of expeditions from all over Europe set out for Siberia, South Africa and India — history’s first international scientific collaboration, in the middle of a world war. Mikhail Lomonosov noticed a ring of light around Venus at ingress — and discovered its atmosphere.'},
+   {h:'1769 — Cook and Tahiti; Le Gentil’s tragedy', p:'Captain James Cook sailed to Tahiti specifically for the observation. Meanwhile Frenchman Guillaume Le Gentil sailed for India in 1760, missed the 1761 transit stuck at sea, waited eight years for 1769 — and on transit day the sky clouded over. Returning home after 11 years, he found he had been declared dead and his property divided.'},
+   {h:'1874/1882 — photography, and an answer', p:'The 19th-century expeditions carried cameras. Processing thousands of measurements yielded a solar parallax of 8.79 arcseconds — about 149.7 million km. The modern value: 149,597,871 km. Halley’s method won.'},
+   {h:'The “black drop” — the little enemy', p:'Right at the internal contacts, a black droplet seems to connect Venus to the Sun’s edge — an artifact of optical blurring and limb darkening. It smeared the contact moments by tens of seconds and limited the method’s accuracy. Today the Sun’s distance is measured by radar — but transits opened the way.'}],
+  attr:'Gadi Eidelheit — Look Toward Heaven', foot:'GitHub — code & companion material',
+  crossNote:'More on the inner planets: <a href="venus-mercury-phases.html">Phases of Venus & Mercury</a> · <a href="../retrogrademotion/retrograde-inner-planet.html">Retrograde motion of an inner planet</a>',
+  monthNames:['January','February','March','April','May','June','July','August','September','October','November','December'],
+},
+};
+let currentLang='he';
+const byId=id=>document.getElementById(id);
+const t=()=>T[currentLang];
+
+/* ============================ CANVAS / THEME ============================= */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+const CANVAS_IDS=['cvDisc','cvOrr','cvMiss','cvPair','cvTime','cvHal'];
+const isDark=()=>document.body.classList.contains('dark');
+function pal(){
+  return isDark() ?
+   { bg:'#080b12', ink:'#e8e4da', dim:'#9aa3b5', grid:'#2a3348', accent:'#f0a83c',
+     gold:'#f0a83c', cyan:'#4cc3dd', red:'#e4604e', green:'#6fce77',
+     sun0:'#fff8dc', sun1:'#f7c24b', sun2:'#e08a28', rim:'#a35414' } :
+   { bg:'#fdfaf2', ink:'#1e2430', dim:'#5a5648', grid:'#d8cfba', accent:'#b3541e',
+     gold:'#b3541e', cyan:'#0e7490', red:'#c0392b', green:'#1e8449',
+     sun0:'#fff3c4', sun1:'#f5b93a', sun2:'#dd8420', rim:'#a35414' };
+}
+function toggleTheme(){ document.body.classList.toggle('dark'); applyLang(currentLang); }
+function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
+function jump(id){ byId(id).scrollIntoView({behavior:'smooth'}); }
+
+/* ==================== KEPLER MODEL (section ② engine) ====================
+   JPL approximate elements (J2000 + per-century rates). Same code validated
+   in Python against the Espenak catalog: exactly 12 Venus transits 1600-2260,
+   exactly 14 Mercury transits in the 21st century. */
+const EL={
+ mercury:[0.38709927,0.20563593,1.906e-5,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
+ venus:[0.72333566,0.00677672,-4.107e-5,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
+ earth:[1.00000261,0.01671123,-4.392e-5,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0]};
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const PRAD={mercury:2439.7, venus:6051.8};                 // km
+function helio(p,Tc){
+  const [a,e0,ed,i0,id_,L0,Ld,w0,wd,O0,Od]=EL[p];
+  const e=e0+ed*Tc, inc=(i0+id_*Tc)*D2R, L=L0+Ld*Tc, peri=w0+wd*Tc, Om=O0+Od*Tc;
+  let M=((L-peri)%360)*D2R, E=M+e*Math.sin(M);
+  for(let k=0;k<8;k++) E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const xv=a*(Math.cos(E)-e), yv=a*Math.sqrt(1-e*e)*Math.sin(E);
+  const v=Math.atan2(yv,xv), r=Math.hypot(xv,yv), u=v+(peri-Om)*D2R, Or=Om*D2R;
+  return [ r*(Math.cos(Or)*Math.cos(u)-Math.sin(Or)*Math.sin(u)*Math.cos(inc)),
+           r*(Math.sin(Or)*Math.cos(u)+Math.cos(Or)*Math.sin(u)*Math.cos(inc)),
+           r*Math.sin(u)*Math.sin(inc) ];
+}
+function geoState(p,Tc){
+  const g=helio(p,Tc), E=helio('earth',Tc);
+  const dx=g[0]-E[0], dy=g[1]-E[1], dz=g[2]-E[2];
+  const lam=Math.atan2(dy,dx)*R2D, beta=Math.atan2(dz,Math.hypot(dx,dy))*R2D;
+  const dist=Math.hypot(dx,dy,dz), sunD=Math.hypot(E[0],E[1],E[2]);
+  const sunLam=Math.atan2(-E[1],-E[0])*R2D;
+  return {lam,beta,dist,sunD,sunLam};
+}
+const wrap180=x=>((x+180)%360+360)%360-180;
+function dlam(p,Tc){ const s=geoState(p,Tc); return wrap180(s.lam-s.sunLam); }
+// Find all inferior conjunctions in [y0,y1]; returns {Tc, yr, beta, lim, hit}
+function findICs(p,y0,y1){
+  const step=(p==='venus'?5:2)/36525; let Tc=(y0-2000)*0.01; const T1=(y1-2000)*0.01;
+  const out=[]; let prev=dlam(p,Tc);
+  while(Tc<T1){
+    const Tn=Tc+step, cur=dlam(p,Tn);
+    if(prev>0&&cur<0&&(prev-cur)<90){
+      let a=Tc,b=Tn;
+      for(let k=0;k<40;k++){ const m=(a+b)/2; if(dlam(p,m)>0)a=m; else b=m; }
+      const m=(a+b)/2, s=geoState(p,m);
+      if(s.dist<s.sunD){
+        const lim=(959.63/s.sunD + PRAD[p]/(s.dist*1.496e8)*R2D*3600)/3600;
+        out.push({Tc:m, yr:2000+m*100, beta:s.beta, lim, hit:Math.abs(s.beta)<lim});
+      }
+    }
+    prev=cur; Tc=Tn;
+  }
+  return out;
+}
+const ICS={ venus:findICs('venus',1985,2135), mercury:findICs('mercury',2000,2100) };
+
+/* ============================ SECTION ① STATE ============================ */
+const ALL_TR=[...TRV.map(r=>({r,pl:'venus'})), ...TRM.map(r=>({r,pl:'mercury'}))]
+  .sort((A,B)=>A.r[0]<B.r[0]?-1:1);
+let trIdx=ALL_TR.findIndex(o=>o.r[0]==='2012-06-06');
+let s1h=-4.2, s1play=false, s1speed=0.5;                // hours from greatest transit
+function cur(){ return ALL_TR[trIdx]; }
+function hRange(){ const r=cur().r; return [r[6]-0.75, r[7]+0.75]; }
+function fmtDate(iso){
+  const [y,m,d]=iso.split('-').map(Number); const r=cur().r;
+  // if contact I clock-time is later than greatest's, ingress began the previous day
+  const cross=parseHM(r[1])>parseHM(r[3]);
+  const dd=cross?(d-1)+'–'+d:d;
+  return currentLang==='he' ? `${dd} ב${t().monthNames[m-1]} ${y}` : `${t().monthNames[m-1]} ${dd}, ${y}`;
+}
+function parseHM(s){ const[h,m]=s.split(':').map(Number); return h+m/60; }
+function contactH(i){ // hours of contact i (1..5 = I,II,G,III,IV) relative to greatest
+  const r=cur().r;
+  if(i===1)return r[6]; if(i===5)return r[7]; if(i===3)return 0;
+  const g=parseHM(r[3]); let d=parseHM(r[i===2?2:4])-g;
+  if(d>12)d-=24; if(d<-12)d+=24; return d;
+}
+function trackPos(h){ // quadratic Lagrange through (dI,pI),(0,pG),(dIV,pIV) — arcsec
+  const r=cur().r, a=r[6], b=r[7];
+  const lA=h*(h-b)/(a*(a-b)), lG=(h-a)*(h-b)/(a*b*-1)*-1, lB=h*(h-a)/(b*(b-a));
+  const lg=(h-a)*(h-b)/((0-a)*(0-b));
+  return { x:r[8]*lA+r[10]*lg+r[12]*lB, y:r[9]*lA+r[11]*lg+r[13]*lB };
+}
+function selTransit(i){ trIdx=+i; s1h=hRange()[0]; s1play=true; refreshS1UI(); }
+function stepTransit(d){ trIdx=(trIdx+d+ALL_TR.length)%ALL_TR.length; s1h=hRange()[0]; refreshS1UI(); }
+function togglePlay1(){ s1play=!s1play; if(s1play&&s1h>=hRange()[1]) s1h=hRange()[0]; syncPlayBtns(); }
+function syncPlayBtns(){
+  byId('playBtn1').textContent=s1play?t().pause:t().play;
+  byId('playBtn2').textContent=s2play?t().pause:t().play;
+}
+byId('spd1').addEventListener('input',e=>{ s1speed=Math.pow(10,e.target.value/50-1); }); // 0.1–10 h/s
+byId('timeSl').addEventListener('input',e=>{
+  const[h0,h1]=hRange(); s1h=h0+(h1-h0)*e.target.value/1000; s1play=false; syncPlayBtns();
+});
+
+/* ============================ SECTION ② STATE ============================ */
+let mPlanet='venus', s2play=false, s2speed=120, dJ2000=2100;  // days since J2000 (~2005.75)
+byId('spd2').addEventListener('input',e=>{ s2speed=20*Math.pow(25,e.target.value/100); }); // 20–500 d/s
+function setModelPlanet(p){
+  mPlanet=p;
+  byId('pVen').classList.toggle('on',p==='venus');
+  byId('pMer').classList.toggle('on',p==='mercury');
+  byId('missIntro').textContent = p==='venus'?t().missIntroV:t().missIntroM;
+  const ics=ICS[p]; if(dJ2000/365.25+2000 < ics[0].yr || dJ2000/365.25+2000 > ics[ics.length-1].yr) dJ2000=2100;
+}
+function togglePlay2(){ s2play=!s2play; syncPlayBtns(); }
+function nearestIC(){
+  const ics=ICS[mPlanet]; let best=null,bd=1e9;
+  for(const ic of ics){ const d=Math.abs(ic.Tc*36525-dJ2000); if(d<bd){bd=d;best=ic;} }
+  return {ic:best, dd:bd};
+}
+function jumpNextIC(){
+  const ics=ICS[mPlanet];
+  const nxt=ics.find(ic=>ic.Tc*36525 > dJ2000+6);
+  if(nxt){ dJ2000=nxt.Tc*36525-30; s2play=true; syncPlayBtns(); }
+}
+
+/* ============================ SECTION ④ STATE ============================ */
+let latA=70, latB=-17.5, halDrag=null;                    // observer latitudes (deg)
+function halPreset(a,b){ latA=a; latB=b; }
+// real 1769 chord geometry (row TRV[3]): y=+602.8″N, Re=sunSD+plSD, half-duration 3.167h
+const HAL={ y:602.8, Re:945.3+28.87, halfDur:3.167 };
+function halCalc(){
+  const s=22.6;                                           // arcsec chord shift per Earth-radius of baseline
+  const shA=-s*Math.sin(latA*D2R), shB=-s*Math.sin(latB*D2R);
+  const dSep=Math.abs(shA-shB);
+  const L=Math.sqrt(HAL.Re*HAL.Re-HAL.y*HAL.y);
+  const dT=2*HAL.y*dSep*HAL.halfDur/(L*L)*60;             // minutes
+  const base=6371*Math.abs(Math.sin(latA*D2R)-Math.sin(latB*D2R));
+  return {shA,shB,dSep,dT,base};
+}
+
+/* ================================ DRAWING ================================ */
+function label(ctx,txt,x,y,size,color,align){
+  ctx.font=size+'px "Segoe UI", Arial, sans-serif'; ctx.fillStyle=color;
+  ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillText(txt,x,y);
+}
+function drawSunDisc(ctx,cx,cy,R,P){
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  g.addColorStop(0,P.sun0); g.addColorStop(0.72,P.sun1); g.addColorStop(0.95,P.sun2); g.addColorStop(1,P.rim);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill();
+}
+/* -------- ① Sun-disc transit view -------- */
+function drawDisc(){
+  const cv=byId('cvDisc'); if(!cv.dataset.lw)return;
+  const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/860;
+  const fs=n=>Math.max(15,Math.round(n*k));
+  ctx.clearRect(0,0,W,H);
+  const o=cur(), r=o.r, sunSD=r[14], plSD=r[15];
+  const cx=W*0.52, cy=H*0.52, R=Math.min(W,H)*0.435, s=R/sunSD;
+  const SX=x=>cx-x*s, SY=y=>cy-y*s;                       // east left, north up
+  drawSunDisc(ctx,cx,cy,R,P);
+  // sunspot group + Earth-size reference (fixed spot for scale feeling)
+  const spx=cx-0.38*R, spy=cy+0.22*R;
+  ctx.fillStyle='rgba(90,50,10,.55)';
+  ctx.beginPath(); ctx.ellipse(spx,spy,22*s+3,13*s+2,0.3,0,7); ctx.fill();
+  ctx.fillStyle='rgba(30,15,5,.9)';
+  ctx.beginPath(); ctx.arc(spx-6*s,spy,7*s+1,0,7); ctx.arc(spx+9*s,spy+3*s,4.5*s+1,0,7); ctx.fill();
+  const ex=cx+0.34*R, ey=cy+0.30*R;
+  ctx.fillStyle='rgba(40,90,150,.85)'; ctx.beginPath(); ctx.arc(ex,ey,Math.max(2,8.8*s),0,7); ctx.fill();
+  if(k>=0.5){                                             // scale labels crowd the small disc on phones
+    label(ctx,t().sunspot,spx,spy+30*s+14,fs(15),'rgba(60,30,8,.85)');
+    label(ctx,t().earthRef,ex,ey+Math.max(2,8.8*s)+14,fs(15),'rgba(35,60,90,.9)');
+  }
+  // track (dashed) + contacts
+  ctx.setLineDash([6*k,5*k]); ctx.strokeStyle=P.dim; ctx.lineWidth=1.4;
+  ctx.beginPath();
+  const [h0,h1]=hRange();
+  for(let i=0;i<=80;i++){ const p=trackPos(h0+(h1-h0)*i/80); i?ctx.lineTo(SX(p.x),SY(p.y)):ctx.moveTo(SX(p.x),SY(p.y)); }
+  ctx.stroke(); ctx.setLineDash([]);
+  const cNames=[t().cI,t().cII,'',t().cIII,t().cIV];
+  ctx.direction='ltr';
+  for(let i=1;i<=5;i++){
+    if(i===3)continue;
+    const p=trackPos(contactH(i));
+    ctx.fillStyle=P.cyan; ctx.beginPath(); ctx.arc(SX(p.x),SY(p.y),3.2*k,0,7); ctx.fill();
+    const flip=(i===2||i===4)?-1:1;                       // II/III opposite side: avoids overlap on short tracks
+    label(ctx,['I','II','','III','IV'][i-1],SX(p.x),SY(p.y)+(p.y>0?-14:14)*k*flip,fs(15),P.cyan);
+  }
+  // motion arrow (planet travels east→west = left→right on screen)
+  const pa=trackPos(h0), pb=trackPos(h0+0.6);
+  const ax=SX(pa.x), ay=SY(pa.y), bx=SX(pb.x), by=SY(pb.y), ang=Math.atan2(by-ay,bx-ax);
+  ctx.strokeStyle=P.dim; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax+26*k*Math.cos(ang),ay+26*k*Math.sin(ang)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax+26*k*Math.cos(ang),ay+26*k*Math.sin(ang));
+  ctx.lineTo(ax+18*k*Math.cos(ang-0.4),ay+18*k*Math.sin(ang-0.4));
+  ctx.lineTo(ax+18*k*Math.cos(ang+0.4),ay+18*k*Math.sin(ang+0.4)); ctx.closePath(); ctx.fillStyle=P.dim; ctx.fill();
+  // planet
+  const pp=trackPos(s1h), px=SX(pp.x), py=SY(pp.y), pr=Math.max(1.4,plSD*s);
+  const dC=Math.hypot(pp.x,pp.y), inside=dC<sunSD-plSD, outside=dC>sunSD+plSD;
+  if(outside){ // invisible ghost
+    ctx.setLineDash([3,3]); ctx.strokeStyle=P.dim; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(px,py,Math.max(3,pr),0,7); ctx.stroke(); ctx.setLineDash([]);
+  } else {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip();
+    ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(px,py,pr,0,7); ctx.fill();
+    ctx.restore();
+  }
+  // compass + phase + clock — compact corner layout on narrow canvases
+  const narrow=k<0.5;
+  if(!narrow) label(ctx,t().north+' ↑',18*k,26*k,fs(16),P.dim,'left');
+  label(ctx,t().east,18*k,cy+(narrow?16:0),fs(16),P.dim,'left');
+  label(ctx,t().west,W-18*k,cy+(narrow?16:0),fs(16),P.dim,'right');
+  const clk=hToClock(s1h);
+  ctx.direction='ltr';
+  if(narrow) label(ctx,clk+' UT',10,H-14,fs(17),P.accent,'left');
+  else label(ctx,clk+' UT',cx,H-Math.max(20,24*k),fs(19),P.accent);
+  const ph=phaseOf(dC,sunSD,plSD);
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+  if(narrow) label(ctx,ph,10,28,fs(15),P.ink,'left');
+  else label(ctx,ph,cx,Math.max(22,26*k),fs(17),P.ink);
+  drawMagnifier(ctx,W,H,k,P,{px,py,pp,pr,cx,cy,R,s,sunSD,plSD,dC,outside,inside});
+}
+function phaseOf(dC,sunSD,plSD){
+  if(dC>sunSD+plSD) return s1h<0?t().phase0:t().phase4;
+  if(dC>sunSD-plSD) return s1h<0?t().phase1:t().phase3;
+  return t().phase2;
+}
+function hToClock(h){
+  const r=cur().r, g=parseHM(r[3]); let x=(g+h)%24; if(x<0)x+=24;
+  const hh=Math.floor(x), mm=Math.floor((x-hh)*60);
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function drawMagnifier(ctx,W,H,k,P,st){
+  const mr=Math.max(k<0.5?46:64,88*k), mx=W-mr-14*k, my=mr+14*k, zoom=cur().pl==='venus'?4:9;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.clip();
+  ctx.fillStyle=P.bg; ctx.fillRect(mx-mr,my-mr,2*mr,2*mr);
+  // re-render zoomed around the planet
+  ctx.translate(mx,my); ctx.scale(zoom,zoom); ctx.translate(-st.px,-st.py);
+  drawSunDisc(ctx,st.cx,st.cy,st.R,P);
+  const pr=st.plSD*st.s;                                  // true scale radius in zoomed view
+  if(!st.outside){
+    // Venus aureole (Lomonosov) while straddling the limb
+    if(cur().pl==='venus' && !st.inside && !st.outside){
+      ctx.strokeStyle='rgba(255,240,200,.9)'; ctx.lineWidth=0.8/zoom*4;
+      ctx.beginPath(); ctx.arc(st.px,st.py,pr*1.06,0,7); ctx.stroke();
+    }
+    ctx.save(); ctx.beginPath(); ctx.arc(st.cx,st.cy,st.R,0,7); ctx.clip();
+    ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(st.px,st.py,pr,0,7); ctx.fill();
+    // black drop: near the internal contacts smear a bridge toward the limb
+    const gap=(st.sunSD-st.plSD)-st.dC;                   // >0 inside, ~0 at II/III
+    if(gap>-st.plSD*0.2 && gap<st.plSD*0.9){
+      const a=Math.atan2(st.py-st.cy,st.px-st.cx);
+      const bx=st.cx+Math.cos(a)*st.R, by=st.cy+Math.sin(a)*st.R;
+      const gr=ctx.createLinearGradient(st.px,st.py,bx,by);
+      gr.addColorStop(0,'rgba(5,5,5,.95)'); gr.addColorStop(1,'rgba(5,5,5,0)');
+      ctx.fillStyle=gr;
+      ctx.beginPath(); ctx.ellipse((st.px+bx)/2,(st.py+by)/2,pr*0.75,Math.hypot(bx-st.px,by-st.py)/2,a+Math.PI/2,0,7);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else {
+    ctx.setLineDash([1.2,1.2]); ctx.strokeStyle=P.dim; ctx.lineWidth=2/zoom;
+    ctx.beginPath(); ctx.arc(st.px,st.py,pr,0,7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+  ctx.strokeStyle=P.accent; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.stroke();
+  ctx.direction='ltr';
+  label(ctx,'×'+zoom,mx,my+mr+13*k,Math.max(15,Math.round(15*k)),P.accent);
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+  if(st.outside) label(ctx,t().magInvisible,mx,my+mr*0.62,Math.max(15,Math.round(15*k)),P.dim);
+}
+/* -------- ② tilted orrery -------- */
+function drawOrr(){
+  const cv=byId('cvOrr'); if(!cv.dataset.lw)return;
+  const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/900;
+  const fs=n=>Math.max(15,Math.round(n*k));
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H*0.5, q=0.36, ZX=6;                   // squash + z exaggeration
+  const s=Math.min(W,H*2.4)*0.30;                          // px per AU
+  const PROJ=v=>[cx+v[0]*s, cy-v[1]*s*q-v[2]*s*q*ZX];
+  const Tc=dJ2000/36525;
+  const Om=(EL[mPlanet][9]+EL[mPlanet][10]*Tc)*D2R;
+  // ecliptic plane hint: Earth-orbit ellipse
+  ctx.strokeStyle=P.grid; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.ellipse(cx,cy,s,s*q,0,0,7); ctx.stroke();
+  label(ctx,t().ecliptic,cx+s*0.74,cy+s*q*0.85,fs(15),P.dim);
+  // node line through the Sun
+  const nx=Math.cos(Om), ny=Math.sin(Om);
+  ctx.setLineDash([7*k,6*k]); ctx.strokeStyle=P.gold; ctx.lineWidth=1.6;
+  const n1=PROJ([nx*1.28,ny*1.28,0]), n2=PROJ([-nx*1.28,-ny*1.28,0]);
+  ctx.beginPath(); ctx.moveTo(n1[0],n1[1]); ctx.lineTo(n2[0],n2[1]); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx,t().nodeLine,n2[0],n2[1]+18*k,fs(15),P.gold);
+  const aP=EL[mPlanet][0];
+  const asc=PROJ([nx*aP,ny*aP,0]), des=PROJ([-nx*aP,-ny*aP,0]);
+  label(ctx,'☊',asc[0]+12*k,asc[1]-10*k,fs(17),P.cyan);
+  label(ctx,'☋',des[0]-12*k,des[1]-10*k,fs(17),P.cyan);
+  // planet orbit (above-plane half solid/bright, below dashed/dim)
+  for(const half of [1,-1]){
+    ctx.strokeStyle=half>0?P.cyan:(isDark()?'rgba(76,195,221,.35)':'rgba(14,116,144,.35)');
+    ctx.setLineDash(half>0?[]:[4,4]); ctx.lineWidth=half>0?2:1.4;
+    ctx.beginPath(); let started=false;
+    for(let i=0;i<=180;i++){
+      const u=i/180*Math.PI*2;
+      // parametric orbit in orbital plane, rotated by Om & inclination
+      const a=EL[mPlanet][0], inc=EL[mPlanet][3]*D2R;
+      const x=a*(Math.cos(Om)*Math.cos(u)-Math.sin(Om)*Math.sin(u)*Math.cos(inc));
+      const y=a*(Math.sin(Om)*Math.cos(u)+Math.cos(Om)*Math.sin(u)*Math.cos(inc));
+      const z=a*Math.sin(u)*Math.sin(inc);
+      if((z>=0)!==(half>0)){ started=false; continue; }
+      const pr=PROJ([x,y,z]);
+      started?ctx.lineTo(pr[0],pr[1]):ctx.moveTo(pr[0],pr[1]); started=true;
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // Sun
+  const su=PROJ([0,0,0]);
+  drawSunDisc(ctx,su[0],su[1],9*k,P);
+  label(ctx,t().sun,su[0],su[1]-16*k,fs(15),P.dim);
+  // Earth-crossing dates of the node line: Earth at helio-long Om and Om+180
+  for(const dir of [0,Math.PI]){
+    const lam=Om+dir;
+    const p=PROJ([Math.cos(lam),Math.sin(lam),0]);
+    ctx.fillStyle=P.gold; ctx.beginPath(); ctx.arc(p[0],p[1],4*k,0,7); ctx.fill();
+    // Sun's geocentric longitude when Earth is here = lam+180 → month
+    const dts=nodeDates(mPlanet);
+    const txt=dir===0?dts[0]:dts[1];
+    label(ctx,txt,p[0],p[1]+16*k,fs(15),P.gold);
+  }
+  // Earth & planet now
+  const Ev=helio('earth',Tc), Pv=helio(mPlanet,Tc);
+  const ep=PROJ(Ev), pp2=PROJ(Pv);
+  ctx.strokeStyle=P.dim; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ep[0],ep[1]); ctx.lineTo(su[0],su[1]); ctx.stroke();
+  ctx.fillStyle='#3f7ec4'; ctx.beginPath(); ctx.arc(ep[0],ep[1],6*k,0,7); ctx.fill();
+  label(ctx,t().earth,ep[0],ep[1]+16*k,fs(15),P.dim);
+  ctx.fillStyle=P.cyan; ctx.beginPath(); ctx.arc(pp2[0],pp2[1],4.5*k,0,7); ctx.fill();
+  // sight line at conjunction: highlight when near IC
+  const {ic,dd}=nearestIC();
+  if(ic&&dd<12){
+    ctx.strokeStyle=ic.hit?P.gold:P.red; ctx.lineWidth=2;
+    ctx.setLineDash(ic.hit?[]:[5,4]);
+    ctx.beginPath(); ctx.moveTo(ep[0],ep[1]);
+    const dx=su[0]-ep[0], dy=su[1]-ep[1];
+    ctx.lineTo(ep[0]+dx*1.15,ep[1]+dy*1.15); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // year readout + tilt note
+  ctx.direction='ltr';
+  label(ctx,(2000+dJ2000/365.25).toFixed(1),W-16*k,Math.max(20,24*k),fs(21),P.accent,'right');
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+  label(ctx,t().tiltNote,16*k,H-Math.max(16,18*k),fs(15),P.dim,'left');
+  label(ctx,t().year,W-16*k,Math.max(42,50*k),fs(15),P.dim,'right');
+}
+function nodeDates(p){
+  // Sun's geocentric longitude λ→ approx date (mean sun: λ=280.46+0.9856·d)
+  const Om=EL[p][9];
+  return [sunLamDate(Om+180), sunLamDate(Om)];
+}
+function sunLamDate(lam){
+  lam=((lam%360)+360)%360;
+  let d=(lam-280.460)/0.9856474; d=((d%365.25)+365.25)%365.25; // days from Jan 1 2000 epoch ≈ day-of-year-ish
+  const date=new Date(Date.UTC(2001,0,1)+d*86400000);
+  const m=t().monthNames[date.getUTCMonth()];
+  return currentLang==='he' ? `≈${date.getUTCDate()} ב${m}` : `≈${m} ${date.getUTCDate()}`;
+}
+/* -------- ② miss chart -------- */
+function drawMiss(){
+  const cv=byId('cvMiss'); if(!cv.dataset.lw)return;
+  const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/940;
+  const fs=n=>Math.max(15,Math.round(n*k));
+  ctx.clearRect(0,0,W,H);
+  const ics=ICS[mPlanet];
+  const y0=ics[0].yr-2, y1=ics[ics.length-1].yr+2;
+  const mL=44*k, mR=14*k, mT=16*k, mB=34*k;
+  const X=yr=>mL+(yr-y0)/(y1-y0)*(W-mL-mR);
+  const bMax=mPlanet==='venus'?9.4:4.9;
+  const Y=b=>mT+(1-(b+bMax)/(2*bMax))*(H-mT-mB);
+  // Sun band
+  const lim=ics[0].lim;
+  ctx.fillStyle=isDark()?'rgba(240,168,60,.22)':'rgba(179,84,30,.18)';
+  ctx.fillRect(mL,Y(lim),W-mL-mR,Y(-lim)-Y(lim));
+  ctx.strokeStyle=P.grid; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(mL,Y(0)); ctx.lineTo(W-mR,Y(0)); ctx.stroke();
+  // max-miss guides
+  const mm=mPlanet==='venus'?8.8:4.5;
+  ctx.setLineDash([4,4]); ctx.strokeStyle=P.dim;
+  ctx.beginPath(); ctx.moveTo(mL,Y(mm)); ctx.lineTo(W-mR,Y(mm));
+  ctx.moveTo(mL,Y(-mm)); ctx.lineTo(W-mR,Y(-mm)); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx,t().missMax(mm),W/2,Y(mm)-11*k,fs(15),P.dim);
+  label(ctx,t().missBand,W-mR-8*k,Y(-lim)+13*k,fs(15),P.accent,'right');
+  // axes ticks
+  ctx.direction='ltr';
+  const stepYr=mPlanet==='venus'?20:10;
+  for(let yr=Math.ceil(y0/stepYr)*stepYr; yr<=y1; yr+=stepYr){
+    ctx.strokeStyle=P.grid; ctx.beginPath(); ctx.moveTo(X(yr),H-mB); ctx.lineTo(X(yr),H-mB+5); ctx.stroke();
+    label(ctx,yr,X(yr),H-mB+15*k,fs(15),P.dim);
+  }
+  for(const b of [-8,-4,0,4,8].filter(v=>Math.abs(v)<=bMax)){
+    label(ctx,(b>0?'+':'')+b+'°',mL-8*k,Y(b),fs(15),P.dim,'right');
+  }
+  // dots
+  for(const ic of ics){
+    if(ic.hit){
+      ctx.fillStyle=P.gold; ctx.beginPath(); ctx.arc(X(ic.yr),Y(ic.beta),4.6*k,0,7); ctx.fill();
+      ctx.strokeStyle=P.gold; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.arc(X(ic.yr),Y(ic.beta),7.5*k,0,7); ctx.stroke();
+      label(ctx,Math.floor(ic.yr),X(ic.yr),Y(ic.beta)-14*k,fs(15),P.gold);
+    } else {
+      ctx.fillStyle=isDark()?'rgba(154,163,181,.7)':'rgba(90,86,72,.55)';
+      ctx.beginPath(); ctx.arc(X(ic.yr),Y(ic.beta),Math.max(1.6,2.1*k),0,7); ctx.fill();
+    }
+  }
+  // current model-time cursor
+  const yrNow=2000+dJ2000/365.25;
+  if(yrNow>y0&&yrNow<y1){
+    ctx.strokeStyle=P.red; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(X(yrNow),mT); ctx.lineTo(X(yrNow),H-mB); ctx.stroke();
+  }
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+}
+/* -------- ② 8-year pair inset -------- */
+function drawPair(){
+  const cv=byId('cvPair'); if(!cv.dataset.lw)return;
+  const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/560;
+  const fs=n=>Math.max(15,Math.round(n*k));
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H*0.66, R=Math.min(W*0.42,H*0.28), s=R/945.5;
+  drawSunDisc(ctx,cx,cy,R,P);
+  label(ctx,t().pairTitle,cx,Math.max(18,22*k),fs(18),P.accent);
+  ctx.direction='ltr';
+  const rows=[ {r:TRV[6],col:'#050505',lab:'2004'}, {r:TRV[7],col:'#050505',lab:'2012'} ];
+  for(const it of rows){
+    const r=it.r, a=r[6], b=r[7];
+    ctx.strokeStyle=it.col; ctx.lineWidth=Math.max(2.4,r[15]*2*s);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip();
+    ctx.beginPath();
+    for(let i=0;i<=40;i++){
+      const h=a+(b-a)*i/40;
+      const lA=h*(h-b)/(a*(a-b)), lg=(h-a)*(h-b)/(a*b), lB=h*(h-a)/(b*(b-a));
+      const x=r[8]*lA+r[10]*lg+r[12]*lB, y=r[9]*lA+r[11]*lg+r[13]*lB;
+      const px2=cx-x*s, py2=cy-y*s;
+      i?ctx.lineTo(px2,py2):ctx.moveTo(px2,py2);
+    }
+    ctx.stroke(); ctx.restore();
+    label(ctx,it.lab,cx+R+6*k,cy-it.r[11]*s,fs(16),P.ink,'left');
+  }
+  // 2020 miss (model): dashed line above the disc
+  const miss=ICS.venus.find(ic=>Math.abs(ic.yr-2020.4)<0.3);
+  const missB=miss?miss.beta*3600:1750;
+  ctx.setLineDash([5,5]); ctx.strokeStyle=P.red; ctx.lineWidth=2;
+  const my2=cy-missB*s;
+  ctx.beginPath(); ctx.moveTo(cx-R*1.15,my2); ctx.lineTo(cx+R*1.15,my2); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx,'2020 ✗',cx+R+6*k,my2,fs(16),P.red,'left');
+  label(ctx,'‎+0.5°',cx-R-6*k,my2,fs(15),P.red,'right');
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+}
+/* -------- ③ timeline -------- */
+function drawTime(){
+  const cv=byId('cvTime'); if(!cv.dataset.lw)return;
+  const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/960;
+  const fs=n=>Math.max(15,Math.round(n*k));
+  ctx.clearRect(0,0,W,H);
+  const y0=1600,y1=2265, mL=16*k, mR=16*k;
+  const X=yr=>mL+(yr-y0)/(y1-y0)*(W-mL-mR);
+  const vy=H*0.30, my=H*0.68;
+  ctx.direction='ltr';
+  // century grid
+  for(let yr=1600; yr<=2200; yr+=100){
+    ctx.strokeStyle=P.grid; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(X(yr),H*0.10); ctx.lineTo(X(yr),H*0.84); ctx.stroke();
+    label(ctx,yr,X(yr),H*0.90,fs(15),P.dim);
+  }
+  // Venus lane
+  label(ctx,t().vLane,mL,H*0.10,fs(17),P.gold,'left');
+  const vyr=TRV.map(r=>+r[0].slice(0,4)+(+r[0].slice(5,7)-1)/12);
+  for(let i=0;i<vyr.length;i++){
+    const x=X(vyr[i]);
+    ctx.fillStyle=P.gold;
+    ctx.beginPath(); ctx.moveTo(x,vy-8*k); ctx.lineTo(x+6*k,vy); ctx.lineTo(x,vy+8*k); ctx.lineTo(x-6*k,vy); ctx.closePath(); ctx.fill();
+  }
+  // pair brackets + gap labels
+  for(let i=0;i<vyr.length;i+=2){
+    const xa=X(vyr[i]), xb=X(vyr[i+1]);
+    ctx.strokeStyle=P.gold; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(xa,vy-14*k); ctx.lineTo(xa,vy-19*k); ctx.lineTo(xb,vy-19*k); ctx.lineTo(xb,vy-14*k); ctx.stroke();
+    label(ctx,'8',(xa+xb)/2,vy-28*k,fs(15),P.gold);
+    if(i+2<vyr.length){
+      const gap=(vyr[i+2]-vyr[i+1]).toFixed(1).replace('.5','½').replace('.0','');
+      label(ctx,gap+(currentLang==='he'?' שנה':' yr'),(xb+X(vyr[i+2]))/2,vy+22*k,fs(15),P.dim);
+    }
+  }
+  // Mercury lane
+  label(ctx,t().mLane,mL,H*0.52,fs(17),P.cyan,'left');
+  for(const [yr,mo] of MER_ALL){
+    ctx.strokeStyle=mo===5?P.gold:P.cyan; ctx.lineWidth=Math.max(1.4,1.8*k);
+    const x=X(yr+(mo-1)/12);
+    ctx.beginPath(); ctx.moveTo(x,my-9*k); ctx.lineTo(x,my+9*k); ctx.stroke();
+  }
+  label(ctx,'| '+t().novT,W-mR,H*0.52,fs(15),P.cyan,'right');
+  label(ctx,'| '+t().mayT,W-mR-(currentLang==='he'?150:150)*k,H*0.52,fs(15),P.gold,'right');
+  // NOW
+  const xn=X(2026.5);
+  ctx.strokeStyle=P.red; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(xn,H*0.08); ctx.lineTo(xn,H*0.86); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx,t().now+' — '+t().lifeSpan,xn,H*0.045,fs(15),P.red);
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+}
+/* -------- ④ Halley -------- */
+function drawHal(){
+  const cv=byId('cvHal'); if(!cv.dataset.lw)return;
+  const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/960;
+  const fs=n=>Math.max(15,Math.round(n*k));
+  ctx.clearRect(0,0,W,H);
+  const ey=H*0.42;
+  const ex=W-110*k, er=54*k;                              // Earth (right)
+  const sx=225*k, sr=170*k;                               // Sun (left)
+  const vx=ex+(sx-ex)*0.28, vyy=ey;                       // Venus on the axis
+  // Sun + real 1769 chord scale
+  drawSunDisc(ctx,sx,ey,sr,P);
+  const s=sr/HAL.Re;
+  const c=halCalc();
+  const yA=ey-(HAL.y+c.shA*14)*s, yB=ey-(HAL.y+c.shB*14)*s;  // exaggerate shift ×14 for visibility
+  // Earth
+  const gE=ctx.createRadialGradient(ex-er*0.3,ey-er*0.3,er*0.2,ex,ey,er);
+  gE.addColorStop(0,'#7db4e8'); gE.addColorStop(1,'#1d4e89');
+  ctx.fillStyle=gE; ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fill();
+  ctx.strokeStyle=P.grid; ctx.beginPath(); ctx.moveTo(ex-er,ey); ctx.lineTo(ex+er,ey); ctx.stroke();
+  label(ctx,t().earthBig,ex,ey+er+16*k,fs(15),P.dim);
+  // observers on the Sun-facing limb
+  const oPos=lat=>[ex-er*Math.cos(lat*D2R)*0.92, ey-er*Math.sin(lat*D2R)];
+  const [axp,ayp]=oPos(latA), [bxp,byp]=oPos(latB);
+  // sight lines through Venus to the Sun plane (drawn geometry, exaggerated with Earth)
+  for(const [ox,oy,col,yc] of [[axp,ayp,P.gold,yA],[bxp,byp,P.cyan,yB]]){
+    ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(vx,vyy); ctx.lineTo(sx+sr*0.55, yc); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // chords on the Sun
+  ctx.save(); ctx.beginPath(); ctx.arc(sx,ey,sr,0,7); ctx.clip();
+  for(const [yc,col] of [[yA,P.gold],[yB,P.cyan]]){
+    ctx.strokeStyle=col; ctx.lineWidth=Math.max(2.2,3*k);
+    ctx.beginPath(); ctx.moveTo(sx-sr,yc); ctx.lineTo(sx+sr,yc); ctx.stroke();
+  }
+  ctx.restore();
+  // Venus dot
+  ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(vx,vyy,5*k,0,7); ctx.fill();
+  label(ctx,t().venusPt,vx,vyy+16*k,fs(15),P.ink);
+  // observers (draggable)
+  ctx.direction='ltr';
+  for(const [x,y,col,name,lat] of [[axp,ayp,P.gold,t().obsA,latA],[bxp,byp,P.cyan,t().obsB,latB]]){
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,7*k,0,7); ctx.fill();
+    ctx.strokeStyle=P.ink; ctx.lineWidth=1; ctx.stroke();
+    ctx.direction=currentLang==='he'?'rtl':'ltr';
+    label(ctx,name+' '+LRM+Math.round(lat)+'°',x+14*k,y-2,fs(15),col,'left');
+    ctx.direction='ltr';
+  }
+  // zoom strip: two chords magnified
+  const zx0=sx-sr*0.9, zx1=sx+sr*0.9, zy=H*0.885, zh=H*0.125;
+  ctx.fillStyle=isDark()?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
+  ctx.fillRect(zx0,zy-zh/2,zx1-zx0,zh);
+  ctx.strokeStyle=P.grid; ctx.strokeRect(zx0,zy-zh/2,zx1-zx0,zh);
+  const zScale=zh/(Math.max(4,c.dSep)*2.2);
+  for(const [sh,col] of [[c.shA,P.gold],[c.shB,P.cyan]]){
+    const yy=zy-(sh-(c.shA+c.shB)/2)*zScale;
+    ctx.strokeStyle=col; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(zx0+6,yy); ctx.lineTo(zx1-6,yy); ctx.stroke();
+  }
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+  label(ctx,t().halZoom+' — Δ = '+LRM+c.dSep.toFixed(1)+'″',(zx0+zx1)/2,zy-zh/2-12*k,fs(15),P.dim);
+}
+/* ============================ UI REFRESH ================================= */
+function planetName(pl){ return pl==='venus'?t().selVen:t().selMer; }
+function refreshS1UI(){
+  // dropdown
+  const sel=byId('trSel'); sel.innerHTML='';
+  const og1=document.createElement('optgroup'); og1.label=t().selVen;
+  const og2=document.createElement('optgroup'); og2.label=t().selMer;
+  ALL_TR.forEach((o,i)=>{
+    const op=document.createElement('option'); op.value=i;
+    op.textContent=fmtDateStatic(o.r[0]);
+    (o.pl==='venus'?og1:og2).appendChild(op);
+  });
+  sel.appendChild(og1); sel.appendChild(og2); sel.value=trIdx;
+  const o=cur(), r=o.r;
+  const ratio=(2*r[15])/(2*r[14]);
+  byId('trCard').innerHTML=
+    `<b>${planetName(o.pl)} — ${fmtDate(r[0])}</b><br>`+
+    `${t().dur}: <b>${LRM}${Math.floor(r[17]/60)}:${String(r[17]%60).padStart(2,'0')}</b> ${currentLang==='he'?'שעות':'h'}<br>`+
+    `${t().sep}: ${LRM}${r[16]}″<br>`+
+    `${t().sizeRatio}: ${LRM}${(2*r[15]).toFixed(0)}″ = ${LRM}${(ratio*100).toFixed(1)}% ${t().ofSun}`+
+    (r[18]?`<br>${t().series} ${LRM}${r[18]} — ${t().seriesNote}`:'');
+  byId('ctCard').innerHTML=`<div class="ctimes">`+
+    `<span>${t().cI} <b>${r[1]}</b></span><span>${t().cII} <b>${r[2]}</b></span>`+
+    `<span>${t().cG} <b>${r[3]}</b></span><span>${t().cIII} <b>${r[4]}</b></span>`+
+    `<span>${t().cIV} <b>${r[5]}</b></span></div><span class="note">${t().utc}</span>`;
+  const note=t().notes[r[0]];
+  byId('noteCard').style.display=note?'':'none';
+  if(note)byId('noteCard').innerHTML='💡 '+note;
+  syncPlayBtns();
+}
+function fmtDateStatic(iso){
+  const [y,m,d]=iso.split('-').map(Number);
+  return currentLang==='he' ? `${d} ב${T.he.monthNames[m-1]} ${y}` : `${T.en.monthNames[m-1]} ${d}, ${y}`;
+}
+function refreshICStatus(){
+  const {ic,dd}=nearestIC();
+  const el=byId('icStatus');
+  if(ic&&dd<12){
+    el.innerHTML = ic.hit ? '<b>'+t().icHit(planetName(mPlanet))+'</b>'
+                          : t().icMiss(planetName(mPlanet), ic.beta);
+    el.style.borderColor = ic.hit ? pal().gold : '';
+  } else { el.textContent=t().icWait; el.style.borderColor=''; }
+}
+function refreshHal(){
+  const c=halCalc();
+  byId('halCard').innerHTML=
+    `${t().baseline}: <b>${LRM}${Math.round(c.base).toLocaleString()}</b> ${currentLang==='he'?'ק״מ':'km'} · `+
+    `${t().chordSep}: <b>${LRM}${c.dSep.toFixed(1)}″</b> · `+
+    `${t().durDiff}: <b>${LRM}${c.dT.toFixed(1)}</b> ${t().minutes}<br>`+
+    t().halResult(c.dT.toFixed(1));
+}
+/* ============================ LANGUAGE =================================== */
+function applyLang(lang){
+  currentLang=lang; const tt=t();
+  document.documentElement.lang=tt.lang; document.documentElement.dir=tt.dir;
+  byId('langBtn').textContent=tt.langBtn;
+  byId('themeBtn').textContent=isDark()?tt.themeDark:tt.themeLight;
+  byId('hTitle').textContent=tt.title; byId('hSub').textContent=tt.sub;
+  byId('nav1').textContent=tt.nav1; byId('nav2').textContent=tt.nav2;
+  byId('nav3').textContent=tt.nav3; byId('nav4').textContent=tt.nav4;
+  byId('warnTxt').textContent=tt.warn;
+  byId('introTxt').innerHTML=tt.intro+'<br>'+tt.crossNote;
+  byId('s1Title').textContent=tt.s1Title; byId('discNote').textContent=tt.s1Note;
+  byId('spd1Lbl').textContent=tt.speed; byId('spd2Lbl').textContent=tt.speed;
+  byId('timeLbl').textContent=tt.timeLbl;
+  byId('nextCard').innerHTML='<b>'+tt.nextCardTitle+'</b><br>'+tt.nextCardBody;
+  byId('s2Title').textContent=tt.s2Title; byId('s2Intro').textContent=tt.s2Intro;
+  byId('pVen').textContent=tt.pVen; byId('pMer').textContent=tt.pMer;
+  byId('nextICBtn').textContent=tt.nextIC;
+  byId('missTitle').textContent=tt.missTitle;
+  byId('missIntro').textContent=mPlanet==='venus'?tt.missIntroV:tt.missIntroM;
+  byId('pairCard').innerHTML=tt.pairCard;
+  byId('s3Title').textContent=tt.s3Title; byId('s3Intro').textContent=tt.s3Intro;
+  byId('s3Hook').innerHTML=tt.s3Hook;
+  byId('s4Title').textContent=tt.s4Title; byId('s4Intro').textContent=tt.s4Intro;
+  byId('cookBtn').textContent=tt.cook; byId('poleBtn').textContent=tt.pole;
+  byId('dragHint').textContent=tt.dragHint;
+  byId('histCards').innerHTML=tt.hist.map(c=>`<div class="explain-card"><h3>${c.h}</h3><p>${c.p}</p></div>`).join('');
+  byId('attrText').textContent=tt.attr; byId('footLink').textContent=tt.foot;
+  refreshS1UI(); refreshHal();
+}
+/* ============================ INTERACTION ================================ */
+function cvPos(cv,src){
+  const r=cv.getBoundingClientRect();
+  return { x:(src.clientX-r.left)*(+cv.dataset.lw/r.width),
+           y:(src.clientY-r.top)*(+cv.dataset.lh/r.height) };
+}
+// ① drag planet along track
+(function(){
+  const cv=byId('cvDisc'); let drag=false;
+  const toH=p=>{
+    const W=+cv.dataset.lw, H=+cv.dataset.lh;
+    const o=cur(), r=o.r, sunSD=r[14];
+    const cx=W*0.52, cy=H*0.52, R=Math.min(W,H)*0.435, s=R/sunSD;
+    const [h0,h1]=hRange(); let best=h0,bd=1e9;
+    for(let i=0;i<=140;i++){
+      const h=h0+(h1-h0)*i/140, q=trackPos(h);
+      const d=Math.hypot(cx-q.x*s-p.x, cy-q.y*s-p.y);
+      if(d<bd){bd=d;best=h;}
+    }
+    return best;
+  };
+  cv.addEventListener('pointerdown',e=>{ drag=true; cv.setPointerCapture(e.pointerId);
+    s1h=toH(cvPos(cv,e)); s1play=false; syncPlayBtns(); });
+  cv.addEventListener('pointermove',e=>{ if(drag){ s1h=toH(cvPos(cv,e)); } });
+  cv.addEventListener('pointerup',()=>drag=false);
+})();
+// ② click miss chart to jump
+byId('cvMiss').addEventListener('pointerdown',e=>{
+  const cv=byId('cvMiss'), p=cvPos(cv,e), W=+cv.dataset.lw, k=W/940;
+  const ics=ICS[mPlanet], y0=ics[0].yr-2, y1=ics[ics.length-1].yr+2;
+  const mL=44*k, mR=14*k;
+  const yr=y0+(p.x-mL)/(W-mL-mR)*(y1-y0);
+  let best=null,bd=1e9;
+  for(const ic of ics){ const d=Math.abs(ic.yr-yr); if(d<bd){bd=d;best=ic;} }
+  if(best){ dJ2000=best.Tc*36525-10; s2play=true; syncPlayBtns(); }
+});
+// ③ timeline click
+byId('cvTime').addEventListener('pointerdown',e=>{
+  const cv=byId('cvTime'), p=cvPos(cv,e), W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/960;
+  const y0=1600,y1=2265, mL=16*k, mR=16*k;
+  const yr=y0+(p.x-mL)/(W-mL-mR)*(y1-y0);
+  let best=-1,bd=1e9;
+  ALL_TR.forEach((o,i)=>{
+    const oy=+o.r[0].slice(0,4), lane=o.pl==='venus'?H*0.30:H*0.68;
+    const d=Math.abs(oy-yr)+Math.abs(p.y-lane)/H*80;
+    if(d<bd){bd=d;best=i;}
+  });
+  if(best>=0&&bd<14){ selTransit(best); jump('sec1'); }
+});
+// ④ drag observers
+(function(){
+  const cv=byId('cvHal');
+  const hit=p=>{
+    const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/960;
+    const ey=H*0.42, ex=W-110*k, er=54*k;
+    const oPos=lat=>[ex-er*Math.cos(lat*D2R)*0.92, ey-er*Math.sin(lat*D2R)];
+    const [ax,ay]=oPos(latA), [bx,by]=oPos(latB);
+    if(Math.hypot(p.x-ax,p.y-ay)<26*k)return 'A';
+    if(Math.hypot(p.x-bx,p.y-by)<26*k)return 'B';
+    return null;
+  };
+  const toLat=p=>{
+    const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/960;
+    const ey=H*0.42, er=54*k;
+    return Math.max(-85,Math.min(85, Math.asin(Math.max(-1,Math.min(1,(ey-p.y)/er)))*R2D ));
+  };
+  cv.addEventListener('pointerdown',e=>{ halDrag=hit(cvPos(cv,e)); if(halDrag)cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{
+    if(!halDrag)return;
+    const lat=toLat(cvPos(cv,e));
+    if(halDrag==='A')latA=lat; else latB=lat;
+    refreshHal();
+  });
+  cv.addEventListener('pointerup',()=>halDrag=null);
+})();
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){
+    e.preventDefault(); togglePlay1();
+  }
+});
+
+/* ============================== MAIN LOOP ================================ */
+let lastTS=null, icRefresh=0;
+function loop(ts){
+  const dt=lastTS===null?0:Math.min(0.1,(ts-lastTS)/1000); lastTS=ts;
+  if(s1play){
+    s1h+=dt*s1speed;
+    const [h0,h1]=hRange();
+    if(s1h>h1){ s1h=h1; s1play=false; syncPlayBtns(); }
+    byId('timeSl').value=Math.round((s1h-h0)/(h1-h0)*1000);
+  }
+  if(s2play){
+    const {dd}=nearestIC();
+    const slow=dd<15?0.08:1;                              // auto-slow near conjunction
+    dJ2000+=dt*s2speed*slow;
+    const ics=ICS[mPlanet];
+    if(dJ2000>ics[ics.length-1].Tc*36525+40) dJ2000=ics[0].Tc*36525-40;
+  }
+  if((icRefresh+=dt)>0.12){ icRefresh=0; refreshICStatus(); }
+  drawDisc(); drawOrr(); drawMiss(); drawPair(); drawTime(); drawHal();
+  requestAnimationFrame(loop);
+}
+/* ================================ INIT =================================== */
+function fitAll(){ CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id))); }
+window.addEventListener('resize',fitAll);
+fitAll();
+applyLang('he');
+setModelPlanet('venus');
+refreshICStatus();
+s1h=hRange()[0]; s1play=true; syncPlayBtns();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
