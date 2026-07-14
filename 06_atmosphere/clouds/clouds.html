@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>עננים — Clouds</title>
+<style>
+:root{
+  --bg:#eef1f6; --text:#1c2230; --accent:#2f6fb0; --btn-bg:#dde4ee; --btn-txt:#1c2230;
+  --sec-bg:#f7f9fc; --sec-bdr:#cdd6e4; --note:#5a6577; --canv-bg:#eaf1fb; --glow:rgba(47,111,176,.25);
+}
+body.dark{
+  --bg:#0b0f17; --text:#e6e9ef; --accent:#6fb7ff; --btn-bg:#1a2130; --btn-txt:#e6e9ef;
+  --sec-bg:#131a26; --sec-bdr:#2a3648; --note:#93a1b5; --canv-bg:#080c14; --glow:rgba(111,183,255,.28);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:1.2rem; background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',Arial,'Noto Sans Hebrew',sans-serif; font-size:1.28rem; line-height:1.55;
+  transition:background .3s,color .3s;
+}
+.wrap{max-width:1180px; margin:0 auto}
+h1{font-size:clamp(1.55rem,3.5vw,2.2rem); color:var(--accent); margin:.2rem 0 .4rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.7rem); color:var(--accent); margin:1.4rem 0 .5rem}
+p.lead{font-size:1.28rem; color:var(--note); margin:.3rem 0 .8rem}
+.topbar{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.6rem}
+button{
+  font-size:18px; padding:.45rem .9rem; border:1px solid var(--sec-bdr); border-radius:9px;
+  background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
+}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent); color:#08111c; border-color:var(--accent); font-weight:700}
+.nav{display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .8rem}
+.nav a{font-size:1.05rem; padding:.3rem .7rem; border:1px solid var(--sec-bdr); border-radius:999px;
+  background:var(--sec-bg); color:var(--text); text-decoration:none}
+.nav a:hover{border-color:var(--accent); color:var(--accent)}
+section.card{
+  background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:14px;
+  padding:1rem 1.1rem; margin:1rem 0;
+}
+.intro{font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem}
+.grid2{display:flex; gap:1rem; align-items:flex-start}
+.skycol{flex:1 1 560px; min-width:0}
+.sidecol{flex:1 1 360px; min-width:0; max-width:100%}
+.cw{width:100%}
+canvas{width:100%; height:auto; display:block; border-radius:12px; background:var(--canv-bg)}
+.interactive-canvas{touch-action:none}
+.ctl{display:flex; flex-wrap:wrap; gap:.55rem .9rem; align-items:center; margin:.6rem 0}
+.ctl label{font-size:1.08rem; white-space:nowrap}
+.ctl .val{font-variant-numeric:tabular-nums; min-width:0; font-size:1.08rem; color:var(--accent); font-weight:700}
+input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--accent)}
+.chips{display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0}
+.etlabel{width:100%; font-size:1.02rem; color:var(--note); margin:.35rem 0 .1rem; font-weight:700}
+.chip{
+  font-size:1.05rem; padding:.22rem .6rem; border-radius:999px; border:1px solid var(--sec-bdr);
+  background:var(--bg); cursor:pointer;
+}
+.chip.sel{background:var(--accent); color:#08111c; border-color:var(--accent); font-weight:700}
+.facts{
+  border:1px solid var(--sec-bdr); border-radius:11px; padding:.6rem .8rem; margin-top:.5rem;
+  background:var(--bg); font-size:1.08rem; min-height:8.5rem;
+}
+.facts b{color:var(--accent)}
+.facts .fname{font-size:1.2rem; font-weight:700}
+.facts .flat{font-size:1.02rem; color:var(--note); font-style:italic}
+.facts .frow{margin:.3rem 0}
+.readouts{display:flex; flex-wrap:wrap; gap:.4rem .9rem; font-size:1.08rem; margin:.5rem 0}
+.readouts span b{color:var(--accent); font-variant-numeric:tabular-nums}
+.badge{display:inline-block; padding:.28rem .8rem; border-radius:999px; font-weight:700; font-size:1.1rem}
+.explain{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:.8rem; margin:.8rem 0}
+.explain .card2{
+  background:var(--bg); border:1px solid var(--sec-bdr); border-radius:11px; padding:.7rem .9rem;
+  font-size:1.08rem;
+}
+.card2 h3{margin:.1rem 0 .35rem; font-size:1.16rem; color:var(--accent)}
+.note{font-size:1.05rem; color:var(--note); margin:.5rem 0 0}
+footer{margin:1.4rem 0 .4rem; font-size:1.05rem; color:var(--note); text-align:center}
+footer a{color:var(--accent)}
+@media (max-width:860px){ .grid2{flex-direction:column} .sidecol{flex:1 1 auto; width:100%} }
+@media (max-width:720px){
+  body{padding:.75rem}
+  .skycol,.sidecol{width:100%; max-width:100%; min-width:0}
+}
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="title" style="flex:1 1 auto; margin:0"></h1>
+    <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+    <button id="themeBtn" onclick="toggleTheme()"></button>
+  </div>
+  <p class="lead" id="lead"></p>
+  <div class="nav">
+    <a href="#s1" id="nav1"></a><a href="#s2" id="nav2"></a><a href="#s3" id="nav3"></a>
+  </div>
+
+  <!-- ═══════════ ① Cloud atlas by altitude ═══════════ -->
+  <section class="card" id="s1">
+    <h2 id="s1h"></h2>
+    <p class="intro" id="s1intro"></p>
+    <div class="grid2">
+      <div class="skycol">
+        <div class="cw"><canvas id="atlasCv" class="interactive-canvas" width="720" height="900"></canvas></div>
+        <div class="ctl">
+          <button id="labelsBtn" class="on" onclick="toggleLabels()"></button>
+          <button id="tempBtn" class="on" onclick="toggleTemp()"></button>
+        </div>
+      </div>
+      <div class="sidecol">
+        <div class="chips" id="chipRow"></div>
+        <div class="facts" id="factsBox"></div>
+        <p class="note" id="s1naming"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ② Noctilucent — why they glow ═══════════ -->
+  <section class="card" id="s2">
+    <h2 id="s2h"></h2>
+    <p class="intro" id="s2intro"></p>
+    <div class="grid2">
+      <div class="skycol">
+        <div class="cw"><canvas id="nlcCv" width="820" height="520"></canvas></div>
+        <div class="ctl">
+          <label id="lblDep"></label>
+          <input type="range" id="depSl" min="0" max="18" step="0.2" value="9">
+          <span class="val" id="depVal"></span>
+        </div>
+        <div class="readouts" id="nlcReads"></div>
+      </div>
+      <div class="sidecol">
+        <div class="explain" style="grid-template-columns:1fr">
+          <div class="card2"><h3 id="n1h"></h3><div id="n1t"></div></div>
+          <div class="card2"><h3 id="n2h"></h3><div id="n2t"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ③ Contrails ═══════════ -->
+  <section class="card" id="s3">
+    <h2 id="s3h"></h2>
+    <p class="intro" id="s3intro"></p>
+    <div class="grid2">
+      <div class="skycol">
+        <div class="cw"><canvas id="mixCv" width="560" height="440"></canvas></div>
+      </div>
+      <div class="sidecol">
+        <div class="ctl">
+          <label id="lblTemp"></label>
+          <input type="range" id="tempSl" min="-65" max="-20" step="0.5" value="-55">
+          <span class="val" id="tempSlVal"></span>
+        </div>
+        <div class="ctl">
+          <label id="lblHum"></label>
+          <input type="range" id="humSl" min="0" max="100" step="1" value="65">
+          <span class="val" id="humVal"></span>
+        </div>
+        <div style="margin:.5rem 0"><span class="badge" id="verdict"></span></div>
+        <div class="readouts" id="mixReads"></div>
+        <p class="note" id="s3note"></p>
+      </div>
+    </div>
+    <div class="cw" style="margin-top:.6rem"><canvas id="jetCv" width="820" height="150"></canvas></div>
+    <div class="explain">
+      <div class="card2"><h3 id="c1h"></h3><div id="c1t"></div></div>
+      <div class="card2"><h3 id="c2h"></h3><div id="c2t"></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+'use strict';
+const TAU = Math.PI*2, D2R = Math.PI/180, R2D = 180/Math.PI;
+const byId = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+
+/* ═══════════════ Cloud data (§①) ═══════════════
+   km = representative altitude for placement; lo/hi = band; xf = x-fraction of drawing area.
+   comp: 0 water droplets, 1 ice crystals, 2 supercooled/mixed, 3 man-made ice, 4 special      */
+const CLOUDS = [
+  { id:'cirrus',       xf:0.14, km:10,   lo:6,  hi:12, et:'high', comp:1,
+    he:{n:'צירוס',      d:'ענני נוצה',        latin:'Cirrus (Ci)'},
+    en:{n:'Cirrus',     d:'feather clouds',   latin:'Cirrus (Ci)'} },
+  { id:'cirrocumulus', xf:0.36, km:9.4,  lo:6,  hi:12, et:'high', comp:1,
+    he:{n:'צירוקומולוס', d:'אדרת דגים',        latin:'Cirrocumulus (Cc)'},
+    en:{n:'Cirrocumulus',d:'"mackerel sky"',  latin:'Cirrocumulus (Cc)'} },
+  { id:'cirrostratus', xf:0.55, km:8.5,  lo:6,  hi:12, et:'high', comp:1,
+    he:{n:'צירוסטרטוס',  d:'צעיף דק (הילות)',  latin:'Cirrostratus (Cs)'},
+    en:{n:'Cirrostratus',d:'thin veil (halos)',latin:'Cirrostratus (Cs)'} },
+  { id:'contrail',     xf:0.74, km:11,   lo:8,  hi:12, et:'high', comp:3,
+    he:{n:'שובל עיבוי',  d:'שובל מטוס',        latin:'Contrail'},
+    en:{n:'Contrail',   d:'aircraft trail',   latin:'Condensation trail'} },
+  { id:'altocumulus',  xf:0.14, km:4.8,  lo:2,  hi:7,  et:'mid',  comp:2,
+    he:{n:'אלטוקומולוס', d:'כבשים בשמיים',     latin:'Altocumulus (Ac)'},
+    en:{n:'Altocumulus',d:'"sheep" clouds',   latin:'Altocumulus (Ac)'} },
+  { id:'altostratus',  xf:0.40, km:4.2,  lo:2,  hi:7,  et:'mid',  comp:2,
+    he:{n:'אלטוסטרטוס',  d:'יריעה אפורה',      latin:'Altostratus (As)'},
+    en:{n:'Altostratus',d:'grey sheet',       latin:'Altostratus (As)'} },
+  { id:'nimbostratus', xf:0.65, km:3.2,  lo:0.5,hi:5,  et:'mid',  comp:0,
+    he:{n:'נימבוסטרטוס', d:'שכבת גשם',         latin:'Nimbostratus (Ns)'},
+    en:{n:'Nimbostratus',d:'rain layer',      latin:'Nimbostratus (Ns)'} },
+  { id:'cumulus',      xf:0.13, km:1.4,  lo:0.6,hi:2.5,et:'low',  comp:0,
+    he:{n:'קומולוס',    d:'ענני נדף',          latin:'Cumulus (Cu)'},
+    en:{n:'Cumulus',    d:'"cotton wool"',    latin:'Cumulus (Cu)'} },
+  { id:'stratocumulus',xf:0.34, km:1.0,  lo:0.5,hi:2,  et:'low',  comp:0,
+    he:{n:'סטרטוקומולוס',d:'שמיכת גושים',      latin:'Stratocumulus (Sc)'},
+    en:{n:'Stratocumulus',d:'lumpy blanket',  latin:'Stratocumulus (Sc)'} },
+  { id:'stratus',      xf:0.54, km:0.4,  lo:0,  hi:1,  et:'low',  comp:0,
+    he:{n:'סטרטוס',     d:'ערפל מוגבה',        latin:'Stratus (St)'},
+    en:{n:'Stratus',    d:'low grey/fog',     latin:'Stratus (St)'} },
+  { id:'cumulonimbus', xf:0.87, km:6,    lo:0.8,hi:12, et:'tower',comp:2,
+    he:{n:'קומולונימבוס',d:'ענן סער (סדן)',    latin:'Cumulonimbus (Cb)'},
+    en:{n:'Cumulonimbus',d:'storm anvil',     latin:'Cumulonimbus (Cb)'} },
+  { id:'nacreous',     xf:0.42, km:22,   lo:15, hi:27, et:'strat',comp:4,
+    he:{n:'ענני אם הפנינה',d:'סטרטוספריים קוטביים (PSC)', latin:'Nacreous / PSC'},
+    en:{n:'Nacreous',   d:'mother-of-pearl (PSC)',  latin:'Nacreous / PSC'} },
+  { id:'noctilucent',  xf:0.55, km:83,   lo:76, hi:85, et:'meso', comp:1,
+    he:{n:'ענני זוהר לילי',d:'הגבוהים בעולם',   latin:'Noctilucent (NLC)'},
+    en:{n:'Noctilucent',d:'night-shining',    latin:'Noctilucent (NLC)'} },
+];
+let selCloud = 'cumulus', showLabels = true, showTemp = true;
+
+/* temperature profile control points: [km, °C] (schematic ISA-like) */
+const TPROF = [[0,15],[11,-56],[20,-56],[32,-45],[47,-2],[51,-2],[71,-58],[85,-90],[90,-86]];
+function tempAt(km){
+  for(let i=0;i<TPROF.length-1;i++){ const a=TPROF[i],b=TPROF[i+1];
+    if(km<=b[0]) return lerp(a[1],b[1], (km-a[0])/(b[0]-a[0])); }
+  return TPROF[TPROF.length-1][1];
+}
+
+/* ═══════════════ Bilingual strings ═══════════════ */
+const T = {
+he:{
+  dir:'rtl', lang:'he', langBtn:'🌐 English', theme:['🌙 תצוגת מסך','☀️ תצוגת הדפסה'],
+  title:'עננים — מהטרופוספרה ועד קצה החלל',
+  lead:'עננים הם מים באוויר — אבל היכן בדיוק? רובם דחוסים ב־12 הקילומטרים התחתונים (הטרופוספרה), אך יש עננים נדירים גבוה הרבה יותר: ענני אם הפנינה בסטרטוספרה, וענני זוהר לילי כמעט בקצה החלל. ולבסוף — שובלי מטוסים, עננים מעשה ידי אדם.',
+  nav1:'① אטלס העננים לפי גובה', nav2:'② למה ענני הזוהר הלילי זוהרים', nav3:'③ שובלי מטוסים',
+  s1h:'① אטלס העננים — לפי גובה',
+  s1intro:'חתך אנכי של האטמוספרה, מפני הים ועד ~90 ק״מ. הסולם האנכי "שבור": הטרופוספרה (התחתונה) פרושׂה לרוחב, ומעליה הסטרטוספרה והמזוספרה דחוסות. לחצו על כל ענן (או על שמו) כדי לגלות באיזה גובה הוא שוכן, ממה הוא עשוי ומה הוא מבשר.',
+  labels:'תוויות', temp:'עקומת טמפרטורה',
+  s1naming:'שמות העננים בנויים מאבני־בניין לטיניות: cirro־ (גבוה/נוצתי), alto־ (בינוני), strato־ (שכבה), cumulo־ (ערימה), nimbo־/‏‎-nimbus (גשם). כך "צירוקומולוס" = ערימות־נוצה גבוהות, ו"נימבוסטרטוס" = שכבת־גשם.',
+  et:{high:'עננים גבוהים (6–12 ק״מ, קרח)', mid:'עננים בינוניים (2–7 ק״מ)', low:'עננים נמוכים (0–2 ק״מ)',
+      tower:'ענן מתפרץ (מהנמוך לגבוה)', strat:'סטרטוספרה (~22 ק״מ)', meso:'מזוספרה (~83 ק״מ)'},
+  compTxt:['טיפות מים','גבישי קרח','מים קרים־מאוד / מעורב','גבישי קרח (מעשה ידי אדם)','קרח / חומצה חנקתית'],
+  factPrompt:'בחרו ענן מהרשימה או מהציור כדי לקרוא עליו.',
+  fAlt:'גובה', fComp:'הרכב', fMean:'משמעות',
+  meaning:{
+    cirrus:'סימן מוקדם — לרוב מקדימים חזית חמה ושינוי מזג אוויר תוך יום־יומיים.',
+    cirrocumulus:'שמיים "מקושקשים" בגלים זעירים; לרוב חולפים מהר.',
+    cirrostratus:'צעיף שקוף הפורשׂ הילה (22°) סביב השמש או הירח — לחות עולה בגובה.',
+    contrail:'לא ענן טבעי: קרח שהתעבה סביב פליטת המנוע. אם הוא נשאר ומתפשט — האוויר בגובה לח.',
+    altocumulus:'"בוקר של כבשים" — לעיתים מקדים סופות רעמים אחר הצהריים בקיץ.',
+    altostratus:'השמש נראית "כמו מבעד לזכוכית חלבית"; לרוב מבשר גשם מתמשך.',
+    nimbostratus:'ענן הגשם/שלג הקלאסי — אפור, סמיך ואחיד, מגיע עד קרוב לקרקע.',
+    cumulus:'ענני מזג אוויר נאה. אם הם גדלים לגובה — עלולים להתפתח לסופה.',
+    stratocumulus:'הענן הנפוץ בעולם: שמיכה גושית נמוכה, לרוב ללא גשם משמעותי.',
+    stratus:'שכבה אפורה נמוכה ואחידה; כשהיא נוגעת בקרקע היא פשוט ערפל.',
+    cumulonimbus:'מפלצת הסופות: ברקים, ברד ומבנה "סדן" בפסגה, מהקרקע עד הטרופופאוזה.',
+    nacreous:'ענני אם הפנינה (PSC) נדירים בסטרטוספרה הקוטבית (חורף); זוהרים בגווני צדף בשעת דמדומים.',
+    noctilucent:'הענן הגבוה בעולם — קרח על אבק מטאורים במזוספרה, זוהר כחלחל אחרי רדת הלילה.' },
+  facts:{
+    cirrus:'עשויים כולם גבישי קרח, ולכן לבנים־זוהרים; הרוח מותחת אותם ל"שובלי סוס".',
+    cirrocumulus:'"אדרת דגים" — לפי אמרה ימית ישנה, מבשרת שינוי במזג האוויר.',
+    cirrostratus:'הענן שאחראי להילה של 22° — אותה תופעה של גבישי קרח שבפרק ההילות.',
+    contrail:'נראה כמו צירוס, ולמעשה הוא צירוס: ענן קרח — רק שהזרע שלו הוא מטוס.',
+    altocumulus:'כל "כבש" הוא בגובה בינוני; פרוש היד השלוחה מכסה בערך רוחב של גוש.',
+    altostratus:'אין צללים על הקרקע תחת אלטוסטרטוס — אור השמש מפוזר לגמרי.',
+    nimbostratus:'אין לו גבולות חדים; הוא ממלא את כל השמיים ומטפטף שעות.',
+    cumulus:'הבסיס השטוח מסמן את הגובה שבו האוויר העולה מתקרר עד רוויה.',
+    stratocumulus:'מכסה יותר משטח כדור הארץ מכל סוג ענן אחר.',
+    stratus:'ערפל הוא סטרטוס שנוגע בקרקע — אותו ענן, נקודת מבט אחרת.',
+    cumulonimbus:'פסגתו יכולה לחצות 12 ק״מ; ה"סדן" נוצר כשהיא נתקלת בטרופופאוזה ומשתטחת.',
+    nacreous:'"אם־הפנינה" — הצבעים נוצרים מעקיפת אור על גבישי קרח זעירים ואחידים.',
+    noctilucent:'גבוהים פי 8 ממטוס סילון; רואים אותם רק כשהשמש 6°–16° מתחת לאופק.' },
+  /* §② */
+  s2h:'② ענני זוהר לילי — למה הם זוהרים אחרי רדת החשכה?',
+  s2intro:'אחרי השקיעה השמש נמצאת מתחת לאופק — וצל כדור הארץ מטפס כלפי מעלה באטמוספרה. עננים נמוכים שוקעים בצל ומחשיכים, אבל עננים בגובה 83 ק״מ עדיין "רואים" את השמש מעבר לאופק וממשיכים להאיר על רקע שמיים כהים. הזיזו את השמש מתחת לאופק וצפו בצל עולה.',
+  lblDep:'עומק השמש מתחת לאופק',
+  nlcRead1:'גובה קצה הצל', nlcRead2:'מוארים עדיין', nlcRead3:'סטטוס',
+  litLayers:(list)=>list, none:'—',
+  st_bright:'השמיים בהירים מדי — קשה לראות ענני זוהר לילי', st_visible:'✔ אזור הזריחה/שקיעה חשוך וענני הזוהר הלילי עדיין מוארים — זה החלון לצפייה',
+  st_dark:'גם ענני הזוהר הלילי בצל — נעלמו', st_day:'עדיין יום — השמש מעל האופק',
+  n1h:'למה דווקא הם?', n1t:'ענני זוהר לילי הם הגבוהים בעולם — גבישי קרח סביב אבק מטאורים במזוספרה, בגובה 76–85 ק״מ. הם נראים רק כשהשמש 6°–16° מתחת לאופק: אז השמיים סביב הצופה כבר חשוכים, אך אור השמש עדיין חולף מעל האופק ומאיר את גובהם הרב. בגלל הגובה הם צריכים את המזופאוזה הקרה ביותר (‎−90°C‎) של הקיץ הקוטבי, ולכן נראים בעיקר בקווי רוחב 50°–70° — נדירים מישראל.',
+  n2h:'ומה עם ענני אם הפנינה?', n2t:'ענני אם הפנינה (עננים סטרטוספריים קוטביים, PSC) שוכנים נמוך יותר — בסטרטוספרה, ~15–27 ק״מ — ומופיעים בחורף הקוטבי. הם מוארים באור יום רגיל וזוהרים בגווני צדף עזים מעקיפת אור. שני סוגי העננים הגבוהים חולקים סיבה אחת: אוויר קר במיוחד גבוה מעל הטרופוספרה, שבו אפילו טיפת לחות זעירה קופאת לגביש.',
+  /* §③ */
+  s3h:'③ שובלי מטוסים — האם המטוס ישאיר שובל?',
+  s3intro:'מנוע סילון פולט אדי מים חמים. כשהם מתערבבים באוויר הקר שבחוץ, הקו המחבר בין "פליטה חמה ולחה" ל"אוויר קר" עשוי לחצות את עקום הרוויה — ואז מתעבה שובל של גבישי קרח (קריטריון שמידט־אפלמן). האם הוא ייעלם מיד או יתפשט לצירוס? זה תלוי בטמפרטורה ובלחות בגובה.',
+  lblTemp:'טמפרטורת האוויר בגובה', lblHum:'לחות יחסית',
+  mixRead1:'רוויה יחסית לקרח', mixRead2:'התעבות',
+  yes:'כן', no:'לא',
+  verdicts:{ none:['אין שובל','#8a8f99'], short:['שובל קצר־חיים','#5aa9e6'],
+             persist:['שובל מתמשך','#3d8b40'], spread:['שובל מתפשט לצירוס','#c07a1c'] },
+  s3note:'אוויר חם או יבש מדי — אין שובל. אוויר קר ולח — השובל נשאר, ולעיתים מתפשט לשמיכת "צירוס מלאכותי". לכן שני מטוסים באותו רגע יכולים להתנהג אחרת: הם טסים בגבהים ובמסות אוויר מעט שונים.',
+  c1h:'קו־הערבוב (שמידט־אפלמן)', c1t:'הגרף מראה לחץ אדי המים מול הטמפרטורה. העקום הכחול = רוויה מעל מים; המקווקו = רוויה מעל קרח. הנקודה = האוויר בחוץ; הקו העולה ממנה = פליטת המנוע החמה מתקררת. אם הקו נוגע בעקום הכחול — נוצר שובל.',
+  c2h:'שובל שנשאר = ענן צירוס', c2t:'אם האוויר בגובה כבר רווי־על ביחס לקרח, גבישי השובל לא מתאדים — הם צומחים, שוקעים ומתפשטים לשמיכה דמוית צירוס. שובלי מטוסים מתמשכים הם עננים גבוהים שהאדם יצר, וממש כמו צירוס טבעי הם מחזירים ולוכדים חום.',
+  attr:'הבט נא השמיימה — עננים', footLink:'github.com/gadieid/lookTowardHeaven',
+},
+en:{
+  dir:'ltr', lang:'en', langBtn:'🌐 עברית', theme:['🌙 Dark mode','☀️ Light mode'],
+  title:'Clouds — from the troposphere to the edge of space',
+  lead:'Clouds are water in the air — but where, exactly? Most are packed into the lowest 12 km (the troposphere), yet rare clouds float far higher: nacreous clouds in the stratosphere and noctilucent clouds almost at the edge of space. And finally contrails — clouds made by us.',
+  nav1:'① Cloud atlas by altitude', nav2:'② Why noctilucent clouds glow', nav3:'③ Contrails',
+  s1h:'① Cloud atlas — by altitude',
+  s1intro:'A vertical slice of the atmosphere, from sea level to ~90 km. The vertical scale is "broken": the troposphere (bottom) is spread out, while the stratosphere and mesosphere above are compressed. Click any cloud (or its name) to see how high it lives, what it is made of, and what it foretells.',
+  labels:'Labels', temp:'Temperature curve',
+  s1naming:'Cloud names are built from Latin building blocks: cirro- (high/wispy), alto- (mid), strato- (layer), cumulo- (heap), nimbo-/-nimbus (rain). So "cirrocumulus" = high heaped wisps, and "nimbostratus" = a rain layer.',
+  et:{high:'High clouds (6–12 km, ice)', mid:'Mid clouds (2–7 km)', low:'Low clouds (0–2 km)',
+      tower:'Towering cloud (low to high)', strat:'Stratosphere (~22 km)', meso:'Mesosphere (~83 km)'},
+  compTxt:['water droplets','ice crystals','supercooled / mixed','ice crystals (man-made)','ice / nitric acid'],
+  factPrompt:'Pick a cloud from the list or the drawing to read about it.',
+  fAlt:'Altitude', fComp:'Made of', fMean:'Means',
+  meaning:{
+    cirrus:'An early sign — often ahead of a warm front, weather change within a day or two.',
+    cirrocumulus:'A "mackerel" rippled sky; usually passes quickly.',
+    cirrostratus:'A transparent veil that casts a 22° halo around Sun or Moon — moisture rising aloft.',
+    contrail:'Not a natural cloud: ice condensed around engine exhaust. If it lingers and spreads, the air aloft is humid.',
+    altocumulus:'A "mackerel morning" can precede afternoon thunderstorms in summer.',
+    altostratus:'The Sun looks "as if through frosted glass"; often heralds steady rain.',
+    nimbostratus:'The classic rain/snow cloud — grey, thick and uniform, reaching near the ground.',
+    cumulus:'Fair-weather clouds. If they grow tall, they can build into a storm.',
+    stratocumulus:'The most common cloud on Earth: a low lumpy blanket, usually little rain.',
+    stratus:'A low, uniform grey layer; when it touches the ground it is simply fog.',
+    cumulonimbus:'The storm monster: lightning, hail and an "anvil" top, ground to tropopause.',
+    nacreous:'Rare nacreous clouds in the polar winter stratosphere; glow in shell colours at twilight.',
+    noctilucent:'The highest clouds on Earth — ice on meteor dust in the mesosphere, glowing blue after dark.' },
+  facts:{
+    cirrus:'Made entirely of ice crystals, so bright white; wind draws them into "mares’ tails".',
+    cirrocumulus:'"Mackerel sky" — old sailors’ lore says it foretells a change of weather.',
+    cirrostratus:'The cloud behind the 22° halo — the same ice-crystal effect as in the halos chapter.',
+    contrail:'Looks like cirrus, and really is cirrus: an ice cloud — only its seed was an aircraft.',
+    altocumulus:'Each "sheep" is at mid level; an outstretched hand covers about one clump.',
+    altostratus:'No shadows are cast on the ground under altostratus — the sunlight is fully diffused.',
+    nimbostratus:'It has no sharp edges; it fills the whole sky and drizzles for hours.',
+    cumulus:'The flat base marks the height where rising air cools to saturation.',
+    stratocumulus:'Covers more of Earth’s surface than any other cloud type.',
+    stratus:'Fog is stratus touching the ground — the same cloud, a different vantage.',
+    cumulonimbus:'Its top can cross 12 km; the "anvil" forms when it hits the tropopause and spreads.',
+    nacreous:'"Mother-of-pearl" — the colours come from light diffraction on tiny, uniform ice crystals.',
+    noctilucent:'Eight times higher than a jet; only seen when the Sun is 6°–16° below the horizon.' },
+  s2h:'② Noctilucent clouds — why do they glow after dark?',
+  s2intro:'After sunset the Sun is below the horizon — and Earth’s shadow climbs upward through the atmosphere. Low clouds sink into shadow and go dark, but clouds at 83 km still "see" the Sun beyond the horizon and keep glowing against a dark sky. Drag the Sun below the horizon and watch the shadow rise.',
+  lblDep:'Sun’s depression below the horizon',
+  nlcRead1:'Shadow top height', nlcRead2:'Still sunlit', nlcRead3:'Status',
+  litLayers:(list)=>list, none:'—',
+  st_bright:'Sky still too bright — hard to see noctilucent clouds', st_visible:'✔ The twilight sky is dark and the noctilucent clouds are still lit — this is the viewing window',
+  st_dark:'Even the noctilucent clouds are in shadow now — gone', st_day:'Still daytime — the Sun is above the horizon',
+  n1h:'Why these clouds?', n1t:'Noctilucent clouds are the highest on Earth — ice crystals on meteor dust in the mesosphere, at 76–85 km. They appear only when the Sun is 6°–16° below the horizon: the sky around the observer is already dark, yet sunlight still skims over the horizon and lights their great height. Because of that height they need the coldest summer mesopause (‎−90°C‎) of the polar summer, so they are mostly seen at latitudes 50°–70° — rare from Israel.',
+  n2h:'And nacreous clouds?', n2t:'Nacreous ("mother-of-pearl") clouds — polar stratospheric clouds, PSC — sit lower, in the stratosphere, ~15–27 km, and appear in polar winter. They are lit in ordinary daylight and glow in vivid shell colours by diffraction. Both high clouds share one cause: extremely cold air high above the troposphere, where even a trace of moisture freezes into crystals.',
+  s3h:'③ Contrails — will the plane leave a trail?',
+  s3intro:'A jet engine puffs out hot water vapour. As it mixes with the cold outside air, the line joining "hot, moist exhaust" to "cold air" may cross the saturation curve — and a trail of ice crystals condenses (the Schmidt–Appleman criterion). Will it vanish at once or spread into cirrus? That depends on the temperature and humidity aloft.',
+  lblTemp:'Air temperature aloft', lblHum:'Relative humidity',
+  mixRead1:'Humidity vs ice', mixRead2:'Condenses',
+  yes:'yes', no:'no',
+  verdicts:{ none:['No contrail','#8a8f99'], short:['Short-lived contrail','#5aa9e6'],
+             persist:['Persistent contrail','#3d8b40'], spread:['Spreads into cirrus','#c07a1c'] },
+  s3note:'Air too warm or too dry — no trail. Cold and humid — the trail lingers, sometimes spreading into an "artificial cirrus" sheet. So two planes at the same moment can behave differently: they fly at slightly different altitudes and air masses.',
+  c1h:'The mixing line (Schmidt–Appleman)', c1t:'The graph plots water-vapour pressure against temperature. The blue curve = saturation over water; dashed = saturation over ice. The dot = the outside air; the rising line from it = the hot engine exhaust cooling down. If the line touches the blue curve, a trail forms.',
+  c2h:'A lingering trail = a cirrus cloud', c2t:'If the air aloft is already supersaturated with respect to ice, the trail’s crystals don’t evaporate — they grow, sink and spread into a cirrus-like sheet. Persistent contrails are high clouds we made, and just like natural cirrus they trap and reflect heat.',
+  attr:'Look Toward Heaven — Clouds', footLink:'github.com/gadieid/lookTowardHeaven',
+},
+};
+let currentLang = 'he';
+const t = () => T[currentLang];
+
+/* ═══════════════ Canvas helpers ═══════════════ */
+function fitCanvasDPR(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+const isDark = () => document.body.classList.contains('dark');
+
+/* ═══════════════ ① ATLAS ═══════════════ */
+const atlasCv = byId('atlasCv'), aCtx = atlasCv.getContext('2d');
+let aHit = [];   // {x,y,w,h,id}
+
+// broken vertical scale: [km, yFrac]; ground bottom, space top
+const YBREAKS = [[0,0.945],[14,0.42],[30,0.30],[75,0.165],[90,0.055]];
+function kmToY(H, km){
+  km = clamp(km, 0, 90);
+  for(let i=0;i<YBREAKS.length-1;i++){ const a=YBREAKS[i],b=YBREAKS[i+1];
+    if(km<=b[0]) return H*lerp(a[1],b[1], (km-a[0])/(b[0]-a[0])); }
+  return H*YBREAKS[YBREAKS.length-1][1];
+}
+const LAYER_LINES = [ {km:12, name:'tropopause'}, {km:50, name:'stratopause'}, {km:85, name:'mesopause'} ];
+
+function drawAtlas(){
+  const W = +atlasCv.dataset.lw, H = +atlasCv.dataset.lh;
+  const dark = isDark();
+  aCtx.clearRect(0,0,W,H);
+  aHit = [];
+  const marginL = Math.max(46, W*0.085);          // left gutter: km labels + temp strip
+  const x0 = marginL, x1 = W - 8, dw = x1 - x0;
+  const AX = xf => x0 + xf*dw;
+
+  // sky gradient by altitude (space at top -> blue near ground)
+  const groundY = kmToY(H,0);
+  const g = aCtx.createLinearGradient(0,0,0,groundY);
+  if(dark){ g.addColorStop(0,'#03050b'); g.addColorStop(0.55,'#0a1730'); g.addColorStop(1,'#16386e'); }
+  else    { g.addColorStop(0,'#0a1533'); g.addColorStop(0.5,'#3f6bb0'); g.addColorStop(1,'#9fc3ef'); }
+  aCtx.fillStyle = g; aCtx.fillRect(x0,0,dw,groundY);
+  // ground
+  aCtx.fillStyle = dark ? '#101a16' : '#3f6b3f';
+  aCtx.fillRect(x0, groundY, dw, H-groundY);
+  aCtx.fillStyle = dark ? '#1b2a22' : '#345a34';
+  aCtx.beginPath(); aCtx.moveTo(x0,groundY);
+  for(let x=x0;x<=x1;x+=14) aCtx.lineTo(x, groundY - 3*Math.sin(x*0.13));
+  aCtx.lineTo(x1,H); aCtx.lineTo(x0,H); aCtx.fill();
+
+  // compressed-scale "break" marks in the 30–75 km gap
+  const yb1 = kmToY(H,32), yb2 = kmToY(H,74);
+  aCtx.strokeStyle = dark ? '#2a3648' : '#b9c4d6'; aCtx.lineWidth = 1;
+  for(const yy of [yb1, yb2]){
+    aCtx.beginPath();
+    for(let x=x0;x<=x1;x+=10){ const off = (Math.floor((x-x0)/10)%2)?4:-4;
+      aCtx.lineTo(x, yy+off); }
+    aCtx.stroke();
+  }
+
+  // altitude ticks + temperature strip on left gutter
+  aCtx.textAlign='right'; aCtx.textBaseline='middle';
+  aCtx.font='15px Segoe UI,Arial';
+  const ticks=[0,2,5,10,20,30,50,75,85];
+  aCtx.fillStyle = dark ? '#8fa1ba' : '#e9f0fb';
+  for(const km of ticks){ const y=kmToY(H,km);
+    aCtx.fillStyle = dark ? '#7d8ea8' : '#dfe8f6';
+    aCtx.fillText(km+'', marginL-6, y);
+  }
+  // km unit label
+  aCtx.save(); aCtx.translate(13, H*0.5); aCtx.rotate(-Math.PI/2);
+  aCtx.textAlign='center'; aCtx.fillStyle = dark?'#6f7f97':'#c7d3e6';
+  aCtx.font='14px Segoe UI,Arial'; aCtx.fillText(currentLang==='he'?'ק״מ':'km', 0,0); aCtx.restore();
+
+  if(showTemp){
+    // temperature curve mapped into left gutter width [4 .. marginL-14]
+    const tx0=6, tx1=marginL-16, tRange=[-95,20];
+    const TX = c => tx0 + (c-tRange[0])/(tRange[1]-tRange[0])*(tx1-tx0);
+    aCtx.strokeStyle = dark ? '#e0705a' : '#ffd9c0'; aCtx.lineWidth=2;
+    aCtx.beginPath();
+    for(let km=0;km<=90;km+=1){ const x=TX(tempAt(km)), y=kmToY(H,km);
+      km===0?aCtx.moveTo(x,y):aCtx.lineTo(x,y); }
+    aCtx.stroke();
+  }
+
+  // layer boundary dashed lines
+  aCtx.textAlign = currentLang==='he' ? 'left':'right';
+  aCtx.font='13px Segoe UI,Arial';
+  for(const L of LAYER_LINES){ const y=kmToY(H,L.km);
+    aCtx.setLineDash([5,5]); aCtx.strokeStyle = dark?'#3b4a63':'#c4d0e2';
+    aCtx.beginPath(); aCtx.moveTo(x0,y); aCtx.lineTo(x1,y); aCtx.stroke(); aCtx.setLineDash([]);
+    aCtx.fillStyle = dark?'#6f8099':'#5a6577';
+    const lx = currentLang==='he' ? x0+4 : x1-4;
+    aCtx.fillText(L.name, lx, y-8);
+  }
+  // stratosphere / mesosphere region tint
+  aCtx.fillStyle = dark? 'rgba(60,90,140,.10)':'rgba(80,120,180,.10)';
+  aCtx.fillRect(x0, kmToY(H,27), dw, kmToY(H,15)-kmToY(H,27));
+
+  // draw clouds
+  for(const c of CLOUDS){
+    const cx = AX(c.xf), cy = kmToY(H, c.km);
+    const active = selCloud===c.id;
+    aCtx.globalAlpha = (selCloud && !active) ? 0.34 : 1;
+    const box = drawGlyph(c, cx, cy, H, dark, active);
+    aCtx.globalAlpha = 1;
+    aHit.push({...box, id:c.id});
+    if(showLabels){
+      aCtx.font = active ? 'bold 15px Segoe UI,Arial' : '14px Segoe UI,Arial';
+      aCtx.textAlign='center'; aCtx.textBaseline='bottom';
+      aCtx.fillStyle = active ? cssVar('--accent') : (dark?'#c9d4e4':'#f0f5fc');
+      aCtx.globalAlpha = (selCloud && !active) ? 0.5 : 1;
+      const nm = c[currentLang].n;
+      aCtx.fillText(nm, clamp(cx, x0+aCtx.measureText(nm).width/2, x1-aCtx.measureText(nm).width/2), box.y-3);
+      aCtx.globalAlpha = 1;
+    }
+  }
+}
+
+// each glyph returns its bounding box {x,y,w,h}
+function drawGlyph(c, cx, cy, H, dark, active){
+  const s = Math.max(0.7, (+atlasCv.dataset.lw)/720);   // scale with canvas
+  const white = dark ? '#e9f0fb' : '#ffffff';
+  const rain  = dark ? '#8fb4de' : '#5a7fb0';
+  // volumetric palettes: [highlight top, shadow bottom]
+  const P = {
+    cum:[ dark?'#eef4fd':'#ffffff', dark?'#9caabf':'#bccadd' ],   // fair-weather / anvil (bright)
+    gry:[ dark?'#b0bccd':'#dae1ee', dark?'#727e91':'#9aa7bb' ],   // grey layer
+    drk:[ dark?'#828da0':'#aab4c6', dark?'#464e5c':'#6b7586' ],   // storm / rain (dark)
+  };
+  // fill the union of circular lobes with a vertical gradient, then add soft top highlights
+  function volCloud(lobes, pal){
+    let top=1e9, bot=-1e9;
+    for(const L of lobes){ top=Math.min(top,L.y-L.r); bot=Math.max(bot,L.y+L.r); }
+    aCtx.beginPath();
+    for(const L of lobes){ aCtx.moveTo(L.x+L.r,L.y); aCtx.arc(L.x,L.y,L.r,0,TAU); }
+    const g=aCtx.createLinearGradient(0,top,0,bot);
+    g.addColorStop(0,pal[0]); g.addColorStop(0.55,pal[0]); g.addColorStop(1,pal[1]);
+    aCtx.fillStyle=g; aCtx.fill();
+    for(const L of lobes){ if(L.hl===false) continue;
+      const hx=L.x-L.r*0.32, hy=L.y-L.r*0.42, hr=L.r*0.95;
+      const rg=aCtx.createRadialGradient(hx,hy,0,hx,hy,hr);
+      rg.addColorStop(0,'rgba(255,255,255,'+(dark?0.30:0.62)+')'); rg.addColorStop(1,'rgba(255,255,255,0)');
+      aCtx.fillStyle=rg; aCtx.beginPath(); aCtx.arc(hx,hy,hr,0,TAU); aCtx.fill(); }
+  }
+  function rrect(x,y,w,h,r){ aCtx.beginPath();
+    if(aCtx.roundRect) aCtx.roundRect(x,y,w,h,r);
+    else { aCtx.moveTo(x+r,y); aCtx.arcTo(x+w,y,x+w,y+h,r); aCtx.arcTo(x+w,y+h,x,y+h,r);
+           aCtx.arcTo(x,y+h,x,y,r); aCtx.arcTo(x,y,x+w,y,r); } }
+  function flatBase(x0,x1,y,pal){ aCtx.fillStyle=pal[1]; rrect(x0,y,x1-x0,4*s,2*s); aCtx.fill(); }
+  aCtx.save();
+  aCtx.lineJoin='round'; aCtx.lineCap='round';
+  let box={x:cx-40*s,y:cy-24*s,w:80*s,h:48*s};
+  switch(c.id){
+    case 'cirrus': {   // wind-blown ice: fine tapering mare's-tail strands with a hooked head
+      const strands=[[-4,10],[2,6],[7,3],[10,-2]];
+      for(let i=0;i<strands.length;i++){ const yy=cy-9*s+i*6*s;
+        aCtx.strokeStyle= dark?'rgba(228,238,251,'+(0.9-i*0.12)+')':'rgba(255,255,255,'+(0.95-i*0.12)+')';
+        for(let w=3.2;w>=0.5;w-=0.9){ aCtx.lineWidth=w*s; aCtx.beginPath();
+          aCtx.moveTo(cx-36*s, yy+strands[i][0]*s);
+          aCtx.bezierCurveTo(cx-20*s, yy-6*s, cx+4*s, yy-2*s, cx+26*s, yy+strands[i][1]*s);
+          aCtx.quadraticCurveTo(cx+33*s, yy+strands[i][1]*s+2*s, cx+31*s, yy+strands[i][1]*s-4*s); aCtx.stroke(); } }
+      box={x:cx-38*s,y:cy-22*s,w:74*s,h:38*s}; break; }
+    case 'cirrocumulus': {   // fine rippled grains
+      for(let r=0;r<3;r++) for(let i=0;i<9;i++){ const gx=cx-32*s+i*8*s+(r%2?4*s:0), gy=cy-6*s+r*6*s;
+        const rg=aCtx.createRadialGradient(gx-1*s,gy-1*s,0,gx,gy,3.3*s);
+        rg.addColorStop(0,white); rg.addColorStop(1, dark?'rgba(160,180,205,0)':'rgba(210,222,240,0)');
+        aCtx.fillStyle=rg; aCtx.beginPath(); aCtx.arc(gx,gy,3.3*s,0,TAU); aCtx.fill(); }
+      box={x:cx-36*s,y:cy-11*s,w:72*s,h:28*s}; break; }
+    case 'cirrostratus': {   // thin veil + halo ring
+      const gg=aCtx.createLinearGradient(cx-52*s,0,cx+52*s,0);
+      gg.addColorStop(0,'rgba(255,255,255,0)'); gg.addColorStop(.5, dark?'rgba(214,228,246,.55)':'rgba(255,255,255,.8)'); gg.addColorStop(1,'rgba(255,255,255,0)');
+      aCtx.fillStyle=gg; aCtx.beginPath(); aCtx.ellipse(cx,cy,54*s,11*s,0,0,TAU); aCtx.fill();
+      aCtx.strokeStyle= dark?'rgba(198,214,236,.55)':'rgba(255,255,255,.75)'; aCtx.lineWidth=1.4*s;
+      aCtx.beginPath(); aCtx.arc(cx,cy,15*s,0,TAU); aCtx.stroke();
+      box={x:cx-54*s,y:cy-17*s,w:108*s,h:34*s}; break; }
+    case 'contrail': {   // twin ice trails + jet
+      aCtx.strokeStyle=white; aCtx.lineCap='round';
+      for(const off of [-3.2,3.2]){ const gg=aCtx.createLinearGradient(cx-40*s,0,cx+30*s,0);
+        gg.addColorStop(0,'rgba(255,255,255,0)'); gg.addColorStop(0.25, white); gg.addColorStop(1, white);
+        aCtx.strokeStyle=gg; aCtx.lineWidth=2.6*s;
+        aCtx.beginPath(); aCtx.moveTo(cx-40*s,cy+off*s); aCtx.lineTo(cx+30*s,cy+off*s); aCtx.stroke(); }
+      aCtx.fillStyle= dark?'#dbe3ef':'#2b3644';
+      aCtx.beginPath(); aCtx.moveTo(cx+42*s,cy); aCtx.lineTo(cx+28*s,cy-4*s); aCtx.lineTo(cx+30*s,cy); aCtx.lineTo(cx+28*s,cy+4*s); aCtx.closePath(); aCtx.fill();
+      aCtx.fillRect(cx+32*s,cy-5.5*s,3*s,11*s);
+      box={x:cx-42*s,y:cy-9*s,w:88*s,h:18*s}; break; }
+    case 'altocumulus': {   // mid-level rounded rolls with gaps
+      const L=[]; for(let i=0;i<6;i++) L.push({x:cx-28*s+i*11.5*s, y:cy+(i%2?2:-2)*s, r:7*s});
+      volCloud(L,P.gry);
+      box={x:cx-37*s,y:cy-10*s,w:74*s,h:22*s}; break; }
+    case 'altostratus': {   // featureless translucent grey sheet
+      aCtx.globalAlpha=0.9;
+      const gg=aCtx.createLinearGradient(0,cy-11*s,0,cy+11*s);
+      gg.addColorStop(0,P.gry[0]); gg.addColorStop(1,P.gry[1]);
+      aCtx.fillStyle=gg; aCtx.beginPath(); aCtx.ellipse(cx,cy,52*s,11*s,0,0,TAU); aCtx.fill();
+      aCtx.globalAlpha=1;
+      box={x:cx-52*s,y:cy-12*s,w:104*s,h:24*s}; break; }
+    case 'nimbostratus': {   // thick ragged rain layer + streaks to ground
+      const groundY=kmToY(H,0);
+      const L=[]; for(let i=0;i<7;i++) L.push({x:cx-38*s+i*13*s, y:cy+(i%2?3:0)*s, r:12*s});
+      volCloud(L,P.drk);
+      aCtx.fillStyle=P.drk[1]; rrect(cx-44*s,cy+3*s,88*s,10*s,5*s); aCtx.fill();
+      aCtx.strokeStyle=rain; aCtx.lineWidth=1.5*s; aCtx.globalAlpha=0.75;
+      for(let i=0;i<10;i++){ const rx=cx-40*s+i*9*s; aCtx.beginPath();
+        aCtx.moveTo(rx,cy+13*s); aCtx.lineTo(rx-4*s, Math.min(groundY-2, cy+13*s+(groundY-cy-16*s))); aCtx.stroke(); }
+      aCtx.globalAlpha=1;
+      box={x:cx-48*s,y:cy-14*s,w:96*s,h:34*s}; break; }
+    case 'cumulus': {   // fair-weather cauliflower, flat base
+      const L=[ {x:cx-17*s,y:cy+3*s,r:11*s}, {x:cx+16*s,y:cy+3*s,r:11*s},
+                {x:cx-4*s,y:cy-2*s,r:14*s}, {x:cx+9*s,y:cy-4*s,r:12*s}, {x:cx-1*s,y:cy-12*s,r:10*s} ];
+      flatBase(cx-22*s,cx+22*s,cy+9*s,P.cum);
+      volCloud(L,P.cum);
+      box={x:cx-27*s,y:cy-24*s,w:54*s,h:38*s}; break; }
+    case 'stratocumulus': {   // low lumpy blanket
+      const L=[]; for(let i=0;i<5;i++) L.push({x:cx-28*s+i*14*s, y:cy, r:11*s});
+      flatBase(cx-36*s,cx+36*s,cy+8*s,P.gry);
+      volCloud(L,P.gry);
+      box={x:cx-40*s,y:cy-13*s,w:80*s,h:26*s}; break; }
+    case 'stratus': {   // uniform low grey band, soft top
+      const gg=aCtx.createLinearGradient(0,cy-8*s,0,cy+8*s);
+      gg.addColorStop(0,P.gry[0]); gg.addColorStop(1,P.gry[1]);
+      aCtx.fillStyle=gg; rrect(cx-52*s,cy-7*s,104*s,15*s,7*s); aCtx.fill();
+      // fuzzy top bumps
+      for(let i=0;i<5;i++){ const bx=cx-40*s+i*20*s;
+        const rg=aCtx.createRadialGradient(bx,cy-6*s,0,bx,cy-6*s,10*s);
+        rg.addColorStop(0,'rgba(255,255,255,'+(dark?0.18:0.4)+')'); rg.addColorStop(1,'rgba(255,255,255,0)');
+        aCtx.fillStyle=rg; aCtx.beginPath(); aCtx.arc(bx,cy-6*s,10*s,0,TAU); aCtx.fill(); }
+      box={x:cx-52*s,y:cy-10*s,w:104*s,h:22*s}; break; }
+    case 'cumulonimbus': {   // towering storm: continuous cauliflower column + spreading anvil
+      const baseY=kmToY(H,1.2), topY=kmToY(H,10.5);
+      // continuous tapering tower of lobes from base up to the anvil
+      const L=[]; const nStep=14;
+      for(let i=0;i<=nStep;i++){ const f=i/nStep, y=lerp(baseY, topY+13*s, f), r=lerp(15.5,11.5,f)*s;
+        L.push({x:cx+(i%2?1:-1)*3.5*s*(1-f), y, r});
+        const sideOff=lerp(12,5,f)*s;
+        if(f<0.85){ L.push({x:cx-sideOff, y:y+2*s, r:r*0.82}); L.push({x:cx+sideOff, y:y+2*s, r:r*0.82}); } }
+      volCloud(L,P.drk);
+      // spreading anvil (brighter, glaciated top)
+      const av=aCtx.createLinearGradient(0,topY+2*s,0,topY+24*s);
+      av.addColorStop(0,P.cum[0]); av.addColorStop(1,P.cum[1]);
+      aCtx.fillStyle=av; aCtx.beginPath(); aCtx.ellipse(cx,topY+13*s,47*s,12*s,0,0,TAU); aCtx.fill();
+      aCtx.beginPath(); aCtx.moveTo(cx-47*s,topY+13*s); aCtx.quadraticCurveTo(cx-30*s,topY+27*s,cx-15*s,topY+22*s);
+      aCtx.lineTo(cx+15*s,topY+22*s); aCtx.quadraticCurveTo(cx+30*s,topY+27*s,cx+47*s,topY+13*s); aCtx.fill();
+      // dark rain base + lightning to ground
+      aCtx.fillStyle=P.drk[1]; rrect(cx-17*s,baseY+2*s,34*s,7*s,3*s); aCtx.fill();
+      aCtx.strokeStyle= dark?'#ffe08a':'#e0a020'; aCtx.lineWidth=2.2*s;
+      if(active){ aCtx.shadowColor='#ffe08a'; aCtx.shadowBlur=8; }
+      aCtx.beginPath(); aCtx.moveTo(cx-3*s,baseY+8*s); aCtx.lineTo(cx-10*s,baseY+20*s);
+      aCtx.lineTo(cx-3*s,baseY+20*s); aCtx.lineTo(cx-11*s, baseY+34*s); aCtx.stroke(); aCtx.shadowBlur=0;
+      box={x:cx-49*s,y:topY+2*s,w:98*s,h:baseY-topY}; break; }
+    case 'nacreous': {   // iridescent mother-of-pearl lenticular
+      aCtx.save();
+      aCtx.beginPath(); aCtx.ellipse(cx,cy,44*s,10*s,-0.1,0,TAU); aCtx.clip();
+      const cols=['#c9a0ff','#9ec8ff','#8affd0','#ffe58a','#ff9db8','#c9a0ff'];
+      const gg=aCtx.createLinearGradient(cx-44*s,cy+6*s,cx+30*s,cy-8*s);
+      for(let i=0;i<cols.length;i++) gg.addColorStop(i/(cols.length-1),cols[i]);
+      aCtx.fillStyle=gg; aCtx.globalAlpha=0.85; aCtx.fillRect(cx-48*s,cy-12*s,96*s,24*s);
+      // glossy sheen
+      const sh=aCtx.createLinearGradient(0,cy-10*s,0,cy+10*s);
+      sh.addColorStop(0,'rgba(255,255,255,.55)'); sh.addColorStop(.4,'rgba(255,255,255,0)');
+      aCtx.globalAlpha=1; aCtx.fillStyle=sh; aCtx.fillRect(cx-48*s,cy-12*s,96*s,24*s);
+      aCtx.restore();
+      box={x:cx-46*s,y:cy-13*s,w:92*s,h:26*s}; break; }
+    case 'noctilucent': {   // fine glowing blue filaments
+      const base= active? '#c8eeff' : (dark? '#86d8ff':'#5aa9e6');
+      aCtx.lineCap='round'; aCtx.shadowColor='#7fd6ff'; aCtx.shadowBlur= active?12:6;
+      for(let i=0;i<6;i++){ const yy=cy-7*s+i*3*s;
+        aCtx.strokeStyle=base; aCtx.globalAlpha=0.55+0.4*Math.sin(i*1.3);
+        aCtx.lineWidth=(1.3+0.5*(i%2))*s; aCtx.beginPath();
+        aCtx.moveTo(cx-40*s,yy);
+        for(let x=-40;x<=40;x+=5) aCtx.lineTo(cx+x*s, yy + 2.4*s*Math.sin((x+i*15)*0.15)); aCtx.stroke(); }
+      aCtx.globalAlpha=1; aCtx.shadowBlur=0;
+      box={x:cx-42*s,y:cy-12*s,w:84*s,h:28*s}; break; }
+  }
+  aCtx.restore();
+  return box;
+}
+
+function atlasPick(src){
+  const r = atlasCv.getBoundingClientRect();
+  const x=(src.clientX-r.left)*(+atlasCv.dataset.lw/r.width);
+  const y=(src.clientY-r.top )*(+atlasCv.dataset.lh/r.height);
+  let best=null, bd=1e9;
+  for(const h of aHit){ const cxh=h.x+h.w/2, cyh=h.y+h.h/2;
+    const inside = x>=h.x-6 && x<=h.x+h.w+6 && y>=h.y-6 && y<=h.y+h.h+6;
+    const d=(x-cxh)**2+(y-cyh)**2;
+    if(inside && d<bd){ bd=d; best=h.id; } }
+  if(best){ selCloud=best; buildChips(); showFacts(); drawAtlas(); }
+}
+
+function buildChips(){
+  const tt=t(); const order=['high','mid','low','tower','strat','meso'];
+  let html='';
+  for(const et of order){
+    const items=CLOUDS.filter(c=>c.et===et);
+    if(!items.length) continue;
+    html += `<div class="etlabel">${tt.et[et]}</div>`;
+    for(const c of items){
+      html += `<span class="chip ${selCloud===c.id?'sel':''}" data-id="${c.id}">${c[currentLang].n}</span>`;
+    }
+  }
+  byId('chipRow').innerHTML=html;
+  byId('chipRow').querySelectorAll('.chip').forEach(el=>{
+    el.onclick=()=>{ selCloud=el.dataset.id; buildChips(); showFacts(); drawAtlas(); };
+  });
+}
+function showFacts(){
+  const tt=t(); const c=CLOUDS.find(x=>x.id===selCloud);
+  if(!c){ byId('factsBox').innerHTML=`<div class="frow">${tt.factPrompt}</div>`; return; }
+  const L=c[currentLang];
+  const altTxt = c.lo===c.hi ? `${c.km} ` : `${c.lo}–${c.hi} `;
+  byId('factsBox').innerHTML =
+    `<div class="fname">${L.n} <span class="flat">${L.latin}</span></div>`+
+    `<div class="frow"><b>${tt.fAlt}:</b> ‎${altTxt}${currentLang==='he'?'ק״מ':'km'}</div>`+
+    `<div class="frow"><b>${tt.fComp}:</b> ${tt.compTxt[c.comp]}</div>`+
+    `<div class="frow"><b>${tt.fMean}:</b> ${tt.meaning[c.id]}</div>`+
+    `<div class="frow flat">${tt.facts[c.id]}</div>`;
+}
+
+/* ═══════════════ ② NLC twilight geometry ═══════════════ */
+const nlcCv = byId('nlcCv'), nCtx = nlcCv.getContext('2d');
+let depDeg = 9;
+const R_E = 6371;
+// shadow-top altitude (km) for a given sun-depression overhead: h = R(sec d − 1)
+const shadowTopKm = dep => R_E*(1/Math.cos(dep*D2R) - 1);
+// altitude at which shadow arrives overhead = acos(R/(R+h))
+const layerDarkDep = km => Math.acos(R_E/(R_E+km))*R2D;
+
+// compressed altitude scale for §② (0..90 km)
+const NBREAKS = [[0,0.90],[15,0.52],[30,0.40],[75,0.20],[90,0.08]];
+function nKmToY(H, km){ km=clamp(km,0,90);
+  for(let i=0;i<NBREAKS.length-1;i++){ const a=NBREAKS[i],b=NBREAKS[i+1];
+    if(km<=b[0]) return H*lerp(a[1],b[1],(km-a[0])/(b[0]-a[0])); }
+  return H*NBREAKS[NBREAKS.length-1][1];
+}
+const NLC_CLOUDS = [
+  {km:2,  id:'low',       he:'ענן נמוך',   en:'low cloud'},
+  {km:11, id:'contrail',  he:'שובל מטוס',  en:'contrail'},
+  {km:22, id:'nacreous',  he:'ענני אם הפנינה', en:'nacreous'},
+  {km:83, id:'noctilucent',he:'ענני זוהר לילי',en:'noctilucent'},
+];
+function drawNLC(){
+  const W=+nlcCv.dataset.lw, H=+nlcCv.dataset.lh, dark=isDark();
+  nCtx.clearRect(0,0,W,H);
+  const groundY=nKmToY(H,0);
+  const shTop=shadowTopKm(depDeg);
+  const shY = depDeg<=0 ? H+50 : nKmToY(H, Math.min(90,shTop));   // shadow line y (above=lit)
+  // sky: lit part (upper) bright twilight, shadowed part (lower) dark
+  // twilight gradient background
+  const gLit=nCtx.createLinearGradient(0,0,0,groundY);
+  gLit.addColorStop(0,'#0a1a3a'); gLit.addColorStop(0.6,'#284a86'); gLit.addColorStop(1,'#5a86c4');
+  nCtx.fillStyle=gLit; nCtx.fillRect(0,0,W,groundY);
+  // shadow overlay below shY
+  if(shY<groundY){
+    const gs=nCtx.createLinearGradient(0,shY,0,groundY);
+    gs.addColorStop(0,'rgba(4,7,18,.35)'); gs.addColorStop(1,'rgba(2,4,12,.9)');
+    nCtx.fillStyle=gs; nCtx.fillRect(0,shY,W,groundY-shY);
+  } else { nCtx.fillStyle='rgba(2,4,12,.9)'; nCtx.fillRect(0,0,W,groundY); }
+  // stars in the dark lower sky
+  nCtx.fillStyle='rgba(255,255,255,.7)';
+  for(let i=0;i<70;i++){ const sx=(i*89)%W, sy=((i*173)%1000)/1000*groundY;
+    if(sy>shY+6){ nCtx.globalAlpha=0.3+0.5*(((i*37)%10)/10); nCtx.fillRect(sx,sy,1.4,1.4); } }
+  nCtx.globalAlpha=1;
+
+  // ground
+  nCtx.fillStyle=dark?'#0c130f':'#20321f'; nCtx.fillRect(0,groundY,W,H-groundY);
+  // observer
+  nCtx.fillStyle='#e8c06a'; nCtx.beginPath(); nCtx.arc(W*0.5,groundY-4,4,0,TAU); nCtx.fill();
+
+  // shadow line + sunlight arrows above it
+  if(depDeg>0 && shY<groundY){
+    nCtx.strokeStyle='#ffd24a'; nCtx.setLineDash([7,5]); nCtx.lineWidth=2;
+    nCtx.beginPath(); nCtx.moveTo(0,shY); nCtx.lineTo(W,shY); nCtx.stroke(); nCtx.setLineDash([]);
+    // sunlight arrows skimming in from the horizon side (lit region only)
+    nCtx.strokeStyle='rgba(255,214,90,.55)'; nCtx.lineWidth=1.5;
+    for(let yy=shY-14; yy>14; yy-=28){ nCtx.beginPath();
+      nCtx.moveTo(6,yy+8); nCtx.lineTo(46,yy); nCtx.stroke();
+      nCtx.beginPath(); nCtx.moveTo(46,yy); nCtx.lineTo(40,yy-4); nCtx.moveTo(46,yy); nCtx.lineTo(39,yy+3); nCtx.stroke(); }
+    // label
+    nCtx.fillStyle='#ffd24a'; nCtx.font='14px Segoe UI,Arial'; nCtx.textAlign='left'; nCtx.textBaseline='bottom';
+    nCtx.fillText(currentLang==='he'?'קצה צל כדור הארץ':'top of Earth’s shadow', 8, shY-3);
+  }
+  // Sun below horizon (left)
+  const sunY=groundY + Math.min(H-groundY-10, depDeg*3.4);
+  nCtx.save(); nCtx.globalAlpha=0.9; nCtx.fillStyle='#ffb64a';
+  nCtx.beginPath(); nCtx.arc(W*0.1, sunY, 9,0,TAU); nCtx.fill(); nCtx.restore();
+
+  // clouds
+  nCtx.textAlign='left'; nCtx.textBaseline='middle';
+  for(const c of NLC_CLOUDS){
+    const cy=nKmToY(H,c.km), cx=W*(0.30+0.12*Math.sin(c.km));
+    const lit = c.km >= shTop || depDeg<=0;   // above shadow top => sunlit
+    let col;
+    if(c.id==='noctilucent') col = lit ? '#8fe3ff' : '#22303f';
+    else if(c.id==='nacreous') col = lit ? '#ffcfe0' : '#2a2530';
+    else col = lit ? '#eaf1fb' : '#2b3340';
+    nCtx.fillStyle=col;
+    if(lit && c.id==='noctilucent'){ nCtx.shadowColor='#8fe3ff'; nCtx.shadowBlur=12; }
+    // small puff
+    nCtx.beginPath();
+    for(let k=-2;k<=2;k++) nCtx.arc(cx+k*9, cy+(k%2?2:0), 7,0,TAU);
+    nCtx.fill(); nCtx.shadowBlur=0;
+    // km + name label
+    nCtx.fillStyle = lit ? '#dfe8f6' : '#5b6676';
+    nCtx.font='13px Segoe UI,Arial';
+    nCtx.fillText(`${c[currentLang]} · ${c.km} ${currentLang==='he'?'ק״מ':'km'}`, cx+26, cy);
+  }
+  // altitude ticks left
+  nCtx.textAlign='right'; nCtx.fillStyle=dark?'#7d8ea8':'#c7d3e6'; nCtx.font='12px Segoe UI,Arial';
+  for(const km of [0,15,30,75,85]) nCtx.fillText(km+'', W-4, nKmToY(H,km));
+}
+function nlcStatus(){
+  const tt=t();
+  if(depDeg<=0) return {key:'st_day', lit:[]};
+  const shTop=shadowTopKm(depDeg);
+  const litList = NLC_CLOUDS.filter(c=>c.km>=shTop).map(c=>c[currentLang]);
+  let key;
+  if(depDeg<6) key='st_bright';
+  else if(shTop<85) key='st_visible';
+  else key='st_dark';
+  return {key, lit:litList, shTop};
+}
+function updateNLC(){
+  const tt=t();
+  byId('depVal').textContent='‎'+depDeg.toFixed(1)+'°';
+  const st=nlcStatus();
+  const shTop=shadowTopKm(depDeg);
+  byId('nlcReads').innerHTML =
+    `<span><b>${tt.nlcRead1}:</b> ‎${depDeg<=0?tt.none:(shTop>90?'>90':shTop.toFixed(0))+' '+(currentLang==='he'?'ק״מ':'km')}</span>`+
+    `<span><b>${tt.nlcRead2}:</b> ${st.lit.length?st.lit.join('، '):tt.none}</span>`;
+  byId('nlcReads').insertAdjacentHTML('beforeend',
+    `<span style="flex-basis:100%"><b>${tt.nlcRead3}:</b> ${tt[st.key]}</span>`);
+  drawNLC();
+}
+
+/* ═══════════════ ③ Contrails ═══════════════ */
+const mixCv=byId('mixCv'), mCtx=mixCv.getContext('2d');
+const jetCv=byId('jetCv'), jCtx=jetCv.getContext('2d');
+let ambT=-55, ambRH=65;
+const G_MIX=0.017; // hPa/K
+const esw = Tc => 6.112*Math.exp(17.62*Tc/(243.12+Tc));
+const esi = Tc => 6.112*Math.exp(22.46*Tc/(272.62+Tc));
+function contrailState(){
+  const ea=ambRH/100*esw(ambT);
+  let forms=false;
+  for(let Tt=ambT; Tt<=40; Tt+=0.25){ if(ea+G_MIX*(Tt-ambT)>=esw(Tt)){forms=true;break;} }
+  const rhi=ea/esi(ambT)*100;
+  let key='none';
+  if(forms) key = rhi>=110?'spread' : rhi>=100?'persist' : 'short';
+  return {forms, ea, rhi, key};
+}
+function drawMix(){
+  const W=+mixCv.dataset.lw, H=+mixCv.dataset.lh, dark=isDark();
+  mCtx.clearRect(0,0,W,H);
+  const padL=52,padB=38,padT=16,padR=12;
+  const gx0=padL, gx1=W-padR, gy0=H-padB, gy1=padT;
+  const Tmin=-70,Tmax=-5;                 // °C — cruise / exhaust-cooling range
+  const Lmin=Math.log10(2e-3), Lmax=Math.log10(10);   // log10(hPa): decades from 0.002 to 10
+  const X=Tc=>gx0+(Tc-Tmin)/(Tmax-Tmin)*(gx1-gx0);
+  const Y=e=>gy0+(Math.log10(Math.max(e,10**Lmin))-Lmin)/(Lmax-Lmin)*(gy1-gy0);
+  // frame
+  mCtx.strokeStyle=dark?'#2a3648':'#c4d0e2'; mCtx.lineWidth=1;
+  mCtx.beginPath(); mCtx.moveTo(gx0,gy0); mCtx.lineTo(gx1,gy0); mCtx.moveTo(gx0,gy0); mCtx.lineTo(gx0,gy1); mCtx.stroke();
+  // log gridlines + e ticks (hPa)
+  mCtx.font='11px Segoe UI,Arial'; mCtx.textAlign='right'; mCtx.textBaseline='middle';
+  for(const e of [0.01,0.1,1,10]){ const y=Y(e); if(y>gy1&&y<gy0+1){
+    mCtx.strokeStyle=dark?'#1c2634':'#e2e8f2'; mCtx.beginPath(); mCtx.moveTo(gx0,y); mCtx.lineTo(gx1,y); mCtx.stroke();
+    mCtx.fillStyle=dark?'#7d8ea8':'#8593a6'; mCtx.fillText(e+'', gx0-5, y); } }
+  // T ticks
+  mCtx.fillStyle=dark?'#93a1b5':'#5a6577'; mCtx.textAlign='center'; mCtx.textBaseline='top';
+  for(let Tc=-70;Tc<=-10;Tc+=20){ mCtx.fillText(Tc+'°', X(Tc), gy0+5); }
+  mCtx.save(); mCtx.translate(15,(gy0+gy1)/2); mCtx.rotate(-Math.PI/2); mCtx.textAlign='center'; mCtx.textBaseline='bottom';
+  mCtx.fillText(currentLang==='he'?'לחץ אדים (hPa, לוג)':'vapour pressure (hPa, log)', 0,0); mCtx.restore();
+  // saturation curves (over water / over ice)
+  mCtx.strokeStyle='#4a90d9'; mCtx.lineWidth=2.2;
+  mCtx.beginPath(); for(let Tc=Tmin;Tc<=Tmax;Tc+=0.5){ const y=Y(esw(Tc)); Tc===Tmin?mCtx.moveTo(X(Tc),y):mCtx.lineTo(X(Tc),y);} mCtx.stroke();
+  mCtx.strokeStyle='#63c6d6'; mCtx.setLineDash([5,4]);
+  mCtx.beginPath(); for(let Tc=Tmin;Tc<=Tmax;Tc+=0.5){ const y=Y(esi(Tc)); Tc===Tmin?mCtx.moveTo(X(Tc),y):mCtx.lineTo(X(Tc),y);} mCtx.stroke();
+  mCtx.setLineDash([]);
+  // curve labels
+  mCtx.font='12px Segoe UI,Arial'; mCtx.textAlign='left'; mCtx.textBaseline='bottom';
+  mCtx.fillStyle='#4a90d9'; mCtx.fillText(currentLang==='he'?'רוויה — מים':'sat. water', X(-24), Y(esw(-24))-4);
+  mCtx.fillStyle='#63c6d6'; mCtx.textBaseline='top'; mCtx.fillText(currentLang==='he'?'רוויה — קרח':'sat. ice', X(-58), Y(esi(-58))+3);
+  const st=contrailState();
+  // mixing line: ambient point, rising toward warm/moist exhaust (slope G in linear e)
+  mCtx.strokeStyle=st.forms?'#e0a020':'#8a8f99'; mCtx.lineWidth=2.4;
+  mCtx.beginPath();
+  for(let Tt=ambT, first=true; Tt<=Tmax+0.01; Tt+=0.5){ const e=st.ea+G_MIX*(Tt-ambT);
+    const x=X(Tt), y=Y(e); first?(mCtx.moveTo(x,y),first=false):mCtx.lineTo(x,y); }
+  mCtx.stroke();
+  // ambient dot
+  const ax=X(ambT), ay=Y(st.ea);
+  mCtx.fillStyle='#fff'; mCtx.strokeStyle='#111'; mCtx.lineWidth=1.5;
+  mCtx.beginPath(); mCtx.arc(ax,ay,5,0,TAU); mCtx.fill(); mCtx.stroke();
+  mCtx.fillStyle=dark?'#e6e9ef':'#1c2230'; mCtx.font='13px Segoe UI,Arial';
+  mCtx.textAlign=ambT>-45?'right':'left'; mCtx.textBaseline='bottom';
+  mCtx.fillText((currentLang==='he'?'אוויר בגובה':'air aloft'), ax+(ambT>-45?-8:8), ay-6);
+}
+let jetT=0;
+function drawJet(){
+  const W=+jetCv.dataset.lw, H=+jetCv.dataset.lh, dark=isDark();
+  jCtx.clearRect(0,0,W,H);
+  const g=jCtx.createLinearGradient(0,0,0,H);
+  if(dark){ g.addColorStop(0,'#0a1730'); g.addColorStop(1,'#122a4e'); }
+  else { g.addColorStop(0,'#5f8fca'); g.addColorStop(1,'#a9c7ec'); }
+  jCtx.fillStyle=g; jCtx.fillRect(0,0,W,H);
+  const st=contrailState();
+  const planeX = (jetT*70) % (W+120) - 60;
+  const py=H*0.45;
+  // trail behind plane
+  if(st.key!=='none'){
+    const cfg={ short:{len:90,spread:2,alpha:.5}, persist:{len:1e4,spread:3,alpha:.85}, spread:{len:1e4,spread:14,alpha:.7} }[st.key];
+    for(let d=6; d<Math.min(cfg.len, planeX+70); d+=3){
+      const x=planeX-d; if(x<-10) break;
+      const age=d/ (st.key==='short'?90: W);
+      const a=cfg.alpha*(1-Math.min(1,age));
+      const sp=2 + (cfg.spread-2)*Math.min(1, d/W);
+      jCtx.fillStyle = st.key==='spread'? `rgba(230,240,252,${a*0.5})` : `rgba(240,246,255,${a})`;
+      for(const off of [-6,6]){ jCtx.beginPath(); jCtx.arc(x, py+off*0.5 + (Math.random()-0.5)*sp, 2+sp*0.25,0,TAU); jCtx.fill(); }
+    }
+  }
+  // plane
+  jCtx.fillStyle=dark?'#dfe6f0':'#2b3644';
+  jCtx.beginPath(); jCtx.moveTo(planeX+14,py); jCtx.lineTo(planeX-6,py-4); jCtx.lineTo(planeX-6,py+4); jCtx.closePath(); jCtx.fill();
+  jCtx.fillRect(planeX-2,py-7,4,14);
+  // verdict caption
+  const tt=t(); const v=tt.verdicts[st.key];
+  jCtx.fillStyle=v[1]; jCtx.font='bold 15px Segoe UI,Arial'; jCtx.textAlign=currentLang==='he'?'right':'left'; jCtx.textBaseline='top';
+  jCtx.fillText(v[0], currentLang==='he'?W-10:10, 8);
+}
+function updateContrail(){
+  const tt=t();
+  byId('tempSlVal').textContent='‎'+ambT.toFixed(0)+'°C';
+  byId('humVal').textContent=ambRH.toFixed(0)+'%';
+  const st=contrailState();
+  const v=tt.verdicts[st.key];
+  const b=byId('verdict'); b.textContent=v[0]; b.style.background=v[1]; b.style.color='#fff';
+  byId('mixReads').innerHTML=
+    `<span><b>${tt.mixRead1}:</b> ‎${st.rhi.toFixed(0)}%</span>`+
+    `<span><b>${tt.mixRead2}:</b> ${st.forms?tt.yes:tt.no}</span>`;
+  drawMix();
+}
+
+/* ═══════════════ Language / theme ═══════════════ */
+function applyLang(lang){
+  currentLang=lang; const tt=T[lang];
+  document.documentElement.lang=tt.lang; document.documentElement.dir=tt.dir;
+  byId('title').textContent=tt.title; byId('langBtn').textContent=tt.langBtn;
+  byId('lead').textContent=tt.lead;
+  byId('nav1').textContent=tt.nav1; byId('nav2').textContent=tt.nav2; byId('nav3').textContent=tt.nav3;
+  byId('s1h').textContent=tt.s1h; byId('s1intro').textContent=tt.s1intro;
+  byId('labelsBtn').textContent=tt.labels; byId('tempBtn').textContent=tt.temp;
+  byId('s1naming').textContent=tt.s1naming;
+  byId('s2h').textContent=tt.s2h; byId('s2intro').textContent=tt.s2intro;
+  byId('lblDep').textContent=tt.lblDep;
+  byId('n1h').textContent=tt.n1h; byId('n1t').innerHTML=tt.n1t;
+  byId('n2h').textContent=tt.n2h; byId('n2t').innerHTML=tt.n2t;
+  byId('s3h').textContent=tt.s3h; byId('s3intro').textContent=tt.s3intro;
+  byId('lblTemp').textContent=tt.lblTemp; byId('lblHum').textContent=tt.lblHum;
+  byId('s3note').textContent=tt.s3note;
+  byId('c1h').textContent=tt.c1h; byId('c1t').textContent=tt.c1t;
+  byId('c2h').textContent=tt.c2h; byId('c2t').textContent=tt.c2t;
+  byId('attrText').textContent=tt.attr; byId('footLink').textContent=tt.footLink;
+  byId('themeBtn').textContent=tt.theme[isDark()?0:1];
+  buildChips(); showFacts(); updateNLC(); updateContrail();
+  drawAtlas();
+}
+function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=t().theme[isDark()?0:1];
+  drawAtlas(); drawNLC(); drawMix();
+}
+function toggleLabels(){ showLabels=!showLabels; byId('labelsBtn').classList.toggle('on',showLabels); drawAtlas(); }
+function toggleTemp(){ showTemp=!showTemp; byId('tempBtn').classList.toggle('on',showTemp); drawAtlas(); }
+
+/* ═══════════════ Events ═══════════════ */
+byId('depSl').addEventListener('input', e=>{ depDeg=+e.target.value; updateNLC(); });
+byId('tempSl').addEventListener('input', e=>{ ambT=+e.target.value; updateContrail(); });
+byId('humSl').addEventListener('input', e=>{ ambRH=+e.target.value; updateContrail(); });
+atlasCv.addEventListener('click', e=>atlasPick(e));
+atlasCv.addEventListener('touchstart', e=>{ e.preventDefault(); atlasPick(e.touches[0]); }, {passive:false});
+
+const CANVAS_IDS=['atlasCv','nlcCv','mixCv','jetCv'];
+function refit(){
+  CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id)));
+  drawAtlas(); drawNLC(); drawMix();
+}
+window.addEventListener('resize', refit);
+
+let lastTS=null;
+function loop(ts){
+  if(lastTS!==null) jetT += (ts-lastTS)/1000;
+  lastTS=ts;
+  drawJet();
+  requestAnimationFrame(loop);
+}
+
+refit();
+applyLang('he');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
