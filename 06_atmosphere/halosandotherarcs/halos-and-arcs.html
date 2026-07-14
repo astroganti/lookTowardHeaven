@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הילות ושאר קשתות — Halos and Other Arcs</title>
+<style>
+:root{
+  --bg:#f5f2ea; --text:#222; --accent:#b07020; --btn-bg:#e0d8c8; --btn-txt:#222;
+  --sec-bg:#fbf9f3; --sec-bdr:#d8d0c0; --note:#666; --canv-bg:#fff; --glow:rgba(176,112,32,.25);
+}
+body.dark{
+  --bg:#0d1117; --text:#e6e6e6; --accent:#ffc46b; --btn-bg:#21262d; --btn-txt:#e6e6e6;
+  --sec-bg:#161b22; --sec-bdr:#30363d; --note:#9aa4b2; --canv-bg:#0a0e14; --glow:rgba(255,196,107,.25);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:1.2rem; background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',Arial,'Noto Sans Hebrew',sans-serif; font-size:1.28rem; line-height:1.55;
+  transition:background .3s,color .3s;
+}
+.wrap{max-width:1180px; margin:0 auto}
+h1{font-size:clamp(1.55rem,3.5vw,2.2rem); color:var(--accent); margin:.2rem 0 .4rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.7rem); color:var(--accent); margin:1.4rem 0 .5rem}
+p.lead{font-size:1.28rem; color:var(--note); margin:.3rem 0 .8rem}
+.topbar{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.6rem}
+button{
+  font-size:18px; padding:.45rem .9rem; border:1px solid var(--sec-bdr); border-radius:9px;
+  background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
+}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent); color:#1a1208; border-color:var(--accent); font-weight:700}
+.warn{
+  background:var(--sec-bg); border:1px solid var(--accent); border-radius:10px;
+  padding:.55rem .9rem; font-size:1.08rem; margin:.4rem 0 .9rem;
+}
+section.card{
+  background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:14px;
+  padding:1rem 1.1rem; margin:1rem 0;
+}
+.grid2{display:flex; gap:1rem; align-items:flex-start}
+.skycol{flex:1 1 640px; min-width:0}
+.sidecol{flex:0 1 380px; min-width:0; max-width:100%}
+.cw{width:100%}
+canvas{width:100%; height:auto; display:block; border-radius:12px; background:var(--canv-bg)}
+.interactive-canvas{touch-action:none}
+.ctl{display:flex; flex-wrap:wrap; gap:.55rem .9rem; align-items:center; margin:.6rem 0}
+.ctl label{font-size:1.08rem}
+.ctl .val{font-variant-numeric:tabular-nums; min-width:0; font-size:1.08rem; color:var(--accent); font-weight:700}
+input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--accent)}
+.popcard{
+  border:1px solid var(--sec-bdr); border-radius:11px; padding:.5rem .7rem; margin:.45rem 0;
+  display:flex; gap:.6rem; align-items:center; cursor:pointer; background:var(--bg);
+}
+.popcard.off{opacity:.45}
+.popcard canvas{width:64px; height:48px; flex:0 0 64px; border-radius:6px; background:transparent}
+.popcard .pname{font-weight:700; font-size:1.08rem}
+.popcard .pdesc{font-size:1.05rem; color:var(--note); line-height:1.3}
+.chips{display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0}
+.chip{
+  font-size:1.05rem; padding:.22rem .6rem; border-radius:999px; border:1px solid var(--sec-bdr);
+  background:var(--bg); cursor:pointer;
+}
+.chip.sel{background:var(--accent); color:#1a1208; border-color:var(--accent); font-weight:700}
+.chip.dis{opacity:.35; pointer-events:none}
+.facts{
+  border:1px solid var(--sec-bdr); border-radius:11px; padding:.6rem .8rem; margin-top:.5rem;
+  background:var(--bg); font-size:1.08rem; min-height:7.5rem;
+}
+.facts b{color:var(--accent)}
+.facts .frow{margin:.25rem 0}
+.readouts{display:flex; flex-wrap:wrap; gap:.4rem .9rem; font-size:1.08rem; margin:.4rem 0}
+.readouts span b{color:var(--accent); font-variant-numeric:tabular-nums}
+.explain{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:.8rem; margin:.8rem 0}
+.explain .card2{
+  background:var(--bg); border:1px solid var(--sec-bdr); border-radius:11px; padding:.7rem .9rem;
+  font-size:1.08rem;
+}
+.card2 h3{margin:.1rem 0 .35rem; font-size:1.16rem; color:var(--accent)}
+table.cmp{border-collapse:collapse; width:100%; font-size:1.08rem}
+table.cmp th,table.cmp td{border:1px solid var(--sec-bdr); padding:.3rem .5rem; text-align:center}
+table.cmp th{background:var(--btn-bg)}
+footer{margin:1.4rem 0 .4rem; font-size:1.05rem; color:var(--note); text-align:center}
+footer a{color:var(--accent)}
+@media (max-width:900px){ .grid2{flex-direction:column} .sidecol{flex:1 1 auto; width:100%} }
+@media (max-width:720px){
+  body{padding:.75rem}
+  .skycol,.sidecol{width:100%; max-width:100%; min-width:0}
+}
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="title" style="flex:1 1 auto; margin:0"></h1>
+    <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+    <button id="themeBtn" onclick="toggleTheme()"></button>
+  </div>
+  <p class="lead" id="lead"></p>
+  <div class="warn" id="warnBox"></div>
+
+  <!-- ═══════════ ① Sky display ═══════════ -->
+  <section class="card">
+    <h2 id="s1h"></h2>
+    <p id="s1intro" style="font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem"></p>
+    <div class="grid2">
+      <div class="skycol">
+        <div class="cw"><canvas id="skyCv" class="interactive-canvas" width="760" height="760"></canvas></div>
+        <div class="ctl">
+          <label id="lblAlt"></label>
+          <input type="range" id="altSl" min="0" max="70" step="0.5" value="25">
+          <span class="val" id="altVal"></span>
+        </div>
+        <div class="ctl">
+          <label id="lblSig"></label>
+          <input type="range" id="sigSl" min="0.3" max="10" step="0.1" value="1.2">
+          <span class="val" id="sigVal"></span>
+          <span id="sigHint" style="font-size:1.05rem; color:var(--note)"></span>
+        </div>
+        <div class="ctl">
+          <button id="pauseBtn" onclick="togglePause()"></button>
+          <button id="labelsBtn" class="on" onclick="toggleLabels()"></button>
+        </div>
+      </div>
+      <div class="sidecol">
+        <div id="popPlate" class="popcard" onclick="togglePop('plate')">
+          <canvas width="64" height="48" id="icoPlate"></canvas>
+          <div><div class="pname" id="npPlate"></div><div class="pdesc" id="dpPlate"></div></div>
+        </div>
+        <div id="popColumn" class="popcard" onclick="togglePop('column')">
+          <canvas width="64" height="48" id="icoColumn"></canvas>
+          <div><div class="pname" id="npColumn"></div><div class="pdesc" id="dpColumn"></div></div>
+        </div>
+        <div id="popRandom" class="popcard" onclick="togglePop('random')">
+          <canvas width="64" height="48" id="icoRandom"></canvas>
+          <div><div class="pname" id="npRandom"></div><div class="pdesc" id="dpRandom"></div></div>
+        </div>
+        <div class="chips" id="chipRow"></div>
+        <div class="facts" id="factsBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ② Why 22°? ═══════════ -->
+  <section class="card">
+    <h2 id="s2h"></h2>
+    <p id="s2intro" style="font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem"></p>
+    <div class="ctl">
+      <button id="pr60Btn" class="on" onclick="setPrism(60)"></button>
+      <button id="pr90Btn" onclick="setPrism(90)"></button>
+      <button id="sprayBtn" onclick="toggleSpray()"></button>
+    </div>
+    <div class="cw"><canvas id="prCv" class="interactive-canvas" width="960" height="470"></canvas></div>
+    <div class="ctl">
+      <label id="lblInc"></label>
+      <input type="range" id="incSl" min="1" max="89" step="0.5" value="41">
+      <span class="val" id="incVal"></span>
+    </div>
+    <div class="readouts" id="prReads"></div>
+    <p id="s2note" style="font-size:1.08rem; margin:.5rem 0 0"></p>
+  </section>
+
+  <!-- ═══════════ ③ Explainers ═══════════ -->
+  <section class="card">
+    <h2 id="s3h"></h2>
+    <div class="explain">
+      <div class="card2"><h3 id="e1h"></h3><div id="e1t"></div></div>
+      <div class="card2"><h3 id="e2h"></h3><div id="e2t"></div></div>
+      <div class="card2"><h3 id="e3h"></h3><div id="e3t"></div></div>
+    </div>
+    <div class="card2" style="margin-top:.4rem">
+      <h3 id="cmpH"></h3>
+      <div style="overflow-x:auto"><table class="cmp" id="cmpTbl"></table></div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script>
+'use strict';
+const TAU = Math.PI*2, D2R = Math.PI/180, R2D = 180/Math.PI;
+const byId = id => document.getElementById(id);
+
+/* ═══════════════ Bilingual strings ═══════════════ */
+const PHEN = ['h22','sd','ta','cza','pc','h46','lat','cha','pil'];
+const T = {
+he: {
+  dir:'rtl', lang:'he',
+  title:'הילות ושאר קשתות', theme:['🌙 תצוגת מסך','☀️ תצוגת הדפסה'], langBtn:'🌐 English',
+  lead:'כשרקיע דק של ענני נוצה (צירוס) מכסה את השמש, מיליארדי גבישי קרח משושים הופכים לפריזמות ומראות זעירות — והשמיים מתמלאים טבעות, קשתות ו"שמשות" נוספות. הזיזו את השמש, בחרו אילו גבישים מרחפים באוויר, וראו אילו תופעות נולדות.',
+  warn:'⚠️ בתצפית אמיתית לעולם אין להביט ישירות בשמש! הסתירו אותה מאחורי בניין, עמוד או אגודל מושט — וההילות יבלטו אף יותר.',
+  s1h:'① השמיים המלאים — כיפת שמיים בהדמיית מיליוני גבישים',
+  s1intro:'מבט "עין דג" על כל כיפת השמיים: הזנית במרכז, האופק במעגל החיצוני. כל נקודת אור היא קרן שמש אמיתית שחושבה דרך גביש קרח בודד (שבירה תלוית אורך־גל — הצבעים אמיתיים). לחצו על שם של תופעה כדי להאיר אותה ולקרוא עליה.',
+  lblAlt:'גובה השמש מעל האופק', lblSig:'דיוק ריחוף הגבישים',
+  sigHint:['מרחפים יציבים — תופעות חדות','ריחוף מתנדנד — תופעות מרוחות'],
+  pause:['⏸ השהיה','▶ המשך'], labels:'🏷️ שמות התופעות',
+  npPlate:'לוחיות (צלחות)', dpPlate:'משושים שטוחים המרחפים אופקית כמו עלים — שמשות מדומות, מעגל פרהלי, קשת צירקומזניטלית',
+  npColumn:'עמודים', dpColumn:'מנסרות מוארכות שצירן אופקי — קשתות משיקות וקשתות צדדיות',
+  npRandom:'גבישים אקראיים', dpRandom:'גבישים קטנים מסתחררים בכל כיוון — ההילות העגולות 22° ו־46°',
+  allChip:'הכול',
+  zenith:'זנית', horizon:'אופק', sunLbl:'שמש',
+  phen:{
+    h22:'הילת 22°', sd:'שמשות מדומות', ta:'קשת משיקה', cza:'הקשת הצירקומזניטלית',
+    pc:'המעגל הפרהלי', h46:'הילת 46°', lat:'קשתות צדדיות', cha:'הקשת הצירקומהוריזונטלית',
+    pil:'עמוד אור',
+  },
+  taHigh:'ההילה החוסמת',
+  facts:{
+    h22:'<div class="frow"><b>ההילה הנפוצה ביותר בשמיים</b> — טבעת ברדיוס 22° סביב השמש (רוחב יד מתוחה ועוד קצת). נוצרת מגבישים קטנים המסתחררים בכל כיוון: האור נשבר דרך "מנסרת" של 60° בין פאות צדדיות.</div><div class="frow">🔴 אדום בפנים, כחלחל בחוץ — <b>הפוך מקשת בענן</b>. שימו לב: השמיים <b>כהים יותר בתוך הטבעת</b> — אף קרן אינה מוסטת פחות מ־22°.</div><div class="frow">👀 נראית בישראל עשרות פעמים בשנה — רק צריך לזכור להרים את הראש כשיש ענני נוצה. גם הירח יוצר אותה בלילות מלאים!</div>',
+    sd:'<div class="frow"><b>שתי "שמשות" צבעוניות</b> משני צידי השמש, בדיוק בגובה השמש, מעט מחוץ להילת 22°. נוצרות מלוחיות המרחפות אופקית — לכן האור מתרכז בשתי נקודות במקום להתפזר על טבעת.</div><div class="frow">ככל שהשמש גבוהה יותר הן מתרחקות ממנה, ומעל ~61° הן נעלמות. הבהירות שלהן יכולה להפתיע — לפעמים רואים אותן אפילו בלי ההילה.</div><div class="frow">👀 חפשו אותן כשהשמש נמוכה — בוקר מוקדם או לפנות ערב, בגובה יד מתוחה מהשמש.</div>',
+    ta:'<div class="frow"><b>קשת הנושקת להילה</b> בנקודה העליונה (ולעיתים גם התחתונה). נוצרת מעמודים שצירם אופקי. צורתה משתנה עם גובה השמש: כשהשמש נמוכה — כנפי V פרושות; כשהשמש גבוהה מ־30° בערך — הכנפיים נסגרות סביב ההילה ל<b>הילה חוסמת</b> סגלגלה.</div><div class="frow">👀 הזיזו את מחוון גובה השמש וראו את הקשת "מתקפלת" — זו אחת הדרכים לזהות אותה מול הילת 22° הרגילה.</div>',
+    cza:'<div class="frow"><b>"החיוך שבשמיים"</b> — קשת צבעונית הפוכה שמרכזה בזנית, גבוה מעל השמש. נוצרת כשאור נכנס דרך הבסיס העליון של לוחית ויוצא מפאה צדדית (מנסרת 90°).</div><div class="frow">הצבעים שלה הטהורים ביותר מכל תופעות ההילה — יפה מקשת בענן! קיימת <b>רק כשהשמש נמוכה מ־32°</b>, והיא מזהירה במיוחד סביב 22°.</div><div class="frow">👀 רוב האנשים מעולם לא ראו אותה — כי איש אינו מביט ישר למעלה. עכשיו אתם יודעים.</div>',
+    pc:'<div class="frow"><b>מעגל לבן החוצה את השמש</b> ומקיף את כל כיפת השמיים בגובה קבוע — גובה השמש. נוצר מ<b>החזרה</b> (כמו מראה) מפאות אנכיות של גבישים — ולכן הוא לבן ולא צבעוני: החזרה אינה מפרקת את האור לצבעים.</div><div class="frow">👀 בדרך כלל רואים רק קטעים ממנו ליד השמשות המדומות; מעגל שלם הוא סימן לתצוגת הילות נדירה בעוצמתה. הביטו גם בצד המרוחק מהשמש!</div>',
+    h46:'<div class="frow"><b>האחות החיוורת והענקית</b> — טבעת ברדיוס 46°, כמעט חצי הדרך לזנית. האור עובר מנסרת של 90°: פאה צדדית ↔ בסיס. רוב הקרניים נכלאות בהחזרה פנימית — ולכן היא חיוורת ונדירה בהרבה מהילת 22°.</div><div class="frow">👀 קל לבלבל אותה עם הקשתות הצדדיות של העמודים — הן באותו מרחק בערך אך צבען חי יותר.</div>',
+    lat:'<div class="frow"><b>הקשתות הצדדיות</b> (העל־צדדית והתת־צדדית) — קשתות צבעוניות רחבות במרחק ~46° מהשמש, שנוצרות מעמודים אופקיים דרך מנסרת 90°. העל־צדדית נושקת לקשת הצירקומזניטלית מלמטה.</div><div class="frow">👀 ברוב "תצפיות הילת 46°" שדווחו אי־פעם נראתה בעצם קשת צדדית — היא בהירה וצבעונית יותר מהילת 46° האמיתית.</div>',
+    cha:'<div class="frow"><b>"קשת האש"</b> — פס צבעוני אופקי נמוך, כ־46° מתחת לשמש, שמצייר קטעי קשת בענני נוצה. נוצרת כשאור נכנס מפאה צדדית של לוחית ויוצא מהבסיס התחתון. קיימת <b>רק כשהשמש גבוהה מ־58°</b>.</div><div class="frow">👀 בישראל זה אפשרי בצהרי הקיץ (מאי–אוגוסט, סביב השעות 11:30–14:30) — הרימו את מחוון השמש מעל 58° וראו אותה מופיעה.</div>',
+    pil:'<div class="frow"><b>עמוד אור</b> — עמוד זוהר המתמשך מעל השמש הנמוכה. אינו שבירה כלל אלא <b>החזרה מבסיסי לוחיות מתנדנדות</b> — מיליוני מראות זעירות שכל אחת מוטה מעט, מורחות את בבואת השמש לפס אנכי.</div><div class="frow">👀 הגדילו את מחוון "ריחוף מתנדנד" והנמיכו את השמש — העמוד יצמח. בלילות קפואים פנסי רחוב יוצרים יער של עמודי אור!</div>',
+  },
+  factDefault:'לחצו על תופעה — על השם שלה בשרטוט או על אחת התוויות כאן למעלה — כדי להאיר אותה בשמיים ולקבל את הסיפור שלה: איך היא נוצרת, מתי מחפשים אותה וכמה היא נדירה.',
+  s2h:'② למה דווקא 22°? — מסע במנסרת קרח',
+  s2intro:'גביש קרח משושה הוא מנסרה: בין שתי פאות צדדיות לסירוגין כלואה זווית של 60°, ובין פאה צדדית לבסיס — 90°. גררו את זווית הפגיעה וצפו בסטייה; לחצו "ריסוס קרניים" כדי לראות למה האור נערם דווקא בזווית אחת.',
+  pr60:'מנסרת 60° → הילת 22°', pr90:'מנסרת 90° → הילת 46°',
+  spray:['🎲 ריסוס קרניים','⏹ עצירת הריסוס'],
+  lblInc:'זווית הפגיעה של הקרן',
+  reads:{inc:'זווית פגיעה', dev:'זווית הסטייה', min:'הסטייה המזערית', tir:'החזרה פנימית מלאה — אין קרן יוצאת'},
+  devRed:'אדום', devBlue:'כחול',
+  s2note:'<b>הרעיון כולו בשורה אחת:</b> עקומת הסטייה שטוחה בתחתיתה — קרניים רבות בזוויות פגיעה שונות יוצאות כולן קרוב לסטייה המזערית (21.8° במנסרת 60°). שם האור נערם ונוצרת טבעת חדה; בתוך הטבעת — חושך יחסי, כי אף קרן אינה מוסטת פחות מזה. האדום נשבר מעט פחות מהכחול, ולכן שפת הטבעת הפנימית אדומה — הפוך מקשת בענן. השוו ל<a href="../rainbow/rainbow-geometry.html" style="color:var(--accent)">הדמיית גאומטריית הקשת בענן</a> — שם טיפת מים כדורית, כאן מנסרת קרח משושה.',
+  hexLbls:{inc:'קרן פוגעת', out:'קרן יוצאת', dev:'סטייה', prism:'זווית המנסרה', hist:'כמה קרניים יצאו בכל זווית סטייה', curve:'סטייה מול זווית פגיעה', darkIn:'אין אור מתחת לסטייה המזערית!', deg:'°'},
+  s3h:'③ להבין ולצפות',
+  e1h:'🧊 הגבישים — למה משושים?',
+  e1t:'מולקולות מים מתגבשות בסריג משושה — לכן פתיתי שלג הם תמיד בעלי שישה זרועות, וגבישי ענני הנוצה (בגובה 5–10 ק"מ, בטמפרטורות של ‎−20°‎ עד ‎−50°‎) הם לוחיות ועמודים משושים זעירים, בגודל עשיריות מילימטר. גביש שנופל לאט מתייצב באוויר כמו עלה נושר — לוחיות אופקית, עמודים על צידם — וכיוון הריחוף המשותף הזה הוא שהופך פיזור אקראי לקשתות ונקודות ממוקדות.',
+  e2h:'🌙 גם בלילה, וגם בקרה',
+  e2t:'הירח יוצר את כל התופעות האלה בדיוק באותה הפיזיקה — הילת 22° סביב ירח מלא היא מחזה שכיח (הצבעים חיוורים כי בלילה העין רגישה פחות לצבע). ובימים קפואים במיוחד, כשהאוויר עצמו מנצנץ ב"אבק יהלומים" של גבישים צפים, ההילות מופיעות סביב פנסים ואפילו סביב פנס הראש שלכם.',
+  e3h:'👀 איך מחפשים הילות?',
+  e3t:'שכבת ענני נוצה דקה שממסמסת את השמש לכתם בוהק — זה הרגע. הסתירו את השמש מאחורי מרזב או אגודל, ובדקו: טבעת ברוחב יד מתוחה? נקודות צבע משני הצדדים? ואל תשכחו להביט ישר למעלה — הקשת הצירקומזניטלית מחכה שם למי שטורח. הילת 22° נראית בממוצע פעם־פעמיים בשבוע למי שמחפש — הרבה יותר מקשת בענן!',
+  cmpH:'הילה מול קשת בענן — שתי משפחות שונות',
+  cmpRows:[
+    ['','הילות','קשת בענן'],
+    ['נוצרת מ…','גבישי קרח משושים','טיפות מים כדוריות'],
+    ['איפה בשמיים','סביב השמש','מול השמש (סביב הצל שלכם)'],
+    ['אדום…','בפנים (קרוב לשמש)','בחוץ (בקשת הראשית)'],
+    ['עננים/גשם','ענני נוצה גבוהים וקרים','גשם מול שמש נמוכה'],
+    ['צבעים','עדינים, לרוב חיוורים','עזים ורוויים'],
+  ],
+  attr:'הבט נא השמיימה — גדי איידלהייט', footLink:'GitHub',
+},
+en: {
+  dir:'ltr', lang:'en',
+  title:'Halos and Other Arcs', theme:['🌙 Dark mode','☀️ Light mode'], langBtn:'🌐 עברית',
+  lead:'When a thin veil of cirrus cloud covers the sun, billions of hexagonal ice crystals become tiny prisms and mirrors — and the sky fills with rings, arcs and extra "suns". Move the sun, choose which crystals are floating in the air, and watch the phenomena appear.',
+  warn:'⚠️ In real observing, never look directly at the sun! Hide it behind a building, a pole or an outstretched thumb — the halos will stand out even better.',
+  s1h:'① The full sky — a dome simulated with millions of crystals',
+  s1intro:'A fisheye view of the whole sky: zenith at the centre, horizon on the outer circle. Every dot of light is a real sun ray traced through a single ice crystal (wavelength-dependent refraction — the colours are genuine). Click a phenomenon\'s name to highlight it and read its story.',
+  lblAlt:'Sun altitude above the horizon', lblSig:'Crystal floating precision',
+  sigHint:['steady drift — sharp phenomena','wobbly drift — smeared phenomena'],
+  pause:['⏸ Pause','▶ Resume'], labels:'🏷️ Phenomenon names',
+  npPlate:'Plates', dpPlate:'Flat hexagons floating horizontally like leaves — sun dogs, parhelic circle, circumzenithal arc',
+  npColumn:'Columns', dpColumn:'Elongated prisms drifting with horizontal axes — tangent and lateral arcs',
+  npRandom:'Random crystals', dpRandom:'Small tumbling crystals in every orientation — the circular 22° and 46° halos',
+  allChip:'All',
+  zenith:'Zenith', horizon:'Horizon', sunLbl:'Sun',
+  phen:{
+    h22:'22° halo', sd:'Sun dogs', ta:'Tangent arc', cza:'Circumzenithal arc',
+    pc:'Parhelic circle', h46:'46° halo', lat:'Lateral arcs', cha:'Circumhorizontal arc',
+    pil:'Sun pillar',
+  },
+  taHigh:'Circumscribed halo',
+  facts:{
+    h22:'<div class="frow"><b>The most common halo in the sky</b> — a ring of 22° radius around the sun (an outstretched hand-span and a bit). Made by small crystals tumbling in every orientation: light refracts through the 60° "prism" between alternate side faces.</div><div class="frow">🔴 Red on the inside, bluish outside — <b>the opposite of a rainbow</b>. Notice that the sky is <b>darker inside the ring</b>: no ray deviates by less than 22°.</div><div class="frow">👀 Visible dozens of times a year — you just have to remember to look up when cirrus is about. The Moon makes one too on bright nights!</div>',
+    sd:'<div class="frow"><b>Two colourful "extra suns"</b> flanking the real one at exactly the sun\'s altitude, just outside the 22° halo. Made by plates floating horizontally — the light concentrates into two spots instead of spreading around a ring.</div><div class="frow">The higher the sun climbs, the farther out they slide; above ~61° they vanish. They can be startlingly bright — sometimes you see them with no halo at all.</div><div class="frow">👀 Look for them when the sun is low — early morning or late afternoon, a hand-span away from the sun.</div>',
+    ta:'<div class="frow"><b>An arc kissing the halo</b> at its top point (and sometimes the bottom). Made by columns with horizontal axes. Its shape changes with sun altitude: with a low sun — spread V-shaped wings; above ~30° the wings close around the halo into an oval <b>circumscribed halo</b>.</div><div class="frow">👀 Drag the sun-altitude slider and watch the arc "fold" — that changing shape is one way to tell it from the plain 22° halo.</div>',
+    cza:'<div class="frow"><b>"The smile in the sky"</b> — an upside-down colourful arc centred on the zenith, high above the sun. Formed when light enters a plate\'s top face and exits a side face (a 90° prism).</div><div class="frow">Its colours are the purest of all halo phenomena — better than a rainbow! It exists <b>only when the sun is below 32°</b>, and is most brilliant near 22°.</div><div class="frow">👀 Most people have never seen it — because nobody looks straight up. Now you know.</div>',
+    pc:'<div class="frow"><b>A white circle through the sun</b> running right around the sky at constant altitude — the sun\'s altitude. It is a <b>reflection</b> (mirror-like) off vertical crystal faces — which is why it is white, not coloured: reflection does not split light into colours.</div><div class="frow">👀 Usually only fragments show near the sun dogs; a complete circle marks a rare, great display. Check the far side of the sky too!</div>',
+    h46:'<div class="frow"><b>The pale giant sister</b> — a ring of 46° radius, almost halfway to the zenith. The light crosses a 90° prism: side face ↔ base. Most rays are trapped by internal reflection — so it is far fainter and rarer than the 22° halo.</div><div class="frow">👀 Easily confused with the lateral arcs made by columns — they sit at about the same distance but with livelier colours.</div>',
+    lat:'<div class="frow"><b>The lateral arcs</b> (supralateral and infralateral) — broad colourful arcs about 46° from the sun, made by horizontal columns through a 90° prism. The supralateral arc touches the circumzenithal arc from below.</div><div class="frow">👀 Most reported "46° halo sightings" were probably really a lateral arc — it is brighter and more colourful than the true 46° halo.</div>',
+    cha:'<div class="frow"><b>The "fire rainbow"</b> — a low horizontal band of colour about 46° below the sun, painting arc fragments onto cirrus clouds. Formed when light enters a plate\'s side face and leaves through the bottom base. Exists <b>only when the sun is above 58°</b>.</div><div class="frow">👀 In Israel that happens around summer midday (May–August, roughly 11:30–14:30) — push the sun slider above 58° and watch it appear.</div>',
+    pil:'<div class="frow"><b>A sun pillar</b> — a glowing column stretching above the low sun. Not refraction at all but <b>reflection off the bases of wobbling plates</b> — millions of tiny mirrors, each tilted slightly, smear the sun\'s image into a vertical streak.</div><div class="frow">👀 Raise the "wobbly drift" slider and lower the sun — the pillar grows. On freezing nights, street lamps grow a whole forest of light pillars!</div>',
+  },
+  factDefault:'Click a phenomenon — its name on the sky or one of the chips above — to highlight it and get its story: how it forms, when to hunt for it, and how rare it is.',
+  s2h:'② Why exactly 22°? — a journey through an ice prism',
+  s2intro:'A hexagonal ice crystal is a prism: alternate side faces enclose a 60° angle, and a side face with a base encloses 90°. Drag the incidence angle and watch the deviation; press "spray rays" to see why the light piles up at one particular angle.',
+  pr60:'60° prism → 22° halo', pr90:'90° prism → 46° halo',
+  spray:['🎲 Spray rays','⏹ Stop spraying'],
+  lblInc:'Ray incidence angle',
+  reads:{inc:'Incidence', dev:'Deviation', min:'Minimum deviation', tir:'Total internal reflection — no ray exits'},
+  devRed:'red', devBlue:'blue',
+  s2note:'<b>The whole idea in one line:</b> the deviation curve is flat at its bottom — many rays at different incidence angles all exit close to the minimum deviation (21.8° for the 60° prism). There the light piles up into a sharp ring; inside the ring it is relatively dark, because no ray deviates by less. Red bends slightly less than blue, so the ring\'s inner edge is red — the opposite of a rainbow. Compare with the <a href="../rainbow/rainbow-geometry.html" style="color:var(--accent)">rainbow-geometry simulation</a> — a spherical water drop there, a hexagonal ice prism here.',
+  hexLbls:{inc:'incoming ray', out:'outgoing ray', dev:'deviation', prism:'prism angle', hist:'how many rays exited at each deviation', curve:'deviation vs incidence angle', darkIn:'no light below minimum deviation!', deg:'°'},
+  s3h:'③ Understand & observe',
+  e1h:'🧊 The crystals — why hexagons?',
+  e1t:'Water molecules crystallise on a hexagonal lattice — that is why snowflakes always have six arms, and why cirrus-cloud crystals (at 5–10 km, at −20° to −50°C) are tiny hexagonal plates and columns a few tenths of a millimetre across. A slowly falling crystal steadies itself like a drifting leaf — plates horizontal, columns on their side — and that shared orientation is what turns a random smear into focused arcs and spots.',
+  e2h:'🌙 At night, and in the frost',
+  e2t:'The Moon makes every one of these phenomena with exactly the same physics — a 22° halo around a full moon is a common sight (paler colours only because night vision is nearly colour-blind). And on bitterly cold days, when the air itself glitters with floating "diamond dust" crystals, halos appear around street lamps and even around your own head-torch.',
+  e3h:'👀 How to hunt for halos',
+  e3t:'A thin cirrus veil that smears the sun into a glare — that is the moment. Hide the sun behind a gutter or a thumb and check: a ring one hand-span out? Spots of colour on either side? And do not forget to look straight up — the circumzenithal arc waits there for whoever bothers. The 22° halo shows once or twice a week on average to anyone who looks — far more often than rainbows!',
+  cmpH:'Halo vs rainbow — two different families',
+  cmpRows:[
+    ['','Halos','Rainbow'],
+    ['Made by…','hexagonal ice crystals','spherical water drops'],
+    ['Where in the sky','around the sun','opposite the sun (around your shadow)'],
+    ['Red is…','inside (nearest the sun)','outside (in the primary bow)'],
+    ['Clouds/rain','high, cold cirrus','rain facing a low sun'],
+    ['Colours','delicate, often pale','strong and saturated'],
+  ],
+  attr:'Look Toward Heaven — Gadi Eidelheit', footLink:'GitHub',
+},
+};
+let currentLang = 'he';
+const t = () => T[currentLang];
+
+/* ═══════════════ Canvas helpers ═══════════════ */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+
+/* ═══════════════ ① SKY — Monte-Carlo halo tracer ═══════════════ */
+const skyCv = byId('skyCv'), skyCtx = skyCv.getContext('2d');
+let accCv = document.createElement('canvas'), accCtx = accCv.getContext('2d');
+
+const pops = { plate:true, column:true, random:true };
+let sunAlt = 25, tiltSig = 1.2, paused = false, showLabels = true, sel = null;
+let labelHits = [];   // {x,y,w,h,id} for click hit-testing
+
+/* wavelength bins: refractive index of ice + display colour */
+const WBINS = [
+  { n:1.3072, r:255, g: 64, b: 48 },
+  { n:1.3082, r:255, g:150, b: 40 },
+  { n:1.3096, r:255, g:225, b: 60 },
+  { n:1.3110, r:110, g:235, b:110 },
+  { n:1.3135, r: 70, g:150, b:255 },
+  { n:1.3160, r:160, g:100, b:255 },
+];
+const N_MID = 1.31;
+const WHITE = { r:235, g:238, b:255 };
+
+let g_spare = null;
+function gauss(){
+  if (g_spare !== null) { const v = g_spare; g_spare = null; return v; }
+  const u = Math.random() || 1e-9, v = Math.random();
+  const m = Math.sqrt(-2*Math.log(u));
+  g_spare = m*Math.sin(TAU*v);
+  return m*Math.cos(TAU*v);
+}
+
+/* refract propagation dir (vx,vy,vz) at surface with incidence-side normal (nx,ny,nz), eta=n1/n2.
+   Requires v·n<0. Returns array or null on TIR. Result written into out[]. */
+function refr(v, n, eta, out){
+  const ci = -(v[0]*n[0] + v[1]*n[1] + v[2]*n[2]);
+  const s2 = eta*eta*(1 - ci*ci);
+  if (s2 >= 1) return false;
+  const f = eta*ci - Math.sqrt(1 - s2);
+  out[0] = eta*v[0] + f*n[0]; out[1] = eta*v[1] + f*n[1]; out[2] = eta*v[2] + f*n[2];
+  return true;
+}
+
+/* one frame's worth of ray tracing; plots into buckets{colorKey:[x,y,...]} */
+const _v1 = [0,0,0], _v2 = [0,0,0], _vv = [0,0,0];
+function traceFrame(buckets, cx, cy, R){
+  const h = sunAlt*D2R, sig = tiltSig*D2R;
+  const v0x = 0, v0y = -Math.cos(h), v0z = -Math.sin(h);   // propagation away from sun (sun az=0 => +y)
+  const dimF = 0.12;                                        // de-emphasis when another phen selected
+
+  function plot(v, bin, id, a0){
+    // apparent direction = -v
+    const dz = -v[2];
+    if (dz < -0.02) return;
+    const alt = Math.asin(Math.max(-1, Math.min(1, dz)));
+    if (alt < 0) return;
+    const az = Math.atan2(-v[0], -v[1]);
+    const r = (1 - alt/(Math.PI/2)) * R;
+    const x = cx + r*Math.sin(az), y = cy + r*Math.cos(az);
+    let a = a0 || 0.15;
+    if (sel && sel !== id) a *= dimF;
+    const key = bin.r + ',' + bin.g + ',' + bin.b + ',' + a;
+    (buckets[key] || (buckets[key] = [])).push(x, y);
+  }
+
+  /* --- population: random tumbling crystals --- */
+  if (pops.random){
+    for (let i = 0; i < 6800; i++){
+      // uniform random c-axis
+      const z = Math.random()*2 - 1, p = Math.random()*TAU, s0 = Math.sqrt(1 - z*z);
+      const ax = s0*Math.cos(p), ay = s0*Math.sin(p), az_ = z;
+      traceCrystal(ax, ay, az_, 'random');
+    }
+  }
+  /* --- plates: c-axis vertical ± tilt --- */
+  if (pops.plate){
+    for (let i = 0; i < 3800; i++){
+      const tt = Math.abs(gauss()*sig), p = Math.random()*TAU;
+      const st = Math.sin(tt);
+      traceCrystal(st*Math.cos(p), st*Math.sin(p), Math.cos(tt), 'plate');
+    }
+  }
+  /* --- columns: c-axis horizontal ± tilt --- */
+  if (pops.column){
+    for (let i = 0; i < 3200; i++){
+      const tt = gauss()*sig, p = Math.random()*TAU;
+      const ct = Math.cos(tt);
+      traceCrystal(ct*Math.cos(p), ct*Math.sin(p), Math.sin(tt), 'column');
+    }
+  }
+
+  function traceCrystal(ax, ay, az_, pop){
+    // basis u,w perpendicular to axis
+    let ux, uy, uz;
+    if (Math.abs(az_) < 0.9){ ux = ay*1 - az_*0; uy = az_*0 - ax*1; uz = ax*0 - ay*0; } // axis × zhat
+    else { ux = ay*0 - az_*0; uy = az_*1 - ax*0; uz = ax*0 - ay*1; }                    // axis × xhat
+    let um = Math.hypot(ux, uy, uz); ux/=um; uy/=um; uz/=um;
+    const wx = ay*uz - az_*uy, wy = az_*ux - ax*uz, wz = ax*uy - ay*ux;
+
+    let s = Math.random()*TAU;
+    // side-face normal at spin s
+    let cs = Math.cos(s), ss = Math.sin(s);
+    let n1x = cs*ux + ss*wx, n1y = cs*uy + ss*wy, n1z = cs*uz + ss*wz;
+
+    const br = Math.random();   // branch selector
+    if (pop === 'plate' && br < 0.07){
+      /* parhelic circle: external reflection off (near-)vertical side face */
+      let d = v0x*n1x + v0y*n1y + v0z*n1z;
+      if (d > 0){ n1x=-n1x; n1y=-n1y; n1z=-n1z; d=-d; }
+      if (-d < Math.random()) return;
+      _vv[0]=v0x-2*d*n1x; _vv[1]=v0y-2*d*n1y; _vv[2]=v0z-2*d*n1z;
+      plot(_vv, WHITE, 'pc', 0.05); return;
+    }
+    if (pop === 'plate' && br < 0.15){
+      /* sun pillar: external reflection off basal face */
+      let nx = ax, ny = ay, nz = az_;
+      let d = v0x*nx + v0y*ny + v0z*nz;
+      if (d > 0){ nx=-nx; ny=-ny; nz=-nz; d=-d; }
+      if (-d < Math.random()) return;
+      _vv[0]=v0x-2*d*nx; _vv[1]=v0y-2*d*ny; _vv[2]=v0z-2*d*nz;
+      plot(_vv, WHITE, 'pil', 0.05); return;
+    }
+
+    const bin = WBINS[(Math.random()*WBINS.length)|0];
+    const nI = bin.n;
+    _v1[0]=v0x; _v1[1]=v0y; _v1[2]=v0z;
+
+    /* choose refraction path */
+    let path;                        // [entry normal] -> [exit normal], phen id
+    if (pop === 'random') path = (br < 0.70) ? 'SS' : 'SB';
+    else if (pop === 'plate') path = (br < 0.66) ? 'SS' : (br < 0.85 ? 'BS' : 'SBlo');
+    else path = (br < 0.68) ? 'SS' : (br < 0.86 ? 'SB' : 'BS');
+
+    let id;
+    if (path === 'SS') id = pop === 'random' ? 'h22' : (pop === 'plate' ? 'sd' : 'ta');
+    else id = pop === 'random' ? 'h46' : (pop === 'plate' ? (path === 'BS' ? 'cza' : 'cha') : 'lat');
+
+    let e1x, e1y, e1z, e2x, e2y, e2z;
+    if (path === 'SS'){
+      // entry side face at spin s, exit at s ± 120°
+      let d = _v1[0]*n1x + _v1[1]*n1y + _v1[2]*n1z;
+      if (d > 0){ n1x=-n1x; n1y=-n1y; n1z=-n1z; d=-d; s += Math.PI; }
+      if (-d < Math.random()) return;
+      e1x=n1x; e1y=n1y; e1z=n1z;
+      const s2 = s + (Math.random() < 0.5 ? 1 : -1) * TAU/3;
+      const c2 = Math.cos(s2), sn2 = Math.sin(s2);
+      e2x = c2*ux + sn2*wx; e2y = c2*uy + sn2*wy; e2z = c2*uz + sn2*wz;
+    } else if (path === 'SB' || path === 'SBlo'){
+      // entry side, exit basal
+      let d = _v1[0]*n1x + _v1[1]*n1y + _v1[2]*n1z;
+      if (d > 0){ n1x=-n1x; n1y=-n1y; n1z=-n1z; d=-d; }
+      if (-d < Math.random()) return;
+      e1x=n1x; e1y=n1y; e1z=n1z;
+      if (path === 'SBlo'){ e2x=-ax; e2y=-ay; e2z=-az_; }        // bottom base (CHA)
+      else { const sg = Math.random()<0.5?1:-1; e2x=sg*ax; e2y=sg*ay; e2z=sg*az_; }
+    } else {
+      // 'BS': entry basal (top-lit side), exit side face
+      let nx=ax, ny=ay, nz=az_;
+      let d = _v1[0]*nx + _v1[1]*ny + _v1[2]*nz;
+      if (d > 0){ nx=-nx; ny=-ny; nz=-nz; d=-d; }
+      if (-d < Math.random()) return;
+      e1x=nx; e1y=ny; e1z=nz;
+      e2x=n1x; e2y=n1y; e2z=n1z;
+    }
+
+    // entry refraction (air -> ice)
+    _vv[0]=e1x; _vv[1]=e1y; _vv[2]=e1z;
+    if (!refr(_v1, _vv, 1/nI, _v2)) return;
+    // exit face must be hit from inside
+    if (_v2[0]*e2x + _v2[1]*e2y + _v2[2]*e2z <= 0) return;
+    // exit refraction (ice -> air); incidence-side normal = -exit outward normal
+    _vv[0]=-e2x; _vv[1]=-e2y; _vv[2]=-e2z;
+    if (!refr(_v2, _vv, nI, _v1)) return;
+    plot(_v1, bin, id);
+  }
+}
+
+/* ── analytic anchors for labels ── */
+function gcOffset(h, d, p){
+  /* from sun (alt h, az 0), angular dist d at position angle p (0 = toward zenith). All deg. */
+  const hr = h*D2R, dr = d*D2R, pr = p*D2R;
+  const sa = Math.sin(hr)*Math.cos(dr) + Math.cos(hr)*Math.sin(dr)*Math.cos(pr);
+  const alt = Math.asin(Math.max(-1, Math.min(1, sa)));
+  const saz = Math.sin(dr)*Math.sin(pr)/Math.max(1e-9, Math.cos(alt));
+  const az = Math.asin(Math.max(-1, Math.min(1, saz)));
+  return [alt*R2D, az*R2D];
+}
+function sundogAz(h){
+  const hr = h*D2R, n = N_MID;
+  const np = Math.sqrt(n*n - Math.sin(hr)**2)/Math.cos(hr);
+  if (np*0.5 >= 1) return null;
+  const Dp = 2*Math.asin(np*0.5)*R2D - 60;
+  const c = (Math.cos(Dp*D2R) - Math.sin(hr)**2)/Math.cos(hr)**2;
+  if (c < -1 || c > 1) return null;
+  return Math.acos(c)*R2D;
+}
+function czaAlt(h){
+  const sr1 = Math.cos(h*D2R)/N_MID;               // sin r1
+  const cr1 = Math.sqrt(1 - sr1*sr1);
+  const se = N_MID*cr1;                            // sin(exit elevation)
+  if (se >= 1) return null;                        // TIR: no CZA (h > ~32.2°)
+  return Math.asin(se)*R2D;
+}
+
+function project(alt, az, cx, cy, R){
+  const r = (1 - alt/90) * R;
+  return [cx + r*Math.sin(az*D2R), cy + r*Math.cos(az*D2R)];
+}
+
+function drawSkyFrame(){
+  const W = +skyCv.dataset.lw, H = +skyCv.dataset.lh;
+  const cx = W/2, cy = H/2, R = Math.min(W, H)/2 - 14;
+  const k = W / 760;
+
+  if (accCv.width !== skyCv.width || accCv.height !== skyCv.height){
+    accCv.width = skyCv.width; accCv.height = skyCv.height;
+    const dpr = window.devicePixelRatio || 1;
+    accCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  if (!paused){
+    // fade previous accumulation slightly
+    accCtx.globalCompositeOperation = 'destination-out';
+    accCtx.fillStyle = 'rgba(0,0,0,0.05)';
+    accCtx.fillRect(0, 0, W, H);
+    accCtx.globalCompositeOperation = 'lighter';
+    const buckets = {};
+    traceFrame(buckets, cx, cy, R);
+    const pxs = Math.max(1.8, 2.5*k);
+    for (const key in buckets){
+      accCtx.fillStyle = 'rgba(' + key + ')';
+      const arr = buckets[key];
+      for (let i = 0; i < arr.length; i += 2) accCtx.fillRect(arr[i], arr[i+1], pxs, pxs);
+    }
+  }
+
+  /* ---- compose final frame ---- */
+  const ctx = skyCtx;
+  ctx.clearRect(0, 0, W, H);
+
+  // page background outside dome
+  ctx.fillStyle = cssVar('--canv-bg');
+  ctx.fillRect(0, 0, W, H);
+
+  // sky dome: blue gradient
+  const [sx, sy] = project(sunAlt, 0, cx, cy, R);
+  let gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  gr.addColorStop(0, '#152c4e');
+  gr.addColorStop(0.75, '#20456e');
+  gr.addColorStop(1, '#3c6795');
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+  // cirrus veil glare around the sun
+  gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, R*0.6);
+  gr.addColorStop(0, 'rgba(255,252,240,0.34)');
+  gr.addColorStop(0.3, 'rgba(240,242,248,0.12)');
+  gr.addColorStop(1, 'rgba(240,242,248,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+  // accumulated halo light
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(accCv, 0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // the sun
+  gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, 26*k);
+  gr.addColorStop(0, '#fffef8'); gr.addColorStop(0.35, 'rgba(255,250,220,0.9)');
+  gr.addColorStop(1, 'rgba(255,250,220,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(sx, sy, 26*k, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 7*k, 0, TAU); ctx.fill();
+  ctx.restore();
+
+  // horizon ring + ground
+  ctx.lineWidth = Math.max(1.5, 2*k);
+  ctx.strokeStyle = cssVar('--sec-bdr');
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+
+  // zenith mark
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 7*k, cy); ctx.lineTo(cx + 7*k, cy);
+  ctx.moveTo(cx, cy - 7*k); ctx.lineTo(cx, cy + 7*k);
+  ctx.stroke();
+
+  /* ---- labels ---- */
+  labelHits = [];
+  const fpx = Math.max(15, Math.round(17*k));
+  ctx.font = '700 ' + fpx + 'px "Segoe UI",Arial,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  function label(id, alt, az, dy){
+    if (!showLabels) return;
+    if (k < 0.5 && sel !== id) return;   // narrow screens: label only the selected phenomenon
+    if (alt === null || alt < 1) return;
+    let [x, y] = project(Math.min(88, alt), az, cx, cy, R);
+    y += (dy || 0)*k;
+    let txt = t().phen[id];
+    if (id === 'ta' && sunAlt > 30) txt = t().taHigh;
+    const w = ctx.measureText(txt).width + 14*k, hh = fpx + 8*k;
+    x = Math.max(w/2 + 2, Math.min(W - w/2 - 2, x));
+    y = Math.max(hh/2 + 2, Math.min(H - hh/2 - 2, y));
+    const on = sel === id;
+    ctx.fillStyle = on ? 'rgba(255,196,80,0.92)' : 'rgba(10,16,28,0.55)';
+    ctx.beginPath();
+    ctx.roundRect(x - w/2, y - hh/2, w, hh, 6*k);
+    ctx.fill();
+    ctx.fillStyle = on ? '#1a1208' : 'rgba(255,255,255,0.92)';
+    ctx.fillText(txt, x, y + 1);
+    labelHits.push({ x: x - w/2, y: y - hh/2, w, h: hh, id });
+  }
+
+  const sdaz = sundogAz(sunAlt);
+  if (pops.random){
+    const [a1, z1] = gcOffset(sunAlt, 22, 118); label('h22', a1, z1, 14);
+    const [a4, z4] = gcOffset(sunAlt, 46, -125); label('h46', a4, z4, 0);
+  }
+  if (pops.plate){
+    if (sdaz !== null && sunAlt < 61) label('sd', sunAlt, sdaz, 0);
+    label('pc', sunAlt, 180, 0);
+    const cza = czaAlt(sunAlt);
+    if (cza !== null) label('cza', cza - 3, 0, -14);
+    if (sunAlt > 57.8) label('cha', Math.max(2, sunAlt - 46.5), 0, 10);
+    if (tiltSig > 3.5 && sunAlt < 20) label('pil', sunAlt + 11, 0, 0);
+  }
+  if (pops.column){
+    label('ta', Math.min(87, sunAlt + 22), 0, -12);
+    const [a5, z5] = gcOffset(sunAlt, 47, 55); label('lat', a5 + 3, z5, -12);
+  }
+
+  // zenith / horizon words
+  ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.fillStyle = cssVar('--note');
+  ctx.fillText(t().zenith, cx + 34*k, cy - 12*k);
+  ctx.fillText(t().horizon, cx, cy + R - 14*k);
+}
+
+/* small crystal icons in the population cards */
+function drawIcons(){
+  const dark = document.body.classList.contains('dark');
+  const edge = dark ? 'rgba(180,215,255,0.9)' : 'rgba(60,90,140,0.9)';
+  const fill = dark ? 'rgba(140,190,240,0.25)' : 'rgba(120,160,220,0.25)';
+  function hexPath(ctx, cx, cy, r, squash, rot){
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++){
+      const a = rot + i*Math.PI/3;
+      const x = cx + r*Math.cos(a), y = cy + r*Math.sin(a)*squash;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
+  // plate: flat hexagon seen obliquely
+  let c = byId('icoPlate').getContext('2d');
+  c.clearRect(0, 0, 64, 48);
+  c.strokeStyle = edge; c.fillStyle = fill; c.lineWidth = 1.6;
+  hexPath(c, 32, 22, 17, 0.45, 0.26); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(15.5, 26); c.lineTo(15.5, 30); c.moveTo(48.5, 26); c.lineTo(48.5, 30);
+  c.moveTo(15.5, 30); c.lineTo(32, 36); c.lineTo(48.5, 30); c.stroke();
+  // column: elongated hex prism horizontal
+  c = byId('icoColumn').getContext('2d');
+  c.clearRect(0, 0, 64, 48);
+  c.strokeStyle = edge; c.fillStyle = fill; c.lineWidth = 1.6;
+  c.beginPath(); c.rect(12, 16, 40, 15); c.fill(); c.stroke();
+  hexPath(c, 52, 23.5, 8.4, 1, Math.PI/6); c.fill(); c.stroke();
+  // random: three small hexes tilted
+  c = byId('icoRandom').getContext('2d');
+  c.clearRect(0, 0, 64, 48);
+  c.strokeStyle = edge; c.fillStyle = fill; c.lineWidth = 1.4;
+  hexPath(c, 18, 16, 8, 0.75, 0.5); c.fill(); c.stroke();
+  hexPath(c, 44, 14, 7, 0.5, 1.4); c.fill(); c.stroke();
+  hexPath(c, 33, 34, 9, 0.9, 2.3); c.fill(); c.stroke();
+}
+
+/* ═══════════════ ② PRISM panel ═══════════════ */
+const prCv = byId('prCv'), prCtx = prCv.getContext('2d');
+let prismA = 60, incDeg = 41, spray = false;
+let histo = new Float32Array(70);   // deviation bins 0..70°
+
+function prismDev(thetaDeg, A, n){
+  const th = thetaDeg*D2R, Ar = A*D2R;
+  const r1 = Math.asin(Math.sin(th)/n);
+  const r2 = Ar - r1;
+  const se = n*Math.sin(r2);
+  if (se >= 1 || r2 < 0) return null;                 // TIR (or geometrically impossible)
+  const e = Math.asin(se);
+  return { dev: (th + e - Ar)*R2D, r1: r1*R2D, e: e*R2D };
+}
+function minDev(A, n){ return 2*Math.asin(n*Math.sin(A*D2R/2))*R2D - A; }
+
+function prLayout(W, H){
+  const port = H > W*0.75;          // narrow-screen vertical layout
+  if (port) return {
+    k: Math.max(0.62, W/560),
+    hx: W*0.5, hy: H*0.26, HR: Math.min(W*0.30, H*0.17),
+    gx: W*0.14, gy: H*0.55, gw: W*0.74, gh: H*0.36,
+  };
+  return {
+    k: W/960,
+    hx: W*0.26, hy: H*0.52, HR: Math.min(W*0.19, H*0.34),
+    gx: W*0.52, gy: H*0.10, gw: W*0.44, gh: H*0.62,
+  };
+}
+function drawPrism(){
+  const W = +prCv.dataset.lw, H = +prCv.dataset.lh;
+  const L = prLayout(W, H);
+  const k = L.k;
+  const ctx = prCtx;
+  const dark = document.body.classList.contains('dark');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = cssVar('--canv-bg'); ctx.fillRect(0, 0, W, H);
+  const txtC = dark ? '#dde4ee' : '#2a2a2a';
+  const dimC = dark ? 'rgba(200,210,230,0.45)' : 'rgba(60,60,60,0.45)';
+
+  /* ---- hexagon + ray ---- */
+  const hx = L.hx, hy = L.hy, HR = L.HR;
+  const iceE = dark ? 'rgba(170,210,255,0.85)' : 'rgba(70,110,170,0.9)';
+  const iceF = dark ? 'rgba(130,180,235,0.14)' : 'rgba(120,160,220,0.15)';
+
+  // 60°: hexagon cross-section (flat-top, vertices at 30°,90°,…)
+  // 90°: plate cross-section — a wide flat rectangle (top basal face ⊥ side face = true 90° prism)
+  const vx = [], vy = [];
+  for (let i = 0; i < 6; i++){
+    const a = i*Math.PI/3 + Math.PI/6;
+    vx.push(hx + HR*Math.cos(a)); vy.push(hy + HR*Math.sin(a));
+  }
+  const w2 = HR*1.0, h2 = HR*0.75;   // rectangle half-sizes for the 90° view
+  ctx.beginPath();
+  if (prismA === 60){
+    vx.forEach((x, i) => i ? ctx.lineTo(x, vy[i]) : ctx.moveTo(x, vy[i]));
+    ctx.closePath();
+  } else {
+    ctx.rect(hx - w2, hy - h2, 2*w2, 2*h2);
+  }
+  ctx.fillStyle = iceF; ctx.fill();
+  ctx.lineWidth = Math.max(1.5, 2*k); ctx.strokeStyle = iceE; ctx.stroke();
+
+  /* faces (flat-top hexagon, vertices at 30°,90°,…):
+     face m = between vertex m and m+1; outward normal angle = 60°·m + 60°? compute directly */
+  function faceInfo(m){
+    const x1 = vx[m], y1 = vy[m], x2 = vx[(m+1)%6], y2 = vy[(m+1)%6];
+    const mx = (x1+x2)/2, my = (y1+y2)/2;
+    let nx = mx - hx, ny = my - hy;
+    const L = Math.hypot(nx, ny); nx /= L; ny /= L;
+    return { x1, y1, x2, y2, mx, my, nx, ny };
+  }
+  /* 60° path: hexagon entry face 3 (upper-left) → exit face 5 (upper-right), normals 120°
+     apart = a 60° prism. 90° path: plate rectangle, entry = top basal face, exit = right
+     side face (true 90° between the face planes, as in the circumzenithal-arc path). */
+  const nGold = N_MID, nRed = WBINS[0].n, nBlu = WBINS[4].n;
+  let entry, exitF;
+  if (prismA === 60){
+    entry = faceInfo(3); exitF = faceInfo(5);
+  } else {
+    entry = { x1: hx - w2, y1: hy - h2, x2: hx + w2, y2: hy - h2, mx: hx, my: hy - h2, nx: 0, ny: -1 };
+    exitF = { x1: hx + w2, y1: hy - h2, x2: hx + w2, y2: hy + h2, mx: hx + w2, my: hy, nx: 1, ny: 0 };
+  }
+  // highlight entry & exit faces
+  ctx.lineWidth = Math.max(2.5, 3.5*k);
+  ctx.strokeStyle = dark ? '#ffd27a' : '#c07818';
+  ctx.beginPath(); ctx.moveTo(entry.x1, entry.y1); ctx.lineTo(entry.x2, entry.y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(exitF.x1, exitF.y1); ctx.lineTo(exitF.x2, exitF.y2); ctx.stroke();
+
+  // prism-angle arc label near the imaginary apex
+  ctx.font = Math.max(15, Math.round(16*k)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.fillStyle = dimC; ctx.textAlign = 'center';
+  ctx.fillText(t().hexLbls.prism + ' ' + prismA + '°', hx, hy - HR - 12*k);
+
+  /* trace the visible ray for current incidence */
+  function trace2D(n, thetaDeg){
+    const res = prismDev(thetaDeg, prismA, n);
+    // entry point: 45% along entry face from the end nearer the exit face
+    const ex = entry.mx, ey = entry.my;
+    // tangent along face, oriented so + goes toward exit side
+    let tx = entry.x2 - entry.x1, ty = entry.y2 - entry.y1;
+    const tl = Math.hypot(tx, ty); tx /= tl; ty /= tl;
+    // incident dir: rotate -normal by theta around; choose sign so ray comes from upper-left going right/down
+    const th = thetaDeg*D2R;
+    // build incident direction = -cos(th)*n + sin(th)*tHat, pick tHat sign toward exit face
+    let sgn = ((exitF.mx - entry.mx)*tx + (exitF.my - entry.my)*ty) > 0 ? 1 : -1;
+    const vix = -Math.cos(th)*entry.nx + sgn*Math.sin(th)*tx;
+    const viy = -Math.cos(th)*entry.ny + sgn*Math.sin(th)*ty;
+    if (!res) return { vix, viy, ex, ey, tir: true };
+    const r1 = res.r1*D2R;
+    const vtx = -Math.cos(r1)*entry.nx + sgn*Math.sin(r1)*tx;
+    const vty = -Math.cos(r1)*entry.ny + sgn*Math.sin(r1)*ty;
+    // intersect internal ray with exit face line
+    const dxf = exitF.x2 - exitF.x1, dyf = exitF.y2 - exitF.y1;
+    const den = vtx*dyf - vty*dxf;
+    let tt = ((exitF.x1 - ex)*dyf - (exitF.y1 - ey)*dxf)/den;
+    const X = ex + vtx*tt, Y = ey + vty*tt;
+    // exit dir: rotate exit normal by e, tangent sign consistent with internal ray direction
+    let tx2 = dxf, ty2 = dyf; const tl2 = Math.hypot(tx2, ty2); tx2/=tl2; ty2/=tl2;
+    const sg2 = (vtx*tx2 + vty*ty2) > 0 ? 1 : -1;
+    const er = res.e*D2R;
+    const vex = Math.cos(er)*exitF.nx + sg2*Math.sin(er)*tx2;
+    const vey = Math.cos(er)*exitF.ny + sg2*Math.sin(er)*ty2;
+    return { vix, viy, ex, ey, X, Y, vex, vey, dev: res.dev, tir: false };
+  }
+
+  const rayLen = HR*2.1;
+  function drawRay(n, color, lw, alpha){
+    const r = trace2D(n, incDeg);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(r.ex - r.vix*rayLen, r.ey - r.viy*rayLen);
+    ctx.lineTo(r.ex, r.ey);
+    if (!r.tir){
+      ctx.lineTo(r.X, r.Y);
+      ctx.lineTo(r.X + r.vex*rayLen, r.Y + r.vey*rayLen);
+    } else {
+      // show internal ray reflecting (schematic)
+      const res0 = { r1: Math.asin(Math.sin(incDeg*D2R)/n) };
+      let tx = entry.x2 - entry.x1, ty = entry.y2 - entry.y1;
+      const tl = Math.hypot(tx, ty); tx/=tl; ty/=tl;
+      let sgn = ((exitF.mx - entry.mx)*tx + (exitF.my - entry.my)*ty) > 0 ? 1 : -1;
+      const vtx = -Math.cos(res0.r1)*entry.nx + sgn*Math.sin(res0.r1)*tx;
+      const vty = -Math.cos(res0.r1)*entry.ny + sgn*Math.sin(res0.r1)*ty;
+      ctx.lineTo(r.ex + vtx*HR*1.1, r.ey + vty*HR*1.1);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    return r;
+  }
+
+  const rB = drawRay(nBlu, '#4b9dff', Math.max(1.6, 2*k), 0.85);
+  const rR = drawRay(nRed, '#ff5040', Math.max(1.6, 2*k), 0.85);
+  const rM = drawRay(nGold, dark ? '#ffe9a8' : '#a86a10', Math.max(2, 2.6*k), 0.95);
+
+  // arrow + labels on incoming / outgoing
+  ctx.fillStyle = txtC;
+  ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.textAlign = 'center';
+  function rayLabel(txt, x, y){
+    const w = ctx.measureText(txt).width;
+    ctx.fillText(txt, Math.max(w/2 + 4, Math.min(W - w/2 - 4, x)), Math.max(16, Math.min(H - 8, y)));
+  }
+  rayLabel(t().hexLbls.inc, rM.ex - rM.vix*rayLen*0.82, rM.ey - rM.viy*rayLen*0.82 - 12*k);
+  if (!rM.tir) rayLabel(t().hexLbls.out, rM.X + rM.vex*rayLen*0.3, rM.Y + rM.vey*rayLen*0.3 + 22*k);
+
+  // TIR badge
+  if (rM.tir){
+    ctx.fillStyle = dark ? '#ff9c8a' : '#b03020';
+    ctx.font = '700 ' + Math.max(15, Math.round(17*k)) + 'px "Segoe UI",Arial,sans-serif';
+    ctx.fillText(t().reads.tir, hx, hy + HR + 30*k);
+  }
+
+  /* ---- deviation curve + histogram ---- */
+  const gx = L.gx, gy = L.gy, gw = L.gw, gh = L.gh;
+  const thMin = 0, thMax = 90, dMin = 0, dMax = prismA === 60 ? 70 : 90;
+  const X = th => gx + (th - thMin)/(thMax - thMin)*gw;
+  const Y = d => gy + gh - (d - dMin)/(dMax - dMin)*gh;
+
+  ctx.strokeStyle = dimC; ctx.lineWidth = 1;
+  ctx.strokeRect(gx, gy, gw, gh);
+  ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.fillStyle = dimC; ctx.textAlign = 'center';
+  ctx.save(); ctx.direction = 'ltr';
+  for (let th = 0; th <= 90; th += 30){
+    ctx.fillText(th + '°', X(th), gy + gh + 20*k);
+    ctx.beginPath(); ctx.moveTo(X(th), gy + gh); ctx.lineTo(X(th), gy + gh - 5); ctx.stroke();
+  }
+  ctx.textAlign = currentLang === 'he' ? 'left' : 'right';
+  const dTickX = currentLang === 'he' ? gx + gw + 6*k : gx - 6*k;
+  for (let d = 0; d <= dMax; d += 20){
+    ctx.fillText(d + '°', dTickX, Y(d) + 5*k);
+    ctx.beginPath(); ctx.moveTo(gx, Y(d)); ctx.lineTo(gx + 5, Y(d)); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.textAlign = 'center';
+  ctx.fillText(t().hexLbls.curve, gx + gw/2, gy - 8*k);
+
+  // histogram bars (behind curves)
+  const md = minDev(prismA, nGold);
+  let hMax = 0;
+  for (let i = 0; i < histo.length; i++) hMax = Math.max(hMax, histo[i]);
+  if (hMax > 0){
+    ctx.fillStyle = dark ? 'rgba(255,210,120,0.30)' : 'rgba(190,130,40,0.30)';
+    const bw = gh/histo.length;
+    for (let i = 0; i < histo.length; i++){
+      const d = i * (70/histo.length) + (prismA === 90 ? 20 : 0);
+      if (d > dMax) continue;
+      const L = histo[i]/hMax * gw * 0.45;
+      ctx.fillRect(gx, Y(d) - bw/2, L, bw*0.9);
+    }
+  }
+
+  // deviation curves for red / mid / blue
+  function curve(n, color, lw){
+    ctx.strokeStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath();
+    let started = false;
+    for (let th = 0.5; th <= 89.9; th += 0.5){
+      const r = prismDev(th, prismA, n);
+      if (!r){ started = false; continue; }
+      const px = X(th), py = Y(Math.min(dMax, r.dev));
+      if (r.dev > dMax){ started = false; continue; }
+      started ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      started = true;
+    }
+    ctx.stroke();
+  }
+  curve(nRed, 'rgba(255,80,64,0.8)', Math.max(1.3, 1.6*k));
+  curve(nBlu, 'rgba(75,157,255,0.8)', Math.max(1.3, 1.6*k));
+  curve(nGold, dark ? '#ffe9a8' : '#a86a10', Math.max(1.8, 2.2*k));
+
+  // min-deviation line
+  ctx.setLineDash([6, 5]);
+  ctx.strokeStyle = dark ? 'rgba(120,255,170,0.7)' : 'rgba(20,140,70,0.7)';
+  ctx.lineWidth = Math.max(1.3, 1.6*k);
+  ctx.beginPath(); ctx.moveTo(gx, Y(md)); ctx.lineTo(gx + gw, Y(md)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = dark ? 'rgba(120,255,170,0.95)' : 'rgba(20,120,60,0.95)';
+  ctx.font = '700 ' + Math.max(15, Math.round(16*k)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.save(); ctx.direction = 'ltr';
+  ctx.fillText(t().reads.min + ' = ' + md.toFixed(1) + '°', gx + gw/2, Y(md) - 8*k);
+  ctx.restore();
+  // dark-below-min annotation
+  ctx.fillStyle = dimC;
+  ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
+  ctx.fillText(t().hexLbls.darkIn, gx + gw/2, Y(md) + 22*k);
+
+  // current incidence marker
+  const cr = prismDev(incDeg, prismA, nGold);
+  if (cr){
+    ctx.fillStyle = dark ? '#ffd27a' : '#c07818';
+    ctx.beginPath(); ctx.arc(X(incDeg), Y(cr.dev), Math.max(4, 5*k), 0, TAU); ctx.fill();
+  }
+  if (hMax > 0){
+    ctx.fillStyle = dimC;
+    ctx.fillText(t().hexLbls.hist, gx + gw/2, gy + gh + 42*k);
+  }
+}
+
+function updatePrReads(){
+  const cr = prismDev(incDeg, prismA, N_MID);
+  const crR = prismDev(incDeg, prismA, WBINS[0].n);
+  const crB = prismDev(incDeg, prismA, WBINS[4].n);
+  const md = minDev(prismA, N_MID);
+  let html = '<span>' + t().reads.inc + ': <b>‎' + incDeg.toFixed(1) + '°</b></span>';
+  if (cr){
+    html += '<span>' + t().reads.dev + ': <b>‎' + cr.dev.toFixed(2) + '°</b></span>';
+    if (crR && crB)
+      html += '<span style="color:var(--note)">(' + t().devRed + ' ‎' + crR.dev.toFixed(1) + '°‎ · ' +
+              t().devBlue + ' ‎' + crB.dev.toFixed(1) + '°‎)</span>';
+  } else {
+    html += '<span style="color:#e06050">' + t().reads.tir + '</span>';
+  }
+  html += '<span>' + t().reads.min + ': <b>‎' + md.toFixed(2) + '°</b></span>';
+  byId('prReads').innerHTML = html;
+}
+
+/* ═══════════════ UI wiring ═══════════════ */
+function togglePop(p){
+  pops[p] = !pops[p];
+  byId('pop' + p[0].toUpperCase() + p.slice(1)).classList.toggle('off', !pops[p]);
+  clearAcc();
+  buildChips();
+}
+function clearAcc(){ accCtx.setTransform(1,0,0,1,0,0); accCtx.clearRect(0,0,accCv.width,accCv.height); const dpr=window.devicePixelRatio||1; accCtx.setTransform(dpr,0,0,dpr,0,0); }
+function togglePause(){ paused = !paused; byId('pauseBtn').textContent = t().pause[paused ? 1 : 0]; }
+function toggleLabels(){ showLabels = !showLabels; byId('labelsBtn').classList.toggle('on', showLabels); }
+
+const PHEN_POP = { h22:'random', h46:'random', sd:'plate', pc:'plate', cza:'plate', cha:'plate', pil:'plate', ta:'column', lat:'column' };
+function buildChips(){
+  const row = byId('chipRow');
+  row.innerHTML = '';
+  const all = document.createElement('span');
+  all.className = 'chip' + (sel === null ? ' sel' : '');
+  all.textContent = t().allChip;
+  all.onclick = () => { sel = null; buildChips(); showFacts(); };
+  row.appendChild(all);
+  PHEN.forEach(id => {
+    const c = document.createElement('span');
+    const dis = !pops[PHEN_POP[id]];
+    c.className = 'chip' + (sel === id ? ' sel' : '') + (dis ? ' dis' : '');
+    c.textContent = t().phen[id];
+    c.onclick = () => { sel = (sel === id ? null : id); buildChips(); showFacts(); };
+    row.appendChild(c);
+  });
+}
+function showFacts(){
+  byId('factsBox').innerHTML = sel
+    ? '<div class="frow" style="font-size:1.16rem"><b>' + t().phen[sel] + '</b></div>' + t().facts[sel]
+    : t().factDefault;
+}
+
+function setPrism(a){
+  prismA = a;
+  byId('pr60Btn').classList.toggle('on', a === 60);
+  byId('pr90Btn').classList.toggle('on', a === 90);
+  histo.fill(0);
+  if (a === 90 && incDeg < 58) { incDeg = 68; byId('incSl').value = 68; }
+  if (a === 60 && incDeg > 80) { incDeg = 41; byId('incSl').value = 41; }
+  updateInc();
+}
+function toggleSpray(){
+  spray = !spray;
+  byId('sprayBtn').textContent = t().spray[spray ? 1 : 0];
+  byId('sprayBtn').classList.toggle('on', spray);
+  if (spray) histo.fill(0);
+}
+function updateInc(){
+  byId('incVal').textContent = '‎' + (+incDeg).toFixed(1) + '°';
+  updatePrReads();
+}
+
+byId('altSl').addEventListener('input', e => {
+  sunAlt = +e.target.value;
+  byId('altVal').textContent = '‎' + sunAlt.toFixed(0) + '°';
+  clearAcc();
+});
+byId('sigSl').addEventListener('input', e => {
+  tiltSig = +e.target.value;
+  byId('sigVal').textContent = '‎' + tiltSig.toFixed(1) + '°';
+  byId('sigHint').textContent = tiltSig < 3 ? t().sigHint[0] : t().sigHint[1];
+  clearAcc();
+});
+byId('incSl').addEventListener('input', e => { incDeg = +e.target.value; updateInc(); });
+
+/* sky canvas click → select phenomenon by label */
+function skyPos(src){
+  const r = skyCv.getBoundingClientRect();
+  return { x: (src.clientX - r.left)*(+skyCv.dataset.lw/r.width),
+           y: (src.clientY - r.top)*(+skyCv.dataset.lh/r.height) };
+}
+function skyPick(src){
+  const p = skyPos(src);
+  for (const L of labelHits){
+    if (p.x >= L.x && p.x <= L.x + L.w && p.y >= L.y && p.y <= L.y + L.h){
+      sel = (sel === L.id ? null : L.id);
+      buildChips(); showFacts();
+      return;
+    }
+  }
+}
+skyCv.addEventListener('click', e => skyPick(e));
+skyCv.addEventListener('touchstart', e => { e.preventDefault(); skyPick(e.touches[0]); }, { passive:false });
+
+/* prism canvas drag → incidence angle */
+let prDrag = false;
+function prSet(src){
+  const r = prCv.getBoundingClientRect();
+  const x = (src.clientX - r.left)*(+prCv.dataset.lw/r.width);
+  const L = prLayout(+prCv.dataset.lw, +prCv.dataset.lh);
+  if (x >= L.gx - 20 && x <= L.gx + L.gw + 20){
+    incDeg = Math.max(1, Math.min(89, (x - L.gx)/L.gw*90));
+    byId('incSl').value = incDeg;
+    updateInc();
+  }
+}
+prCv.addEventListener('pointerdown', e => { prDrag = true; prSet(e); prCv.setPointerCapture(e.pointerId); });
+prCv.addEventListener('pointermove', e => { if (prDrag) prSet(e); });
+prCv.addEventListener('pointerup', () => { prDrag = false; });
+
+/* ═══════════════ language & theme ═══════════════ */
+function applyLang(lang){
+  currentLang = lang;
+  const tt = T[lang];
+  document.documentElement.lang = tt.lang;
+  document.documentElement.dir = tt.dir;
+  byId('title').textContent = tt.title;
+  byId('langBtn').textContent = tt.langBtn;
+  byId('lead').textContent = tt.lead;
+  byId('warnBox').textContent = tt.warn;
+  byId('s1h').textContent = tt.s1h;
+  byId('s1intro').textContent = tt.s1intro;
+  byId('lblAlt').textContent = tt.lblAlt;
+  byId('lblSig').textContent = tt.lblSig;
+  byId('altVal').textContent = '‎' + sunAlt.toFixed(0) + '°';
+  byId('sigVal').textContent = '‎' + tiltSig.toFixed(1) + '°';
+  byId('sigHint').textContent = tiltSig < 3 ? tt.sigHint[0] : tt.sigHint[1];
+  byId('pauseBtn').textContent = tt.pause[paused ? 1 : 0];
+  byId('labelsBtn').textContent = tt.labels;
+  byId('npPlate').textContent = tt.npPlate; byId('dpPlate').textContent = tt.dpPlate;
+  byId('npColumn').textContent = tt.npColumn; byId('dpColumn').textContent = tt.dpColumn;
+  byId('npRandom').textContent = tt.npRandom; byId('dpRandom').textContent = tt.dpRandom;
+  byId('s2h').textContent = tt.s2h;
+  byId('s2intro').textContent = tt.s2intro;
+  byId('pr60Btn').textContent = tt.pr60;
+  byId('pr90Btn').textContent = tt.pr90;
+  byId('sprayBtn').textContent = tt.spray[spray ? 1 : 0];
+  byId('lblInc').textContent = tt.lblInc;
+  byId('s2note').innerHTML = tt.s2note;
+  byId('s3h').textContent = tt.s3h;
+  byId('e1h').textContent = tt.e1h; byId('e1t').textContent = tt.e1t;
+  byId('e2h').textContent = tt.e2h; byId('e2t').textContent = tt.e2t;
+  byId('e3h').textContent = tt.e3h; byId('e3t').textContent = tt.e3t;
+  byId('cmpH').textContent = tt.cmpH;
+  byId('cmpTbl').innerHTML = tt.cmpRows.map((r, i) =>
+    '<tr>' + r.map(c => i === 0 ? '<th>' + c + '</th>' : '<td>' + c + '</td>').join('') + '</tr>').join('');
+  byId('attrText').textContent = tt.attr;
+  byId('footLink').textContent = tt.footLink;
+  byId('themeBtn').textContent = tt.theme[document.body.classList.contains('dark') ? 0 : 1];
+  updateInc();
+  buildChips(); showFacts();
+}
+function toggleLang(){ applyLang(currentLang === 'he' ? 'en' : 'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent = t().theme[document.body.classList.contains('dark') ? 0 : 1];
+  drawIcons();
+}
+
+/* ═══════════════ main loop ═══════════════ */
+const CANVAS_IDS = ['skyCv', 'prCv'];
+function refit(){
+  CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id)));
+  // narrow screens: give the prism canvas a taller (vertical) layout
+  if (+prCv.dataset.lw < 560){
+    const dpr = window.devicePixelRatio || 1;
+    const lh = Math.round(+prCv.dataset.lw * 1.35);
+    prCv.dataset.lh = lh;
+    prCv.height = lh * dpr;
+    prCv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  clearAcc();
+}
+window.addEventListener('resize', refit);
+
+function loop(){
+  drawSkyFrame();
+  if (spray){
+    // spray random rays into the histogram
+    for (let i = 0; i < 60; i++){
+      const th = Math.asin(Math.random())*R2D;   // projected-area-weighted incidence
+      const r = prismDev(th, prismA, WBINS[(Math.random()*WBINS.length)|0].n);
+      if (r){
+        const off = prismA === 90 ? 20 : 0;
+        const bi = Math.round((r.dev - off)/(70/histo.length));
+        if (bi >= 0 && bi < histo.length) histo[bi]++;
+      }
+    }
+  }
+  drawPrism();
+  requestAnimationFrame(loop);
+}
+
+refit();
+drawIcons();
+applyLang('he');
+setPrism(60);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
