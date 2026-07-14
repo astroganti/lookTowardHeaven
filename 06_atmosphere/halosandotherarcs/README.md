@@ -6,7 +6,7 @@
 
 **הילות ושאר קשתות — כיפת השמיים בהדמיית גבישי קרח.** One interactive page covering the
 whole subchapter (including the `halos/` sub-subchapter): the 22° and 46° halos, sun dogs
-(parhelia), the parhelic circle, upper/lower tangent arcs → circumscribed halo, the
+(parhelia — כלבי שמש), the parhelic circle, upper/lower tangent arcs → circumscribed halo, the
 circumzenithal arc, the circumhorizontal arc, lateral arcs and sun pillars.
 
 **Section ① — the full sky.** An all-sky fisheye dome rendered by a real **Monte-Carlo
