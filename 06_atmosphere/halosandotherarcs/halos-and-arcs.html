@@ -511,14 +511,21 @@ function gcOffset(h, d, p){
   const az = Math.asin(Math.max(-1, Math.min(1, saz)));
   return [alt*R2D, az*R2D];
 }
+/* sundog peak azimuth offset vs sun altitude — measured from the same Monte-Carlo
+   physics (numpy prototype, brightness-histogram peak of plate SS rays at the sun's
+   altitude). A closed formula that treats the prism deviation as a great-circle
+   distance mislabels badly above ~40°. */
+const SD_TAB = [[0,22.3],[5,22.3],[10,23.0],[15,23.7],[20,25.0],[25,26.3],[30,29.0],
+  [35,32.3],[40,36.3],[45,43.0],[50,51.7],[52,57.0],[54,63.0],[56,70.3],[58,81.0],[61,104]];
 function sundogAz(h){
-  const hr = h*D2R, n = N_MID;
-  const np = Math.sqrt(n*n - Math.sin(hr)**2)/Math.cos(hr);
-  if (np*0.5 >= 1) return null;
-  const Dp = 2*Math.asin(np*0.5)*R2D - 60;
-  const c = (Math.cos(Dp*D2R) - Math.sin(hr)**2)/Math.cos(hr)**2;
-  if (c < -1 || c > 1) return null;
-  return Math.acos(c)*R2D;
+  if (h >= 61) return null;
+  for (let i = 1; i < SD_TAB.length; i++){
+    if (h <= SD_TAB[i][0]){
+      const [h0,a0] = SD_TAB[i-1], [h1,a1] = SD_TAB[i];
+      return a0 + (a1 - a0)*(h - h0)/(h1 - h0);
+    }
+  }
+  return null;
 }
 function czaAlt(h){
   const sr1 = Math.cos(h*D2R)/N_MID;               // sin r1
