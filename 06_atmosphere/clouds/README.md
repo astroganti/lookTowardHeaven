@@ -15,12 +15,14 @@ on a **broken vertical scale** (the troposphere is spread out; the stratosphere 
 are compressed, with zig-zag "scale-break" marks). Layer boundaries (tropopause / stratopause /
 mesopause) are drawn, with a schematic **temperature-vs-altitude curve** in the left gutter (the cold
 mesopause, ≈ −90 °C, is *why* noctilucent ice can form). All ten WMO genera are drawn at their real
-heights as procedural glyphs — high (cirrus, cirrocumulus, cirrostratus), mid (altocumulus,
-altostratus, nimbostratus), low (stratus, stratocumulus, cumulus), the cumulonimbus storm tower with
-its anvil, plus **contrails** (~11 km), **nacreous / polar-stratospheric** clouds (~22 km) and
-**noctilucent** clouds (~83 km). Click any cloud (or a chip, grouped by étage) → a facts card with the
-Latin genus name, Hebrew descriptor, altitude band, composition (water / ice / supercooled), weather
-meaning and a fun fact. A note explains the Latin naming system (cirro-/alto-/strato-/cumulo-/nimbo-).
+heights as **soft volumetric glyphs** (blur-edged lobe unions with a light→shadow gradient plus a
+seeded cauliflower texture clipped inside the silhouette) — high (cirrus, cirrocumulus, cirrostratus),
+mid (altocumulus, altostratus, nimbostratus), low (stratus, stratocumulus, cumulus), the cumulonimbus
+storm tower with a sheared anvil, plus **contrails** (~11 km), **nacreous / polar-stratospheric**
+clouds (~22 km) and **noctilucent** clouds (~83 km). Click any cloud (or a chip, grouped by étage) →
+a facts card with a **real photograph** of that cloud type (see credits below), the Latin genus name,
+Hebrew descriptor, altitude band, composition (water / ice / supercooled), weather meaning and a fun
+fact. A note explains the Latin naming system (cirro-/alto-/strato-/cumulo-/nimbo-).
 
 **Section ② — Why do noctilucent clouds glow at night?** A side-on twilight scene. A **sun-depression
 slider** (0°–18°) raises **Earth's shadow** through the atmosphere (shadow-top height h = R·(sec d − 1)).
@@ -63,3 +65,23 @@ are provisional and should be reviewed:
 | Contrail | שובל עיבוי / שובל מטוס |
 | Nacreous / polar-stratospheric (PSC) | **ענני אם הפנינה** (Gadi-supplied 2026-07-14; there is no established Hebrew name — the page also carries the "PSC" term) |
 | Noctilucent | **ענני זוהר לילי** (Gadi-supplied 2026-07-14) |
+
+## Photo credits (`img/`)
+Real photographs of each cloud type, shown in the facts card. All from **Wikimedia Commons**,
+resized for the web; the in-card credit links to the source file page. Free licenses as follows:
+
+| File | Source (Commons) | Author | License |
+|------|------------------|--------|---------|
+| `cirrus.jpg` | CirrusField-color.jpg | PiccoloNamek | CC BY-SA 3.0 |
+| `cirrocumulus.jpg` | Cirrocumulus 20040830.jpg | (not stated on Commons) | CC BY-SA 3.0 |
+| `cirrostratus.jpg` | 22°-Halo in Cirrostratus fibratus.jpg | GerritR | CC BY-SA 4.0 |
+| `contrail.jpg` | Contrail.fourengined.arp.jpg | Adrian Pingstone | Public domain |
+| `altocumulus.jpg` | Altocumulus.jpg | Bidgee | CC BY-SA 3.0 |
+| `altostratus.jpg` | 2020-12-31… Altostratus … Sterling, Virginia.jpg | Famartin | CC BY-SA 4.0 |
+| `nimbostratus.jpg` | Ns1.jpg | (not stated on Commons) | CC BY-SA 3.0 |
+| `cumulus.jpg` | GoldenMedows.jpg | PiccoloNamek | CC BY-SA 3.0 |
+| `stratocumulus.jpg` | Stratocumulus in the morning.jpg | History person 2 | CC BY-SA 4.0 |
+| `stratus.jpg` | Stratus clouds Vodno 4.jpg | kallerna | CC BY-SA 4.0 |
+| `cumulonimbus.jpg` | Fly00890 - Flickr - NOAA Photo Library.jpg | NOAA/AOML | Public domain |
+| `nacreous.jpg` | Nacreous clouds Antarctica.jpg | Alan R Light | CC BY 2.0 |
+| `noctilucent.jpg` | Noctilucent-clouds-msu-6817.jpg | Matthias Süßen | CC BY-SA 4.0 |

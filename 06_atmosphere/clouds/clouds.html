@@ -64,6 +64,10 @@ input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--a
 .facts .fname{font-size:1.2rem; font-weight:700}
 .facts .flat{font-size:1.02rem; color:var(--note); font-style:italic}
 .facts .frow{margin:.3rem 0}
+.facts img.cph{width:100%; height:auto; max-height:230px; object-fit:cover;
+  border-radius:9px; display:block; margin:.35rem 0 .15rem}
+.facts .pcred{font-size:1.05rem; color:var(--note); margin:0 0 .3rem}
+.facts .pcred a{color:var(--note)}
 .readouts{display:flex; flex-wrap:wrap; gap:.4rem .9rem; font-size:1.08rem; margin:.5rem 0}
 .readouts span b{color:var(--accent); font-variant-numeric:tabular-nums}
 .badge{display:inline-block; padding:.28rem .8rem; border-radius:999px; font-weight:700; font-size:1.1rem}
@@ -228,6 +232,23 @@ const CLOUDS = [
     en:{n:'Noctilucent',d:'night-shining',    latin:'Noctilucent (NLC)'} },
 ];
 let selCloud = 'cumulus', showLabels = true, showTemp = true;
+
+/* real photos (img/, Wikimedia Commons — resized; credit + license shown in the facts card) */
+const PHOTO = {
+  cirrus:       {by:'PiccoloNamek',    lic:'CC BY-SA 3.0', pg:'https://commons.wikimedia.org/wiki/File:CirrusField-color.jpg'},
+  cirrocumulus: {by:'Wikimedia Commons', lic:'CC BY-SA 3.0', pg:'https://commons.wikimedia.org/wiki/File:Cirrocumulus_20040830.jpg'},
+  cirrostratus: {by:'GerritR',         lic:'CC BY-SA 4.0', pg:'https://commons.wikimedia.org/wiki/File:22%C2%B0-Halo_in_Cirrostratus_fibratus.jpg'},
+  contrail:     {by:'Adrian Pingstone',lic:'Public domain', pg:'https://commons.wikimedia.org/wiki/File:Contrail.fourengined.arp.jpg'},
+  altocumulus:  {by:'Bidgee',          lic:'CC BY-SA 3.0', pg:'https://commons.wikimedia.org/wiki/File:Altocumulus.jpg'},
+  altostratus:  {by:'Famartin',        lic:'CC BY-SA 4.0', pg:'https://commons.wikimedia.org/wiki/File:2020-12-31_16_06_58_Altostratus_with_a_wavy_undulating_base_above_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg'},
+  nimbostratus: {by:'Wikimedia Commons', lic:'CC BY-SA 3.0', pg:'https://commons.wikimedia.org/wiki/File:Ns1.jpg'},
+  cumulus:      {by:'PiccoloNamek',    lic:'CC BY-SA 3.0', pg:'https://commons.wikimedia.org/wiki/File:GoldenMedows.jpg'},
+  stratocumulus:{by:'History person 2',lic:'CC BY-SA 4.0', pg:'https://commons.wikimedia.org/wiki/File:Stratocumulus_in_the_morning.jpg'},
+  stratus:      {by:'kallerna',        lic:'CC BY-SA 4.0', pg:'https://commons.wikimedia.org/wiki/File:Stratus_clouds_Vodno_4.jpg'},
+  cumulonimbus: {by:'NOAA',            lic:'Public domain', pg:'https://commons.wikimedia.org/wiki/File:Fly00890_-_Flickr_-_NOAA_Photo_Library.jpg'},
+  nacreous:     {by:'Alan R Light',    lic:'CC BY 2.0',    pg:'https://commons.wikimedia.org/wiki/File:Nacreous_clouds_Antarctica.jpg'},
+  noctilucent:  {by:'Matthias Süßen',  lic:'CC BY-SA 4.0', pg:'https://commons.wikimedia.org/wiki/File:Noctilucent-clouds-msu-6817.jpg'},
+};
 
 /* temperature profile control points: [km, °C] (schematic ISA-like) */
 const TPROF = [[0,15],[11,-56],[20,-56],[32,-45],[47,-2],[51,-2],[71,-58],[85,-90],[90,-86]];
@@ -497,26 +518,56 @@ function drawGlyph(c, cx, cy, H, dark, active){
   const s = Math.max(0.7, (+atlasCv.dataset.lw)/720);   // scale with canvas
   const white = dark ? '#e9f0fb' : '#ffffff';
   const rain  = dark ? '#8fb4de' : '#5a7fb0';
-  // volumetric palettes: [highlight top, shadow bottom]
+  // volumetric palettes: [highlight top, shadow bottom, shadow r,g,b for texture]
   const P = {
-    cum:[ dark?'#eef4fd':'#ffffff', dark?'#9caabf':'#bccadd' ],   // fair-weather / anvil (bright)
-    gry:[ dark?'#b0bccd':'#dae1ee', dark?'#727e91':'#9aa7bb' ],   // grey layer
-    drk:[ dark?'#828da0':'#aab4c6', dark?'#464e5c':'#6b7586' ],   // storm / rain (dark)
+    cum:[ dark?'#eef4fd':'#ffffff', dark?'#9caabf':'#bccadd', dark?'120,134,156':'150,166,192' ],   // fair-weather / anvil (bright)
+    gry:[ dark?'#b0bccd':'#dae1ee', dark?'#727e91':'#9aa7bb', dark?'80,90,106':'118,130,150' ],     // grey layer
+    drk:[ dark?'#828da0':'#aab4c6', dark?'#464e5c':'#6b7586', dark?'44,50,62':'74,82,96' ],         // storm / rain (dark)
   };
-  // fill the union of circular lobes with a vertical gradient, then add soft top highlights
-  function volCloud(lobes, pal){
+  // tiny seeded RNG so the fluff texture is stable frame-to-frame
+  function rng(seed){ let a=seed>>>0 || 1;
+    return ()=>{ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a);
+      t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+  // fluffy cloud: soft-blurred lobe-union silhouette with a vertical light→shadow
+  // gradient, then (clipped inside it) seeded cauliflower texture + top highlights
+  function volCloud(lobes, pal, seed){
     let top=1e9, bot=-1e9;
     for(const L of lobes){ top=Math.min(top,L.y-L.r); bot=Math.max(bot,L.y+L.r); }
-    aCtx.beginPath();
-    for(const L of lobes){ aCtx.moveTo(L.x+L.r,L.y); aCtx.arc(L.x,L.y,L.r,0,TAU); }
+    const rr=rng(seed||7), blur=Math.min(2.4, 0.9+0.05*(bot-top));
+    const union=()=>{ aCtx.beginPath();
+      for(const L of lobes){ aCtx.moveTo(L.x+L.r,L.y); aCtx.arc(L.x,L.y,L.r,0,TAU); } };
     const g=aCtx.createLinearGradient(0,top,0,bot);
     g.addColorStop(0,pal[0]); g.addColorStop(0.55,pal[0]); g.addColorStop(1,pal[1]);
-    aCtx.fillStyle=g; aCtx.fill();
-    for(const L of lobes){ if(L.hl===false) continue;
-      const hx=L.x-L.r*0.32, hy=L.y-L.r*0.42, hr=L.r*0.95;
+    aCtx.save();
+    aCtx.filter='blur('+blur.toFixed(1)+'px)';           // soft silhouette edge
+    union(); aCtx.fillStyle=g; aCtx.fill();
+    aCtx.filter='none';
+    union(); aCtx.clip();                                 // texture stays inside the cloud
+    for(const L of lobes){
+      // interior cauliflower mottling: bright wisps on the upper half, shade pockets low
+      const n=Math.max(3, Math.round(L.r/(4*s)));
+      for(let k=0;k<n;k++){
+        const a=rr()*TAU, d=L.r*(0.25+0.55*rr());
+        const px=L.x+Math.cos(a)*d, py=L.y+Math.sin(a)*d, pr=L.r*(0.35+0.4*rr());
+        const upper=py<L.y;
+        const col=upper?'255,255,255':pal[2];
+        const al=(upper?(dark?0.16:0.30):(0.14))*(0.5+rr());
+        const rg=aCtx.createRadialGradient(px,py,0,px,py,pr);
+        rg.addColorStop(0,'rgba('+col+','+al.toFixed(2)+')'); rg.addColorStop(1,'rgba('+col+',0)');
+        aCtx.fillStyle=rg; aCtx.beginPath(); aCtx.arc(px,py,pr,0,TAU); aCtx.fill();
+      }
+      if(L.hl===false) continue;
+      // main sunlit highlight per lobe (upper-left)
+      const hx=L.x-L.r*0.3, hy=L.y-L.r*0.45, hr=L.r*0.95;
       const rg=aCtx.createRadialGradient(hx,hy,0,hx,hy,hr);
-      rg.addColorStop(0,'rgba(255,255,255,'+(dark?0.30:0.62)+')'); rg.addColorStop(1,'rgba(255,255,255,0)');
-      aCtx.fillStyle=rg; aCtx.beginPath(); aCtx.arc(hx,hy,hr,0,TAU); aCtx.fill(); }
+      rg.addColorStop(0,'rgba(255,255,255,'+(dark?0.30:0.58)+')'); rg.addColorStop(1,'rgba(255,255,255,0)');
+      aCtx.fillStyle=rg; aCtx.beginPath(); aCtx.arc(hx,hy,hr,0,TAU); aCtx.fill();
+    }
+    // grounded shadow along the bottom of the silhouette
+    const gs=aCtx.createLinearGradient(0,bot-(bot-top)*0.3,0,bot);
+    gs.addColorStop(0,'rgba('+pal[2]+',0)'); gs.addColorStop(1,'rgba('+pal[2]+',0.45)');
+    aCtx.fillStyle=gs; aCtx.fillRect(-1e4,top,2e4,bot-top+4);
+    aCtx.restore();
   }
   function rrect(x,y,w,h,r){ aCtx.beginPath();
     if(aCtx.roundRect) aCtx.roundRect(x,y,w,h,r);
@@ -561,7 +612,7 @@ function drawGlyph(c, cx, cy, H, dark, active){
       box={x:cx-42*s,y:cy-9*s,w:88*s,h:18*s}; break; }
     case 'altocumulus': {   // mid-level rounded rolls with gaps
       const L=[]; for(let i=0;i<6;i++) L.push({x:cx-28*s+i*11.5*s, y:cy+(i%2?2:-2)*s, r:7*s});
-      volCloud(L,P.gry);
+      volCloud(L,P.gry, 11);
       box={x:cx-37*s,y:cy-10*s,w:74*s,h:22*s}; break; }
     case 'altostratus': {   // featureless translucent grey sheet
       aCtx.globalAlpha=0.9;
@@ -572,24 +623,27 @@ function drawGlyph(c, cx, cy, H, dark, active){
       box={x:cx-52*s,y:cy-12*s,w:104*s,h:24*s}; break; }
     case 'nimbostratus': {   // thick ragged rain layer + streaks to ground
       const groundY=kmToY(H,0);
-      const L=[]; for(let i=0;i<7;i++) L.push({x:cx-38*s+i*13*s, y:cy+(i%2?3:0)*s, r:12*s});
-      volCloud(L,P.drk);
-      aCtx.fillStyle=P.drk[1]; rrect(cx-44*s,cy+3*s,88*s,10*s,5*s); aCtx.fill();
+      // dark base slab first, fluffy lobes on top so the texture stays visible
+      aCtx.save(); aCtx.filter='blur(1.5px)';
+      aCtx.fillStyle=P.drk[1]; rrect(cx-44*s,cy+2*s,88*s,10*s,5*s); aCtx.fill();
+      aCtx.restore();
+      const L=[]; for(let i=0;i<7;i++) L.push({x:cx-38*s+i*13*s, y:cy+(i%2?2:-2)*s, r:12*s});
+      volCloud(L,P.drk, 23);
       aCtx.strokeStyle=rain; aCtx.lineWidth=1.5*s; aCtx.globalAlpha=0.75;
       for(let i=0;i<10;i++){ const rx=cx-40*s+i*9*s; aCtx.beginPath();
-        aCtx.moveTo(rx,cy+13*s); aCtx.lineTo(rx-4*s, Math.min(groundY-2, cy+13*s+(groundY-cy-16*s))); aCtx.stroke(); }
+        aCtx.moveTo(rx,cy+12*s); aCtx.lineTo(rx-4*s, Math.min(groundY-2, cy+12*s+(groundY-cy-16*s))); aCtx.stroke(); }
       aCtx.globalAlpha=1;
-      box={x:cx-48*s,y:cy-14*s,w:96*s,h:34*s}; break; }
+      box={x:cx-48*s,y:cy-16*s,w:96*s,h:34*s}; break; }
     case 'cumulus': {   // fair-weather cauliflower, flat base
       const L=[ {x:cx-17*s,y:cy+3*s,r:11*s}, {x:cx+16*s,y:cy+3*s,r:11*s},
                 {x:cx-4*s,y:cy-2*s,r:14*s}, {x:cx+9*s,y:cy-4*s,r:12*s}, {x:cx-1*s,y:cy-12*s,r:10*s} ];
       flatBase(cx-22*s,cx+22*s,cy+9*s,P.cum);
-      volCloud(L,P.cum);
+      volCloud(L,P.cum, 37);
       box={x:cx-27*s,y:cy-24*s,w:54*s,h:38*s}; break; }
     case 'stratocumulus': {   // low lumpy blanket
       const L=[]; for(let i=0;i<5;i++) L.push({x:cx-28*s+i*14*s, y:cy, r:11*s});
       flatBase(cx-36*s,cx+36*s,cy+8*s,P.gry);
-      volCloud(L,P.gry);
+      volCloud(L,P.gry, 53);
       box={x:cx-40*s,y:cy-13*s,w:80*s,h:26*s}; break; }
     case 'stratus': {   // uniform low grey band, soft top
       const gg=aCtx.createLinearGradient(0,cy-8*s,0,cy+8*s);
@@ -609,13 +663,23 @@ function drawGlyph(c, cx, cy, H, dark, active){
         L.push({x:cx+(i%2?1:-1)*3.5*s*(1-f), y, r});
         const sideOff=lerp(12,5,f)*s;
         if(f<0.85){ L.push({x:cx-sideOff, y:y+2*s, r:r*0.82}); L.push({x:cx+sideOff, y:y+2*s, r:r*0.82}); } }
-      volCloud(L,P.drk);
-      // spreading anvil (brighter, glaciated top)
+      volCloud(L,P.drk, 71);
+      // spreading anvil (brighter, glaciated top) — soft-edged so it merges with the tower
+      aCtx.save(); aCtx.filter='blur(2px)';
       const av=aCtx.createLinearGradient(0,topY+2*s,0,topY+24*s);
       av.addColorStop(0,P.cum[0]); av.addColorStop(1,P.cum[1]);
       aCtx.fillStyle=av; aCtx.beginPath(); aCtx.ellipse(cx,topY+13*s,47*s,12*s,0,0,TAU); aCtx.fill();
       aCtx.beginPath(); aCtx.moveTo(cx-47*s,topY+13*s); aCtx.quadraticCurveTo(cx-30*s,topY+27*s,cx-15*s,topY+22*s);
       aCtx.lineTo(cx+15*s,topY+22*s); aCtx.quadraticCurveTo(cx+30*s,topY+27*s,cx+47*s,topY+13*s); aCtx.fill();
+      // wind-sheared wisp streaming off one side of the anvil
+      const wg=aCtx.createLinearGradient(cx+40*s,0,cx+62*s,0);
+      wg.addColorStop(0,P.cum[0]); wg.addColorStop(1,'rgba(255,255,255,0)');
+      aCtx.fillStyle=wg; aCtx.beginPath(); aCtx.ellipse(cx+50*s,topY+10*s,16*s,4.5*s,-0.06,0,TAU); aCtx.fill();
+      aCtx.restore();
+      // glaciated-top highlight
+      const ag=aCtx.createRadialGradient(cx-12*s,topY+7*s,0,cx-12*s,topY+7*s,30*s);
+      ag.addColorStop(0,'rgba(255,255,255,'+(dark?0.35:0.6)+')'); ag.addColorStop(1,'rgba(255,255,255,0)');
+      aCtx.fillStyle=ag; aCtx.beginPath(); aCtx.ellipse(cx,topY+11*s,45*s,10*s,0,0,TAU); aCtx.fill();
       // dark rain base + lightning to ground
       aCtx.fillStyle=P.drk[1]; rrect(cx-17*s,baseY+2*s,34*s,7*s,3*s); aCtx.fill();
       aCtx.strokeStyle= dark?'#ffe08a':'#e0a020'; aCtx.lineWidth=2.2*s;
@@ -684,8 +748,13 @@ function showFacts(){
   if(!c){ byId('factsBox').innerHTML=`<div class="frow">${tt.factPrompt}</div>`; return; }
   const L=c[currentLang];
   const altTxt = c.lo===c.hi ? `${c.km} ` : `${c.lo}–${c.hi} `;
+  const ph=PHOTO[c.id];
+  const photoHtml = ph ?
+    `<img class="cph" src="img/${c.id}.jpg" alt="${L.n}" loading="lazy">`+
+    `<div class="pcred">📷 <a href="${ph.pg}" target="_blank" rel="noopener">${ph.by}</a> · ${ph.lic}</div>` : '';
   byId('factsBox').innerHTML =
     `<div class="fname">${L.n} <span class="flat">${L.latin}</span></div>`+
+    photoHtml+
     `<div class="frow"><b>${tt.fAlt}:</b> ‎${altTxt}${currentLang==='he'?'ק״מ':'km'}</div>`+
     `<div class="frow"><b>${tt.fComp}:</b> ${tt.compTxt[c.comp]}</div>`+
     `<div class="frow"><b>${tt.fMean}:</b> ${tt.meaning[c.id]}</div>`+
