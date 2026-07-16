@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הירח מיום ליום — Daily Phase Change</title>
+<style>
+:root{
+  --bg:#eef1f6; --text:#1c2230; --accent:#2f6fb0; --btn-bg:#dde4ee; --btn-txt:#1c2230;
+  --sec-bg:#f7f9fc; --sec-bdr:#cdd6e4; --note:#5a6577; --canv-bg:#eaf1fb; --glow:rgba(47,111,176,.25);
+}
+body.dark{
+  --bg:#0b0f17; --text:#e6e9ef; --accent:#6fb7ff; --btn-bg:#1a2130; --btn-txt:#e6e9ef;
+  --sec-bg:#131a26; --sec-bdr:#2a3648; --note:#93a1b5; --canv-bg:#080c14; --glow:rgba(111,183,255,.28);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:1.2rem; background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',Arial,'Noto Sans Hebrew',sans-serif; font-size:1.28rem; line-height:1.55;
+  transition:background .3s,color .3s;
+}
+.wrap{max-width:1180px; margin:0 auto}
+h1{font-size:clamp(1.55rem,3.5vw,2.2rem); color:var(--accent); margin:.2rem 0 .4rem}
+h2{font-size:clamp(1.35rem,2.6vw,1.7rem); color:var(--accent); margin:1.4rem 0 .5rem}
+p.lead{font-size:1.28rem; color:var(--note); margin:.3rem 0 .8rem}
+.topbar{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.6rem}
+button{
+  font-size:18px; padding:.45rem .9rem; border:1px solid var(--sec-bdr); border-radius:9px;
+  background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
+}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent); color:#08111c; border-color:var(--accent); font-weight:700}
+.nav{display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .8rem}
+.nav a{font-size:1.05rem; padding:.3rem .7rem; border:1px solid var(--sec-bdr); border-radius:999px;
+  background:var(--sec-bg); color:var(--text); text-decoration:none}
+.nav a:hover{border-color:var(--accent); color:var(--accent)}
+section.card{
+  background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:14px;
+  padding:1rem 1.1rem; margin:1rem 0;
+}
+.intro{font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem}
+.grid2{display:flex; gap:1rem; align-items:flex-start}
+.skycol{flex:1 1 560px; min-width:0}
+.sidecol{flex:1 1 360px; min-width:0; max-width:100%}
+.cw{width:100%}
+canvas{width:100%; height:auto; display:block; border-radius:12px; background:var(--canv-bg)}
+.interactive-canvas{touch-action:none}
+.ctl{display:flex; flex-wrap:wrap; gap:.55rem .9rem; align-items:center; margin:.6rem 0}
+.ctl label{font-size:1.08rem; white-space:nowrap}
+.ctl .val{font-variant-numeric:tabular-nums; min-width:0; font-size:1.08rem; color:var(--accent); font-weight:700}
+input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--accent)}
+.rdcard{
+  border:1px solid var(--sec-bdr); border-radius:11px; padding:.7rem .9rem; margin:.2rem 0 .6rem;
+  background:var(--bg); font-size:1.12rem;
+}
+.rdcard .frow{margin:.28rem 0; display:flex; justify-content:space-between; gap:.6rem}
+.rdcard .frow b{color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap}
+.gauge{height:16px; border:1px solid var(--sec-bdr); border-radius:999px; overflow:hidden;
+  background:var(--btn-bg); margin:.35rem 0 .1rem}
+.gauge>div{height:100%; width:0%; background:var(--accent); transition:width .15s}
+.glbl{font-size:1.05rem; color:var(--note); display:flex; justify-content:space-between}
+.verdict{
+  border:1px solid var(--sec-bdr); border-radius:11px; padding:.55rem .8rem; margin:.5rem 0 0;
+  background:var(--bg); font-size:1.08rem; min-height:3.4rem;
+}
+.verdict b{color:var(--accent)}
+.explain{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:.8rem; margin:.8rem 0 0}
+.explain .card2{
+  background:var(--bg); border:1px solid var(--sec-bdr); border-radius:11px; padding:.7rem .9rem;
+  font-size:1.08rem;
+}
+.card2 h3{margin:.1rem 0 .35rem; font-size:1.16rem; color:var(--accent)}
+.note{font-size:1.05rem; color:var(--note); margin:.5rem 0 0}
+.qline{font-size:1.12rem; font-weight:700; margin:.5rem 0 .35rem}
+footer{margin:1.4rem 0 .4rem; font-size:1.05rem; color:var(--note); text-align:center}
+footer a{color:var(--accent)}
+@media (max-width:860px){ .grid2{flex-direction:column} .sidecol{flex:1 1 auto; width:100%} }
+@media (max-width:720px){
+  body{padding:.75rem}
+  .skycol,.sidecol{width:100%; max-width:100%; min-width:0}
+}
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <div class="topbar">
+    <h1 id="title" style="flex:1 1 auto; margin:0"></h1>
+    <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+    <button id="themeBtn" onclick="toggleTheme()"></button>
+  </div>
+  <p class="lead" id="lead"></p>
+  <div class="nav">
+    <a href="#s1" id="nav1"></a><a href="#s2" id="nav2"></a><a href="#s3" id="nav3"></a><a href="#s4" id="nav4"></a>
+  </div>
+
+  <!-- ═══════════ ① How much changed since yesterday ═══════════ -->
+  <section class="card" id="s1">
+    <h2 id="s1h"></h2>
+    <p class="intro" id="s1intro"></p>
+    <div class="grid2">
+      <div class="skycol">
+        <div class="cw"><canvas id="cvMoon" class="interactive-canvas" width="620" height="620"></canvas></div>
+        <div class="ctl">
+          <button id="playBtn" onclick="togglePlay()"></button>
+          <button id="prevBtn"></button>
+          <button id="nextBtn"></button>
+          <button id="ghostBtn" class="on" onclick="toggleGhost()"></button>
+        </div>
+        <div class="ctl">
+          <label id="lblDay"></label>
+          <input type="range" id="daySl" min="0" max="29.53" step="0.01" value="5">
+          <span class="val" id="dayVal"></span>
+        </div>
+      </div>
+      <div class="sidecol">
+        <div class="rdcard">
+          <div class="frow"><span id="rdDayL"></span><b id="rdDayV"></b></div>
+          <div class="frow"><span id="rdPhaseL"></span><b id="rdPhaseV"></b></div>
+          <div class="frow"><span id="rdIllL"></span><b id="rdIllV"></b></div>
+          <div class="frow"><span id="rdDeltaL"></span><b id="rdDeltaV"></b></div>
+          <div class="glbl" style="justify-content:flex-start"><span id="gaugeL"></span></div>
+          <div class="gauge"><div id="gaugeFill"></div></div>
+          <div class="glbl"><span>0</span><span>‎10.6%</span></div>
+        </div>
+        <div class="verdict" id="vTxt"></div>
+        <p class="note" id="s1note"></p>
+      </div>
+    </div>
+    <div class="cw" style="margin-top:.7rem"><canvas id="cvStrip" class="interactive-canvas" width="960" height="330"></canvas></div>
+  </section>
+
+  <!-- ═══════════ ② Why the rate is uneven ═══════════ -->
+  <section class="card" id="s2">
+    <h2 id="s2h"></h2>
+    <p class="intro" id="s2intro"></p>
+    <div class="cw"><canvas id="cvWhy" width="960" height="470"></canvas></div>
+    <div class="explain">
+      <div class="card2"><h3 id="w1h"></h3><div id="w1t"></div></div>
+      <div class="card2"><h3 id="w2h"></h3><div id="w2t"></div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ③ Finding the exact half ═══════════ -->
+  <section class="card" id="s3">
+    <h2 id="s3h"></h2>
+    <p class="intro" id="s3intro"></p>
+    <div class="grid2">
+      <div class="skycol">
+        <div class="cw"><canvas id="cvJudge" class="interactive-canvas" width="620" height="620"></canvas></div>
+        <div class="ctl">
+          <label id="lblK"></label>
+          <input type="range" id="kSl" min="30" max="70" step="0.2" value="57">
+          <span class="val" id="kVal"></span>
+        </div>
+        <div class="ctl">
+          <button id="modeBtn" onclick="toggleJudgeMode()"></button>
+          <button id="guideBtn" onclick="toggleGuide()"></button>
+        </div>
+        <div class="verdict" id="jTxt"></div>
+      </div>
+      <div class="sidecol">
+        <div class="qline" id="trioQ"></div>
+        <div class="cw"><canvas id="cvTrio" class="interactive-canvas" width="560" height="300"></canvas></div>
+        <div class="ctl">
+          <button id="trioBtn" onclick="revealTrio()"></button>
+          <span class="val" id="trioTxt"></span>
+        </div>
+      </div>
+    </div>
+    <div class="explain">
+      <div class="card2"><h3 id="h3a"></h3><div id="t3a"></div></div>
+      <div class="card2"><h3 id="h3b"></h3><div id="t3b"></div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ④ Finding the exact full ═══════════ -->
+  <section class="card" id="s4">
+    <h2 id="s4h"></h2>
+    <p class="intro" id="s4intro"></p>
+    <div class="qline" id="fullQ"></div>
+    <div class="cw"><canvas id="cvFull" class="interactive-canvas" width="960" height="360"></canvas></div>
+    <div class="ctl">
+      <button id="fullBtn" onclick="revealFull()"></button>
+      <span class="val" id="fullTxt"></span>
+    </div>
+    <div class="explain">
+      <div class="card2"><h3 id="h4a"></h3><div id="t4a"></div></div>
+      <div class="card2"><h3 id="h4b"></h3><div id="t4b"></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script src="moon-img.js"></script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+function shuffled(arr){ const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = (Math.random()*(i+1))|0; [a[i],a[j]] = [a[j],a[i]]; }
+  return a; }
+const TAU = Math.PI*2;
+const SYN = 29.530588;                            // synodic month, days
+const kOf = d => (1 - Math.cos(TAU*d/SYN))/2;     // illuminated fraction 0..1
+const dOfK = kPct => SYN/TAU*Math.acos(1 - 2*kPct/100);   // waxing day for k%
+const MAXRATE = 100*Math.PI/SYN;                  // 10.64 %-points/day at the quarters
+
+/* ═══════════════ Strings ═══════════════ */
+const T = {
+he:{ dir:'rtl', lang:'he',
+  title:'הירח מיום ליום — קצב שינוי המופע',
+  lead:'ליד ירח חדש וליד ירח מלא המופע משתנה בקושי ב־1%–2% ביממה; ליד הרבעים — כמעט 11%. למה הקצב אינו אחיד? ולמה כל־כך קשה לזהות בעין את החצי המדויק ואת הירח המלא המדויק?',
+  nav1:'① כמה השתנה מאתמול?', nav2:'② למה הקצב לא אחיד?', nav3:'③ למצוא את החצי המדויק', nav4:'④ למצוא את הירח המלא',
+  theme:['☀️ תצוגת הדפסה','🌙 תצוגת מסך'], langBtn:'🌐 English',
+  s1h:'① כמה השתנה הירח מאתמול?',
+  s1intro:'גררו את סרגל הימים (או את הגרף למטה) והשוו כל לילה ללילה שלפניו. הרצועה הצבועה על הירח היא בדיוק מה שנוסף (כחול) או נגרע (כתום) ביממה אחת; הקו המקווקו — קו ההארה של אתמול.',
+  play:['▶ הפעלה','⏸ השהיה'], prev:'− יום', next:'+ יום', ghost:'קו ההארה של אתמול',
+  lblDay:'יום בחודש הירחי', dayUnit:'יום',
+  rdDay:'יום בחודש', rdPhase:'מופע', rdIll:'חלק מואר', rdDelta:'שינוי מאתמול',
+  gaugeL:'קצב יומי (% ליממה)',
+  pts:'%',
+  vSlow:'ליד <b>{P}</b> השינוי היומי זעיר — {R}% בלבד. מלילה ללילה העין כמעט לא מבחינה בהבדל.',
+  vFast:'ליד <b>הרבע</b> המופע דוהר — {R}% ביממה, קרוב לקצב השיא (10.6%). לילה אחד משנה את הירח באופן שרואים מיד.',
+  vMid:'קצב ביניים: {R}% ביממה.',
+  pNew:'ירח חדש', pFull:'ירח מלא',
+  phases:['ירח חדש','סהר מתמלא','רבע ראשון','גיבוס מתמלא','ירח מלא','גיבוס מתרוקן','רבע אחרון','סהר מתרוקן'],
+  s1note:'הדיסקה מצוירת כפי שהיא נראית מחצי הכדור הצפוני (ירח מתמלא מואר מימין), וקו ההארה צויר אנכי; בשמיים האמיתיים נטיית הקו משתנה עם השעה והעונה.',
+  cStripY:'% מואר', cStripBars:'השינוי היומי (%)', cDays:'ימים מהירח החדש',
+  s2h:'② למה הקצב לא אחיד? קו ההארה מוקרן על כדור',
+  s2intro:'קו ההארה (הטרמינטור) נע על פני הירח בקצב קבוע לחלוטין — כ־12.2° ביממה. אבל אנחנו רואים כדור המוקרן לעיגול שטוח: ליד השפה אותה תנועה נראית זעירה, ובמרכז הדיסקה — רחבה.',
+  cWTop:'מבט מעל הקוטב: צעד קבוע של 12.2° ביממה', cWDisc:'קו ההארה על הדיסקה, יום אחרי יום',
+  cWSun:'אל השמש', cWEarth:'אל כדור הארץ', cWProj:'ההקרנה: צפוף בקצוות, מרווח במרכז',
+  cWHalf:['מחצית מתמלאת (ימים 0–15)','מחצית מתרוקנת (ימים 15–29.5)'],
+  w1h:'ההסבר הגאומטרי',
+  w1t:'שטח הרצועה שמתווספת (או נגרעת) ביממה תלוי במקום שבו עובר קו ההארה: ליד שפת הדיסקה הרצועה נראית צרה, כי אנחנו רואים אותה בזווית חדה מאוד (זה המצב ליד ירח חדש וליד ירח מלא). במרכז הדיסקה אנחנו רואים את אותה רצועה במלוא רוחבה — וזה בדיוק המצב ליד הרבעים.',
+  w2h:'ההסבר בגרף',
+  w2t:'אחוז ההארה לאורך החודש הוא עקומת קוסינוס (הגרף בסעיף ①). לעקומה חלקה יש שיפוע אפס בפסגה ובעמק — ושיפוע מרבי באמצע הירידה או העלייה: בדיוק 10.6% ביממה ברבעים, וכמעט אפס בירח חדש ובירח מלא.',
+  s3h:'③ למצוא את החצי המדויק — קשה מכפי שנדמה',
+  s3intro:'רבע ראשון פירושו בדיוק 50% מוארים, וקו הארה ישר לחלוטין. גררו את המחוון (או את הירח עצמו) ושאלו את עצמכם: האם זה כבר חצי?',
+  lblK:'חלק מואר', modeReal:'🌗 תצוגה מציאותית', modeFlat:'⬜ תצוגה גאומטרית', guide:'📏 סרגל יושר',
+  jHalf:'<b>חצי מדויק!</b> קו ההארה ישר לגמרי — מצב שנמשך רק שעות ספורות בכל חודש.',
+  jGib:'<b>גיבוס</b> — {K}% מוארים. הקו קמור, אך בקושי: עד כ־60% רוב הצופים עדיין יגידו "חצי ירח".',
+  jCres:'<b>סהר</b> — {K}% מוארים. הקו קעור, והעין מזהה זאת מיד; לכן 40% אף פעם לא נראה "חצי".',
+  trioQ:'מי מהשלושה הוא חצי מדויק (50.0%)? ההבדל — ‎±2.5% בלבד, בדיוק כמו בחידת הירח המלא למטה. הקישו על הירח לבחירתכם.',
+  reveal:'גלו', resRight:'✓ צדקתם!', resWrong:'✗ לא — הנכון מסומן בירוק',
+  tagHalf:'חצי מדויק', tagGib:'גיבוס', tagCres:'סהר', letters:['א','ב','ג'],
+  h3a:'למה 60% נראה "חצי" — ו־40% לא?',
+  t3a:'שתי סיבות. <b>תאורה:</b> לאורך קו ההארה השמש פוגעת בזווית רדודה — האור חלש והצללים ארוכים, ולכן רצועה שלמה ליד הקו נראית כהה. העין "מזיזה" את הגבול פנימה: ירח של 50% מרגיש קצת פחות מחצי, ורק סביב 55–60% הוא "מרגיש" חצי. <b>צורה:</b> קו קעור (פחות מ־50%) יוצר צורת סהר שהמוח מזהה בן־רגע; קו קמור מעט (55–60%) כמעט בלתי ניתן להבחנה מקו ישר.',
+  h3b:'וכמה זמן נמשך "חצי" מדויק?',
+  t3b:'ליד הרבע המופע משתנה במהירות השיא — 10.6% ביממה. הירח נמצא בטווח ±1% סביב 50% במשך כ־4.5 שעות בלבד בכל מחזור. לכן את רגע הרבע המדויק קובעים בחישוב — הירח במרחק זוויתי של 90° מהשמש — ולא בעין.',
+  s4h:'④ למצוא את הירח המלא המדויק',
+  s4intro:'הירח נראה "מלא" שני לילות ברצף, ולפעמים שלושה. רק אחד משלושת הירחים כאן מלא באמת (100.0%); בשניים האחרים חסר פס של 2.5% בלבד.',
+  fullQ:'מי מהשלושה מלא באמת? הקישו על הירח לבחירתכם.',
+  tagFull:'ירח מלא', tagAW:'מתמלא', tagAN:'מתרוקן',
+  h4a:'הפס החסר דק מכושר ההפרדה של העין',
+  t4a:'יומיים לפני המלא הירח מואר כ־97% — והפס החשוך שנותר צמוד לשפה ומעוות בהקרנה: רוחבו המרבי כ־6% מהרדיוס, שהם פחות מדקת קשת אחת בשמיים — בערך גבול ההפרדה של עין חדה. וליד המלא הקצב היומי הוא כאחוז אחד בלבד, כך שגם ההשוואה ללילה הקודם כמעט לא עוזרת.',
+  h4b:'אז מה זה בכלל "ירח מלא"?',
+  t4b:'רגע הירח המלא המדויק מוגדר גאומטרית — הירח בניגוד, בדיוק מול השמש — ומודפס בלוחות השנה בדיוק של דקה. לעין הדיסקה נראית מלאה כיומיים: בירח מלא הצללים על פני השטח נעלמים, הדיסקה "משתטחת" ומאירה באופן אחיד — וזה מסתיר את הפס האחרון עוד יותר.',
+  attr:'הבט נא השמיימה — הירח מיום ליום', footLink:'github.com/gadieid/lookTowardHeaven',
+},
+en:{ dir:'ltr', lang:'en',
+  title:'The Moon night to night — how fast the phase changes',
+  lead:'Near new and full moon the phase changes by barely 1–2% a day; near the quarters — almost 11%. Why is the rate so uneven? And why is it so hard to spot, by eye, the exact half moon and the exact full moon?',
+  nav1:'① Change since yesterday', nav2:'② Why the rate is uneven', nav3:'③ Finding the exact half', nav4:'④ Finding the exact full',
+  theme:['☀️ Light mode','🌙 Dark mode'], langBtn:'🌐 עברית',
+  s1h:'① How much did the Moon change since yesterday?',
+  s1intro:'Drag the day slider (or the chart below) and compare each night to the one before. The tinted band on the Moon is exactly what was added (blue) or removed (orange) in one day; the dashed line is yesterday’s terminator.',
+  play:['▶ Play','⏸ Pause'], prev:'− day', next:'+ day', ghost:'Yesterday’s terminator',
+  lblDay:'Day of the lunar month', dayUnit:'day',
+  rdDay:'Day of month', rdPhase:'Phase', rdIll:'Illuminated', rdDelta:'Change since yesterday',
+  gaugeL:'Daily rate (% per day)',
+  pts:'%',
+  vSlow:'Near <b>{P}</b> the daily change is tiny — only {R}%. Night to night, the eye can barely tell the difference.',
+  vFast:'Near <b>the quarter</b> the phase races — {R}% per day, close to the maximum (10.6%). A single night changes the Moon visibly.',
+  vMid:'Intermediate rate: {R}% per day.',
+  pNew:'new moon', pFull:'full moon',
+  phases:['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'],
+  s1note:'The disc is drawn as seen from the northern hemisphere (a waxing moon is lit on the right), with a vertical terminator; in the real sky its tilt varies with the hour and the season.',
+  cStripY:'% illuminated', cStripBars:'Daily change (%)', cDays:'days since new moon',
+  s2h:'② Why is the rate uneven? A terminator projected onto a sphere',
+  s2intro:'The terminator moves across the Moon at a perfectly constant rate — about 12.2° per day. But we see a sphere projected into a flat disc: near the limb that motion looks tiny, near the centre of the disc — wide.',
+  cWTop:'View over the pole: a constant 12.2° step per day', cWDisc:'The terminator on the disc, day after day',
+  cWSun:'to the Sun', cWEarth:'to Earth', cWProj:'The projection: crowded at the edges, wide in the middle',
+  cWHalf:['Waxing half (days 0–15)','Waning half (days 15–29.5)'],
+  w1h:'The geometric explanation',
+  w1t:'The area of the strip gained (or lost) each day depends on where the terminator crosses: near the limb we see the strip almost edge-on, so it looks narrow (that is the situation near new and full moon). Near the centre of the disc we see the same strip at its full width — exactly the situation near the quarters.',
+  w2h:'The graph explanation',
+  w2t:'The illuminated percentage through the month is a cosine curve (the chart in section ①). A smooth curve has zero slope at its crest and trough — and maximum slope halfway up: exactly 10.6% per day at the quarters, and almost zero at new and full moon.',
+  s3h:'③ Finding the exact half — harder than it seems',
+  s3intro:'First quarter means exactly 50% illuminated and a perfectly straight terminator. Drag the slider (or the Moon itself) and ask yourself: is this half yet?',
+  lblK:'Illuminated', modeReal:'🌗 Realistic view', modeFlat:'⬜ Geometric view', guide:'📏 Straightness ruler',
+  jHalf:'<b>Exactly half!</b> The terminator is perfectly straight — a state that lasts only a few hours each month.',
+  jGib:'<b>Gibbous</b> — {K}% illuminated. The line is convex, but barely: up to ~60% most observers still call it "a half moon".',
+  jCres:'<b>Crescent</b> — {K}% illuminated. The line is concave, and the eye spots that instantly; that is why 40% never looks like "half".',
+  trioQ:'Which of the three is exactly half (50.0%)? The difference is only ±2.5% — the same as in the full-moon quiz below. Tap a moon to choose.',
+  reveal:'Reveal', resRight:'✓ Correct!', resWrong:'✗ No — the right one is marked in green',
+  tagHalf:'exact half', tagGib:'gibbous', tagCres:'crescent', letters:['A','B','C'],
+  h3a:'Why does 60% look "half" — but 40% doesn’t?',
+  t3a:'Two reasons. <b>Lighting:</b> along the terminator the Sun strikes at a grazing angle — the light is weak and shadows are long, so a whole band near the line looks dark. The eye shifts the boundary inward: a 50% moon feels slightly less than half, and only around 55–60% does it "feel" half. <b>Shape:</b> a concave line (below 50%) makes a crescent shape the brain recognises instantly; a slightly convex line (55–60%) is almost indistinguishable from a straight one.',
+  h3b:'And how long does an exact "half" last?',
+  t3b:'Near the quarter the phase changes at its fastest — 10.6% per day. The Moon stays within ±1% of 50% for only about 4.5 hours per cycle. That is why the exact quarter moment is computed — the Moon 90° from the Sun — not judged by eye.',
+  s4h:'④ Finding the exact full moon',
+  s4intro:'The Moon looks "full" two nights in a row, sometimes three. Only one of these three moons is truly full (100.0%); the other two are missing a strip of just 2.5%.',
+  fullQ:'Which of the three is truly full? Tap a moon to choose.',
+  tagFull:'full moon', tagAW:'waxing', tagAN:'waning',
+  h4a:'The missing sliver is finer than the eye can resolve',
+  t4a:'Two days before full, the Moon is ~97% illuminated — and the remaining dark strip hugs the limb, foreshortened by the projection: its maximum width is about 6% of the radius, which is less than one arcminute on the sky — roughly the resolution limit of a sharp eye. And near full the daily rate is only about 1%, so comparing with last night hardly helps either.',
+  h4b:'So what is a "full moon", really?',
+  t4b:'The exact full-moon instant is defined geometrically — the Moon at opposition, exactly opposite the Sun — and is printed in calendars to the minute. To the eye the disc looks full for about two days: at full moon the surface shadows vanish and the disc "flattens" into uniform brightness — hiding that last strip even better.',
+  attr:'Look Toward Heaven — The Moon Night to Night', footLink:'github.com/gadieid/lookTowardHeaven',
+}};
+let currentLang='he';
+const t = () => T[currentLang];
+
+/* ═══════════════ Canvas helpers ═══════════════ */
+function fitCanvasDPR(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+// variable-aspect refit: when the fitted width is below thresh, force a taller logical height
+function refitTall(canvas, thresh, ratio){
+  const dpr = window.devicePixelRatio || 1;
+  fitCanvasDPR(canvas);
+  const lW = +canvas.dataset.lw;
+  if(lW < thresh){
+    const lH = Math.round(lW * ratio);
+    canvas.dataset.lh = lH; canvas.height = lH * dpr;
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+const isDark = () => document.body.classList.contains('dark');
+function pos(cv, src){ const r = cv.getBoundingClientRect();
+  return { x:(src.clientX-r.left)*(+cv.dataset.lw/r.width),
+           y:(src.clientY-r.top )*(+cv.dataset.lh/r.height) }; }
+const FONT = px => `${px}px 'Segoe UI',Arial,sans-serif`;
+
+/* ═══════════════ Moon sprite renderer ═══════════════ */
+// albedo texture: the real LRO nearside photo (moon-img.js, NASA public domain);
+// procedural maria fallback below if the photo is unavailable
+const TEXN = 512;
+let ALB = null;
+function frac(x){ return x - Math.floor(x); }
+function h2(ix,iy){ return frac(Math.sin(ix*12.9898 + iy*78.233)*43758.5453); }
+function vnoise(x,y){                                   // value noise, x,y in texture units
+  const ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy;
+  const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy);
+  return lerp(lerp(h2(ix,iy),h2(ix+1,iy),sx), lerp(h2(ix,iy+1),h2(ix+1,iy+1),sx), sy);
+}
+// rough maria layout in disc coords (x right, y UP), waxing-lit-right orientation
+const MARIA = [
+  {x:-0.28,y:0.42,rx:0.24,ry:0.20,d:0.34},   // Imbrium
+  {x:0.08,y:0.36,rx:0.15,ry:0.13,d:0.32},    // Serenitatis
+  {x:0.30,y:0.16,rx:0.16,ry:0.13,d:0.30},    // Tranquillitatis
+  {x:0.48,y:-0.08,rx:0.12,ry:0.10,d:0.26},   // Fecunditatis
+  {x:0.62,y:0.18,rx:0.09,ry:0.07,d:0.32},    // Crisium
+  {x:-0.20,y:-0.28,rx:0.14,ry:0.11,d:0.24},  // Nubium
+  {x:-0.55,y:0.10,rx:0.20,ry:0.28,d:0.26},   // Procellarum
+];
+const BRIGHT = [ {x:0.02,y:-0.72,r:0.055,g:0.22}, {x:-0.33,y:0.06,r:0.045,g:0.16} ]; // Tycho, Copernicus
+function buildAlbedo(){
+  ALB = new Float32Array(TEXN*TEXN);
+  for(let j=0;j<TEXN;j++){
+    const y = 1 - 2*(j+0.5)/TEXN;                      // y up
+    for(let i=0;i<TEXN;i++){
+      const x = 2*(i+0.5)/TEXN - 1;
+      let a = 0.98 + 0.10*(vnoise(x*9+31,y*9+17)-0.5) + 0.06*(vnoise(x*23+5,y*23+43)-0.5);
+      for(const m of MARIA){
+        const q = ((x-m.x)/m.rx)**2 + ((y-m.y)/m.ry)**2;
+        if(q < 1.6){
+          const e = clamp((1.6-q)/0.9, 0, 1);
+          a *= 1 - m.d*e*(0.8 + 0.4*vnoise(x*14+7,y*14+59));
+        }
+      }
+      for(const b of BRIGHT){
+        const q = ((x-b.x)**2 + (y-b.y)**2)/(b.r*b.r);
+        if(q < 2) a += b.g*Math.exp(-q);
+      }
+      ALB[j*TEXN+i] = clamp(a, 0.35, 1.25);
+    }
+  }
+}
+// real-photo albedo: LRO nearside mosaic from moon-img.js (500×500 grayscale, disc fills frame).
+// Normalised by the 75th-percentile disc luminance so highlands ≈ 1; replaces ALB when decoded.
+(function loadPhotoAlbedo(){
+  if(typeof MOON_IMG === 'undefined') return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = TEXN;
+    const g = c.getContext('2d', {willReadFrequently:true});
+    g.drawImage(img, 0, 0, TEXN, TEXN);
+    const px = g.getImageData(0, 0, TEXN, TEXN).data;
+    const a = new Float32Array(TEXN*TEXN);
+    const hist = new Uint32Array(256); let n = 0;
+    for(let j=0;j<TEXN;j++){
+      const y = 1 - 2*(j+0.5)/TEXN;
+      for(let i=0;i<TEXN;i++){
+        const x = 2*(i+0.5)/TEXN - 1;
+        const v = px[(j*TEXN+i)*4];
+        a[j*TEXN+i] = v;
+        if(x*x + y*y < 0.9){ hist[v]++; n++; }
+      }
+    }
+    let acc = 0, p75 = 128;
+    for(let v=0;v<256;v++){ acc += hist[v]; if(acc >= n*0.75){ p75 = Math.max(v, 30); break; } }
+    for(let o=0;o<a.length;o++) a[o] = clamp(a[o]/p75, 0.2, 1.15);
+    ALB = a;
+    spriteCache.clear();
+    drawMoon(); drawStrip(); drawWhy(); drawJudge(); drawTrio(); drawFull();
+  };
+  img.src = MOON_IMG;
+})();
+// sprite cache
+const spriteCache = new Map();
+function moonSprite(N, d, real, darkAlpha){
+  const key = N+'|'+d.toFixed(3)+'|'+(real?1:0)+'|'+darkAlpha.toFixed(2)+'|'+(isDark()?1:0);
+  if(spriteCache.has(key)) return spriteCache.get(key);
+  if(!ALB) buildAlbedo();
+  const off = document.createElement('canvas'); off.width = off.height = N;
+  const octx = off.getContext('2d');
+  const im = octx.createImageData(N, N), px = im.data;
+  const th = TAU*d/SYN, sx = Math.sin(th), sz = -Math.cos(th);
+  const dark = isDark();
+  // dark-side tint (very faint, theme-aware)
+  const dR = dark?52:120, dG = dark?58:130, dB = dark?70:148;
+  for(let j=0;j<N;j++){
+    const y = 1 - 2*(j+0.5)/N;
+    for(let i=0;i<N;i++){
+      const x = 2*(i+0.5)/N - 1;
+      const r2 = x*x + y*y;
+      const o = (j*N+i)*4;
+      const edge = clamp((1-Math.sqrt(r2))*N/2/1.3 + 0.5, 0, 1);   // limb anti-alias
+      if(edge <= 0){ px[o+3]=0; continue; }
+      const z = Math.sqrt(Math.max(0, 1-r2));
+      const mu = x*sx + z*sz;
+      // sample slightly inward (×0.985) so the photo's dark anti-aliased edge never rings the limb
+      const ti = clamp(((x*0.985+1)/2*TEXN)|0, 0, TEXN-1), tj = clamp(((1-y*0.985)/2*TEXN)|0, 0, TEXN-1);
+      const alb = ALB[tj*TEXN+ti];
+      let lum, aOut = edge;
+      if(real){
+        if(mu <= 0){
+          lum = 0;
+          aOut = edge*darkAlpha;
+          px[o]=dR; px[o+1]=dG; px[o+2]=dB; px[o+3]=Math.round(aOut*255);
+          continue;
+        }
+        // Lommel–Seeliger: flat full-moon disc, dark gradual terminator
+        lum = Math.pow(clamp(2*mu/(mu+z+1e-6), 0, 1), 0.85) * alb * 0.97;
+      }else{
+        // geometric: hard terminator with 1px analytic AA
+        const g = Math.abs(sx - x*sz/(z+2e-3)) * (2/N) + 1e-9;
+        const tA = clamp(mu/g/1.4 + 0.5, 0, 1);
+        if(tA <= 0){
+          aOut = edge*darkAlpha;
+          px[o]=dR; px[o+1]=dG; px[o+2]=dB; px[o+3]=Math.round(aOut*255);
+          continue;
+        }
+        lum = 0.94*tA + 0.0;
+        aOut = edge*Math.max(tA, darkAlpha);
+        if(tA < 1){ // blend lit grey over dark tint
+          const bl = tA;
+          px[o]  = Math.round(lerp(dR, 236, bl)*1);
+          px[o+1]= Math.round(lerp(dG, 236, bl)*1);
+          px[o+2]= Math.round(lerp(dB, 232, bl)*1);
+          px[o+3]= Math.round(aOut*255);
+          continue;
+        }
+      }
+      const v = clamp(lum, 0, 1);
+      px[o]   = Math.round(236*v);
+      px[o+1] = Math.round(236*v);
+      px[o+2] = Math.round(230*v);
+      px[o+3] = Math.round(aOut*255);
+    }
+  }
+  octx.putImageData(im, 0, 0);
+  if(spriteCache.size > 24){ spriteCache.delete(spriteCache.keys().next().value); }
+  spriteCache.set(key, off);
+  return off;
+}
+
+/* ═══════════════ lit-region path (canvas coords, y down) ═══════════════ */
+function litPath(ctx, R, d){
+  const th = TAU*d/SYN, s = Math.sin(th), c = Math.cos(th);
+  const k = kOf(d);
+  ctx.beginPath();
+  if(k >= 0.9995){ ctx.arc(0,0,R,0,TAU); return true; }
+  if(k <= 0.0005){ return false; }
+  const L = s >= 0 ? 1 : -1;
+  const xt = L*c;                       // signed terminator semi-axis / R
+  ctx.arc(0,0,R,-Math.PI/2,Math.PI/2, L<0);
+  const NP = 48;
+  for(let i=0;i<=NP;i++){
+    const phi = Math.PI/2 - Math.PI*i/NP;
+    ctx.lineTo(R*xt*Math.cos(phi), R*Math.sin(phi));
+  }
+  ctx.closePath();
+  return true;
+}
+function termLine(ctx, R, d){           // just the terminator curve (for dashes)
+  const th = TAU*d/SYN, s = Math.sin(th), c = Math.cos(th);
+  const k = kOf(d);
+  if(k <= 0.0005 || k >= 0.9995) return false;
+  const xt = (s>=0?1:-1)*c;
+  ctx.beginPath();
+  const NP = 48;
+  for(let i=0;i<=NP;i++){
+    const phi = -Math.PI/2 + Math.PI*i/NP;
+    const X = R*xt*Math.cos(phi), Y = R*Math.sin(phi);
+    if(i===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y);
+  }
+  return true;
+}
+
+/* ═══════════════ ① main moon + strip ═══════════════ */
+const cvMoon = byId('cvMoon'), mCtx = cvMoon.getContext('2d');
+const cvStrip = byId('cvStrip'), sCtx = cvStrip.getContext('2d');
+let day = 5, playing = false, showGhost = true;
+const bandCv = document.createElement('canvas');
+
+function drawMoon(){
+  const W = +cvMoon.dataset.lw, H = +cvMoon.dataset.lh;
+  mCtx.clearRect(0,0,W,H);
+  const cx = W/2, cy = H/2, R = Math.min(W,H)*0.42;
+  // faint stars (dark mode only)
+  if(isDark()){
+    mCtx.fillStyle = 'rgba(220,230,255,0.5)';
+    for(let i=0;i<40;i++){
+      const a = h2(i,7)*W, b = h2(i,13)*H;
+      if((a-cx)**2+(b-cy)**2 > (R+14)**2) mCtx.fillRect(a, b, h2(i,3)>0.8?1.6:1, h2(i,3)>0.8?1.6:1);
+    }
+  }
+  const N = Math.min(560, Math.max(180, Math.round(R*2*(window.devicePixelRatio||1))));
+  const sp = moonSprite(N, playing ? Math.round(day*25)/25 : day, true, isDark()?0.05:0.10);
+  mCtx.drawImage(sp, cx-R, cy-R, 2*R, 2*R);
+  // faint limb circle so the dark side reads on both themes
+  mCtx.strokeStyle = isDark() ? 'rgba(180,200,230,0.18)' : 'rgba(28,34,48,0.20)';
+  mCtx.lineWidth = 1;
+  mCtx.beginPath(); mCtx.arc(cx,cy,R,0,TAU); mCtx.stroke();
+
+  if(showGhost){
+    const yd = (day - 1 + SYN) % SYN;
+    // change band = XOR of lit regions (today vs yesterday)
+    const S = Math.ceil(2*R + 6);
+    bandCv.width = bandCv.height = S;
+    const b = bandCv.getContext('2d');
+    b.save(); b.translate(S/2, S/2);
+    b.fillStyle = '#fff';
+    if(litPath(b, R, day)) b.fill();
+    b.globalCompositeOperation = 'xor';
+    if(litPath(b, R, yd)) b.fill();
+    b.globalCompositeOperation = 'source-in';
+    const gaining = kOf(day) >= kOf(yd);
+    b.fillStyle = gaining ? 'rgba(90,170,255,0.5)' : 'rgba(255,150,70,0.5)';
+    b.fillRect(-S/2,-S/2,S,S);
+    b.restore();
+    mCtx.drawImage(bandCv, cx-S/2, cy-S/2);
+    // yesterday's terminator, dashed
+    mCtx.save(); mCtx.translate(cx,cy);
+    mCtx.setLineDash([7,5]);
+    mCtx.strokeStyle = isDark() ? 'rgba(230,240,255,0.75)' : 'rgba(28,34,48,0.7)';
+    mCtx.lineWidth = 2;
+    if(termLine(mCtx, R, yd)) mCtx.stroke();
+    mCtx.setLineDash([]);
+    mCtx.restore();
+  }
+}
+
+function drawStrip(){
+  const W = +cvStrip.dataset.lw, H = +cvStrip.dataset.lh;
+  const kk = W/960;
+  sCtx.clearRect(0,0,W,H);
+  sCtx.direction = 'ltr';
+  const dark = isDark();
+  const txt = dark ? '#cdd7e6' : '#3a4557', grid = dark ? 'rgba(140,160,190,0.16)' : 'rgba(60,80,110,0.14)';
+  const acc = cssVar('--accent');
+  const iconR = Math.max(7, 9*kk), iconY = iconR + 6;
+  const mL = Math.max(40, 46*kk), mR = 10, mT = 2*iconR + 14;
+  const x0 = mL, x1 = W - mR;
+  const X = d => x0 + (x1-x0)*d/SYN;
+  const curveH = (H - mT - Math.max(52, 58*kk)) * 0.60;
+  const barsH  = (H - mT - Math.max(52, 58*kk)) * 0.34;
+  const yC0 = mT, yC1 = mT + curveH;                    // curve area
+  const yB0 = yC1 + Math.max(14, 16*kk), yB1 = yB0 + barsH; // bars area
+  const axisY = yB1;
+  const fs = Math.max(15, Math.round(15*kk));
+  sCtx.font = FONT(fs);
+
+  // curve grid + labels
+  sCtx.strokeStyle = grid; sCtx.lineWidth = 1;
+  sCtx.fillStyle = txt; sCtx.textAlign = 'right'; sCtx.textBaseline = 'middle';
+  for(const p of [0,50,100]){
+    const y = yC1 - (yC1-yC0)*p/100;
+    sCtx.beginPath(); sCtx.moveTo(x0,y); sCtx.lineTo(x1,y); sCtx.stroke();
+    sCtx.fillText(p+'%', x0-5, y);
+  }
+  // k(t) curve
+  sCtx.strokeStyle = acc; sCtx.lineWidth = 2.4;
+  sCtx.beginPath();
+  for(let i=0;i<=240;i++){
+    const dd = SYN*i/240, y = yC1 - (yC1-yC0)*kOf(dd);
+    if(i===0) sCtx.moveTo(X(dd), y); else sCtx.lineTo(X(dd), y);
+  }
+  sCtx.stroke();
+  // slope segment yesterday->today
+  const yd = (day-1+SYN)%SYN;
+  if(yd < day){
+    sCtx.strokeStyle = dark ? '#ffd479' : '#b05f10'; sCtx.lineWidth = 3.4;
+    sCtx.beginPath();
+    sCtx.moveTo(X(yd), yC1-(yC1-yC0)*kOf(yd));
+    sCtx.lineTo(X(day), yC1-(yC1-yC0)*kOf(day));
+    sCtx.stroke();
+  }
+  // markers
+  const dotY = d => yC1 - (yC1-yC0)*kOf(d);
+  sCtx.fillStyle = dark ? '#ffd479' : '#b05f10';
+  sCtx.beginPath(); sCtx.arc(X(yd), dotY(yd), 4.5, 0, TAU); sCtx.fill();
+  sCtx.fillStyle = acc;
+  sCtx.beginPath(); sCtx.arc(X(day), dotY(day), 6, 0, TAU); sCtx.fill();
+  // current-day vertical line
+  sCtx.strokeStyle = dark ? 'rgba(111,183,255,0.5)' : 'rgba(47,111,176,0.45)';
+  sCtx.lineWidth = 1.4;
+  sCtx.beginPath(); sCtx.moveTo(X(day), yC0-4); sCtx.lineTo(X(day), axisY); sCtx.stroke();
+  // curve title — top corner of the curve area (curve is near 0% at both ends, so it's free)
+  sCtx.fillStyle = txt; sCtx.textAlign = currentLang==='he' ? 'right' : 'left'; sCtx.textBaseline = 'top';
+  sCtx.fillText(t().cStripY, currentLang==='he' ? x1-4 : x0+6, yC0+4);
+
+  // daily-change bars
+  const curDay = Math.floor(day) % 30;
+  for(let i=0;i<29;i++){
+    const dk = 100*(kOf(i+1) - kOf(i));
+    const h = Math.abs(dk)/MAXRATE * barsH;
+    const bx = X(i+0.08), bw = X(i+0.92) - bx;
+    sCtx.fillStyle = i===curDay ? acc : (dark ? 'rgba(111,183,255,0.35)' : 'rgba(47,111,176,0.35)');
+    sCtx.fillRect(bx, yB1-h, bw, h);
+  }
+  sCtx.fillStyle = txt; sCtx.textAlign = 'center';   // centre = near-full days, bars are tiny there
+  sCtx.fillText(t().cStripBars, X(SYN/2), yB0-Math.max(15,17*kk));
+
+  // axis: day ticks + mini phase icons
+  sCtx.strokeStyle = grid;
+  sCtx.beginPath(); sCtx.moveTo(x0,axisY); sCtx.lineTo(x1,axisY); sCtx.stroke();
+  sCtx.fillStyle = txt; sCtx.textAlign = 'center'; sCtx.textBaseline = 'top';
+  const step = W < 560 ? 10 : 5;
+  for(let dd=0; dd<=29; dd+=step) sCtx.fillText(String(dd), X(dd), axisY+3);
+  sCtx.fillText(t().cDays, (x0+x1)/2, axisY + Math.max(20,23*kk));
+  // phase icons at new/quarters/full
+  const icons = [0, SYN/4, SYN/2, 3*SYN/4, SYN];
+  for(const dd of icons){
+    sCtx.save(); sCtx.translate(clamp(X(dd), iconR+2, W-iconR-2), iconY);
+    sCtx.fillStyle = dark ? '#2a3648' : '#c7d2e2';
+    sCtx.beginPath(); sCtx.arc(0,0,iconR,0,TAU); sCtx.fill();
+    sCtx.fillStyle = dark ? '#e8ecf2' : '#5f6f88';
+    if(litPath(sCtx, iconR, dd)) sCtx.fill();           // new moon days yield no path = dark disc
+    sCtx.restore();
+  }
+}
+
+/* strip scrubbing */
+function stripScrub(p){
+  const W = +cvStrip.dataset.lw;
+  const kk = W/960, mL = Math.max(40, 46*kk), mR = 10;
+  const dd = clamp((p.x-mL)/(W-mL-mR)*SYN, 0, SYN);
+  setDay(dd);
+}
+let stripDown = false;
+cvStrip.addEventListener('pointerdown', e=>{ stripDown = true; cvStrip.setPointerCapture(e.pointerId); stripScrub(pos(cvStrip,e)); });
+cvStrip.addEventListener('pointermove', e=>{ if(stripDown) stripScrub(pos(cvStrip,e)); });
+cvStrip.addEventListener('pointerup',   ()=>{ stripDown = false; });
+
+/* moon canvas drag = scrub too (horizontal) */
+let moonDown = false, moonX0 = 0, moonD0 = 0;
+cvMoon.addEventListener('pointerdown', e=>{ moonDown = true; cvMoon.setPointerCapture(e.pointerId); const p=pos(cvMoon,e); moonX0=p.x; moonD0=day; });
+cvMoon.addEventListener('pointermove', e=>{ if(!moonDown) return; const p=pos(cvMoon,e);
+  setDay(((moonD0 + (p.x-moonX0)/(+cvMoon.dataset.lw)*12) % SYN + SYN) % SYN); });
+cvMoon.addEventListener('pointerup', ()=>{ moonDown = false; });
+
+function fmtPts(v){ return '‎' + (v>=0?'+':'−') + Math.abs(v).toFixed(1); }
+function phaseIdx(d){
+  const tol = 0.5;
+  if(d < tol || d > SYN-tol) return 0;
+  if(Math.abs(d-SYN/4) < tol) return 2;
+  if(Math.abs(d-SYN/2) < tol) return 4;
+  if(Math.abs(d-3*SYN/4) < tol) return 6;
+  if(d < SYN/4) return 1;
+  if(d < SYN/2) return 3;
+  if(d < 3*SYN/4) return 5;
+  return 7;
+}
+function updateSide(){
+  const tt = t();
+  const kNow = 100*kOf(day), yd = (day-1+SYN)%SYN;
+  const dk = kNow - 100*kOf(yd);
+  const rate = Math.abs(100*(kOf(day+0.5) - kOf((day-0.5+SYN)%SYN)));
+  byId('rdDayV').textContent = '‎' + day.toFixed(1) + ' / 29.5';
+  byId('rdPhaseV').textContent = tt.phases[phaseIdx(day)];
+  byId('rdIllV').textContent = '‎' + kNow.toFixed(1) + '%';
+  byId('rdDeltaV').textContent = fmtPts(dk) + tt.pts;
+  byId('gaugeFill').style.width = clamp(rate/MAXRATE*100, 1.5, 100) + '%';
+  const R = '‎' + rate.toFixed(1);
+  let v;
+  if(rate < 3){
+    const nearP = (day < SYN/4 || day > 3*SYN/4) ? tt.pNew : tt.pFull;
+    v = tt.vSlow.replace('{P}', nearP).replace('{R}', R);
+  } else if(rate > 9.5){
+    v = tt.vFast.replace('{R}', R);
+  } else v = tt.vMid.replace('{R}', R);
+  byId('vTxt').innerHTML = v;
+  byId('dayVal').textContent = '‎' + day.toFixed(1);
+  byId('daySl').value = day;
+}
+function setDay(d){
+  day = clamp(d, 0, SYN);
+  updateSide();
+  drawMoon(); drawStrip(); drawWhy();
+}
+
+/* play */
+function togglePlay(){
+  playing = !playing;
+  byId('playBtn').textContent = t().play[playing?1:0];
+}
+byId('daySl').addEventListener('input', e=>setDay(+e.target.value));
+byId('prevBtn').addEventListener('click', ()=>setDay((Math.round(day)-1+SYN)%SYN));
+byId('nextBtn').addEventListener('click', ()=>setDay((Math.round(day)+1)%SYN));
+function toggleGhost(){ showGhost = !showGhost; byId('ghostBtn').classList.toggle('on', showGhost); drawMoon(); }
+
+/* ═══════════════ ② why panel ═══════════════ */
+const cvWhy = byId('cvWhy'), wCtx = cvWhy.getContext('2d');
+function drawWhy(){
+  const W = +cvWhy.dataset.lw, H = +cvWhy.dataset.lh;
+  wCtx.clearRect(0,0,W,H);
+  wCtx.direction = 'ltr';
+  const dark = isDark();
+  const txt = dark ? '#cdd7e6' : '#3a4557';
+  const acc = cssVar('--accent');
+  const dim = dark ? 'rgba(140,160,190,0.3)' : 'rgba(60,80,110,0.3)';
+  const narrow = H > W*0.75;                 // stacked layout
+  const fs = Math.max(15, Math.round(16*Math.min(1, W/960)));
+  wCtx.font = FONT(fs);
+  const waxing = day < SYN/2;
+  const th = TAU*day/SYN;
+
+  // panel geometry
+  let pcx, pcy, pr, dcx, dcy, dr, barY;
+  if(!narrow){
+    pcx = W*0.26; pcy = H*0.40; pr = Math.min(W*0.17, H*0.30);
+    barY = pcy + pr + H*0.16;
+    dcx = W*0.74; dcy = H*0.47; dr = Math.min(W*0.19, H*0.36);
+  }else{
+    pcx = W*0.5; pr = Math.min(W*0.27, H*0.145);
+    pcy = fs*2.2 + pr;
+    barY = pcy + pr + fs*2.9;
+    dr = Math.min(W*0.30, H*0.17);
+    dcx = W*0.5; dcy = barY + fs*5.6 + dr;
+  }
+  const earthY = narrow ? pcy + pr + fs*0.9 : pcy + pr + H*0.075;
+
+  /* --- left: top-down view --- */
+  wCtx.fillStyle = txt; wCtx.textAlign = 'center'; wCtx.textBaseline = 'top';
+  wCtx.fillText(t().cWTop, pcx, pcy - pr - fs*1.9);
+  // sun direction (canvas coords): new=up, waxing quarter=right, full=down
+  const us = {x:Math.sin(th), y:-Math.cos(th)};
+  // lit half toward sun
+  wCtx.save();
+  wCtx.translate(pcx, pcy);
+  wCtx.rotate(Math.atan2(us.y, us.x));
+  wCtx.fillStyle = dark ? '#2a3648' : '#c7d2e2';
+  wCtx.beginPath(); wCtx.arc(0,0,pr,0,TAU); wCtx.fill();
+  wCtx.fillStyle = dark ? '#e8ecf2' : '#8fa3c0';
+  wCtx.beginPath(); wCtx.arc(0,0,pr,-Math.PI/2,Math.PI/2,false); wCtx.fill();
+  // terminator diameter
+  wCtx.strokeStyle = acc; wCtx.lineWidth = 2.4;
+  wCtx.beginPath(); wCtx.moveTo(0,-pr); wCtx.lineTo(0,pr); wCtx.stroke();
+  wCtx.restore();
+  // sun arrow
+  const sax = pcx + us.x*(pr+14), say = pcy + us.y*(pr+14);
+  wCtx.strokeStyle = dark ? '#ffd479' : '#c07a10'; wCtx.lineWidth = 2.4;
+  wCtx.beginPath(); wCtx.moveTo(sax, say); wCtx.lineTo(pcx+us.x*(pr+34), pcy+us.y*(pr+34)); wCtx.stroke();
+  wCtx.fillStyle = dark ? '#ffd479' : '#c07a10';
+  wCtx.textBaseline = 'middle'; wCtx.textAlign = 'center';
+  const slx = clamp(pcx + us.x*(pr+34) + (us.x>0.3?34:us.x<-0.3?-34:0), 56, W-56);
+  wCtx.fillText('☀ ' + t().cWSun, slx, clamp(pcy + us.y*(pr+52), fs*1.2, H-fs));
+  // viewer (Earth) below
+  wCtx.fillStyle = txt;
+  wCtx.fillText('🌍 ' + t().cWEarth, pcx, earthY);
+  // day dots on circumference (current half-month), uniform angular spacing
+  const d0 = waxing ? 0 : Math.ceil(SYN/2), d1 = waxing ? 15 : 29;
+  wCtx.fillStyle = dim;
+  for(let i=Math.ceil(d0); i<=d1 && i<=SYN; i++){
+    const thi = TAU*i/SYN, si = Math.sin(thi), ci = Math.cos(thi);
+    const ex = (si===0?1:Math.sign(si))*ci, ey = Math.abs(si);
+    wCtx.beginPath(); wCtx.arc(pcx + ex*pr, pcy + ey*pr, 2.4, 0, TAU); wCtx.fill();
+  }
+  // current terminator-endpoint + projection line to the bar
+  const sgn = Math.sin(th)===0 ? 1 : Math.sign(Math.sin(th));
+  const exN = sgn*Math.cos(th), eyN = Math.abs(Math.sin(th));
+  const Ex = pcx + exN*pr, Ey = pcy + eyN*pr;
+  wCtx.fillStyle = acc;
+  wCtx.beginPath(); wCtx.arc(Ex, Ey, 4.5, 0, TAU); wCtx.fill();
+  // projection bar (edge-on disc)
+  const bx0 = pcx - pr, bx1 = pcx + pr;
+  wCtx.strokeStyle = dim; wCtx.lineWidth = 4;
+  wCtx.beginPath(); wCtx.moveTo(bx0, barY); wCtx.lineTo(bx1, barY); wCtx.stroke();
+  // day ticks on the bar (projected!)
+  wCtx.strokeStyle = dark ? 'rgba(200,215,235,0.6)' : 'rgba(40,55,80,0.55)';
+  wCtx.lineWidth = 1.4;
+  for(let i=Math.ceil(d0); i<=d1 && i<=SYN; i++){
+    const thi = TAU*i/SYN, si = Math.sin(thi), ci = Math.cos(thi);
+    const px = pcx + (si===0?1:Math.sign(si))*ci*pr;
+    wCtx.beginPath(); wCtx.moveTo(px, barY-7); wCtx.lineTo(px, barY+7); wCtx.stroke();
+  }
+  // current projected position + dashed projection line
+  wCtx.setLineDash([4,4]);
+  wCtx.strokeStyle = acc; wCtx.lineWidth = 1.6;
+  wCtx.beginPath(); wCtx.moveTo(Ex, Ey); wCtx.lineTo(pcx + exN*pr, barY); wCtx.stroke();
+  wCtx.setLineDash([]);
+  wCtx.fillStyle = acc;
+  wCtx.beginPath(); wCtx.arc(pcx + exN*pr, barY, 4.5, 0, TAU); wCtx.fill();
+  wCtx.fillStyle = txt; wCtx.textAlign = 'center'; wCtx.textBaseline = 'top';
+  wCtx.fillText(t().cWProj, pcx, barY + 12);
+
+  /* --- right: earth-view disc with daily terminators --- */
+  wCtx.fillStyle = txt; wCtx.textBaseline = 'top';
+  wCtx.fillText(t().cWDisc, dcx, dcy - dr - fs*1.9);
+  wCtx.save(); wCtx.translate(dcx, dcy);
+  wCtx.fillStyle = dark ? '#1a2230' : '#d9e2ef';
+  wCtx.beginPath(); wCtx.arc(0,0,dr,0,TAU); wCtx.fill();
+  // strips between consecutive day terminators (current half-month)
+  const dayList = [];
+  for(let i=d0; i<=d1; i++) dayList.push(Math.min(i, SYN-0.01));
+  const stripFill = (dA, dB, style) => {
+    // region lit at dB but not at dA (waxing), or vice versa
+    const S = Math.ceil(2*dr+4);
+    bandCv.width = bandCv.height = S;
+    const b = bandCv.getContext('2d');
+    b.save(); b.translate(S/2,S/2);
+    b.fillStyle = '#fff';
+    if(litPath(b, dr, dB)) b.fill();
+    b.globalCompositeOperation = 'xor';
+    if(litPath(b, dr, dA)) b.fill();
+    b.globalCompositeOperation = 'source-in';
+    b.fillStyle = style; b.fillRect(-S/2,-S/2,S,S);
+    b.restore();
+    wCtx.drawImage(bandCv, -S/2, -S/2);
+  };
+  const base1 = dark ? 'rgba(111,183,255,0.10)' : 'rgba(47,111,176,0.10)';
+  const base2 = dark ? 'rgba(111,183,255,0.22)' : 'rgba(47,111,176,0.22)';
+  for(let i=0;i<dayList.length-1;i++){
+    stripFill(dayList[i], dayList[i+1], i%2 ? base1 : base2);
+  }
+  // current-day strip highlighted
+  const cd = Math.floor(day);
+  if(cd >= d0 && cd < d1) stripFill(cd, Math.min(cd+1, SYN-0.01), dark ? 'rgba(255,212,121,0.55)' : 'rgba(212,130,20,0.5)');
+  // terminator lines
+  wCtx.strokeStyle = dark ? 'rgba(200,215,235,0.4)' : 'rgba(40,55,80,0.35)';
+  wCtx.lineWidth = 1;
+  for(const dd of dayList){ if(termLine(wCtx, dr, dd)) wCtx.stroke(); }
+  wCtx.strokeStyle = dim; wCtx.lineWidth = 1.4;
+  wCtx.beginPath(); wCtx.arc(0,0,dr,0,TAU); wCtx.stroke();
+  wCtx.restore();
+  // strip-width callouts (wide layout only)
+  if(!narrow && W > 700){
+    wCtx.fillStyle = txt; wCtx.textBaseline = 'middle';
+    wCtx.textAlign = 'center';
+    const limbD = waxing ? 1 : 16, midD = waxing ? Math.round(SYN/4) : Math.round(3*SYN/4);
+    const limbTh = TAU*(limbD-0.5)/SYN;
+    const limbX = (Math.sin(limbTh)>=0?1:-1)*Math.cos(limbTh)*dr;
+    wCtx.fillText('‎' + (waxing?'+':'−') + Math.abs(100*(kOf(limbD)-kOf(limbD-1))).toFixed(1) + '%', dcx + limbX*0.96, dcy - dr - 2 + fs*1.2);
+    const midTh = TAU*(midD-0.5)/SYN;
+    const midX = (Math.sin(midTh)>=0?1:-1)*Math.cos(midTh)*dr;
+    wCtx.fillText('‎' + (waxing?'+':'−') + Math.abs(100*(kOf(midD)-kOf(midD-1))).toFixed(1) + '%', dcx + midX, dcy + dr + fs*0.9);
+  }
+  // half-month tag
+  wCtx.fillStyle = dark ? 'rgba(147,161,181,0.9)' : 'rgba(90,101,119,0.9)';
+  wCtx.textAlign = 'center'; wCtx.textBaseline = 'top';
+  wCtx.font = FONT(Math.max(15, fs-1));
+  wCtx.fillText(t().cWHalf[waxing?0:1], dcx, dcy + dr + (narrow? 8 : fs*2.1));
+}
+
+/* ═══════════════ ③ judge + trio ═══════════════ */
+const cvJudge = byId('cvJudge'), jCtx = cvJudge.getContext('2d');
+let judgeK = 57, judgeReal = true, showGuide = false;
+function drawJudge(){
+  const W = +cvJudge.dataset.lw, H = +cvJudge.dataset.lh;
+  jCtx.clearRect(0,0,W,H);
+  const cx = W/2, cy = H/2, R = Math.min(W,H)*0.42;
+  const d = dOfK(judgeK);
+  const N = Math.min(560, Math.max(180, Math.round(R*2*(window.devicePixelRatio||1))));
+  jCtx.drawImage(moonSprite(N, d, judgeReal, isDark()?0.05:0.10), cx-R, cy-R, 2*R, 2*R);
+  jCtx.strokeStyle = isDark() ? 'rgba(180,200,230,0.18)' : 'rgba(28,34,48,0.20)';
+  jCtx.lineWidth = 1;
+  jCtx.beginPath(); jCtx.arc(cx,cy,R,0,TAU); jCtx.stroke();
+  if(showGuide){
+    jCtx.save(); jCtx.translate(cx,cy);
+    jCtx.setLineDash([8,6]);
+    jCtx.strokeStyle = isDark() ? 'rgba(111,235,150,0.85)' : 'rgba(20,140,60,0.85)';
+    jCtx.lineWidth = 2;
+    jCtx.beginPath(); jCtx.moveTo(0,-R-8); jCtx.lineTo(0,R+8); jCtx.stroke();
+    jCtx.setLineDash([]); jCtx.restore();
+  }
+}
+function updateJudge(){
+  const tt = t();
+  byId('kVal').textContent = '‎' + judgeK.toFixed(1) + '%';
+  const K = '‎' + judgeK.toFixed(0);
+  let v;
+  if(Math.abs(judgeK-50) < 0.7) v = tt.jHalf;
+  else if(judgeK > 50) v = tt.jGib.replace('{K}', K);
+  else v = tt.jCres.replace('{K}', K);
+  byId('jTxt').innerHTML = v;
+  drawJudge();
+}
+byId('kSl').addEventListener('input', e=>{ judgeK = +e.target.value; updateJudge(); });
+function toggleJudgeMode(){
+  judgeReal = !judgeReal;
+  byId('modeBtn').textContent = judgeReal ? t().modeReal : t().modeFlat;
+  drawJudge();
+}
+function toggleGuide(){ showGuide = !showGuide; byId('guideBtn').classList.toggle('on', showGuide); drawJudge(); }
+// drag on the judge moon adjusts k
+let jDown = false, jX0 = 0, jK0 = 57;
+cvJudge.addEventListener('pointerdown', e=>{ jDown = true; cvJudge.setPointerCapture(e.pointerId); const p=pos(cvJudge,e); jX0=p.x; jK0=judgeK; });
+cvJudge.addEventListener('pointermove', e=>{ if(!jDown) return; const p=pos(cvJudge,e);
+  judgeK = clamp(jK0 - (p.x-jX0)/(+cvJudge.dataset.lw)*55, 30, 70);
+  byId('kSl').value = judgeK; updateJudge(); });
+cvJudge.addEventListener('pointerup', ()=>{ jDown = false; });
+
+/* --- trio: which is exactly half --- */
+const cvTrio = byId('cvTrio'), tCtx = cvTrio.getContext('2d');
+// same ±2.5% difference as the full-moon quiz; order shuffled every page load
+const TRIO = shuffled([ {k:52.5}, {k:50}, {k:47.5} ]);
+const TRIO_CORRECT = TRIO.findIndex(o => o.k === 50);
+let trioPick = -1, trioRevealed = false, trioHits = [];
+function trioTag(k){ const tt = t(); return k===50 ? tt.tagHalf : (k>50 ? tt.tagGib : tt.tagCres); }
+function drawTrioCanvas(cv, ctx, items, correct, pick, revealed, tagFn){
+  const W = +cv.dataset.lw, H = +cv.dataset.lh;
+  ctx.clearRect(0,0,W,H);
+  ctx.direction = 'ltr';
+  const dark = isDark();
+  const txt = dark ? '#cdd7e6' : '#3a4557';
+  const vertical = H > W*1.1;
+  const n = items.length;
+  const hits = [];
+  const fs = Math.max(15, Math.round(16*Math.min(1, W/700)));
+  ctx.font = FONT(fs);
+  for(let i=0;i<n;i++){
+    let cx, cy, R;
+    if(!vertical){
+      const cell = W/n;
+      R = Math.min(cell*0.40, H*0.34);
+      cx = cell*(i+0.5); cy = H*0.42;
+    }else{
+      const cell = H/n;
+      R = Math.min(cell*0.36, W*0.36);
+      cx = W*0.42; cy = cell*(i+0.5);
+    }
+    const it = items[i];
+    const N = Math.min(460, Math.max(140, Math.round(R*2*(window.devicePixelRatio||1))));
+    ctx.drawImage(moonSprite(N, it.d !== undefined ? it.d : dOfK(it.k), true, 0), cx-R, cy-R, 2*R, 2*R);
+    // pick / answer rings
+    if(revealed && i===correct){
+      ctx.strokeStyle = dark ? '#6feb96' : '#149042'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx,cy,R+6,0,TAU); ctx.stroke();
+    }
+    if(pick===i && (!revealed || pick!==correct)){
+      ctx.strokeStyle = revealed ? (dark?'#ff8d7a':'#c0392b') : cssVar('--accent');
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash(revealed?[]:[6,5]);
+      ctx.beginPath(); ctx.arc(cx,cy,R+6,0,TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // label
+    ctx.fillStyle = txt; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const lbls = t().letters;
+    const letter = t().dir==='rtl' && !vertical ? lbls[n-1-i] : lbls[i];
+    const ly = !vertical ? cy + R + 10 : cy + R + 6;
+    const lx = !vertical ? cx : cx;
+    if(!revealed){
+      ctx.fillText(letter, lx, ly);
+    }else{
+      const kPct = it.k !== undefined ? it.k : Math.round(1000*kOf(it.d))/10;
+      ctx.fillText(letter + ' · ‎' + kPct + '% — ' + tagFn(it), lx, ly);
+    }
+    hits.push({x:cx, y:cy, r:R+10, i});
+  }
+  return hits;
+}
+function drawTrio(){
+  trioHits = drawTrioCanvas(cvTrio, tCtx, TRIO, TRIO_CORRECT, trioPick, trioRevealed, it=>trioTag(it.k));
+  const tt = t();
+  byId('trioTxt').textContent = trioRevealed ? (trioPick===-1 ? '' : (trioPick===TRIO_CORRECT ? tt.resRight : tt.resWrong)) : '';
+}
+function revealTrio(){ trioRevealed = true; drawTrio(); }
+function trioClick(p){
+  if(trioRevealed) return;
+  for(const h of trioHits){
+    if((p.x-h.x)**2 + (p.y-h.y)**2 < h.r*h.r){ trioPick = h.i; trioRevealed = true; drawTrio(); return; }
+  }
+}
+cvTrio.addEventListener('pointerdown', e=>trioClick(pos(cvTrio,e)));
+
+/* ═══════════════ ④ full trio ═══════════════ */
+const cvFull = byId('cvFull'), fCtx = cvFull.getContext('2d');
+const D975W = dOfK(97.5);                                     // waxing 97.5%
+const FULLTRIO = shuffled([ {d:D975W, k:97.5}, {d:SYN/2, k:100}, {d:SYN-D975W, k:97.5} ]);
+const FULL_CORRECT = FULLTRIO.findIndex(o => o.k === 100);
+let fullPick = -1, fullRevealed = false, fullHits = [];
+function fullTag(it){
+  const tt = t();
+  if(it.k===100) return tt.tagFull;
+  return it.d < SYN/2 ? tt.tagAW : tt.tagAN;
+}
+function drawFull(){
+  fullHits = drawTrioCanvas(cvFull, fCtx, FULLTRIO, FULL_CORRECT, fullPick, fullRevealed, fullTag);
+  const tt = t();
+  byId('fullTxt').textContent = fullRevealed ? (fullPick===-1 ? '' : (fullPick===FULL_CORRECT ? tt.resRight : tt.resWrong)) : '';
+}
+function revealFull(){ fullRevealed = true; drawFull(); }
+function fullClick(p){
+  if(fullRevealed) return;
+  for(const h of fullHits){
+    if((p.x-h.x)**2 + (p.y-h.y)**2 < h.r*h.r){ fullPick = h.i; fullRevealed = true; drawFull(); return; }
+  }
+}
+cvFull.addEventListener('pointerdown', e=>fullClick(pos(cvFull,e)));
+
+/* ═══════════════ Language / theme ═══════════════ */
+function applyLang(lang){
+  currentLang = lang; const tt = T[lang];
+  document.documentElement.lang = tt.lang; document.documentElement.dir = tt.dir;
+  byId('title').textContent = tt.title; byId('langBtn').textContent = tt.langBtn;
+  byId('lead').textContent = tt.lead;
+  byId('nav1').textContent = tt.nav1; byId('nav2').textContent = tt.nav2;
+  byId('nav3').textContent = tt.nav3; byId('nav4').textContent = tt.nav4;
+  byId('s1h').textContent = tt.s1h; byId('s1intro').textContent = tt.s1intro;
+  byId('playBtn').textContent = tt.play[playing?1:0];
+  byId('prevBtn').textContent = tt.prev; byId('nextBtn').textContent = tt.next;
+  byId('ghostBtn').textContent = tt.ghost;
+  byId('lblDay').textContent = tt.lblDay;
+  byId('rdDayL').textContent = tt.rdDay; byId('rdPhaseL').textContent = tt.rdPhase;
+  byId('rdIllL').textContent = tt.rdIll; byId('rdDeltaL').textContent = tt.rdDelta;
+  byId('gaugeL').textContent = tt.gaugeL;
+  byId('s1note').textContent = tt.s1note;
+  byId('s2h').textContent = tt.s2h; byId('s2intro').textContent = tt.s2intro;
+  byId('w1h').textContent = tt.w1h; byId('w1t').textContent = tt.w1t;
+  byId('w2h').textContent = tt.w2h; byId('w2t').textContent = tt.w2t;
+  byId('s3h').textContent = tt.s3h; byId('s3intro').textContent = tt.s3intro;
+  byId('lblK').textContent = tt.lblK;
+  byId('modeBtn').textContent = judgeReal ? tt.modeReal : tt.modeFlat;
+  byId('guideBtn').textContent = tt.guide;
+  byId('trioQ').textContent = tt.trioQ; byId('trioBtn').textContent = tt.reveal;
+  byId('h3a').textContent = tt.h3a; byId('t3a').innerHTML = tt.t3a;
+  byId('h3b').textContent = tt.h3b; byId('t3b').innerHTML = tt.t3b;
+  byId('s4h').textContent = tt.s4h; byId('s4intro').textContent = tt.s4intro;
+  byId('fullQ').textContent = tt.fullQ; byId('fullBtn').textContent = tt.reveal;
+  byId('h4a').textContent = tt.h4a; byId('t4a').innerHTML = tt.t4a;
+  byId('h4b').textContent = tt.h4b; byId('t4b').innerHTML = tt.t4b;
+  byId('attrText').textContent = tt.attr; byId('footLink').textContent = tt.footLink;
+  byId('themeBtn').textContent = tt.theme[isDark()?0:1];
+  updateSide(); updateJudge();
+  drawMoon(); drawStrip(); drawWhy(); drawTrio(); drawFull();
+}
+function toggleLang(){ applyLang(currentLang==='he' ? 'en' : 'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent = t().theme[isDark()?0:1];
+  spriteCache.clear();
+  drawMoon(); drawStrip(); drawWhy(); drawJudge(); drawTrio(); drawFull();
+}
+
+/* ═══════════════ resize / loop ═══════════════ */
+const CANVAS_IDS = ['cvMoon','cvJudge','cvTrio'];
+function refit(){
+  CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id)));
+  refitTall(byId('cvStrip'), 560, 0.62);
+  refitTall(byId('cvWhy'), 620, 1.9);
+  refitTall(byId('cvFull'), 560, 2.2);
+  drawMoon(); drawStrip(); drawWhy(); drawJudge(); drawTrio(); drawFull();
+}
+window.addEventListener('resize', refit);
+
+let lastTS = null;
+function loop(ts){
+  if(lastTS !== null && playing){
+    day = (day + (ts-lastTS)/1000 * 1.35) % SYN;
+    updateSide();
+    drawMoon(); drawStrip(); drawWhy();
+  }
+  lastTS = ts;
+  requestAnimationFrame(loop);
+}
+
+refit();
+applyLang('he');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
