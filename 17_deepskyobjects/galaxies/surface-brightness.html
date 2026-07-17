@@ -151,9 +151,11 @@
     <span id="attrText"></span> &nbsp;·&nbsp;
     <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
     &nbsp;·&nbsp; CC BY-NC 4.0
+    &nbsp;·&nbsp; 📷 M31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_2025.png" target="_blank">Brody Wesner</a> (CC0)
   </footer>
 </div>
 
+<script src="m31-img.js"></script>
 <script>
 /* ===================== constants ===================== */
 const MOON_DEG=0.5;                 // full-Moon angular diameter
@@ -284,6 +286,17 @@ function fitCanvasDPR(canvas){
 }
 
 /* ===================== demo canvas ===================== */
+// real M31 photo (m31-img.js, CC0): black sky was pedestal-subtracted, so drawing it
+// with 'lighter' compositing adds only the galaxy's light on top of the sky
+let m31Photo=null;
+const coreCv=document.createElement('canvas');   // scratch canvas for the photo-core boost
+(function(){
+  if(typeof M31_IMG==='undefined') return;
+  const im=new Image();
+  im.onload=()=>{ m31Photo=im; drawDemo(); };
+  im.src=M31_IMG;
+})();
+
 function drawDemo(){
   const cv=document.getElementById('demoCanvas'), c=cv.getContext('2d');
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
@@ -316,8 +329,15 @@ function drawDemo(){
   const cHalo=skySB-muAvg;
   const haloA=clamp((cHalo+2.0)/5.0, 0.022, 0.85);
   const [R,Gc,B]=g.rgb;
-  // diffuse halo (uniform-ish oval, soft edge)
-  if(haloA>0.012){
+  // diffuse light: real photo for M31, procedural oval for the rest
+  if(sel===0 && m31Photo){
+    // photo frame width ≈ the galaxy's full major axis; flux conservation -> alpha = haloA
+    const pw=rMaj*2, ph=pw*(m31Photo.height/m31Photo.width);
+    c.save(); c.globalCompositeOperation='lighter';
+    c.globalAlpha=haloA;
+    c.drawImage(m31Photo, gx-pw/2, gy-ph/2, pw, ph);
+    c.restore();
+  } else if(haloA>0.012){
     c.save(); c.globalCompositeOperation='lighter';
     c.translate(gx,gy); c.scale(1,q);
     const rg=c.createRadialGradient(0,0,0,0,0,rMaj);
@@ -330,14 +350,41 @@ function drawDemo(){
   // bright core (concentrated) — survives even when halo fades
   const cCore=skySB-g.sb;
   const coreA=clamp((cCore+0.6)/4.0, 0.06, 1);
-  const coreR=clamp(rMaj*0.13, 1.6, 9);
-  c.save(); c.globalCompositeOperation='lighter';
-  const cg=c.createRadialGradient(gx,gy,0,gx,gy,coreR*2.2);
-  cg.addColorStop(0,`rgba(255,255,255,${coreA})`);
-  cg.addColorStop(0.5,`rgba(${R},${Gc},${B},${coreA*0.7})`);
-  cg.addColorStop(1,`rgba(${R},${Gc},${B},0)`);
-  c.fillStyle=cg; c.beginPath(); c.arc(gx,gy,coreR*2.2,0,2*Math.PI); c.fill();
-  c.restore();
+  if(sel===0 && m31Photo){
+    // no synthetic circle: re-draw only the photo's own elongated bulge, feathered,
+    // so the REAL core is what survives when the diffuse disc washes out
+    const boost=clamp(coreA-haloA, 0, 1);
+    if(boost>0.01){
+      const pw=rMaj*2, ph=pw*(m31Photo.height/m31Photo.width);
+      const rOut=Math.max(6, pw*0.115);           // photo bulge ≈ 21% of frame width
+      const S=Math.ceil(rOut*2)+2;
+      coreCv.width=coreCv.height=S;
+      const oc=coreCv.getContext('2d');
+      // position the photo so its core (49.9%, 49.3% of the frame) sits at the centre
+      oc.drawImage(m31Photo, S/2-0.499*pw, S/2-0.493*ph, pw, ph);
+      // feather with an elongated (2.3:1, like the real bulge) elliptical mask
+      oc.globalCompositeOperation='destination-in';
+      oc.save(); oc.translate(S/2,S/2); oc.scale(1,1/2.3);
+      const mg=oc.createRadialGradient(0,0,0,0,0,rOut);
+      mg.addColorStop(0,'rgba(0,0,0,1)');
+      mg.addColorStop(0.45,'rgba(0,0,0,0.85)');
+      mg.addColorStop(1,'rgba(0,0,0,0)');
+      oc.fillStyle=mg; oc.beginPath(); oc.arc(0,0,rOut,0,2*Math.PI); oc.fill();
+      oc.restore();
+      c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=boost;
+      c.drawImage(coreCv, gx-S/2, gy-S/2);
+      c.restore();
+    }
+  } else {
+    const coreR=clamp(rMaj*0.13, 1.6, 9);
+    c.save(); c.globalCompositeOperation='lighter';
+    const cg=c.createRadialGradient(gx,gy,0,gx,gy,coreR*2.2);
+    cg.addColorStop(0,`rgba(255,255,255,${coreA})`);
+    cg.addColorStop(0.5,`rgba(${R},${Gc},${B},${coreA*0.7})`);
+    cg.addColorStop(1,`rgba(${R},${Gc},${B},0)`);
+    c.fillStyle=cg; c.beginPath(); c.arc(gx,gy,coreR*2.2,0,2*Math.PI); c.fill();
+    c.restore();
+  }
 
   // --- Moon reference (½°) ---
   const mR=MOON_DEG*ppd/2, mx=W*0.83, my=H*0.26;
