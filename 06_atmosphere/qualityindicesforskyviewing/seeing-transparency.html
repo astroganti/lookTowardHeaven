@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ראייה ושקיפות — שני מדדים לאיכות השמיים</title>
+<style>
+:root{
+  --bg:#f5f2ea; --text:#222; --accent:#0b5394; --btn-bg:#e8e2d2; --btn-txt:#222;
+  --sec-bg:#fbf9f3; --sec-bdr:#d8d2c0; --note:#666; --canv-bg:#fdfcf8;
+  --glow:rgba(11,83,148,0.25);
+}
+body.dark{
+  --bg:#0e1420; --text:#e8ecf4; --accent:#7fb4ff; --btn-bg:#1c2940; --btn-txt:#e8ecf4;
+  --sec-bg:#141d2e; --sec-bdr:#28354d; --note:#9aa7bd; --canv-bg:#0a0f1a;
+  --glow:rgba(127,180,255,0.3);
+}
+*{ box-sizing:border-box; }
+body{
+  margin:0; padding:1.2rem; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  font-size:1.28rem; line-height:1.55; transition:background .25s,color .25s;
+}
+h1{ font-size:clamp(1.55rem,4vw,2.2rem); margin:.2rem 0 .3rem; color:var(--accent); }
+h2{ font-size:clamp(1.35rem,3vw,1.7rem); margin:1.2rem 0 .5rem; color:var(--accent); }
+.sub{ color:var(--note); font-size:1.12rem; max-width:62rem; margin:.2rem 0 .8rem; }
+.topbar{ display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:.4rem; }
+button{
+  font-size:18px; padding:.45rem .9rem; border-radius:.6rem; cursor:pointer;
+  border:1px solid var(--sec-bdr); background:var(--btn-bg); color:var(--btn-txt);
+}
+button:hover{ filter:brightness(1.1); }
+nav.jump{ display:flex; gap:.5rem; flex-wrap:wrap; margin:.4rem 0 .8rem; }
+nav.jump a{
+  font-size:1.05rem; text-decoration:none; color:var(--accent);
+  border:1px solid var(--sec-bdr); background:var(--sec-bg);
+  border-radius:2rem; padding:.25rem .8rem;
+}
+section{
+  background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.9rem;
+  padding: .9rem 1.1rem; margin:0 0 1.1rem; max-width:76rem;
+}
+.cw{ width:100%; }
+canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+  border:1px solid var(--sec-bdr); border-radius:.7rem; }
+.ctrl{ display:flex; flex-direction:column; gap:.35rem; margin:.4rem 0 .7rem; }
+.row{ display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; }
+.row label{ font-weight:600; font-size:1.08rem; }
+input[type=range]{ width:100%; max-width:230px; min-width:0; }
+.ro{ font-size:1.08rem; color:var(--note); }
+.chip{
+  display:inline-block; font-size:1.08rem; border-radius:.6rem; padding:.35rem .8rem;
+  border:1px solid var(--sec-bdr); background:var(--btn-bg); margin:.3rem 0 .1rem;
+}
+.note{ color:var(--note); font-size:1.05rem; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));
+  gap:.7rem; margin:.5rem 0; }
+.card{
+  border:1px solid var(--sec-bdr); background:var(--bg); border-radius:.8rem;
+  padding:.6rem .8rem; cursor:pointer; transition:border-color .15s, box-shadow .15s;
+}
+.card:hover{ border-color:var(--accent); }
+.card.active{ border-color:var(--accent); box-shadow:0 0 0 2px var(--glow); }
+.card .ic{ font-size:1.7rem; }
+.card h3{ margin:.15rem 0 .25rem; font-size:1.15rem; color:var(--accent); }
+.card p{ margin:.15rem 0; font-size:1.05rem; color:var(--note); }
+.card .rate{ font-size:1.05rem; letter-spacing:.1em; }
+.card .obs{ font-size:1.05rem; color:var(--text); }
+table{ border-collapse:collapse; width:100%; margin:.5rem 0; font-size:1.08rem; }
+th,td{ border:1px solid var(--sec-bdr); padding:.4rem .6rem; text-align:start; }
+th{ background:var(--btn-bg); }
+.tblwrap{ overflow-x:auto; }
+footer{ color:var(--note); font-size:1.05rem; margin:1.2rem 0 .4rem; }
+footer a{ color:var(--accent); }
+.explain p{ margin:.45rem 0; font-size:1.12rem; }
+.explain b{ color:var(--accent); }
+@media (max-width:720px){
+  body{ padding:.75rem; }
+  .sub{ max-width:none; }
+  section{ padding:.7rem .7rem; }
+}
+</style>
+</head>
+<body class="dark">
+
+<div class="topbar">
+  <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+  <button id="themeBtn" onclick="toggleTheme()">☀️</button>
+</div>
+
+<h1 id="pageTitle"></h1>
+<p class="sub" id="pageSub"></p>
+
+<nav class="jump">
+  <a href="#secEye" id="nav1"></a>
+  <a href="#secWhy" id="nav2"></a>
+  <a href="#secNights" id="nav3"></a>
+  <a href="#secScales" id="nav4"></a>
+</nav>
+
+<section id="secEye">
+  <h2 id="h2Eye"></h2>
+  <div class="ctrl">
+    <div class="row">
+      <label id="seeLbl1"></label>
+      <input type="range" id="seeR1" min="0" max="100" value="25">
+      <span class="ro" id="seeRO1"></span>
+    </div>
+    <div class="row">
+      <label id="trLbl1"></label>
+      <input type="range" id="trR1" min="0" max="100" value="20">
+      <span class="ro" id="trRO1"></span>
+    </div>
+  </div>
+  <div class="chip" id="nightVerdict"></div>
+  <div class="cw"><canvas id="cvEye" width="960" height="430"></canvas></div>
+  <p class="note" id="eyeNote"></p>
+</section>
+
+<section id="secWhy">
+  <h2 id="h2Why"></h2>
+  <div class="ctrl">
+    <div class="row">
+      <label id="seeLbl2"></label>
+      <input type="range" id="seeR2" min="0" max="100" value="25">
+      <span class="ro" id="seeRO2"></span>
+    </div>
+    <div class="row">
+      <label id="trLbl2"></label>
+      <input type="range" id="trR2" min="0" max="100" value="20">
+      <span class="ro" id="trRO2"></span>
+    </div>
+  </div>
+  <div class="cw"><canvas id="cvWhy" width="960" height="450"></canvas></div>
+  <div class="explain">
+    <p id="turbNote"></p>
+    <p id="aeroNote"></p>
+  </div>
+</section>
+
+<section id="secNights">
+  <h2 id="h2Nights"></h2>
+  <p class="note" id="nightsIntro"></p>
+  <div class="cards" id="cards"></div>
+  <h2 id="tblTitle" style="font-size:1.25rem;"></h2>
+  <div class="tblwrap"><table id="obsTable"></table></div>
+</section>
+
+<section id="secScales">
+  <h2 id="h2Scales"></h2>
+  <div class="explain" id="scaleSeeing"></div>
+  <div class="tblwrap"><table id="antTable"></table></div>
+  <div class="explain" id="scaleTransp"></div>
+  <div class="explain" id="scaleExtra"></div>
+</section>
+
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const LRM = '‎';
+
+/* ---------- bilingual strings ---------- */
+const T = {
+he: {
+  dir:'rtl', lang:'he',
+  title:'ראייה ושקיפות — שני מדדים לאיכות השמיים',
+  sub:'למה לילה מצוין לכוכבי לכת יכול להיות גרוע לגלקסיות — ולהפך? שני מדדים נפרדים, שאינם תלויים זה בזה, קובעים מה יֵראה הלילה: מדד הראייה (Seeing) — כמה האוויר יציב ושקט, ומדד השקיפות (Transparency) — כמה האוויר צלול ונקי.',
+  langBtn:'🌐 English', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+  nav1:'① בעינית', nav2:'② מה קורה באוויר', nav3:'③ איזה לילה זה?', nav4:'④ הסולמות',
+  h2Eye:'① שלוש עיניות, שני מחוונים',
+  eyeNote:'הזיזו כל מחוון בנפרד ושימו לב: הראייה הורסת את צדק ואת הכוכב הכפול אך כמעט לא נוגעת בגלקסיה; השקיפות מוחקת את הגלקסיה ומעמעמת — אך בקושי מטשטשת — את העצמים הבהירים. (תצוגת העיניות נשארת כהה גם במצב הדפסה — כך נראה שדה הראייה בלילה.)',
+  seeLbl:'ראייה (יציבות)', trLbl:'שקיפות (צלילות)',
+  seeRO:(s,a)=>`‎${s.toFixed(1)}″ · אנטוניאדי ${a}`,
+  trRO:(lm,f)=>`בהירות גבולית ‎${lm.toFixed(1)} · מגיע ‎${Math.round(f*100)}% מהאור`,
+  nameDbl:'כוכב כפול (מרחק ‎2.5″)', nameJup:'צדק (‎44″)', nameGal:'גלקסיה עמומה',
+  vDbl:['מופרדים יפה — שתי נקודות','נוגעים זה בזה','כתם רוטט אחד'],
+  vJup:['רצועות חדות והכתם האדום!','רק הרצועות הראשיות','דיסקה רותחת, בלי פרטים'],
+  vGal:['בולטת, עם זרועות','חיוורת אך נראית','רק הליבה, בקושי','נעלמה בערפל'],
+  nightBoth:'✨ לילה נדיר: גם יציב וגם צלול — הכול על השולחן!',
+  nightSee:'🪐 ליל כוכבי לכת: ירח, צדק וכפולים בהגדלה גבוהה. את הגלקסיות עִזבו.',
+  nightTr:'🌌 ליל שמיים עמוקים: גלקסיות, ערפיליות ושביל החלב. כוכבי הלכת "ירתחו".',
+  nightNone:'😕 לילה חלש: אולי רק הירח והכוכבים הבהירים.',
+  h2Why:'② מה באמת קורה באוויר?',
+  turbTitle:'ראייה: אוויר רוטט מְעוות', aeroTitle:'שקיפות: אוויר עכור בולע',
+  imgLbl:'תמונת הכוכב', lightLbl:'אור שמגיע:',
+  turbNote:'ראייה גרועה איננה אוויר מלוכלך — האוויר יכול להיות צלול לגמרי. תאי אוויר בטמפרטורות שונות זורמים מעל הטלסקופ, וכל תא שובר את האור מעט אחרת; קרן האור "נשברת" שוב ושוב בדרכה למטה, ותמונת הכוכב רוקדת ומיטשטשת עשרות פעמים בשנייה. לכן כוכבים מנצנצים — וככל שהנצנוץ בעין חזק יותר, הראייה גרועה יותר.',
+  aeroNote:'שקיפות גרועה איננה עיוות — האוויר יכול להיות יציב לחלוטין. אבק, אובך, לחות ואירוסולים פשוט מפזרים חלק מהאור הצידה לפני שהוא מגיע לעין. עצמים בהירים רק מתעממים מעט, אבל אור חלש — גלקסיה, ערפילית, שביל החלב — נבלע כליל. קרוב לאופק האור עובר דרך פי כמה יותר אוויר, ושני המדדים מתדרדרים יחד.',
+  h2Nights:'③ איזה לילה זה? ארבעה תרחישים',
+  nightsIntro:'לחצו על תרחיש — המחוונים יקפצו למקום, והעיניות למעלה יראו מה תראו הלילה. שימו לב: שני המדדים לרוב מנוגדים!',
+  presets:[
+    { icon:'🌬️', title:'אחרי חזית קרה', desc:'האוויר נשטף ונקי להפליא — אבל סוער ולא יציב (זרם סילון, רוחות).', obs:'ליל גלקסיות וערפיליות' },
+    { icon:'🌫️', title:'שרב / אינברסיה יציבה', desc:'שכבת אוויר יציבה כולאת אובך ולחות: שמיים "חלביים" אך שקטים להפליא.', obs:'ליל ירח, כוכבי לכת וכפולים' },
+    { icon:'🏜️', title:'אובך כבד / אבק', desc:'אבק מדברי בולע את האור; גם היציבות בינונית בלבד.', obs:'רק הירח והבהירים ביותר' },
+    { icon:'⛰️', title:'ליל הרים מושלם', desc:'מעל שכבת האובך, אוויר יציב וצלול — הלילה שכולם מחכים לו.', obs:'הכול!' },
+  ],
+  rateSee:'ראייה', rateTr:'שקיפות', obsLbl:'מתאים ל:',
+  tblTitle:'מה לצפות באיזה לילה',
+  obsHead:['מטרה','המדד הקובע','למה'],
+  obsRows:[
+    ['הירח וכוכבי הלכת','ראייה','פרטים דקים בהגדלה גבוהה; הם בהירים — השקיפות כמעט לא מפריעה'],
+    ['כוכבים כפולים צמודים','ראייה','הפרדה של שניות־קשת בודדות דורשת אוויר שקט'],
+    ['גלקסיות וערפיליות','שקיפות (+שמיים חשוכים)','אור חלש ומרוח שנבלע בקלות באובך'],
+    ['צבירי כוכבים','שניהם, במידה','נקודות בהירות יחסית — היעד הסלחני ביותר'],
+    ['שביל החלב בעין','שקיפות + חושך','זוהר עדין על פני כל השמיים'],
+  ],
+  h2Scales:'④ הסולמות — איך מודדים?',
+  scaleSeeing:'<p><b>מדד הראייה</b> נמדד בשניות־קשת (″): הקוטר שאליו האטמוספרה "מורחת" נקודת כוכב. באתרים מצוינים ‎0.5–1″; בלילה ישראלי טיפוסי ‎1.5–3″; בלילה סוער ‎5″ ויותר. חובבים משתמשים גם בסולם <b>אנטוניאדי</b> (על שם האסטרונום אז׳ן אנטוניאדי):</p>',
+  antHead:['דרגה','מה רואים בעינית'],
+  antRows:[
+    ['I','מושלם — התמונה קפואה, ללא רטט כלל'],
+    ['II','רגעים ארוכים של שקט עם רעידות קלות'],
+    ['III','רטט בינוני מתמיד; רגעי שקט קצרים'],
+    ['IV','התמונה מרצדת ללא הפסקה; פרטים דקים אובדים'],
+    ['V','גרוע — התמונה "רותחת", גם שרטוט גס בלתי אפשרי'],
+  ],
+  scaleTransp:'<p><b>מדד השקיפות</b> נמדד בפשטות: מהו הכוכב החלש ביותר שנראה בעין ליד הזנית — <b>הבהירות הגבולית</b>. שמיים צלולים ובהירים מציגים בהירות ‎6.5; אובך קל מוריד ל־‎5; אבק כבד — ‎4 ומטה. מדד קרוב הוא <b>ההכחדה האטמוספרית</b> (Extinction): כמה בהירות (במגניטודות) אובדת לכל "מסת אוויר" — ‎0.15 בלילה צלול, ‎1 ויותר באובך.</p>',
+  scaleExtra:'<p><b>טיפ הנצנוץ:</b> עוד לפני שהוצאתם טלסקופ — הביטו בכוכב בהיר. נצנוץ חזק וצבעוני = ראייה גרועה. כוכבי הלכת כמעט אינם מנצנצים (הם דיסקה זעירה ולא נקודה, והריצוד מתמצע) — ולכן "כוכב שלא מנצנץ" הוא כנראה כוכב לכת.</p><p><b>והמדד השלישי:</b> ראייה ושקיפות מודדים את האוויר — אבל יש גם את <b>חשכת השמיים</b> (זיהום אור, סולם בורטל), מדד נפרד לחלוטין שתלוי במקום ולא במזג האוויר. ראו בסימולציות <a href="../../17_deepskyobjects/milkyway/milky-way.html">שביל החלב</a> ו<a href="../../17_deepskyobjects/galaxies/surface-brightness.html">בהירות השטח</a>.</p>',
+  attr:'נבנה עבור הספר "הבט נא השמיימה" · גדי איידלהייט', foot:'GitHub',
+},
+en: {
+  dir:'ltr', lang:'en',
+  title:'Seeing & Transparency — two ratings of sky quality',
+  sub:'Why can a superb planetary night be terrible for galaxies — and vice versa? Two separate, independent ratings decide what you will see tonight: seeing — how steady the air is, and transparency — how clear it is.',
+  langBtn:'🌐 עברית', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+  nav1:'① At the eyepiece', nav2:'② What happens in the air', nav3:'③ Which night is it?', nav4:'④ The scales',
+  h2Eye:'① Three eyepieces, two sliders',
+  eyeNote:'Move each slider separately and watch: seeing wrecks Jupiter and the double star but barely touches the galaxy; transparency erases the galaxy while merely dimming — never blurring — the bright objects. (The eyepiece views stay dark even in print mode — that is what the field of view looks like at night.)',
+  seeLbl:'Seeing (steadiness)', trLbl:'Transparency (clarity)',
+  seeRO:(s,a)=>`${s.toFixed(1)}″ · Antoniadi ${a}`,
+  trRO:(lm,f)=>`limiting magnitude ${lm.toFixed(1)} · ${Math.round(f*100)}% of the light arrives`,
+  nameDbl:'Double star (2.5″ apart)', nameJup:'Jupiter (44″)', nameGal:'Faint galaxy',
+  vDbl:['Cleanly split — two points','Touching','One shimmering blob'],
+  vJup:['Sharp belts and the Red Spot!','Main belts only','Boiling disc, no detail'],
+  vGal:['Prominent, arms visible','Pale but there','Core only, barely','Lost in the haze'],
+  nightBoth:'✨ A rare night: steady AND clear — everything is on the menu!',
+  nightSee:'🪐 A planetary night: Moon, Jupiter and doubles at high power. Forget the galaxies.',
+  nightTr:'🌌 A deep-sky night: galaxies, nebulae and the Milky Way. The planets will "boil".',
+  nightNone:'😕 A poor night: perhaps only the Moon and the brightest stars.',
+  h2Why:'② What actually happens in the air?',
+  turbTitle:'Seeing: shimmering air distorts', aeroTitle:'Transparency: murky air absorbs',
+  imgLbl:'star image', lightLbl:'light arriving:',
+  turbNote:'Bad seeing is not dirty air — the air can be perfectly clear. Air cells at different temperatures stream above the telescope, each bending light slightly differently; the ray is refracted again and again on its way down, and the star image dances and blurs dozens of times a second. That is why stars twinkle — and the stronger the naked-eye twinkling, the worse the seeing.',
+  aeroNote:'Bad transparency is not distortion — the air can be perfectly steady. Dust, haze, humidity and aerosols simply scatter part of the light away before it reaches your eye. Bright objects only dim a little, but faint light — a galaxy, a nebula, the Milky Way — is swallowed whole. Near the horizon the light crosses several times more air, and both ratings degrade together.',
+  h2Nights:'③ Which night is it? Four scenarios',
+  nightsIntro:'Tap a scenario — the sliders jump into place and the eyepieces above show what you would see. Note how the two ratings usually oppose each other!',
+  presets:[
+    { icon:'🌬️', title:'After a cold front', desc:'The air is washed astonishingly clean — but stormy and unsteady (jet stream, winds).', obs:'a galaxy & nebula night' },
+    { icon:'🌫️', title:'Stable haze / inversion', desc:'A stable air layer traps haze and moisture: milky skies, yet wonderfully calm air.', obs:'a Moon, planets & doubles night' },
+    { icon:'🏜️', title:'Heavy haze / dust', desc:'Desert dust swallows the light; steadiness is mediocre too.', obs:'only the Moon and the very brightest' },
+    { icon:'⛰️', title:'A perfect mountain night', desc:'Above the haze layer, steady and clear air — the night everyone waits for.', obs:'everything!' },
+  ],
+  rateSee:'seeing', rateTr:'transparency', obsLbl:'Best for:',
+  tblTitle:'What to observe on which night',
+  obsHead:['Target','Deciding rating','Why'],
+  obsRows:[
+    ['Moon & planets','Seeing','fine detail at high power; they are bright — transparency hardly matters'],
+    ['Close double stars','Seeing','splitting a few arcseconds needs calm air'],
+    ['Galaxies & nebulae','Transparency (+dark skies)','faint, diffuse light that haze swallows easily'],
+    ['Star clusters','Both, moderately','relatively bright points — the most forgiving target'],
+    ['Naked-eye Milky Way','Transparency + darkness','a delicate glow across the whole sky'],
+  ],
+  h2Scales:'④ The scales — how are they measured?',
+  scaleSeeing:'<p><b>Seeing</b> is measured in arcseconds (″): the diameter the atmosphere smears a stellar point into. Excellent sites reach 0.5–1″; a typical night is 1.5–3″; a turbulent night is 5″ or worse. Amateurs also use the <b>Antoniadi scale</b> (after astronomer Eugène Antoniadi):</p>',
+  antHead:['Grade','What you see in the eyepiece'],
+  antRows:[
+    ['I','Perfect — the image is frozen, no tremor at all'],
+    ['II','Long calm moments with slight quivering'],
+    ['III','Constant moderate tremor; brief calm instants'],
+    ['IV','The image flickers constantly; fine detail is lost'],
+    ['V','Awful — the image "boils", even coarse sketching is impossible'],
+  ],
+  scaleTransp:'<p><b>Transparency</b> is measured simply: what is the faintest star visible to the naked eye near the zenith — the <b>limiting magnitude</b>. Clear, crisp skies show magnitude 6.5; light haze drops it to 5; heavy dust — 4 or below. A related measure is <b>atmospheric extinction</b>: how much brightness (in magnitudes) is lost per "airmass" — 0.15 on a clear night, 1 or more in haze.</p>',
+  scaleExtra:'<p><b>The twinkling tip:</b> before you even set up a telescope — look at a bright star. Strong, colourful twinkling = bad seeing. Planets barely twinkle (they are a tiny disc rather than a point, so the flicker averages out) — which is why a "star that doesn\'t twinkle" is probably a planet.</p><p><b>And the third rating:</b> seeing and transparency measure the air — but there is also <b>sky darkness</b> (light pollution, the Bortle scale), an entirely separate rating that depends on where you are rather than on the weather. See the <a href="../../17_deepskyobjects/milkyway/milky-way.html">Milky Way</a> and <a href="../../17_deepskyobjects/galaxies/surface-brightness.html">surface-brightness</a> simulations.</p>',
+  attr:'Built for the book "Look Toward Heaven" · Gadi Eidelheit', foot:'GitHub',
+},
+};
+let currentLang = 'he';
+
+/* ---------- state & physics ---------- */
+let seeingV = 25, transpV = 20;                       // slider values 0–100
+const seeingAs = () => 0.5 * Math.pow(16, seeingV/100);        // 0.5–8 arcsec
+const extK     = () => 0.12 * Math.pow(10, transpV/100);       // 0.12–1.2 mag/airmass
+const limMag   = () => 6.6 - 3.0 * (transpV/100);              // 6.6–3.6
+const zFlux    = () => Math.pow(10, -0.4 * extK());            // fraction arriving at zenith
+function antoniadi(s){ return s<0.8?'I' : s<1.5?'II' : s<2.5?'III' : s<4.5?'IV' : 'V'; }
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+const PRESETS = [
+  { icon:'🌬️', sv:82, tv:6  },
+  { icon:'🌫️', sv:10, tv:72 },
+  { icon:'🏜️', sv:55, tv:97 },
+  { icon:'⛰️', sv:15, tv:8  },
+];
+
+/* ---------- canvas helpers ---------- */
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function refitTall(cv, thresh, ratio){
+  fitCanvasDPR(cv);
+  if ((+cv.dataset.lw) < thresh){
+    const dpr = window.devicePixelRatio || 1;
+    const lw = +cv.dataset.lw, lh = Math.round(lw * ratio);
+    cv.dataset.lh = lh; cv.height = lh * dpr;
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+const cvEye = byId('cvEye'), cvWhy = byId('cvWhy');
+function fitAll(){ refitTall(cvEye, 560, 2.5); refitTall(cvWhy, 560, 2.1); }
+window.addEventListener('resize', fitAll);
+const cssVar = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+const isDark = () => document.body.classList.contains('dark');
+
+const FILTER_OK = (() => {
+  const x = document.createElement('canvas').getContext('2d');
+  x.filter = 'blur(2px)';
+  return x.filter === 'blur(2px)';
+})();
+
+/* seeded rng for fixed star fields */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0;
+  let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const GSTARS = (() => {          // fixed field for the galaxy eyepiece
+  const rnd = mulberry32(42), out = [];
+  for (let i = 0; i < 46; i++){
+    const a = rnd()*2*Math.PI, r = Math.sqrt(rnd());
+    out.push({ u:Math.cos(a)*r, v:Math.sin(a)*r, mag:3.6 + rnd()*3.4 });
+  }
+  return out;
+})();
+
+/* smooth pseudo-random jitter */
+function jit(t, seed, amp){
+  return {
+    x: (Math.sin(t*4.7+seed) + 0.5*Math.sin(t*11.3+seed*2.1)) * amp / 1.5,
+    y: (Math.cos(t*5.9+seed*1.3) + 0.5*Math.sin(t*9.1+seed*0.7)) * amp / 1.5,
+  };
+}
+
+/* ---------- section ①: eyepieces ---------- */
+function eyeCells(){
+  const W = +cvEye.dataset.lw, H = +cvEye.dataset.lh;
+  const port = H > W;
+  const cells = [];
+  if (!port){ const cw = W/3; for (let i=0;i<3;i++) cells.push({x:i*cw, y:0, w:cw, h:H}); }
+  else      { const ch = H/3; for (let i=0;i<3;i++) cells.push({x:0, y:i*ch, w:W, h:ch}); }
+  return { cells, port };
+}
+function circleOf(cell){
+  const cx = cell.x + cell.w/2, cy = cell.y + (cell.h - 52)/2;
+  const r = Math.min(cell.w*0.44, (cell.h-60)*0.44);
+  return { cx, cy, r };
+}
+function vColor(i, n){    // verdict colour: 0 = best … n-1 = worst
+  const good = isDark()?'#5fd08a':'#2c8a52', mid = isDark()?'#e8c35a':'#a8821a', bad = isDark()?'#e07a6a':'#b8452e';
+  return i === 0 ? good : (i >= n-1 ? bad : mid);
+}
+function eyeLabels(c, cell, name, verdict, vcol){
+  c.font = 'bold 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = cssVar('--text');
+  c.fillText(name, cell.x+cell.w/2, cell.y+cell.h-32);
+  c.font = '15px system-ui'; c.fillStyle = vcol;
+  c.fillText(verdict, cell.x+cell.w/2, cell.y+cell.h-11);
+}
+function ringOf(c, cx, cy, r){
+  c.strokeStyle = cssVar('--sec-bdr'); c.lineWidth = 2;
+  c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.stroke();
+}
+
+function drawDouble(c, cell, t){
+  const tt2 = T[currentLang];
+  const { cx, cy, r } = circleOf(cell);
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.clip();
+  c.fillStyle = '#000'; c.fillRect(cell.x, cell.y, cell.w, cell.h);
+  const pas = 2*r/26;                              // field of view 26″ wide
+  const sep = 2.5, s = seeingAs();
+  const sigma = Math.max(0.7, s/2.355 * pas);
+  const flux = Math.pow(10, -0.4*(extK()-0.12));
+  const tt = t * (0.6 + s*0.35);
+  const j = jit(tt, 3, s*0.35*pas);
+  const stars = [
+    { dx:-sep/2, dy: 0.15, col:'255,244,206', pk:0.97, sd:11 },
+    { dx: sep/2, dy:-0.15, col:'190,214,255', pk:0.80, sd:29 },
+  ];
+  for (const st of stars){
+    const jd = jit(tt, st.sd, s*0.12*pas);
+    const px = cx + st.dx*pas + j.x + jd.x, py = cy + st.dy*pas + j.y + jd.y;
+    const R = sigma*3 + 1;
+    const a = clamp(st.pk * flux * Math.min(1, 1.6/Math.sqrt(s)), 0.06, 1);
+    const g = c.createRadialGradient(px, py, 0, px, py, R);
+    g.addColorStop(0, `rgba(${st.col},${a})`);
+    g.addColorStop(0.35, `rgba(${st.col},${a*0.55})`);
+    g.addColorStop(1, `rgba(${st.col},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, R, 0, 2*Math.PI); c.fill();
+  }
+  c.restore();
+  ringOf(c, cx, cy, r);
+  const vi = s < 2.0 ? 0 : (s < 3.2 ? 1 : 2);
+  eyeLabels(c, cell, tt2.nameDbl, tt2.vDbl[vi], vColor(vi, 3));
+}
+
+let jspr = null;
+function jupiterSprite(Jr){
+  const key = Math.round(Jr);
+  if (jspr && jspr.key === key) return jspr.cv;
+  const S = Math.ceil(Jr*2) + 8, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d'), cx = S/2, cy = S/2, rp = Jr*0.935;
+  g.save(); g.beginPath(); g.ellipse(cx, cy, Jr, rp, 0, 0, 2*Math.PI); g.clip();
+  g.fillStyle = '#ead9b5'; g.fillRect(0, 0, S, S);
+  const bands = [
+    [-0.62, 0.16, 'rgba(160,120, 80,0.50)'],
+    [-0.38, 0.08, 'rgba(200,160,110,0.45)'],
+    [-0.18, 0.11, 'rgba(150, 95, 60,0.80)'],
+    [ 0.10, 0.10, 'rgba(155,100, 62,0.75)'],
+    [ 0.34, 0.06, 'rgba(196,155,108,0.40)'],
+    [ 0.58, 0.18, 'rgba(165,125, 85,0.50)'],
+  ];
+  for (const [yc, hw, col] of bands){
+    g.fillStyle = col;
+    g.fillRect(0, cy + (yc-hw)*rp, S, 2*hw*rp);
+  }
+  g.beginPath(); g.ellipse(cx + Jr*0.30, cy + 0.24*rp, Jr*0.13, rp*0.075, 0, 0, 2*Math.PI);
+  g.fillStyle = 'rgba(190,85,55,0.9)'; g.fill();
+  g.beginPath(); g.ellipse(cx + Jr*0.30, cy + 0.24*rp, Jr*0.07, rp*0.04, 0, 0, 2*Math.PI);
+  g.fillStyle = 'rgba(215,120,85,0.9)'; g.fill();
+  const ld = g.createRadialGradient(cx, cy, Jr*0.55, cx, cy, Jr);
+  ld.addColorStop(0, 'rgba(30,18,8,0)'); ld.addColorStop(1, 'rgba(30,18,8,0.55)');
+  g.fillStyle = ld; g.fillRect(0, 0, S, S);
+  g.restore();
+  jspr = { key, cv };
+  return cv;
+}
+/* draw an image blurred by b logical px, at (x,y) — filter when supported, downscale trick otherwise */
+let blTmp = null;
+function blurImage(c, img, x, y, b, alpha){
+  c.globalAlpha = alpha;
+  if (b < 0.3){ c.drawImage(img, x, y); c.globalAlpha = 1; return; }
+  if (FILTER_OK){
+    c.filter = `blur(${b.toFixed(2)}px)`;
+    c.drawImage(img, x, y);
+    c.filter = 'none';
+  } else {
+    const f = 1 + b*0.7, w = img.width, h = img.height;
+    if (!blTmp) blTmp = document.createElement('canvas');
+    blTmp.width = Math.max(2, Math.round(w/f)); blTmp.height = Math.max(2, Math.round(h/f));
+    const bc = blTmp.getContext('2d');
+    bc.clearRect(0, 0, blTmp.width, blTmp.height);
+    bc.drawImage(img, 0, 0, blTmp.width, blTmp.height);
+    c.imageSmoothingEnabled = true;
+    c.drawImage(blTmp, x, y, w, h);
+  }
+  c.globalAlpha = 1;
+}
+
+function drawJup(c, cell, t){
+  const tt2 = T[currentLang];
+  const { cx, cy, r } = circleOf(cell);
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.clip();
+  c.fillStyle = '#000'; c.fillRect(cell.x, cell.y, cell.w, cell.h);
+  const pas = 2*r/80;                              // field of view 80″ wide
+  const s = seeingAs();
+  const spr = jupiterSprite(44*pas/2);
+  const b = s * pas * 0.45;
+  const tt = t * (0.6 + s*0.35);
+  const j = jit(tt, 17, s*0.30*pas);
+  const dim = 0.45 + 0.55 * Math.pow(10, -0.4*(extK()-0.12)*0.8);
+  blurImage(c, spr, cx - spr.width/2 + j.x, cy - spr.height/2 + j.y, b, dim);
+  if (s > 2.5){                                    // "boiling" ghost
+    const j2 = jit(tt*1.4, 53, s*0.5*pas);
+    blurImage(c, spr, cx - spr.width/2 + j2.x, cy - spr.height/2 + j2.y, b*1.3, dim*0.30);
+  }
+  const hz = clamp((extK()-0.12)*0.38, 0, 0.5);    // milky haze veil
+  if (hz > 0.01){
+    c.fillStyle = `rgba(205,210,220,${hz})`;
+    c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.fill();
+  }
+  c.restore();
+  ringOf(c, cx, cy, r);
+  const vi = s < 1.3 ? 0 : (s < 2.8 ? 1 : 2);
+  eyeLabels(c, cell, tt2.nameJup, tt2.vJup[vi], vColor(vi, 3));
+}
+
+function drawGal(c, cell, t){
+  const tt2 = T[currentLang];
+  const { cx, cy, r } = circleOf(cell);
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.clip();
+  c.fillStyle = '#000'; c.fillRect(cell.x, cell.y, cell.w, cell.h);
+  const lm = limMag();
+  const hz = clamp((extK()-0.12)*0.10, 0, 0.12);   // faint veil brightens the field slightly
+  if (hz > 0.005){
+    c.fillStyle = `rgba(180,185,200,${hz})`;
+    c.fillRect(cell.x, cell.y, cell.w, cell.h);
+  }
+  /* galaxy: elongated halo + brighter core, both fading with limiting magnitude */
+  const gx = cx - r*0.12, gy = cy - r*0.05, ga = 0.6;
+  const haloA = clamp((lm-5.1)*0.50, 0, 0.80);
+  const coreA = clamp((lm-4.3)*0.55, 0, 0.95);
+  const drawEllipse = (rx, ry, a) => {
+    if (a <= 0.01) return;
+    c.save(); c.translate(gx, gy); c.rotate(ga); c.scale(1, ry/rx);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, `rgba(225,228,245,${a})`);
+    g.addColorStop(0.5, `rgba(205,210,235,${a*0.45})`);
+    g.addColorStop(1, 'rgba(200,205,230,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, 2*Math.PI); c.fill();
+    c.restore();
+  };
+  drawEllipse(r*0.46, r*0.17, haloA*0.55);
+  drawEllipse(r*0.16, r*0.09, coreA*0.85);
+  /* fixed star field, each star fading against the limiting magnitude */
+  for (const st of GSTARS){
+    const a = clamp((lm - st.mag)*0.55, 0, 1);
+    if (a < 0.02) continue;
+    const px = cx + st.u*r*0.95, py = cy + st.v*r*0.95;
+    const sz = st.mag < 4.5 ? 1.9 : (st.mag < 5.5 ? 1.4 : 1.0);
+    c.fillStyle = `rgba(235,240,255,${a})`;
+    c.beginPath(); c.arc(px, py, sz, 0, 2*Math.PI); c.fill();
+  }
+  c.restore();
+  ringOf(c, cx, cy, r);
+  const vi = lm >= 6.2 ? 0 : (lm >= 5.5 ? 1 : (lm >= 4.9 ? 2 : 3));
+  eyeLabels(c, cell, tt2.nameGal, tt2.vGal[vi], vColor(vi, 4));
+}
+
+function drawEye(t){
+  const c = cvEye.getContext('2d');
+  const W = +cvEye.dataset.lw, H = +cvEye.dataset.lh;
+  c.clearRect(0, 0, W, H);
+  const { cells, port } = eyeCells();
+  const rtl = T[currentLang].dir === 'rtl' && !port;
+  const fns = [drawDouble, drawJup, drawGal];
+  fns.forEach((fn, i) => fn(c, cells[rtl ? 2-i : i], t));
+}
+
+/* ---------- section ②: what happens in the air ---------- */
+const trailPts = [];
+const SCAT_ORDER = [1, 7, 3, 5, 0, 8, 2, 6, 4];
+const AEROS = (() => {           // fixed aerosol particle field
+  const rnd = mulberry32(7), out = [];
+  for (let i = 0; i < 90; i++) out.push({ u:rnd(), v:0.16 + rnd()*0.55, ph:rnd()*7 });
+  return out;
+})();
+
+function whyCells(){
+  const W = +cvWhy.dataset.lw, H = +cvWhy.dataset.lh;
+  const port = H > W;
+  if (!port) return [{x:0, y:0, w:W/2, h:H}, {x:W/2, y:0, w:W/2, h:H}];
+  return [{x:0, y:0, w:W, h:H/2}, {x:0, y:H/2, w:W, h:H/2}];
+}
+function drawScope(c, cx, y){
+  c.fillStyle = cssVar('--note');
+  c.fillRect(cx-11, y, 22, 40);
+  c.beginPath(); c.moveTo(cx-14, y); c.lineTo(cx+14, y); c.lineTo(cx+11, y+8); c.lineTo(cx-11, y+8); c.closePath(); c.fill();
+  c.strokeStyle = cssVar('--note'); c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(cx, y+40); c.lineTo(cx-16, y+62); c.moveTo(cx, y+40); c.lineTo(cx+16, y+62);
+  c.moveTo(cx, y+40); c.lineTo(cx, y+60); c.stroke();
+}
+function drawStar(c, cx, y){
+  const g = c.createRadialGradient(cx, y, 0, cx, y, 11);
+  const col = isDark() ? '255,250,220' : '190,140,20';
+  g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(0.4, `rgba(${col},0.5)`); g.addColorStop(1, `rgba(${col},0)`);
+  c.fillStyle = g; c.beginPath(); c.arc(cx, y, 11, 0, 2*Math.PI); c.fill();
+}
+function cellTitle(c, cell, txt){
+  c.font = 'bold 17px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = cssVar('--accent');
+  c.fillText(txt, cell.x + cell.w/2, cell.y + 26);
+}
+
+function drawTurb(c, cell, t){
+  const tt2 = T[currentLang];
+  cellTitle(c, cell, tt2.turbTitle);
+  const cx = cell.x + cell.w/2;
+  const starY = cell.y + 52, scopeY = cell.y + cell.h - 104;
+  const s = seeingAs();
+  /* drifting warm/cold air cells on 3 layers */
+  const layerF = [0.30, 0.50, 0.70], speeds = [22, -15, 30];
+  const blobCol = isDark() ? 'rgba(120,160,210,0.10)' : 'rgba(60,110,170,0.10)';
+  c.fillStyle = blobCol;
+  layerF.forEach((f, li) => {
+    const ly = starY + (scopeY - starY)*f;
+    for (let i = 0; i < 9; i++){
+      let bx = cell.x + ((i*(cell.w/6.5) + li*37 + t*speeds[li]) % cell.w + cell.w) % cell.w;
+      c.beginPath(); c.ellipse(bx, ly, cell.w*0.075, 11, 0, 0, 2*Math.PI); c.fill();
+    }
+  });
+  drawStar(c, cx, starY);
+  /* rays kinking at each layer */
+  const amp = s * 2.2;
+  const tt = t * (0.6 + s*0.35);
+  const rayCol = isDark() ? 'rgba(255,220,120,' : 'rgba(180,120,10,';
+  let lastOff = 0;
+  for (let rIdx = 0; rIdx < 3; rIdx++){
+    c.strokeStyle = rayCol + '0.75)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(cx, starY + 10);
+    let x = cx;
+    layerF.forEach((f, li) => {
+      const ly = starY + (scopeY - starY)*f;
+      x += Math.sin(tt*(1.6 + li*0.9) + rIdx*2.6 + li*1.7) * amp;
+      c.lineTo(x, ly);
+    });
+    const fin = clamp((x - cx)*0.4, -14, 14);
+    c.lineTo(cx + fin, scopeY);
+    c.stroke();
+    if (rIdx === 0) lastOff = x - cx;
+  }
+  drawScope(c, cx, scopeY);
+  /* dancing-image inset */
+  const ix = cell.x + cell.w - 62, iy = scopeY - 16, ir = 30;
+  const jm = jit(tt, 5, Math.min(ir*0.55, s*2.4));
+  trailPts.push({ x:jm.x, y:jm.y });
+  if (trailPts.length > 36) trailPts.shift();
+  c.save(); c.beginPath(); c.arc(ix, iy, ir, 0, 2*Math.PI); c.clip();
+  c.fillStyle = '#000'; c.fillRect(ix-ir, iy-ir, 2*ir, 2*ir);
+  trailPts.forEach((p, i) => {
+    const a = (i+1)/trailPts.length;
+    c.fillStyle = `rgba(255,246,214,${a*0.85})`;
+    c.beginPath(); c.arc(ix + p.x, iy + p.y, i === trailPts.length-1 ? 3 : 1.6, 0, 2*Math.PI); c.fill();
+  });
+  c.restore();
+  c.strokeStyle = cssVar('--sec-bdr'); c.lineWidth = 1.5;
+  c.beginPath(); c.arc(ix, iy, ir, 0, 2*Math.PI); c.stroke();
+  c.font = '15px system-ui'; c.fillStyle = cssVar('--note'); c.textAlign = 'center';
+  c.fillText(tt2.imgLbl, ix, iy + ir + 20);
+}
+
+function drawAero(c, cell, t){
+  const tt2 = T[currentLang];
+  cellTitle(c, cell, tt2.aeroTitle);
+  const cx = cell.x + cell.w/2;
+  const starY = cell.y + 52, scopeY = cell.y + cell.h - 104;
+  const p = transpV/100;
+  /* drifting aerosol particles — more of them as transparency worsens */
+  const n = Math.round(14 + p*76);
+  const pCol = isDark() ? 'rgba(190,175,150,0.55)' : 'rgba(120,105,80,0.50)';
+  c.fillStyle = pCol;
+  for (let i = 0; i < n; i++){
+    const a = AEROS[i];
+    const px = cell.x + ((a.u*cell.w + t*7 + Math.sin(t*0.4 + a.ph)*4) % cell.w + cell.w) % cell.w;
+    const py = starY + a.v*(scopeY - starY);
+    c.beginPath(); c.arc(px, py, 1.7, 0, 2*Math.PI); c.fill();
+  }
+  drawStar(c, cx, starY);
+  /* rays: some arrive, some are scattered off a particle */
+  const N = 9, lost = Math.round(N * (1 - zFlux()));
+  const scat = new Set(SCAT_ORDER.slice(0, lost));
+  const rayCol = isDark() ? 'rgba(255,220,120,' : 'rgba(180,120,10,';
+  for (let i = 0; i < N; i++){
+    const sx = cx + (i-4)*7, ex = cx + (i-4)*3.2;
+    if (scat.has(i)){
+      const f = 0.25 + ((i*53) % 45)/100;
+      const mx = sx + (ex-sx)*f, my = starY + 10 + (scopeY - starY - 10)*f;
+      c.strokeStyle = rayCol + '0.7)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(sx, starY + 10); c.lineTo(mx, my); c.stroke();
+      c.strokeStyle = rayCol + '0.3)'; c.lineWidth = 1.2;
+      for (let k = 0; k < 3; k++){
+        const ang = Math.PI*0.55 + k*0.7 + i*0.4;
+        c.beginPath(); c.moveTo(mx, my);
+        c.lineTo(mx + Math.cos(ang)*16, my - Math.abs(Math.sin(ang))*14 + 4); c.stroke();
+      }
+    } else {
+      c.strokeStyle = rayCol + '0.75)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(sx, starY + 10); c.lineTo(ex, scopeY); c.stroke();
+    }
+  }
+  drawScope(c, cx, scopeY);
+  /* arriving-light bar */
+  const f = zFlux();
+  const bw = cell.w*0.44, bx = cx - bw/2, by = cell.y + cell.h - 34;
+  c.font = '15px system-ui'; c.textAlign = 'center'; c.fillStyle = cssVar('--text');
+  c.fillText(`${tt2.lightLbl} ${LRM}${Math.round(f*100)}%`, cx, by - 8);
+  c.fillStyle = cssVar('--sec-bdr'); c.fillRect(bx, by, bw, 10);
+  c.fillStyle = f > 0.7 ? (isDark()?'#5fd08a':'#2c8a52') : f > 0.5 ? (isDark()?'#e8c35a':'#a8821a') : (isDark()?'#e07a6a':'#b8452e');
+  c.fillRect(bx, by, bw*f, 10);
+}
+
+function drawWhy(t){
+  const c = cvWhy.getContext('2d');
+  const W = +cvWhy.dataset.lw, H = +cvWhy.dataset.lh;
+  c.clearRect(0, 0, W, H);
+  const cells = whyCells();
+  const rtl = T[currentLang].dir === 'rtl' && cells[0].y === cells[1].y;
+  drawTurb(c, cells[rtl ? 1 : 0], t);
+  drawAero(c, cells[rtl ? 0 : 1], t);
+  /* divider */
+  c.strokeStyle = cssVar('--sec-bdr'); c.lineWidth = 1;
+  c.beginPath();
+  if (cells[0].y === cells[1].y){ c.moveTo(W/2, 8); c.lineTo(W/2, H-8); }
+  else { c.moveTo(8, H/2); c.lineTo(W-8, H/2); }
+  c.stroke();
+}
+
+/* ---------- controls & verdicts ---------- */
+function updateControls(){
+  const tt = T[currentLang];
+  const s = seeingAs(), lm = limMag(), f = zFlux();
+  for (const sfx of ['1','2']){
+    byId('seeR'+sfx).value = seeingV;
+    byId('trR'+sfx).value = transpV;
+    byId('seeRO'+sfx).textContent = tt.seeRO(s, antoniadi(s));
+    byId('trRO'+sfx).textContent = tt.trRO(lm, f);
+  }
+  const goodSee = s < 1.7, goodTr = lm > 5.7;
+  byId('nightVerdict').textContent =
+    goodSee && goodTr ? tt.nightBoth :
+    goodSee ? tt.nightSee :
+    goodTr ? tt.nightTr : tt.nightNone;
+  document.querySelectorAll('.card').forEach((el, i) => {
+    const pr = PRESETS[i];
+    el.classList.toggle('active', pr.sv === seeingV && pr.tv === transpV);
+  });
+}
+function bindSliders(){
+  for (const sfx of ['1','2']){
+    byId('seeR'+sfx).addEventListener('input', e => { seeingV = +e.target.value; updateControls(); });
+    byId('trR'+sfx).addEventListener('input', e => { transpV = +e.target.value; updateControls(); });
+  }
+}
+function setPreset(i){
+  seeingV = PRESETS[i].sv; transpV = PRESETS[i].tv;
+  updateControls();
+}
+
+/* ---------- presets & tables (rendered per language) ---------- */
+function dots(n){ return '●'.repeat(n) + '○'.repeat(5-n); }
+function renderCards(){
+  const tt = T[currentLang];
+  byId('cards').innerHTML = PRESETS.map((pr, i) => {
+    const p = tt.presets[i];
+    const rs = clamp(Math.round(5 - pr.sv/25), 1, 5), rt = clamp(Math.round(5 - pr.tv/25), 1, 5);
+    return `<div class="card" onclick="setPreset(${i})">
+      <div class="ic">${pr.icon}</div><h3>${p.title}</h3><p>${p.desc}</p>
+      <div class="rate">${tt.rateSee}: <span style="letter-spacing:.05em">${dots(rs)}</span></div>
+      <div class="rate">${tt.rateTr}: <span style="letter-spacing:.05em">${dots(rt)}</span></div>
+      <div class="obs">👁 ${tt.obsLbl} ${p.obs}</div>
+    </div>`;
+  }).join('');
+}
+function renderTables(){
+  const tt = T[currentLang];
+  byId('obsTable').innerHTML =
+    '<tr>' + tt.obsHead.map(h => `<th>${h}</th>`).join('') + '</tr>' +
+    tt.obsRows.map(r => '<tr>' + r.map(d => `<td>${d}</td>`).join('') + '</tr>').join('');
+  byId('antTable').innerHTML =
+    '<tr>' + tt.antHead.map(h => `<th>${h}</th>`).join('') + '</tr>' +
+    tt.antRows.map(r => '<tr>' + r.map(d => `<td>${d}</td>`).join('') + '</tr>').join('');
+}
+
+/* ---------- language & theme ---------- */
+function applyLang(lang){
+  currentLang = lang;
+  const tt = T[lang];
+  document.documentElement.lang = tt.lang;
+  document.documentElement.dir = tt.dir;
+  byId('pageTitle').textContent = tt.title;
+  byId('pageSub').textContent = tt.sub;
+  byId('langBtn').textContent = tt.langBtn;
+  byId('nav1').textContent = tt.nav1; byId('nav2').textContent = tt.nav2;
+  byId('nav3').textContent = tt.nav3; byId('nav4').textContent = tt.nav4;
+  byId('h2Eye').textContent = tt.h2Eye;
+  byId('eyeNote').textContent = tt.eyeNote;
+  byId('seeLbl1').textContent = tt.seeLbl; byId('seeLbl2').textContent = tt.seeLbl;
+  byId('trLbl1').textContent = tt.trLbl; byId('trLbl2').textContent = tt.trLbl;
+  byId('h2Why').textContent = tt.h2Why;
+  byId('turbNote').textContent = tt.turbNote;
+  byId('aeroNote').textContent = tt.aeroNote;
+  byId('h2Nights').textContent = tt.h2Nights;
+  byId('nightsIntro').textContent = tt.nightsIntro;
+  byId('tblTitle').textContent = tt.tblTitle;
+  byId('h2Scales').textContent = tt.h2Scales;
+  byId('scaleSeeing').innerHTML = tt.scaleSeeing;
+  byId('scaleTransp').innerHTML = tt.scaleTransp;
+  byId('scaleExtra').innerHTML = tt.scaleExtra;
+  byId('attrText').textContent = tt.attr;
+  byId('footLink').textContent = tt.foot;
+  renderCards(); renderTables();
+  updateThemeBtn();
+  updateControls();
+}
+function toggleLang(){ applyLang(currentLang === 'he' ? 'en' : 'he'); }
+function updateThemeBtn(){
+  const tt = T[currentLang];
+  byId('themeBtn').textContent = isDark() ? tt.themeDark : tt.themeLight;
+}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  updateThemeBtn();
+}
+
+/* ---------- main loop ---------- */
+function loop(ts){
+  const t = ts/1000;
+  drawEye(t);
+  drawWhy(t);
+  requestAnimationFrame(loop);
+}
+
+fitAll();
+bindSliders();
+applyLang('he');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
