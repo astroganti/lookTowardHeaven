@@ -163,9 +163,10 @@ const smooth=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*
 /* ============ timeline: real seconds → clock hours ============ */
 const SEG=[ [0,3,18.7,18.7],[3,11,18.7,19.2],[11,19,19.2,19.95],[19,30,19.95,21.0],
             [30,42,21.0,23.3],[42,54,23.3,26.0],[54,66,26.0,28.3],[66,73,28.3,29.0],[73,76,29.0,29.0] ];
-const TOTAL=76, STAGES=[0,3,11,19,30,42,54,66];
+const MAIN_T=76, INTRO=24, TOTAL=INTRO+MAIN_T;   // 24 s general-meteors intro, then the night
+const STAGES=[0,8,16].concat([0,3,11,19,30,42,54,66].map(s=>s+INTRO));
 function clockAt(t){
-  t=Math.max(0,Math.min(TOTAL,t));
+  t=Math.max(0,Math.min(MAIN_T,t));
   for(const [a,b,c0,c1] of SEG) if(t<=b) return c0+(c1-c0)*(b>a?(t-a)/(b-a):0);
   return SEG[SEG.length-1][3];
 }
@@ -176,16 +177,16 @@ const fmtClock=c=>{ const h=Math.floor(c)%24, m=Math.floor((c%1)*60);
 const T_={
   he:{ dir:'rtl', lang:'he',
     title:'ליל הפרסאידים — לילה שלם של מטאורים',
-    sub:'ליל התצפית המושלם, מההגעה בשעות האור ועד עלות השחר: התארגנות, חוקי פנס אדום, זריחת הרדיאנט בצפון-מזרח — והמטאורים שמתרבים ככל שהלילה מעמיק. עשר שעות בדקה אחת, מוכן להקלטה ולהקרנה.',
+    sub:'פתיח קצר — מה מצפה לנו הלילה, מה ההבדל בין מטאורואיד למטאור ולמה דווקא 12 באוגוסט — ואז ליל התצפית המושלם, מההגעה בשעות האור ועד עלות השחר. עשר שעות בכדקה וחצי, מוכן להקלטה ולהקרנה.',
     spdLbl:'מהירות', play:'▶', pause:'⏸',
-    cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, ⛶ למסך מלא, או 🎬 9:16 — קנבס אנכי 1080×1920 (רזולוציית Reels/Shorts) להקלטת מסך חיצונית; Esc ליציאה.',
+    cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. אחרי פתיח קצר על מטאורים, הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, ⛶ למסך מלא, או 🎬 9:16 — קנבס אנכי 1080×1920 (רזולוציית Reels/Shorts) להקלטת מסך חיצונית; Esc ליציאה.',
     chipRad:'גובה הרדיאנט: ', chipRate:'קצב משוער: ', chipRateU:' בשעה', chipCount:'מטאורים: ',
     chipWait:'עוד אין מטאורים', dirN:'צפון', dirNE:'צפון-מזרח', dirE:'מזרח',
     radLbl:'הרדיאנט', plei:'הפליאדות', dbl:'הצביר הכפול', m31:'M31',
     conNames:{Per:'פרסאוס',Cas:'קאסיופיאה',And:'אנדרומדה',Aur:'עגלון',Tau:'שור',UMi:'',Cep:'קפיאוס'},
     starNames:{Polaris:'הכוכב הצפוני',Capella:'קפלה',Mirfak:'מירפק',Algol:'אלגול',Aldebaran:'אלדברן'},
     caps:[
-      [0,4.4,'ליל הפרסאידים','12–13 באוגוסט · שיא מטר המטאורים'],
+      [0,4.4,'ועכשיו — הלילה עצמו, שעה אחר שעה','12–13 באוגוסט 2026 · שיא מטר הפרסאידים'],
       [4.8,10.8,'מגיעים לאתר חשוך בעוד אור יום','בוחרים מקום בנחת, רואים לאן דורכים'],
       [11.4,18.8,'שקיעה. פורסים מחצלות, מוציאים בגדים חמים','עוד אין מטאורים — יש זמן להתארגן'],
       [19.4,29.4,'חוקי האור: פנס אדום בלבד!','העיניים צריכות 20–30 דקות להתרגל לחושך — הבזק לבן אחד מוחק הכול'],
@@ -196,6 +197,17 @@ const T_={
       [62,68.4,'2026: השיא נופל בדיוק במולד','לילה שלם ללא ירח — שנת פרסאידים מושלמת'],
       [69,76,'אור ראשון במזרח','לילה שלא שוכחים. נתראה באוגוסט!'],
     ],
+    introCaps:[
+      [0,3.6,'ליל הפרסאידים','המדריך ללילה של "כוכבים נופלים"'],
+      [4,7.6,'מה מצפה לנו? עשרות מטאורים בשעה','בעין בלבד — בלי טלסקופ ובלי משקפת'],
+      [8,11.6,'מטאורואיד: גרגר אבק או סלע קטן במרחבי החלל','רובם בגודל גרגר חול'],
+      [12,15.6,'מטאור: פס האור שנוצר כשהגרגר נשרף באטמוספרה','נדלק בגובה כ־100 ק"מ, במהירות עצומה'],
+      [16,19.6,'השביט סוויפט–טאטל מפזר אבק לאורך מסלולו','זרם חלקיקים שמרחף בחלל מאות שנים'],
+      [20,24,'מדי שנה, סביב 12 באוגוסט, כדור הארץ חוצה את הזרם','ולכן דווקא הלילה הזה עשיר כל כך'],
+    ],
+    iAtmo:'קצה האטמוספרה · גובה כ־100 ק״מ', iMeteoroid:'מטאורואיד', iMeteor:'מטאור!',
+    iSun:'השמש', iOrbit:'מסלול כדור הארץ', iStream:'זרם האבק של סוויפט–טאטל',
+    iAug:'12 באוגוסט', iEarth:'כדור הארץ',
     attr:'הבט נא השמיימה — גדי איידלהייט',
     themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'🌐 English',
     exH:'המדריך המלא לליל מטאורים',
@@ -207,22 +219,22 @@ const T_={
     ex3H:'הרדיאנט — ולמה דווקא אחרי חצות',
     ex3P:'כל מטאורי המטר נעים במסלולים מקבילים, אך בגלל הפרספקטיבה הם נראים כיוצאים מנקודה אחת — <span class="k">הרדיאנט</span> — בקבוצת פרסאוס (ומכאן שמם). ככל שהרדיאנט גבוה יותר, רואים יותר מטאורים: בערב הוא נמוך ורואים מעטים (אך ארוכים ומרהיבים — "מלחכי אופק"); אחרי חצות אנחנו בצד של כדור הארץ הפונה קדימה בתנועתו, הרדיאנט מטפס, והקצב מזנק. אל תביטו אל הרדיאנט עצמו: המטאורים שם קצרים; הארוכים מופיעים 40–60° ממנו. עוד: <a href="meteors.html">נקודת הרדיאנט</a> · <a href="sporadic.html">מטאורים ספורדיים</a>.',
     ex4H:'הפרסאידים',
-    ex4P:'שאריות אבק של השביט <span class="k">109P/סוויפט–טאטל</span> (מקיף את השמש אחת ל־133 שנה). כדור הארץ חוצה את הזרם בכל אוגוסט, והפגיעה כמעט חזיתית — <span class="k">59 ק"מ בשנייה</span>: מטאורים מהירים, בהירים, ירקרקים, עם עקבות שנמשכים שניות (<a href="shower-speeds.html">למה יש מטרים מהירים ואיטיים</a>). בשיא, בשמיים חשוכים באמת: 60–100 בשעה. <b>ב־2026 השיא (ליל 12–13.8) נופל בדיוק במולד — אפס ירח כל הלילה.</b> באותו יום ממש ייראה ליקוי חמה מלא באיסלנד ובספרד — אבל בשביל הפרסאידים, ישראל היא מקום מצוין.',
+    ex4P:'שאריות אבק של השביט <span class="k">109P/סוויפט–טאטל</span> (מקיף את השמש אחת ל־133 שנה). כדור הארץ חוצה את הזרם בכל אוגוסט, והפגיעה כמעט חזיתית — <span class="k">59 ק"מ בשנייה</span>: מטאורים מהירים, בהירים, ירקרקים, עם עקבות שנמשכים שניות (<a href="shower-speeds.html">למה יש מטרים מהירים ואיטיים</a>). בשיא, בשמיים חשוכים באמת: 60–100 בשעה. <b>ב־2026 השיא (ליל 12–13.8) נופל בדיוק במולד — אפס ירח כל הלילה.</b> באותו יום ממש ייראה ליקוי חמה מלא באיסלנד ובספרד — אבל בשביל הפרסאידים, ישראל היא מקום מצוין. למונחים המלאים — <a href="terminology.html">מטאורואיד, מטאור ומטאוריט</a>.',
     ex5H:'על הזמן בהדמיה',
     ex5P:'עשר שעות נדחסו כאן לכדקה, ולכן המטאורים מופיעים ברצף. במציאות, גם בשיא, עוברות דקה–שתיים בין מטאור למטאור — וזה בדיוק הקסם: השמיים שקטים, ופתאום — פס אור.',
   },
   en:{ dir:'ltr', lang:'en',
     title:'A Perseid Night — a Whole Night of Meteors',
-    sub:'The perfect observing night, from arrival in daylight to dawn: setting up, red-flashlight rules, the radiant rising in the northeast — and meteors multiplying as the night deepens. Ten hours in one minute, ready to record and screen.',
+    sub:'A short intro — what to expect tonight, meteoroid vs. meteor, and why August 12 of all dates — then the perfect observing night, from arrival in daylight to dawn. Ten hours in about a minute and a half, ready to record and screen.',
     spdLbl:'Speed', play:'▶', pause:'⏸',
-    cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. Time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, ⛶ for fullscreen, or 🎬 9:16 — a vertical 1080×1920 canvas (Reels/Shorts resolution) for external screen recording; Esc to exit.',
+    cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. After a short meteor intro, time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, ⛶ for fullscreen, or 🎬 9:16 — a vertical 1080×1920 canvas (Reels/Shorts resolution) for external screen recording; Esc to exit.',
     chipRad:'Radiant altitude: ', chipRate:'Est. rate: ', chipRateU:'/hr', chipCount:'Meteors: ',
     chipWait:'no meteors yet', dirN:'N', dirNE:'NE', dirE:'E',
     radLbl:'the radiant', plei:'Pleiades', dbl:'Double Cluster', m31:'M31',
     conNames:{Per:'Perseus',Cas:'Cassiopeia',And:'Andromeda',Aur:'Auriga',Tau:'Taurus',UMi:'',Cep:'Cepheus'},
     starNames:{Polaris:'Polaris',Capella:'Capella',Mirfak:'Mirfak',Algol:'Algol',Aldebaran:'Aldebaran'},
     caps:[
-      [0,4.4,'A Perseid Night','August 12–13 · the meteor shower\'s peak'],
+      [0,4.4,'And now — the night itself, hour by hour','August 12–13, 2026 · the Perseids\' peak'],
       [4.8,10.8,'Arrive at a dark site while it\'s still light','Pick your spot calmly, see where you step'],
       [11.4,18.8,'Sunset. Roll out the mats, dig out warm clothes','No meteors yet — time to get organized'],
       [19.4,29.4,'Light rules: red flashlight only!','Eyes need 20–30 minutes to adapt — one white flash erases it all'],
@@ -233,6 +245,17 @@ const T_={
       [62,68.4,'2026: the peak lands exactly on new moon','A whole night with zero Moon — a perfect Perseid year'],
       [69,76,'First light in the east','A night to remember. See you in August!'],
     ],
+    introCaps:[
+      [0,3.6,'A Perseid Night','A guide to a night of "shooting stars"'],
+      [4,7.6,'What to expect? Dozens of meteors per hour','Naked eye only — no telescope, no binoculars'],
+      [8,11.6,'Meteoroid: a grain of dust or a small rock in space','Most are the size of a sand grain'],
+      [12,15.6,'Meteor: the streak of light as the grain burns up','Ignites ~100 km up, at tremendous speed'],
+      [16,19.6,'Comet Swift–Tuttle sheds dust along its orbit','A particle stream drifting in space for centuries'],
+      [20,24,'Every year around August 12, Earth crosses the stream','That is why this night is so rich'],
+    ],
+    iAtmo:'edge of the atmosphere · ~100 km', iMeteoroid:'meteoroid', iMeteor:'meteor!',
+    iSun:'Sun', iOrbit:'Earth\'s orbit', iStream:'Swift–Tuttle dust stream',
+    iAug:'August 12', iEarth:'Earth',
     attr:'Look Toward Heaven — Gadi Eidelheit',
     themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode', langBtn:'🌐 עברית',
     exH:'The complete meteor-night guide',
@@ -244,7 +267,7 @@ const T_={
     ex3H:'The radiant — and why after midnight',
     ex3P:'All shower meteors travel on parallel paths, but perspective makes them appear to fly out of one point — <span class="k">the radiant</span> — in Perseus (hence the name). The higher the radiant, the more meteors you see: in the evening it is low and meteors are few (but long and spectacular — "earthgrazers"); after midnight we are on Earth\'s leading side, the radiant climbs, and the rate soars. Don\'t stare at the radiant itself: meteors there are short; the long ones appear 40–60° away. More: <a href="meteors.html">the radiant point</a> · <a href="sporadic.html">sporadic meteors</a>.',
     ex4H:'The Perseids',
-    ex4P:'Dust shed by comet <span class="k">109P/Swift–Tuttle</span> (orbiting the Sun once in 133 years). Earth crosses the stream every August, nearly head-on — <span class="k">59 km/s</span>: fast, bright, greenish meteors with trains lingering for seconds (<a href="shower-speeds.html">why showers are fast or slow</a>). At the peak under a truly dark sky: 60–100 per hour. <b>In 2026 the peak (night of Aug 12–13) lands exactly on new moon — zero Moon all night.</b> That very day a total solar eclipse crosses Iceland and Spain — but for the Perseids, Israel is a great place to be.',
+    ex4P:'Dust shed by comet <span class="k">109P/Swift–Tuttle</span> (orbiting the Sun once in 133 years). Earth crosses the stream every August, nearly head-on — <span class="k">59 km/s</span>: fast, bright, greenish meteors with trains lingering for seconds (<a href="shower-speeds.html">why showers are fast or slow</a>). At the peak under a truly dark sky: 60–100 per hour. <b>In 2026 the peak (night of Aug 12–13) lands exactly on new moon — zero Moon all night.</b> That very day a total solar eclipse crosses Iceland and Spain — but for the Perseids, Israel is a great place to be. Full terminology — <a href="terminology.html">meteoroid, meteor, meteorite</a>.',
     ex5H:'About time in this simulation',
     ex5P:'Ten hours are squeezed into about a minute, so meteors appear back-to-back. In reality, even at the peak, a minute or two passes between meteors — and that is exactly the magic: a quiet sky, and suddenly — a streak of light.',
   },
@@ -422,6 +445,181 @@ function redCone(ctx,x,y,ang,len,alpha){
   ctx.restore();
 }
 
+/* ============ intro (t<INTRO): expectations · meteoroid vs meteor · why Aug 12 ============ */
+function m32(a){ return function(){ a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1|a);
+  x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; }; }
+const ISTARS=(()=>{ const r=m32(11), o=[]; for(let i=0;i<160;i++)
+  o.push({x:r(),y:r(),rr:0.5+r()*1.1,a:0.2+r()*0.55,ph:r()*7}); return o; })();
+const IMET=(()=>{ const r=m32(77), o=[]; for(let i=0;i<22;i++)
+  o.push({t0:0.3+i*0.34, ang:r()*Math.PI*2, d0:30+r()*70, len:110+r()*150, dur:0.9}); return o; })();
+const ISTREAM=(()=>{ const r=m32(5), o=[]; for(let i=0;i<240;i++)
+  o.push({s:(r()*2-1)*1.15, w:r()*2-1, rr:0.6+r()*1.3, a:0.2+r()*0.5}); return o; })();
+
+function streak(ctx,tx,ty,hx,hy,lw,A,col){
+  const g=ctx.createLinearGradient(tx,ty,hx,hy);
+  g.addColorStop(0,'rgba('+col+',0)'); g.addColorStop(1,'rgba('+col+','+A+')');
+  ctx.strokeStyle=g; ctx.lineWidth=lw; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(hx,hy); ctx.stroke();
+  const hr=lw*2.1;
+  const hg=ctx.createRadialGradient(hx,hy,0,hx,hy,hr);
+  hg.addColorStop(0,'rgba(255,255,240,'+A+')'); hg.addColorStop(1,'rgba(255,255,240,0)');
+  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr,0,7); ctx.fill();
+}
+function renderIntro(ctx,t,W,H,port,bf,lf,k,tl){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#05070f'); g.addColorStop(1,'#0a1020');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ISTARS.forEach(s=>{
+    ctx.fillStyle='rgba(225,232,250,'+(s.a*(0.75+0.25*Math.sin(t*1.7+s.ph))).toFixed(2)+')';
+    ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.rr*k,0,7); ctx.fill(); });
+  const F=n=>Math.max(15,n*k*lf);
+  if(t<8) introA(ctx,t,W,H,k);
+  else if(t<16) introB(ctx,t-8,W,H,k,F,tl,port,bf);
+  else introC(ctx,t-16,W,H,k,F,tl,port);
+}
+/* scene A: a sky raining meteors — what tonight promises (deterministic, scrub-safe) */
+function introA(ctx,t,W,H,k){
+  const rx=W*0.62, ry=H*0.30;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  IMET.forEach(m=>{
+    const age=(t-m.t0)/m.dur;
+    if(age<0||age>1) return;
+    const sc=k*1.6;
+    const headD=(m.d0+m.len*age)*sc, tailD=Math.max(m.d0*sc,headD-m.len*sc*Math.min(1,age*1.6));
+    streak(ctx, rx+Math.cos(m.ang)*tailD, ry+Math.sin(m.ang)*tailD,
+           rx+Math.cos(m.ang)*headD, ry+Math.sin(m.ang)*headD, 1.8*k, 0.8, '210,255,225');
+  });
+  ctx.restore();
+}
+/* scene B: a grain falls from space (meteoroid) and ignites at the top of the air (meteor) */
+function introB(ctx,t,W,H,k,F,tl,port,bf){
+  const atmoY=H*0.58, groundY=H*0.93;
+  const ag=ctx.createLinearGradient(0,atmoY,0,groundY);
+  ag.addColorStop(0,'rgba(70,125,195,0.18)'); ag.addColorStop(1,'rgba(70,125,195,0.03)');
+  ctx.fillStyle=ag; ctx.fillRect(0,atmoY,W,groundY-atmoY);
+  ctx.fillStyle='#0c120d'; ctx.fillRect(0,groundY,W,H-groundY);
+  ctx.strokeStyle='rgba(140,180,235,0.5)'; ctx.lineWidth=1.2*k; ctx.setLineDash([6*k,6*k]);
+  ctx.beginPath(); ctx.moveTo(0,atmoY); ctx.lineTo(W,atmoY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font='600 '+F(15.5)+'px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(170,200,240,0.9)';
+  ctx.fillText(tl.iAtmo, W*0.76, atmoY-9*k);
+  const yTop=H*0.05, yEnd=atmoY+(groundY-atmoY)*(port?0.30:0.52);
+  const pc=(atmoY-yTop)/(yEnd-yTop);
+  [[0,W*0.26],[3.9,W*0.48]].forEach(([off,x0])=>{
+    const tt=t-off; if(tt<0||tt>3.9) return;
+    const p=Math.min(1,tt/3.2);
+    const y=yTop+(yEnd-yTop)*p, x=x0+W*0.11*p;
+    if(p<pc){                                    // in space: a slow grey grain
+      ctx.fillStyle='rgba(185,178,165,0.95)';
+      ctx.beginPath(); ctx.arc(x,y,3.4*k,0,7); ctx.fill();
+      ctx.font='600 '+F(16)+'px sans-serif';
+      ctx.fillStyle='rgba(230,225,210,0.9)';
+      ctx.fillText(tl.iMeteoroid, x, y-16*k);
+    } else {                                     // it ignites: the streak IS the meteor
+      const xc=x0+W*0.11*pc, fade=1-smooth(0.86,1,p);
+      ctx.save(); ctx.globalCompositeOperation='lighter';
+      streak(ctx, xc, atmoY, x, y, 2.6*k, 0.9*fade, '210,255,225');
+      ctx.restore();
+      ctx.font='700 '+F(17)+'px sans-serif';
+      ctx.fillStyle='rgba(190,255,215,'+(0.95*fade).toFixed(2)+')';
+      ctx.fillText(tl.iMeteor, x+64*k, (atmoY+y)/2);
+    }
+  });
+}
+/* scene C: Sun, Earth's orbit and the Swift–Tuttle dust stream crossing it at Aug 12 */
+function introC(ctx,t,W,H,k,F,tl,port){
+  const cx=W*0.5, cy=H*(port?0.38:0.44), R=Math.min(W,H)*0.30;
+  const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,30*k);
+  sg.addColorStop(0,'rgba(255,225,140,0.95)'); sg.addColorStop(0.35,'rgba(255,190,90,0.5)');
+  sg.addColorStop(1,'rgba(255,190,90,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(cx,cy,30*k,0,7); ctx.fill();
+  ctx.fillStyle='#ffd977'; ctx.beginPath(); ctx.arc(cx,cy,9*k,0,7); ctx.fill();
+  ctx.font='600 '+F(15.5)+'px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,220,150,0.85)';
+  ctx.fillText(tl.iSun, cx, cy+46*k);
+  ctx.strokeStyle='rgba(150,175,215,0.5)'; ctx.lineWidth=1.4*k;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+  ctx.fillStyle='rgba(170,195,235,0.8)';
+  ctx.fillText(tl.iOrbit, cx, cy+R+26*k);
+  /* direction-of-motion arrowhead on the orbit */
+  const aA=-2.1, ax=cx+Math.cos(aA)*R, ay=cy+Math.sin(aA)*R,
+        tx2=-Math.sin(aA), ty2=Math.cos(aA);
+  ctx.fillStyle='rgba(170,195,235,0.8)';
+  ctx.beginPath();
+  ctx.moveTo(ax+tx2*14*k, ay+ty2*14*k);
+  ctx.lineTo(ax-tx2*2*k+Math.cos(aA)*6*k, ay-ty2*2*k+Math.sin(aA)*6*k);
+  ctx.lineTo(ax-tx2*2*k-Math.cos(aA)*6*k, ay-ty2*2*k-Math.sin(aA)*6*k);
+  ctx.closePath(); ctx.fill();
+  /* the dust stream: a curved band of particles crossing the orbit at P */
+  const aP=-0.95, Px=cx+Math.cos(aP)*R, Py=cy+Math.sin(aP)*R;
+  const dA=aP+2.05, ux=Math.cos(dA), uy=Math.sin(dA), nx=-uy, ny=ux;
+  const L=Math.min(W,H)*0.5;
+  ctx.fillStyle='rgba(205,192,160,1)';
+  ISTREAM.forEach(d=>{
+    const off=d.w*R*0.10 + d.s*d.s*L*0.16;
+    const sx=Px+ux*d.s*L+nx*off, sy=Py+uy*d.s*L+ny*off;
+    if(sx<-8||sx>W+8||sy<-8||sy>H+8) return;
+    ctx.globalAlpha=d.a*0.6;
+    ctx.beginPath(); ctx.arc(sx,sy,d.rr*k,0,7); ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  const sL=-0.5, offL=sL*sL*L*0.16;
+  let lsx=Px+ux*sL*L+nx*offL, lsy=Py+uy*sL*L+ny*offL;
+  lsx=Math.min(Math.max(lsx,110*k),W-110*k);
+  lsy=Math.max(lsy,(port?H*0.105:0)+26*k);
+  ctx.fillStyle='rgba(225,212,180,0.9)';
+  ctx.fillText(tl.iStream,lsx,lsy);
+  /* crossing marker: this point on our orbit = August 12 */
+  ctx.strokeStyle='rgba(255,215,120,0.9)'; ctx.lineWidth=1.6*k;
+  ctx.beginPath(); ctx.arc(Px,Py,10*k,0,7); ctx.stroke();
+  ctx.font='700 '+F(16)+'px sans-serif';
+  ctx.fillStyle='rgba(255,225,150,0.95)';
+  ctx.fillText(tl.iAug, Px+(Px>cx?54*k:-54*k), Py-18*k);
+  /* Earth rides the orbit into the stream */
+  const a0=aP-2.4, ea=a0+Math.min(1,t/7.6)*2.9;
+  const exx=cx+Math.cos(ea)*R, eyy=cy+Math.sin(ea)*R;
+  const eg=ctx.createRadialGradient(exx,eyy,0,exx,eyy,13*k);
+  eg.addColorStop(0,'rgba(140,190,255,0.8)'); eg.addColorStop(1,'rgba(140,190,255,0)');
+  ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(exx,eyy,13*k,0,7); ctx.fill();
+  ctx.fillStyle='#7fb8ff'; ctx.beginPath(); ctx.arc(exx,eyy,6.5*k,0,7); ctx.fill();
+  ctx.font='600 '+F(15.5)+'px sans-serif'; ctx.fillStyle='rgba(180,210,250,0.9)';
+  ctx.fillText(tl.iEarth, exx, eyy+26*k);
+  if(Math.abs(ea-aP)<0.30){                      // meteors flare as Earth crosses the stream
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<3;i++){
+      const fA=0.4+0.6*Math.abs(Math.sin(t*9+i*2.1));
+      const fa2=dA+Math.PI+(i-1)*0.5;
+      streak(ctx, exx+Math.cos(fa2)*30*k, eyy+Math.sin(fa2)*30*k,
+             exx+Math.cos(fa2)*8*k,  eyy+Math.sin(fa2)*8*k, 1.6*k, 0.8*fA, '210,255,225');
+    }
+    ctx.restore();
+  }
+}
+/* caption drawing shared by the intro and the main presentation */
+function drawCaps(ctx,caps,tt,W,H,port,bf,k){
+  const fitFont=(txt,base,weight)=>{            // shrink to fit narrow screens
+    ctx.font=(weight?weight+' ':'')+base+'px sans-serif';
+    const w=ctx.measureText(txt).width;
+    if(w>W*0.94) ctx.font=(weight?weight+' ':'')+Math.max(11,Math.floor(base*W*0.94/w))+'px sans-serif';
+  };
+  for(const [a,b,l1,l2] of caps){
+    if(tt<a||tt>b) continue;
+    const al=Math.min(1,(tt-a)/0.5,(b-tt)/0.5);
+    const y1=H*(port?0.735:0.885);               // reel: above the bottom ~18% platform UI
+    ctx.save(); ctx.globalAlpha=Math.max(0,al);
+    ctx.fillStyle='rgba(3,5,8,0.55)';
+    ctx.fillRect(0,y1-34*k*bf,W,64*k*bf);
+    ctx.textAlign='center';
+    fitFont(l1, Math.max(19,27*k*bf), '800');
+    ctx.fillStyle='#f2f6ff';
+    ctx.fillText(l1, W/2, y1-6*k*bf);
+    fitFont(l2, Math.max(15,18.5*k*bf), '');
+    ctx.fillStyle='rgba(215,228,250,0.95)';
+    ctx.fillText(l2, W/2, y1+20*k*bf);
+    ctx.restore();
+  }
+}
+
 /* ============ main render ============ */
 const cv=byId('stage');
 function render(t){
@@ -431,7 +629,18 @@ function render(t){
   const port=V.port, bf=port?2.0:1;              // reel: bigger captions/chips, safe-zone offsets
   const lf=port?1.6:1;                           // reel: bigger sky labels too
   const topOff=port?H*0.105:0;                   // clear of the top ~10% platform UI
-  const clock=clockAt(t);
+  if(t<INTRO){                                   // ---- intro: meteors in general ----
+    renderIntro(ctx,t,W,H,port,bf,lf,k,tl);
+    drawCaps(ctx,tl.introCaps,t,W,H,port,bf,k);
+    if(!port){
+      const pb=H-6*k;
+      ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
+      ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
+    }
+    return;
+  }
+  const tm=t-INTRO;                              // main-presentation seconds
+  const clock=clockAt(tm);
   const sunH=eq2hor(SUN.ra,SUN.dec,clock);
   const sunAlt=sunH.alt;
   const nightF=smooth(5,15,-sunAlt);             // 0 day → 1 night (sunAlt −5→−15)
@@ -641,27 +850,7 @@ function render(t){
   }
 
   /* ---- captions (video-sized, bottom, over the ground) ---- */
-  const fitFont=(txt,base,weight)=>{            // shrink to fit narrow screens
-    ctx.font=(weight?weight+' ':'')+base+'px sans-serif';
-    const w=ctx.measureText(txt).width;
-    if(w>W*0.94) ctx.font=(weight?weight+' ':'')+Math.max(11,Math.floor(base*W*0.94/w))+'px sans-serif';
-  };
-  for(const [a,b,l1,l2] of tl.caps){
-    if(t<a||t>b) continue;
-    const al=Math.min(1,(t-a)/0.5,(b-t)/0.5);
-    const y1=H*(port?0.735:0.885);               // reel: above the bottom ~18% platform UI
-    ctx.save(); ctx.globalAlpha=Math.max(0,al);
-    ctx.fillStyle='rgba(3,5,8,0.55)';
-    ctx.fillRect(0,y1-34*k*bf,W,64*k*bf);
-    ctx.textAlign='center';
-    fitFont(l1, Math.max(19,27*k*bf), '800');
-    ctx.fillStyle='#f2f6ff';
-    ctx.fillText(l1, W/2, y1-6*k*bf);
-    fitFont(l2, Math.max(15,18.5*k*bf), '');
-    ctx.fillStyle='rgba(215,228,250,0.95)';
-    ctx.fillText(l2, W/2, y1+20*k*bf);
-    ctx.restore();
-  }
+  drawCaps(ctx,tl.caps,tm,W,H,port,bf,k);
 
   /* ---- progress bar (hidden in reel — keeps the recording clean) ---- */
   if(!port){

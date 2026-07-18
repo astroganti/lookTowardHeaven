@@ -6,9 +6,21 @@
 
 A continuous **staged presentation of a whole observing night** — the night of the
 Perseid peak, **August 12→13, 2026**, looking northeast from a dark site in Israel.
-Ten hours compressed into ~75 seconds, built to be screen-recorded and narrated
-(oversized on-canvas bilingual captions, on-canvas clock/date and chips, a ⛶
-fullscreen button for a clean capture — no built-in recorder).
+A ~24-second general intro and then ten hours compressed into ~75 seconds, built to
+be screen-recorded and narrated (oversized on-canvas bilingual captions, on-canvas
+clock/date and chips, a ⛶ fullscreen button for a clean capture — no built-in
+recorder).
+
+**The intro (3 stages, before the night):** ① *what to expect* — a dark sky raining
+deterministic meteors ("dozens per hour, naked eye only"); ② *meteoroid vs. meteor* —
+a grain falls from space (labelled מטאורואיד), crosses the dashed "edge of the
+atmosphere ~100 km" line and ignites into a labelled streak (מטאור!), twice; ③ *why
+August 12* — a top-down orrery: Sun, Earth's orbit with a direction arrow, the
+Swift–Tuttle dust stream as a curved particle band crossing the orbit at a gold
+"August 12" marker; Earth rides the orbit into the stream and meteors flare on
+contact. All intro animation is a pure function of t (scrub-safe); the ⏮/⏭ stage
+buttons include the three intro stages. The old opening title card became a
+transition card ("And now — the night itself, hour by hour").
 
 **🎬 9:16 Reel mode** for external recording: a fixed **1080×1920** vertical
 canvas (Facebook Reels / YouTube Shorts resolution and ratio) with a
