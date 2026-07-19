@@ -8,6 +8,7 @@ ISS famously "switch off" in mid-sky? One bilingual interactive page.
 | File | Description |
 |------|-------------|
 | `satellite-viewing.html` | **צפייה בלוויינים — למה דווקא אחרי השקיעה** / Watching satellites — why right after sunset (see below) |
+| `real-pass-simulator.html` | **מעבר אמיתי מעל תל אביב — הדמיה והקלטה** / A real pass over Tel Aviv — simulate & record (see below) |
 
 ## What the simulation shows
 
@@ -59,10 +60,52 @@ Standard conventions: Hebrew default / English toggle, dark + light themes, adap
 `fitCanvasDPR` (taller re-fit for the two geometry canvases on narrow screens),
 mobile-clean at 390 px and 360 px, attribution footer, works from `file://`.
 
+## `real-pass-simulator.html` — pick a real pass, watch it, record it
+
+A companion page with a completely different look: a **ground-view horizon panorama**
+("stand outside and watch") instead of the fisheye dome.
+
+- **Real pass catalog:** every visible pass of the **ISS** and of **Tiangong** over
+  **Tel Aviv** (32.0853°N, 34.7818°E) for 19–28 July 2026 — 12 ISS + 8 Tiangong
+  passes, all genuine predictions fetched from
+  [Heavens-Above](https://www.heavens-above.com/) (credited in-page, in the pass
+  table header and the footer). Clickable table: date, start time (Israel clock),
+  magnitude, max altitude, track compass points, and whether the pass ends by
+  **vanishing into Earth's shadow** or by setting at the horizon; the best pass of
+  each station is highlighted.
+- **Faithful reconstruction:** the two anchor points (start + highest) are converted
+  to geocentric positions; two positions + Earth's centre define the orbit circle
+  *exactly*, swept at constant rate — so the simulated track passes through the
+  listed anchors at the listed times for every pass, including shadow-cut passes
+  where Heavens-Above's "highest point" is really the shadow-entry point on the
+  ascending arc. Verified in-page for all 20 passes: the third (end) anchor, which
+  is not used in the fit, is reproduced to ≲0.1° — and the sky, twilight glow and
+  star visibility are computed from the true Sun position for each pass's date and
+  time.
+- **The scene:** auto-fitted horizon panorama (azimuth increases to the right, as in
+  reality) with a Tel Aviv skyline silhouette, compass labels, the station as a
+  glowing dot with a fading trail and a live magnitude/altitude tag, captions at the
+  key moments ("entering Earth's shadow!"), and a **large date + running clock
+  (Israel time) burned into the top of the canvas** at all times.
+- **Recording:** ⏺ restarts the pass and records the canvas via
+  `captureStream()` + `MediaRecorder` to a WebM file
+  (`pass-ISS-2026-07-26.webm` etc.); recording auto-stops at the end of the pass and
+  downloads. The date/time header is part of the canvas, so it is always in the
+  video; the progress bar is hidden while recording. Speed ×1/×2/×5/×10 (×1 for a
+  real-time recording).
+
 ## Data source
 
-ISS pass of 2026-07-26 for 31.8°N 35.0°E from
-[Heavens-Above](https://www.heavens-above.com/) (Chris Peat): magnitude −3.7,
-start 21:08:01 IDT alt 10° az NW, max alt 66° az NE, end 21:12:03 alt 51° az E
-(shadow entry). The page reconstructs the track from these anchor numbers with an
-inline circular-orbit + shadow-cylinder model; it does not embed any site content.
+All pass data from [Heavens-Above](https://www.heavens-above.com/) (Chris Peat),
+fetched 2026-07-19:
+
+- `satellite-viewing.html`: the ISS pass of 2026-07-26 for 31.8°N 35.0°E —
+  magnitude −3.7, start 21:08:01 IDT alt 10° az NW, max 66° NE, end 21:12:03 alt
+  51° az E (shadow entry).
+- `real-pass-simulator.html`: all visible ISS (12) and Tiangong (8) passes for Tel
+  Aviv (32.0853°N 34.7818°E), 19–28 July 2026 — date, magnitude and the three
+  time/alt/az anchors per pass.
+
+Both pages reconstruct tracks from these anchor numbers with inline orbital models;
+they do not embed any site content. Predictions naturally drift as orbits are
+adjusted — for current forecasts, use the site.

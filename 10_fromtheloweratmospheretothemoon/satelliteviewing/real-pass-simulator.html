@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מעבר אמיתי מעל תל אביב — הדמיה והקלטה</title>
+<style>
+:root{
+  --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+  --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+  --note:#5a6678; --canv-bg:#050810; --glow:rgba(29,111,208,.18);
+}
+body.dark{
+  --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+  --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+  --note:#9fb0c4; --glow:rgba(84,168,255,.25);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.55;
+  font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+}
+.wrap{ max-width:1180px; margin:0 auto; }
+header{ display:flex; justify-content:space-between; align-items:flex-start;
+  gap:1rem; flex-wrap:wrap; margin-bottom:.8rem; }
+h1{ font-size:clamp(1.55rem,4vw,2.2rem); line-height:1.2; color:var(--accent); }
+.sub{ color:var(--note); font-size:1.1rem; margin-top:.25rem; max-width:66ch; }
+.top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+  border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+  cursor:pointer; }
+button.ghostbtn{ background:transparent; color:var(--accent); }
+button:hover{ opacity:.88; }
+button:disabled{ opacity:.45; cursor:default; }
+button.recbtn{ border-color:#c0392b; background:#c0392b; color:#fff; }
+button.recbtn.on{ animation:pulse 1.2s infinite; }
+@keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
+section{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.9rem;
+  padding:.95rem 1.1rem; margin-bottom:1.1rem; }
+h2{ font-size:clamp(1.35rem,3vw,1.6rem); margin-bottom:.5rem; color:var(--accent); }
+.cw{ width:100%; }
+canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+  border:1px solid var(--sec-bdr); border-radius:.6rem; }
+.satTabs{ display:flex; gap:.5rem; flex-wrap:wrap; margin:.3rem 0 .5rem; }
+.satTabs button{ font-size:1.08rem; }
+.satTabs button.off{ background:transparent; color:var(--accent); }
+.tblwrap{ overflow-x:auto; margin:.4rem 0; }
+table{ border-collapse:collapse; width:100%; font-size:1.06rem; }
+th,td{ border:1px solid var(--sec-bdr); padding:.35rem .6rem; text-align:center; white-space:nowrap; }
+th{ background:var(--btn-bg); color:var(--btn-txt); }
+tbody tr{ cursor:pointer; }
+tbody tr:hover{ background:var(--glow); }
+tbody tr.sel{ background:var(--glow); outline:2px solid var(--accent); }
+.note{ color:var(--note); font-size:1.05rem; margin:.4rem 0; }
+.note a, footer a, .src a{ color:var(--accent); }
+.src{ font-size:1.04rem; color:var(--note); margin:.3rem 0 .1rem; }
+.ctrl{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:.6rem 0 .3rem; }
+.ctrl .grow{ flex:1 1 200px; min-width:0; display:flex; align-items:center; gap:.5rem; }
+.ctrl input[type=range]{ flex:1; min-width:0; accent-color:var(--accent); }
+.ctrl label{ font-size:1.04rem; color:var(--note); white-space:nowrap; }
+select{ font-size:1.05rem; padding:.35rem .5rem; border-radius:.5rem;
+  border:1px solid var(--sec-bdr); background:var(--sec-bg); color:var(--text); }
+footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+  color:var(--note); font-size:1.02rem; text-align:center; }
+@media (max-width:720px){
+  body{ padding:.75rem; }
+  .sub{ max-width:none; }
+  section{ padding:.7rem .7rem; }
+}
+</style>
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <section>
+    <h2 id="h2Pick"></h2>
+    <div class="src" id="srcLine"></div>
+    <div class="satTabs">
+      <button id="tabISS" onclick="selSat('iss')">🛰️ ISS</button>
+      <button id="tabTG" class="off" onclick="selSat('tg')"></button>
+    </div>
+    <div class="tblwrap"><table id="passTbl"></table></div>
+    <p class="note" id="pickNote"></p>
+  </section>
+
+  <section>
+    <h2 id="h2Sim"></h2>
+    <div class="ctrl">
+      <button id="playBtn" onclick="togglePlay()">⏸</button>
+      <button class="ghostbtn" onclick="restartPass()">↻</button>
+      <div class="grow">
+        <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)">
+      </div>
+      <label id="spdLbl"></label>
+      <select id="spdSel" onchange="speed=+this.value">
+        <option value="1">×1</option>
+        <option value="2">×2</option>
+        <option value="5" selected>×5</option>
+        <option value="10">×10</option>
+      </select>
+      <button id="recBtn" class="recbtn" onclick="toggleRec()"></button>
+    </div>
+    <div class="cw"><canvas id="cv" width="1080" height="608"></canvas></div>
+    <p class="note" id="recNote"></p>
+    <p class="note" id="simNote"></p>
+  </section>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0 &nbsp;·&nbsp;
+    <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a>
+  </footer>
+</div>
+
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+const RE=6371, LAT=32.0853, LON=34.7818, TZOFF=3;    // Tel Aviv, IDT = UT+3
+
+/* ============ REAL pass catalogs — Heavens-Above, Tel Aviv, fetched 2026-07-19 ============
+   Every row is a real predicted visible pass (times UT): [date, mag, start, highest, end],
+   each anchor = [hh:mm:ss, altitude°, azimuth compass point].                              */
+const CAT={
+iss:{ name:'ISS', h:420, list:[
+  ['2026-07-20',-0.7,['19:40:05',10,'NNW'],['19:40:54',14,'N'  ],['19:40:54',14,'N'  ]],
+  ['2026-07-21',-1.1,['18:53:16',10,'N'  ],['18:55:00',14,'NNE'],['18:55:00',14,'NNE']],
+  ['2026-07-22',-0.7,['19:41:17',10,'NW' ],['19:42:04',16,'NW' ],['19:42:04',16,'NW' ]],
+  ['2026-07-23',-2.1,['18:53:57',10,'NNW'],['18:56:15',30,'N'  ],['18:56:15',30,'N'  ]],
+  ['2026-07-24',-1.9,['18:06:48',10,'NNW'],['18:09:28',21,'NE' ],['18:10:29',18,'ENE']],
+  ['2026-07-24',-0.4,['19:43:16',10,'WNW'],['19:43:26',11,'WNW'],['19:43:26',11,'WNW']],
+  ['2026-07-25',-1.3,['17:19:57',10,'N'  ],['17:21:45',14,'NNE'],['17:23:33',10,'ENE']],
+  ['2026-07-25',-2.3,['18:55:28',10,'NW' ],['18:57:42',36,'WNW'],['18:57:42',36,'WNW']],
+  ['2026-07-26',-3.7,['18:07:56',10,'NW' ],['18:11:18',67,'NE' ],['18:12:03',48,'ESE']],
+  ['2026-07-27',-2.7,['17:20:34',10,'NNW'],['17:23:43',35,'NE' ],['17:26:27',13,'ESE']],
+  ['2026-07-27',-1.1,['18:58:08',10,'W'  ],['18:59:25',15,'WSW'],['18:59:25',15,'WSW']],
+  ['2026-07-28',-2.3,['18:09:51',10,'WNW'],['18:12:51',29,'SW' ],['18:13:53',24,'SSW']],
+]},
+tg:{ name:'Tiangong', h:390, list:[
+  ['2026-07-19', 0.2,['17:14:43',10,'NW' ],['17:17:08',19,'NNE'],['17:19:33',10,'ENE']],
+  ['2026-07-19',-0.9,['18:51:19',10,'WNW'],['18:53:40',44,'NW' ],['18:53:40',44,'NW' ]],
+  ['2026-07-20',-1.1,['17:54:22',10,'NW' ],['17:57:27',40,'NNE'],['17:59:08',22,'E'  ]],
+  ['2026-07-21',-1.4,['18:34:17',10,'WNW'],['18:37:00',46,'WSW'],['18:37:00',46,'WSW']],
+  ['2026-07-22',-2.1,['17:37:09',10,'WNW'],['17:40:23',84,'NNE'],['17:42:31',19,'ESE']],
+  ['2026-07-23',-0.3,['18:17:35',10,'W'  ],['18:20:07',21,'SW' ],['18:20:28',21,'SSW']],
+  ['2026-07-24',-1.2,['17:20:04',10,'WNW'],['17:23:07',40,'SW' ],['17:26:05',11,'SE' ]],
+  ['2026-07-26', 0.2,['17:03:25',10,'W'  ],['17:05:40',18,'SW' ],['17:07:56',10,'S'  ]],
+]},
+};
+const COMP={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,
+            S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5};
+const hms2s=s=>{ const p=s.split(':').map(Number); return p[0]*3600+p[1]*60+p[2]; };
+
+/* ============ i18n ============ */
+const T={
+he:{ dir:'rtl', lang:'he',
+  title:'מעבר אמיתי מעל תל אביב — הדמיה והקלטה',
+  sub:'בחרו מעבר אמיתי של תחנת החלל הבינלאומית או תחנת החלל הסינית טיאנגונג מעל תל אביב — כל השורות בטבלה הן תחזיות אמיתיות מאתר Heavens-Above — צפו בהדמיה של המעבר כפי שייראה מהקרקע, והקליטו אותה לקובץ וידאו עם התאריך והשעה על המסך.',
+  langBtn:'🌐 English', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+  h2Pick:'① בחרו מעבר אמיתי',
+  srcLine:'רשימת המעברים הנראים מעל תל אביב, 19–28 ביולי 2026 — נתונים אמיתיים מאתר <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a> (השעות בשעון ישראל).',
+  tabTG:'🇨🇳 טיאנגונג',
+  th:['תאריך','שעת התחלה','בהירות','גובה מרבי','מסלול','סיום'],
+  endShadow:'נעלמת בצל 🌑', endHorizon:'שוקעת באופק',
+  pickNote:'ההדגשה הכתומה = המעבר הטוב ביותר של כל תחנה (הבהיר והגבוה ביותר). התחזיות מאבדות דיוק אחרי שבועות — לתחזית עדכנית לכל מקום ומועד היכנסו ל־Heavens-Above. ההסבר המלא למה לוויין נראה ונעלם — <a href="satellite-viewing.html">בעמוד צפייה בלוויינים</a>.',
+  h2Sim:'② ההדמיה — ואפשר גם להקליט',
+  spdLbl:'מהירות',
+  recStart:'⏺ הקלטה לווידאו', recStop:'⏹ עצירת הקלטה',
+  recNote:'⏺ מתחיל את המעבר מההתחלה ומקליט את הקנבס לקובץ WebM (התאריך והשעה מוטבעים בווידאו). ההקלטה נעצרת לבד בסוף המעבר והקובץ יורד אוטומטית. להקלטה בקצב אמיתי בחרו מהירות ×1.',
+  simNote:'השמיים, הדמדומים והכוכבים מחושבים לתאריך ולשעה האמיתיים של המעבר; הנתיב משוחזר משלוש נקודות העיגון של Heavens-Above (התחלה, שיא, סיום). כשהמעבר מסתיים גבוה בשמיים — התחנה נכנסת לצל כדור הארץ: היא מחווירה, מאדימה ונעלמת.',
+  dow:['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'],
+  satNames:{iss:'תחנת החלל הבינלאומית (ISS)', tg:'תחנת החלל טיאנגונג'},
+  satShort:{iss:'ISS', tg:'טיאנגונג'},
+  magLbl:'בהירות', altLbl:'גובה', shadowCap:'נכנסת לצל כדור הארץ!',
+  goneCap:'נעלמה — ממשיכה במסלולה בחושך', horizonCap:'שקעה מתחת לאופק',
+  waitCap:'עוד רגע זורחת...',
+  dirsFull:{0:'צפון',45:'צפ׳-מז׳',90:'מזרח',135:'דר׳-מז׳',180:'דרום',225:'דר׳-מע׳',270:'מערב',315:'צפ׳-מע׳'},
+  telAviv:'תל אביב',
+  attr:'הבט נא השמיימה — גדי איידלהייט', foot:'github.com/gadieid/lookTowardHeaven',
+},
+en:{ dir:'ltr', lang:'en',
+  title:'A Real Pass over Tel Aviv — Simulate & Record',
+  sub:'Pick a real pass of the International Space Station or China\'s Tiangong over Tel Aviv — every row in the table is a genuine Heavens-Above prediction — watch a ground-view simulation of the pass, and record it to a video file with the date and time stamped on screen.',
+  langBtn:'🌐 עברית', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+  h2Pick:'① Pick a real pass',
+  srcLine:'Visible passes over Tel Aviv, 19–28 July 2026 — real data from <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a> (times are Israel clock).',
+  tabTG:'🇨🇳 Tiangong',
+  th:['Date','Start time','Mag','Max alt','Track','End'],
+  endShadow:'vanishes in shadow 🌑', endHorizon:'sets at horizon',
+  pickNote:'Orange highlight = the best pass of each station (brightest & highest). Predictions lose accuracy after weeks — for fresh forecasts for any place and date, use Heavens-Above. The full story of why satellites appear and vanish is on the <a href="satellite-viewing.html">satellite-viewing page</a>.',
+  h2Sim:'② The simulation — and you can record it',
+  spdLbl:'Speed',
+  recStart:'⏺ Record video', recStop:'⏹ Stop recording',
+  recNote:'⏺ restarts the pass and records the canvas to a WebM file (date & time are burned into the video). Recording stops by itself at the end of the pass and the file downloads automatically. For a real-time recording choose ×1 speed.',
+  simNote:'Sky, twilight and stars are computed for the real date and time of the pass; the track is reconstructed from the three Heavens-Above anchor points (start, peak, end). When a pass ends high in the sky, the station enters Earth\'s shadow: it pales, reddens and disappears.',
+  dow:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  satNames:{iss:'International Space Station (ISS)', tg:'Tiangong space station'},
+  satShort:{iss:'ISS', tg:'Tiangong'},
+  magLbl:'mag', altLbl:'alt', shadowCap:'entering Earth\'s shadow!',
+  goneCap:'gone — coasting on in darkness', horizonCap:'set below the horizon',
+  waitCap:'rising any moment...',
+  dirsFull:{0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'},
+  telAviv:'Tel Aviv',
+  attr:'Look Toward Heaven — Gadi Eidelheit', foot:'github.com/gadieid/lookTowardHeaven',
+},
+};
+let lang='he';
+
+/* ============ fitCanvasDPR ============ */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+const cv=byId('cv');
+function fitAll(){
+  fitCanvasDPR(cv);
+  if((+cv.dataset.lw)<560){                          // narrow: taller panorama
+    const dpr=window.devicePixelRatio||1, lw=+cv.dataset.lw, lh=Math.round(lw*0.9);
+    cv.dataset.lh=lh; cv.height=lh*dpr;
+    cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+window.addEventListener('resize',fitAll);
+
+/* ============ sun position for the real date & time ============ */
+function sunAltAz(dateStr,tUT){
+  const [Y,Mo,D]=dateStr.split('-').map(Number);
+  const n=(Date.UTC(Y,Mo-1,D)+tUT*1000)/86400000+2440587.5-2451545.0;
+  const L=(280.46+0.9856474*n)%360, g=((357.528+0.9856003*n)%360)*D2R;
+  const lam=(L+1.915*Math.sin(g)+0.02*Math.sin(2*g))*D2R, eps=23.439*D2R;
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));
+  const dec=Math.asin(Math.sin(eps)*Math.sin(lam));
+  const GMST=(280.46061837+360.98564736629*n)%360;
+  const H=((GMST+LON)*D2R-ra);
+  const phi=LAT*D2R;
+  const alt=Math.asin(Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(H))*R2D;
+  const az=(180+Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))*R2D+360)%360;
+  return {alt,az};
+}
+
+/* ============ pass reconstruction from the Heavens-Above anchors ============
+   The start and highest-point anchors are converted to geocentric positions
+   (their range follows from alt + orbit height); two positions + Earth's centre
+   define the orbit circle EXACTLY, and a circular orbit sweeps it at a constant
+   rate — so the track passes through both anchors at their listed times. This
+   also handles shadow-cut passes, where the listed "highest point" is really the
+   shadow-entry point on the ascending arc, not the orbital culmination.       */
+function buildPass(satKey,row){
+  const h=CAT[satKey].h, r=RE+h;
+  const [date,mag,S,M,E]=row;
+  const tS=hms2s(S[0]), tM=hms2s(M[0]), tE=hms2s(E[0]);
+  const nrm=v=>{ const n=Math.hypot(v[0],v[1],v[2]); return [v[0]/n,v[1]/n,v[2]/n]; };
+  const anchor=(alt,azC)=>{                          // geocentric unit vector of an anchor
+    const al=alt*D2R, az=COMP[azC]*D2R;
+    const d=[Math.cos(al)*Math.sin(az),Math.cos(al)*Math.cos(az),Math.sin(al)];
+    const od=RE*Math.sin(al);                        // O·d with O=(0,0,RE)
+    const rng=-od+Math.sqrt(od*od+r*r-RE*RE);
+    return nrm([rng*d[0], rng*d[1], RE+rng*d[2]]);
+  };
+  const u1=anchor(S[1],S[2]), u2=anchor(M[1],M[2]);
+  const d12=u1[0]*u2[0]+u1[1]*u2[1]+u1[2]*u2[2];
+  const w=nrm([u2[0]-d12*u1[0], u2[1]-d12*u1[1], u2[2]-d12*u1[2]]);  // in-plane ⊥, toward u2
+  const dAng=Math.acos(clamp(d12,-1,1));
+  const ne=tM>tS ? dAng/(tM-tS) : 0.0011;            // constant angular rate (circular orbit)
+  const state=t=>{
+    const a=ne*(t-tS), ca=Math.cos(a), sa=Math.sin(a);
+    const Sx=r*(u1[0]*ca+w[0]*sa), Sy=r*(u1[1]*ca+w[1]*sa), Sz=r*(u1[2]*ca+w[2]*sa);
+    const vx=Sx, vy=Sy, vz=Sz-RE;
+    return { alt:Math.atan2(vz,Math.hypot(vx,vy))*R2D,
+             az:(Math.atan2(vx,vy)*R2D+360)%360,
+             rng:Math.hypot(vx,vy,vz) };
+  };
+  /* shadow pass? Heavens-Above truncates at 10°: a higher end (or end at peak) = shadow entry */
+  const shadow=(E[1]>11.5)||(tE===tM);
+  /* animation window: from just below the horizon to (shadow entry | below horizon) */
+  const tAtAlt=(target,dir)=>{                       // bisect time where alt hits target
+    let a=0, b=dir*900;                              // search up to 15 min out
+    for(let i=0;i<60;i++){ const mid=(a+b)/2;
+      (state(tS+mid).alt>target)?a=mid:b=mid; }
+    return tS+(a+b)/2;
+  };
+  const t0=tAtAlt(1,-1);
+  const t1=shadow ? tE+10 : tAtAlt(3,+1)+6;
+  /* view window: sample the whole track, unwrap azimuths */
+  let azs=[], alts=[];
+  for(let t=t0;t<=t1;t+=2){ const st=state(t); azs.push(st.az); alts.push(st.alt); }
+  let un=[azs[0]];
+  for(let i=1;i<azs.length;i++){
+    let d=azs[i]-azs[i-1]; if(d>180)d-=360; if(d<-180)d+=360;
+    un.push(un[i-1]+d);
+  }
+  const azLo=Math.min(...un)-16, azHi=Math.max(...un)+16;
+  const rngMin=state(tM).rng;
+  return { date, mag, satKey, state, t0, t1, tS, tM, tE, shadow,
+           azLo, azHi, azRef:azs[0], unRef:un[0], rngMin,
+           altTop:Math.max(Math.max(...alts)*1.25, 30) };
+}
+/* continuous (unwrapped) azimuth for the view mapping */
+function unwrapAz(P,az){
+  let d=az-P.azRef; if(d>180)d-=360; if(d<-180)d+=360;
+  return P.unRef+d;
+}
+
+/* ============ state ============ */
+let satKey='iss', passIdx=8, P=null;                 // default: the best ISS pass (26 Jul, −3.7)
+let simT=0, paused=false, speed=5, lastTS=null;
+const BEST={iss:8, tg:4};                            // per-catalog best pass index
+function selSat(k){
+  satKey=k; passIdx=BEST[k];
+  byId('tabISS').classList.toggle('off',k!=='iss');
+  byId('tabTG').classList.toggle('off',k!=='tg');
+  loadPass();
+  renderTable();
+}
+function selPass(i){ passIdx=i; loadPass(); renderTable(); }
+function loadPass(){
+  P=buildPass(satKey, CAT[satKey].list[passIdx]);
+  simT=P.t0; paused=false; byId('playBtn').textContent='⏸';
+}
+function togglePlay(){ paused=!paused; byId('playBtn').textContent=paused?'▶':'⏸'; }
+function restartPass(){ simT=P.t0; paused=false; byId('playBtn').textContent='⏸'; }
+function onScrub(v){ simT=P.t0+(P.t1-P.t0)*v/1000; }
+
+/* ============ recording (canvas → WebM) ============ */
+let rec=null, recChunks=[], recording=false;
+function bestMime(){
+  for(const m of ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+function toggleRec(){ recording?stopRec():startRec(); }
+function startRec(){
+  if(!window.MediaRecorder){ return; }
+  restartPass();
+  const stream=cv.captureStream(30);
+  rec=new MediaRecorder(stream,{mimeType:bestMime(),videoBitsPerSecond:8e6});
+  recChunks=[];
+  rec.ondataavailable=e=>{ if(e.data.size) recChunks.push(e.data); };
+  rec.onstop=()=>{
+    const blob=new Blob(recChunks,{type:'video/webm'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='pass-'+CAT[satKey].name+'-'+P.date+'.webm';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  };
+  rec.start();
+  recording=true;
+  byId('recBtn').textContent=T[lang].recStop;
+  byId('recBtn').classList.add('on');
+}
+function stopRec(){
+  if(rec&&rec.state!=='inactive') rec.stop();
+  recording=false;
+  byId('recBtn').textContent=T[lang].recStart;
+  byId('recBtn').classList.remove('on');
+}
+
+/* ============ drawing ============ */
+const STARS=(()=>{ let a=333, o=[];
+  const rnd=()=>{ a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1|a);
+    x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; };
+  for(let i=0;i<300;i++) o.push({az:rnd()*360, alt:Math.asin(rnd())*R2D,
+    r:0.5+rnd()*1.2, b:0.3+rnd()*0.65, ph:rnd()*7});
+  return o; })();
+const BLDG=(()=>{ let a=51, o=[];                    // seeded skyline blocks
+  const rnd=()=>{ a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1|a);
+    x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; };
+  let x=0;
+  while(x<1.05){ const w=0.02+rnd()*0.055, hh=0.25+rnd()*0.75;
+    o.push({x,w,h:hh,tw:rnd()<0.18}); x+=w+0.004+rnd()*0.012; }
+  return o; })();
+const fmtHMS=s=>{ s=Math.floor(s)%86400;
+  return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+
+function draw(){
+  const c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/1080;
+  c.clearRect(0,0,W,H);
+  const t=T[lang];
+  const sun=sunAltAz(P.date,simT);
+  const darkF=smooth(3,11,-sun.alt);
+  const horY=H*0.86, topPad=Math.max(64,74*k);
+  const X=azU=>W*(azU-P.azLo)/(P.azHi-P.azLo);      // panorama: azimuth increases to the RIGHT
+                                                    // (turning right = increasing az, any language)
+  const Y=alt=>horY-clamp(alt,0,P.altTop)/P.altTop*(horY-topPad);
+  /* sky */
+  const top=[8+92*(1-darkF), 12+120*(1-darkF), 26+158*(1-darkF)];
+  const g=c.createLinearGradient(0,0,0,horY);
+  g.addColorStop(0,'rgb('+top.map(Math.round).join(',')+')');
+  g.addColorStop(1,'rgb('+top.map(x=>Math.round(x*0.55+26)).join(',')+')');
+  c.fillStyle=g; c.fillRect(0,0,W,horY);
+  /* twilight glow toward the sun azimuth */
+  const sunU=unwrapAz(P,sun.az);
+  let gx=X(clamp(sunU,P.azLo-40,P.azHi+40));
+  const glow=c.createRadialGradient(gx,horY,0,gx,horY,W*0.55);
+  glow.addColorStop(0,'rgba(255,158,88,'+(0.5*(1-darkF)+0.10)+')');
+  glow.addColorStop(1,'rgba(255,158,88,0)');
+  c.fillStyle=glow; c.fillRect(0,0,W,horY);
+  /* stars */
+  STARS.forEach(s=>{
+    const a=s.b*darkF*(0.8+0.2*Math.sin(simT*2+s.ph));
+    if(a<0.03) return;
+    const u=unwrapAz(P,s.az);
+    if(u<P.azLo||u>P.azHi||s.alt>P.altTop) return;
+    c.fillStyle='rgba(228,234,252,'+a.toFixed(2)+')';
+    c.beginPath(); c.arc(X(u),Y(s.alt),s.r*k,0,7); c.fill();
+  });
+  /* ---- the satellite: trail + dot ---- */
+  const stNow=P.state(simT);
+  const inShadowNow=P.shadow&&simT>=P.tE;
+  const fade=P.shadow?clamp((P.tE-simT)/8,0,1):1;    // 8 s fade into the shadow
+  const horFade=smooth(-1,4,stNow.alt);
+  const lit=fade*horFade;
+  if(lit>0.02&&simT>P.t0){
+    c.save(); c.globalCompositeOperation='lighter';
+    for(let db=14;db>=0;db-=0.5){                    // deterministic trail, 14 s back
+      const tt=simT-db; if(tt<P.t0) continue;
+      const st=P.state(tt);
+      if(st.alt<0) continue;
+      const a=(1-db/14)*0.30*lit;
+      c.fillStyle='rgba(200,225,255,'+a.toFixed(3)+')';
+      c.beginPath(); c.arc(X(unwrapAz(P,st.az)),Y(st.alt),1.5*k,0,7); c.fill();
+    }
+    const x=X(unwrapAz(P,stNow.az)), y=Y(stNow.alt);
+    const mag=P.mag+5*Math.log10(stNow.rng/P.rngMin);
+    const rr=clamp(7-(mag+4)*1.1,3,8)*k;
+    const warm=1-fade;
+    const gg=c.createRadialGradient(x,y,0,x,y,rr*2.6);
+    gg.addColorStop(0,'rgba(255,'+Math.round(250-95*warm)+','+Math.round(236-150*warm)+','+(0.95*lit)+')');
+    gg.addColorStop(0.4,'rgba(255,'+Math.round(242-105*warm)+','+Math.round(214-160*warm)+','+(0.5*lit)+')');
+    gg.addColorStop(1,'rgba(255,225,190,0)');
+    c.fillStyle=gg; c.beginPath(); c.arc(x,y,rr*2.6,0,7); c.fill();
+    c.fillStyle='rgba(255,255,252,'+(0.96*lit)+')';
+    c.beginPath(); c.arc(x,y,rr*0.55,0,7); c.fill();
+    c.restore();
+    /* name tag + live mag/alt */
+    c.font='600 '+Math.max(15,16*k)+'px sans-serif'; c.textAlign='center';
+    c.fillStyle='rgba(215,230,255,'+(0.9*lit)+')';
+    c.fillText(t.satShort[satKey], x, y-16*k);
+    c.font=Math.max(14,14.5*k)+'px sans-serif';
+    c.fillStyle='rgba(180,200,235,'+(0.8*lit)+')';
+    c.fillText(t.magLbl+' ‎'+mag.toFixed(1)+' · '+t.altLbl+' '+Math.max(0,Math.round(stNow.alt))+'°', x, y+24*k);
+  }
+  /* ---- captions for the key moments ---- */
+  const cap=(txt,col)=>{
+    c.font='700 '+Math.max(17,24*k)+'px sans-serif'; c.textAlign='center';
+    c.fillStyle=col;
+    c.fillText(txt, W/2, horY-Math.max(20,26*k));
+  };
+  if(simT<P.tS-4) cap(t.waitCap,'rgba(200,215,245,0.75)');
+  else if(P.shadow&&simT>P.tE-6&&simT<P.tE+1) cap(t.shadowCap,'rgba(255,170,120,0.95)');
+  else if(P.shadow&&simT>=P.tE+1) cap(t.goneCap,'rgba(170,185,215,0.8)');
+  else if(!P.shadow&&stNow.alt<2&&simT>P.tM) cap(t.horizonCap,'rgba(170,185,215,0.8)');
+  /* ---- ground: sea-dark strip + Tel Aviv skyline ---- */
+  const gg2=c.createLinearGradient(0,horY,0,H);
+  gg2.addColorStop(0,'#0a0e14'); gg2.addColorStop(1,'#05070b');
+  c.fillStyle=gg2; c.fillRect(0,horY,W,H-horY);
+  c.fillStyle='rgba(16,22,32,1)';
+  BLDG.forEach(b=>{
+    const bh=(H-horY)*0.78*b.h;
+    c.fillRect(b.x*W, horY-bh*0.32, b.w*W, bh*0.32+ (H-horY));
+    if(b.tw){ c.fillRect((b.x+b.w*0.4)*W, horY-bh*0.32-12*k, b.w*W*0.2, 12*k); }
+  });
+  /* a few lit windows */
+  c.fillStyle='rgba(255,214,140,'+(0.25+0.35*darkF)+')';
+  BLDG.forEach((b,i)=>{ if(i%3) return;
+    const bh=(H-horY)*0.78*b.h;
+    for(let w=0;w<2;w++)
+      c.fillRect((b.x+0.2*b.w+w*0.4*b.w)*W, horY-bh*0.24+((i*7)%3)*5*k, 2.2*k, 2.2*k);
+  });
+  c.strokeStyle='rgba(150,165,190,0.5)'; c.lineWidth=1.2*k;
+  c.beginPath(); c.moveTo(0,horY); c.lineTo(W,horY); c.stroke();
+  /* compass ticks along the horizon */
+  c.font='600 '+Math.max(15,15.5*k)+'px sans-serif'; c.textAlign='center';
+  for(let a=Math.ceil(P.azLo/22.5)*22.5; a<=P.azHi; a+=22.5){
+    const azn=((a%360)+360)%360, x=X(a);
+    c.strokeStyle='rgba(200,212,235,0.6)';
+    c.beginPath(); c.moveTo(x,horY); c.lineTo(x,horY+7*k); c.stroke();
+    const lbl=t.dirsFull[azn];
+    if(lbl){ c.fillStyle='rgba(205,218,242,0.85)'; c.fillText(lbl, x, horY+Math.max(20,24*k)); }
+  }
+  /* ---- header plate: DATE + TIME, always on (burned into recordings) ---- */
+  const [Yr,Mo,Dd]=P.date.split('-').map(Number);
+  const dow=t.dow[new Date(Date.UTC(Yr,Mo-1,Dd)).getUTCDay()];
+  const localT=simT+TZOFF*3600;
+  c.fillStyle='rgba(4,6,10,0.62)';
+  c.fillRect(0,0,W,Math.max(58,66*k));
+  c.textAlign='center';
+  c.font='700 '+Math.max(20,27*k)+'px ui-monospace,Consolas,monospace';
+  c.fillStyle='rgba(240,246,255,0.97)';
+  c.fillText(fmtHMS(localT), W/2, Math.max(26,30*k));
+  c.font='600 '+Math.max(14,16.5*k)+'px sans-serif';
+  c.fillStyle='rgba(200,214,240,0.92)';
+  c.fillText(dow+' · '+Dd+'.'+Mo+'.'+Yr+' · '+t.telAviv, W/2, Math.max(48,54*k));
+  /* satellite + catalog mag, in the header corners */
+  c.font='600 '+Math.max(14,16*k)+'px sans-serif';
+  c.textAlign=(lang==='he')?'right':'left';
+  c.fillStyle='rgba(215,228,250,0.9)';
+  c.fillText(t.satNames[satKey], (lang==='he')?W-12*k:12*k, Math.max(26,30*k));
+  c.textAlign=(lang==='he')?'left':'right';
+  c.fillText(t.magLbl+' ‎'+P.mag.toFixed(1), (lang==='he')?12*k:W-12*k, Math.max(26,30*k));
+  /* progress bar (hidden while recording — keeps the video clean) */
+  if(!recording){
+    const pb=H-5*k;
+    c.fillStyle='rgba(255,255,255,0.15)'; c.fillRect(0,pb,W,3*k);
+    c.fillStyle='rgba(255,215,120,0.85)';
+    c.fillRect(0,pb,W*(simT-P.t0)/(P.t1-P.t0),3*k);
+  }
+}
+
+/* ============ pass table ============ */
+function renderTable(){
+  const t=T[lang], list=CAT[satKey].list;
+  let html='<thead><tr>'+t.th.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>';
+  list.forEach((row,i)=>{
+    const [date,mag,S,M,E]=row;
+    const [Yr,Mo,Dd]=date.split('-').map(Number);
+    const dow=t.dow[new Date(Date.UTC(Yr,Mo-1,Dd)).getUTCDay()];
+    const shadow=(E[1]>11.5)||(hms2s(E[0])===hms2s(M[0]));
+    const best=i===BEST[satKey];
+    html+='<tr class="'+(i===passIdx?'sel':'')+'" onclick="selPass('+i+')"'+
+      (best?' style="color:var(--accent2);font-weight:700;"':'')+'>'+
+      '<td>'+dow+' '+Dd+'.'+Mo+'</td>'+
+      '<td>‎'+fmtHMS(hms2s(S[0])+TZOFF*3600).slice(0,5)+'</td>'+
+      '<td>‎'+mag.toFixed(1)+'</td>'+
+      '<td>'+M[1]+'°</td>'+
+      '<td>'+S[2]+(lang==='he'?' ← ':' → ')+E[2]+'</td>'+
+      '<td>'+(shadow?t.endShadow:t.endHorizon)+'</td></tr>';
+  });
+  byId('passTbl').innerHTML=html+'</tbody>';
+}
+
+/* ============ loop ============ */
+function loop(ts){
+  if(lastTS!==null&&!paused){
+    simT+=(ts-lastTS)/1000*speed;
+    if(simT>=P.t1){
+      simT=P.t1; paused=true; byId('playBtn').textContent='▶';
+      if(recording) stopRec();
+    }
+    byId('scrub').value=(simT-P.t0)/(P.t1-P.t0)*1000;
+  }
+  lastTS=ts;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ============ language & theme ============ */
+function applyLang(l){
+  lang=l; const t=T[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
+  byId('langBtn').textContent=t.langBtn;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  byId('h2Pick').textContent=t.h2Pick;
+  byId('srcLine').innerHTML=t.srcLine;
+  byId('tabTG').textContent=t.tabTG;
+  byId('pickNote').innerHTML=t.pickNote;
+  byId('h2Sim').textContent=t.h2Sim;
+  byId('spdLbl').textContent=t.spdLbl;
+  byId('recBtn').textContent=recording?t.recStop:t.recStart;
+  byId('recNote').textContent=t.recNote;
+  byId('simNote').textContent=t.simNote;
+  byId('attrText').textContent=t.attr;
+  byId('footLink').textContent=t.foot;
+  renderTable();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T[lang].themeDark:T[lang].themeLight;
+}
+
+/* ============ init ============ */
+fitAll();
+loadPass();
+applyLang('he');
+if(!window.MediaRecorder) byId('recBtn').disabled=true;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
