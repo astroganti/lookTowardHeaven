@@ -82,11 +82,22 @@ A companion page with a completely different look: a **ground-view horizon panor
   is not used in the fit, is reproduced to ≲0.1° — and the sky, twilight glow and
   star visibility are computed from the true Sun position for each pass's date and
   time.
-- **The scene:** auto-fitted horizon panorama (azimuth increases to the right, as in
-  reality) with a Tel Aviv skyline silhouette, compass labels, the station as a
-  glowing dot with a fading trail and a live magnitude/altitude tag, captions at the
-  key moments ("entering Earth's shadow!"), and a **large date + running clock
-  (Israel time) burned into the top of the canvas** at all times.
+- **Two views**, switchable at any time (both record):
+  - **🌆 Horizon panorama** — the whole track at once: auto-fitted azimuth window
+    (azimuth increases to the right, as in reality), Tel Aviv skyline silhouette,
+    compass labels, the station as a glowing dot with a fading trail and a live
+    magnitude/altitude tag, captions at the key moments ("entering Earth's
+    shadow!").
+  - **🔭 Follow view** — a camera that tracks the station like your head would:
+    only part of the sky is visible (stereographic projection limited to a
+    human-like ~50° cone), so the **horizon curves** — the dome feel survives —
+    and shifts down as the station climbs, while the live tag adds the changing
+    **range in km**. On a high pass the horizon leaves the frame entirely and a
+    label takes over: "**the ISS/Tiangong is almost overhead — tip your head right
+    back!**". The camera aims slightly below the station so the horizon stays in
+    frame as long as physically sensible.
+  - In both views a **large date + running clock (Israel time) is burned into the
+    top of the canvas** at all times.
 - **Recording:** ⏺ restarts the pass and records the canvas via
   `captureStream()` + `MediaRecorder` to a WebM file
   (`pass-ISS-2026-07-26.webm` etc.); recording auto-stops at the end of the pass and
