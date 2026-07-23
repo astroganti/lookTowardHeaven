@@ -599,9 +599,12 @@ function syncFrame(){
 }
 
 /* ============================ recompute ============================ */
-function recompute(refit){
+function recompute(refit, keepTime){
   paceKmh=parseFloat(byId('paceIn').value);
   byId('paceVal').textContent=paceKmh.toFixed(1)+T[lang].paceUnit;
+  // any scenario change (location/date/pace) returns to "think mode": back to
+  // sunrise with the answer hidden. keepTime is only set by a language toggle.
+  if(!keepTime){ tFrac=0; playing=false; byId('playBtn').textContent=T[lang].playBtn; }
   PATH=computePath();
   if(refit && map && PATH.polar!=='night'){ map.setView([lat,lon],11); }
   drawMap();
@@ -630,7 +633,7 @@ function applyLang(){
   byId('explBox').innerHTML=EXPL[lang];
   byId('tryBody').innerHTML=TRY[lang];
   fillPresets(); fillDatePresets();
-  recompute();
+  recompute(false, true);   // language toggle keeps the current time/reveal state
 }
 function toggleLang(){ lang=lang==='he'?'en':'he'; applyLang(); }
 function toggleTheme(){
