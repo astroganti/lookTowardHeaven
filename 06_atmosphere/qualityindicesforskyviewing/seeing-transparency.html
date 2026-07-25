@@ -39,6 +39,16 @@ nav.jump a{
 section{
   background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.9rem;
   padding: .9rem 1.1rem; margin:0 0 1.1rem; max-width:76rem;
+  scroll-margin-top:10rem;              /* jump-nav must clear the sticky control bar */
+}
+/* ONE canonical set of controls for the whole page. Sections ① and ② used to carry a
+   duplicate pair each, silently synced, with nothing to say they were the same control;
+   sticking this bar to the top keeps it reachable from both instead. */
+.ctrlbar{
+  position:sticky; top:0; z-index:20; max-width:76rem;
+  background:var(--bg); border-bottom:1px solid var(--sec-bdr);
+  padding:.45rem 0 .5rem; margin:0 0 .9rem;
+  display:flex; flex-direction:column; gap:.25rem;
 }
 .cw{ width:100%; }
 canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
@@ -78,6 +88,23 @@ footer a{ color:var(--accent); }
   body{ padding:.75rem; }
   .sub{ max-width:none; }
   section{ padding:.7rem .7rem; }
+  /* Four full cards in one column push the eyepieces a whole screen down, which is the
+     very problem moving them here was meant to solve. Compact to a 2×2 grid and show
+     the prose only for the scenario currently loaded. */
+  .cards{ grid-template-columns:repeat(2,1fr); gap:.5rem; }
+  .card{ padding:.45rem .55rem; }
+  .card .ic{ font-size:1.35rem; }
+  .card h3{ font-size:1.05rem; }
+  .card p, .card .obs{ display:none; }
+  .card.active p, .card.active .obs{ display:block; }
+  /* a sticky bar must not eat a third of a phone screen: label + slider + short readout
+     on one line each (still wrap-safe), and a tighter verdict chip */
+  .ctrlbar{ padding:.35rem 0 .4rem; gap:.15rem; }
+  .ctrlbar .row{ gap:.4rem; }
+  .ctrlbar .row label{ flex:0 0 auto; white-space:nowrap; }
+  .ctrlbar input[type=range]{ flex:1 1 40px; max-width:none; }
+  .ctrlbar .ro{ flex:0 0 auto; white-space:nowrap; }
+  .ctrlbar .chip{ margin:.15rem 0 0; padding:.25rem .55rem; line-height:1.35; }
 }
 </style>
 </head>
@@ -98,39 +125,30 @@ footer a{ color:var(--accent); }
   <a href="#secScales" id="nav4"></a>
 </nav>
 
-<section id="secEye">
-  <h2 id="h2Eye"></h2>
-  <div class="ctrl">
-    <div class="row">
-      <label id="seeLbl1"></label>
-      <input type="range" id="seeR1" min="0" max="100" value="25">
-      <span class="ro" id="seeRO1"></span>
-    </div>
-    <div class="row">
-      <label id="trLbl1"></label>
-      <input type="range" id="trR1" min="0" max="100" value="20">
-      <span class="ro" id="trRO1"></span>
-    </div>
+<div class="ctrlbar">
+  <div class="row">
+    <label id="seeLbl1"></label>
+    <input type="range" id="seeR1" min="0" max="100" value="82">
+    <span class="ro" id="seeRO1"></span>
+  </div>
+  <div class="row">
+    <label id="trLbl1"></label>
+    <input type="range" id="trR1" min="0" max="100" value="6">
+    <span class="ro" id="trRO1"></span>
   </div>
   <div class="chip" id="nightVerdict"></div>
+</div>
+
+<section id="secEye">
+  <h2 id="h2Eye"></h2>
+  <p class="note" id="nightsIntro"></p>
+  <div class="cards" id="cards"></div>
   <div class="cw"><canvas id="cvEye" width="960" height="430"></canvas></div>
   <p class="note" id="eyeNote"></p>
 </section>
 
 <section id="secWhy">
   <h2 id="h2Why"></h2>
-  <div class="ctrl">
-    <div class="row">
-      <label id="seeLbl2"></label>
-      <input type="range" id="seeR2" min="0" max="100" value="25">
-      <span class="ro" id="seeRO2"></span>
-    </div>
-    <div class="row">
-      <label id="trLbl2"></label>
-      <input type="range" id="trR2" min="0" max="100" value="20">
-      <span class="ro" id="trRO2"></span>
-    </div>
-  </div>
   <div class="cw"><canvas id="cvWhy" width="960" height="450"></canvas></div>
   <div class="explain">
     <p id="turbNote"></p>
@@ -140,9 +158,6 @@ footer a{ color:var(--accent); }
 
 <section id="secNights">
   <h2 id="h2Nights"></h2>
-  <p class="note" id="nightsIntro"></p>
-  <div class="cards" id="cards"></div>
-  <h2 id="tblTitle" style="font-size:1.25rem;"></h2>
   <div class="tblwrap"><table id="obsTable"></table></div>
 </section>
 
@@ -172,12 +187,14 @@ he: {
   title:'ראייה ושקיפות — שני מדדים לאיכות השמיים',
   sub:'למה לילה מצוין לכוכבי לכת יכול להיות גרוע לגלקסיות — ולהפך? שני מדדים נפרדים, שאינם תלויים זה בזה, קובעים מה יֵראה הלילה: מדד הראייה (Seeing) — כמה האוויר יציב ושקט, ומדד השקיפות (Transparency) — כמה האוויר צלול ונקי.',
   langBtn:'🌐 English', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
-  nav1:'① בעינית', nav2:'② מה קורה באוויר', nav3:'③ איזה לילה זה?', nav4:'④ הסולמות',
+  nav1:'① בעינית', nav2:'② מה קורה באוויר', nav3:'③ מה לצפות', nav4:'④ הסולמות',
   h2Eye:'① שלוש עיניות, שני מחוונים',
   eyeNote:'הזיזו כל מחוון בנפרד ושימו לב: הראייה הורסת את צדק ואת הכוכב הכפול אך כמעט לא נוגעת בגלקסיה; השקיפות מוחקת את הגלקסיה ומעמעמת — אך בקושי מטשטשת — את העצמים הבהירים. (תצוגת העיניות נשארת כהה גם במצב הדפסה — כך נראה שדה הראייה בלילה.)',
   seeLbl:'ראייה (יציבות)', trLbl:'שקיפות (צלילות)',
   seeRO:(s,a)=>`‎${s.toFixed(1)}″ · אנטוניאדי ${a}`,
   trRO:(lm,f)=>`בהירות גבולית ‎${lm.toFixed(1)} · מגיע ‎${Math.round(f*100)}% מהאור`,
+  seeROs:(s,a)=>`‎${s.toFixed(1)}″ · ${a}`,
+  trROs:(lm,f)=>`‎${lm.toFixed(1)} · ‎${Math.round(f*100)}%`,
   nameDbl:'כוכב כפול (מרחק ‎2.5″)', nameJup:'צדק (‎44″)', nameGal:'גלקסיה עמומה',
   vDbl:['מופרדים יפה — שתי נקודות','נוגעים זה בזה','כתם רוטט אחד'],
   vJup:['רצועות חדות והכתם האדום!','רק הרצועות הראשיות','דיסקה רותחת, בלי פרטים'],
@@ -192,7 +209,7 @@ he: {
   turbNote:'ראייה גרועה איננה אוויר מלוכלך — האוויר יכול להיות צלול לגמרי. תאי אוויר בטמפרטורות שונות זורמים מעל הטלסקופ, וכל תא שובר את האור מעט אחרת; קרן האור "נשברת" שוב ושוב בדרכה למטה, ותמונת הכוכב רוקדת ומיטשטשת עשרות פעמים בשנייה. לכן כוכבים מנצנצים — וככל שהנצנוץ בעין חזק יותר, הראייה גרועה יותר.',
   aeroNote:'שקיפות גרועה איננה עיוות — האוויר יכול להיות יציב לחלוטין. אבק, אובך, לחות ואירוסולים פשוט מפזרים חלק מהאור הצידה לפני שהוא מגיע לעין. עצמים בהירים רק מתעממים מעט, אבל אור חלש — גלקסיה, ערפילית, שביל החלב — נבלע כליל. קרוב לאופק האור עובר דרך פי כמה יותר אוויר, ושני המדדים מתדרדרים יחד.',
   h2Nights:'③ איזה לילה זה? ארבעה תרחישים',
-  nightsIntro:'לחצו על תרחיש — המחוונים יקפצו למקום, והעיניות למעלה יראו מה תראו הלילה. שימו לב: שני המדדים לרוב מנוגדים!',
+  nightsIntro:'ארבעה לילות אמיתיים — לחצו על אחד מהם, והמחוונים למעלה והעיניות שמתחת ישתנו מיד. שימו לב: שני המדדים כמעט תמיד מנוגדים זה לזה.',
   presets:[
     { icon:'🌬️', title:'אחרי חזית קרה', desc:'האוויר נשטף ונקי להפליא — אבל סוער ולא יציב (זרם סילון, רוחות).', obs:'ליל גלקסיות וערפיליות' },
     { icon:'🌫️', title:'שרב / אינברסיה יציבה', desc:'שכבת אוויר יציבה כולאת אובך ולחות: שמיים "חלביים" אך שקטים להפליא.', obs:'ליל ירח, כוכבי לכת וכפולים' },
@@ -228,12 +245,14 @@ en: {
   title:'Seeing & Transparency — two ratings of sky quality',
   sub:'Why can a superb planetary night be terrible for galaxies — and vice versa? Two separate, independent ratings decide what you will see tonight: seeing — how steady the air is, and transparency — how clear it is.',
   langBtn:'🌐 עברית', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
-  nav1:'① At the eyepiece', nav2:'② What happens in the air', nav3:'③ Which night is it?', nav4:'④ The scales',
+  nav1:'① At the eyepiece', nav2:'② What happens in the air', nav3:'③ What to observe', nav4:'④ The scales',
   h2Eye:'① Three eyepieces, two sliders',
   eyeNote:'Move each slider separately and watch: seeing wrecks Jupiter and the double star but barely touches the galaxy; transparency erases the galaxy while merely dimming — never blurring — the bright objects. (The eyepiece views stay dark even in print mode — that is what the field of view looks like at night.)',
   seeLbl:'Seeing (steadiness)', trLbl:'Transparency (clarity)',
   seeRO:(s,a)=>`${s.toFixed(1)}″ · Antoniadi ${a}`,
   trRO:(lm,f)=>`limiting magnitude ${lm.toFixed(1)} · ${Math.round(f*100)}% of the light arrives`,
+  seeROs:(s,a)=>`${s.toFixed(1)}″ · ${a}`,
+  trROs:(lm,f)=>`${lm.toFixed(1)} · ${Math.round(f*100)}%`,
   nameDbl:'Double star (2.5″ apart)', nameJup:'Jupiter (44″)', nameGal:'Faint galaxy',
   vDbl:['Cleanly split — two points','Touching','One shimmering blob'],
   vJup:['Sharp belts and the Red Spot!','Main belts only','Boiling disc, no detail'],
@@ -248,7 +267,7 @@ en: {
   turbNote:'Bad seeing is not dirty air — the air can be perfectly clear. Air cells at different temperatures stream above the telescope, each bending light slightly differently; the ray is refracted again and again on its way down, and the star image dances and blurs dozens of times a second. That is why stars twinkle — and the stronger the naked-eye twinkling, the worse the seeing.',
   aeroNote:'Bad transparency is not distortion — the air can be perfectly steady. Dust, haze, humidity and aerosols simply scatter part of the light away before it reaches your eye. Bright objects only dim a little, but faint light — a galaxy, a nebula, the Milky Way — is swallowed whole. Near the horizon the light crosses several times more air, and both ratings degrade together.',
   h2Nights:'③ Which night is it? Four scenarios',
-  nightsIntro:'Tap a scenario — the sliders jump into place and the eyepieces above show what you would see. Note how the two ratings usually oppose each other!',
+  nightsIntro:'Four real nights — tap one and the sliders above, and the eyepieces just below, change at once. Note how the two ratings almost always oppose each other.',
   presets:[
     { icon:'🌬️', title:'After a cold front', desc:'The air is washed astonishingly clean — but stormy and unsteady (jet stream, winds).', obs:'a galaxy & nebula night' },
     { icon:'🌫️', title:'Stable haze / inversion', desc:'A stable air layer traps haze and moisture: milky skies, yet wonderfully calm air.', obs:'a Moon, planets & doubles night' },
@@ -283,7 +302,10 @@ en: {
 let currentLang = 'he';
 
 /* ---------- state & physics ---------- */
-let seeingV = 25, transpV = 20;                       // slider values 0–100
+/* Opens on PRESETS[0] (cold front: clean but turbulent). The old default — 1.0″ and
+   limiting mag 6.0 — landed on "a rare night: steady AND clear", the one state in which
+   the page's whole thesis (that the two ratings oppose each other) has nothing to show. */
+let seeingV = 82, transpV = 6;                        // slider values 0–100
 const seeingAs = () => 0.5 * Math.pow(16, seeingV/100);        // 0.5–8 arcsec
 const extK     = () => 0.12 * Math.pow(10, transpV/100);       // 0.12–1.2 mag/airmass
 const limMag   = () => 6.6 - 3.0 * (transpV/100);              // 6.6–3.6
@@ -321,7 +343,7 @@ function refitTall(cv, thresh, ratio){
 }
 const cvEye = byId('cvEye'), cvWhy = byId('cvWhy');
 function fitAll(){ refitTall(cvEye, 560, 2.5); refitTall(cvWhy, 560, 2.1); }
-window.addEventListener('resize', fitAll);
+window.addEventListener('resize', () => { fitAll(); updateControls(); });
 const cssVar = v => getComputedStyle(document.body).getPropertyValue(v).trim();
 const isDark = () => document.body.classList.contains('dark');
 
@@ -709,12 +731,11 @@ function drawWhy(t){
 function updateControls(){
   const tt = T[currentLang];
   const s = seeingAs(), lm = limMag(), f = zFlux();
-  for (const sfx of ['1','2']){
-    byId('seeR'+sfx).value = seeingV;
-    byId('trR'+sfx).value = transpV;
-    byId('seeRO'+sfx).textContent = tt.seeRO(s, antoniadi(s));
-    byId('trRO'+sfx).textContent = tt.trRO(lm, f);
-  }
+  byId('seeR1').value = seeingV;
+  byId('trR1').value = transpV;
+  const nar = window.innerWidth < 721;          // sticky bar must stay short on phones
+  byId('seeRO1').textContent = (nar ? tt.seeROs : tt.seeRO)(s, antoniadi(s));
+  byId('trRO1').textContent  = (nar ? tt.trROs  : tt.trRO )(lm, f);
   const goodSee = s < 1.7, goodTr = lm > 5.7;
   byId('nightVerdict').textContent =
     goodSee && goodTr ? tt.nightBoth :
@@ -726,10 +747,8 @@ function updateControls(){
   });
 }
 function bindSliders(){
-  for (const sfx of ['1','2']){
-    byId('seeR'+sfx).addEventListener('input', e => { seeingV = +e.target.value; updateControls(); });
-    byId('trR'+sfx).addEventListener('input', e => { transpV = +e.target.value; updateControls(); });
-  }
+  byId('seeR1').addEventListener('input', e => { seeingV = +e.target.value; updateControls(); });
+  byId('trR1').addEventListener('input', e => { transpV = +e.target.value; updateControls(); });
 }
 function setPreset(i){
   seeingV = PRESETS[i].sv; transpV = PRESETS[i].tv;
@@ -774,14 +793,13 @@ function applyLang(lang){
   byId('nav3').textContent = tt.nav3; byId('nav4').textContent = tt.nav4;
   byId('h2Eye').textContent = tt.h2Eye;
   byId('eyeNote').textContent = tt.eyeNote;
-  byId('seeLbl1').textContent = tt.seeLbl; byId('seeLbl2').textContent = tt.seeLbl;
-  byId('trLbl1').textContent = tt.trLbl; byId('trLbl2').textContent = tt.trLbl;
+  byId('seeLbl1').textContent = tt.seeLbl;
+  byId('trLbl1').textContent = tt.trLbl;
   byId('h2Why').textContent = tt.h2Why;
   byId('turbNote').textContent = tt.turbNote;
   byId('aeroNote').textContent = tt.aeroNote;
-  byId('h2Nights').textContent = tt.h2Nights;
+  byId('h2Nights').textContent = tt.tblTitle;
   byId('nightsIntro').textContent = tt.nightsIntro;
-  byId('tblTitle').textContent = tt.tblTitle;
   byId('h2Scales').textContent = tt.h2Scales;
   byId('scaleSeeing').innerHTML = tt.scaleSeeing;
   byId('scaleTransp').innerHTML = tt.scaleTransp;
