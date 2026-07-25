@@ -204,6 +204,11 @@ he: {
   npRandom:'גבישים אקראיים', dpRandom:'גבישים קטנים מסתחררים בכל כיוון — ההילות העגולות 22° ו־46°',
   allChip:'הכול',
   zenith:'זנית', horizon:'אופק', sunLbl:'שמש',
+  whyPop:'הגבישים היוצרים אותה כבויים — הדליקו אותם בכרטיסיות',
+  whySdHigh:'השמש גבוהה מדי — כלבי שמש נעלמים מעל ‎61°',
+  whyCza:'קיימת רק כשהשמש נמוכה מ־‎32°',
+  whyCha:'קיימת רק כשהשמש גבוהה מ־‎58°',
+  whyPil:'צריך שמש נמוכה (מתחת ל־‎20°) וריחוף מתנדנד (מעל ‎3.5°)',
   phen:{
     h22:'הילת 22°', sd:'כלבי שמש', ta:'קשת משיקה', cza:'הקשת הצירקומזניטלית',
     pc:'המעגל הפרהלי', h46:'הילת 46°', lat:'קשתות צדדיות', cha:'הקשת הצירקומהוריזונטלית',
@@ -264,6 +269,11 @@ en: {
   npRandom:'Random crystals', dpRandom:'Small tumbling crystals in every orientation — the circular 22° and 46° halos',
   allChip:'All',
   zenith:'Zenith', horizon:'Horizon', sunLbl:'Sun',
+  whyPop:'the crystals that make it are switched off — turn them on in the cards',
+  whySdHigh:'the sun is too high — sun dogs vanish above 61°',
+  whyCza:'exists only when the sun is below 32°',
+  whyCha:'exists only when the sun is above 58°',
+  whyPil:'needs a low sun (below 20°) and wobbly drift (above 3.5°)',
   phen:{
     h22:'22° halo', sd:'Sun dogs', ta:'Tangent arc', cza:'Circumzenithal arc',
     pc:'Parhelic circle', h46:'46° halo', lat:'Lateral arcs', cha:'Circumhorizontal arc',
@@ -527,6 +537,18 @@ function sundogAz(h){
   }
   return null;
 }
+/* A point on a ring of angular radius d around the sun, at (or as close as possible to)
+   position angle pPref, but kept comfortably above the horizon: a FIXED position angle
+   dips below the horizon at low sun, which used to drop the 46° halo label for every
+   sun altitude under ~31° (and the 22° halo label under ~14°). */
+function ringAnchor(h, d, pPref, minAlt){
+  const sgn = pPref < 0 ? -1 : 1, lo = (minAlt === undefined) ? 8 : minAlt;
+  for (let p = Math.abs(pPref); p > 0; p -= 4){
+    const g = gcOffset(h, d, sgn*p);
+    if (g[0] >= lo) return g;
+  }
+  return gcOffset(h, d, 0);
+}
 function czaAlt(h){
   const sr1 = Math.cos(h*D2R)/N_MID;               // sin r1
   const cr1 = Math.sqrt(1 - sr1*sr1);
@@ -618,56 +640,105 @@ function drawSkyFrame(){
   ctx.moveTo(cx, cy - 7*k); ctx.lineTo(cx, cy + 7*k);
   ctx.stroke();
 
-  /* ---- labels ---- */
+  /* ---- labels ----
+     A label plate is ~6° tall and 20–47° wide on this dome, so a plate drawn AT the
+     phenomenon simply hides it (the circumzenithal arc used to disappear behind its own
+     name). Each label is therefore pushed off its anchor — outward toward the horizon or
+     inward toward the zenith, whichever keeps it inside the dome and clear of the labels
+     already placed — and tied back to the phenomenon with a leader line and a dot. */
   labelHits = [];
   const fpx = Math.max(15, Math.round(17*k));
   ctx.font = '700 ' + fpx + 'px "Segoe UI",Arial,sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 
-  function label(id, alt, az, dy){
-    if (!showLabels) return;
-    if (k < 0.5 && sel !== id) return;   // narrow screens: label only the selected phenomenon
-    if (alt === null || alt < 1) return;
-    let [x, y] = project(Math.min(88, alt), az, cx, cy, R);
-    y += (dy || 0)*k;
-    let txt = t().phen[id];
-    if (id === 'ta' && sunAlt > 30) txt = t().taHigh;
-    const w = ctx.measureText(txt).width + 14*k, hh = fpx + 8*k;
-    x = Math.max(w/2 + 2, Math.min(W - w/2 - 2, x));
-    y = Math.max(hh/2 + 2, Math.min(H - hh/2 - 2, y));
-    const on = sel === id;
-    ctx.fillStyle = on ? 'rgba(255,196,80,0.92)' : 'rgba(10,16,28,0.55)';
-    ctx.beginPath();
-    ctx.roundRect(x - w/2, y - hh/2, w, hh, 6*k);
-    ctx.fill();
+  const reqs = [];
+  function req(id, alt, az, dir){
+    if (alt === null || alt < 0.5) return;
+    reqs.push({ id, alt, az, dir });
+  }
+
+  function drawLbl(b){
+    const on = sel === b.id;
+    const ex = b.bx - b.dx*b.half, ey = b.by - b.dy*b.half;   // box edge facing the anchor
+    ctx.strokeStyle = on ? 'rgba(255,196,80,0.9)' : 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = Math.max(1, 1.4*k);
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(b.ax, b.ay); ctx.stroke();
+    ctx.fillStyle = on ? 'rgba(255,196,80,0.95)' : 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.arc(b.ax, b.ay, Math.max(2, 2.6*k), 0, TAU); ctx.fill();
+    ctx.fillStyle = on ? 'rgba(255,196,80,0.92)' : 'rgba(10,16,28,0.62)';
+    ctx.beginPath(); ctx.roundRect(b.bx - b.w/2, b.by - b.hh/2, b.w, b.hh, 6*k); ctx.fill();
     ctx.fillStyle = on ? '#1a1208' : 'rgba(255,255,255,0.92)';
-    ctx.fillText(txt, x, y + 1);
-    labelHits.push({ x: x - w/2, y: y - hh/2, w, h: hh, id });
+    ctx.fillText(b.txt, b.bx, b.by + 1);
+    labelHits.push({ x: b.bx - b.w/2, y: b.by - b.hh/2, w: b.w, h: b.hh, id: b.id });
+  }
+
+  function placeLabels(){
+    const placed = [];
+    for (const q of reqs){
+      if (k < 0.5 && sel !== q.id) continue;   // narrow screens: only the selected one
+      let txt = t().phen[q.id];
+      if (q.id === 'ta' && sunAlt > 30) txt = t().taHigh;
+      const w = ctx.measureText(txt).width + 14*k, hh = fpx + 8*k;
+      const [ax, ay] = project(Math.min(89, q.alt), q.az, cx, cy, R);
+      const ar = Math.hypot(ax - cx, ay - cy);
+      const ux = ar > 1 ? (ax - cx)/ar : 0, uy = ar > 1 ? (ay - cy)/ar : 1;
+      const rad = s => [ux*s, uy*s], side = s => [-uy*s, ux*s];
+      const dirs = (q.dir === 'side')
+        ? [side(1), side(-1), rad(1), rad(-1)]
+        : (q.dir === 'in' ? [rad(-1), rad(1), side(1), side(-1)]
+                          : [rad(1), rad(-1), side(1), side(-1)]);
+      let best = null, fallback = null;
+      for (const [dx, dy] of dirs){
+        // distance from the box centre to its own edge along (dx,dy)
+        const half = 1/Math.max(Math.abs(dx)/(w/2), Math.abs(dy)/(hh/2));
+        for (let step = 0; step < 7 && !best; step++){
+          const off = half + (14 + step*11)*k;
+          const bx = ax + dx*off, by = ay + dy*off;
+          if (Math.hypot(bx - cx, by - cy) + half > R - 3) break;   // would leave the dome
+          const cand = { bx, by, dx, dy, half, w, hh, txt, id: q.id, ax, ay };
+          if (!fallback) fallback = cand;
+          if (placed.some(p => Math.abs(p.x - bx) < (p.w + w)/2 + 2 &&
+                               Math.abs(p.y - by) < (p.h + hh)/2 + 2)) continue;
+          best = cand;
+        }
+        if (best) break;
+      }
+      // crowded sky (low sun packs several anchors together): overlap rather than drop
+      best = best || fallback;
+      if (!best) continue;
+      placed.push({ x: best.bx, y: best.by, w, h: hh });
+      drawLbl(best);
+    }
   }
 
   const sdaz = sundogAz(sunAlt);
   if (pops.random){
-    const [a1, z1] = gcOffset(sunAlt, 22, 118); label('h22', a1, z1, 14);
-    const [a4, z4] = gcOffset(sunAlt, 46, -125); label('h46', a4, z4, 0);
+    const g22 = ringAnchor(sunAlt, 22, 118);  req('h22', g22[0], g22[1], 'out');
+    const g46 = ringAnchor(sunAlt, 46, -125); req('h46', g46[0], g46[1], 'out');
   }
   if (pops.plate){
-    if (sdaz !== null && sunAlt < 61) label('sd', sunAlt, sdaz, 0);
-    label('pc', sunAlt, 180, 0);
+    if (sdaz !== null) req('sd', sunAlt, sdaz, 'out');
+    req('pc', sunAlt, 180, 'in');
     const cza = czaAlt(sunAlt);
-    if (cza !== null) label('cza', cza - 3, 0, -14);
-    if (sunAlt > 57.8) label('cha', Math.max(2, sunAlt - 46.5), 0, 10);
-    if (tiltSig > 3.5 && sunAlt < 20) label('pil', sunAlt + 11, 0, 0);
+    if (cza !== null) req('cza', cza, 0, cza > 80 ? 'side' : 'in');
+    if (sunAlt > 57.8) req('cha', Math.max(2, sunAlt - 46.5), 0, 'out');
+    if (tiltSig > 3.5 && sunAlt < 20) req('pil', sunAlt + 11, 0, 'side');
   }
   if (pops.column){
-    label('ta', Math.min(87, sunAlt + 22), 0, -12);
-    const [a5, z5] = gcOffset(sunAlt, 47, 55); label('lat', a5 + 3, z5, -12);
+    req('ta', Math.min(87, sunAlt + 22), 0, 'in');
+    const gl = ringAnchor(sunAlt, 47, 55); req('lat', gl[0], gl[1], 'out');
   }
-
-  // zenith / horizon words
+  // zenith / horizon words — drawn BEFORE the labels so a label plate covers them cleanly
+  // instead of showing through. The dome stays dark in BOTH themes, so these cannot use
+  // --note (it is #666 in light mode: grey on dark blue, effectively unreadable)
+  ctx.save();
   ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
-  ctx.fillStyle = cssVar('--note');
+  ctx.fillStyle = 'rgba(200,214,235,0.72)';
   ctx.fillText(t().zenith, cx + 34*k, cy - 12*k);
   ctx.fillText(t().horizon, cx, cy + R - 14*k);
+  ctx.restore();
+
+  if (showLabels) placeLabels();
 }
 
 /* small crystal icons in the population cards */
@@ -990,13 +1061,24 @@ function togglePop(p){
   pops[p] = !pops[p];
   byId('pop' + p[0].toUpperCase() + p.slice(1)).classList.toggle('off', !pops[p]);
   clearAcc();
-  buildChips();
+  syncSel();
 }
 function clearAcc(){ accCtx.setTransform(1,0,0,1,0,0); accCtx.clearRect(0,0,accCv.width,accCv.height); const dpr=window.devicePixelRatio||1; accCtx.setTransform(dpr,0,0,dpr,0,0); }
 function togglePause(){ paused = !paused; byId('pauseBtn').textContent = t().pause[paused ? 1 : 0]; }
 function toggleLabels(){ showLabels = !showLabels; byId('labelsBtn').classList.toggle('on', showLabels); }
 
 const PHEN_POP = { h22:'random', h46:'random', sd:'plate', pc:'plate', cza:'plate', cha:'plate', pil:'plate', ta:'column', lat:'column' };
+/* A phenomenon is offered only when the CURRENT sun altitude and crystal wobble can
+   actually produce it — otherwise clicking its chip dimmed the whole sky and highlighted
+   nothing. Returns '' when available, else the reason (used as the chip's tooltip). */
+function phenWhy(id){
+  if (!pops[PHEN_POP[id]]) return t().whyPop;
+  if (id === 'sd'  && sunAlt >= 61)  return t().whySdHigh;
+  if (id === 'cza' && czaAlt(sunAlt) === null) return t().whyCza;
+  if (id === 'cha' && sunAlt <= 57.8) return t().whyCha;
+  if (id === 'pil' && !(tiltSig > 3.5 && sunAlt < 20)) return t().whyPil;
+  return '';
+}
 function buildChips(){
   const row = byId('chipRow');
   row.innerHTML = '';
@@ -1007,12 +1089,20 @@ function buildChips(){
   row.appendChild(all);
   PHEN.forEach(id => {
     const c = document.createElement('span');
-    const dis = !pops[PHEN_POP[id]];
-    c.className = 'chip' + (sel === id ? ' sel' : '') + (dis ? ' dis' : '');
+    const why = phenWhy(id);
+    c.className = 'chip' + (sel === id ? ' sel' : '') + (why ? ' dis' : '');
     c.textContent = t().phen[id];
+    if (why) c.title = why;
     c.onclick = () => { sel = (sel === id ? null : id); buildChips(); showFacts(); };
     row.appendChild(c);
   });
+}
+/* keep the chip row and the selection in step with the sliders / population toggles */
+let lastAvail = null;
+function syncSel(){
+  if (sel && phenWhy(sel)) { sel = null; showFacts(); }
+  const key = PHEN.map(id => phenWhy(id) ? '0' : '1').join('') + (sel || '-');
+  if (key !== lastAvail){ lastAvail = key; buildChips(); }
 }
 function showFacts(){
   byId('factsBox').innerHTML = sel
@@ -1044,12 +1134,14 @@ byId('altSl').addEventListener('input', e => {
   sunAlt = +e.target.value;
   byId('altVal').textContent = '‎' + sunAlt.toFixed(0) + '°';
   clearAcc();
+  syncSel();
 });
 byId('sigSl').addEventListener('input', e => {
   tiltSig = +e.target.value;
   byId('sigVal').textContent = '‎' + tiltSig.toFixed(1) + '°';
   byId('sigHint').textContent = tiltSig < 3 ? t().sigHint[0] : t().sigHint[1];
   clearAcc();
+  syncSel();
 });
 byId('incSl').addEventListener('input', e => { incDeg = +e.target.value; updateInc(); });
 
