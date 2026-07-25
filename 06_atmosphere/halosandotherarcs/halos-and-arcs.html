@@ -793,18 +793,32 @@ function prismDev(thetaDeg, A, n){
 }
 function minDev(A, n){ return 2*Math.asin(n*Math.sin(A*D2R/2))*R2D - A; }
 
+/* `pan` = the half of the canvas the crystal owns. The rays are clipped and length-fitted
+   to it, so a shallow 21.8° deviation can no longer run across the deviation graph (or
+   straight off the canvas edge on a phone). */
 function prLayout(W, H){
   const port = H > W*0.75;          // narrow-screen vertical layout
   if (port) return {
     k: Math.max(0.62, W/560),
     hx: W*0.5, hy: H*0.26, HR: Math.min(W*0.30, H*0.17),
     gx: W*0.14, gy: H*0.55, gw: W*0.74, gh: H*0.36,
+    pan: { x0: 2, y0: 2, x1: W - 2, y1: H*0.47 },
   };
   return {
     k: W/960,
     hx: W*0.26, hy: H*0.52, HR: Math.min(W*0.19, H*0.34),
     gx: W*0.52, gy: H*0.10, gw: W*0.44, gh: H*0.62,
+    pan: { x0: 2, y0: 2, x1: W*0.50, y1: H - 2 },
   };
+}
+/* distance from (x,y) along (dx,dy) until the ray leaves box b */
+function tToBox(x, y, dx, dy, b){
+  let t = Infinity;
+  if (dx >  1e-9) t = Math.min(t, (b.x1 - x)/dx);
+  if (dx < -1e-9) t = Math.min(t, (b.x0 - x)/dx);
+  if (dy >  1e-9) t = Math.min(t, (b.y1 - y)/dy);
+  if (dy < -1e-9) t = Math.min(t, (b.y0 - y)/dy);
+  return Math.max(0, t === Infinity ? 0 : t);
 }
 function drawPrism(){
   const W = +prCv.dataset.lw, H = +prCv.dataset.lh;
@@ -903,17 +917,30 @@ function drawPrism(){
     return { vix, viy, ex, ey, X, Y, vex, vey, dev: res.dev, tir: false };
   }
 
-  const rayLen = HR*2.1;
-  function drawRay(n, color, lw, alpha){
+  const pan = L.pan, mrg = 8*k, arw = Math.max(6, 8*k);
+  const rM0 = trace2D(nGold, incDeg);
+  // fit each leg to the crystal's own half of the canvas (never into the graph)
+  const lenIn  = Math.min(HR*2.1, Math.max(HR*0.5, tToBox(rM0.ex, rM0.ey, -rM0.vix, -rM0.viy, pan) - mrg));
+  const lenOut = rM0.tir ? 0
+    : Math.min(HR*2.1, Math.max(HR*0.4, tToBox(rM0.X, rM0.Y, rM0.vex, rM0.vey, pan) - mrg));
+
+  function arrow(x, y, dx, dy, color){
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - dx*arw + dy*arw*0.45, y - dy*arw - dx*arw*0.45);
+    ctx.lineTo(x - dx*arw - dy*arw*0.45, y - dy*arw + dx*arw*0.45);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function drawRay(n, color, lw, alpha, head){
     const r = trace2D(n, incDeg);
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color; ctx.lineWidth = lw;
     ctx.beginPath();
-    ctx.moveTo(r.ex - r.vix*rayLen, r.ey - r.viy*rayLen);
+    ctx.moveTo(r.ex - r.vix*lenIn, r.ey - r.viy*lenIn);
     ctx.lineTo(r.ex, r.ey);
     if (!r.tir){
       ctx.lineTo(r.X, r.Y);
-      ctx.lineTo(r.X + r.vex*rayLen, r.Y + r.vey*rayLen);
+      ctx.lineTo(r.X + r.vex*lenOut, r.Y + r.vey*lenOut);
     } else {
       // show internal ray reflecting (schematic)
       const res0 = { r1: Math.asin(Math.sin(incDeg*D2R)/n) };
@@ -925,24 +952,32 @@ function drawPrism(){
       ctx.lineTo(r.ex + vtx*HR*1.1, r.ey + vty*HR*1.1);
     }
     ctx.stroke();
+    if (head){
+      arrow(r.ex - r.vix*lenIn*0.45, r.ey - r.viy*lenIn*0.45, r.vix, r.viy, color);
+      if (!r.tir) arrow(r.X + r.vex*lenOut, r.Y + r.vey*lenOut, r.vex, r.vey, color);
+    }
     ctx.globalAlpha = 1;
     return r;
   }
 
-  const rB = drawRay(nBlu, '#4b9dff', Math.max(1.6, 2*k), 0.85);
-  const rR = drawRay(nRed, '#ff5040', Math.max(1.6, 2*k), 0.85);
-  const rM = drawRay(nGold, dark ? '#ffe9a8' : '#a86a10', Math.max(2, 2.6*k), 0.95);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pan.x0, pan.y0, pan.x1 - pan.x0, pan.y1 - pan.y0); ctx.clip();
+  drawRay(nBlu, '#4b9dff', Math.max(1.6, 2*k), 0.85, false);
+  drawRay(nRed, '#ff5040', Math.max(1.6, 2*k), 0.85, false);
+  const rM = drawRay(nGold, dark ? '#ffe9a8' : '#a86a10', Math.max(2, 2.6*k), 0.95, true);
 
-  // arrow + labels on incoming / outgoing
+  // labels on incoming / outgoing — clamped to the crystal panel, not to the canvas
   ctx.fillStyle = txtC;
   ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
   ctx.textAlign = 'center';
   function rayLabel(txt, x, y){
-    const w = ctx.measureText(txt).width;
-    ctx.fillText(txt, Math.max(w/2 + 4, Math.min(W - w/2 - 4, x)), Math.max(16, Math.min(H - 8, y)));
+    const w = ctx.measureText(txt).width, fh = 15*k;
+    ctx.fillText(txt, Math.max(pan.x0 + w/2 + 4, Math.min(pan.x1 - w/2 - 4, x)),
+                      Math.max(pan.y0 + fh + 2, Math.min(pan.y1 - 6, y)));
   }
-  rayLabel(t().hexLbls.inc, rM.ex - rM.vix*rayLen*0.82, rM.ey - rM.viy*rayLen*0.82 - 12*k);
-  if (!rM.tir) rayLabel(t().hexLbls.out, rM.X + rM.vex*rayLen*0.3, rM.Y + rM.vey*rayLen*0.3 + 22*k);
+  rayLabel(t().hexLbls.inc, rM.ex - rM.vix*lenIn*0.8, rM.ey - rM.viy*lenIn*0.8 - 12*k);
+  if (!rM.tir) rayLabel(t().hexLbls.out, rM.X + rM.vex*lenOut*0.55, rM.Y + rM.vey*lenOut*0.55 + 20*k);
+  ctx.restore();
 
   // TIR badge
   if (rM.tir){
@@ -964,13 +999,16 @@ function drawPrism(){
   ctx.save(); ctx.direction = 'ltr';
   for (let th = 0; th <= 90; th += 30){
     ctx.fillText(th + '°', X(th), gy + gh + 20*k);
-    ctx.beginPath(); ctx.moveTo(X(th), gy + gh); ctx.lineTo(X(th), gy + gh - 5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(th), gy + gh); ctx.lineTo(X(th), gy + gh - 5*k); ctx.stroke();
   }
-  ctx.textAlign = currentLang === 'he' ? 'left' : 'right';
-  const dTickX = currentLang === 'he' ? gx + gw + 6*k : gx - 6*k;
-  for (let d = 0; d <= dMax; d += 20){
-    ctx.fillText(d + '°', dTickX, Y(d) + 5*k);
-    ctx.beginPath(); ctx.moveTo(gx, Y(d)); ctx.lineTo(gx + 5, Y(d)); ctx.stroke();
+  // deviation axis: in RTL the numbers read down the right-hand edge, so the tick marks
+  // must sit on THAT edge too (they used to stay on the left, detached from their labels).
+  // d = 0 is skipped — it collides with the 0°/90° label of the incidence axis.
+  const rtl = currentLang === 'he', axX = rtl ? gx + gw : gx, side = rtl ? -1 : 1;
+  ctx.textAlign = rtl ? 'left' : 'right';
+  for (let d = 20; d <= dMax; d += 20){
+    ctx.fillText(d + '°', axX - side*6*k, Y(d) + 5*k);
+    ctx.beginPath(); ctx.moveTo(axX, Y(d)); ctx.lineTo(axX + side*5*k, Y(d)); ctx.stroke();
   }
   ctx.restore();
   ctx.textAlign = 'center';
@@ -1016,15 +1054,21 @@ function drawPrism(){
   ctx.lineWidth = Math.max(1.3, 1.6*k);
   ctx.beginPath(); ctx.moveTo(gx, Y(md)); ctx.lineTo(gx + gw, Y(md)); ctx.stroke();
   ctx.setLineDash([]);
+  // Both annotations go BELOW the dashed line: that band is empty (no curve, no bars),
+  // whereas above it they sat straight on the curve minimum they describe.
   ctx.fillStyle = dark ? 'rgba(120,255,170,0.95)' : 'rgba(20,120,60,0.95)';
   ctx.font = '700 ' + Math.max(15, Math.round(16*k)) + 'px "Segoe UI",Arial,sans-serif';
   ctx.save(); ctx.direction = 'ltr';
-  ctx.fillText(t().reads.min + ' = ' + md.toFixed(1) + '°', gx + gw/2, Y(md) - 8*k);
+  // px floors like the font sizes: at k≈0.6 a purely scaled offset puts the text back
+  // on the dashed line it is annotating
+  ctx.fillText(t().reads.min + ' = ' + md.toFixed(1) + '°', gx + gw/2,
+               Math.min(Y(md) + Math.max(20, 18*k), gy + gh - 28));
   ctx.restore();
   // dark-below-min annotation
   ctx.fillStyle = dimC;
   ctx.font = Math.max(15, Math.round(15*k)) + 'px "Segoe UI",Arial,sans-serif';
-  ctx.fillText(t().hexLbls.darkIn, gx + gw/2, Y(md) + 22*k);
+  ctx.fillText(t().hexLbls.darkIn, gx + gw/2,
+               Math.min(Y(md) + Math.max(42, 40*k), gy + gh - 6));
 
   // current incidence marker
   const cr = prismDev(incDeg, prismA, nGold);

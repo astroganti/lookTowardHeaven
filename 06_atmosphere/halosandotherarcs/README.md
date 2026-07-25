@@ -25,7 +25,12 @@ the circumzenithal arc emerge from the physics, not from painted curves). Contro
 - **Flutter/wobble slider** — tilt σ of the oriented crystals: small σ = sharp phenomena,
   large σ = smeared (and sun pillars grow at low sun).
 - Click any phenomenon (on-sky label or chip) to **highlight** it and read its story:
-  crystal path, where and when to look, rarity.
+  crystal path, where and when to look, rarity. On-sky names are placed *beside* what
+  they name and tied to it with a leader line and a dot — a label plate is ~6° tall and
+  20–47° wide on this dome, so a plate drawn on the phenomenon hides it.
+- Chips grey out (with a tooltip saying why) whenever the current sun altitude or wobble
+  cannot produce that phenomenon — sun dogs above 61°, the circumzenithal arc above 32°,
+  the circumhorizontal arc below 58°, pillars without a low sun and a big σ.
 
 **Section ② — why exactly 22°?** A hexagonal-prism ray-trace panel: incidence-angle
 slider (draggable on the graph too), 60° ↔ 90° prism toggle, red/blue dispersion rays,
