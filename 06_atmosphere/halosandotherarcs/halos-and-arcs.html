@@ -62,7 +62,9 @@ input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--a
   background:var(--bg); cursor:pointer;
 }
 .chip.sel{background:var(--accent); color:#1a1208; border-color:var(--accent); font-weight:700}
-.chip.dis{opacity:.35; pointer-events:none}
+/* "not in the sky right now" — muted, but still clickable: clicking sets the sun /
+   wobble to a state that does produce it (see makeVisible) */
+.chip.na{opacity:.55; border-style:dashed}
 .facts{
   border:1px solid var(--sec-bdr); border-radius:11px; padding:.6rem .8rem; margin-top:.5rem;
   background:var(--bg); font-size:1.08rem; min-height:7.5rem;
@@ -209,6 +211,7 @@ he: {
   whyCza:'קיימת רק כשהשמש נמוכה מ־‎32°',
   whyCha:'קיימת רק כשהשמש גבוהה מ־‎58°',
   whyPil:'צריך שמש נמוכה (מתחת ל־‎20°) וריחוף מתנדנד (מעל ‎3.5°)',
+  tapToShow:'לחצו כדי לכוון את השמיים ולהציג אותה',
   phen:{
     h22:'הילת 22°', sd:'כלבי שמש', ta:'קשת משיקה', cza:'הקשת הצירקומזניטלית',
     pc:'המעגל הפרהלי', h46:'הילת 46°', lat:'קשתות צדדיות', cha:'הקשת הצירקומהוריזונטלית',
@@ -274,6 +277,7 @@ en: {
   whyCza:'exists only when the sun is below 32°',
   whyCha:'exists only when the sun is above 58°',
   whyPil:'needs a low sun (below 20°) and wobbly drift (above 3.5°)',
+  tapToShow:'click to set the sky up and show it',
   phen:{
     h22:'22° halo', sd:'Sun dogs', ta:'Tangent arc', cza:'Circumzenithal arc',
     pc:'Parhelic circle', h46:'46° halo', lat:'Lateral arcs', cha:'Circumhorizontal arc',
@@ -416,6 +420,27 @@ function traceFrame(buckets, cx, cy, R){
       traceCrystal(st*Math.cos(p), st*Math.sin(p), Math.cos(tt), 'plate');
     }
   }
+  /* --- sun pillars: external reflection off wobbling plate BASES.
+     Its own pass, with its own budget. The reflection of a level plate is the sub-sun,
+     BELOW the horizon: a ray only climbs into the sky when the plate is tilted by more
+     than half the sun's altitude, so even at the pillar's own preset (sun 5°, σ 8°) just
+     1.3% of samples survive. Sharing the plate loop's 8% branch gave ~4 rays a frame and
+     no visible pillar at all. The surviving rays are tightly bunched in azimuth (93%
+     within ±4° of the sun) and spread over tens of degrees in altitude — a column. --- */
+  // skipped outside the window where the yield is non-negligible (<0.05% of samples),
+  // so the extra budget costs nothing in the default steady-crystal sky
+  if (pops.plate && tiltSig > 1.5 && sunAlt < 30){
+    for (let i = 0; i < 30000; i++){
+      const tt = Math.abs(gauss()*sig), p = Math.random()*TAU, st = Math.sin(tt);
+      let nx = st*Math.cos(p), ny = st*Math.sin(p), nz = Math.cos(tt);
+      let d = v0x*nx + v0y*ny + v0z*nz;
+      if (d > 0){ nx=-nx; ny=-ny; nz=-nz; d=-d; }
+      if (-d < Math.random()) continue;              // projected area
+      if (-(v0z - 2*d*nz) <= 0) continue;            // still below the horizon — cheap reject
+      _vv[0] = v0x - 2*d*nx; _vv[1] = v0y - 2*d*ny; _vv[2] = v0z - 2*d*nz;
+      plot(_vv, WHITE, 'pil', 0.09);
+    }
+  }
   /* --- columns: c-axis horizontal ± tilt --- */
   if (pops.column){
     for (let i = 0; i < 3200; i++){
@@ -447,15 +472,7 @@ function traceFrame(buckets, cx, cy, R){
       _vv[0]=v0x-2*d*n1x; _vv[1]=v0y-2*d*n1y; _vv[2]=v0z-2*d*n1z;
       plot(_vv, WHITE, 'pc', 0.05); return;
     }
-    if (pop === 'plate' && br < 0.15){
-      /* sun pillar: external reflection off basal face */
-      let nx = ax, ny = ay, nz = az_;
-      let d = v0x*nx + v0y*ny + v0z*nz;
-      if (d > 0){ nx=-nx; ny=-ny; nz=-nz; d=-d; }
-      if (-d < Math.random()) return;
-      _vv[0]=v0x-2*d*nx; _vv[1]=v0y-2*d*ny; _vv[2]=v0z-2*d*nz;
-      plot(_vv, WHITE, 'pil', 0.05); return;
-    }
+    /* (the sun-pillar branch used to live here; it now has its own pass above) */
 
     const bin = WBINS[(Math.random()*WBINS.length)|0];
     const nI = bin.n;
@@ -1123,6 +1140,28 @@ function phenWhy(id){
   if (id === 'pil' && !(tiltSig > 3.5 && sunAlt < 20)) return t().whyPil;
   return '';
 }
+/* A sun altitude (and wobble) that actually produces each phenomenon. A chip is never a
+   dead end: if the phenomenon cannot exist in the current state, clicking it sets the
+   scene up instead of just refusing — the sun pillar in particular needs BOTH a low sun
+   and a big σ, a corner of the two-slider space nobody finds by accident. */
+const PHEN_SETUP = { sd:{alt:25}, cza:{alt:22}, cha:{alt:62}, pil:{alt:5, sig:8} };
+let lastAvail = null;   // declared before buildChips(), which writes it
+function makeVisible(id){
+  const pop = PHEN_POP[id];
+  if (!pops[pop]){
+    pops[pop] = true;
+    byId('pop' + pop[0].toUpperCase() + pop.slice(1)).classList.remove('off');
+    clearAcc();
+  }
+  const s = PHEN_SETUP[id];
+  if (s && phenWhy(id)){          // population is on now — only the sliders can still block
+    if (s.alt !== undefined) setAlt(s.alt);
+    if (s.sig !== undefined) setSig(s.sig);
+  }
+  // the pillar preset's big σ smears every other phenomenon into mush; undo it on the
+  // way out so the next chip shows something sharp
+  if (id !== 'pil' && tiltSig > 4) setSig(1.2);
+}
 function buildChips(){
   const row = byId('chipRow');
   row.innerHTML = '';
@@ -1134,19 +1173,23 @@ function buildChips(){
   PHEN.forEach(id => {
     const c = document.createElement('span');
     const why = phenWhy(id);
-    c.className = 'chip' + (sel === id ? ' sel' : '') + (why ? ' dis' : '');
+    c.className = 'chip' + (sel === id ? ' sel' : '') + (why ? ' na' : '');
     c.textContent = t().phen[id];
-    if (why) c.title = why;
-    c.onclick = () => { sel = (sel === id ? null : id); buildChips(); showFacts(); };
+    if (why) c.title = why + ' — ' + t().tapToShow;
+    c.onclick = () => {
+      if (sel === id) sel = null;
+      else { makeVisible(id); sel = id; }
+      buildChips(); showFacts();
+    };
     row.appendChild(c);
   });
+  lastAvail = PHEN.map(p => phenWhy(p) ? '0' : '1').join('') + (sel || '-');
 }
 /* keep the chip row and the selection in step with the sliders / population toggles */
-let lastAvail = null;
 function syncSel(){
   if (sel && phenWhy(sel)) { sel = null; showFacts(); }
   const key = PHEN.map(id => phenWhy(id) ? '0' : '1').join('') + (sel || '-');
-  if (key !== lastAvail){ lastAvail = key; buildChips(); }
+  if (key !== lastAvail) buildChips();
 }
 function showFacts(){
   byId('factsBox').innerHTML = sel
@@ -1174,19 +1217,19 @@ function updateInc(){
   updatePrReads();
 }
 
-byId('altSl').addEventListener('input', e => {
-  sunAlt = +e.target.value;
+function setAlt(v){
+  sunAlt = +v; byId('altSl').value = sunAlt;
   byId('altVal').textContent = '‎' + sunAlt.toFixed(0) + '°';
   clearAcc();
-  syncSel();
-});
-byId('sigSl').addEventListener('input', e => {
-  tiltSig = +e.target.value;
+}
+function setSig(v){
+  tiltSig = +v; byId('sigSl').value = tiltSig;
   byId('sigVal').textContent = '‎' + tiltSig.toFixed(1) + '°';
   byId('sigHint').textContent = tiltSig < 3 ? t().sigHint[0] : t().sigHint[1];
   clearAcc();
-  syncSel();
-});
+}
+byId('altSl').addEventListener('input', e => { setAlt(e.target.value); syncSel(); });
+byId('sigSl').addEventListener('input', e => { setSig(e.target.value); syncSel(); });
 byId('incSl').addEventListener('input', e => { incDeg = +e.target.value; updateInc(); });
 
 /* sky canvas click → select phenomenon by label */

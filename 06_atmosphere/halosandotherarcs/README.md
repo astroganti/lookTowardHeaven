@@ -28,9 +28,17 @@ the circumzenithal arc emerge from the physics, not from painted curves). Contro
   crystal path, where and when to look, rarity. On-sky names are placed *beside* what
   they name and tied to it with a leader line and a dot — a label plate is ~6° tall and
   20–47° wide on this dome, so a plate drawn on the phenomenon hides it.
-- Chips grey out (with a tooltip saying why) whenever the current sun altitude or wobble
-  cannot produce that phenomenon — sun dogs above 61°, the circumzenithal arc above 32°,
-  the circumhorizontal arc below 58°, pillars without a low sun and a big σ.
+- A chip is dashed and muted whenever the current sun altitude or wobble cannot produce
+  that phenomenon (sun dogs above 61°, the circumzenithal arc above 32°, the
+  circumhorizontal arc below 58°, pillars without a low sun *and* a big σ) — but it is
+  never a dead end: clicking it sets the sun / wobble / crystals up so the phenomenon
+  appears, then selects it.
+- **Sun pillars get their own ray budget.** A level plate reflects the sun to the
+  *sub-sun*, below the horizon; a ray only climbs into the sky when the plate is tilted
+  by more than half the sun's altitude, so even at the pillar's own preset (sun 5°, σ 8°)
+  only 1.3% of samples survive — sharing the plate loop's branch yielded ~4 rays a frame
+  and no pillar. The surviving rays are 93% within ±4° of the sun's azimuth and spread
+  over tens of degrees of altitude, i.e. a genuine column.
 
 **Section ② — why exactly 22°?** A hexagonal-prism ray-trace panel: incidence-angle
 slider (draggable on the graph too), 60° ↔ 90° prism toggle, red/blue dispersion rays,
