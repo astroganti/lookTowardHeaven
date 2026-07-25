@@ -70,6 +70,7 @@ input[type=range]{ width:100%; max-width:230px; min-width:0; }
   padding:.6rem .8rem; cursor:pointer; transition:border-color .15s, box-shadow .15s;
 }
 .card:hover{ border-color:var(--accent); }
+.card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .card.active{ border-color:var(--accent); box-shadow:0 0 0 2px var(--glow); }
 .card .ic{ font-size:1.7rem; }
 .card h3{ margin:.15rem 0 .25rem; font-size:1.15rem; color:var(--accent); }
@@ -189,7 +190,7 @@ he: {
   langBtn:'🌐 English', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
   nav1:'① בעינית', nav2:'② מה קורה באוויר', nav3:'③ מה לצפות', nav4:'④ הסולמות',
   h2Eye:'① שלוש עיניות, שני מחוונים',
-  eyeNote:'הזיזו כל מחוון בנפרד ושימו לב: הראייה הורסת את צדק ואת הכוכב הכפול אך כמעט לא נוגעת בגלקסיה; השקיפות מוחקת את הגלקסיה ומעמעמת — אך בקושי מטשטשת — את העצמים הבהירים. (תצוגת העיניות נשארת כהה גם במצב הדפסה — כך נראה שדה הראייה בלילה.)',
+  eyeNote:'הזיזו כל מחוון בנפרד ושימו לב: הראייה הורסת את צדק ואת הכוכב הכפול אך כמעט לא נוגעת בגלקסיה; השקיפות מוחקת את הגלקסיה ומעמעמת — אך בקושי מטשטשת — את העצמים הבהירים. (תצוגת העיניות נשארת כהה גם במצב הדפסה — כך נראה שדה המבט בעינית בלילה.)',
   seeLbl:'ראייה (יציבות)', trLbl:'שקיפות (צלילות)',
   seeRO:(s,a)=>`‎${s.toFixed(1)}″ · אנטוניאדי ${a}`,
   trRO:(lm,f)=>`בהירות גבולית ‎${lm.toFixed(1)} · מגיע ‎${Math.round(f*100)}% מהאור`,
@@ -205,11 +206,11 @@ he: {
   nightNone:'😕 לילה חלש: אולי רק הירח והכוכבים הבהירים.',
   h2Why:'② מה באמת קורה באוויר?',
   turbTitle:'ראייה: אוויר רוטט מְעוות', aeroTitle:'שקיפות: אוויר עכור בולע',
-  imgLbl:'תמונת הכוכב', lightLbl:'אור שמגיע:',
+  imgLbl:'תמונת הכוכב', lightLbl:'אור שמגיע:', blurLbl:'הכוכב נמרח ל:',
   turbNote:'ראייה גרועה איננה אוויר מלוכלך — האוויר יכול להיות צלול לגמרי. תאי אוויר בטמפרטורות שונות זורמים מעל הטלסקופ, וכל תא שובר את האור מעט אחרת; קרן האור "נשברת" שוב ושוב בדרכה למטה, ותמונת הכוכב רוקדת ומיטשטשת עשרות פעמים בשנייה. לכן כוכבים מנצנצים — וככל שהנצנוץ בעין חזק יותר, הראייה גרועה יותר.',
   aeroNote:'שקיפות גרועה איננה עיוות — האוויר יכול להיות יציב לחלוטין. אבק, אובך, לחות ואירוסולים פשוט מפזרים חלק מהאור הצידה לפני שהוא מגיע לעין. עצמים בהירים רק מתעממים מעט, אבל אור חלש — גלקסיה, ערפילית, שביל החלב — נבלע כליל. קרוב לאופק האור עובר דרך פי כמה יותר אוויר, ושני המדדים מתדרדרים יחד.',
   h2Nights:'③ איזה לילה זה? ארבעה תרחישים',
-  nightsIntro:'ארבעה לילות אמיתיים — לחצו על אחד מהם, והמחוונים למעלה והעיניות שמתחת ישתנו מיד. שימו לב: שני המדדים כמעט תמיד מנוגדים זה לזה.',
+  nightsIntro:'ארבעה לילות אמיתיים — לחצו על אחד מהם, והמחוונים למעלה והעיניות שמתחת ישתנו מיד. שימו לב: שני המדדים כמעט תמיד מנוגדים זה לזה. (בכרטיסים: חמש נקודות = מצוין.)',
   presets:[
     { icon:'🌬️', title:'אחרי חזית קרה', desc:'האוויר נשטף ונקי להפליא — אבל סוער ולא יציב (זרם סילון, רוחות).', obs:'ליל גלקסיות וערפיליות' },
     { icon:'🌫️', title:'שרב / אינברסיה יציבה', desc:'שכבת אוויר יציבה כולאת אובך ולחות: שמיים "חלביים" אך שקטים להפליא.', obs:'ליל ירח, כוכבי לכת וכפולים' },
@@ -236,7 +237,7 @@ he: {
     ['IV','התמונה מרצדת ללא הפסקה; פרטים דקים אובדים'],
     ['V','גרוע — התמונה "רותחת", גם שרטוט גס בלתי אפשרי'],
   ],
-  scaleTransp:'<p><b>מדד השקיפות</b> נמדד בפשטות: מהו הכוכב החלש ביותר שנראה בעין ליד הזנית — <b>הבהירות הגבולית</b>. שמיים צלולים ובהירים מציגים בהירות ‎6.5; אובך קל מוריד ל־‎5; אבק כבד — ‎4 ומטה. מדד קרוב הוא <b>ההכחדה האטמוספרית</b> (Extinction): כמה בהירות (במגניטודות) אובדת לכל "מסת אוויר" — ‎0.15 בלילה צלול, ‎1 ויותר באובך.</p>',
+  scaleTransp:'<p><b>מדד השקיפות</b> נמדד בפשטות: מהו הכוכב החלש ביותר שנראה בעין ליד הזנית — <b>הבהירות הגבולית</b>. שמיים צלולים וחשוכים מציגים בהירות ‎6.5; אובך קל מוריד ל־‎5; אבק כבד — ‎4 ומטה. מדד קרוב הוא <b>ההכחדה האטמוספרית</b> (Extinction): כמה בהירות (במגניטודות) אובדת לכל "מסת אוויר" — ‎0.15 בלילה צלול, ‎1 ויותר באובך.</p>',
   scaleExtra:'<p><b>טיפ הנצנוץ:</b> עוד לפני שהוצאתם טלסקופ — הביטו בכוכב בהיר. נצנוץ חזק וצבעוני = ראייה גרועה. כוכבי הלכת כמעט אינם מנצנצים (הם דיסקה זעירה ולא נקודה, והריצוד מתמצע) — ולכן "כוכב שלא מנצנץ" הוא כנראה כוכב לכת.</p><p><b>והמדד השלישי:</b> ראייה ושקיפות מודדים את האוויר — אבל יש גם את <b>חשכת השמיים</b> (זיהום אור, סולם בורטל), מדד נפרד לחלוטין שתלוי במקום ולא במזג האוויר. ראו בסימולציות <a href="../../17_deepskyobjects/milkyway/milky-way.html">שביל החלב</a> ו<a href="../../17_deepskyobjects/galaxies/surface-brightness.html">בהירות השטח</a>.</p>',
   attr:'נבנה עבור הספר "הבט נא השמיימה" · גדי איידלהייט', foot:'GitHub',
 },
@@ -263,11 +264,11 @@ en: {
   nightNone:'😕 A poor night: perhaps only the Moon and the brightest stars.',
   h2Why:'② What actually happens in the air?',
   turbTitle:'Seeing: shimmering air distorts', aeroTitle:'Transparency: murky air absorbs',
-  imgLbl:'star image', lightLbl:'light arriving:',
+  imgLbl:'star image', lightLbl:'light arriving:', blurLbl:'star smeared to:',
   turbNote:'Bad seeing is not dirty air — the air can be perfectly clear. Air cells at different temperatures stream above the telescope, each bending light slightly differently; the ray is refracted again and again on its way down, and the star image dances and blurs dozens of times a second. That is why stars twinkle — and the stronger the naked-eye twinkling, the worse the seeing.',
   aeroNote:'Bad transparency is not distortion — the air can be perfectly steady. Dust, haze, humidity and aerosols simply scatter part of the light away before it reaches your eye. Bright objects only dim a little, but faint light — a galaxy, a nebula, the Milky Way — is swallowed whole. Near the horizon the light crosses several times more air, and both ratings degrade together.',
   h2Nights:'③ Which night is it? Four scenarios',
-  nightsIntro:'Four real nights — tap one and the sliders above, and the eyepieces just below, change at once. Note how the two ratings almost always oppose each other.',
+  nightsIntro:'Four real nights — tap one and the sliders above, and the eyepieces just below, change at once. Note how the two ratings almost always oppose each other. (On the cards: five dots = excellent.)',
   presets:[
     { icon:'🌬️', title:'After a cold front', desc:'The air is washed astonishingly clean — but stormy and unsteady (jet stream, winds).', obs:'a galaxy & nebula night' },
     { icon:'🌫️', title:'Stable haze / inversion', desc:'A stable air layer traps haze and moisture: milky skies, yet wonderfully calm air.', obs:'a Moon, planets & doubles night' },
@@ -312,6 +313,18 @@ const limMag   = () => 6.6 - 3.0 * (transpV/100);              // 6.6–3.6
 const zFlux    = () => Math.pow(10, -0.4 * extK());            // fraction arriving at zenith
 function antoniadi(s){ return s<0.8?'I' : s<1.5?'II' : s<2.5?'III' : s<4.5?'IV' : 'V'; }
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+/* Object dimming from extinction, relative to the clearest setting. */
+const objFlux = () => Math.pow(10, -0.4*(extK()-0.12));
+/* Sky glow the haze lays over the eyepiece field — IDENTICAL in all three views, since
+   the same air veils the same sky. Jupiter's field used to take alpha 0.41 while the
+   galaxy's took 0.11 for the same k: 3.8x more veil on the same night, which read as
+   somebody sliding a grey card in behind the planet. */
+const fieldVeil = () => clamp((extK()-0.12)*0.16, 0, 0.18);
+/* What the EYEPIECE reaches, which is far deeper than the naked eye. limMag() is the
+   naked-eye limit and belongs to the transparency readout; using it as the threshold for
+   telescopic field stars emptied the galaxy view completely (0 of 46 stars at the worst
+   setting) and looked like a rendering failure. */
+const telLim = () => 7.6 - 1.6*(transpV/100);
 
 const PRESETS = [
   { icon:'🌬️', sv:82, tv:6  },
@@ -408,26 +421,38 @@ function drawDouble(c, cell, t){
   const { cx, cy, r } = circleOf(cell);
   c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.clip();
   c.fillStyle = '#000'; c.fillRect(cell.x, cell.y, cell.w, cell.h);
-  const pas = 2*r/26;                              // field of view 26″ wide
+  /* 10″ field, not 26″: at 26″ a 2.5″ pair spanned 10% of the view while Jupiter filled
+     55% of its own, so the demonstration that matters most — seeing splitting a double —
+     was two specks in a large black disc. */
+  const pas = 2*r/10;                              // field of view 10″ wide
   const sep = 2.5, s = seeingAs();
   const sigma = Math.max(0.7, s/2.355 * pas);
-  const flux = Math.pow(10, -0.4*(extK()-0.12));
+  const flux = objFlux();
   const tt = t * (0.6 + s*0.35);
-  const j = jit(tt, 3, s*0.35*pas);
+  const j = jit(tt, 3, s*0.15*pas);                // px/arcsec went up 2.6x — rein the wander in
   const stars = [
     { dx:-sep/2, dy: 0.15, col:'255,244,206', pk:0.97, sd:11 },
     { dx: sep/2, dy:-0.15, col:'190,214,255', pk:0.80, sd:29 },
   ];
   for (const st of stars){
-    const jd = jit(tt, st.sd, s*0.12*pas);
+    const jd = jit(tt, st.sd, s*0.05*pas);
     const px = cx + st.dx*pas + j.x + jd.x, py = cy + st.dy*pas + j.y + jd.y;
-    const R = sigma*3 + 1;
-    const a = clamp(st.pk * flux * Math.min(1, 1.6/Math.sqrt(s)), 0.06, 1);
+    /* 2.2σ with a steeper falloff, capped inside the field: at 3σ with a flat 0.55 stop
+       a badly-seeing-blurred pair filled the whole eyepiece edge to edge and read as a
+       glowing sphere rather than a star image. Peak brightness falls as the same light
+       spreads over more sky, so bad seeing gives a dim smudge, not a bright disc. */
+    const R = Math.min(sigma*2.2 + 1, r*0.92);
+    const a = clamp(st.pk * flux * Math.min(1, 1.4/s), 0.06, 1);
     const g = c.createRadialGradient(px, py, 0, px, py, R);
     g.addColorStop(0, `rgba(${st.col},${a})`);
-    g.addColorStop(0.35, `rgba(${st.col},${a*0.55})`);
+    g.addColorStop(0.4, `rgba(${st.col},${a*0.38})`);
     g.addColorStop(1, `rgba(${st.col},0)`);
     c.fillStyle = g; c.beginPath(); c.arc(px, py, R, 0, 2*Math.PI); c.fill();
+  }
+  const hz = fieldVeil();
+  if (hz > 0.005){
+    c.fillStyle = `rgba(205,210,220,${hz})`;
+    c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.fill();
   }
   c.restore();
   ringOf(c, cx, cy, r);
@@ -500,14 +525,14 @@ function drawJup(c, cell, t){
   const b = s * pas * 0.45;
   const tt = t * (0.6 + s*0.35);
   const j = jit(tt, 17, s*0.30*pas);
-  const dim = 0.45 + 0.55 * Math.pow(10, -0.4*(extK()-0.12)*0.8);
+  const dim = 0.45 + 0.55 * Math.pow(10, -0.4*(extK()-0.12)*0.8);   // bright: only dims a little
   blurImage(c, spr, cx - spr.width/2 + j.x, cy - spr.height/2 + j.y, b, dim);
   if (s > 2.5){                                    // "boiling" ghost
     const j2 = jit(tt*1.4, 53, s*0.5*pas);
     blurImage(c, spr, cx - spr.width/2 + j2.x, cy - spr.height/2 + j2.y, b*1.3, dim*0.30);
   }
-  const hz = clamp((extK()-0.12)*0.38, 0, 0.5);    // milky haze veil
-  if (hz > 0.01){
+  const hz = fieldVeil();                          // milky haze veil (shared by all 3 views)
+  if (hz > 0.005){
     c.fillStyle = `rgba(205,210,220,${hz})`;
     c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.fill();
   }
@@ -523,17 +548,27 @@ function drawGal(c, cell, t){
   c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 2*Math.PI); c.clip();
   c.fillStyle = '#000'; c.fillRect(cell.x, cell.y, cell.w, cell.h);
   const lm = limMag();
-  const hz = clamp((extK()-0.12)*0.10, 0, 0.12);   // faint veil brightens the field slightly
+  const hz = fieldVeil();                          // same veil as the other two views
   if (hz > 0.005){
     c.fillStyle = `rgba(180,185,200,${hz})`;
     c.fillRect(cell.x, cell.y, cell.w, cell.h);
   }
+  /* Seeing DOES reach this view — it just has almost nothing to do here, which is the
+     whole lesson. On a 15′ field even 8″ of seeing is barely a pixel of blur, so the
+     galaxy shrugs it off while the same 8″ destroys Jupiter. Rendering literally zero
+     response made the slider look broken instead of making the point. */
+  const pasG = 2*r/900;                            // field of view 15′ = 900″ wide
+  const s = seeingAs();
+  const b = s * pasG * 0.9;
+  const jg = jit(t * (0.6 + s*0.35), 23, s*pasG*0.5);
+  const flux = objFlux();
   /* galaxy: elongated halo + brighter core, both fading with limiting magnitude */
-  const gx = cx - r*0.12, gy = cy - r*0.05, ga = 0.6;
+  const gx = cx - r*0.12 + jg.x, gy = cy - r*0.05 + jg.y, ga = 0.6;
   const haloA = clamp((lm-5.1)*0.50, 0, 0.80);
   const coreA = clamp((lm-4.3)*0.55, 0, 0.95);
   const drawEllipse = (rx, ry, a) => {
     if (a <= 0.01) return;
+    rx += b; ry += b;
     c.save(); c.translate(gx, gy); c.rotate(ga); c.scale(1, ry/rx);
     const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
     g.addColorStop(0, `rgba(225,228,245,${a})`);
@@ -544,14 +579,19 @@ function drawGal(c, cell, t){
   };
   drawEllipse(r*0.46, r*0.17, haloA*0.55);
   drawEllipse(r*0.16, r*0.09, coreA*0.85);
-  /* fixed star field, each star fading against the limiting magnitude */
+  /* fixed star field — dimmed by extinction, cut at the TELESCOPIC limit (not the
+     naked-eye one), and softened by seeing like any other star image */
+  const tl = telLim();
   for (const st of GSTARS){
-    const a = clamp((lm - st.mag)*0.55, 0, 1);
+    const a = clamp((tl - st.mag)*0.9, 0, 1) * flux;
     if (a < 0.02) continue;
-    const px = cx + st.u*r*0.95, py = cy + st.v*r*0.95;
-    const sz = st.mag < 4.5 ? 1.9 : (st.mag < 5.5 ? 1.4 : 1.0);
-    c.fillStyle = `rgba(235,240,255,${a})`;
-    c.beginPath(); c.arc(px, py, sz, 0, 2*Math.PI); c.fill();
+    const px = cx + st.u*r*0.95 + jg.x, py = cy + st.v*r*0.95 + jg.y;
+    const sz = (st.mag < 4.5 ? 1.9 : (st.mag < 5.5 ? 1.4 : 1.0)) + b*0.9;
+    const g = c.createRadialGradient(px, py, 0, px, py, sz);
+    g.addColorStop(0, `rgba(235,240,255,${a})`);
+    g.addColorStop(0.55, `rgba(235,240,255,${a*0.7})`);
+    g.addColorStop(1, 'rgba(235,240,255,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(px, py, sz, 0, 2*Math.PI); c.fill();
   }
   c.restore();
   ringOf(c, cx, cy, r);
@@ -610,9 +650,12 @@ function drawTurb(c, cell, t){
   const cx = cell.x + cell.w/2;
   const starY = cell.y + 52, scopeY = cell.y + cell.h - 104;
   const s = seeingAs();
-  /* drifting warm/cold air cells on 3 layers */
-  const layerF = [0.30, 0.50, 0.70], speeds = [22, -15, 30];
-  const blobCol = isDark() ? 'rgba(120,160,210,0.10)' : 'rgba(60,110,170,0.10)';
+  /* Drifting warm/cold air cells on 3 layers. Both their contrast and their drift speed
+     ramp with the seeing, so worse air visibly IS more turbulent air. */
+  const layerF = [0.30, 0.50, 0.70], sp = 1 + s*0.35;
+  const speeds = [22*sp, -15*sp, 30*sp];
+  const bA = (0.05 + 0.13*clamp(s/8, 0, 1)).toFixed(3);
+  const blobCol = isDark() ? `rgba(120,160,210,${bA})` : `rgba(60,110,170,${bA})`;
   c.fillStyle = blobCol;
   layerF.forEach((f, li) => {
     const ly = starY + (scopeY - starY)*f;
@@ -622,29 +665,31 @@ function drawTurb(c, cell, t){
     }
   });
   drawStar(c, cx, starY);
-  /* rays kinking at each layer */
-  const amp = s * 2.2;
+  /* Rays kinking at each layer. The deflection is a fraction of the PANEL, not a fixed
+     2.2 px per arcsecond: at the old scale a full sweep of the seeing slider moved 1% of
+     this panel's pixels, so the section that explains WHY sat there almost unchanged
+     while the eyepieces above transformed. */
+  const amp = cell.w * 0.013 * s;
   const tt = t * (0.6 + s*0.35);
   const rayCol = isDark() ? 'rgba(255,220,120,' : 'rgba(180,120,10,';
-  let lastOff = 0;
-  for (let rIdx = 0; rIdx < 3; rIdx++){
-    c.strokeStyle = rayCol + '0.75)'; c.lineWidth = 1.5;
+  for (let rIdx = 0; rIdx < 5; rIdx++){
+    c.strokeStyle = rayCol + '0.7)'; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(cx, starY + 10);
     let x = cx;
     layerF.forEach((f, li) => {
       const ly = starY + (scopeY - starY)*f;
-      x += Math.sin(tt*(1.6 + li*0.9) + rIdx*2.6 + li*1.7) * amp;
+      x += Math.sin(tt*(1.6 + li*0.9) + rIdx*1.55 + li*1.7) * amp;
       c.lineTo(x, ly);
     });
-    const fin = clamp((x - cx)*0.4, -14, 14);
+    const fin = clamp((x - cx)*0.4, -cell.w*0.06, cell.w*0.06);
     c.lineTo(cx + fin, scopeY);
     c.stroke();
-    if (rIdx === 0) lastOff = x - cx;
   }
   drawScope(c, cx, scopeY);
-  /* dancing-image inset */
-  const ix = cell.x + cell.w - 62, iy = scopeY - 16, ir = 30;
-  const jm = jit(tt, 5, Math.min(ir*0.55, s*2.4));
+  /* dancing-image inset — the payoff of this panel, so no longer the smallest thing on it */
+  const ir = Math.min(46, cell.w*0.11);
+  const ix = cell.x + cell.w - ir - 16, iy = scopeY - 30;
+  const jm = jit(tt, 5, Math.min(ir*0.55, s*ir*0.11));
   trailPts.push({ x:jm.x, y:jm.y });
   if (trailPts.length > 36) trailPts.shift();
   c.save(); c.beginPath(); c.arc(ix, iy, ir, 0, 2*Math.PI); c.clip();
@@ -658,7 +703,16 @@ function drawTurb(c, cell, t){
   c.strokeStyle = cssVar('--sec-bdr'); c.lineWidth = 1.5;
   c.beginPath(); c.arc(ix, iy, ir, 0, 2*Math.PI); c.stroke();
   c.font = '15px system-ui'; c.fillStyle = cssVar('--note'); c.textAlign = 'center';
-  c.fillText(tt2.imgLbl, ix, iy + ir + 20);
+  c.fillText(tt2.imgLbl, ix, iy + ir + 18);
+  /* readout mirroring the transparency panel's arriving-light bar, so the two sides of
+     this canvas read as one comparison instead of two unrelated diagrams */
+  const bw = cell.w*0.44, bx = cx - bw/2, by = cell.y + cell.h - 34;
+  const fr = clamp(s/8, 0, 1);
+  c.font = '15px system-ui'; c.textAlign = 'center'; c.fillStyle = cssVar('--text');
+  c.fillText(`${tt2.blurLbl} ${LRM}${s.toFixed(1)}″`, cx, by - 8);
+  c.fillStyle = cssVar('--sec-bdr'); c.fillRect(bx, by, bw, 10);
+  c.fillStyle = fr < 0.2 ? (isDark()?'#5fd08a':'#2c8a52') : fr < 0.42 ? (isDark()?'#e8c35a':'#a8821a') : (isDark()?'#e07a6a':'#b8452e');
+  c.fillRect(bx, by, bw*fr, 10);
 }
 
 function drawAero(c, cell, t){
@@ -667,34 +721,49 @@ function drawAero(c, cell, t){
   const cx = cell.x + cell.w/2;
   const starY = cell.y + 52, scopeY = cell.y + cell.h - 104;
   const p = transpV/100;
+  /* The murk itself: a wash over the air column that thickens with the aerosol load.
+     Ninety 1.7 px dots were the only thing that changed here, so a full sweep of the
+     transparency slider repainted 3% of this panel — the "murky air" panel barely looked
+     any murkier. */
+  const mA = p*0.17;
+  if (mA > 0.004){
+    const mc = isDark() ? '198,186,164' : '140,125,95';
+    const g = c.createLinearGradient(0, starY, 0, scopeY);
+    g.addColorStop(0, `rgba(${mc},0)`);
+    g.addColorStop(1, `rgba(${mc},${mA})`);
+    // down to the foot of the cell, not just to the telescope: a rect ending at scopeY
+    // left a hard horizontal edge across the panel
+    c.fillStyle = g; c.fillRect(cell.x, starY, cell.w, cell.y + cell.h - starY);
+  }
   /* drifting aerosol particles — more of them as transparency worsens */
   const n = Math.round(14 + p*76);
-  const pCol = isDark() ? 'rgba(190,175,150,0.55)' : 'rgba(120,105,80,0.50)';
+  const pA = (0.32 + 0.45*p).toFixed(3), pR = 1.4 + p*1.5;
+  const pCol = isDark() ? `rgba(190,175,150,${pA})` : `rgba(120,105,80,${pA})`;
   c.fillStyle = pCol;
   for (let i = 0; i < n; i++){
     const a = AEROS[i];
     const px = cell.x + ((a.u*cell.w + t*7 + Math.sin(t*0.4 + a.ph)*4) % cell.w + cell.w) % cell.w;
     const py = starY + a.v*(scopeY - starY);
-    c.beginPath(); c.arc(px, py, 1.7, 0, 2*Math.PI); c.fill();
+    c.beginPath(); c.arc(px, py, pR, 0, 2*Math.PI); c.fill();
   }
   drawStar(c, cx, starY);
   /* rays: some arrive, some are scattered off a particle */
-  const N = 9, lost = Math.round(N * (1 - zFlux()));
+  const N = 12, lost = Math.round(N * (1 - zFlux()));
   const scat = new Set(SCAT_ORDER.slice(0, lost));
   const rayCol = isDark() ? 'rgba(255,220,120,' : 'rgba(180,120,10,';
   for (let i = 0; i < N; i++){
-    const sx = cx + (i-4)*7, ex = cx + (i-4)*3.2;
+    const sx = cx + (i-5.5)*8, ex = cx + (i-5.5)*3.4;
     if (scat.has(i)){
-      const f = 0.25 + ((i*53) % 45)/100;
+      const f = 0.22 + ((i*53) % 50)/100;
       const mx = sx + (ex-sx)*f, my = starY + 10 + (scopeY - starY - 10)*f;
       c.strokeStyle = rayCol + '0.7)'; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(sx, starY + 10); c.lineTo(mx, my); c.stroke();
+      // the particle it hit, and the ray leaving the cone for good
+      c.fillStyle = pCol; c.beginPath(); c.arc(mx, my, pR + 1.4, 0, 2*Math.PI); c.fill();
+      const ang = (i % 2 ? 1 : -1) * (0.55 + (i % 3)*0.28), L = cell.w*0.15;
       c.strokeStyle = rayCol + '0.3)'; c.lineWidth = 1.2;
-      for (let k = 0; k < 3; k++){
-        const ang = Math.PI*0.55 + k*0.7 + i*0.4;
-        c.beginPath(); c.moveTo(mx, my);
-        c.lineTo(mx + Math.cos(ang)*16, my - Math.abs(Math.sin(ang))*14 + 4); c.stroke();
-      }
+      c.beginPath(); c.moveTo(mx, my);
+      c.lineTo(mx + Math.sin(ang)*L, my + Math.cos(ang)*L*0.5); c.stroke();
     } else {
       c.strokeStyle = rayCol + '0.75)'; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(sx, starY + 10); c.lineTo(ex, scopeY); c.stroke();
@@ -762,7 +831,8 @@ function renderCards(){
   byId('cards').innerHTML = PRESETS.map((pr, i) => {
     const p = tt.presets[i];
     const rs = clamp(Math.round(5 - pr.sv/25), 1, 5), rt = clamp(Math.round(5 - pr.tv/25), 1, 5);
-    return `<div class="card" onclick="setPreset(${i})">
+    return `<div class="card" role="button" tabindex="0" onclick="setPreset(${i})"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setPreset(${i});}">
       <div class="ic">${pr.icon}</div><h3>${p.title}</h3><p>${p.desc}</p>
       <div class="rate">${tt.rateSee}: <span style="letter-spacing:.05em">${dots(rs)}</span></div>
       <div class="rate">${tt.rateTr}: <span style="letter-spacing:.05em">${dots(rt)}</span></div>
