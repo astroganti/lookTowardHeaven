@@ -360,6 +360,11 @@ const WBINS = [
 ];
 const N_MID = 1.31;
 const WHITE = { r:235, g:238, b:255 };
+/* Per-phenomenon display normalisation (NOT physics — the ray weighting is Fresnel +
+   projected area). A ring spreads its rays around 360° of sky; the plate SS path funnels
+   the same budget into two spots, so at the common alpha the sun-dog head clipped to pure
+   white across ~15° of azimuth and swallowed its own head-vs-tail contrast. */
+const A_ID = { sd: 0.02 };
 
 let g_spare = null;
 function gauss(){
@@ -371,14 +376,21 @@ function gauss(){
 }
 
 /* refract propagation dir (vx,vy,vz) at surface with incidence-side normal (nx,ny,nz), eta=n1/n2.
-   Requires v·n<0. Returns array or null on TIR. Result written into out[]. */
+   Requires v·n<0. Result written into out[]. Returns the unpolarised FRESNEL TRANSMITTANCE
+   (0 on TIR, so callers can keep testing the result for falsiness).
+   Without this factor every ray counted the same however obliquely it struck the faces,
+   and the sun dogs grew tails almost as bright as their heads: at the minimum-deviation
+   head the two surfaces pass ~96% of the light, but a tail ray entering at 80° passes
+   only ~65%. */
 function refr(v, n, eta, out){
   const ci = -(v[0]*n[0] + v[1]*n[1] + v[2]*n[2]);
   const s2 = eta*eta*(1 - ci*ci);
-  if (s2 >= 1) return false;
-  const f = eta*ci - Math.sqrt(1 - s2);
+  if (s2 >= 1) return 0;
+  const ct = Math.sqrt(1 - s2);
+  const f = eta*ci - ct;
   out[0] = eta*v[0] + f*n[0]; out[1] = eta*v[1] + f*n[1]; out[2] = eta*v[2] + f*n[2];
-  return true;
+  const rs = (eta*ci - ct)/(eta*ci + ct), rp = (eta*ct - ci)/(eta*ct + ci);
+  return 1 - (rs*rs + rp*rp)/2;
 }
 
 /* one frame's worth of ray tracing; plots into buckets{colorKey:[x,y,...]} */
@@ -397,7 +409,7 @@ function traceFrame(buckets, cx, cy, R){
     const az = Math.atan2(-v[0], -v[1]);
     const r = (1 - alt/(Math.PI/2)) * R;
     const x = cx + r*Math.sin(az), y = cy + r*Math.cos(az);
-    let a = a0 || 0.15;
+    let a = a0 || 0.24;   // raised with the darker sky, so the halo still carries the frame
     if (sel && sel !== id) a *= dimF;
     const key = bin.r + ',' + bin.g + ',' + bin.b + ',' + a;
     (buckets[key] || (buckets[key] = [])).push(x, y);
@@ -518,13 +530,16 @@ function traceFrame(buckets, cx, cy, R){
 
     // entry refraction (air -> ice)
     _vv[0]=e1x; _vv[1]=e1y; _vv[2]=e1z;
-    if (!refr(_v1, _vv, 1/nI, _v2)) return;
+    const T1 = refr(_v1, _vv, 1/nI, _v2);
+    if (!T1) return;
     // exit face must be hit from inside
     if (_v2[0]*e2x + _v2[1]*e2y + _v2[2]*e2z <= 0) return;
     // exit refraction (ice -> air); incidence-side normal = -exit outward normal
     _vv[0]=-e2x; _vv[1]=-e2y; _vv[2]=-e2z;
-    if (!refr(_v2, _vv, nI, _v1)) return;
-    plot(_v1, bin, id);
+    const T2 = refr(_v2, _vv, nI, _v1);
+    if (!T2) return;
+    if (T1*T2 < Math.random()) return;      // Fresnel loss at the two surfaces
+    plot(_v1, bin, id, A_ID[id]);
   }
 }
 
@@ -616,18 +631,24 @@ function drawSkyFrame(){
 
   // sky dome: blue gradient
   const [sx, sy] = project(sunAlt, 0, cx, cy, R);
+  /* Sky colour is what decides whether "red inside, blue outside" is legible. The halo
+     light AT the inner edge really is orange (+39 in R−B above the sky), but it is added
+     on top of the sky, and against the old deep navy (R−B ≈ −72) the sum still read
+     bluish-white. A dimmer, less blue-dominant slate keeps a believable halo-photo sky
+     while letting the halo's own hue win where the halo is bright. */
   let gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-  gr.addColorStop(0, '#152c4e');
-  gr.addColorStop(0.75, '#20456e');
-  gr.addColorStop(1, '#3c6795');
+  gr.addColorStop(0, '#16243a');
+  gr.addColorStop(0.75, '#22374f');
+  gr.addColorStop(1, '#3a5470');
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
 
-  // cirrus veil glare around the sun
-  gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, R*0.6);
+  // Cirrus veil glare around the sun — a tight aureole. It used to reach 0.6R, i.e. well
+  // past the 22° ring, laying a neutral wash over exactly the colours it should not touch.
+  gr = ctx.createRadialGradient(sx, sy, 0, sx, sy, R*0.3);
   gr.addColorStop(0, 'rgba(255,252,240,0.34)');
-  gr.addColorStop(0.3, 'rgba(240,242,248,0.12)');
+  gr.addColorStop(0.35, 'rgba(240,242,248,0.10)');
   gr.addColorStop(1, 'rgba(240,242,248,0)');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
 

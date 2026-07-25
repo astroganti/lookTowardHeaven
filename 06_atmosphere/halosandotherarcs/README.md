@@ -13,7 +13,10 @@ circumzenithal arc, the circumhorizontal arc, lateral arcs and sun pillars.
 ray tracer**: every dot of light is one sun ray refracted/reflected through a randomly
 oriented hexagonal ice crystal (two-refraction prism model, per-ray wavelength sampling
 with the real refractive indices of ice — so the red inner edges and the pure colours of
-the circumzenithal arc emerge from the physics, not from painted curves). Controls:
+the circumzenithal arc emerge from the physics, not from painted curves). Rays are
+weighted by **projected face area × Fresnel transmittance at both surfaces**; without
+the Fresnel factor every ray counted the same however obliquely it struck the crystal
+and the sun dogs grew tails almost as bright as their heads. Controls:
 
 - **Sun altitude slider (0–70°)** — sundogs slide outward and vanish above ~61°, the
   circumzenithal arc dies at 32° (total internal reflection), the tangent arc folds from
@@ -33,6 +36,13 @@ the circumzenithal arc emerge from the physics, not from painted curves). Contro
   circumhorizontal arc below 58°, pillars without a low sun *and* a big σ) — but it is
   never a dead end: clicking it sets the sun / wobble / crystals up so the phenomenon
   appears, then selects it.
+- **Sky colour is tuned so "red inside, blue outside" is legible.** The halo light at the
+  22° ring's inner edge really is orange, but it is *added* on top of the sky: against
+  the original deep navy (R−B ≈ −72) the sum still read bluish-white. With a dimmer,
+  less blue-dominant slate sky and the sun's glare aureole pulled back inside the ring,
+  the measured R−B now runs +13 at the inner edge → −7 just outside → −37 far out, i.e.
+  the ordering the text claims. The sun dog's own colours follow the same progression
+  (−2 on the sunward edge, −39 down the tail).
 - **Sun pillars get their own ray budget.** A level plate reflects the sun to the
   *sub-sun*, below the horizon; a ray only climbs into the sky when the plate is tilted
   by more than half the sun's altitude, so even at the pillar's own preset (sun 5°, σ 8°)
