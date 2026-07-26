@@ -56,7 +56,7 @@
         }
         h1 {
             color: var(--heading);
-            font-size: clamp(1.3rem, 4vw, 2.24rem);
+            font-size: clamp(1.55rem, 4vw, 2.24rem);
             margin: 0 0 14px;
         }
         .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -65,7 +65,7 @@
             color: var(--btn-txt);
             border: none;
             padding: 9px 20px;
-            font-size: 17px;
+            font-size: 18px;
             font-weight: bold;
             border-radius: 22px;
             cursor: pointer;
@@ -77,14 +77,22 @@
         /* ── Grid layout ── */
         .grid {
             display: grid;
-            grid-template-columns: 1fr;          /* default: single column */
+            /* minmax(0,1fr), not 1fr: a bare 1fr track is sized by its widest item, so
+               the min-width the breakpoint puts on the SVGs would widen the whole grid
+               and push the document into horizontal overflow. */
+            grid-template-columns: minmax(0, 1fr);   /* default: single column */
             gap: 24px;
             max-width: 1100px;
             margin: 0 auto;
         }
-        .grid.two-col { grid-template-columns: repeat(2, 1fr); }
+        .grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         @media (max-width: 680px) {
-            .grid.two-col { grid-template-columns: 1fr !important; }
+            .grid.two-col { grid-template-columns: minmax(0, 1fr) !important; }
+            /* An 800-unit SVG squeezed into a 328px phone renders its 12-unit labels at
+               ~5px. Let the diagram keep a legible size and pan inside its own box
+               instead — the canvases are exempt, their labels are fixed-px already. */
+            .dw { overflow-x: auto; overflow-y: hidden; }
+            svg.diag { min-width: 560px; }
         }
 
         /* ── Cards ── */
@@ -101,9 +109,9 @@
             border-bottom: 1px solid var(--card-bdr);
             padding-bottom: 8px;
             margin: 0 0 12px;
-            font-size: clamp(1.12rem, 2.8vw, 1.47rem);
+            font-size: clamp(1.35rem, 2.8vw, 1.47rem);
         }
-        .card p { font-size: clamp(1rem, 2vw, 1.18rem); margin: 0; }
+        .card p { font-size: clamp(1.18rem, 2vw, 1.27rem); margin: 0; }
 
         /* ── Diagram wrapper ── */
         .dw {
@@ -200,8 +208,26 @@
         .d-prism   { fill: rgba(100,180,255,.22); stroke: #3498db; stroke-width: 2.2; }
         body.dark .d-prism{ fill: rgba(0,100,200,.18); stroke: #00e5ff; }
 
+        /* The "white light" beam. Literal white is invisible on the light-mode diagram
+           background (#eef2f7), which hid the one ray the dispersion panel is about —
+           so light mode draws it as a silver band with a paler core instead. */
+        .d-beam    { stroke: #90a4ae; opacity: .95; }
+        .d-beamC   { stroke: #eceff1; opacity: .9; }
+        .d-beamF   { stroke: #78909c; opacity: .5; }
+        body.dark .d-beam  { stroke: #ffffff; opacity: .85; }
+        body.dark .d-beamC { stroke: #cccccc; opacity: .5; }
+        body.dark .d-beamF { stroke: #ffffff; opacity: .25; }
+
         .d-lbl     { fill: #2c3e50; font-family:'Segoe UI',sans-serif; }
         body.dark .d-lbl  { fill: #e0f7fa; }
+
+        /* SVG text with the default text-anchor:start anchors at the RIGHT edge under
+           dir="rtl", so a label tuned in English jumps to the other side of its x in
+           Hebrew. That put the dispersion colour names under their own arrowheads
+           (692–720 vs tips at 698–710) and ran "(מיקום אמיתי)" through the ★ glyph.
+           .d-tag pins the anchor to the left of x in both languages; the Hebrew run
+           itself is still laid out RTL by bidi. */
+        .d-tag     { direction: ltr; text-anchor: start; }
 
         .d-acc     { fill: #3498db; font-family:'Segoe UI',sans-serif; }
         body.dark .d-acc  { fill: #00e5ff; }
@@ -217,8 +243,8 @@
             margin-top: 40px;
             padding-top: 14px;
             border-top: 1px solid var(--card-bdr);
-            font-size: 0.94rem;
-            opacity: .6;
+            font-size: 1.05rem;
+            opacity: .7;
         }
         footer a { color: var(--accent); }
     </style>
@@ -388,12 +414,12 @@
             <text id="svg2Normal" x="378" y="24" font-size="12" class="d-lbl" opacity=".7">נורמל</text>
 
             <!-- Star above + apparent position note -->
-            <text x="600" y="26" font-size="20">★</text>
-            <text id="svg2Star"    x="640" y="28" font-size="12" class="d-lbl">כוכב</text>
-            <text id="svg2RealPos" x="640" y="46" font-size="11" class="d-acc" style="font-style:italic">(מיקום אמיתי)</text>
+            <text x="600" y="26" font-size="20" class="d-tag">★</text>
+            <text id="svg2Star"    x="646" y="28" font-size="12" class="d-lbl d-tag">כוכב</text>
+            <text id="svg2RealPos" x="646" y="46" font-size="12" class="d-acc d-tag" style="font-style:italic">(מיקום אמיתי)</text>
 
             <!-- Ghost star = apparent position -->
-            <text x="492" y="26" font-size="16" class="d-acc" opacity=".5">★</text>
+            <text x="492" y="26" font-size="16" class="d-acc" opacity=".5" text-anchor="middle">★</text>
             <text id="svg2AppPos" x="492" y="44" font-size="12" class="d-acc" opacity=".6" text-anchor="middle">מיקום נראה</text>
 
             <!-- Arrow showing apparent-vs-real -->
@@ -401,7 +427,7 @@
                   stroke-dasharray="4,3" marker-end="url(#ar2)" opacity=".55"/>
 
             <!-- Ray labels -->
-            <text id="svg2Incoming"  x="490" y="72"  font-size="13" class="d-lbl">קרן אור מגיעה</text>
+            <text id="svg2Incoming"  x="496" y="72"  font-size="13" class="d-lbl d-tag">קרן אור מגיעה</text>
             <text id="svg2Refracted" x="230" y="296" font-size="13" class="d-red">קרן שבורה</text>
         </svg>
     </div>
@@ -433,15 +459,12 @@
             <text id="svg3Prism" x="395" y="294" text-anchor="middle" font-size="13" class="d-lbl">פריזמה (זכוכית)</text>
 
             <!-- White beam entering left face (hit ~308,145) from (65,145) -->
-            <line x1="65"  y1="145" x2="302" y2="147"
-                  stroke="white" stroke-width="14" opacity=".85"/>
-            <line x1="65"  y1="145" x2="302" y2="147"
-                  stroke="#ccc"   stroke-width="10" opacity=".5"/>
-            <text id="svg3White" x="65" y="130" text-anchor="middle" font-size="13" class="d-lbl">אור לבן</text>
+            <line x1="65"  y1="145" x2="302" y2="147" class="d-beam"  stroke-width="14"/>
+            <line x1="65"  y1="145" x2="302" y2="147" class="d-beamC" stroke-width="10"/>
+            <text id="svg3White" x="80" y="128" text-anchor="middle" font-size="14" class="d-lbl">אור לבן</text>
 
             <!-- Beam inside prism (faint) -->
-            <line x1="304" y1="147" x2="496" y2="175"
-                  stroke="white" stroke-width="4" opacity=".25"/>
+            <line x1="304" y1="147" x2="496" y2="175" class="d-beamF" stroke-width="4"/>
 
             <!-- Exit point ~(498,176), 6 dispersed rays spreading rightward -->
             <!-- Red = least bent (top), Violet = most bent (bottom) -->
@@ -453,12 +476,12 @@
             <line x1="496" y1="175" x2="698" y2="212" stroke="#8e44ad" stroke-width="3"   marker-end="url(#ar3)"/>
 
             <!-- Colour labels -->
-            <text id="svg3Red"    x="720" y="78"  font-size="13" fill="#e74c3c">אדום</text>
-            <text id="svg3Orange" x="720" y="104" font-size="13" fill="#e67e22">כתום</text>
-            <text id="svg3Yellow" x="720" y="129" font-size="13" fill="#b8860b">צהוב</text>
-            <text id="svg3Green"  x="720" y="156" font-size="13" fill="#1e8449">ירוק</text>
-            <text id="svg3Blue"   x="720" y="184" font-size="13" fill="#2471a3">כחול</text>
-            <text id="svg3Purple" x="720" y="216" font-size="13" fill="#7d3c98">סגול</text>
+            <text id="svg3Red"    x="720" y="78"  font-size="13" fill="#e74c3c" class="d-tag">אדום</text>
+            <text id="svg3Orange" x="720" y="104" font-size="13" fill="#e67e22" class="d-tag">כתום</text>
+            <text id="svg3Yellow" x="720" y="129" font-size="13" fill="#b8860b" class="d-tag">צהוב</text>
+            <text id="svg3Green"  x="720" y="156" font-size="13" fill="#1e8449" class="d-tag">ירוק</text>
+            <text id="svg3Blue"   x="720" y="184" font-size="13" fill="#2471a3" class="d-tag">כחול</text>
+            <text id="svg3Purple" x="720" y="216" font-size="13" fill="#7d3c98" class="d-tag">סגול</text>
 
             <!-- Note: rainbow droplet sketch (small) -->
             <circle cx="130" cy="218" r="28" fill="rgba(100,200,255,.18)"
@@ -692,6 +715,21 @@ function fitCanvasDPR(canvas) {
     canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+/* ─── Canvas label placement ──────────────────────────
+   Label POSITIONS scale with the canvas (×k) but font sizes are fixed px, so on a
+   phone a label keeps its full width while its anchor slides inward — "גלים מישוריים
+   (מקבילים)" was centred at x=39 on a 286px canvas and lost its left 33px off-screen.
+   centreText() clamps a centred label so it always fits inside the canvas. */
+function centreText(ctx, text, cx, y, W, pad) {
+    const w = ctx.measureText(text).width;
+    const p = pad === undefined ? 3 : pad;
+    const half = w / 2;
+    const x = (w + 2 * p >= W) ? W / 2                       // wider than the canvas: centre it
+                               : Math.min(Math.max(cx, half + p), W - half - p);
+    ctx.textAlign = 'center';
+    ctx.fillText(text, x, y);
+}
+
 /* ─── Colour palette (canvas) ────────────────────────── */
 function pal() {
     const dk = isDark();
@@ -759,8 +797,7 @@ function pal() {
         /* slit label */
         ctx.fillStyle   = p.label;
         ctx.font        = '15px Segoe UI';
-        ctx.textAlign   = 'center';
-        ctx.fillText(t.cvObstacle, BX, H - 8*k);
+        centreText(ctx, t.cvObstacle, BX, H - 8*k, W);
 
         /* diffracted circular waves */
         const maxR = W - BX + 30 * k;
@@ -777,19 +814,17 @@ function pal() {
 
         /* labels */
         ctx.fillStyle = p.warm;
-        ctx.textAlign = 'center';
         ctx.font = '15px Segoe UI';
-        ctx.fillText(t.cvPlanar, 108 * k, H - 8*k);
+        centreText(ctx, t.cvPlanar, 108 * k, H - 8*k, W);
 
         ctx.fillStyle = p.cool;
-        ctx.fillText(t.cvCircular1, 545 * k, 32 * k);
-        ctx.fillText(t.cvCircular2, 545 * k, 32 * k + 18); // fixed line-height gap — font size isn't scaled by k
+        centreText(ctx, t.cvCircular1, 545 * k, 32 * k, W);
+        centreText(ctx, t.cvCircular2, 545 * k, 32 * k + 18, W); // fixed line-height gap — font size isn't scaled by k
 
         /* slit marker */
         ctx.fillStyle   = p.cool;
-        ctx.font        = '14px Segoe UI';
-        ctx.textAlign   = 'center';
-        ctx.fillText(t.cvSlit, BX, SB + 22*k);
+        ctx.font        = '15px Segoe UI';
+        centreText(ctx, t.cvSlit, BX, SB + 22*k, W);
     }
 
     (function loop() { phase += 0.055; if (phase > Math.PI*2) phase -= Math.PI*2; draw(); requestAnimationFrame(loop); })();
@@ -877,11 +912,10 @@ function pal() {
         ctx.fillText(t.cvSource1, S1.x*k - 10*k, S1.y*k + 4*k);
         ctx.fillText(t.cvSource2, S2.x*k - 10*k, S2.y*k + 4*k);
 
-        ctx.textAlign = 'center';
         ctx.fillStyle = p.warm;
-        ctx.fillText(t.cvConstructive, 520 * k, 28 * k);
+        centreText(ctx, t.cvConstructive, 520 * k, 28 * k, W);
         ctx.fillStyle = p.cool;
-        ctx.fillText(t.cvDestructive,  520 * k, 28 * k + 20); // fixed line-height gap — font size isn't scaled by k
+        centreText(ctx, t.cvDestructive,  520 * k, 28 * k + 20, W); // fixed line-height gap — font size isn't scaled by k
     }
 
     (function loop() { phase += 0.045; if (phase > Math.PI*2) phase -= Math.PI*2; draw(); requestAnimationFrame(loop); })();
