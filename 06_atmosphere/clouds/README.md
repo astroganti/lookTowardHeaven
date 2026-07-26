@@ -25,12 +25,16 @@ Hebrew descriptor, altitude band, composition (water / ice / supercooled), weath
 fact. A note explains the Latin naming system (cirro-/alto-/strato-/cumulo-/nimbo-).
 
 **Section ② — Why do noctilucent clouds glow at night?** A side-on twilight scene. A **sun-depression
-slider** (0°–18°) raises **Earth's shadow** through the atmosphere (shadow-top height h = R·(sec d − 1)).
-Low clouds sink into shadow and go dark first; the noctilucent clouds at 83 km stay sunlit — glowing
-electric-blue against a dark sky — until the shadow finally reaches them. The readout reports the
-shadow height, which layers are still lit, and the status (sky too bright / **visible window** / gone).
-The overhead shadow reaches 83 km at ≈ 9.2° depression; the observed window is the Sun 6°–16° below
-the horizon (the clouds toward the twilight arch stay lit past the overhead angle). A note panel adds
+slider** (0°–18°) raises **Earth's shadow** through the atmosphere. The shadow boundary is drawn as a
+**curve, not a level line**: low toward the sunset horizon, high overhead, higher still behind you.
+That slope is the whole point — the overhead shadow (h = R·(sec d − 1)) passes 83 km at only ≈ 9.2°,
+yet noctilucent clouds are observed with the Sun 6°–16° down, because they are hunted low over the
+twilight arch where the cloud sits some arc *th* nearer the Sun and its **local** depression is
+d − th. A layer stays sunlit until d = th + acos(R/(R+h)). Each cloud is therefore placed at its own
+arc from the observer — the higher ones further toward the horizon, where you actually look for them
+— and lit or shadowed by the curve above it, so the layers go dark in order: low cloud 1.9°, contrail
+4.9°, nacreous 7.8°, noctilucent 14.7°. The readout reports the shadow height **overhead**, which
+layers are still lit, and the status (sky too bright / **visible window** / gone). A note panel adds
 that noctilucent clouds need the cold **summer** polar mesopause (latitudes ~50°–70°, rare from Israel),
 and contrasts them with nacreous clouds — lower, in the **winter** polar stratosphere, lit in daylight
 and iridescent by diffraction.
@@ -41,8 +45,11 @@ mixing-line construction, drawn on a **log vapour-pressure vs temperature** grap
 cruise-altitude pressures are legible): the outside-air dot, the water- and ice-saturation curves, and
 the hot-exhaust mixing line that either crosses the water curve (trail forms) or stays below it (none).
 Persistence follows ice-supersaturation of the ambient air (RH over ice). A small sky strip animates a
-jet whose trail length/spread matches the verdict. The tie-back: a persistent contrail *is* human-made
-cirrus.
+jet whose trail length/spread matches the verdict — the trail is keyed to distance behind the aircraft
+rather than to `Math.random()`, so it is a stable object being left behind, and "spreads into cirrus"
+visibly billows into a sheet instead of looking like "persistent". The verdict keys off the **rounded**
+RH-over-ice that the readout shows, so the number and the verdict can't disagree. The tie-back: a
+persistent contrail *is* human-made cirrus.
 
 **Physics validated before build:** the limb-shadow depression angles (§②, `acos(R/(R+h))` — NLC at
 9.2° overhead, nacreous much lower) and the Schmidt–Appleman mixing-line verdicts (§③, Magnus formulae
