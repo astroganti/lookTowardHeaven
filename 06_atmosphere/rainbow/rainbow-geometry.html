@@ -1385,6 +1385,7 @@ function setLanguage(lang) {
   const t = I18N[lang];
 
   document.documentElement.lang = lang;
+  document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
   document.body.classList.toggle('he', lang === 'he');
 
   document.getElementById('main-title').innerHTML = lang === 'he' ? t.mainTitle : 'Rainbow <span style="font-style:italic;color:var(--accent);">Geometry</span>';
