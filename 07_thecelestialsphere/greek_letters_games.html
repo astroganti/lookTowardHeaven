@@ -557,6 +557,10 @@
       qStreakLabel: 'Streak',
       qFinish: 'Finish Quiz',
       qComplete: 'Quiz Complete!',
+      qPerfect: '🌟 Perfect!',
+      qGreat: '✓ Great job!',
+      qGood: 'Good try!',
+      qPractice: 'Keep practicing!',
       mMatchesLabel: 'Matches',
       mMovesLabel: 'Moves',
       mTimeLabel: 'Time',
@@ -590,6 +594,10 @@
       qStreakLabel: 'סדרה',
       qFinish: 'סיים',
       qComplete: 'החידון הסתיים!',
+      qPerfect: '🌟 מושלם!',
+      qGreat: '✓ כל הכבוד!',
+      qGood: 'ניסיון טוב!',
+      qPractice: 'המשיכו להתאמן!',
       mMatchesLabel: 'התאמות',
       mMovesLabel: 'מהלכים',
       mTimeLabel: 'זמן',
@@ -732,7 +740,19 @@
   }
 
   // ===== QUIZ GAME =====
+  // The results screen replaces #quiz-container's contents, destroying #q-letter and
+  // #q-options. Anything that restarts the quiz — the nav button, a language switch —
+  // must put them back first, or nextQuiz() throws on a null and the tab is stuck
+  // blank with no way out but a reload.
+  function buildQuizShell() {
+    document.getElementById('quiz-container').innerHTML =
+      `<p id="q-prompt" data-i18n="qPrompt" style="color: var(--text-muted);"></p>
+       <div class="question-letter" id="q-letter">α</div>
+       <div class="options-grid" id="q-options"></div>`;
+  }
+
   function initQuiz() {
+    if (!document.getElementById('q-letter')) buildQuizShell();
     qIndex = 0; qScore = 0; qStreak = 0;
     document.getElementById('q-finish-btn').style.display = 'none';
     nextQuiz();
@@ -773,7 +793,7 @@
 
   function showQuizResults() {
     const t = strings[currentLanguage];
-    const verdict = qScore === 10 ? '🌟 Perfect!' : qScore >= 8 ? '✓ Great job!' : qScore >= 5 ? 'Good try!' : 'Keep practicing!';
+    const verdict = qScore === 10 ? t.qPerfect : qScore >= 8 ? t.qGreat : qScore >= 5 ? t.qGood : t.qPractice;
     document.getElementById('quiz-container').innerHTML = `
       <div class="results">
         <h2>${t.qComplete}</h2>
@@ -790,11 +810,7 @@
   }
 
   function resetQuiz() {
-    // rebuild the quiz container (it was replaced by results HTML)
-    document.getElementById('quiz-container').innerHTML =
-      `<p id="q-prompt" style="color: var(--text-muted);"></p>
-       <div class="question-letter" id="q-letter">α</div>
-       <div class="options-grid" id="q-options"></div>`;
+    buildQuizShell();   // it was replaced by the results HTML
     initQuiz();
   }
 
