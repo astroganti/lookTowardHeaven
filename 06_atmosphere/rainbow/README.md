@@ -87,17 +87,22 @@ A rainbow CAN be seen when the sun is high if the observer is in a sufficiently 
 
 When "Advanced Mode" is enabled, the simulation shows **two different rays** at different heights on the droplet:
 
-1. **Primary Descartes Ray** (b/R ≈ 0.862)
+1. **Primary Descartes Ray** (b/R = sin i ≈ 0.861)
    - 1 internal reflection
-   - Incidence angle i ≈ 59.4°
-   - Deviation D ≈ 137.5°
-   - Rainbow angle: 42° from anti-solar point
+   - Incidence angle i ≈ 59.41°  —  cos i = √((n²−1)/3)
+   - Deviation D ≈ 137.92°  —  D = 2i − 4r + π
+   - Rainbow angle: 42.08° from anti-solar point (180 − D)
 
-2. **Secondary Descartes Ray** (b/R ≈ 0.97)
+2. **Secondary Descartes Ray** (b/R = sin i ≈ 0.950)
    - 2 internal reflections
-   - Incidence angle i ≈ 71.9°
-   - Deviation D ≈ 232°
-   - Rainbow angle: 52° from anti-solar point
+   - Incidence angle i ≈ 71.84°  —  cos i = √((n²−1)/8)
+   - Deviation D ≈ 230.89°  —  D = 2i − 6r + 2π
+   - Rainbow angle: 50.89° from anti-solar point (D − 180)
+
+Both Descartes rays are *exactly* two of the seven impact parameters the droplet panel
+traces, so the highlighted ray is genuinely the one the physics selects. (Until July 2026
+the secondary constants used two wrong formulas and printed 40.7° — a value below the
+primary's 42°, which is geometrically impossible for the outer arc.)
 
 **Key insight:** The secondary rainbow is created by a **different ray** at a different impact parameter on the same droplet. For the same observer:
 - One ray from height 1 creates the primary rainbow
@@ -114,16 +119,17 @@ This is why secondary rainbows are rarely seen in nature and require a very brig
 ### ⚠️ Advanced Mode: Display Accuracy Note
 
 **Important**: The Advanced Mode visualization uses **exaggerated angular separation** for demonstration purposes:
-- **Primary rainbow** is displayed at 40° (physically accurate: 42°)
-- **Secondary rainbow** is displayed at 58° (physically accurate: 52°)
+- **Primary rainbow** is displayed at 40° (physically accurate: 42.08°)
+- **Secondary rainbow** is displayed at 58° (physically accurate: 50.89°)
 - This exaggeration makes the gap between rainbows visually obvious
 
-**Why?** The true 10° angular difference (42° vs 52°) is difficult to perceive on screen because:
+**Why?** The true ~9° angular difference (42° vs 51°) is difficult to perceive on screen because:
 - The small pixel difference at typical canvas scales makes the arcs appear to overlap
 - The exaggerated display (18° gap) clarifies that these are two distinct phenomena
 
 **All physics explanations remain accurate:**
-- The info panel correctly shows "42° (primary)" and "52° (secondary)"
+- The info panel and the on-canvas labels are generated from the computed constants, so
+  they always show the true angles (42° / 51°) and are translated with the page
 - The droplet panel shows correct ray tracing physics
 - The explanations use correct angles and physics constants
 

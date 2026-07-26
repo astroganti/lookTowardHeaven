@@ -254,7 +254,7 @@
     <button class="zbtn" data-z="2">2×</button>
   </div>
   <button id="advanced-btn" class="zbtn" title="Show secondary rainbow (2 internal reflections)">
-    <span id="adv-label">ADVANCED</span> MODE
+    <span id="adv-label">ADVANCED MODE</span>
   </button>
 </div>
 
@@ -293,7 +293,7 @@ const I18N = {
     mainSubtitle: 'CHAPTER 06 · ATMOSPHERE · LOOK TOWARD HEAVEN',
     altLabel: 'SUN ALTITUDE',
     zoomLabel: 'ZOOM',
-    advancedLabel: 'ADVANCED',
+    advancedLabel: 'ADVANCED MODE',
     sceneTitle: 'Scene — observer, sun & rainbow arc',
     dropTitle: 'Water droplet — ray paths',
     expTitle: 'How This Simulation Works',
@@ -304,33 +304,37 @@ const I18N = {
     aboveHorizon: 'above horizon',
     belowHorizon: 'entirely below horizon',
     descartes: 'Descartes',
+    primary: 'primary',
+    secondary: 'secondary',
+    primaryCap: 'PRIMARY',
+    secondaryCap: 'SECONDARY',
 
-    expSection1: 'Left Panel: Observer in the Landscape',
+    expSection1: 'Scene Panel: Observer in the Landscape',
     expText1: `<p><strong>Scene View:</strong> Shows your position on the ground, the sun in the sky, and where the rainbow arc appears.</p>
     <p><strong>Horizon Line:</strong> The GREEN line marks ground level — your eye level as an observer standing on flat terrain.</p>
     <p><strong>Rainbow Position:</strong> The rainbow arc always appears at <strong>42° from the anti-solar point</strong> (the direction opposite the sun). This angle is determined by the physics of light refraction inside water droplets — it never changes.</p>
     <p><strong>Why no rainbow when sun > 42°?</strong> The rainbow's highest point would be at altitude = 42° − sun_altitude. When sun > 42°, this becomes negative (below the horizon), so you can't see it from ground level.</p>
     <p><strong>The pit scenario:</strong> If you stood in a deep pit, your horizon would be at the pit's rim level, not at your feet. Then you could see the rainbow even when the sun is higher than 42°!</p>`,
 
-    expSection2: 'Right Panel: Single Water Droplet',
+    expSection2: 'Droplet Panel: Single Water Droplet',
     expText2: `<p><strong>What it shows:</strong> A cross-section of one water droplet. Sunlight comes in from the left (at an angle matching the sun's altitude), refracts, reflects internally, and exits toward the observer below.</p>
-    <p><strong>The seven rays:</strong> Each ray hits the droplet at a different height (נקודת החדירה של האור לטיפה). Only ONE of them — the <strong>Descartes ray</strong> (highlighted, i ≈ 59.4°) — exits at the angle that points back to the observer standing on the ground.</p>
+    <p><strong>The seven rays:</strong> Each ray hits the droplet at a different height (its <em>impact parameter</em>). Only ONE of them — the <strong>Descartes ray</strong> (highlighted, i ≈ 59.4°) — exits at the angle that points back to the observer standing on the ground.</p>
     <p><strong>The observer icon:</strong> Moves position as you change sun altitude because the viewing geometry changes. When sun > 42°, the observer icon appears above the droplet, showing the exit ray points upward (below ground from the observer's perspective).</p>
-    <p><strong>Why the Descartes ray?</strong> This ray undergoes <strong>minimum deviation</strong> (≈137.5°), creating a mathematical "bunching" or "צפיפות קרניים" of light at the 42° angle. This is why the rainbow is bright precisely at 42° from the anti-solar point.</p>`,
+    <p><strong>Why the Descartes ray?</strong> This ray undergoes <strong>minimum deviation</strong> (≈137.5°), creating a mathematical "bunching" — a pile-up of rays — at the 42° angle. This is why the rainbow is bright precisely at 42° from the anti-solar point.</p>`,
 
     expSection3: 'About Brightness & Many Droplets',
     expText3: `<p><strong>One droplet is invisible:</strong> A single water drop produces only an imperceptible amount of light at the 42° angle. You would never see it.</p>
     <p><strong>Millions needed:</strong> A visible rainbow requires millions or billions of water droplets, all at approximately the correct altitude and angle (all within ~42° from the anti-solar point). A rain shower provides this.</p>
     <p><strong>Why a band, not a point?</strong> The rainbow is not a single point but a glowing arc because droplets are distributed across a range of altitudes. Each contributes light at the 42° angle. Together, they form the colored band we see.</p>
-    <p><strong>Brightness variation:</strong> A dense rain shower creates a בהיר וצבעוני rainbow. Light rain with fewer drops produces a faint one. The physics (the 42° angle) stays the same; only the intensity changes.</p>`,
+    <p><strong>Brightness variation:</strong> A dense rain shower creates a bright, vividly coloured rainbow. Light rain with fewer drops produces a faint one. The physics (the 42° angle) stays the same; only the intensity changes.</p>`,
 
     expSection4: 'Key Physics Concepts',
-    expText4: `<p><strong>חוק סנל:</strong> Governs how light bends when entering/exiting the water droplet. For water (n ≈ 1.333), the Descartes ray has i ≈ 59.4° entering, r ≈ 40.2° inside.</p>
-    <p><strong>השתקפות בתוך הטיפה:</strong> The ray bounces off the back of the droplet (one internal reflection for the primary rainbow).</p>
+    expText4: `<p><strong>Snell's Law:</strong> Governs how light bends when entering/exiting the water droplet. For water (n ≈ 1.333), the Descartes ray has i ≈ 59.4° entering, r ≈ 40.2° inside.</p>
+    <p><strong>Internal reflection:</strong> The ray bounces off the back of the droplet (one internal reflection for the primary rainbow).</p>
     <p><strong>Minimum Deviation:</strong> The Descartes ray produces the smallest total deviation angle (≈137.5°), concentrating light. This is why the rainbow glows brightest at 42° from anti-solar.</p>
     <p><strong>Fixed Angle:</strong> The 42° rainbow angle is determined purely by the refractive index of water and the geometry of one internal reflection. It's the same whether the sun is low or high — only your viewing geometry changes.</p>
     <p><strong>Your Horizon Matters:</strong> What you can see depends on your local horizon (ground level, or rim level if in a pit), not on the physics of the rainbow itself.</p>
-    <p><strong>הקשת המשנית (Secondary Rainbow):</strong> Enable Advanced Mode to see it! A second, fainter arc beyond the primary rainbow, created by TWO internal reflections instead of one. The secondary rainbow appears at ~50-53° from the anti-solar point, and its colors are reversed (red on the inside instead of the outside).</p>`,
+    <p><strong>The Secondary Rainbow:</strong> Enable Advanced Mode to see it! A second, fainter arc beyond the primary rainbow, created by TWO internal reflections instead of one. The secondary rainbow appears at ~51° from the anti-solar point, and its colors are reversed (red on the inside instead of the outside).</p>`,
   },
 
   he: {
@@ -338,7 +342,7 @@ const I18N = {
     mainSubtitle: 'פרק 06 · אטמוספרה · הבט נא השמיימה',
     altLabel: 'גובה השמש',
     zoomLabel: 'זום',
-    advancedLabel: 'מתקדם',
+    advancedLabel: 'מצב מתקדם',
     sceneTitle: 'נוף — צופה, שמש וקשת גשם',
     dropTitle: 'טיפת מים — מסלולי קרניים',
     expTitle: 'כיצד עובדת סימולציה זו',
@@ -349,15 +353,19 @@ const I18N = {
     aboveHorizon: 'מעל לאופק',
     belowHorizon: 'לחלוטין מתחת לאופק',
     descartes: 'דקארט',
+    primary: 'ראשית',
+    secondary: 'משנית',
+    primaryCap: 'ראשית',
+    secondaryCap: 'משנית',
 
-    expSection1: 'הפאנל השמאלי: צופה בנוף',
+    expSection1: 'פאנל הנוף: הצופה בשטח',
     expText1: `<p><strong>נוף:</strong> מציג את מיקומך על הקרקע, את השמש בשמיים, וכיצד קשת הגשם מופיעה.</p>
     <p><strong>קו האופק:</strong> הקו הירוק מסמן את קו הקרקע — גובה עיניך כצופה עומד על שטח שטוח.</p>
     <p><strong>מיקום קשת הגשם:</strong> קשת הגשם תמיד מופיעה ב-<strong>42° מנקודת מול השמש</strong> (כיוון הנגדי לשמש). זווית זו נקבעת על ידי פיזיקת שבירת האור בתוך טיפות מים — היא לא משתנה.</p>
     <p><strong>למה אין קשת גשם כאשר שמש > 42°?</strong> נקודת הקצה של קשת הגשם תהיה בגובה = 42° − גובה_השמש. כאשר שמש > 42°, זה הופך לשלילי (מתחת לאופק), כך שלא ניתן לראות אותו מעמדה על הקרקע.</p>
     <p><strong>תרחיש הבור:</strong> אם היית עומד בבור עמוק, אופקך היה בקצה הבור, לא תחת רגליך. אז היית יכול לראות את קשת הגשם גם כאשר השמש גבוהה מ-42°!</p>`,
 
-    expSection2: 'הפאנל הימני: טיפת מים יחידה',
+    expSection2: 'פאנל הטיפה: טיפת מים יחידה',
     expText2: `<p><strong>מה זה מראה:</strong> חתך רוחבי של טיפת מים. אור שמשי נכנס מהשמאל (בזווית התואמת לגובה השמש), נשבר, משתקף בתוך הטיפה, ויוצא לכיוון הצופה למטה.</p>
     <p><strong>שבע הקרניים:</strong> כל קרן פוגעת בטיפה בגובה שונה (נקודת החדירה של האור לטיפה). רק אחת מהן — <strong>קרן דקארט</strong> (מודגשת, i ≈ 59.4°) — יוצאת בזווית שמצביעה חזרה לצופה על הקרקע.</p>
     <p><strong>סמל הצופה:</strong> משתנה מיקום כשאתה משנה את גובה השמש, כי הגיאומטריה של הצפייה משתנה. כאשר שמש > 42°, סמל הצופה מופיע מעל לטיפה, מראה שקרן היציאה מצביעה כלפי מעלה (מתחת לקרקע מנקודת מבטו של הצופה).</p>
@@ -375,7 +383,7 @@ const I18N = {
     <p><strong>זווית סטייה מינימלית:</strong> קרן דקארט מייצרת את זווית הסטייה הכוללת הקטנה ביותר (≈137.5°), וכך מרוכז האור. זו בדיוק הסיבה שקשת הגשם זוהרת בעוצמה מרבית ב-42° מנקודת מול השמש.</p>
     <p><strong>זווית קבועה:</strong> זווית הקשת של 42° נקבעת על ידי מקדם השבירה של מים והגיאומטריה של השתקפות פנימית אחת בלבד. היא זהה בין אם השמש נמוכה או גבוהה — רק גיאומטריית הצפייה שלך משתנה.</p>
     <p><strong>האופק שלך חשוב:</strong> מה שאתה יכול לראות תלוי באופק המקומי שלך (רמת קרקע, או רמת קצה אם בבור), לא בפיזיקת קשת הגשם עצמה.</p>
-    <p><strong>הקשת המשנית (Secondary Rainbow):</strong> הפעל את Advanced Mode כדי לראות אותה! קשת שנייה, חלשה יותר מעבר לקשת הראשית, שנוצרת משתי השתקפויות פנימיות במקום אחת. הקשת המשנית מופיעה בכ-50-53° מנקודת מול השמש, והצבעים שלה הפוכים (אדום בחוץ במקום בתוך).</p>`,
+    <p><strong>הקשת המשנית:</strong> הפעילו את המצב המתקדם כדי לראות אותה! קשת שנייה, חלשה יותר, מעבר לקשת הראשית, שנוצרת משתי השתקפויות פנימיות במקום אחת. הקשת המשנית מופיעה בכ-51° מנקודת מול השמש, וסדר הצבעים שלה הפוך: <strong>אדום בפנים ולא בחוץ</strong>.</p>`,
   }
 };
 
@@ -391,11 +399,14 @@ const R_DES = Math.asin(Math.sin(I_DES) / N_WATER);
 const D_MIN = Math.PI + 2 * I_DES - 4 * R_DES;
 const RAINBOW_DEG = 180 - D_MIN * RAD;
 
-// Secondary rainbow constants
-const I_DES_SEC = Math.acos(Math.sqrt((N_WATER * N_WATER * N_WATER * N_WATER - 1) / (8 * N_WATER * N_WATER))); // ~71.9°
+// Secondary rainbow constants (k = 2 internal reflections).
+// Descartes ray:  cos i = sqrt((n² − 1) / (k² + 2k)) = sqrt((n² − 1) / 8)   → i ≈ 71.84°
+// Deviation:      D = 2(i − r) + k(π − 2r) = 2i − 6r + 2π                   → D ≈ 230.89°
+// Seen at D − 180 ≈ 50.89° from the anti-solar point (primary: 180 − D ≈ 42.08°).
+const I_DES_SEC = Math.acos(Math.sqrt((N_WATER * N_WATER - 1) / 8));
 const R_DES_SEC = Math.asin(Math.sin(I_DES_SEC) / N_WATER);
-const D_MIN_SEC = 4 * R_DES_SEC - 2 * I_DES_SEC + Math.PI; // ~4.05 rad = ~232°
-const RAINBOW_DEG_SEC = D_MIN_SEC * RAD - 180; // ~52° (physically accurate)
+const D_MIN_SEC = 2 * I_DES_SEC - 6 * R_DES_SEC + 2 * Math.PI;
+const RAINBOW_DEG_SEC = D_MIN_SEC * RAD - 180; // ≈ 50.89°
 
 // DISPLAY ANGLES: Exaggerated for visualization clarity
 // ────────────────────────────────────────────────────────────────────
@@ -803,7 +814,7 @@ function drawScene(sunAltDeg) {
   if (topAlt > 5) {
     const midA = (clipA1 + clipA2) / 2;
     ctx.fillStyle = 'rgba(246,166,35,0.6)'; ctx.font = '11px Space Mono';
-    ctx.fillText('42° (primary)', OX + (arcR + 7) * Math.cos(midA) - 30, OY + (arcR + 7) * Math.sin(midA) + 3);
+    ctx.fillText(RAINBOW_DEG.toFixed(0) + '° (' + I18N[currentLang].primary + ')', OX + (arcR + 7) * Math.cos(midA) - 30, OY + (arcR + 7) * Math.sin(midA) + 3);
   }
 
   // Secondary rainbow angle label (in advanced mode)
@@ -818,7 +829,7 @@ function drawScene(sunAltDeg) {
       if (clipA1_sec < clipA2_sec) {
         const midA_sec = (clipA1_sec + clipA2_sec) / 2;
         ctx.fillStyle = 'rgba(200,150,100,0.7)'; ctx.font = '9px Space Mono';
-        ctx.fillText('52° (secondary)', OX + (arcR + 50) * Math.cos(midA_sec) - 40, OY + (arcR + 50) * Math.sin(midA_sec) + 3);
+        ctx.fillText(RAINBOW_DEG_SEC.toFixed(0) + '° (' + I18N[currentLang].secondary + ')', OX + (arcR + 50) * Math.cos(midA_sec) - 40, OY + (arcR + 50) * Math.sin(midA_sec) + 3);
       }
     }
   }
@@ -879,9 +890,13 @@ function drawScene(sunAltDeg) {
 const dropCanvas = document.getElementById('drop');
 const dCtx = dropCanvas.getContext('2d');
 
-const IMPACT_PARAMS = [0.25, 0.45, 0.62, 0.75, 0.862, 0.92, 0.97];
+// Two of the seven impact parameters are the exact Descartes rays, so the highlighted
+// ray really is the one the physics picks: b/R = sin(i).
+//   primary   sin(59.41°) = 0.8608  → index 4
+//   secondary sin(71.84°) = 0.9502  → index 6
+const IMPACT_PARAMS = [0.25, 0.45, 0.62, 0.75, 0.8608, 0.92, 0.9502];
 const DES_IDX = 4;
-const DES_IDX_SEC = 6; // b/R ≈ sin(I_DES_SEC) ≈ 0.993, use 0.97 as close approximation
+const DES_IDX_SEC = 6;
 
 function drawDroplet(sunAltDeg) {
   const ctx = dCtx;
@@ -1078,12 +1093,12 @@ function drawDroplet(sunAltDeg) {
     // Labels for primary Descartes ray (yellow highlight)
     ctx.fillStyle = '#ffe080'; ctx.font = 'bold 9px Space Mono';
     ctx.textAlign = 'center';
-    ctx.fillText('PRIMARY', dPrim.eX - 12, dPrim.eY - 8);
+    ctx.fillText(I18N[currentLang].primaryCap, dPrim.eX - 12, dPrim.eY - 8);
     ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 12, dPrim.eY + 3);
 
     // Labels for secondary Descartes ray (orange highlight)
     ctx.fillStyle = '#ff8844'; ctx.font = 'bold 9px Space Mono';
-    ctx.fillText('SECONDARY', dSec.eX + 14, dSec.eY - 8);
+    ctx.fillText(I18N[currentLang].secondaryCap, dSec.eX + 14, dSec.eY - 8);
     ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 14, dSec.eY + 3);
 
     ctx.textAlign = 'left';
@@ -1178,8 +1193,8 @@ function drawDroplet(sunAltDeg) {
   ctx.fillStyle = 'rgba(200,220,240,0.65)'; ctx.font = '11px Space Mono';
   if (currentLang === 'he') {
     if (advancedMode) {
-      ctx.fillText('קרן דקארט ראשית (PRIMARY, b/R≈0.862): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
-      ctx.fillText('קרן דקארט משנית (SECONDARY, b/R≈0.97): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
+      ctx.fillText('קרן דקארט ראשית (b/R≈0.861, השתקפות אחת): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
+      ctx.fillText('קרן דקארט משנית (b/R≈0.950, שתי השתקפויות): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
       ctx.font = '9px Space Mono';
       ctx.fillText('שתי קרניים שונות בגובהים שונים! הראשית: השתקפות אחת. המשנית: שתי השתקפויות = עמומה פי 10–100, צבעים הפוכים!', CX, H - 35);
     } else {
@@ -1190,8 +1205,8 @@ function drawDroplet(sunAltDeg) {
     }
   } else {
     if (advancedMode) {
-      ctx.fillText('PRIMARY Descartes ray (b/R≈0.862, 1 reflection): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
-      ctx.fillText('SECONDARY Descartes ray (b/R≈0.97, 2 reflections): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
+      ctx.fillText('PRIMARY Descartes ray (b/R≈0.861, 1 reflection): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
+      ctx.fillText('SECONDARY Descartes ray (b/R≈0.950, 2 reflections): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
       ctx.font = '9px Space Mono';
       ctx.fillText('Two DIFFERENT rays at different heights on same droplet! Secondary is 10-100× fainter (light loss at each reflection), colors reversed!', CX, H - 35);
     } else {
@@ -1233,7 +1248,7 @@ function updateInfo(alt) {
 
   if (advancedMode) {
     html += `
-    <div class="pill" style="border-color: #8866ff; color: #aa88ff;">SECONDARY: ${topAlt_sec > 0 ? '<strong>' + topAlt_sec.toFixed(1) + '°</strong> ' + t.aboveHorizon : t.belowHorizon}</div>
+    <div class="pill" style="border-color: #8866ff; color: #aa88ff;">${t.secondaryCap}: ${topAlt_sec > 0 ? '<strong>' + topAlt_sec.toFixed(1) + '°</strong> ' + t.aboveHorizon : t.belowHorizon}</div>
     `;
   }
 
@@ -1276,6 +1291,7 @@ function setLanguage(lang) {
   document.getElementById('main-subtitle').textContent = t.mainSubtitle;
   document.getElementById('alt-label').textContent = t.altLabel;
   document.getElementById('zoom-label').textContent = t.zoomLabel;
+  document.getElementById('adv-label').textContent = t.advancedLabel;
   document.getElementById('scene-title').textContent = t.sceneTitle;
   document.getElementById('drop-title').textContent = t.dropTitle;
   document.getElementById('exp-title').textContent = t.expTitle;
