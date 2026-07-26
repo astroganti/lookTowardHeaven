@@ -147,6 +147,19 @@
       return `rgb(${l(0)},${l(1)},${l(2)})`;
     }
 
+    // Segment numerals: pick black or white by measured WCAG contrast rather than by a
+    // fixed t threshold. The old `t > 0.5` rule put white on mid-blue at 2.9:1. The
+    // crossover actually sits at t ≈ 0.72, where the better of the two still reaches
+    // 4.68:1 — so every numeral clears AA, and it stays true if the palette is retuned.
+    function numeralInk(rgbStr) {
+      const lin = rgbStr.match(/\d+/g).map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      return (L + 0.05) / 0.05 >= 1.05 / (L + 0.05) ? "black" : "white";
+    }
+
     // ── QR image (populated asynchronously; draw() works before it arrives) ───
     let qrImage = null;
 
@@ -204,9 +217,17 @@
       ctx.fillText(NAME_HE, cx, y + lineH / 2);
       y += lineH + gap;
 
-      // QR code (omitted until the image loads; text is still drawn above)
+      // QR code — or, when the CDN library never arrived (offline / blocked), the URL
+      // spelled out in the space the QR would have filled. Without this the export is
+      // a finished-looking A4 with a blank hole in the middle and no hint why.
       if (qrImage && qrSize > 0) {
         ctx.drawImage(qrImage, cx - qrSize / 2, y, qrSize, qrSize);
+      } else if (qrSize > 0) {
+        const uf = Math.max(7, qrSize * 0.088);
+        ctx.font = `${uf}px sans-serif`;
+        const words = ['github.com/', 'gadieid/', 'lookTowardHeaven'];
+        const startY = y + qrSize / 2 - (words.length - 1) * uf * 0.72;
+        words.forEach((w, i) => ctx.fillText(w, cx, startY + i * uf * 1.45));
       }
       y += qrSize + gap;
 
@@ -232,19 +253,23 @@
       for (let i = 0; i < numSeg; i++) {
         const tStart   = i * angleStep;
         const tEnd     = tStart + angleStep;
-        const colorVal = i / numSeg;
+        // i/(numSeg-1), not i/numSeg: the last segment must land on t=1 so the scale
+        // actually reaches the darkest blue of the palette. With i/numSeg a 16-segment
+        // dial stopped at rgb(14,64,126) and never showed rgb(8,48,107) at all.
+        const colorVal = numSeg > 1 ? i / (numSeg - 1) : 0;
 
+        const fill = bluesColor(colorVal);
         ctx.beginPath();
         ctx.arc(cx, cy, outerR, tStart, tEnd, false);
         ctx.arc(cx, cy, innerR, tEnd, tStart, true);
         ctx.closePath();
-        ctx.fillStyle = bluesColor(colorVal);
+        ctx.fillStyle = fill;
         ctx.fill();
 
         const labelAngle = tStart + angleStep / 2;
         const tx = cx + midR * Math.cos(labelAngle);
         const ty = cy + midR * Math.sin(labelAngle);
-        ctx.fillStyle = colorVal > 0.5 ? "white" : "black";
+        ctx.fillStyle = numeralInk(fill);
         ctx.fillText(String(i + 1), tx, ty);
       }
 
