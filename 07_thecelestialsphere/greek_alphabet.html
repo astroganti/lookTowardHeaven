@@ -1,304 +1,260 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Greek Alphabet / אלפבית יווני</title>
+<title>אלפבית יווני / Greek Alphabet</title>
 <style>
+  :root {
+    --bg:       #eef1f7;
+    --text:     #1b2536;
+    --accent:   #7c5e10;
+    --btn-bg:   #2c3e50;
+    --btn-txt:  #ffffff;
+    --sec-bg:   #ffffff;
+    --sec-bdr:  #c6cfdd;
+    --note:     #5a6474;
+    --head-bg:  linear-gradient(135deg, #5a68c4 0%, #6a439a 100%);
+    --head-txt: #ffffff;
+    --row-alt:  #f6f8fc;
+    --row-hov:  #e8eefb;
+    --glow:     0 2px 8px rgba(20,30,50,0.10);
+  }
+  body.dark {
+    --bg:       #0f1419;
+    --text:     #e8eef7;
+    --accent:   #e8c547;
+    --btn-bg:   #d4af37;
+    --btn-txt:  #16324a;
+    --sec-bg:   #1a2332;
+    --sec-bdr:  #374151;
+    --note:     #9ca3af;
+    --head-bg:  linear-gradient(135deg, #2b3560 0%, #3d2a5c 100%);
+    --head-txt: #e8eef7;
+    --row-alt:  #1e2839;
+    --row-hov:  #27334a;
+    --glow:     0 2px 12px rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f5f5f5;
+    font-family: 'Segoe UI', Tahoma, Arial, 'Noto Sans Hebrew', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1.27rem;
+    line-height: 1.6;
     padding: 20px;
-    margin: 0;
+    transition: background .3s, color .3s;
   }
 
   .container {
-    max-width: 800px;
+    max-width: 860px;
     margin: 0 auto;
-    background: white;
+    background: var(--sec-bg);
+    border: 1px solid var(--sec-bdr);
     padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 10px;
+    box-shadow: var(--glow);
   }
 
   h1 {
     text-align: center;
-    color: #333;
-    margin-top: 0;
-    font-size: 33px;
+    font-size: clamp(1.55rem, 4vw, 2.2rem);
+    margin-bottom: 6px;
   }
-
   .subtitle {
     text-align: center;
-    color: #666;
-    font-size: 17px;
-    margin-bottom: 30px;
+    color: var(--note);
+    font-size: 1.08rem;
+    margin-bottom: 22px;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
-  }
-
-  thead {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-  }
-
-  th {
-    padding: 12px;
-    text-align: center;
-    font-weight: 600;
-    font-size: 17px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  td {
-    padding: 12px;
-    text-align: center;
-    border-bottom: 1px solid #eee;
-    font-size: 19px;
-  }
-
-  tbody tr:hover {
-    background: #f9f9f9;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  .hebrew {
-    font-family: 'Arial', 'Noto Sans Hebrew', sans-serif;
-    direction: rtl;
+  .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .ctrl-btn {
+    background: var(--btn-bg);
+    color: var(--btn-txt);
+    border: none;
+    padding: 9px 20px;
     font-size: 18px;
+    font-weight: 700;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s;
   }
-
-  .greek {
-    font-size: 24px;
-    font-weight: 500;
-    letter-spacing: 1px;
-  }
-
-  .english {
-    color: #555;
-    font-weight: 500;
-  }
+  .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
 
   .info {
-    background: #e8f4f8;
-    padding: 15px;
-    border-radius: 5px;
-    margin-bottom: 20px;
-    border-left: 4px solid #667eea;
-    font-size: 17px;
-    color: #333;
+    background: var(--row-alt);
+    border: 1px solid var(--sec-bdr);
+    border-inline-start: 4px solid var(--accent);
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin-bottom: 22px;
+    font-size: 1.12rem;
   }
+  .info b { color: var(--accent); }
+
+  /* A 4-column table at 360px is tight; let it scroll inside its own box rather
+     than shrink the glyphs below legibility or push the document sideways. */
+  .tw { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 420px; }
+  thead { background: var(--head-bg); color: var(--head-txt); }
+  th {
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.08rem;
+    letter-spacing: 0.4px;
+  }
+  td {
+    padding: 11px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--sec-bdr);
+    font-size: 1.15rem;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  tbody tr:hover { background: var(--row-hov); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Greek glyphs get a serif face and always render left-to-right, so the
+     lower/upper pair keeps its order on an RTL page. */
+  .greek { font-family: Georgia, 'Times New Roman', 'DejaVu Serif', serif;
+           font-size: 1.7rem; direction: ltr; }
+  .hebrew { direction: rtl; }
+  .english { direction: ltr; color: var(--note); }
 
   footer {
+    max-width: 860px;
+    margin: 24px auto 0;
     text-align: center;
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top: 1px solid #eee;
-    font-size: 14px;
-    color: #999;
+    font-size: 1.05rem;
+    color: var(--note);
   }
+  footer a { color: var(--accent); }
 
-  a {
-    color: #667eea;
-    text-decoration: none;
-  }
-
-  a:hover {
-    text-decoration: underline;
-  }
-
-  /* ---- mobile / portrait phone: tighten padding & cells so the multi-column
-     reference table fits a ~360px screen instead of overflowing ---- */
   @media (max-width: 600px) {
-    body { padding: 8px; }
-    .container { padding: 14px; }
-    table { table-layout: fixed; }
-    th, td { padding: 7px 5px; font-size: 15px; word-break: break-word; }
-    td.greek { font-size: 17px; }
+    body { padding: 10px; }
+    .container { padding: 16px 12px; }
+    th, td { padding: 9px 5px; }
+    .greek { font-size: 1.5rem; }
   }
 </style>
 </head>
-<body>
+<body class="dark">
 
 <div class="container">
-  <h1>Greek Alphabet</h1>
-  <div class="subtitle">אלפבית יווני</div>
+  <h1 id="pageTitle">אלפבית יווני</h1>
+  <div class="subtitle" id="subTitle">Greek Alphabet</div>
 
-  <div class="info">
-    The Greek alphabet is fundamental in astronomy for naming stars, constellations, and mathematical expressions. Each letter has a unique name and is widely used in scientific notation.
+  <div class="controls">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+    <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Hebrew Name</th>
-        <th>Lowercase</th>
-        <th>Uppercase</th>
-        <th>English Name</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="hebrew">אלפא</td>
-        <td class="greek">α</td>
-        <td class="greek">Α</td>
-        <td class="english">Alpha</td>
-      </tr>
-      <tr>
-        <td class="hebrew">בטא</td>
-        <td class="greek">β</td>
-        <td class="greek">Β</td>
-        <td class="english">Beta</td>
-      </tr>
-      <tr>
-        <td class="hebrew">גמא</td>
-        <td class="greek">γ</td>
-        <td class="greek">Γ</td>
-        <td class="english">Gamma</td>
-      </tr>
-      <tr>
-        <td class="hebrew">דלתא</td>
-        <td class="greek">δ</td>
-        <td class="greek">Δ</td>
-        <td class="english">Delta</td>
-      </tr>
-      <tr>
-        <td class="hebrew">אפסילון</td>
-        <td class="greek">ε</td>
-        <td class="greek">Ε</td>
-        <td class="english">Epsilon</td>
-      </tr>
-      <tr>
-        <td class="hebrew">זטא</td>
-        <td class="greek">ζ</td>
-        <td class="greek">Ζ</td>
-        <td class="english">Zeta</td>
-      </tr>
-      <tr>
-        <td class="hebrew">אטא</td>
-        <td class="greek">η</td>
-        <td class="greek">Η</td>
-        <td class="english">Eta</td>
-      </tr>
-      <tr>
-        <td class="hebrew">תטא</td>
-        <td class="greek">θ</td>
-        <td class="greek">Θ</td>
-        <td class="english">Theta</td>
-      </tr>
-      <tr>
-        <td class="hebrew">יוטא</td>
-        <td class="greek">ι</td>
-        <td class="greek">Ι</td>
-        <td class="english">Iota</td>
-      </tr>
-      <tr>
-        <td class="hebrew">קפא</td>
-        <td class="greek">κ</td>
-        <td class="greek">Κ</td>
-        <td class="english">Kappa</td>
-      </tr>
-      <tr>
-        <td class="hebrew">למדא</td>
-        <td class="greek">λ</td>
-        <td class="greek">Λ</td>
-        <td class="english">Lambda</td>
-      </tr>
-      <tr>
-        <td class="hebrew">מו</td>
-        <td class="greek">μ</td>
-        <td class="greek">Μ</td>
-        <td class="english">Mu</td>
-      </tr>
-      <tr>
-        <td class="hebrew">נו</td>
-        <td class="greek">ν</td>
-        <td class="greek">Ν</td>
-        <td class="english">Nu</td>
-      </tr>
-      <tr>
-        <td class="hebrew">קסי</td>
-        <td class="greek">ξ</td>
-        <td class="greek">Ξ</td>
-        <td class="english">Xi</td>
-      </tr>
-      <tr>
-        <td class="hebrew">אומיקרון</td>
-        <td class="greek">ο</td>
-        <td class="greek">Ο</td>
-        <td class="english">Omicron</td>
-      </tr>
-      <tr>
-        <td class="hebrew">פאי</td>
-        <td class="greek">π</td>
-        <td class="greek">Π</td>
-        <td class="english">Pi</td>
-      </tr>
-      <tr>
-        <td class="hebrew">רו</td>
-        <td class="greek">ρ</td>
-        <td class="greek">Ρ</td>
-        <td class="english">Rho</td>
-      </tr>
-      <tr>
-        <td class="hebrew">סיגמא</td>
-        <td class="greek">σ</td>
-        <td class="greek">Σ</td>
-        <td class="english">Sigma</td>
-      </tr>
-      <tr>
-        <td class="hebrew">טאו</td>
-        <td class="greek">τ</td>
-        <td class="greek">Τ</td>
-        <td class="english">Tau</td>
-      </tr>
-      <tr>
-        <td class="hebrew">אופסילון</td>
-        <td class="greek">υ</td>
-        <td class="greek">Υ</td>
-        <td class="english">Upsilon</td>
-      </tr>
-      <tr>
-        <td class="hebrew">פי</td>
-        <td class="greek">φ</td>
-        <td class="greek">Φ</td>
-        <td class="english">Phi</td>
-      </tr>
-      <tr>
-        <td class="hebrew">כי</td>
-        <td class="greek">χ</td>
-        <td class="greek">Χ</td>
-        <td class="english">Chi</td>
-      </tr>
-      <tr>
-        <td class="hebrew">פסי</td>
-        <td class="greek">ψ</td>
-        <td class="greek">Ψ</td>
-        <td class="english">Psi</td>
-      </tr>
-      <tr>
-        <td class="hebrew">אומגה</td>
-        <td class="greek">ω</td>
-        <td class="greek">Ω</td>
-        <td class="english">Omega</td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="info" id="infoText"></div>
 
-  <footer>
-    Part of <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven / הבט נא השמיימה</a>
-    <br>
-    <strong>License:</strong> CC BY-NC 4.0 — Attribution required, non-commercial use only.
-  </footer>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th id="thHe"></th>
+          <th id="thLower"></th>
+          <th id="thUpper"></th>
+          <th id="thEn"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
 </div>
+
+<footer>
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
+</footer>
+
+<script>
+'use strict';
+
+/* Mirrors greek_alphabet.csv in this directory — keep the two in step. */
+const GREEK = [
+  ['אלפא','α','Α','Alpha'],     ['בטא','β','Β','Beta'],      ['גמא','γ','Γ','Gamma'],
+  ['דלתא','δ','Δ','Delta'],     ['אפסילון','ε','Ε','Epsilon'],['זטא','ζ','Ζ','Zeta'],
+  ['אטא','η','Η','Eta'],        ['תטא','θ','Θ','Theta'],      ['יוטא','ι','Ι','Iota'],
+  ['קפא','κ','Κ','Kappa'],      ['למדא','λ','Λ','Lambda'],    ['מו','μ','Μ','Mu'],
+  ['נו','ν','Ν','Nu'],          ['קסי','ξ','Ξ','Xi'],         ['אומיקרון','ο','Ο','Omicron'],
+  ['פאי','π','Π','Pi'],         ['רו','ρ','Ρ','Rho'],         ['סיגמא','σ','Σ','Sigma'],
+  ['טאו','τ','Τ','Tau'],        ['אופסילון','υ','Υ','Upsilon'],['פי','φ','Φ','Phi'],
+  ['כי','χ','Χ','Chi'],         ['פסי','ψ','Ψ','Psi'],        ['אומגה','ω','Ω','Omega'],
+];
+
+const T = {
+  he: {
+    dir:'rtl', lang:'he',
+    title:'אלפבית יווני / Greek Alphabet',
+    h1:'אלפבית יווני', sub:'Greek Alphabet',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    langBtn:'🌐 English',
+    /* Constellation names per 09_constellations/constellations-heb.csv (נבל, אוריון). */
+    info:'האלפבית היווני משמש באסטרונומיה לסימון כוכבים בקבוצות הכוכבים: <b>α</b> הוא בדרך כלל הכוכב הבהיר ביותר בקבוצה, <b>β</b> השני, וכן הלאה — כך למשל וגה היא <b>α</b> של קבוצת נבל, וריגל היא <b>β</b> של קבוצת אוריון. האותיות משמשות גם בנוסחאות מדעיות.',
+    thHe:'שם בעברית', thLower:'אות קטנה', thUpper:'אות גדולה', thEn:'שם באנגלית',
+    attrText:'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
+    footLink:'קוד המקור ב־GitHub',
+  },
+  en: {
+    dir:'ltr', lang:'en',
+    title:'Greek Alphabet / אלפבית יווני',
+    h1:'Greek Alphabet', sub:'אלפבית יווני',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    langBtn:'🌐 עברית',
+    info:'The Greek alphabet is used in astronomy to label the stars of a constellation: <b>α</b> is usually its brightest star, <b>β</b> the second, and so on — so Vega is <b>α</b> Lyrae and Rigel is <b>β</b> Orionis. The letters are also standard in scientific notation.',
+    thHe:'Hebrew Name', thLower:'Lowercase', thUpper:'Uppercase', thEn:'English Name',
+    attrText:'From the book "Look Toward Heaven" by Gadi Eidelheit',
+    footLink:'Source code on GitHub',
+  },
+};
+
+let currentLang = 'he';
+
+function buildTable() {
+  document.getElementById('tbody').innerHTML = GREEK.map(([he, lo, up, en]) =>
+    `<tr><td class="hebrew">${he}</td><td class="greek">${lo}</td>` +
+    `<td class="greek">${up}</td><td class="english">${en}</td></tr>`).join('');
+}
+
+function applyLang(lang) {
+  currentLang = lang;
+  const t = T[lang];
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir  = t.dir;
+  document.title = t.title;
+
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('pageTitle', t.h1);
+  set('subTitle',  t.sub);
+  set('themeBtn',  isDark() ? t.themeLight : t.themeDark);
+  set('langBtn',   t.langBtn);
+  set('thHe', t.thHe); set('thLower', t.thLower); set('thUpper', t.thUpper); set('thEn', t.thEn);
+  set('attrText',  t.attrText);
+  set('footLink',  t.footLink);
+  document.getElementById('infoText').innerHTML = t.info;
+}
+
+function toggleLang() { applyLang(currentLang === 'he' ? 'en' : 'he'); }
+
+function isDark() { return document.body.classList.contains('dark'); }
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent =
+    isDark() ? T[currentLang].themeLight : T[currentLang].themeDark;
+}
+
+buildTable();
+applyLang('he');
+</script>
 
 </body>
 </html>

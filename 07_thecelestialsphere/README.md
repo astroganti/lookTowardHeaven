@@ -5,13 +5,18 @@ Understanding the celestial sphere, coordinate systems, and the Greek alphabet u
 ## Files
 
 ### `greek_alphabet.html`
-Interactive bilingual reference table displaying all 24 Greek letters with:
-- Hebrew names (עברית)
-- English names
-- Lowercase and uppercase forms
-- Professional styling for easy reference
+Reference table of all 24 Greek letters — Hebrew name, lowercase, uppercase, English
+name — with a note on Bayer designations (α is usually a constellation's brightest
+star: Vega is α Lyrae, Rigel is β Orionis; constellation names per
+`09_constellations/constellations-heb.csv`).
 
-Open directly in a browser or embed in other pages.
+Bilingual with a 🌐 language toggle (Hebrew RTL default) and a 🌙/☀️ theme toggle
+(dark default, light = print), per the repo conventions — until July 2026 it had
+neither, and was a light-only English page with one Hebrew column.
+
+The rows are generated from a `GREEK` array in the page, which mirrors
+`greek_alphabet.csv` in this directory — **keep the two in step.** On a phone the
+4-column table scrolls inside its own box rather than shrinking the glyphs.
 
 ### `greek_alphabet.csv`
 Machine-readable data file containing Greek alphabet in CSV format for scripts and analysis.
