@@ -357,6 +357,11 @@
     #fc-options .card.name-card { aspect-ratio: auto; min-height: 84px; padding: 8px 4px; }
     nav { flex-direction: column; }
     .nav-btn { width: 100%; }
+    /* Memory board: 4 across on a phone (see getOptimalGridColumns). The desktop
+       80px floor would force the 24-card board past two screens. */
+    .memory-grid { gap: 7px; }
+    .memory-card { min-height: 56px; font-size: clamp(1.05rem, 5.2vw, 1.6rem); padding: 2px; }
+    .memory-card .nm { font-size: 0.56em; }
   }
 </style>
 </head>
@@ -365,7 +370,7 @@
 <div class="container">
   <header>
     <h1 id="main-title">Greek Letters Learning Suite</h1>
-    <p id="subtitle">Master the Greek alphabet for astronomy • שלטו באלפבית היווני לאסטרונומיה</p>
+    <p id="subtitle">Master the Greek alphabet for astronomy</p>
   </header>
 
   <div class="top-controls">
@@ -539,7 +544,7 @@
   const strings = {
     en: {
       mainTitle: 'Greek Letters Learning Suite',
-      subtitle: 'Master the Greek alphabet for astronomy • שלטו באלפבית היווני לאסטרונומיה',
+      subtitle: 'Master the Greek alphabet for astronomy',
       flashcardTitle: '📇 Flashcards',
       quizTitle: '❓ Quiz',
       memoryTitle: '🧠 Memory',
@@ -576,7 +581,7 @@
     },
     he: {
       mainTitle: 'סוויטת למידה של אותיות יווניות',
-      subtitle: 'שלטו באלפבית היווני לאסטרונומיה • Master the Greek alphabet for astronomy',
+      subtitle: 'שלטו באלפבית היווני לאסטרונומיה',
       flashcardTitle: '📇 כרטיסיות',
       quizTitle: '❓ חידון',
       memoryTitle: '🧠 זיכרון',
@@ -815,12 +820,21 @@
   }
 
   // ===== MEMORY GAME =====
+  // 24 cards, so the column count must divide evenly. A fixed 120px card gave 2
+  // columns on a 390px phone — a 2160px-tall ribbon you cannot see half of at once.
+  // Shrink the card instead: phones get 4 across (~78px each), which stays tappable
+  // and keeps the board roughly one-and-a-bit screens tall.
   function getOptimalGridColumns() {
-    const containerWidth = window.innerWidth - 80;
-    const cardSize = 120;
-    const maxCols = Math.floor(containerWidth / cardSize);
+    // Measure the grid's real content box rather than guessing window.innerWidth - 80:
+    // at 360px the guess understated the available width by 40px and cost a column.
+    const grid = document.getElementById('memory-grid');
+    const gap = 7;
+    const avail = (grid && grid.clientWidth) || (window.innerWidth - 80);
+    const cardSize = window.innerWidth <= 720 ? 72 : 120;
     const divisors = [6, 4, 3, 2];
-    for (const cols of divisors) { if (cols <= maxCols) return cols; }
+    for (const cols of divisors) {
+      if ((avail - (cols - 1) * gap) / cols >= cardSize) return cols;
+    }
     return 2;
   }
 
