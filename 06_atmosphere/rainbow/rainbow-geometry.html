@@ -7,13 +7,31 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Spectral:ital,wght@0,300;0,400;1,300&family=Noto+Sans+Hebrew:wght@400;700&display=swap');
 
+  /* LIGHT / print theme is the default set; .dark overrides it. Space Mono and
+     Spectral carry no Hebrew glyphs, so Hebrew UI text is given an explicit
+     Hebrew-capable stack rather than left to a per-glyph fallback. */
   :root {
+    --bg: #eef1f7;
+    --surface: #ffffff;
+    --border: #c6cfdd;
+    --text: #1b2536;
+    --muted: #5a6474;
+    --accent: #a2670a;
+    --accent-fill: #f6a623;
+    --on-accent: #1b2536;
+    --title: #16324a;
+    --ui-font: 'Space Mono', 'Noto Sans Hebrew', 'Segoe UI', monospace;
+  }
+  body.dark {
     --bg: #0a0e1a;
     --surface: #111827;
     --border: #1e2d40;
     --text: #c8d8e8;
-    --muted: #5a7090;
+    --muted: #8fa6c0;
     --accent: #f6a623;
+    --accent-fill: #f6a623;
+    --on-accent: #000000;
+    --title: #e8f4ff;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,56 +39,56 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--ui-font);
+    font-size: 1.27rem;
     min-height: 100vh;
-    padding: 24px 24px 80px;
+    padding: 20px 20px 70px;
+    transition: background .3s, color .3s;
   }
 
   body.he { direction: rtl; }
   body.he * { direction: rtl; }
 
-  header {
-    text-align: center;
-    margin-bottom: 22px;
-  }
+  header { text-align: center; margin-bottom: 18px; }
   header h1 {
-    font-family: 'Spectral', serif;
-    font-weight: 300;
-    font-size: 2.24rem;
-    letter-spacing: 0.04em;
-    color: #e8f4ff;
+    font-family: 'Spectral', 'Noto Sans Hebrew', serif;
+    font-weight: 400;
+    font-size: clamp(1.55rem, 5vw, 2.24rem);
+    letter-spacing: 0.03em;
+    color: var(--title);
   }
   header h1 span { font-style: italic; color: var(--accent); }
-  header p { margin-top: 5px; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; }
+  header p { margin-top: 6px; font-size: 1.05rem; color: var(--muted); letter-spacing: 0.06em; }
 
-  .lang-toggle {
-    position: absolute;
-    top: 20px;
-    right: 20px;
+  /* Page controls. This used to be position:absolute at top/right, which on a phone
+     landed directly on top of the h1. It sits in normal flow now. */
+  .topbar {
+    display: flex; gap: 10px; justify-content: center; align-items: center;
+    flex-wrap: wrap; margin-bottom: 16px;
   }
-  body.he .lang-toggle { right: auto; left: 20px; }
+  .lang-toggle { display: flex; gap: 8px; direction: ltr; }
 
-  .lang-btn {
+  .lang-btn, .theme-btn {
     background: var(--surface);
     border: 1px solid var(--border);
-    color: var(--muted);
-    font-family: 'Space Mono', monospace;
-    font-size: 0.89rem;
-    padding: 6px 12px;
-    border-radius: 5px;
+    color: var(--text);
+    font-family: var(--ui-font);
+    font-size: 1.05rem;
+    padding: 8px 14px;
+    border-radius: 6px;
     cursor: pointer;
     transition: all 0.15s;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.05em;
   }
-  .lang-btn:hover { border-color: var(--accent); color: var(--text); }
-  .lang-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+  .lang-btn:hover, .theme-btn:hover { border-color: var(--accent); }
+  .lang-btn.active { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); font-weight: 700; }
 
   .toolbar {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 24px;
-    margin-bottom: 18px;
+    gap: 16px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
   }
 
@@ -81,11 +99,11 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 18px;
+    padding: 10px 16px;
     flex-wrap: wrap;       /* let the control wrap instead of overflowing a phone */
     max-width: 100%;
   }
-  .slider-wrap label { font-size: 0.83rem; color: var(--muted); letter-spacing: 0.07em; white-space: nowrap; }
+  .slider-wrap label { font-size: 1.05rem; color: var(--muted); letter-spacing: 0.05em; white-space: nowrap; }
   input[type=range] {
     -webkit-appearance: none;
     width: 220px; max-width: 100%; min-width: 0; height: 4px;
@@ -93,11 +111,11 @@
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 17px; height: 17px; border-radius: 50%;
-    background: var(--accent); cursor: pointer;
+    width: 19px; height: 19px; border-radius: 50%;
+    background: var(--accent-fill); cursor: pointer;
     box-shadow: 0 0 8px rgba(246,166,35,0.5);
   }
-  #alt-display { font-size: 1.24rem; font-weight: 700; color: var(--accent); min-width: 48px; text-align: center; }
+  #alt-display { font-size: 1.3rem; font-weight: 700; color: var(--accent); min-width: 54px; text-align: center; direction: ltr; }
 
   .zoom-wrap {
     display: flex;
@@ -108,51 +126,46 @@
     border-radius: 8px;
     padding: 10px 14px;
   }
-  .zoom-wrap span { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; margin-right: 4px; }
-  body.he .zoom-wrap span { margin-right: 0; margin-left: 4px; }
+  .zoom-wrap span { font-size: 1.05rem; color: var(--muted); letter-spacing: 0.06em; }
 
   .zbtn {
     background: transparent;
     border: 1px solid var(--border);
-    color: var(--muted);
-    font-family: 'Space Mono', monospace;
-    font-size: 0.85rem;
-    padding: 4px 10px;
+    color: var(--text);
+    font-family: var(--ui-font);
+    font-size: 1.05rem;
+    padding: 6px 12px;
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .zbtn:hover { border-color: var(--accent); color: var(--text); }
-  .zbtn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+  .zbtn:hover { border-color: var(--accent); }
+  .zbtn.active { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); font-weight: 700; }
 
   .info-strip {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
   }
   .pill {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 5px;
-    padding: 5px 12px;
-    font-size: 0.79rem;
-    letter-spacing: 0.05em;
+    padding: 6px 12px;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
     color: var(--muted);
   }
   .pill strong { color: var(--text); }
-  .pill.warn { border-color: #c44; color: #e66; }
-  .pill.ok   { border-color: #3a7; color: #4c9; }
+  .pill.warn { border-color: #c44; color: #b02a2a; }
+  .pill.ok   { border-color: #3a7; color: #1d6b52; }
+  body.dark .pill.warn { color: #e66; }
+  body.dark .pill.ok   { color: #4c9; }
 
-  #zoom-root {
-    display: flex;
-    justify-content: center;
-  }
-  #zoom-inner {
-    transform-origin: top center;
-    transition: transform 0.2s;
-  }
+  #zoom-root { display: flex; justify-content: center; }
+  #zoom-inner { transform-origin: top center; transition: transform 0.2s; }
 
   .panels {
     display: flex;
@@ -166,80 +179,83 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
   }
   .panel-title {
-    font-size: 0.73rem;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+    font-size: 1.05rem;
+    letter-spacing: 0.06em;
     color: var(--muted);
     padding: 9px 14px 7px;
     border-bottom: 1px solid var(--border);
   }
   canvas { display: block; max-width: 100%; height: auto; }
 
-  #explanation-panel {
-    max-width: 1100px;
-    margin: 0 auto;
-  }
+  #explanation-panel { max-width: 1100px; margin: 0 auto; }
 
   .explanation-content {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     padding: 14px 16px;
   }
 
-  .explanation-section {
-    line-height: 1.6;
-  }
+  .explanation-section { line-height: 1.6; }
 
   .explanation-section h3 {
-    font-size: 0.94rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 1.35rem;
+    letter-spacing: 0.05em;
     color: var(--accent);
     margin-bottom: 8px;
-    font-family: 'Noto Sans Hebrew', 'Space Mono', monospace;
+    font-family: 'Noto Sans Hebrew', 'Space Mono', sans-serif;
   }
 
   .explanation-section p {
-    font-size: 0.89rem;
-    color: #a8c8d8;
+    font-size: 1.18rem;
+    color: var(--text);
     margin-bottom: 10px;
-    font-family: 'Noto Sans Hebrew', 'Space Mono', monospace;
+    font-family: 'Noto Sans Hebrew', 'Space Mono', sans-serif;
   }
 
-  .explanation-section strong {
-    color: var(--text);
-  }
+  .explanation-section strong { color: var(--accent); }
 
   @media (max-width: 900px) {
-    .explanation-content {
-      grid-template-columns: 1fr;
-    }
+    .explanation-content { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 720px) {
+    body { padding: 12px 12px 50px; }
+    /* The CSS zoom transform has no scroll container, so 2x on a phone just pushes
+       the panels off-screen; the canvases already fill the width there. */
+    .zoom-wrap { display: none; }
+    .panels { gap: 10px; }
+    .panel { width: 100%; }
   }
 
   footer {
     text-align: center;
-    margin-top: 28px;
-    font-size: 0.71rem;
+    margin-top: 26px;
+    font-size: 1.05rem;
     color: var(--muted);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
   }
-  footer a { color: var(--muted); }
+  footer a { color: var(--accent); }
 </style>
 </head>
-<body>
-
-<div class="lang-toggle">
-  <button class="lang-btn" data-lang="en">EN</button>
-  <button class="lang-btn active" data-lang="he">עברית</button>
-</div>
+<body class="dark">
 
 <header>
   <h1 id="main-title">Rainbow <span>Geometry</span></h1>
   <p id="main-subtitle">CHAPTER 06 · ATMOSPHERE · LOOK TOWARD HEAVEN</p>
 </header>
+
+<div class="topbar">
+  <div class="lang-toggle">
+    <button class="lang-btn" data-lang="en">EN</button>
+    <button class="lang-btn active" data-lang="he">עברית</button>
+  </div>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()"></button>
+</div>
 
 <div class="toolbar">
   <div class="slider-wrap">
@@ -281,8 +297,9 @@
 </div>
 
 <footer>
-  <a href="https://github.com/gadieid/lookTowardHeaven">github.com/gadieid/lookTowardHeaven</a>
-  &nbsp;·&nbsp; CC BY-NC 4.0 · Gadi Eidelheit
+  <span id="attrText"></span> &nbsp;·&nbsp;
+  <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+  &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
 <script>
@@ -308,6 +325,9 @@ const I18N = {
     secondary: 'secondary',
     primaryCap: 'PRIMARY',
     secondaryCap: 'SECONDARY',
+    themeDark: '🌙 Dark mode', themeLight: '☀️ Light mode',
+    attrText: 'From the book "Look Toward Heaven" by Gadi Eidelheit',
+    footLink: 'Source code on GitHub',
 
     expSection1: 'Scene Panel: Observer in the Landscape',
     expText1: `<p><strong>Scene View:</strong> Shows your position on the ground, the sun in the sky, and where the rainbow arc appears.</p>
@@ -357,6 +377,9 @@ const I18N = {
     secondary: 'משנית',
     primaryCap: 'ראשית',
     secondaryCap: 'משנית',
+    themeDark: '🌙 תצוגת מסך', themeLight: '☀️ תצוגת הדפסה',
+    attrText: 'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
+    footLink: 'קוד המקור ב־GitHub',
 
     expSection1: 'פאנל הנוף: הצופה בשטח',
     expText1: `<p><strong>נוף:</strong> מציג את מיקומך על הקרקע, את השמש בשמיים, וכיצד קשת הגשם מופיעה.</p>
@@ -555,6 +578,19 @@ function drawObserverSmall(ctx, x, y) {
   ctx.textAlign = 'left';
 }
 
+// Greedy word-wrap to a pixel width, using whatever font ctx currently has.
+function wrapLines(ctx, msg, maxW) {
+  const words = msg.split(' '), lines = [];
+  let cur = '';
+  for (const word of words) {
+    const test = cur ? cur + ' ' + word : word;
+    if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = word; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
 function angleArc(ctx, cx, cy, r, a1, a2, color, alpha = 0.6) {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -567,6 +603,63 @@ function angleArc(ctx, cx, cy, r, a1, a2, color, alpha = 0.6) {
   ctx.stroke();
   ctx.restore();
 }
+
+// ─── Canvas palette + scale ───────────────────────────────────────────────
+// The canvases carried a hardcoded night palette, so the page had no print mode at
+// all. cpal() supplies both. The rainbow band hues stay identical in the two themes
+// (they are the subject); only their alpha lifts on the pale sky so they still read.
+function cpal() {
+  const d = isDark();
+  return {
+    skyTop:   d ? '#080d1c' : '#c3daf2',
+    skyBot:   d ? '#112240' : '#e9f2fb',
+    grdTop:   d ? '#182816' : '#c6d9bc',
+    grdBot:   d ? '#0c160b' : '#a3bd97',
+    grid:     d ? 'rgba(255,255,255,0.05)' : 'rgba(20,40,70,0.10)',
+    gridTxt:  d ? 'rgba(255,255,255,0.15)' : 'rgba(20,40,70,0.45)',
+    horiz:    d ? '#4a7a4a' : '#3a6b3a',
+    horizTx:  d ? '#6aaa6a' : '#255025',
+    accent:   d ? '#f6a623' : '#8a5400',
+    note:     d ? 'rgba(120,160,200,0.7)' : 'rgba(30,52,82,0.9)',
+    aslDim:   d ? 'rgba(100,150,255,0.18)' : 'rgba(30,70,150,0.28)',
+    asl:      d ? 'rgba(100,150,255,0.45)' : 'rgba(30,70,150,0.6)',
+    aslTxt:   d ? 'rgba(100,150,255,0.5)'  : 'rgba(25,60,135,0.85)',
+    obs:      d ? '#c8d8e8' : '#22303f',
+    obsTxt:   d ? '#8fa6c0' : '#41546b',
+    warn:     d ? 'rgba(220,80,80,0.95)'  : 'rgba(155,20,20,0.98)',
+    warn2:    d ? 'rgba(220,60,60,0.85)'  : 'rgba(145,28,28,0.95)',
+    warn3:    d ? 'rgba(180,100,100,0.8)' : 'rgba(125,52,52,0.9)',
+    bandA:    d ? 0.72 : 0.95,
+    bandA2:   d ? 0.50 : 0.72,
+    dropBg:   d ? '#0c1320' : '#f4f8fc',
+    dropIn1:  d ? 'rgba(140,190,255,0.16)' : 'rgba(90,150,230,0.18)',
+    dropIn2:  d ? 'rgba(60,120,200,0.06)'  : 'rgba(60,120,200,0.08)',
+    dropEdge: d ? 'rgba(120,180,255,0.45)' : 'rgba(35,95,175,0.65)',
+    grdG1:    d ? 'rgba(30,50,25,0.6)'  : 'rgba(150,180,140,0.75)',
+    grdG2:    d ? 'rgba(20,35,15,0.8)'  : 'rgba(118,152,108,0.85)',
+    normal:   d ? 'rgba(255,255,255,0.2)' : 'rgba(20,40,70,0.3)',
+    label:    d ? 'rgba(200,220,240,0.65)' : 'rgba(28,42,62,0.9)',
+    sunray:   d ? '#a0b8c8' : '#3c5468',
+    dropTxt:  d ? 'rgba(120,180,255,0.6)' : 'rgba(25,75,145,0.9)',
+    viewLine: d ? 'rgba(120,180,255,0.3)' : 'rgba(30,80,150,0.45)',
+    viewTxt:  d ? '#80b8d8' : '#1f5570',
+    exitTxt:  d ? '#90d8e8' : '#14596c',
+    obsSmall: d ? '#a8c8d8' : '#2c4356',
+    obsSmTxt: d ? '#6a8aaa' : '#46596e',
+    rayIn:    d ? 'rgba(255,230,100,' : 'rgba(190,130,0,',
+    rayInt:   d ? '#60d8ff' : '#0b6f96',
+    rayIntF:  d ? 'rgba(100,200,255,0.5)' : 'rgba(20,110,150,0.45)',
+    rayOut:   d ? '#ff9933' : '#c25a00',
+    rayOutF:  d ? 'rgba(200,140,60,0.35)' : 'rgba(160,90,20,0.35)',
+    dotIn:    d ? 'rgba(255,230,80,'  : 'rgba(180,125,0,',
+    dotOut:   d ? 'rgba(100,210,255,' : 'rgba(15,105,150,',
+  };
+}
+
+// Every fixed pixel constant below is multiplied by this so the diagram stays laid
+// out at any width; fonts get a floor so they never shrink into illegibility.
+const DESIGN_SCENE_W = 560, DESIGN_DROP_W = 480;
+function fontPx(base, sc) { return Math.max(12, Math.round(base * Math.max(sc, 0.86))); }
 
 // ─── Scene Canvas ─────────────────────────────────────────────────────────
 // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
@@ -589,17 +682,21 @@ const sCtx = sceneCanvas.getContext('2d');
 function drawScene(sunAltDeg) {
   const ctx = sCtx;
   const W = +sceneCanvas.dataset.lw, H = +sceneCanvas.dataset.lh;
+  const P = cpal();
+  const sc = W / DESIGN_SCENE_W;               // every fixed offset below scales by this
+  const F  = px => fontPx(px, sc) + 'px Space Mono';
+  const LH = fontPx(12, sc) * 1.25;            // note line height
   ctx.clearRect(0, 0, W, H);
 
   const sunAlt = sunAltDeg * DEG;
   const visible = sunAltDeg < RAINBOW_DEG_DISPLAY;
 
   const sg = ctx.createLinearGradient(0, 0, 0, H * 0.73);
-  sg.addColorStop(0, '#080d1c'); sg.addColorStop(1, '#112240');
+  sg.addColorStop(0, P.skyTop); sg.addColorStop(1, P.skyBot);
   ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.73);
 
   const gg = ctx.createLinearGradient(0, H * 0.73, 0, H);
-  gg.addColorStop(0, '#182816'); gg.addColorStop(1, '#0c160b');
+  gg.addColorStop(0, P.grdTop); gg.addColorStop(1, P.grdBot);
   ctx.fillStyle = gg; ctx.fillRect(0, H * 0.73, W, H * 0.27);
 
   const HY = H * 0.73;
@@ -609,20 +706,20 @@ function drawScene(sunAltDeg) {
   ctx.setLineDash([2, 7]);
   for (let a = 10; a <= 90; a += 10) {
     const y = HY - a * PPD;
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.15)';
-    ctx.font = '11px Space Mono';
+    ctx.fillStyle = P.gridTxt;
+    ctx.font = F(11);
     ctx.fillText(a + '°', 5, y - 2);
   }
   ctx.setLineDash([]);
 
-  ctx.strokeStyle = '#4a7a4a'; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = P.horiz; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(W, HY); ctx.stroke();
-  ctx.fillStyle = '#6aaa6a'; ctx.font = 'bold 13px Space Mono';
+  ctx.fillStyle = P.horizTx; ctx.font = 'bold ' + F(13);
   ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, HY - 6);
-  ctx.strokeStyle = '#4a7a4a'; ctx.lineWidth = 2;
-  for (let x = 0; x < W; x += 40) {
+  ctx.strokeStyle = P.horiz; ctx.lineWidth = 2;
+  for (let x = 0; x < W; x += 40 * sc) {
     ctx.beginPath();
     ctx.moveTo(x, HY - 3);
     ctx.lineTo(x, HY + 3);
@@ -631,24 +728,24 @@ function drawScene(sunAltDeg) {
 
   const altY = a => HY - a * PPD;
 
-  const SUN_R = 150;
+  const SUN_R = 150 * sc;
   const SX = OX - SUN_R * Math.cos(sunAlt);
   const SY = HY - SUN_R * Math.sin(sunAlt);
 
-  const sunG = ctx.createRadialGradient(SX, SY, 0, SX, SY, 30);
+  const sunG = ctx.createRadialGradient(SX, SY, 0, SX, SY, 30 * sc);
   sunG.addColorStop(0, 'rgba(255,230,100,0.95)');
   sunG.addColorStop(0.35, 'rgba(255,200,50,0.35)');
   sunG.addColorStop(1, 'rgba(255,180,0,0)');
   ctx.fillStyle = sunG;
-  ctx.beginPath(); ctx.arc(SX, SY, 30, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffffe0';
-  ctx.beginPath(); ctx.arc(SX, SY, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(SX, SY, 30 * sc, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff8c0';
+  ctx.beginPath(); ctx.arc(SX, SY, 8 * sc, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = '#f6a623'; ctx.font = '12px Space Mono';
-  ctx.fillText('☉ ' + sunAltDeg.toFixed(1) + '°', SX - 18, SY - 14);
+  ctx.fillStyle = P.accent; ctx.font = F(12);
+  ctx.fillText('☉ ' + sunAltDeg.toFixed(1) + '°', SX - 18 * sc, SY - 16 * sc);
 
-  const axEnd = 200;
-  ctx.strokeStyle = 'rgba(100,150,255,0.18)';
+  const axEnd = 200 * sc;
+  ctx.strokeStyle = P.aslDim;
   ctx.lineWidth = 1; ctx.setLineDash([4, 7]);
   ctx.beginPath();
   ctx.moveTo(OX, OY);
@@ -656,20 +753,20 @@ function drawScene(sunAltDeg) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  const asPX = OX + 70 * Math.cos(sunAlt);
-  const asPY = OY + 70 * Math.sin(sunAlt);
-  ctx.strokeStyle = 'rgba(100,150,255,0.45)'; ctx.lineWidth = 1;
+  const asPX = OX + 70 * sc * Math.cos(sunAlt);
+  const asPY = OY + 70 * sc * Math.sin(sunAlt);
+  ctx.strokeStyle = P.asl; ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(asPX - 5, asPY); ctx.lineTo(asPX + 5, asPY);
-  ctx.moveTo(asPX, asPY - 5); ctx.lineTo(asPX, asPY + 5);
+  ctx.moveTo(asPX - 5 * sc, asPY); ctx.lineTo(asPX + 5 * sc, asPY);
+  ctx.moveTo(asPX, asPY - 5 * sc); ctx.lineTo(asPX, asPY + 5 * sc);
   ctx.stroke();
-  if (asPY < H - 10) {
-    ctx.fillStyle = 'rgba(100,150,255,0.5)'; ctx.font = '11px Space Mono';
-    ctx.fillText(currentLang === 'he' ? 'נקודת מול השמש' : 'anti-solar', asPX + 7, asPY + 3);
+  if (asPY < H - LH * 1.4) {
+    ctx.fillStyle = P.aslTxt; ctx.font = F(11);
+    ctx.fillText(currentLang === 'he' ? 'נקודת מול השמש' : 'anti-solar', asPX + 7 * sc, asPY + 3);
   }
 
   const RW = RAINBOW_DEG_DISPLAY * PPD;
-  const rcx = OX + 80;
+  const rcx = OX + 80 * sc;
   const rcy = HY + sunAltDeg * PPD;
 
   const bands = [
@@ -688,7 +785,7 @@ function drawScene(sunAltDeg) {
   // Primary rainbow
   if (visible) {
     for (const b of bands) {
-      ctx.strokeStyle = b.color; ctx.lineWidth = 3.8; ctx.globalAlpha = 0.72;
+      ctx.strokeStyle = b.color; ctx.lineWidth = 3.8 * Math.max(sc, 0.7); ctx.globalAlpha = P.bandA;
       ctx.beginPath();
       ctx.arc(rcx, rcy, RW + b.dr * PPD, -Math.PI, 0);
       ctx.stroke();
@@ -706,7 +803,7 @@ function drawScene(sunAltDeg) {
       { color: '#0088ff', dr: +1.4 }, // blue on outside (reversed from primary)
     ];
     for (const b of bands_rev) {
-      ctx.strokeStyle = b.color; ctx.lineWidth = 2.8; ctx.globalAlpha = 0.50;
+      ctx.strokeStyle = b.color; ctx.lineWidth = 2.8 * Math.max(sc, 0.7); ctx.globalAlpha = P.bandA2;
       ctx.beginPath();
       ctx.arc(rcx, rcy, RW_SEC + b.dr * PPD, -Math.PI, 0);
       ctx.stroke();
@@ -716,7 +813,7 @@ function drawScene(sunAltDeg) {
     if (visible) {
       const gapInner = RW + 0.9 * PPD; // outer edge of primary
       const gapOuter = RW_SEC - 1.4 * PPD; // inner edge of secondary
-      ctx.strokeStyle = 'rgba(100, 120, 150, 0.3)';
+      ctx.strokeStyle = isDark() ? 'rgba(100, 120, 150, 0.3)' : 'rgba(70, 85, 105, 0.32)';
       ctx.lineWidth = Math.max(2.5, (gapOuter - gapInner) * 0.8);
       ctx.globalAlpha = 0.45;
       ctx.beginPath();
@@ -744,15 +841,15 @@ function drawScene(sunAltDeg) {
     const topY = altY(topAlt);
     ctx.strokeStyle = 'rgba(246,166,35,0.35)'; ctx.lineWidth = 1;
     ctx.setLineDash([2, 5]);
-    ctx.beginPath(); ctx.moveTo(rcx, topY); ctx.lineTo(rcx + 70, topY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rcx, topY); ctx.lineTo(rcx + 70 * sc, topY); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#f6a623'; ctx.font = '11px Space Mono';
-    ctx.fillText((currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + topAlt.toFixed(1) + '°', rcx + 73, topY + 3);
+    ctx.fillStyle = P.accent; ctx.font = F(11);
+    ctx.fillText((currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + topAlt.toFixed(1) + '°', rcx + 73 * sc, topY + 3);
   }
 
   ctx.save();
-  ctx.fillStyle = 'rgba(120,160,200,0.7)';
-  ctx.font = '12px Space Mono';
+  ctx.fillStyle = P.note;
+  ctx.font = F(12);
   ctx.textAlign = 'center';
   // word-wrap to the canvas width — the fixed 2-line layout overflowed on phones,
   // and 9px was below the 15px-ish canvas-label minimum (12px is the floor here
@@ -762,42 +859,32 @@ function drawScene(sunAltDeg) {
        'מה משתנה זה האופק שלך. בבור עמוק, האופק שלך גבוה יותר, כך שתוכל לראות קשת גשם גם כאשר שמש > 42°!']
     : ['NOTE: The rainbow angle (42° from anti-solar point) is fixed by physics.',
        'What changes is YOUR horizon. In a deep pit, your horizon is higher, so you could see the rainbow even when sun > 42°!'];
-  const noteLines = noteMsgs.flatMap(msg => {
-    const words = msg.split(' '), lines = [];
-    let cur = '';
-    for (const word of words) {
-      const test = cur ? cur + ' ' + word : word;
-      if (ctx.measureText(test).width > W - 12 && cur) { lines.push(cur); cur = word; }
-      else cur = test;
-    }
-    if (cur) lines.push(cur);
-    return lines;
-  });
-  noteLines.forEach((ln, i) => ctx.fillText(ln, W / 2, H - 6 - (noteLines.length - 1 - i) * 14));
+  const noteLines = noteMsgs.flatMap(msg => wrapLines(ctx, msg, W - 12));
+  noteLines.forEach((ln, i) => ctx.fillText(ln, W / 2, H - 6 - (noteLines.length - 1 - i) * LH));
   ctx.restore();
 
   const dropAlt = visible ? Math.max(3, (topAlt) * 0.55) : 0;
   if (dropAlt > 0 && sunAltDeg < 88) {
-    const DX = rcx + 15, DY = altY(dropAlt);
-    const IL = 55;
+    const DX = rcx + 15 * sc, DY = altY(dropAlt);
+    const IL = 55 * sc;
     const iSX = DX - IL * Math.cos(sunAlt);
     const iSY = DY + IL * Math.sin(sunAlt);
-    const OL = 60;
+    const OL = 60 * sc;
     const dx = OX - DX, dy = OY - DY;
     const dL = Math.sqrt(dx*dx + dy*dy);
     const oEX = DX + OL * dx / dL, oEY = DY + OL * dy / dL;
 
     ctx.globalAlpha = 0.55;
-    arrow(ctx, iSX, iSY, DX, DY, '#ffe080', 1.5, 6);
-    arrow(ctx, DX, DY, oEX, oEY, '#80d8ff', 1.5, 6);
+    arrow(ctx, iSX, iSY, DX, DY, isDark() ? '#ffe080' : '#b07800', 1.5, 6 * Math.max(sc, .7));
+    arrow(ctx, DX, DY, oEX, oEY, isDark() ? '#80d8ff' : '#146a91', 1.5, 6 * Math.max(sc, .7));
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = 'rgba(120,200,255,0.5)';
-    ctx.beginPath(); ctx.arc(DX, DY, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isDark() ? 'rgba(120,200,255,0.5)' : 'rgba(20,100,150,0.6)';
+    ctx.beginPath(); ctx.arc(DX, DY, 4 * Math.max(sc, .7), 0, Math.PI * 2); ctx.fill();
   }
 
-  const arcR = 64;
-  ctx.strokeStyle = 'rgba(246,166,35,0.4)'; ctx.lineWidth = 1;
+  const arcR = 64 * sc;
+  ctx.strokeStyle = isDark() ? 'rgba(246,166,35,0.4)' : 'rgba(138,84,0,0.5)'; ctx.lineWidth = 1;
   ctx.setLineDash([2, 4]);
   ctx.beginPath();
   const asAngleCanvas = sunAlt;
@@ -813,8 +900,9 @@ function drawScene(sunAltDeg) {
   ctx.setLineDash([]);
   if (topAlt > 5) {
     const midA = (clipA1 + clipA2) / 2;
-    ctx.fillStyle = 'rgba(246,166,35,0.6)'; ctx.font = '11px Space Mono';
-    ctx.fillText(RAINBOW_DEG.toFixed(0) + '° (' + I18N[currentLang].primary + ')', OX + (arcR + 7) * Math.cos(midA) - 30, OY + (arcR + 7) * Math.sin(midA) + 3);
+    ctx.fillStyle = P.accent; ctx.font = F(11); ctx.textAlign = 'center';
+    ctx.fillText(RAINBOW_DEG.toFixed(0) + '° (' + I18N[currentLang].primary + ')', OX + (arcR + 16 * sc) * Math.cos(midA), OY + (arcR + 16 * sc) * Math.sin(midA) + 3);
+    ctx.textAlign = 'left';
   }
 
   // Secondary rainbow angle label (in advanced mode)
@@ -828,60 +916,55 @@ function drawScene(sunAltDeg) {
       const clipA2_sec = Math.min(0, a2_sec);
       if (clipA1_sec < clipA2_sec) {
         const midA_sec = (clipA1_sec + clipA2_sec) / 2;
-        ctx.fillStyle = 'rgba(200,150,100,0.7)'; ctx.font = '9px Space Mono';
-        ctx.fillText(RAINBOW_DEG_SEC.toFixed(0) + '° (' + I18N[currentLang].secondary + ')', OX + (arcR + 50) * Math.cos(midA_sec) - 40, OY + (arcR + 50) * Math.sin(midA_sec) + 3);
+        ctx.fillStyle = isDark() ? 'rgba(200,150,100,0.9)' : 'rgba(120,70,20,0.9)';
+        ctx.font = F(11); ctx.textAlign = 'center';
+        ctx.fillText(RAINBOW_DEG_SEC.toFixed(0) + '° (' + I18N[currentLang].secondary + ')', OX + (arcR + 52 * sc) * Math.cos(midA_sec), OY + (arcR + 52 * sc) * Math.sin(midA_sec) + 3);
+        ctx.textAlign = 'left';
       }
     }
   }
 
-  ctx.strokeStyle = '#f6a623'; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+  ctx.strokeStyle = P.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
   ctx.setLineDash([2, 4]);
   ctx.beginPath();
-  ctx.arc(OX, OY, 40, -(Math.PI + sunAlt), -Math.PI);
+  ctx.arc(OX, OY, 40 * sc, -(Math.PI + sunAlt), -Math.PI);
   ctx.stroke();
   ctx.setLineDash([]); ctx.globalAlpha = 1;
   if (sunAltDeg > 3) {
     const ma = -Math.PI - sunAlt / 2;
-    ctx.fillStyle = '#f6a623'; ctx.font = '11px Space Mono';
-    ctx.fillText(sunAltDeg.toFixed(0) + '°', OX + 48 * Math.cos(ma) - 10, OY + 48 * Math.sin(ma));
+    ctx.fillStyle = P.accent; ctx.font = F(11); ctx.textAlign = 'center';
+    ctx.fillText(sunAltDeg.toFixed(0) + '°', OX + 52 * sc * Math.cos(ma), OY + 52 * sc * Math.sin(ma));
+    ctx.textAlign = 'left';
   }
 
-  ctx.strokeStyle = '#c8d8e8'; ctx.fillStyle = '#c8d8e8'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(OX, OY - 20, 3.5, 0, Math.PI * 2); ctx.fill();
+  const oS = Math.max(sc, 0.75);
+  ctx.strokeStyle = P.obs; ctx.fillStyle = P.obs; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(OX, OY - 20 * oS, 3.5 * oS, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(OX, OY - 16); ctx.lineTo(OX, OY - 8);
-  ctx.moveTo(OX - 5, OY - 14); ctx.lineTo(OX + 5, OY - 14);
-  ctx.moveTo(OX, OY - 8); ctx.lineTo(OX - 4, OY);
-  ctx.moveTo(OX, OY - 8); ctx.lineTo(OX + 4, OY);
+  ctx.moveTo(OX, OY - 16 * oS); ctx.lineTo(OX, OY - 8 * oS);
+  ctx.moveTo(OX - 5 * oS, OY - 14 * oS); ctx.lineTo(OX + 5 * oS, OY - 14 * oS);
+  ctx.moveTo(OX, OY - 8 * oS); ctx.lineTo(OX - 4 * oS, OY);
+  ctx.moveTo(OX, OY - 8 * oS); ctx.lineTo(OX + 4 * oS, OY);
   ctx.stroke();
-  ctx.fillStyle = '#5a7090'; ctx.font = '11px Space Mono';
+  ctx.fillStyle = P.obsTxt; ctx.font = F(11);
   ctx.textAlign = 'center';
-  ctx.fillText(currentLang === 'he' ? 'צופה' : 'observer', OX, OY + 11);
+  ctx.fillText(currentLang === 'he' ? 'צופה' : 'observer', OX, OY + LH);
   ctx.textAlign = 'left';
 
   if (!visible) {
-    ctx.fillStyle = 'rgba(220,80,80,0.95)';
-    ctx.font = 'bold 15px Space Mono';
+    const wy = H * 0.24;
     ctx.textAlign = 'center';
-    if (currentLang === 'he') {
-      ctx.fillText('☼ השמש גבוהה מדי! ☼', W / 2, H * 0.28);
-      ctx.fillStyle = 'rgba(220,60,60,0.85)';
-      ctx.font = 'bold 13px Space Mono';
-      ctx.fillText('קשת הגשם היא לחלוטין מתחת לאופק', W / 2, H * 0.28 + 22);
-      ctx.fillText('הצופה לא יכול לראות אותה מרמת הקרקע', W / 2, H * 0.28 + 37);
-      ctx.font = '11px Space Mono';
-      ctx.fillStyle = 'rgba(180,100,100,0.8)';
-      ctx.fillText('(כדי לראות קשת גשם כאשר שמש גבוהה, הצופה היה צריך להיות בבור עמוק)', W / 2, H * 0.28 + 52);
-    } else {
-      ctx.fillText('☼ Sun too high!  ☼', W / 2, H * 0.28);
-      ctx.fillStyle = 'rgba(220,60,60,0.85)';
-      ctx.font = 'bold 13px Space Mono';
-      ctx.fillText('Rainbow is entirely BELOW the horizon', W / 2, H * 0.28 + 22);
-      ctx.fillText('Observer cannot see it from ground level', W / 2, H * 0.28 + 37);
-      ctx.font = '11px Space Mono';
-      ctx.fillStyle = 'rgba(180,100,100,0.8)';
-      ctx.fillText('(To see rainbow when sun is high, observer would need to be in a deep pit)', W / 2, H * 0.28 + 52);
-    }
+    const w1 = currentLang === 'he' ? '☼ השמש גבוהה מדי! ☼' : '☼ Sun too high!  ☼';
+    const w2 = currentLang === 'he' ? ['קשת הגשם היא לחלוטין מתחת לאופק', 'הצופה לא יכול לראות אותה מרמת הקרקע']
+                                    : ['Rainbow is entirely BELOW the horizon', 'Observer cannot see it from ground level'];
+    const w3 = currentLang === 'he' ? '(כדי לראות קשת גשם כאשר שמש גבוהה, הצופה היה צריך להיות בבור עמוק)'
+                                    : '(To see a rainbow with the sun high, the observer would need a deep pit)';
+    ctx.fillStyle = P.warn; ctx.font = 'bold ' + F(15);
+    ctx.fillText(w1, W / 2, wy);
+    ctx.fillStyle = P.warn2; ctx.font = 'bold ' + F(13);
+    w2.forEach((ln, i) => ctx.fillText(ln, W / 2, wy + LH * (1.4 + i)));
+    ctx.fillStyle = P.warn3; ctx.font = F(11);
+    wrapLines(ctx, w3, W - 16).forEach((ln, i) => ctx.fillText(ln, W / 2, wy + LH * (3.6 + i)));
     ctx.textAlign = 'left';
   }
 }
@@ -901,13 +984,19 @@ const DES_IDX_SEC = 6;
 function drawDroplet(sunAltDeg) {
   const ctx = dCtx;
   const W = +dropCanvas.dataset.lw, H = +dropCanvas.dataset.lh;
+  const P = cpal();
+  const sc = W / DESIGN_DROP_W;
+  const F  = px => fontPx(px, sc) + 'px Space Mono';
+  const LH = fontPx(11, sc) * 1.3;
   ctx.clearRect(0, 0, W, H);
 
-  ctx.fillStyle = '#0c1320';
+  ctx.fillStyle = P.dropBg;
   ctx.fillRect(0, 0, W, H);
 
   const CX = W * 0.46, CY = H * 0.44;
-  const R = 100;
+  // R was a hard 100: on a 310px-wide canvas the droplet swallowed the frame and its
+  // caption landed on the summary block. It tracks the canvas now.
+  const R = 100 * sc;
 
   const sunAlt = sunAltDeg * DEG;
   const rayDX = Math.cos(sunAlt);
@@ -917,36 +1006,36 @@ function drawDroplet(sunAltDeg) {
 
   const GROUND_Y = H * 0.82;
   const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
-  groundGrad.addColorStop(0, 'rgba(30,50,25,0.6)');
-  groundGrad.addColorStop(1, 'rgba(20,35,15,0.8)');
+  groundGrad.addColorStop(0, P.grdG1);
+  groundGrad.addColorStop(1, P.grdG2);
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-  ctx.strokeStyle = '#4a7a4a';
+  ctx.strokeStyle = P.horiz;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(0, GROUND_Y);
   ctx.lineTo(W, GROUND_Y);
   ctx.stroke();
-  ctx.fillStyle = '#6aaa6a';
-  ctx.font = 'bold 12px Space Mono';
+  ctx.fillStyle = P.horizTx;
+  ctx.font = 'bold ' + F(12);
   ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, GROUND_Y - 5);
 
   const OBS_X = W * 0.15;
   const OBS_Y = GROUND_Y;
   drawObserverSmall(ctx, OBS_X, OBS_Y);
 
-  const dg = ctx.createRadialGradient(CX - 25, CY - 25, 5, CX, CY, R);
-  dg.addColorStop(0, 'rgba(140,190,255,0.16)');
-  dg.addColorStop(1, 'rgba(60,120,200,0.06)');
+  const dg = ctx.createRadialGradient(CX - 25 * sc, CY - 25 * sc, 5, CX, CY, R);
+  dg.addColorStop(0, P.dropIn1);
+  dg.addColorStop(1, P.dropIn2);
   ctx.fillStyle = dg;
   ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(120,180,255,0.45)'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = P.dropEdge; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.stroke();
 
-  ctx.fillStyle = 'rgba(120,180,255,0.25)';
+  ctx.fillStyle = P.dropEdge;
   ctx.beginPath(); ctx.arc(CX, CY, 2, 0, Math.PI * 2); ctx.fill();
 
-  const IN_LEN = 160;
+  const IN_LEN = 160 * sc;
   for (let i = 0; i < IMPACT_PARAMS.length; i++) {
     const b = IMPACT_PARAMS[i] * R;
     const rayOrigX = CX + b * perpX - IN_LEN * rayDX;
@@ -957,13 +1046,13 @@ function drawDroplet(sunAltDeg) {
 
     // Primary rays (always shown)
     const isDes = (i === DES_IDX);
-    ctx.strokeStyle = isDes ? 'rgba(255,230,100,0.85)' : 'rgba(255,230,100,0.22)';
+    ctx.strokeStyle = P.rayIn + (isDes ? '0.85)' : '0.22)');
     ctx.lineWidth = isDes ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(rayOrigX, rayOrigY); ctx.lineTo(eX, eY); ctx.stroke();
 
     // Secondary incoming rays (only in advanced mode, different impact parameter)
     if (advancedMode && i === DES_IDX_SEC) {
-      ctx.strokeStyle = 'rgba(255,180,80,0.75)';
+      ctx.strokeStyle = isDark() ? 'rgba(255,180,80,0.75)' : 'rgba(190,105,0,0.8)';
       ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(rayOrigX, rayOrigY); ctx.lineTo(eX, eY); ctx.stroke();
     }
@@ -979,8 +1068,8 @@ function drawDroplet(sunAltDeg) {
     const isDes = (i === DES_IDX);
     const alpha = isDes ? 0.9 : 0.28;
     const lw = isDes ? 2.2 : 1.2;
-    const internalColor = isDes ? '#60d8ff' : 'rgba(100,200,255,0.5)';
-    const exitColor = isDes ? '#ff9933' : 'rgba(200,140,60,0.35)';
+    const internalColor = isDes ? P.rayInt : P.rayIntF;
+    const exitColor = isDes ? P.rayOut : P.rayOutF;
 
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = internalColor; ctx.lineWidth = lw;
@@ -989,14 +1078,14 @@ function drawDroplet(sunAltDeg) {
     ctx.beginPath();
     ctx.moveTo(tr.bX, tr.bY); ctx.lineTo(tr.xX, tr.xY); ctx.stroke();
 
-    const EXT = isDes ? 85 : 60;
+    const EXT = (isDes ? 85 : 60) * sc;
     const exEndX = tr.xX + EXT * tr.erx;
     const exEndY = tr.xY + EXT * tr.ery;
     ctx.strokeStyle = exitColor; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.moveTo(tr.xX, tr.xY); ctx.lineTo(exEndX, exEndY); ctx.stroke();
     if (isDes) {
       ctx.fillStyle = exitColor;
-      arrowHead(ctx, tr.xX, tr.xY, exEndX, exEndY, 8);
+      arrowHead(ctx, tr.xX, tr.xY, exEndX, exEndY, 8 * Math.max(sc, .7));
     }
 
     ctx.globalAlpha = 1;
@@ -1014,8 +1103,8 @@ function drawDroplet(sunAltDeg) {
       const isDes = (i === DES_IDX);
       const alpha = isDes ? 0.75 : 0.15;
       const lw = isDes ? 1.8 : 1;
-      const internalColor = isDes ? '#8ecaef' : 'rgba(100,180,220,0.3)';
-      const exitColor = isDes ? '#ff6600' : 'rgba(180,120,50,0.25)';
+      const internalColor = isDes ? (isDark() ? '#8ecaef' : '#2b7fa8') : (isDark() ? 'rgba(100,180,220,0.3)' : 'rgba(40,110,150,0.3)');
+      const exitColor = isDes ? (isDark() ? '#ff6600' : '#b34700') : (isDark() ? 'rgba(180,120,50,0.25)' : 'rgba(140,80,20,0.3)');
 
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = internalColor; ctx.lineWidth = lw;
@@ -1026,14 +1115,14 @@ function drawDroplet(sunAltDeg) {
       ctx.beginPath();
       ctx.moveTo(tr.b2X, tr.b2Y); ctx.lineTo(tr.xX, tr.xY); ctx.stroke();
 
-      const EXT = isDes ? 70 : 50;
+      const EXT = (isDes ? 70 : 50) * sc;
       const exEndX = tr.xX + EXT * tr.erx;
       const exEndY = tr.xY + EXT * tr.ery;
       ctx.strokeStyle = exitColor; ctx.lineWidth = lw;
       ctx.beginPath(); ctx.moveTo(tr.xX, tr.xY); ctx.lineTo(exEndX, exEndY); ctx.stroke();
       if (isDes) {
         ctx.fillStyle = exitColor;
-        arrowHead(ctx, tr.xX, tr.xY, exEndX, exEndY, 7);
+        arrowHead(ctx, tr.xX, tr.xY, exEndX, exEndY, 7 * Math.max(sc, .7));
       }
 
       ctx.globalAlpha = 1;
@@ -1045,8 +1134,8 @@ function drawDroplet(sunAltDeg) {
   if (desTr && !advancedMode) {
     const { eX, eY, en_x, en_y, bX, bY, bn_x, bn_y, xX, xY, xn_x, xn_y, rfX, rfY, rlX, rlY } = desTr;
 
-    const NL = 36;
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+    const NL = 36 * sc;
+    ctx.strokeStyle = P.normal; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
     for (const [px, py, nx, ny] of [[eX,eY,en_x,en_y],[bX,bY,bn_x,bn_y],[xX,xY,xn_x,xn_y]]) {
       ctx.beginPath();
       ctx.moveTo(px - NL*nx, py - NL*ny);
@@ -1060,27 +1149,27 @@ function drawDroplet(sunAltDeg) {
 
     const inNormAngle_e = inwardAngle(en_x, en_y);
     const incAngle = vecAngle(-rayDX, -rayDY);
-    angleArc(ctx, eX, eY, 22, inNormAngle_e, incAngle, '#f6a623');
+    angleArc(ctx, eX, eY, 22 * sc, inNormAngle_e, incAngle, P.accent);
     const ia = (inNormAngle_e + incAngle) / 2;
-    ctx.fillStyle = '#f6a623'; ctx.font = 'bold 11px Space Mono'; ctx.textAlign = 'center';
-    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', eX + 33*Math.cos(ia), eY + 33*Math.sin(ia) + 3);
+    ctx.fillStyle = P.accent; ctx.font = 'bold ' + F(11); ctx.textAlign = 'center';
+    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', eX + 38*sc*Math.cos(ia), eY + 38*sc*Math.sin(ia) + 3);
 
     const rfAngle = vecAngle(rfX, rfY);
-    angleArc(ctx, eX, eY, 16, inNormAngle_e, rfAngle, '#60d8ff');
+    angleArc(ctx, eX, eY, 16 * sc, inNormAngle_e, rfAngle, P.rayInt);
     const ra = (inNormAngle_e + rfAngle) / 2;
-    ctx.fillStyle = '#60d8ff';
-    ctx.fillText('r=' + (R_DES*RAD).toFixed(1) + '°', eX + 28*Math.cos(ra), eY + 28*Math.sin(ra) + 3);
+    ctx.fillStyle = P.rayInt;
+    ctx.fillText('r=' + (R_DES*RAD).toFixed(1) + '°', eX + 32*sc*Math.cos(ra), eY + 32*sc*Math.sin(ra) + 3);
 
     const backOutAngle = vecAngle(bn_x, bn_y);
     const rfAngleBack = vecAngle(rfX, rfY);
     const rlAngleBack = vecAngle(rlX, rlY);
-    angleArc(ctx, bX, bY, 15, backOutAngle, rfAngleBack, '#60d8ff');
-    angleArc(ctx, bX, bY, 19, backOutAngle, rlAngleBack, '#60d8ff');
+    angleArc(ctx, bX, bY, 15 * sc, backOutAngle, rfAngleBack, P.rayInt);
+    angleArc(ctx, bX, bY, 19 * sc, backOutAngle, rlAngleBack, P.rayInt);
 
     const inNormAngle_x = inwardAngle(xn_x, xn_y);
     const rlAngleExit = vecAngle(rlX, rlY);
-    angleArc(ctx, xX, xY, 14, inNormAngle_x, rlAngleExit, '#60d8ff');
-    angleArc(ctx, xX, xY, 22, inNormAngle_x, vecAngle(desTr.erx, desTr.ery), '#ff9933');
+    angleArc(ctx, xX, xY, 14 * sc, inNormAngle_x, rlAngleExit, P.rayInt);
+    angleArc(ctx, xX, xY, 22 * sc, inNormAngle_x, vecAngle(desTr.erx, desTr.ery), P.rayOut);
 
     ctx.textAlign = 'left';
   }
@@ -1091,15 +1180,15 @@ function drawDroplet(sunAltDeg) {
     const dSec = traces[DES_IDX_SEC];
 
     // Labels for primary Descartes ray (yellow highlight)
-    ctx.fillStyle = '#ffe080'; ctx.font = 'bold 9px Space Mono';
+    ctx.fillStyle = isDark() ? '#ffe080' : '#8a5400'; ctx.font = 'bold ' + F(11);
     ctx.textAlign = 'center';
-    ctx.fillText(I18N[currentLang].primaryCap, dPrim.eX - 12, dPrim.eY - 8);
-    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 12, dPrim.eY + 3);
+    ctx.fillText(I18N[currentLang].primaryCap, dPrim.eX - 14 * sc, dPrim.eY - LH * 0.55);
+    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 14 * sc, dPrim.eY + LH * 0.5);
 
     // Labels for secondary Descartes ray (orange highlight)
-    ctx.fillStyle = '#ff8844'; ctx.font = 'bold 9px Space Mono';
-    ctx.fillText(I18N[currentLang].secondaryCap, dSec.eX + 14, dSec.eY - 8);
-    ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 14, dSec.eY + 3);
+    ctx.fillStyle = isDark() ? '#ff8844' : '#a83c00'; ctx.font = 'bold ' + F(11);
+    ctx.fillText(I18N[currentLang].secondaryCap, dSec.eX + 16 * sc, dSec.eY - LH * 0.55);
+    ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 16 * sc, dSec.eY + LH * 0.5);
 
     ctx.textAlign = 'left';
   }
@@ -1108,15 +1197,16 @@ function drawDroplet(sunAltDeg) {
     const tr = traces[i];
     if (!tr) continue;
     const isDes = i === DES_IDX;
-    ctx.fillStyle = isDes ? 'rgba(255,230,80,0.9)' : 'rgba(255,230,80,0.3)';
-    ctx.beginPath(); ctx.arc(tr.eX, tr.eY, isDes ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = isDes ? 'rgba(100,210,255,0.9)' : 'rgba(100,210,255,0.25)';
-    ctx.beginPath(); ctx.arc(tr.xX, tr.xY, isDes ? 4 : 2.5, 0, Math.PI * 2); ctx.fill();
+    const ds = Math.max(sc, 0.7);
+    ctx.fillStyle = P.dotIn + (isDes ? '0.9)' : '0.3)');
+    ctx.beginPath(); ctx.arc(tr.eX, tr.eY, (isDes ? 4 : 2.5) * ds, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.dotOut + (isDes ? '0.9)' : '0.25)');
+    ctx.beginPath(); ctx.arc(tr.xX, tr.xY, (isDes ? 4 : 2.5) * ds, 0, Math.PI * 2); ctx.fill();
   }
 
   if (desTr && OBS_X && OBS_Y && GROUND_Y) {
-    const OBS_EYE_Y = GROUND_Y - 12;
-    ctx.strokeStyle = 'rgba(120,180,255,0.3)';
+    const OBS_EYE_Y = GROUND_Y - 12 * sc;
+    ctx.strokeStyle = P.viewLine;
     ctx.lineWidth = 1;
     ctx.setLineDash([2, 5]);
     ctx.beginPath();
@@ -1125,58 +1215,65 @@ function drawDroplet(sunAltDeg) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const dx = CX - OBS_X, dy = OBS_EYE_Y - CY;
-    const viewAngle = Math.atan2(-dy, dx) * RAD;
+    // This readout used atan2(-dy, dx) on canvas coordinates where dy is positive
+    // (the droplet is drawn above the eye), so it was always negative and
+    // Math.max(0, …) pinned it at "0.0°" whatever the slider did. Measuring the
+    // drawn angle instead would give a constant 46.9°, because the droplet's
+    // position on this canvas is a fixed fraction of the frame — it describes the
+    // diagram, not the sky. The honest number for this line of sight is the
+    // rainbow's own altitude, so that is what is labelled and what the wedge spans;
+    // the dashed line to the droplet stays a schematic connector.
+    const rbAlt   = Math.max(0, RAINBOW_DEG - sunAltDeg);
+    const viewRad = rbAlt * DEG;
 
-    const arcR = 30;
-    ctx.strokeStyle = 'rgba(120,180,255,0.4)'; ctx.lineWidth = 1; ctx.globalAlpha = 0.6;
+    const arcR = 30 * sc;
+    ctx.strokeStyle = P.viewLine; ctx.lineWidth = 1; ctx.globalAlpha = 0.6;
     ctx.beginPath();
-    ctx.arc(OBS_X, OBS_EYE_Y, arcR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.atan2(-dy, dx));
+    ctx.arc(OBS_X, OBS_EYE_Y, arcR, -viewRad, 0);   // from the horizontal up to the rainbow
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = '#80b8d8'; ctx.font = '11px Space Mono';
-    ctx.fillText('↑ ' + Math.max(0, viewAngle).toFixed(1) + '° ' + (currentLang === 'he' ? 'גובה' : 'altitude'), OBS_X + arcR + 10, OBS_EYE_Y - 8);
+    // above the observer, not out to the side: the exit ray comes down to the right
+    // and its "light exits toward the observer" label shares that space
+    ctx.fillStyle = P.viewTxt; ctx.font = F(11); ctx.textAlign = 'center';
+    ctx.fillText('↑ ' + rbAlt.toFixed(1) + '° ' + (currentLang === 'he' ? 'גובה הקשת' : 'rainbow alt.'),
+                 OBS_X, OBS_EYE_Y - arcR - LH * 0.5);
+    ctx.textAlign = 'left';
 
-    const obsLen = 70;
+    const obsLen = 70 * sc;
     const obsEndX = desTr.xX + obsLen * desTr.erx;
     const obsEndY = desTr.xY + obsLen * desTr.ery;
 
-    ctx.strokeStyle = 'rgba(180,230,255,0.5)'; ctx.lineWidth = 1.3;
+    ctx.strokeStyle = P.viewLine; ctx.lineWidth = 1.3;
     ctx.setLineDash([2, 4]);
     ctx.beginPath(); ctx.moveTo(desTr.xX, desTr.xY); ctx.lineTo(obsEndX, obsEndY); ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#90d8e8'; ctx.font = 'bold 11px Space Mono';
+    ctx.fillStyle = P.exitTxt; ctx.font = 'bold ' + F(11);
     ctx.textAlign = 'center';
-    if (currentLang === 'he') {
-      ctx.fillText('האור יוצא לכיוון', obsEndX, obsEndY - 8);
-      ctx.fillText('הצופה', obsEndX, obsEndY + 2);
-    } else {
-      ctx.fillText('light exits toward', obsEndX, obsEndY - 8);
-      ctx.fillText('observer direction', obsEndX, obsEndY + 2);
-    }
+    const ex = currentLang === 'he' ? ['האור יוצא לכיוון', 'הצופה'] : ['light exits toward', 'observer direction'];
+    ex.forEach((ln, i) => ctx.fillText(ln, obsEndX, obsEndY - LH * 0.5 + i * LH));
     ctx.textAlign = 'left';
   }
 
   const visible = sunAltDeg < RAINBOW_DEG;
   if (!visible && desTr) {
-    ctx.fillStyle = 'rgba(200,50,50,0.12)';
+    ctx.fillStyle = isDark() ? 'rgba(200,50,50,0.12)' : 'rgba(190,40,40,0.09)';
     ctx.fillRect(0, 0, W, H);
   }
 
   {
     const topB = IMPACT_PARAMS[IMPACT_PARAMS.length - 1] * R;
-    const rx = CX + topB * perpX - 140 * rayDX;
-    const ry = CY + topB * perpY - 140 * rayDY;
-    const ex2 = CX + topB * perpX - 90 * rayDX;
-    const ey2 = CY + topB * perpY - 90 * rayDY;
+    const rx = CX + topB * perpX - 140 * sc * rayDX;
+    const ry = CY + topB * perpY - 140 * sc * rayDY;
+    const ex2 = CX + topB * perpX - 90 * sc * rayDX;
+    const ey2 = CY + topB * perpY - 90 * sc * rayDY;
     ctx.globalAlpha = 0.7;
-    arrow(ctx, rx, ry, ex2, ey2, '#ffe080', 1.5, 7);
+    arrow(ctx, rx, ry, ex2, ey2, isDark() ? '#ffe080' : '#a06a00', 1.5, 7 * Math.max(sc, .7));
     ctx.globalAlpha = 1;
-    ctx.fillStyle = '#a0b8c8'; ctx.font = '11px Space Mono';
+    ctx.fillStyle = P.sunray; ctx.font = F(11);
     ctx.save();
-    ctx.translate(rx - 6, ry - 4);
+    ctx.translate(rx - 6 * sc, ry - 4 * sc);
     ctx.rotate(-sunAlt);
     if (currentLang === 'he') {
       ctx.fillText('קרני שמש (' + sunAltDeg.toFixed(1) + '°)', 0, 0);
@@ -1186,45 +1283,48 @@ function drawDroplet(sunAltDeg) {
     ctx.restore();
   }
 
-  ctx.fillStyle = 'rgba(120,180,255,0.6)'; ctx.font = '11px Space Mono';
+  // Corner caption, not CY + R + LH: at low sun the exit ray leaves the droplet
+  // downward and its "light exits toward the observer" label landed on exactly that
+  // spot, so the two overlapped at every width.
+  ctx.fillStyle = P.dropTxt; ctx.font = F(11);
+  ctx.textAlign = 'left';
+  ctx.fillText(currentLang === 'he' ? 'טיפת מים (n = ' + N_WATER.toFixed(4) + ')' : 'Water droplet (n = ' + N_WATER.toFixed(4) + ')', 8, LH);
   ctx.textAlign = 'center';
-  ctx.fillText(currentLang === 'he' ? 'טיפת מים (n = ' + N_WATER.toFixed(4) + ')' : 'Water droplet (n = ' + N_WATER.toFixed(4) + ')', CX, CY + R + 16);
 
-  ctx.fillStyle = 'rgba(200,220,240,0.65)'; ctx.font = '11px Space Mono';
-  if (currentLang === 'he') {
-    if (advancedMode) {
-      ctx.fillText('קרן דקארט ראשית (b/R≈0.861, השתקפות אחת): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
-      ctx.fillText('קרן דקארט משנית (b/R≈0.950, שתי השתקפויות): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
-      ctx.font = '9px Space Mono';
-      ctx.fillText('שתי קרניים שונות בגובהים שונים! הראשית: השתקפות אחת. המשנית: שתי השתקפויות = עמומה פי 10–100, צבעים הפוכים!', CX, H - 35);
-    } else {
-      ctx.fillText('קרן דקארט  i=' + (I_DES*RAD).toFixed(1) + '°  r=' + (R_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  זווית הקשת ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 50);
-      ctx.font = '9px Space Mono';
-      ctx.fillText('זווית צפייה: צופה על הקרקע מסתכל כלפי מעלה על הטיפה. כיוון היציאה משתנה עם גובה השמש.', CX, H - 35);
-      ctx.fillText('רק קרניים קרובות לזווית דקארט יוצאות לכיוון הצופה. קרניים אחרות הן לצופים בזוויות אחרות.', CX, H - 24);
-    }
-  } else {
-    if (advancedMode) {
-      ctx.fillText('PRIMARY Descartes ray (b/R≈0.861, 1 reflection): i=' + (I_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 60);
-      ctx.fillText('SECONDARY Descartes ray (b/R≈0.950, 2 reflections): i=' + (I_DES_SEC*RAD).toFixed(1) + '°  D=' + (D_MIN_SEC*RAD).toFixed(1) + '°  →  ' + RAINBOW_DEG_SEC.toFixed(1) + '°', CX, H - 48);
-      ctx.font = '9px Space Mono';
-      ctx.fillText('Two DIFFERENT rays at different heights on same droplet! Secondary is 10-100× fainter (light loss at each reflection), colors reversed!', CX, H - 35);
-    } else {
-      ctx.fillText('Descartes ray  i=' + (I_DES*RAD).toFixed(1) + '°  r=' + (R_DES*RAD).toFixed(1) + '°  D=' + (D_MIN*RAD).toFixed(1) + '°  →  rainbow angle ' + RAINBOW_DEG.toFixed(1) + '°', CX, H - 50);
-      ctx.font = '9px Space Mono';
-      ctx.fillText('Viewing angle: Observer on ground looks UP at droplet. Exit ray direction changes with sun altitude.', CX, H - 35);
-      ctx.fillText('Only rays near Descartes angle exit toward observer. Other rays go to observers at different angles.', CX, H - 24);
-    }
-  }
+  // Summary block, laid out UP from the bottom edge so it can never collide with the
+  // droplet caption the way the old fixed H-60/H-48/H-35/H-24 offsets did.
+  const B = n => H - 6 - n * LH;
+  ctx.fillStyle = P.label; ctx.font = F(11);
+  const he = currentLang === 'he';
+  const dPrim = (he ? 'קרן דקארט ראשית' : 'PRIMARY Descartes ray') +
+                ' (b/R\u2248' + IMPACT_PARAMS[DES_IDX].toFixed(3) + ', ' +
+                (he ? 'השתקפות אחת' : '1 reflection') + '): i=' + (I_DES*RAD).toFixed(1) +
+                '\u00b0  D=' + (D_MIN*RAD).toFixed(1) + '\u00b0  \u2192  ' + RAINBOW_DEG.toFixed(1) + '\u00b0';
+  const dSec  = (he ? 'קרן דקארט משנית' : 'SECONDARY Descartes ray') +
+                ' (b/R\u2248' + IMPACT_PARAMS[DES_IDX_SEC].toFixed(3) + ', ' +
+                (he ? 'שתי השתקפויות' : '2 reflections') + '): i=' + (I_DES_SEC*RAD).toFixed(1) +
+                '\u00b0  D=' + (D_MIN_SEC*RAD).toFixed(1) + '\u00b0  \u2192  ' + RAINBOW_DEG_SEC.toFixed(1) + '\u00b0';
+
+  const notes = advancedMode
+    ? [dPrim, dSec, he ? 'שתי קרניים שונות בגובהים שונים על אותה טיפה. המשנית עמומה פי 10–100 וסדר צבעיה הפוך.'
+                       : 'Two different rays at different heights on the same droplet. The secondary is 10-100x fainter, with its colours reversed.']
+    : [(he ? 'קרן דקארט' : 'Descartes ray') + '  i=' + (I_DES*RAD).toFixed(1) + '\u00b0  r=' + (R_DES*RAD).toFixed(1) +
+       '\u00b0  D=' + (D_MIN*RAD).toFixed(1) + '\u00b0  \u2192  ' + (he ? 'זווית הקשת ' : 'rainbow angle ') + RAINBOW_DEG.toFixed(1) + '\u00b0',
+       he ? 'רק קרניים קרובות לזווית דקארט יוצאות לכיוון הצופה. האחרות מגיעות לצופים בזוויות אחרות.'
+          : 'Only rays near the Descartes angle exit toward the observer. The others reach observers at other angles.'];
+
+  // wrap first, then stack upward, so the block grows into free space instead of
+  // overrunning the droplet
+  const wrapped = notes.flatMap(m => wrapLines(ctx, m, W - 14));
+  wrapped.forEach((ln, i) => ctx.fillText(ln, CX, B(wrapped.length - 1 - i)));
 
   if (!visible) {
-    ctx.fillStyle = 'rgba(220,80,80,0.85)';
-    ctx.font = 'bold 13px Space Mono';
-    if (currentLang === 'he') {
-      ctx.fillText('שמש > 42° — קרן היציאה של קשת הגשם מצביעה מעל האופק — לא נראית', CX, H - 56);
-    } else {
-      ctx.fillText('Sun > 42° — rainbow exit ray points above horizon — not visible', CX, H - 56);
-    }
+    ctx.fillStyle = P.warn2;
+    ctx.font = 'bold ' + F(12);
+    const wmsg = he ? 'שמש > 42\u00b0 — קרן היציאה מצביעה מעל האופק, הקשת לא נראית'
+                    : 'Sun > 42\u00b0 — the exit ray points above the horizon, rainbow not visible';
+    wrapLines(ctx, wmsg, W - 14).forEach((ln, i, arr) =>
+      ctx.fillText(ln, CX, B(wrapped.length + arr.length - i)));
   }
 
   ctx.textAlign = 'left';
@@ -1292,6 +1392,9 @@ function setLanguage(lang) {
   document.getElementById('alt-label').textContent = t.altLabel;
   document.getElementById('zoom-label').textContent = t.zoomLabel;
   document.getElementById('adv-label').textContent = t.advancedLabel;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+  document.getElementById('attrText').textContent = t.attrText;
+  document.getElementById('footLink').textContent = t.footLink;
   document.getElementById('scene-title').textContent = t.sceneTitle;
   document.getElementById('drop-title').textContent = t.dropTitle;
   document.getElementById('exp-title').textContent = t.expTitle;
@@ -1302,6 +1405,15 @@ function setLanguage(lang) {
 
   updateExplanation();
   render();
+}
+
+// ─── Theme ────────────────────────────────────────────────────────────────
+function isDark() { return document.body.classList.contains('dark'); }
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent =
+    isDark() ? I18N[currentLang].themeLight : I18N[currentLang].themeDark;
+  render();   // the canvases read the theme, so they must be redrawn
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────
@@ -1316,9 +1428,27 @@ function render() {
   updateInfo(v);
 }
 
+// Narrow screens get a TALLER canvas than the design aspect: the text blocks
+// (the pit note, the Descartes summary) keep their line height while the diagram
+// shrinks, so without extra vertical room they pile onto the drawing.
+function refitTall(canvas, ratio) {
+  fitCanvasDPR(canvas);
+  const lw = +canvas.dataset.lw;
+  if (window.innerWidth > 720) return;
+  const dpr = window.devicePixelRatio || 1;
+  const lh = Math.round(lw * ratio);
+  canvas.dataset.lh = lh;
+  canvas.height = lh * dpr;
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fitAll() {
+  refitTall(sceneCanvas, 1.02);   // design 450/560 = 0.80
+  refitTall(dropCanvas, 1.20);    // design 450/480 = 0.94
+}
+
 slider.addEventListener('input', render);
-fitCanvasDPR(sceneCanvas); fitCanvasDPR(dropCanvas);
-window.addEventListener('resize', () => { fitCanvasDPR(sceneCanvas); fitCanvasDPR(dropCanvas); render(); });
+fitAll();
+window.addEventListener('resize', () => { fitAll(); render(); });
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', () => setLanguage(btn.dataset.lang));

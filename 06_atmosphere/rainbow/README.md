@@ -116,6 +116,45 @@ primary's 42°, which is geometrically impossible for the outer arc.)
 
 This is why secondary rainbows are rarely seen in nature and require a very bright primary rainbow to be visible.
 
+### Themes, language and mobile (July 2026)
+
+The page had **no theme system at all** — a hardcoded night palette in both the CSS and
+the canvas drawing code, so it could not be printed, which is what light mode is for
+here. It now carries the standard `:root` / `body.dark` variables plus a `cpal()`
+canvas palette that supplies both looks. The rainbow band hues are identical in the two
+themes (they are the subject); only their alpha lifts on the pale sky so they still read.
+
+Other things fixed in the same pass, worth knowing before editing:
+
+- **The canvas code was not parametric.** `R = 100` for the droplet, `SUN_R = 150`,
+  `arcR = 64`, `IN_LEN = 160` and dozens of other offsets were fixed pixels while the
+  canvas shrank to ~55% on a phone, and the fonts were fixed 9–13 px. The result was an
+  illegible pile-up. Every constant now scales by `sc = W / DESIGN_*_W`, fonts go
+  through `fontPx()` with a floor, and text blocks are stacked **upward from the bottom
+  edge** (`B(n)`) and word-wrapped by `wrapLines()` instead of sitting at fixed
+  `H - 60` / `H - 48` offsets. Narrow screens also get a taller canvas via `refitTall`.
+- **The language toggle was `position: absolute; top/right: 20px`** and landed directly
+  on top of the `<h1>` on a phone. It sits in a normal-flow `.topbar` now, next to the
+  theme button.
+- **The CSS zoom buttons are hidden below 720 px** — the transform has no scroll
+  container, so ×2 on a phone just pushed the panels off-screen.
+- **The observer's "altitude" readout was always `0.0°`.** It computed
+  `atan2(-dy, dx)` on canvas coordinates where `dy` is positive (the droplet is drawn
+  above the eye), so the value was always negative and `Math.max(0, …)` pinned it at
+  zero. Measuring the drawn angle instead would give a constant 46.9°, because the
+  droplet's position on that canvas is a fixed fraction of the frame — it describes the
+  diagram, not the sky. It now reports the rainbow's own altitude
+  (`RAINBOW_DEG − sunAlt`), which tracks the slider and agrees with the info pill, and
+  the wedge spans that angle; the dashed line to the droplet stays a schematic connector.
+- **The droplet caption moved to the top-left corner.** At low sun the exit ray leaves
+  the droplet downward, and the "light exits toward the observer" label landed on
+  exactly the spot under the droplet where the caption used to sit.
+- Typography raised to the repo floors throughout (pills, panel titles and footer were
+  0.71–0.79 rem).
+
+Verified: no document overflow at 1280 / 390 / 360 px across both languages and both
+themes, and no console errors.
+
 ### ⚠️ Advanced Mode: Display Accuracy Note
 
 **Important**: The Advanced Mode visualization uses **exaggerated angular separation** for demonstration purposes:
