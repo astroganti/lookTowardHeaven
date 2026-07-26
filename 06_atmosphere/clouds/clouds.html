@@ -164,7 +164,7 @@ footer a{color:var(--accent)}
         </div>
         <div class="ctl">
           <label id="lblHum"></label>
-          <input type="range" id="humSl" min="0" max="100" step="1" value="65">
+          <input type="range" id="humSl" min="0" max="100" step="1" value="64">
           <span class="val" id="humVal"></span>
         </div>
         <div style="margin:.5rem 0"><span class="badge" id="verdict"></span></div>
@@ -944,7 +944,10 @@ function updateNLC(){
 /* ═══════════════ ③ Contrails ═══════════════ */
 const mixCv=byId('mixCv'), mCtx=mixCv.getContext('2d');
 const jetCv=byId('jetCv'), jCtx=jetCv.getContext('2d');
-let ambT=-55, ambRH=65;
+/* 65% put RHi at 109.9, i.e. exactly on the "spreads into cirrus" threshold of 110 — any
+   tweak to a constant would silently flip what the page opens with. 64% gives 108.2, so
+   it opens on a persistent trail and leaves the spread two notches away to discover. */
+let ambT=-55, ambRH=64;
 const G_MIX=0.017; // hPa/K
 const esw = Tc => 6.112*Math.exp(17.62*Tc/(243.12+Tc));
 const esi = Tc => 6.112*Math.exp(22.46*Tc/(272.62+Tc));
