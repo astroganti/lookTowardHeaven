@@ -1,34 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cyanometer</title>
+  <title>ציאנומטר / Cyanometer</title>
   <style>
+    :root {
+      --bg:      #eef1f7;
+      --text:    #1a3a5c;
+      --accent:  #2171b5;
+      --btn-bg:  #2171b5;
+      --btn-txt: #ffffff;
+      --sec-bg:  #ffffff;
+      --sec-bdr: #c6cfdd;
+      --note:    #5a6474;
+      --glow:    0 2px 12px rgba(20,30,50,0.10);
+    }
+    body.dark {
+      --bg:      #0f1419;
+      --text:    #e8eef7;
+      --accent:  #6bb1e8;
+      --btn-bg:  #2f7fc4;
+      --btn-txt: #ffffff;
+      --sec-bg:  #1a2332;
+      --sec-bdr: #374151;
+      --note:    #9ca3af;
+      --glow:    0 2px 14px rgba(0,0,0,0.45);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: sans-serif;
-      background: #f0f4f8;
+      font-family: 'Segoe UI', Tahoma, Arial, 'Noto Sans Hebrew', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.27rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
       padding: 24px 16px;
-      gap: 24px;
+      gap: 20px;
+      transition: background .3s, color .3s;
     }
 
-    h1 { font-size: 1.89rem; color: #1a3a5c; letter-spacing: 0.05em; }
+    h1 { font-size: clamp(1.55rem, 4vw, 1.95rem); letter-spacing: 0.04em; text-align: center; }
+
+    .controls-top { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .ctrl-btn {
+      background: var(--btn-bg); color: var(--btn-txt);
+      border: none; padding: 9px 20px;
+      font-size: 18px; font-weight: 700;
+      border-radius: 22px; cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+    .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
 
     #controls {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 20px;
-      background: white;
+      background: var(--sec-bg);
+      border: 1px solid var(--sec-bdr);
       border-radius: 12px;
-      padding: 20px 32px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 20px 24px;
+      box-shadow: var(--glow);
+      max-width: 100%;
     }
 
     .control-group {
@@ -36,86 +74,102 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      min-width: 180px;
+      flex: 1 1 190px;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .control-group label {
-      font-size: 1rem;
+      font-size: 1.08rem;
       font-weight: 600;
-      color: #1a3a5c;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: var(--text);
+      letter-spacing: 0.03em;
     }
 
-    .slider-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+    .slider-row { display: flex; align-items: center; gap: 10px; width: 100%; flex-wrap: wrap; }
 
-    input[type="range"] { flex: 1; accent-color: #2171b5; cursor: pointer; }
+    input[type="range"] { flex: 1 1 110px; min-width: 0; accent-color: var(--accent); cursor: pointer; }
 
     .val {
-      font-size: 1.06rem; font-weight: 700; color: #2171b5;
-      min-width: 32px; text-align: right;
+      font-size: 1.12rem; font-weight: 700; color: var(--accent);
+      min-width: 34px; text-align: center; direction: ltr;
     }
 
-    .hint { font-size: 0.85rem; color: #888; }
+    .hint { font-size: 1.05rem; color: var(--note); text-align: center; }
 
     #save-btn {
-      padding: 10px 28px;
+      padding: 10px 24px;
       font-size: 1.12rem; font-weight: 700;
-      color: white; background: #2171b5;
+      color: var(--btn-txt); background: var(--btn-bg);
       border: none; border-radius: 8px; cursor: pointer;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       box-shadow: 0 2px 8px rgba(33,113,181,0.35);
-      transition: background 0.15s;
+      transition: opacity 0.15s;
     }
-    #save-btn:hover  { background: #1a5a96; }
-    #save-btn:active { background: #144880; }
+    #save-btn:hover { opacity: .88; }
 
+    /* The preview card stays WHITE in both themes on purpose: this is a proof of the
+       A4 print, and the whole point of a cyanometer is matching blues by eye. A tinted
+       surround would shift how every band reads. */
     #canvas-wrapper {
-      background: white; border-radius: 12px;
-      padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      background: #ffffff; border-radius: 12px;
+      padding: 16px; box-shadow: var(--glow);
       max-width: 100%;
     }
 
     /* the canvas backing store is slider-sized (kept sharp); cap the *display*
        width to the container so it never overflows a phone screen */
     canvas { display: block; max-width: 100%; height: auto; }
+
+    footer {
+      text-align: center; font-size: 1.05rem; color: var(--note);
+      max-width: 700px; padding-bottom: 8px;
+    }
+    footer a { color: var(--accent); }
   </style>
 </head>
-<body>
+<body class="dark">
 
-  <h1>Cyanometer</h1>
+  <h1 id="pageTitle">ציאנומטר</h1>
+
+  <div class="controls-top">
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()"></button>
+    <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
+  </div>
+
+  <p class="hint" id="blurb" style="max-width:640px;"></p>
 
   <div id="controls">
     <div class="control-group">
-      <label for="outerRadius">Outer Radius</label>
+      <label for="outerRadius" id="lblOuter"></label>
       <div class="slider-row">
         <input type="range" id="outerRadius" min="120" max="320" value="220" />
         <span class="val" id="outerVal">220</span>
       </div>
-      <span class="hint">pixels (screen preview)</span>
+      <span class="hint" id="hintOuter"></span>
     </div>
 
     <div class="control-group">
-      <label for="innerRadius">Inner Radius</label>
+      <label for="innerRadius" id="lblInner"></label>
       <div class="slider-row">
         <input type="range" id="innerRadius" min="60" max="300" value="154" />
         <span class="val" id="innerVal">154</span>
       </div>
-      <span class="hint">pixels — must be &lt; outer</span>
+      <span class="hint" id="hintInner"></span>
     </div>
 
     <div class="control-group">
-      <label for="segments">Segments</label>
+      <label for="segments" id="lblSeg"></label>
       <div class="slider-row">
         <input type="range" id="segments" min="16" max="64" value="16" />
         <span class="val" id="segVal">16</span>
       </div>
-      <span class="hint">16 – 64 blue shades</span>
+      <span class="hint" id="hintSeg"></span>
     </div>
 
-    <div class="control-group" style="justify-content:flex-end; padding-top:18px;">
-      <button id="save-btn">Save for Print (A4 · 300 DPI)</button>
-      <span class="hint" style="margin-top:4px;">PNG · 2480 × 3508 px</span>
+    <div class="control-group" style="justify-content:flex-end;">
+      <button id="save-btn"></button>
+      <span class="hint" id="hintSave"></span>
     </div>
   </div>
 
@@ -123,8 +177,75 @@
     <canvas id="canvas"></canvas>
   </div>
 
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script>
+    /* ─── Bilingual text ──────────────────────────────── */
+    const T = {
+      he: {
+        dir:'rtl', lang:'he',
+        title:'ציאנומטר / Cyanometer',
+        h1:'ציאנומטר',
+        themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+        langBtn:'🌐 English',
+        blurb:'טבעת גוני כחול להשוואה מול השמיים — הדפיסו, החזיקו מול הזנית וקראו את המספר. הכלי מבוסס על הציאנומטר שבנה הוראס-בנדיקט דה סוסיר ב־1789 ושבו מדד את כחול השמיים מעל מון בלאן.',
+        lblOuter:'רדיוס חיצוני', lblInner:'רדיוס פנימי', lblSeg:'מספר גוונים',
+        hintOuter:'פיקסלים (תצוגה מקדימה)', hintInner:'פיקסלים — קטן מהרדיוס החיצוני',
+        hintSeg:'16–64 גוני כחול',
+        hintSave:'‎A4 · 300 DPI · PNG 2480 × 3508‎',
+        save:'שמירה להדפסה',
+        attrText:'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
+        footLink:'קוד המקור ב־GitHub',
+      },
+      en: {
+        dir:'ltr', lang:'en',
+        title:'Cyanometer / ציאנומטר',
+        h1:'Cyanometer',
+        themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+        langBtn:'🌐 עברית',
+        blurb:'A ring of blue shades to hold up against the sky — print it, aim it at the zenith and read off the number. After the cyanometer Horace-Bénédict de Saussure built in 1789 and used to measure the blue of the sky above Mont Blanc.',
+        lblOuter:'Outer radius', lblInner:'Inner radius', lblSeg:'Segments',
+        hintOuter:'pixels (screen preview)', hintInner:'pixels — must be < outer',
+        hintSeg:'16 – 64 blue shades', hintSave:'PNG · 2480 × 3508 px',
+        save:'Save for Print (A4 · 300 DPI)',
+        attrText:'From the book "Look Toward Heaven" by Gadi Eidelheit',
+        footLink:'Source code on GitHub',
+      },
+    };
+
+    let currentLang = 'he';
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const t = T[lang];
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir  = t.dir;
+      document.title = t.title;
+      const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      set('pageTitle', t.h1);
+      set('themeBtn', isDark() ? t.themeLight : t.themeDark);
+      set('langBtn', t.langBtn);
+      set('blurb', t.blurb);
+      set('lblOuter', t.lblOuter); set('lblInner', t.lblInner); set('lblSeg', t.lblSeg);
+      set('hintOuter', t.hintOuter); set('hintInner', t.hintInner);
+      set('hintSeg', t.hintSeg); set('hintSave', t.hintSave);
+      set('save-btn', t.save);
+      set('attrText', t.attrText); set('footLink', t.footLink);
+    }
+    function toggleLang() { applyLang(currentLang === 'he' ? 'en' : 'he'); }
+
+    function isDark() { return document.body.classList.contains('dark'); }
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent =
+        isDark() ? T[currentLang].themeLight : T[currentLang].themeDark;
+    }
+
     const REPO_URL = "https://github.com/gadieid/lookTowardHeaven";
     const NAME_EN  = "Gadi Eidelheit";
     const NAME_HE  = "גדי איידלהייט";
@@ -225,9 +346,15 @@
       } else if (qrSize > 0) {
         const uf = Math.max(7, qrSize * 0.088);
         ctx.font = `${uf}px sans-serif`;
+        // canvas text direction defaults to the document's, so on the RTL page
+        // "github.com/" rendered as "/github.com" — the trailing slash is neutral and
+        // bidi flips it to the front. Force this Latin run LTR.
+        const prevDir = ctx.direction;
+        ctx.direction = 'ltr';
         const words = ['github.com/', 'gadieid/', 'lookTowardHeaven'];
         const startY = y + qrSize / 2 - (words.length - 1) * uf * 0.72;
         words.forEach((w, i) => ctx.fillText(w, cx, startY + i * uf * 1.45));
+        ctx.direction = prevDir;
       }
       y += qrSize + gap;
 
@@ -372,6 +499,7 @@
     innerVal.textContent = innerSlider.value;
 
     // Draw immediately (no QR yet), then load QR and redraw
+    applyLang('he');   // Hebrew + dark by default, per repo convention
     draw();
     loadQR();
   </script>
