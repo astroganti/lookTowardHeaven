@@ -306,7 +306,7 @@ he:{
   s2h:'② ענני זוהר לילי — למה הם זוהרים אחרי רדת החשכה?',
   s2intro:'אחרי השקיעה השמש נמצאת מתחת לאופק — וצל כדור הארץ מטפס כלפי מעלה באטמוספרה. עננים נמוכים שוקעים בצל ומחשיכים, אבל עננים בגובה 83 ק״מ עדיין "רואים" את השמש מעבר לאופק וממשיכים להאיר על רקע שמיים כהים. הזיזו את השמש מתחת לאופק וצפו בצל עולה.',
   lblDep:'עומק השמש מתחת לאופק',
-  nlcRead1:'גובה קצה הצל', nlcRead2:'מוארים עדיין', nlcRead3:'סטטוס',
+  nlcRead1:'גובה קצה הצל מעל הראש', nlcRead2:'מוארים עדיין', nlcRead3:'סטטוס',
   litLayers:(list)=>list, none:'—',
   st_bright:'השמיים בהירים מדי — קשה לראות ענני זוהר לילי', st_visible:'✔ אזור הזריחה/שקיעה חשוך וענני הזוהר הלילי עדיין מוארים — זה החלון לצפייה',
   st_dark:'גם ענני הזוהר הלילי בצל — נעלמו', st_day:'עדיין יום — השמש מעל האופק',
@@ -370,7 +370,7 @@ en:{
   s2h:'② Noctilucent clouds — why do they glow after dark?',
   s2intro:'After sunset the Sun is below the horizon — and Earth’s shadow climbs upward through the atmosphere. Low clouds sink into shadow and go dark, but clouds at 83 km still "see" the Sun beyond the horizon and keep glowing against a dark sky. Drag the Sun below the horizon and watch the shadow rise.',
   lblDep:'Sun’s depression below the horizon',
-  nlcRead1:'Shadow top height', nlcRead2:'Still sunlit', nlcRead3:'Status',
+  nlcRead1:'Shadow top overhead', nlcRead2:'Still sunlit', nlcRead3:'Status',
   litLayers:(list)=>list, none:'—',
   st_bright:'Sky still too bright — hard to see noctilucent clouds', st_visible:'✔ The twilight sky is dark and the noctilucent clouds are still lit — this is the viewing window',
   st_dark:'Even the noctilucent clouds are in shadow now — gone', st_day:'Still daytime — the Sun is above the horizon',
@@ -419,7 +419,9 @@ function kmToY(H, km){
     if(km<=b[0]) return H*lerp(a[1],b[1], (km-a[0])/(b[0]-a[0])); }
   return H*YBREAKS[YBREAKS.length-1][1];
 }
-const LAYER_LINES = [ {km:12, name:'tropopause'}, {km:50, name:'stratopause'}, {km:85, name:'mesopause'} ];
+// km values track TPROF's kinks — the tropopause line used to be drawn at 12 km while the
+// temperature curve on the same canvas kinked at 11 km
+const LAYER_LINES = [ {km:11, name:'tropopause'}, {km:50, name:'stratopause'}, {km:85, name:'mesopause'} ];
 
 function drawAtlas(){
   const W = +atlasCv.dataset.lw, H = +atlasCv.dataset.lh;
@@ -777,33 +779,60 @@ function nKmToY(H, km){ km=clamp(km,0,90);
     if(km<=b[0]) return H*lerp(a[1],b[1],(km-a[0])/(b[0]-a[0])); }
   return H*NBREAKS[NBREAKS.length-1][1];
 }
+/* th = how far toward the sunset horizon the cloud is drawn, in degrees of arc from the
+   observer. This is the whole point of the section and the drawing used to omit it: the
+   overhead shadow reaches 83 km at only 9.2°, yet noctilucent clouds are observed with
+   the Sun 6°–16° down. Nobody hunts them overhead — they are low over the twilight arch,
+   where the cloud sits `th` of arc nearer the Sun and its LOCAL sun depression is
+   depDeg − th. A layer can be no further than acos(R/(R+h)) before it drops below the
+   observer's horizon, so it stays sunlit until depDeg = th + acos(R/(R+h)). */
 const NLC_CLOUDS = [
-  {km:2,  id:'low',       he:'ענן נמוך',   en:'low cloud'},
-  {km:11, id:'contrail',  he:'שובל מטוס',  en:'contrail'},
-  {km:22, id:'nacreous',  he:'ענני אם הפנינה', en:'nacreous'},
-  {km:83, id:'noctilucent',he:'ענני זוהר לילי',en:'noctilucent'},
+  {km:2,  th:0.5, id:'low',       he:'ענן נמוך',   en:'low cloud'},
+  {km:11, th:1.5, id:'contrail',  he:'שובל מטוס',  en:'contrail'},
+  {km:22, th:3.0, id:'nacreous',  he:'ענני אם הפנינה', en:'nacreous'},
+  {km:83, th:5.5, id:'noctilucent',he:'ענני זוהר לילי',en:'noctilucent'},
 ];
+const SPAN_DEG = 14;                                  // canvas spans +7° (sunward) … −7°
+const thAt = (x,W) => (0.5 - x/W)*SPAN_DEG;           // arc from the observer, + = sunward
+const cloudLit = c => depDeg <= 0 || (depDeg - c.th) <= layerDarkDep(c.km);
+const cloudMaxDep = c => c.th + layerDarkDep(c.km);   // depression at which it finally goes dark
+// shadow-top altitude above a point `th` degrees sunward of the observer
+function shadowTopAt(th){
+  const d = depDeg - th;
+  return d <= 0 ? 0 : shadowTopKm(d);
+}
 function drawNLC(){
   const W=+nlcCv.dataset.lw, H=+nlcCv.dataset.lh, dark=isDark();
   nCtx.clearRect(0,0,W,H);
   const groundY=nKmToY(H,0);
-  const shTop=shadowTopKm(depDeg);
-  const shY = depDeg<=0 ? H+50 : nKmToY(H, Math.min(90,shTop));   // shadow line y (above=lit)
-  // sky: lit part (upper) bright twilight, shadowed part (lower) dark
+  const shTop=shadowTopKm(depDeg);                 // overhead only — see NLC_CLOUDS note
+  // the shadow boundary sampled across the canvas: LOW toward the sunset horizon (left),
+  // high overhead, higher still behind you. A single horizontal line hid the one fact the
+  // section exists to teach.
+  const shYAt = x => { const h = shadowTopAt(thAt(x,W));
+    return depDeg<=0 ? H+50 : nKmToY(H, Math.min(90,h)); };
+  const shY = shYAt(W/2);                          // overhead, for the readouts/labels
   // twilight gradient background
   const gLit=nCtx.createLinearGradient(0,0,0,groundY);
   gLit.addColorStop(0,'#0a1a3a'); gLit.addColorStop(0.6,'#284a86'); gLit.addColorStop(1,'#5a86c4');
   nCtx.fillStyle=gLit; nCtx.fillRect(0,0,W,groundY);
-  // shadow overlay below shY
-  if(shY<groundY){
-    const gs=nCtx.createLinearGradient(0,shY,0,groundY);
+  // shadow region below the boundary curve. The gradient has to span the HIGHEST point of
+  // the curve, not its left end — on the sunward edge the curve sits on the ground, and a
+  // zero-height gradient paints nothing at all.
+  let shTopY = groundY;
+  for(let x=0;x<=W;x+=4) shTopY = Math.min(shTopY, shYAt(x));
+  if(depDeg>0 && shTopY < groundY-1){
+    const gs=nCtx.createLinearGradient(0,shTopY,0,groundY);
     gs.addColorStop(0,'rgba(4,7,18,.35)'); gs.addColorStop(1,'rgba(2,4,12,.9)');
-    nCtx.fillStyle=gs; nCtx.fillRect(0,shY,W,groundY-shY);
-  } else { nCtx.fillStyle='rgba(2,4,12,.9)'; nCtx.fillRect(0,0,W,groundY); }
+    nCtx.save(); nCtx.beginPath(); nCtx.moveTo(0,groundY);
+    for(let x=0;x<=W;x+=4) nCtx.lineTo(x, Math.min(groundY, shYAt(x)));
+    nCtx.lineTo(W,groundY); nCtx.closePath(); nCtx.clip();
+    nCtx.fillStyle=gs; nCtx.fillRect(0,0,W,groundY); nCtx.restore();
+  }
   // stars in the dark lower sky
   nCtx.fillStyle='rgba(255,255,255,.7)';
   for(let i=0;i<70;i++){ const sx=(i*89)%W, sy=((i*173)%1000)/1000*groundY;
-    if(sy>shY+6){ nCtx.globalAlpha=0.3+0.5*(((i*37)%10)/10); nCtx.fillRect(sx,sy,1.4,1.4); } }
+    if(sy>shYAt(sx)+6){ nCtx.globalAlpha=0.3+0.5*(((i*37)%10)/10); nCtx.fillRect(sx,sy,1.4,1.4); } }
   nCtx.globalAlpha=1;
 
   // ground
@@ -811,18 +840,28 @@ function drawNLC(){
   // observer
   nCtx.fillStyle='#e8c06a'; nCtx.beginPath(); nCtx.arc(W*0.5,groundY-4,4,0,TAU); nCtx.fill();
 
-  // shadow line + sunlight arrows above it
-  if(depDeg>0 && shY<groundY){
+  // shadow boundary curve + sunlight arrows above it
+  if(depDeg>0){
     nCtx.strokeStyle='#ffd24a'; nCtx.setLineDash([7,5]); nCtx.lineWidth=2;
-    nCtx.beginPath(); nCtx.moveTo(0,shY); nCtx.lineTo(W,shY); nCtx.stroke(); nCtx.setLineDash([]);
-    // sunlight arrows skimming in from the horizon side (lit region only)
+    nCtx.beginPath();
+    for(let x=0;x<=W;x+=4){ const y=shYAt(x); if(y>groundY+2) continue;
+      x===0?nCtx.moveTo(x,y):nCtx.lineTo(x,y); }
+    nCtx.stroke(); nCtx.setLineDash([]);
+    // sunlight arrows skimming in over the horizon on the sunward (left) side
     nCtx.strokeStyle='rgba(255,214,90,.55)'; nCtx.lineWidth=1.5;
-    for(let yy=shY-14; yy>14; yy-=28){ nCtx.beginPath();
+    for(let yy=Math.min(groundY-10, shYAt(0)-14); yy>14; yy-=28){ nCtx.beginPath();
       nCtx.moveTo(6,yy+8); nCtx.lineTo(46,yy); nCtx.stroke();
       nCtx.beginPath(); nCtx.moveTo(46,yy); nCtx.lineTo(40,yy-4); nCtx.moveTo(46,yy); nCtx.lineTo(39,yy+3); nCtx.stroke(); }
-    // label
-    nCtx.fillStyle='#ffd24a'; nCtx.font='14px Segoe UI,Arial'; nCtx.textAlign='left'; nCtx.textBaseline='bottom';
-    nCtx.fillText(currentLang==='he'?'קצה צל כדור הארץ':'top of Earth’s shadow', 8, shY-3);
+    // label — placed at the first x where the curve is well clear of both the canvas top
+    // and the ground, so it never lands on the ticks or on a cloud
+    let lx=-1, ly=0;
+    for(let x=Math.round(W*0.30); x<W-90; x+=6){ const y=shYAt(x);
+      if(y>34 && y<groundY-70){ lx=x; ly=y; break; } }   // clear of the low-cloud row too
+    if(lx>=0){
+      nCtx.fillStyle='#ffd24a'; nCtx.font='13px Segoe UI,Arial';
+      nCtx.textAlign='left'; nCtx.textBaseline='bottom';
+      nCtx.fillText(currentLang==='he'?'קצה צל כדור הארץ':'top of Earth’s shadow', lx+6, ly-5);
+    }
   }
   // Sun below horizon (left)
   const sunY=groundY + Math.min(H-groundY-10, depDeg*3.4);
@@ -832,8 +871,10 @@ function drawNLC(){
   // clouds
   nCtx.textAlign='left'; nCtx.textBaseline='middle';
   for(const c of NLC_CLOUDS){
-    const cy=nKmToY(H,c.km), cx=W*(0.30+0.12*Math.sin(c.km));
-    const lit = c.km >= shTop || depDeg<=0;   // above shadow top => sunlit
+    // x now MEANS something: each cloud sits at its own arc from the observer, the higher
+    // ones further toward the sunset horizon where they are actually looked for
+    const cy=nKmToY(H,c.km), cx=W*(0.5 - c.th/SPAN_DEG);
+    const lit = cloudLit(c);
     let col;
     if(c.id==='noctilucent') col = lit ? '#8fe3ff' : '#22303f';
     else if(c.id==='nacreous') col = lit ? '#ffcfe0' : '#2a2530';
@@ -849,20 +890,24 @@ function drawNLC(){
     nCtx.font='13px Segoe UI,Arial';
     nCtx.fillText(`${c[currentLang]} · ${c.km} ${currentLang==='he'?'ק״מ':'km'}`, cx+26, cy);
   }
-  // altitude ticks left
-  nCtx.textAlign='right'; nCtx.fillStyle=dark?'#7d8ea8':'#c7d3e6'; nCtx.font='12px Segoe UI,Arial';
-  for(const km of [0,15,30,75,85]) nCtx.fillText(km+'', W-4, nKmToY(H,km));
+  // altitude ticks — direction forced LTR so the digits don't pick up the page's RTL run
+  nCtx.save(); nCtx.direction='ltr';
+  nCtx.textAlign='right'; nCtx.fillStyle='#9fb0c8'; nCtx.font='12px Segoe UI,Arial';
+  for(const km of [0,15,30,75,85]) nCtx.fillText(km+' km', W-4, nKmToY(H,km));
+  nCtx.restore();
 }
 function nlcStatus(){
-  const tt=t();
   if(depDeg<=0) return {key:'st_day', lit:[]};
-  const shTop=shadowTopKm(depDeg);
-  const litList = NLC_CLOUDS.filter(c=>c.km>=shTop).map(c=>c[currentLang]);
+  const litList = NLC_CLOUDS.filter(cloudLit).map(c=>c[currentLang]);
+  const nlc = NLC_CLOUDS[NLC_CLOUDS.length-1];
+  /* keyed off whether the noctilucent layer is still lit WHERE IT IS OBSERVED (≈14.7°),
+     not off the overhead shadow (9.2°). The old test declared them gone from 9.4°, while
+     the explainer card beside it — correctly — says the window runs to 16°. */
   let key;
   if(depDeg<6) key='st_bright';
-  else if(shTop<85) key='st_visible';
+  else if(cloudLit(nlc)) key='st_visible';
   else key='st_dark';
-  return {key, lit:litList, shTop};
+  return {key, lit:litList, shTop:shadowTopKm(depDeg)};
 }
 function updateNLC(){
   const tt=t();
@@ -871,7 +916,7 @@ function updateNLC(){
   const shTop=shadowTopKm(depDeg);
   byId('nlcReads').innerHTML =
     `<span><b>${tt.nlcRead1}:</b> ‎${depDeg<=0?tt.none:(shTop>90?'>90':shTop.toFixed(0))+' '+(currentLang==='he'?'ק״מ':'km')}</span>`+
-    `<span><b>${tt.nlcRead2}:</b> ${st.lit.length?st.lit.join('، '):tt.none}</span>`;
+    `<span><b>${tt.nlcRead2}:</b> ${st.lit.length?st.lit.join(', '):tt.none}</span>`;
   byId('nlcReads').insertAdjacentHTML('beforeend',
     `<span style="flex-basis:100%"><b>${tt.nlcRead3}:</b> ${tt[st.key]}</span>`);
   drawNLC();
@@ -889,9 +934,13 @@ function contrailState(){
   let forms=false;
   for(let Tt=ambT; Tt<=40; Tt+=0.25){ if(ea+G_MIX*(Tt-ambT)>=esw(Tt)){forms=true;break;} }
   const rhi=ea/esi(ambT)*100;
+  // keyed off the ROUNDED value, which is what the readout shows: at −55 °C / 65 % the
+  // true RHi is 109.9, displayed as "110%" beside a ">= 110 spreads" rule that said
+  // "persistent"
+  const rhiShown=Math.round(rhi);
   let key='none';
-  if(forms) key = rhi>=110?'spread' : rhi>=100?'persist' : 'short';
-  return {forms, ea, rhi, key};
+  if(forms) key = rhiShown>=110?'spread' : rhiShown>=100?'persist' : 'short';
+  return {forms, ea, rhi, rhiShown, key};
 }
 function drawMix(){
   const W=+mixCv.dataset.lw, H=+mixCv.dataset.lh, dark=isDark();
@@ -980,7 +1029,7 @@ function updateContrail(){
   const v=tt.verdicts[st.key];
   const b=byId('verdict'); b.textContent=v[0]; b.style.background=v[1]; b.style.color='#fff';
   byId('mixReads').innerHTML=
-    `<span><b>${tt.mixRead1}:</b> ‎${st.rhi.toFixed(0)}%</span>`+
+    `<span><b>${tt.mixRead1}:</b> ‎${st.rhiShown}%</span>`+
     `<span><b>${tt.mixRead2}:</b> ${st.forms?tt.yes:tt.no}</span>`;
   drawMix();
 }
