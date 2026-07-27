@@ -180,7 +180,13 @@ function fitCanvasDPR(c){
 }
 fitCanvasDPR(canvas);
 const ctx = canvas.getContext('2d');
-window.addEventListener('resize', () => fitCanvasDPR(canvas));
+// Meteor paths are built from the design scale at construction time, so after a
+// re-fit the ones in flight would radiate from the old point. They live ~2 s;
+// dropping them makes the change instant instead of a two-second smear.
+window.addEventListener('resize', () => {
+  fitCanvasDPR(canvas);
+  sporadicMeteors = []; showerMeteors = [];
+});
 
 // Motion physics are designed at 700×300; scale-factor k maps that design
 // space onto the current (adaptive) logical canvas size.
@@ -254,21 +260,35 @@ function loop() {
   while (sporadicMeteors.length < 8) sporadicMeteors.push(new Meteor(false));
   while (showerMeteors.length < 8)   showerMeteors.push(new Meteor(true));
 
+  const k = designScale();
+
   ctx.fillStyle = dark ? '#060912' : '#eef2f7';
   ctx.fillRect(0, 0, W, H);
 
+  // Each population stays in its own half. A radiant fans out in every
+  // direction and reaches ~195 px from a centre only ~175 px from the divider,
+  // so without the clip the shower streaks spill into the sporadic half and
+  // the side-by-side comparison — the whole point of the page — is muddled.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W / 2, H); ctx.clip();
   for (let m of sporadicMeteors) m.draw(ctx);
-  for (let m of showerMeteors)   m.draw(ctx);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(W / 2, 0, W - W / 2, H); ctx.clip();
+  for (let m of showerMeteors) m.draw(ctx);
+  ctx.restore();
 
   // dividing line
   ctx.strokeStyle = dark ? 'rgba(127,184,208,0.4)' : 'rgba(150,150,150,0.5)';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
 
-  // radiant marker on the shower side
+  // radiant marker on the shower side — in the same scaled coordinates the
+  // shower meteors radiate from, else it drifts off-canvas on a narrow screen
   const mark = dark ? '#00e5ff' : '#e74c3c';
   ctx.strokeStyle = mark; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(525, 150, 7, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(525 * k, 150 * k, Math.max(5, 7 * k), 0, Math.PI * 2); ctx.stroke();
 
   // labels
   ctx.font = 'bold 17px sans-serif';
