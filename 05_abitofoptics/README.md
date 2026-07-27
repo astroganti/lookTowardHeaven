@@ -44,3 +44,24 @@ canvases, mobile-verified at 390/360 px.
 
 ### `polarization.html`
 Light polarization simulation.
+
+### Things worth knowing before editing `polarization.html`
+
+- **Demo 1 must not scale the transmitted wave by cos(θ).** The input is
+  unpolarized, so half gets through at every filter angle — which is exactly
+  what the caption says in both languages. The amplitude used to be
+  `amp·|cos(angle)|`, so at 90° the wave flattened and the picture argued the
+  opposite of the text. Only the oscillation *direction* follows the filter.
+  (Malus's law, `cos²θ`, belongs to demo 2, where the input *is* polarized.)
+- **Both hand-drawn scenes are sized from the canvas box**, not from the design
+  box. At 390 px the wave canvas is 350×131 against an 800×280 design and the
+  nav canvas 316×116 against 600×220; the fan of unpolarized waves used to be
+  drawn above the top edge, the labels landed on the polarizer, and the sky-dome
+  arrows sprawled outside the dome. The fan length is capped to the box height
+  (it rotates about its own centre, so a 90° wave is as tall as it is long), the
+  dome's contents are measured off the dome radius, and the crystal captions are
+  clamped inside the edges.
+- The dome is drawn as the **upper** half circle, so the polarization arrows are
+  spread over 18°–158° only. The old −140°…140° spread put half of them below
+  the dome's base line.
+
