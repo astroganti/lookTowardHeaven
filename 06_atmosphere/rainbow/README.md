@@ -19,6 +19,33 @@ An interactive visualization of two distinct rainbow phenomena that occur at cal
 - Optional light ray diagrams showing the different optical paths
 - Water ripple effect to show how choppiness destroys the reflection rainbow
 
+**The geometry — do not touch this without re-deriving it.** Every bow is a
+circle of the same 42° radius; only the centre moves.
+
+| bow | centre | drawn part |
+|-----|--------|------------|
+| primary | antisolar point, altitude **−h** | above the horizon |
+| reflection bow (sun → water → drops) | anti-point of the mirrored Sun, altitude **+h** | above the horizon |
+| reflected bow (the primary mirrored in the water) | the **same** +h point | below the horizon |
+
+So the reflection bow and the reflected bow are the two halves of one circle,
+and both circles meet the horizon at the same azimuths, ±√(42²−h²) — all three
+bows spring from the same two points on the water line. Above h = 42° the
+primary is entirely below the horizon (no bow at all) while the reflection bow
+floats clear of it, lowest point h − 42; the page draws it as a full circle and
+says so.
+
+The arc endpoints come from **asin(h/42)**, not acos — a point at canvas angle t
+sits at altitude `centre − 42·sin t`, so altitude 0 gives `sin t = h/42`. The
+altitude window is sized from the geometry (h + 42 above, 42 − h below) so the
+reflection bow cannot run off the top when the Sun climbs.
+
+Before July 2026 none of this was true: the arcs were swept the long way round
+(276° — near-complete circles), the primary's centre was pinned 150 px below the
+horizon whatever the Sun did, both water bows shared a centre *and* sat above
+the horizon, and the radius shrank as the Sun rose. The colour key is HTML below
+the canvas, not drawn on it — three lines of it covered a third of a 308 px sky.
+
 **Interactive Controls:**
 - **Sun Altitude Slider** — 5° to 65° to explore how the rainbows change position
 - **Water Choppiness Slider** — 0–100% to show how waves destroy the reflected/reflection rainbows

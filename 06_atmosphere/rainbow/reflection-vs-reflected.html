@@ -12,11 +12,11 @@
             --sec-bg:   #f8f9fa;
             --sec-bdr:  #dee2e6;
             --glow:     none;
-            --accent:   #3498db;
+            --accent:   #1a5fb4;
             --btn-bg:   #2c3e50;
             --btn-txt:  #ffffff;
             --canv-bg:  #e8f4f8;
-            --note:     #6c757d;
+            --note:     #666e77;
         }
         body.dark {
             --bg:       #0b0f19;
@@ -175,16 +175,16 @@
             background: var(--canv-bg);
             border-radius: 8px;
             padding: 14px;
-            border-left: 4px solid;
+            border-inline-start: 4px solid;
         }
         .info-box.primary {
-            border-left-color: #ff6b6b;
+            border-inline-start-color: #ff6b6b;
         }
         .info-box.reflected {
-            border-left-color: #4ecdc4;
+            border-inline-start-color: #4ecdc4;
         }
         .info-box.reflection {
-            border-left-color: #ffd93d;
+            border-inline-start-color: #ffd93d;
         }
         .info-box h3 {
             margin: 0 0 8px;
@@ -283,6 +283,7 @@
 </div>
 
 <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
     <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
@@ -295,8 +296,8 @@ const T = {
         dir: 'rtl', lang: 'he',
         title: 'הקשת המשתקפת וקשת ההשתקפות',
         subtitle: 'שתי תופעות אופטיות שונות הנוצרות על שפת אגם או נהר',
-        themeDark: '🌙 תצוגת מסך (כהה)',
-        themeLight: '☀️ תצוגת הדפסה (בהיר)',
+        themeDark: '🌙 תצוגת מסך',
+        themeLight: '☀️ תצוגת הדפסה',
         langBtn: '🌐 English',
         lblSunAlt: 'גובה השמש מעל האופק:',
         lblWindChop: 'הגלים / התנועה בכדור המים:',
@@ -315,6 +316,7 @@ const T = {
         noPrimary: 'השמש גבוהה מ־42° — אין קשת ראשית',
         waterLine: 'קו המים / האופק',
         footer: 'הבט נא השמיימה — גדי איידלהייט',
+        attrText: 'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
     },
     en: {
         dir: 'ltr', lang: 'en',
@@ -340,6 +342,7 @@ const T = {
         noPrimary: 'Sun above 42° — no primary bow',
         waterLine: 'water line / horizon',
         footer: 'Look Toward Heaven — Gadi Eidelheit',
+        attrText: 'From the book "Look Toward Heaven" by Gadi Eidelheit',
     }
 };
 
@@ -364,6 +367,8 @@ function applyLang(lang) {
     document.getElementById('lblShowReflection').textContent = t.lblShowReflection;
     document.getElementById('lblShowRays').textContent = t.lblShowRays;
     document.getElementById('footerLink').textContent = t.footer;
+    document.getElementById('attrText').textContent = t.attrText;
+    document.title = t.title;
 
     const isDark = document.body.classList.contains('dark');
     document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
