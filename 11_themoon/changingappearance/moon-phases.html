@@ -8,8 +8,8 @@
         :root {
             --bg: #ffffff; --text: #2c3e50; --heading: #1a252f;
             --card-bg: #f8f9fa; --card-bdr: #dee2e6;
-            --accent: #3498db; --btn-bg: #2c3e50; --btn-txt: #ffffff;
-            --note: #6c757d;
+            --accent: #1a5fb4; --btn-bg: #2c3e50; --btn-txt: #ffffff;
+            --note: #666e77;
         }
         body.dark {
             --bg: #0b0f19; --text: #e0f7fa; --heading: #ffffff;
@@ -148,6 +148,7 @@
 </div>
 
 <footer>
+    <span id="attr-text"></span> &nbsp;·&nbsp;
     <a id="footer-link" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
@@ -178,6 +179,7 @@ const T = {
         expl_li4:    '<strong>המחזור הסינודי:</strong> מחזור ירח שלם (מירח חדש לירח חדש) הוא כ־<strong>29.5 ימים</strong> (חודש ירחי).',
         expl_p3:     'שמונת מופעי הירח: ירח חדש, סהר מתמלא, רבע ראשון, גיבוס מתמלא, ירח מלא, גיבוס מתרוקן, רבע אחרון, וסהר מתרוקן. ניתן לגרור את הירח בפאנל המסלול ולראות כיצד המראה משתנה בזמן אמת.',
         footer_text: 'הבט נא השמיימה — גדי איידלהייט',
+        attr_text:   'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
         c_sun:       'שמש',
         c_earth:     'כדור הארץ',
         c_moon:      'ירח',
@@ -207,6 +209,7 @@ const T = {
         expl_li4:    '<strong>Synodic period:</strong> One complete cycle (New Moon to New Moon) takes about <strong>29.5 days</strong>.',
         expl_p3:     'The eight named phases: New Moon, Waxing Crescent, First Quarter, Waxing Gibbous, Full Moon, Waning Gibbous, Last Quarter, and Waning Crescent. Try dragging the Moon in the orbital panel to see the appearance change in real time.',
         footer_text: 'Look Toward Heaven — Gadi Eidelheit',
+        attr_text:   'From the book "Look Toward Heaven" by Gadi Eidelheit',
         c_sun:       'Sun',
         c_earth:     'Earth',
         c_moon:      'Moon',
@@ -421,18 +424,20 @@ function drawOrbital() {
     octx.fillStyle = earthC; octx.textAlign = 'center';
     octx.fillText(L.c_earth, cx, cy + 26 * k);
 
-    octx.font = '13px sans-serif'; octx.fillStyle = lblC;
-    // Moon label: offset away from center
+    octx.font = '15px sans-serif'; octx.fillStyle = lblC;
+    // Moon label: offset away from centre — except on the right-hand side, where
+    // radially outward drops it straight onto the sunlight arrows
     const lblAngle = Math.atan2(my - cy, mx - cx);
-    const lx = mx + Math.cos(lblAngle) * (mR + 16 * k);
-    const ly = my + Math.sin(lblAngle) * (mR + 16 * k);
-    octx.textAlign = lx > cx ? 'left' : 'right';
-    octx.fillText(L.c_moon, lx, ly + 4 * k);
+    const sunSide  = mx > W * 0.60;
+    const lx = sunSide ? mx - (mR + 10 * k) : mx + Math.cos(lblAngle) * (mR + 16 * k);
+    const ly = sunSide ? my + 4 * k : my + Math.sin(lblAngle) * (mR + 16 * k) + 4 * k;
+    octx.textAlign = sunSide ? 'right' : (lx > cx ? 'left' : 'right');
+    octx.fillText(L.c_moon, lx, ly);
 
     // Drag hint (subtle, bottom of canvas)
     octx.fillStyle = dk ? 'rgba(140,180,220,0.45)' : 'rgba(60,100,160,0.40)';
-    octx.font = '13px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
-    octx.fillText(L.c_drag_hint, cx, H - 10 * k);
+    octx.font = '15px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
+    octx.fillText(L.c_drag_hint, cx, H - 8);
 }
 
 // ─── Draw: Moon face ──────────────────────────────────────────────────────────
@@ -440,7 +445,9 @@ function drawOrbital() {
 function drawMoonFace() {
     const W = +mc.dataset.lw, H = +mc.dataset.lh;
     const cx = W / 2, cy = H / 2;
-    const R  = W * 0.40;
+    // 0.40W on a roomy canvas, but never so large that the disc runs into the
+    // two caption lines pinned to the bottom edge (it did at 360 px)
+    const R  = Math.min(W * 0.40, H / 2 - 50);   // 50 = the two caption lines + a gap
     const k = W / 500;
     const dk = isDark();
     const L  = T[currentLang];
@@ -472,12 +479,14 @@ function drawMoonFace() {
     const fraction = (1 - Math.cos(theta)) / 2;
     const phaseName = L.phases[getPhaseIndex(theta)];
     mctx.textAlign = 'center'; mctx.textBaseline = 'alphabetic';
+    const yPct  = H - 10;
+    const yName = yPct - 21;
     mctx.fillStyle = dk ? '#b8ccd8' : '#6080a0';
     mctx.font = `bold 17px 'Segoe UI', sans-serif`;
-    mctx.fillText(phaseName, cx, cy + R + 26 * k);
+    mctx.fillText(phaseName, cx, yName);
     mctx.fillStyle = dk ? '#607888' : '#5070a0';
-    mctx.font = '14px sans-serif';
-    mctx.fillText(`${Math.round(fraction * 100)}%`, cx, cy + R + 44 * k);
+    mctx.font = '15px sans-serif';
+    mctx.fillText(`${Math.round(fraction * 100)}%`, cx, yPct);
 }
 
 // ─── Phase banner ─────────────────────────────────────────────────────────────
@@ -518,6 +527,7 @@ function applyLang(lang) {
     document.getElementById('expl-li4').innerHTML         = L.expl_li4;
     document.getElementById('expl-p3').innerHTML          = L.expl_p3;
     document.getElementById('footer-link').textContent    = L.footer_text;
+    document.getElementById('attr-text').textContent      = L.attr_text;
     updatePhaseUI();
 }
 
@@ -543,16 +553,36 @@ function toggleTheme() {
 }
 
 // ─── Drag interaction ─────────────────────────────────────────────────────────
-function getMoonAngle(e) {
+// Offset from the canvas centre, in logical canvas pixels.
+function pointerOffset(e) {
     const rect   = oc.getBoundingClientRect();
     const client = e.touches ? e.touches[0] : e;
     const lw = +oc.dataset.lw, lh = +oc.dataset.lh;
-    const px = (client.clientX - rect.left) * (lw / rect.width)  - lw / 2;
-    const py = (client.clientY - rect.top)  * (lh / rect.height) - lh / 2;
-    return Math.atan2(-py, px); // CCW from right
+    return { x: (client.clientX - rect.left) * (lw / rect.width)  - lw / 2,
+             y: (client.clientY - rect.top)  * (lh / rect.height) - lh / 2 };
+}
+
+function getMoonAngle(e) {
+    const p = pointerOffset(e);
+    return Math.atan2(-p.y, p.x); // CCW from right
+}
+
+/* A press only grabs the Moon if it lands on the Moon itself or on its orbit
+   ring. Without this, a tap anywhere in the panel — including one meant just to
+   look at the diagram — teleported the Moon to that angle. Geometry mirrors
+   drawOrbital(): orbit radius 0.37W, Moon radius max(9, 0.044W). */
+function grabsMoon(e) {
+    const W = +oc.dataset.lw;
+    const p = pointerOffset(e);
+    const orbitR = W * 0.37, mR = Math.max(9, W * 0.044);
+    const mx = orbitR * Math.cos(theta), my = -orbitR * Math.sin(theta);
+    const onMoon  = Math.hypot(p.x - mx, p.y - my) <= Math.max(30, mR * 2.2);
+    const onOrbit = Math.abs(Math.hypot(p.x, p.y) - orbitR) <= Math.max(20, W * 0.055);
+    return onMoon || onOrbit;
 }
 
 oc.addEventListener('mousedown', e => {
+    if (!grabsMoon(e)) return;
     wasPlaying = playing; playing = false;
     document.getElementById('playBtn').textContent = T[currentLang].btn_play;
     dragging = true; oc.classList.add('dragging');
@@ -579,6 +609,7 @@ oc.addEventListener('mouseleave', () => {
     }
 });
 oc.addEventListener('touchstart', e => {
+    if (!grabsMoon(e)) return;
     e.preventDefault();
     wasPlaying = playing; playing = false;
     document.getElementById('playBtn').textContent = T[currentLang].btn_play;

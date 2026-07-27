@@ -33,6 +33,24 @@ Two synchronized panels:
 - Lit fraction = (1 − cos θ) / 2
 - Terminator rendered as a semi-ellipse with x semi-axis = |cos θ| · R
 
+## Things worth knowing before editing
+
+- **The page opens dark**, like every other simulation in the repo. It was the
+  one exception until July 2026 (no `dark` class on `<body>`, and the theme
+  button's hardcoded label said so too).
+- **A press only grabs the Moon on the Moon or on its orbit ring** — anywhere
+  else is ignored. Before that, a tap meant to look at the diagram teleported
+  the Moon to that angle. `grabsMoon()` mirrors `drawOrbital()`'s geometry
+  (orbit 0.37W, Moon max(9, 0.044W)); keep the two in step.
+- **The two caption lines are pinned to the canvas bottom**, and the disc radius
+  is `min(0.40W, H/2 − 50)` so it cannot grow into them. Tied to the disc radius
+  instead, the "%" line sat 4 px from the edge at 350 px and was clipped.
+- The Moon's own label flips to the near side when the Moon is in the right-hand
+  60% of the orbital panel — radially outward puts it straight onto the sunlight
+  arrows.
+- Light mode uses `--accent: #1a5fb4`; the dark-mode `#3498db` was 2.99:1 on the
+  card fill.
+
 ---
 
 ## `daily-phase-change.html` — הירח מיום ליום / The Moon night to night
