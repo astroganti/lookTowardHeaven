@@ -53,3 +53,31 @@ Open in browser: `crater_size_sim.html`
 ---
 
 **GitHub:** https://github.com/gadieid/lookTowardHeaven
+
+### Things worth knowing before editing `crater_size_sim.html`
+
+- **The canvas needs `width: 100%` in CSS.** `fitCanvasDPR` writes `c.width`
+  from `clientWidth`; with no CSS width that write shrinks the element, which
+  shrinks `clientWidth` on the next re-fit — a ratchet that parked the canvas at
+  a fixed 306×306 at every viewport size, desktop included. `aspect-ratio: 1/1`
+  keeps it square and `max-width: min(100%, 72vh)` caps it; capping the *height*
+  instead leaves the element non-square over a square backing store and squashes
+  the drawing.
+- **Transient → final is a two-branch law** (Collins, Melosh & Marcus 2005):
+  `1.25·D_tc` while the crater is simple, `1.17·D_tc^1.13 / Dc^0.13` once it is
+  complex, with the simple-to-complex transition `Dc` = 3.2 km on Earth and
+  ~18.7 km on the Moon. The old flat `1.20 ×` was the simple rule applied to
+  everything and made Chicxulub 89.6 km against a real ~180 km. `finalDiameter()`
+  takes the larger of the two branches: the published pair is discontinuous at
+  the switch (the complex branch lands ~1.7 km *below* the simple one at the
+  Moon's transition) and a readout that jumps downwards as the impactor grows
+  reads as a bug. All four presets sit far from that band.
+- The central-peak test in the cross-section view uses the same `Dc`, so the
+  drawing and the arithmetic cannot disagree about what "complex" means.
+- **Presets carry the measured crater diameter** (`real`), shown as its own row.
+  A scaling law is worth a few tens of percent and the impactor size is itself
+  inferred from the crater — the point is the agreement, not the digits.
+- Theming is `body.dark` with `:root` holding the light values, like the rest of
+  the repo; it used to be a `data-theme` attribute with the dark values in
+  `:root`.
+

@@ -6,8 +6,27 @@
     <title>Lunar & Earth Crater Simulator / סימולטור מכתשים</title>
     <style>
         :root {
-            /* Dark Theme (Default) */
-            --bg-color: #0d1117;
+            /* Light theme — print view */
+                        --bg-color: #f6f8fa;
+            --text-color: #24292f;
+            --sidebar-bg: #ffffff;
+            --card-bg: #f3f4f6;
+            --border-color: #d0d7de;
+            --accent-color: #0a53be;
+            --impactor-color: #cf222e;
+            --yield-color: #845600;
+            --transient-bg: rgba(175, 184, 193, 0.2);
+            --transient-border: #57606a;
+            --final-border: #24292f;
+            --surface-color: #57606a;
+            --crosshair: rgba(36, 41, 47, 0.4);
+            --legend-bg: rgba(255, 255, 255, 0.9);
+            --footer-bg: #e1e4e8;
+        }
+
+        body.dark {
+            /* Dark theme — screen view, the default */
+                        --bg-color: #0d1117;
             --text-color: #c9d1d9;
             --sidebar-bg: #161b22;
             --card-bg: #21262d;
@@ -22,25 +41,6 @@
             --crosshair: rgba(255, 255, 255, 0.4);
             --legend-bg: rgba(22, 27, 34, 0.8);
             --footer-bg: #090d11;
-        }
-
-        [data-theme="light"] {
-            /* Light Theme */
-            --bg-color: #f6f8fa;
-            --text-color: #24292f;
-            --sidebar-bg: #ffffff;
-            --card-bg: #f3f4f6;
-            --border-color: #d0d7de;
-            --accent-color: #0969da;
-            --impactor-color: #cf222e;
-            --yield-color: #9a6700;
-            --transient-bg: rgba(175, 184, 193, 0.2);
-            --transient-border: #57606a;
-            --final-border: #24292f;
-            --surface-color: #57606a;
-            --crosshair: rgba(36, 41, 47, 0.4);
-            --legend-bg: rgba(255, 255, 255, 0.9);
-            --footer-bg: #e1e4e8;
         }
 
         body {
@@ -111,7 +111,7 @@
         }
         .sidebar h2 { margin-top: 0; margin-bottom: 0; color: var(--accent-color); font-size: 26px; }
         .control-group { display: flex; flex-direction: column; gap: 5px; }
-        label { font-size: 15px; font-weight: 600; }
+        label { font-size: 17px; font-weight: 600; }
         input[type="range"] { width: 100%; cursor: pointer; }
         select { background-color: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; font-family: inherit; font-size: 17px;}
         .value-display { font-family: monospace; color: var(--accent-color); font-size: 18px; direction: ltr; display: inline-block; }
@@ -175,7 +175,7 @@
             padding: 15px;
             border-radius: 8px;
             border: 1px solid var(--border-color);
-            font-size: 14px;
+            font-size: 17px;
         }
         [dir="rtl"] .legend { left: auto; right: 30px; }
 
@@ -247,15 +247,15 @@
         [lang="he"] .lang-he { display: block; }
     </style>
 </head>
-<body lang="he" dir="rtl">
+<body lang="he" dir="rtl" class="dark">
 
     <div class="top-nav">
         <div class="view-toggle">
             <button id="btnViewTop" class="view-btn active">🔴 Top-Down</button>
             <button id="btnViewSide" class="view-btn">🔽 Cross-Section</button>
         </div>
-        <button id="btnTheme" class="icon-btn">🌓 Light / Dark</button>
-        <button id="btnLang" class="icon-btn">🌐 עברית / English</button>
+        <button id="btnTheme" class="icon-btn"></button>
+        <button id="btnLang" class="icon-btn"></button>
     </div>
 
     <div class="app-wrapper">
@@ -402,8 +402,9 @@
     </div>
 
     <footer class="app-footer">
-        Created by Gadi Eidelheit and Gemini Pro. <br>
-        Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a> (Creative Commons Attribution-NonCommercial).
+        <span id="attrText"></span> &nbsp;·&nbsp;
+        <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
+        &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>
     </footer>
 
     <script>
@@ -512,7 +513,11 @@
                 btnExport: 'Export Canvas as PNG', leg_impactor: 'Impactor',
                 leg_transient: 'Transient Crater', leg_final: 'Final Crater',
                 scale_text: 'Scale', final_rim_text: 'Final Rim',
-                view_top: '🔴 Top-Down', view_side: '🔽 Cross-Section'
+                view_top: '🔴 Top-Down', view_side: '🔽 Cross-Section',
+                theme_dark: '🌙 Dark mode', theme_light: '☀️ Light mode',
+                lang_btn: '🌐 עברית', page_title: 'Lunar & Earth Crater Simulator',
+                attr_text: 'From the book "Look Toward Heaven" by Gadi Eidelheit',
+                foot_link: 'Source code on GitHub'
             },
             'he': {
                 ui_title: 'פרמטרי פגיעה', ui_presets: 'אירועים מפורסמים',
@@ -528,16 +533,25 @@
                 btnExport: 'ייצא תמונה כ-PNG', leg_impactor: 'פוגע',
                 leg_transient: 'מכתש זמני', leg_final: 'שפת מכתש',
                 scale_text: 'קנה מידה', final_rim_text: 'שפה סופית',
-                view_top: '🔴 מבט על', view_side: '🔽 חתך צד'
+                view_top: '🔴 מבט על', view_side: '🔽 חתך צד',
+                theme_dark: '🌙 תצוגת מסך', theme_light: '☀️ תצוגת הדפסה',
+                lang_btn: '🌐 English', page_title: 'סימולטור מכתשים — ירח וכדור הארץ',
+                attr_text: 'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
+                foot_link: 'קוד המקור ב־GitHub'
             }
         };
 
         const formatter = new Intl.NumberFormat('en-US', { notation: "compact", compactDisplay: "short", maximumFractionDigits: 1 });
 
         // Event Listeners for UI Toggles
+        function updateThemeBtn() {
+            btnTheme.textContent = isDark ? dict[currentLang].theme_light : dict[currentLang].theme_dark;
+        }
+
         btnTheme.addEventListener('click', () => {
             isDark = !isDark;
-            document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            document.body.classList.toggle('dark', isDark);
+            updateThemeBtn();
             calculateCrater();
         });
 
@@ -549,9 +563,14 @@
 
             const t = dict[currentLang];
             for (let id in t) { const el = document.getElementById(id); if (el) el.textContent = t[id]; }
+            document.getElementById('attrText').textContent = t.attr_text;
+            document.getElementById('footLink').textContent = t.foot_link;
 
             btnViewTop.textContent = t.view_top;
             btnViewSide.textContent = t.view_side;
+            btnLang.textContent = t.lang_btn;
+            updateThemeBtn();
+            document.title = t.page_title;
             calculateCrater();
         }
 
