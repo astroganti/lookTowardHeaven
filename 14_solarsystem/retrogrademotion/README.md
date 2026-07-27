@@ -26,6 +26,29 @@ step forward/back; live Hebrew ↔ English toggle.
 
 Physics: Earth T = 1.00 yr, R = 1.00 AU · Mars T = 1.88 yr, R = 1.524 AU · synodic ~2.13 yr.
 
+### Things worth knowing before editing
+
+- **Never name the panels by side.** The explainer used to say "heliocentric
+  (left) / geocentric (right)", which is true only in English — RTL puts the
+  heliocentric panel on the right, and below 660 px the two stack. Both bullets
+  name the model instead.
+- **The clock is elapsed-time based, in chunks.** `DT_BASE` was tuned per 60 fps
+  frame; the loop converts real elapsed time into frame-equivalents and feeds
+  `step()` at most 1.5 of them at a time. `step()` appends one trail point per
+  call and the sky strip drops segments longer than 0.25 rad, so a single large
+  catch-up step (returning from a background tab) would tear the trail.
+- **The sky strip's design width is 1100, not 640.** `fitCanvasDPR` never scales
+  a canvas past its design width, so at 640 the strip was capped mid-column and
+  sat flush against the start edge with ~460 px of empty page beside it. `k` in
+  `drawSky` is `W / 1100` to match.
+- On-canvas strip labels: east/west bottom corners, ecliptic on the right end of
+  the centre line, legend top-left and hidden below 520 px, retrograde caption
+  clamped so it cannot hang off an end. The on-canvas title was removed — it
+  repeated the section heading directly above the canvas and collided with the
+  caption.
+- Light mode uses `--accent: #1a5fb4`; the dark-mode `#3498db` was 2.99:1 on the
+  card fill.
+
 ---
 
 ## `retrograde-inner-planet.html` — inner planet (Mercury / Venus)

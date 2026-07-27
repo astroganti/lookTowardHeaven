@@ -8,8 +8,8 @@
         :root {
             --bg: #ffffff; --text: #2c3e50; --heading: #1a252f;
             --card-bg: #f8f9fa; --card-bdr: #dee2e6;
-            --accent: #3498db; --btn-bg: #2c3e50; --btn-txt: #ffffff;
-            --note: #6c757d;
+            --accent: #1a5fb4; --btn-bg: #2c3e50; --btn-txt: #ffffff;
+            --note: #666e77;
             --sun-c:   #e67e22;
             --earth-c: #2980b9;
             --mars-c:  #c0392b;
@@ -167,7 +167,7 @@
     </div>
 
     <h2 class="sec-title" id="sec2-title">המסלול הנראה של מאדים על רקע הכוכבים</h2>
-    <canvas id="skyCanvas" width="640" height="160"></canvas>
+    <canvas id="skyCanvas" width="1100" height="275"></canvas>
 
     <div id="controls">
         <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
@@ -209,6 +209,7 @@
 </div>
 
 <footer>
+    <span id="attr-text"></span> &nbsp;·&nbsp;
     <a id="footer-link" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
@@ -244,6 +245,7 @@ const T = {
         expl_li4:     '<strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong>',
         expl_p3:      'המחזור הסינודי (הזמן בין ניגוד אחד למשנהו) הוא כ־<strong>2.13 שנים</strong>. בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית. בגלל שהמחזור הסינודי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים), כל לולאה מתחילה בגובה שונה.',
         footer_text:  'הבט נא השמיימה — גדי איידלהייט',
+        attr_text:    'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
         c_sun:              'שמש',
         c_earth:            'כדור הארץ',
         c_mars:             'מאדים',
@@ -288,6 +290,7 @@ const T = {
         expl_li4:     '<strong>Red = retrograde motion, blue = prograde motion.</strong>',
         expl_p3:      'The synodic period (time between successive oppositions) is about <strong>2.13 years</strong>. Each cycle, Mars completes one loop — visible simultaneously in all three panels. Because the synodic period (2.13 yr) does not equal Mars\'s orbital period (1.88 yr), each loop begins at a different height.',
         footer_text:  'Look Toward Heaven — Gadi Eidelheit',
+        attr_text:    'From the book "Look Toward Heaven" by Gadi Eidelheit',
         c_sun:              'Sun',
         c_earth:            'Earth',
         c_mars:             'Mars',
@@ -542,7 +545,7 @@ function drawOrbital() {
     }
     lbl(L.c_earth, ex, ey, earthC);
     lbl(L.c_mars,  mx, my, marsC);
-    octx.fillStyle=starC; octx.font='14px sans-serif'; octx.textAlign='center';
+    octx.fillStyle=starC; octx.font='15px sans-serif'; octx.textAlign='center';
     octx.fillText(L.c_distant_stars, cx, cy-bgR+15*k);
 
     phasePill(octx, W, H, dk);
@@ -580,7 +583,7 @@ function drawGeo() {
     gctx.strokeStyle=defC; gctx.lineWidth=1.5;
     gctx.setLineDash([5,6]); gctx.stroke(); gctx.setLineDash([]);
 
-    gctx.fillStyle=defC; gctx.font='13px sans-serif'; gctx.textAlign='center';
+    gctx.fillStyle=defC; gctx.font='15px sans-serif'; gctx.textAlign='center';
     gctx.fillText(L.c_deferent, cx, cy - R_M*geoScale + 13*k);
 
     gctx.shadowBlur = 0;
@@ -615,10 +618,13 @@ function drawGeo() {
 
     const eAngleLabel = Math.atan2(epicY-cy, epicX-cx);
     const eLblR = R_E*geoScale + 14*k;
-    gctx.fillStyle=epicC; gctx.font='13px sans-serif'; gctx.textAlign='center';
+    gctx.fillStyle=epicC; gctx.font='15px sans-serif'; gctx.textAlign='center';
+    // the epicycle rides all the way round the deferent, so its label has to be
+    // held inside the canvas or it is half-cut at the left or right edge
+    const eHalf = gctx.measureText(L.c_epicycle).width/2 + 4;
     gctx.fillText(L.c_epicycle,
-        epicX + Math.cos(eAngleLabel)*eLblR,
-        epicY + Math.sin(eAngleLabel)*eLblR + 4*k);
+        Math.min(Math.max(epicX + Math.cos(eAngleLabel)*eLblR, eHalf), W - eHalf),
+        Math.min(Math.max(epicY + Math.sin(eAngleLabel)*eLblR + 4*k, 15), H - 6));
 
     const eg = gctx.createRadialGradient(cx,cy,3*k,cx,cy,16*k);
     eg.addColorStop(0, dk?'rgba(80,200,255,0.3)':'rgba(40,130,200,0.25)'); eg.addColorStop(1,'rgba(0,0,0,0)');
@@ -642,7 +648,7 @@ function drawGeo() {
 // ─── Draw: Sky strip ──────────────────────────────────────────────────────────
 function drawSky() {
     const W = +sc.dataset.lw, H = +sc.dataset.lh;
-    const k = W / 640; // design width these absolute px constants were tuned for
+    const k = W / 1100; // design width these absolute px constants were tuned for
     const dk = isDark();
     const L = T[currentLang];
     const BG    = dk ? '#02060f' : '#edf3fc';
@@ -719,31 +725,42 @@ function drawSky() {
         }
     }
 
+    /* Mars rides up and down with yNorm, so pin its label inside the canvas. */
     sctx.fillStyle=marsC; sctx.font='bold 15px sans-serif';
-    sctx.textAlign='center'; sctx.fillText(L.c_mars, marsX, marsY+22*k);
+    sctx.textAlign='center';
+    sctx.fillText(L.c_mars, marsX, Math.min(marsY+22*k, H-8));
 
     if (isRetro) {
         sctx.fillStyle=dk?'rgba(255,100,100,0.92)':'rgba(155,15,15,0.88)';
-        sctx.font=`bold ${Math.max(13,Math.round(H*0.17))}px 'Segoe UI', sans-serif`;
-        sctx.textAlign='center'; sctx.fillText(L.c_retro_sky, marsX, H*0.18);
+        sctx.font=`bold ${Math.max(15,Math.round(H*0.17))}px 'Segoe UI', sans-serif`;
+        sctx.textAlign='center';
+        // centred on Mars, but never hanging off either end
+        const half = sctx.measureText(L.c_retro_sky).width/2 + 6;
+        sctx.fillText(L.c_retro_sky, Math.min(Math.max(marsX, half), W-half), H*0.20);
     }
 
+    /* Label layout: east/west in the bottom corners, "ecliptic" on the right end
+       of the centre line, legend top-left. The on-canvas title used to sit
+       top-right where it collided with the big retrograde caption — and it only
+       repeated the section heading directly above the canvas, so it is gone. */
     sctx.shadowBlur=0; sctx.fillStyle=lblC; sctx.font='15px sans-serif';
     sctx.textAlign='right'; sctx.fillText(L.c_east, W-10*k, H-8*k);
     sctx.textAlign='left';  sctx.fillText(L.c_west, 10*k, H-8*k);
-    sctx.fillStyle=axisC; sctx.font='13px sans-serif';
-    sctx.fillText(L.c_ecliptic, 8*k, H/2-5*k);
-    sctx.fillStyle=lblC; sctx.font='15px sans-serif';
-    sctx.textAlign='right'; sctx.fillText(L.c_apparent, W-10*k, 16*k);
+    sctx.fillStyle=axisC; sctx.font='15px sans-serif';
+    sctx.textAlign='right'; sctx.fillText(L.c_ecliptic, W-8*k, H/2-6);
 
-    const ly=H-22*k;
-    [{c:dk?'#4fc3f7':'#2980b9', label:L.c_pro_legend}, {c:dk?'#ff5555':'#c0392b', label:L.c_retro_legend}]
-    .reduce((lxPos, item) => {
-        sctx.fillStyle=item.c; sctx.fillRect(lxPos, ly, 18*k, 4*k);
-        sctx.fillStyle=lblC; sctx.textAlign='left';
-        sctx.fillText(item.label, lxPos+22*k, ly+5*k);
-        return lxPos + sctx.measureText(item.label).width + 52*k;
-    }, 12*k);
+    // Below ~520 px the strip is too short for a legend row that does not
+    // collide with the west label; the colours are named in the explainer.
+    if (W >= 520) {
+        const ly = 18*k + 4;
+        [{c:dk?'#4fc3f7':'#2980b9', label:L.c_pro_legend}, {c:dk?'#ff5555':'#c0392b', label:L.c_retro_legend}]
+        .reduce((lxPos, item) => {
+            sctx.fillStyle=item.c; sctx.fillRect(lxPos, ly, 18*k, 4*k);
+            sctx.fillStyle=lblC; sctx.textAlign='left'; sctx.font='15px sans-serif';
+            sctx.fillText(item.label, lxPos+22*k, ly+5*k);
+            return lxPos + sctx.measureText(item.label).width + 52*k;
+        }, 12*k);
+    }
 }
 
 // ─── Phase banner UI ──────────────────────────────────────────────────────────
@@ -793,6 +810,7 @@ function applyLang(lang) {
     document.getElementById('expl-li4').innerHTML         = L.expl_li4;
     document.getElementById('expl-p3').innerHTML          = L.expl_p3;
     document.getElementById('footer-link').textContent    = L.footer_text;
+    document.getElementById('attr-text').textContent      = L.attr_text;
     updatePhaseUI();
 }
 
