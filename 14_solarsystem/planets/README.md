@@ -17,6 +17,20 @@ Interactive dual-orrery showing the solar system's inner and outer planets.
 
 **Orbital data source:** IAU / NASA planetary fact sheets (Kepler-consistent circular orbits)
 
+**Things worth knowing before editing:**
+- **AU labels sit at 12 o'clock on their own orbit**, not on a shared centre-line.
+  On the centre-line they were separated only by the gaps between orbit radii
+  (20–30 px at 390 px against a ~55 px label) and ran together into one
+  unreadable string, with the outermost clipped by the canvas edge. A label is
+  suppressed while its own planet passes under it.
+- **The speed note follows the time mode.** Each panel has its own dt
+  (0.18 yr/s inner, 2.4 yr/s outer); *סולם זמן אחיד* runs both at 0.6 yr/s, so a
+  fixed "1 second ≈ 66 days / 2.4 years" line is wrong exactly half the time.
+  `refreshNotes()` rebuilds it, and is called from both `applyLang` and
+  `toggleSync`.
+- Light mode uses `--accent: #1a5fb4`, not the dark-mode `#3498db` — the latter
+  gave 2.66:1 on the table-header fill, well under AA.
+
 ---
 
 ### Earth–Mars Distance (`mars-earth-distance.html`)

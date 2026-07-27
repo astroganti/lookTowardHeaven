@@ -12,13 +12,13 @@
             --sec-bg:   #f8f9fa;
             --sec-bdr:  #dee2e6;
             --glow:     none;
-            --accent:   #3498db;
+            --accent:   #1a5fb4;
             --btn-bg:   #2c3e50;
             --btn-txt:  #ffffff;
             --tbl-head: #e9ecef;
             --tbl-alt:  #eef2f7;
             --canv-bg:  #eef2f7;
-            --note:     #6c757d;
+            --note:     #666e77;
         }
         body.dark {
             --bg:       #0b0f19;
@@ -311,6 +311,7 @@
 </div>
 
 <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
     <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
@@ -330,8 +331,8 @@ const T = {
         lang:       'he',
         title:      'מרחקי כוכבי הלכת ותקופות מסלולם',
         subtitle:   'מסלולי כוכבי הלכת סביב השמש — מהיר ליד, איטי ורחוק',
-        themeDark:  '🌙 תצוגת מסך (כהה)',
-        themeLight: '☀️ תצוגת הדפסה (בהיר)',
+        themeDark:  '🌙 תצוגת מסך',
+        themeLight: '☀️ תצוגת הדפסה',
         presOff:    '⊟ תצוגת מצגת',
         presOn:     '⊞ תצוגה רגילה',
         syncOff:    '⏱ סולם זמן אחיד',
@@ -357,11 +358,14 @@ const T = {
             ['נפטון',  '30.1 AU', '4,515 מיליון ק"מ', '165 שנה'],
         ],
         innerNote: '<strong>סולם לינארי —</strong> מרחקים אמיתיים ביחס ישר.<br>' +
-                   '<strong>AU</strong> = יחידה אסטרונומית = מרחק כדור הארץ–שמש (≈ 150 מ\' ק"מ).<br>' +
-                   '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 66 ימי כדור הארץ.',
+                   '<strong>AU</strong> = יחידה אסטרונומית = מרחק כדור הארץ–שמש (≈ 150 מ\' ק"מ).',
         outerNote: '<strong>סולם לוגריתמי —</strong> הטווח הענק (5–30 AU) מוצג בסולם לוגריתמי ' +
-                   'כדי שכל המסלולים יהיו גלויים. בפועל מסלול נפטון גדול פי ~6 ממסלול צדק.<br>' +
-                   '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 2.4 שנות כדור הארץ.',
+                   'כדי שכל המסלולים יהיו גלויים. בפועל מסלול נפטון גדול פי ~6 ממסלול צדק.',
+        speedInner: '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 66 ימי כדור הארץ.',
+        speedOuter: '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 2.4 שנות כדור הארץ.',
+        speedSync:  '<strong>מהירות הדמיה:</strong> סולם זמן אחיד — שנייה אחת ≈ 0.6 שנות כדור הארץ ' +
+                    'בשני הפאנלים, כך שאפשר להשוות ישירות.',
+        attrText:   'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
         timeInner:  t => `זמן מדומה: ${t.toFixed(1)} שנים`,
         timeOuter:  t => `זמן מדומה: ${Math.round(t)} שנים`,
         footer:     'הבט נא השמיימה — גדי איידלהייט',
@@ -402,12 +406,15 @@ const T = {
             ['Neptune', '30.1 AU', '4,515 million km', '165 years'],
         ],
         innerNote: '<strong>Linear scale —</strong> true proportional distances.<br>' +
-                   '<strong>AU</strong> = Astronomical Unit = Earth–Sun distance (≈ 150 million km).<br>' +
-                   '<strong>Simulation speed:</strong> 1 second ≈ 66 Earth days.',
+                   '<strong>AU</strong> = Astronomical Unit = Earth–Sun distance (≈ 150 million km).',
         outerNote: '<strong>Logarithmic scale —</strong> the vast range (5–30 AU) is shown ' +
                    'logarithmically so all orbits remain visible. In reality Neptune\'s orbit ' +
-                   'is ~6× larger than Jupiter\'s.<br>' +
-                   '<strong>Simulation speed:</strong> 1 second ≈ 2.4 Earth years.',
+                   'is ~6× larger than Jupiter\'s.',
+        speedInner: '<strong>Simulation speed:</strong> 1 second ≈ 66 Earth days.',
+        speedOuter: '<strong>Simulation speed:</strong> 1 second ≈ 2.4 Earth years.',
+        speedSync:  '<strong>Simulation speed:</strong> synced time scale — 1 second ≈ 0.6 Earth ' +
+                    'years in both panels, so they can be compared directly.',
+        attrText:   'From the book "Look Toward Heaven" by Gadi Eidelheit',
         timeInner:  t => `Simulated time: ${t.toFixed(1)} years`,
         timeOuter:  t => `Simulated time: ${Math.round(t)} years`,
         footer:     'Look Toward Heaven — Gadi Eidelheit',
@@ -430,6 +437,7 @@ const sync      = { on: false, t: 0, DT: 0.01 };
    APPLY LANGUAGE
 ════════════════════════════════════════════════ */
 function applyLang(lang) {
+    currentLang = lang;          // refreshNotes() and the canvas labels read this
     const t = T[lang];
     const html = document.documentElement;
     html.lang = t.lang;
@@ -440,6 +448,8 @@ function applyLang(lang) {
     document.getElementById('innerTitle').textContent   = t.innerTitle;
     document.getElementById('outerTitle').textContent   = t.outerTitle;
     document.getElementById('footerLink').textContent   = t.footer;
+    document.getElementById('attrText').textContent     = t.attrText;
+    document.title = t.title;
 
     /* Table headers */
     ['Inner','Outer'].forEach(sec => {
@@ -463,9 +473,8 @@ function applyLang(lang) {
     buildTbody('innerTbody', t.innerRows, DOT_INNER);
     buildTbody('outerTbody', t.outerRows, DOT_OUTER);
 
-    /* Scale notes */
-    document.getElementById('innerNote').innerHTML = t.innerNote;
-    document.getElementById('outerNote').innerHTML = t.outerNote;
+    /* Scale notes — the speed line depends on the time mode, not just the text */
+    refreshNotes();
 
     /* Buttons */
     const dark = document.body.classList.contains('dark');
@@ -492,6 +501,17 @@ function toggleTheme() {
     document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
 }
 
+/* Both orreries run on sync.DT (0.6 yr/s) once the time scales are locked
+   together, which is neither of the two per-panel speeds — the notes said 66
+   days / 2.4 years regardless, so one of them was always wrong. */
+function refreshNotes() {
+    const t = T[currentLang];
+    document.getElementById('innerNote').innerHTML =
+        t.innerNote + '<br>' + (sync.on ? t.speedSync : t.speedInner);
+    document.getElementById('outerNote').innerHTML =
+        t.outerNote + '<br>' + (sync.on ? t.speedSync : t.speedOuter);
+}
+
 function togglePres() {
     presMode = !presMode;
     document.getElementById('sectionsWrap').classList.toggle('pres', presMode);
@@ -508,6 +528,7 @@ function toggleSync() {
     const t   = T[currentLang];
     btn.textContent = sync.on ? t.syncOn : t.syncOff;
     btn.classList.toggle('active', sync.on);
+    refreshNotes();
 }
 
 function togglePause(w) {
