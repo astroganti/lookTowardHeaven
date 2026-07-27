@@ -308,9 +308,12 @@ const T = {
         primaryTitle: 'קשת ראשית (Primary Rainbow)',
         primaryDesc: 'קרני אור מהשמש נכנסות לטיפות הגשם, מוחזרות בתוכן ונפלטות אל העין. זו קשת הגשם הרגילה, בגובה 42° מהנקודה הנגדית לשמש (הנקודה האנטי-סולארית).',
         reflectedTitle: 'קשת משתקפת (Reflected Rainbow)',
-        reflectedDesc: 'האור של הקשת הראשית משתקף מפני המים (אגם או נהר שקט), ונוצרת תמונת מראה של הקשת הראשית, המופיעה מתחת לקו האופק "בתוך" המים.',
+        reflectedDesc: 'האור של הקשת הראשית משתקף מפני המים (אגם או נהר שקט), ונוצרת תמונת מראה של הקשת הראשית, המופיעה מתחת לקו האופק "בתוך" המים. תמונת המראה היא בדיוק החצי התחתון של אותו מעגל שעליו יושבת קשת ההשתקפות — שתיהן נסובות סביב אותה נקודה, בגובה השמש מעל האופק.',
         reflectionTitle: 'קשת השתקפות (Reflection Rainbow)',
-        reflectionDesc: 'קרני אור מהשמש משתקפות תחילה מפני המים השקטים, ורק אחר כך נכנסות לטיפות הגשם. כך נוצרת קשת נפרדת, גבוהה יותר מהקשת הראשית. התופעה נדירה ודורשת מים שקטים לחלוטין.',
+        reflectionDesc: 'קרני אור מהשמש משתקפות תחילה מפני המים השקטים, ורק אחר כך נכנסות לטיפות הגשם. מרכז הקשת הזו נמצא <strong>מעל</strong> האופק, בגובה השמש — ולכן היא נפגשת עם הקשת הראשית בדיוק על קו המים, ומטפסת גבוה יותר בשמיים. כשהשמש גבוהה מ־42° הקשת הראשית נעלמת לגמרי, וקשת ההשתקפות היא היחידה שנשארת.',
+        sunBehind: 'השמש מאחורי הצופה, בגובה',
+        noPrimary: 'השמש גבוהה מ־42° — אין קשת ראשית',
+        waterLine: 'קו המים / האופק',
         footer: 'הבט נא השמיימה — גדי איידלהייט',
     },
     en: {
@@ -330,9 +333,12 @@ const T = {
         primaryTitle: 'Primary Rainbow',
         primaryDesc: 'Sunlight enters raindrops, reflects internally, and exits toward the observer. The standard rainbow at 42° from the antisolar point.',
         reflectedTitle: 'Reflected Rainbow',
-        reflectedDesc: 'Light from the primary rainbow reflects off calm water (lake or river). Creates a mirror image of the primary rainbow appearing below the water surface.',
+        reflectedDesc: 'Light from the primary rainbow reflects off calm water (lake or river), giving a mirror image of the primary below the water line. That mirror image is exactly the lower half of the same circle the reflection bow sits on — both are centred on the same point, one Sun-altitude above the horizon.',
         reflectionTitle: 'Reflection Rainbow',
-        reflectionDesc: 'Sunlight reflects off smooth water first, then enters raindrops. Creates a separate rainbow arc above the primary, reaching higher in the sky. Requires very calm water and close rain.',
+        reflectionDesc: 'Sunlight reflects off smooth water first, then enters the raindrops. This bow is centred <strong>above</strong> the horizon, at the Sun\'s altitude — so it meets the primary exactly on the water line and climbs higher into the sky. Above a Sun altitude of 42° the primary is gone altogether and the reflection bow is the only one left.',
+        sunBehind: 'Sun behind you, altitude',
+        noPrimary: 'Sun above 42° — no primary bow',
+        waterLine: 'water line / horizon',
         footer: 'Look Toward Heaven — Gadi Eidelheit',
     }
 };
@@ -481,138 +487,232 @@ function getColors() {
     };
 }
 
+/* ────────────────────────────────────────────────────────────────────────
+   The three bows, in real geometry.
+
+   Every rainbow is a circle of 42 deg radius drawn around a centre; only the
+   centre moves.
+
+     primary          centre = antisolar point            = altitude  -h
+     reflection bow   centre = anti-point of the mirrored
+                      sun (sun -h in the water)           = altitude  +h
+     reflected bow    mirror image of the primary in the
+                      water = the SAME +h circle, below
+                      the horizon
+
+   So the reflection bow and the reflected bow are two halves of one circle,
+   and both circles cross the horizon at exactly the same azimuths,
+   +-sqrt(42^2 - h^2) — verified numerically before this was written. Above
+   h = 42 deg the primary is entirely below the horizon (no bow at all), while
+   the reflection bow floats clear of the horizon with its lowest point at
+   h - 42.
+
+   The panel is a straight altitude/azimuth plot: x = azimuth offset from the
+   antisolar direction, y = altitude, both linear in degrees. Good enough for
+   a schematic and it keeps the geometry above exact.
+   ──────────────────────────────────────────────────────────────────────── */
+const BOW_R = 42;           // angular radius of the primary, degrees
+
 function drawScene() {
     const cv = document.getElementById('rainbowCanvas');
     const ctx = cv.getContext('2d');
     const W = +cv.dataset.lw, H = +cv.dataset.lh;
-    const k = W / 900; // scene is designed at 900×600; scale absolute (non-proportional) sizes by k
+    const k = W / 900;
     const colors = getColors();
+    const h = state.sunAlt;
 
     ctx.clearRect(0, 0, W, H);
 
-    // Sky gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, H/2);
+    // degrees -> pixels. The window is sized to hold whatever the geometry
+    // needs: the reflection bow reaches h + 42 deg up, the mirrored bow
+    // 42 - h deg down. Without this the reflection bow ran off the top as soon
+    // as the Sun climbed (at h = 55 its crown is 97 deg up).
+    const aboveDeg = h + BOW_R + 6;
+    const belowDeg = Math.max(BOW_R - h + 6, 20);
+    const pxPerDeg = H / (aboveDeg + belowDeg);
+    const horizon  = aboveDeg * pxPerDeg;
+    const cx = W / 2;
+    const toY = alt => horizon - alt * pxPerDeg;
+    const toX = az  => cx + az * pxPerDeg;
+
+    // Sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizon);
     skyGrad.addColorStop(0, isDark() ? '#0a1520' : '#87ceeb');
     skyGrad.addColorStop(1, isDark() ? '#1a3a4a' : '#b0d8f0');
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W, H/2);
+    ctx.fillRect(0, 0, W, horizon);
 
-    // Water gradient
-    const waterGrad = ctx.createLinearGradient(0, H/2, 0, H);
+    // Water
+    const waterGrad = ctx.createLinearGradient(0, horizon, 0, H);
     waterGrad.addColorStop(0, isDark() ? '#0d2540' : '#4da6c7');
     waterGrad.addColorStop(1, isDark() ? '#051520' : '#2d7a9f');
     ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, H/2, W, H/2);
+    ctx.fillRect(0, horizon, W, H - horizon);
 
-    const horizon = H / 2;
-    const observerX = W * 0.15;
-    const observerY = horizon;
-
-    // Sun position
-    const sunAltRad = state.sunAlt * Math.PI / 180;
-    const sunDist = W * 0.6;
-    const sunX = observerX - sunDist * Math.cos(sunAltRad);
-    const sunY = horizon - sunDist * Math.sin(sunAltRad);
-
-    // Draw sun
-    ctx.fillStyle = colors.sun;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 25 * k, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Draw observer
-    ctx.fillStyle = colors.text;
-    ctx.beginPath();
-    ctx.arc(observerX, observerY - 5 * k, 4 * k, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Rainbow arc (primary)
-    const rainbowRadius = 250 * k * (1 - state.sunAlt / 90);
-    const antiSolarX = observerX;
-    const antiSolarY = horizon + 150 * k;
-
-    // Draw primary rainbow
-    ctx.strokeStyle = colors.primary;
-    ctx.lineWidth = 8;
-    ctx.globalAlpha = 0.8;
-    drawRainbowArc(ctx, antiSolarX, antiSolarY, rainbowRadius, 42);
-
-    // Draw reflected rainbow (mirror of primary)
-    if (state.showReflection && state.chopiness < 50) {
-        ctx.strokeStyle = colors.reflected;
-        ctx.lineWidth = 6;
-        ctx.globalAlpha = 0.6;
-        drawRainbowArc(ctx, antiSolarX, horizon - (antiSolarY - horizon), rainbowRadius, 42);
-    }
-
-    // Draw reflection rainbow (if water calm)
-    if (state.chopiness < 30) {
-        const reflAntiX = antiSolarX;
-        const reflAntiY = horizon - 150 * k;
-        ctx.strokeStyle = colors.reflection;
-        ctx.lineWidth = 6;
-        ctx.globalAlpha = 0.5;
-        drawRainbowArc(ctx, reflAntiX, reflAntiY, rainbowRadius * 0.95, 52);
-    }
-
-    ctx.globalAlpha = 1;
-
-    // Draw rays if enabled
-    if (state.showRays) {
-        drawRays(ctx, sunX, sunY, observerX, observerY, colors, k);
-    }
-
-    // Draw water surface ripples
-    ctx.strokeStyle = colors.water;
+    // Rain curtain hint in the sky
+    ctx.strokeStyle = isDark() ? 'rgba(140,180,220,0.10)' : 'rgba(255,255,255,0.30)';
     ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.3 + (state.chopiness / 100) * 0.5;
-    for (let i = 0; i < 5; i++) {
-        const rippleY = horizon + (i * 40 * k);
-        for (let x = 0; x < W; x += (60 - state.chopiness/5) * k) {
-            ctx.beginPath();
-            ctx.arc(x + (state.chopiness * Math.cos(i) / 10), rippleY + Math.sin(x/100) * 3, 20 * k, 0, Math.PI);
-            ctx.stroke();
-        }
-    }
-    ctx.globalAlpha = 1;
-
-    // Horizon line
-    ctx.strokeStyle = colors.text;
-    ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.2;
-    ctx.beginPath();
-    ctx.moveTo(0, horizon);
-    ctx.lineTo(W, horizon);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-}
-
-function drawRainbowArc(ctx, centerX, centerY, radius, angle) {
-    ctx.beginPath();
-    const startAngle = (180 + angle) * Math.PI / 180;
-    const endAngle = (180 - angle) * Math.PI / 180;
-    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-    ctx.stroke();
-}
-
-function drawRays(ctx, sunX, sunY, obsX, obsY, colors, k) {
-    ctx.strokeStyle = colors.ray;
-    ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.6;
-
-    // Draw a few rays from sun to observer direction through arc
-    for (let i = 0; i < 5; i++) {
-        const angle = (42 - 15 + i * 15) * Math.PI / 180;
-        const rayX = obsX + 250 * k * Math.cos(angle + Math.PI);
-        const rayY = obsY + 150 * k + 250 * k * Math.sin(angle + Math.PI);
-
+    for (let x = 12; x < W; x += 26 * k) {
         ctx.beginPath();
-        ctx.moveTo(sunX, sunY);
-        ctx.lineTo(rayX, rayY);
+        ctx.moveTo(x, 0); ctx.lineTo(x - 7 * k, horizon);
         ctx.stroke();
     }
 
+    // Sun: behind the observer, so it can only be shown as a direction marker.
+    // Its altitude is what drives everything, so mark it on the far edge.
+    drawSunMarker(ctx, W, horizon, h, pxPerDeg, colors, k);
+
+    const rPix   = BOW_R * pxPerDeg;
+    const yPrim  = toY(-h);                    // antisolar point
+    const yRefl  = toY(+h);                    // mirrored-sun anti-point
+    const primaryVisible = h < BOW_R;
+
+    // Angle from the circle's centre to where it meets the horizon. A point at
+    // canvas angle t sits at altitude alt_centre - 42*sin(t), so alt = 0 gives
+    // sin(t) = h/42 — asin, not acos.
+    const half = Math.asin(Math.min(1, h / BOW_R));
+
+    // ── primary: the part of its circle above the horizon ──
+    if (primaryVisible) {
+        ctx.strokeStyle = colors.primary;
+        ctx.lineWidth = 9 * k;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(cx, yPrim, rPix, Math.PI + half, 2 * Math.PI - half);
+        ctx.stroke();
+    }
+
+    // ── reflection bow: same 42 deg circle about +h, the part above the horizon ──
+    if (state.chopiness < 30) {
+        ctx.strokeStyle = colors.reflection;
+        ctx.lineWidth = 7 * k;
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        if (h >= BOW_R) {
+            ctx.arc(cx, yRefl, rPix, 0, Math.PI * 2);      // clears the horizon entirely
+        } else {
+            ctx.arc(cx, yRefl, rPix, Math.PI - half, 2 * Math.PI + half);
+        }
+        ctx.stroke();
+    }
+
+    // ── reflected bow: the same circle's lower half, seen in the water ──
+    if (state.showReflection && state.chopiness < 50 && primaryVisible) {
+        ctx.strokeStyle = colors.reflected;
+        ctx.lineWidth = 7 * k;
+        ctx.globalAlpha = 0.55 * (1 - state.chopiness / 50);
+        ctx.beginPath();
+        ctx.arc(cx, yRefl, rPix, half, Math.PI - half);
+        ctx.stroke();
+    }
     ctx.globalAlpha = 1;
+
+    // ── antisolar point + its mirror ──
+    dot(ctx, cx, yPrim, 4 * k, colors.primary);
+    dot(ctx, cx, yRefl, 4 * k, colors.reflection);
+
+    if (state.showRays) drawRays(ctx, cx, horizon, yPrim, yRefl, rPix, colors, k);
+
+    // Ripples: they blur the water mirror, which is what kills the two
+    // water-borne bows at high choppiness.
+    ctx.strokeStyle = isDark() ? 'rgba(160,210,255,0.35)' : 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = 0.25 + (state.chopiness / 100) * 0.6;
+    for (let i = 0; i < 7; i++) {
+        const ry = horizon + (i + 1) * (H - horizon) / 8;
+        const amp = 1 + state.chopiness / 12;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 6) {
+            const y = ry + Math.sin(x / (26 - state.chopiness / 8) + i) * amp * k;
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Horizon / water line
+    ctx.strokeStyle = colors.text;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(W, horizon); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    drawSceneLabels(ctx, W, H, horizon, h, primaryVisible, colors, k);
+}
+
+function dot(ctx, x, y, r, color) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+}
+
+/* The Sun is behind the observer's back — it cannot appear in a view centred on
+   the antisolar point. Mark its altitude on the edge instead, with an arrow
+   pointing out of frame. */
+function drawSunMarker(ctx, W, horizon, h, pxPerDeg, colors, k) {
+    const t = T[currentLang];
+    const x = currentLang === 'he' ? 30 * k : W - 30 * k;
+    const y = horizon - h * pxPerDeg;
+    dot(ctx, x, y, 11 * k, colors.sun);
+    ctx.strokeStyle = colors.sun; ctx.lineWidth = 2 * k;
+    for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(a) * 14 * k, y + Math.sin(a) * 14 * k);
+        ctx.lineTo(x + Math.cos(a) * 20 * k, y + Math.sin(a) * 20 * k);
+        ctx.stroke();
+    }
+    ctx.fillStyle = colors.text;
+    ctx.font = Math.max(15, Math.round(16 * k)) + 'px Segoe UI';
+    ctx.textAlign = currentLang === 'he' ? 'left' : 'right';
+    ctx.textBaseline = 'middle';
+    // the full sentence does not fit beside the marker on a phone
+    const sunTxt = W < 460 ? `${h}°` : `${t.sunBehind} ${h}°`;
+    ctx.fillText(sunTxt, currentLang === 'he' ? x + 26 * k : x - 26 * k, y);
+}
+
+function drawSceneLabels(ctx, W, H, horizon, h, primaryVisible, colors, k) {
+    const t = T[currentLang];
+    const f = Math.max(15, Math.round(16 * k));
+    // No colour key on the canvas — the .legend row directly below repeats it,
+    // and on a 308 px canvas three lines of it covered a third of the sky.
+    // Only the state that the legend cannot express is drawn here.
+    if (!primaryVisible) {
+        ctx.font = 'bold ' + f + 'px Segoe UI';
+        ctx.textBaseline = 'top';
+        ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
+        ctx.fillStyle = colors.primary;
+        ctx.fillText(t.noPrimary, currentLang === 'he' ? W - 12 : 12, 10);
+    }
+
+    // horizon caption
+    ctx.font = f + 'px Segoe UI';
+    ctx.fillStyle = colors.text;
+    ctx.globalAlpha = 0.75;
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = currentLang === 'he' ? 'left' : 'right';
+    ctx.fillText(t.waterLine, currentLang === 'he' ? 12 : W - 12, horizon - 6);
+    ctx.globalAlpha = 1;
+    ctx.textBaseline = 'alphabetic';
+}
+
+/* Schematic light paths: straight to the drops for the primary, off the water
+   first for the reflection bow. */
+function drawRays(ctx, cx, horizon, yPrim, yRefl, rPix, colors, k) {
+    ctx.save();
+    ctx.strokeStyle = colors.ray;
+    ctx.lineWidth = 2 * k;
+    ctx.setLineDash([7 * k, 5 * k]);
+
+    // observer at the centre of the horizon line
+    const ox = cx, oy = horizon;
+    [[yPrim, -1], [yRefl, 1]].forEach(([yc, side]) => {
+        for (const a of [Math.PI * 0.85, Math.PI * 1.15]) {
+            const px = cx + Math.cos(a) * rPix, py = yc + Math.sin(a) * rPix;
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, py); ctx.stroke();
+        }
+    });
+    ctx.restore();
+    dot(ctx, cx, horizon, 5 * k, colors.text);
 }
 
 applyLang('he');
