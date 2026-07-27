@@ -12,12 +12,12 @@
       --sec-bg:  #f8f9fa;
       --sec-bdr: #dee2e6;
       --glow:    none;
-      --accent:  #e67e22;
-      --accent2: #3498db;
+      --accent:  #a34b00;
+      --accent2: #1a5fb4;
       --btn-bg:  #2c3e50;
       --btn-txt: #ffffff;
       --canv-bg: #eef2f7;
-      --note:    #6c757d;
+      --note:    #666e77;
     }
     body.dark {
       --bg:      #0b0f19;
@@ -90,7 +90,13 @@
     }
     footer a { color:var(--accent2); }
 
-    @media (max-width:768px){ th, td { padding:.6rem .4rem; font-size:1.04rem; } }
+    /* 1.08rem is the repo's floor for table text — the old 1.04rem was under it.
+       The padding gives the width back; anything left over scrolls inside
+       .table-wrapper rather than pushing the page sideways. */
+    @media (max-width:768px){
+      th, td { padding:.55rem .3rem; font-size:1.08rem; }
+      .table-wrapper { padding:14px 10px; }
+    }
   </style>
 </head>
 <body class="dark">
