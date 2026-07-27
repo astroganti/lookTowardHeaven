@@ -192,8 +192,8 @@
             מסתובב לכיוון ההפוך — בדיוק כמו שמכונית שאנחנו עוברים אותה בכביש נראית כאילו היא נוסעת לאחור.
         </p>
         <ul>
-            <li id="expl-li1"><strong>הליוצנטרי (שמאל):</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.</li>
-            <li id="expl-li2"><strong>גאוצנטרי (ימין):</strong> אותה תנועה מוסברת בעזרת שני מעגלים — דפרנט ואפיציקל. הלולאות בולטות!
+            <li id="expl-li1"><strong>המודל ההליוצנטרי:</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.</li>
+            <li id="expl-li2"><strong>המודל הגאוצנטרי:</strong> אותה תנועה מוסברת בעזרת שני מעגלים — דפרנט ואפיציקל. הלולאות בולטות!
             הדפרנט הוא המעגל הגדול, האפיציקל הוא המעגל הקטן הרוכב עליו.</li>
             <li id="expl-li3"><strong>פס השמיים:</strong> ציר X = מזרח-מערב; ציר Y = שינוי זווית הסתכלות. הלולאה האדומה היא התנועה האחורית.</li>
             <li id="expl-li4"><strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong></li>
@@ -238,8 +238,8 @@ const T = {
         expl_title:   'כיצד נוצרת התנועה האחורית?',
         expl_p1:      'כדור הארץ מקיף את השמש תוך <strong>שנה אחת</strong>, בעוד מאדים צריך <strong>1.88 שנים</strong>. כדור הארץ מהיר יותר — ומדי פעם הוא "משיג" את מאדים ועובר אותו.',
         expl_p2:      'בתקופה שבה כדור הארץ עוקף את מאדים, <strong>כיוון ההסתכלות</strong> שלנו אל מאדים מסתובב לכיוון ההפוך — בדיוק כמו שמכונית שאנחנו עוברים אותה בכביש נראית כאילו היא נוסעת לאחור.',
-        expl_li1:     '<strong>הליוצנטרי (שמאל):</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.',
-        expl_li2:     '<strong>גאוצנטרי (ימין):</strong> אותה תנועה מוסברת בעזרת שני מעגלים — דפרנט ואפיציקל. הלולאות בולטות! הדפרנט הוא המעגל הגדול, האפיציקל הוא המעגל הקטן הרוכב עליו.',
+        expl_li1:     '<strong>המודל ההליוצנטרי:</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.',
+        expl_li2:     '<strong>המודל הגאוצנטרי:</strong> אותה תנועה מוסברת בעזרת שני מעגלים — דפרנט ואפיציקל. הלולאות בולטות! הדפרנט הוא המעגל הגדול, האפיציקל הוא המעגל הקטן הרוכב עליו.',
         expl_li3:     '<strong>פס השמיים:</strong> ציר X = מזרח-מערב; ציר Y = שינוי זווית הסתכלות. הלולאה האדומה היא התנועה האחורית.',
         expl_li4:     '<strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong>',
         expl_p3:      'המחזור הסינודי (הזמן בין ניגוד אחד למשנהו) הוא כ־<strong>2.13 שנים</strong>. בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית. בגלל שהמחזור הסינודי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים), כל לולאה מתחילה בגובה שונה.',
@@ -282,8 +282,8 @@ const T = {
         expl_title:   'How does retrograde motion arise?',
         expl_p1:      'Earth orbits the Sun in <strong>one year</strong>, while Mars takes <strong>1.88 years</strong>. Earth moves faster — and periodically it "laps" Mars, overtaking it on the inner lane.',
         expl_p2:      'During the period when Earth overtakes Mars, <strong>our line of sight</strong> to Mars sweeps in the opposite direction — just like a car we pass on the highway appears to move backward relative to us.',
-        expl_li1:     '<strong>Heliocentric (left):</strong> The yellow projection line shows which direction in the sky Mars appears.',
-        expl_li2:     '<strong>Geocentric (right):</strong> The same motion is explained using two circles — a deferent and an epicycle. The loops stand out! The deferent is the large circle; the epicycle is the small circle riding on it.',
+        expl_li1:     '<strong>The heliocentric model:</strong> The yellow projection line shows which direction in the sky Mars appears.',
+        expl_li2:     '<strong>The geocentric model:</strong> The same motion is explained using two circles — a deferent and an epicycle. The loops stand out! The deferent is the large circle; the epicycle is the small circle riding on it.',
         expl_li3:     '<strong>Sky strip:</strong> X-axis = East–West direction; Y-axis = change in viewing angle. The red loop is the retrograde arc.',
         expl_li4:     '<strong>Red = retrograde motion, blue = prograde motion.</strong>',
         expl_p3:      'The synodic period (time between successive oppositions) is about <strong>2.13 years</strong>. Each cycle, Mars completes one loop — visible simultaneously in all three panels. Because the synodic period (2.13 yr) does not equal Mars\'s orbital period (1.88 yr), each loop begins at a different height.',
@@ -839,18 +839,29 @@ function toggleTheme() {
 }
 
 // ─── Main loop ────────────────────────────────────────────────────────────────
-function loop() {
-    if (playing) {
-        const effectiveDT = DT_BASE * speed * (isRetro ? 0.2 : 1.0);
-        step(effectiveDT);
+// DT_BASE was tuned per 60fps frame; advance by real elapsed time so the sim
+// runs at the same speed on a 60Hz and a 120Hz display. The elapsed time is
+// consumed in chunks of at most 1.5 frame-equivalents: step() appends one trail
+// point per call, and the sky strip drops segments longer than 0.25 rad, so one
+// oversized step (after a background tab, say) would tear the trail.
+let lastTS = null;
+function loop(ts) {
+    if (lastTS !== null && playing) {
+        let frames = Math.min((ts - lastTS) / 1000, 0.1) * 60;
+        while (frames > 0) {
+            const chunk = Math.min(frames, 1.5);
+            step(DT_BASE * speed * (isRetro ? 0.2 : 1.0) * chunk);
+            frames -= chunk;
+        }
     }
+    lastTS = ts;
     drawOrbital();
     drawGeo();
     drawSky();
     updatePhaseUI();
     requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
