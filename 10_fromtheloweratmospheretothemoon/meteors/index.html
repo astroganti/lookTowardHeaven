@@ -12,12 +12,12 @@
       --sec-bg:  #f8f9fa;
       --sec-bdr: #dee2e6;
       --glow:    none;
-      --accent:  #e67e22;
-      --accent2: #3498db;
+      --accent:  #a34b00;
+      --accent2: #1a5fb4;
       --btn-bg:  #2c3e50;
       --btn-txt: #ffffff;
       --canv-bg: #eef2f7;
-      --note:    #6c757d;
+      --note:    #666e77;
     }
     body.dark {
       --bg:      #0b0f19;
@@ -166,6 +166,15 @@ const resizeInterval = setInterval(() => {
   resizeIframes(); retries++;
   if (retries > 10) clearInterval(resizeInterval);
 }, 500);
+
+// The retry burst only covers the first five seconds. Without this, rotating a
+// phone (or any window resize) reflows every embedded page to a new height while
+// its iframe keeps the old one — the panels end up scrolled or padded with a gap.
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(resizeIframes, 150);
+});
 
 applyLang();
 updateThemeBtn();

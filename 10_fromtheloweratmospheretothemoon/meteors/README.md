@@ -118,6 +118,12 @@ Side-by-side animation contrasting **sporadic** meteors (random directions, left
 
 Three-card explainer of the journey **meteoroid → meteor → meteorite** (space body → atmospheric streak → surviving fragment on the ground). Dark/light theme, bilingual (he/en).
 
+**Arrows are direction-sensitive.** Hebrew reads right-to-left, so its arrows are
+`←` (title and cards alike — the title used to use `→` and pointed against both
+the reading order and the cards below it). When the cards stack on a phone the
+arrows are rotated to point *down*: `+90deg` for the LTR `→`, `-90deg` for the
+RTL `←`, or Hebrew ends up with arrows pointing back up the column.
+
 ---
 
 ## קנה מידה — גודל וזוהר / Size & Brightness Scale
@@ -126,13 +132,33 @@ Three-card explainer of the journey **meteoroid → meteor → meteorite** (spac
 
 Reference table mapping meteoroid size to brightness (magnitude) and frequency, from meteoric dust through faint/typical meteors to fireballs and bolides. Dark/light theme, bilingual (he/en).
 
+**Signed magnitudes need `<span dir="ltr">`.** Bare in an RTL cell, `−4 עד −8`
+renders as `8– עד 4–`: each sign lands on the far side of its digits and the two
+ends of the range swap places. Each signed value sits in its own LTR isolate.
+(The `<` and `>` in the size column are fine as they are — those *are* mirrored
+by the bidi algorithm, which preserves their meaning in RTL.)
+
+At 360 px the English table is ~24 px wider than the screen and scrolls inside
+`.table-wrapper` (`overflow-x: auto`); the alternative was dropping below the
+repo's 1.08rem floor for table text.
+
 ---
 
 ## מטאורים / Section index
 
 **File:** `index.html`
 
-Wrapper page that embeds `meteors.html`, `sporadic.html`, `terminology.html` and `scale.html` as auto-sized iframes, with a single theme/language control that broadcasts to all panels via `postMessage`.
+Wrapper page that embeds `meteors.html`, `sporadic.html`, `terminology.html`,
+`scale.html`, `shower-speeds.html` and `meteor-brightness.html` as auto-sized
+iframes, with a single theme/language control that broadcasts to all panels via
+`postMessage`.
+
+Two things to know: the auto-sizing reads `contentWindow.document`, which only
+works when the pages are **served** — from `file://` Chrome treats each iframe as
+an opaque origin and every panel falls back to a flat 800 px (the `postMessage`
+theme/language broadcast still works). And sizing is re-run on `window.resize`,
+not just in the five-second retry burst after load: measured 60 ms after a
+1280→390 resize, three panels were 155–338 px short of their content.
 
 ---
 
