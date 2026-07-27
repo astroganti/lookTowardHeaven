@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" class="dark-mode">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -396,7 +396,7 @@
                 <!-- Quiz Content (hidden initially) -->
                 <div id="quizContent" class="hidden">
                     <div class="image-container">
-                        <img id="constellationImage" class="constellation-image" src="" alt="Constellation">
+                        <img id="constellationImage" class="constellation-image" alt="Constellation">
                     </div>
                     <div class="question" id="question" data-en="Which constellation is this?" data-he="איזו קבוצת כוכבים זו?">Which constellation is this?</div>
                     <div id="feedbackMessage" class="hidden"></div>
@@ -834,7 +834,7 @@
 
         // Initialize
         window.addEventListener('DOMContentLoaded', () => {
-            document.documentElement.classList.add('dark-mode');
+            document.documentElement.classList.add('dark-mode');   // no-op: set in the markup, kept for safety
             initializeQuiz();
             updateLanguage();
             updateThemeButton();

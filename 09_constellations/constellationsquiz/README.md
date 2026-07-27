@@ -97,3 +97,20 @@ Possible additions:
 - Time-based challenges
 - Leaderboard/score persistence
 - Mobile app version
+
+## Things worth knowing before editing
+
+- **The deck holds 89 cards, not 88.** There are 88 IAU constellations, but
+  Serpens is charted in its two separate halves — ראש הנחש (Caput) and
+  זנב הנחש (Cauda) — and each has its own image, so the "all" filter counts 89.
+  The chip and the note under the filters both say so; keep them in step with
+  `constellationData`.
+- **Hebrew names must match `../constellations-heb.csv`** — the project's single
+  source of truth. Re-checked July 2026: 0 mismatches across all 89 entries.
+- `dark-mode` is set on `<html>` in the markup. It used to be added only in the
+  `DOMContentLoaded` handler, so the page flashed light on every load.
+- **Arrows are direction-sensitive.** The Hebrew "next" button is `הבא ←`;
+  `→ הבא` points against the direction the text runs.
+- Two image sets, `images/` and `images-dark/`, one per theme, 89 files each;
+  the theme toggle re-points the live `<img>` at the matching file.
+
