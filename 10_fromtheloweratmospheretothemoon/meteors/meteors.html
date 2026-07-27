@@ -238,12 +238,27 @@ const backgroundImages = {};
 // radiant/trails stay aligned with the stretched background on any screen width.
 function designScale() { return (+canvas.dataset.lw || 793) / 793; }
 const radiant = { x: 362, y: 205 };   // logical coords in the 793×427 image
+let lastK = null;
+// Meteor paths are stored in canvas pixels, so a resize that moves the radiant
+// has to move them with it — otherwise every trail already on screen keeps
+// pointing at where the radiant used to be, and the demonstration falls apart
+// until you press "clear".
 function updateRadiant() {
   const k = designScale();
+  if (lastK !== null && k !== lastK) {
+    const f = k / lastK;
+    const scaleSeg = s => { s.x1 *= f; s.y1 *= f; s.x2 *= f; s.y2 *= f; };
+    trails.forEach(segs => segs.forEach(scaleSeg));
+    activeMeteors.forEach(m => {
+      m.segments.forEach(scaleSeg);
+      m.speed *= f; m.maxWidth *= f; m.invisibleDist *= f;
+      m.riseDist *= f; m.fadeDist *= f; m.distanceTraveled *= f;
+    });
+  }
+  lastK = k;
   radiant.x = 362 * k;
   radiant.y = 205 * k;
 }
-updateRadiant();
 
 const darkImg = new Image();
 darkImg.src = './Gemini-Area_dark.png';
@@ -257,6 +272,7 @@ let activeMeteors = [];
 let trails = [];
 let autoMode = false;
 let autoSpawnTimer = 0;
+updateRadiant();   // after the arrays exist — it rescales them on every re-fit
 
 function addMeteor() {
   if (trails.length >= 80) return;
