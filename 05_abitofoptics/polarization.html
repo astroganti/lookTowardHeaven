@@ -764,49 +764,65 @@
 
             function draw() {
                 const W = +cv.dataset.lw || 800, H = +cv.dataset.lh || 280;
+                // Everything below was written against the 800x280 design box; on a
+                // 350px phone the canvas is 350x131, so the fan of unpolarized waves
+                // was drawn above the top edge and the labels landed on the
+                // polarizer. Scale the geometry with the box.
+                const kx = W / 800, ky = H / 280, k = Math.min(kx, ky);
                 const p = pal();
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
 
-                const centerY = H / 2;
-                const leftStart = 80;
-                const polarX = W / 2 - 20;
-                const rightStart = polarX + 40;
-                const waveLen = (W / 2 - 80);
+                const labelH  = Math.max(17, Math.round(17 * k)) + 8;
+                const centerY = (H - labelH) / 2;
+                const leftStart = 26 * kx;
+                const polarX = W / 2;
+                const rightStart = polarX + 22 * kx;
+                const waveLen = W / 2 - 34 * kx;
+                const A = Math.min(amp * k, (H - labelH) / 2 - 6);   // never taller than the box
 
                 time += 0.15;
 
                 // LEFT: Unpolarized (8 waves at different angles)
                 const colors = p.wave_colors;
+                // the fan rotates about its own centre, so a 90-degree wave is as
+                // tall as it is long — cap the length to the box height or it spills
+                // over the labels and off the top
+                const fanLen = Math.min(waveLen - 26 * kx, (H - labelH) * 0.92);
                 for (let i = 0; i < 8; i++) {
                     const rot = (i * 22.5);
-                    drawWave(leftStart, centerY - waveHeight * 2, waveLen - 40, amp * 0.5, waveFreq, time, rot, colors[i]);
+                    drawWave(leftStart + (waveLen - 26 * kx - fanLen) / 2, centerY, fanLen,
+                             A * 0.72, waveFreq / kx, time, rot, colors[i]);
                 }
 
                 // Polarizer band
+                const bandW = Math.max(10, 30 * k);
                 ctx.save();
                 ctx.translate(polarX, centerY);
                 ctx.rotate(angle * Math.PI / 180);
                 ctx.fillStyle = p.polarizer_band;
-                ctx.fillRect(-15, -H / 2, 30, H);
+                ctx.fillRect(-bandW / 2, -H, bandW, H * 2);
                 ctx.strokeStyle = p.polarizer_line;
                 ctx.lineWidth = 2;
-                ctx.strokeRect(-15, -H / 2, 30, H);
+                ctx.strokeRect(-bandW / 2, -H, bandW, H * 2);
                 ctx.restore();
 
-                // RIGHT: Polarized (single wave at filter angle)
-                const ampAfterPol = amp * Math.abs(Math.cos(angle * Math.PI / 180));
-                drawWave(rightStart, centerY, waveLen, ampAfterPol, waveFreq, time, angle, colors[0]);
+                // RIGHT: polarized output. Unpolarized light in means the transmitted
+                // intensity does NOT depend on the filter angle — half gets through
+                // at every setting, which is what the caption says. The amplitude was
+                // scaled by cos(angle), so at 90 deg the wave flattened to nothing and
+                // the picture argued the opposite of the text.
+                drawWave(rightStart, centerY, waveLen, A, waveFreq / kx, time, angle, colors[0]);
 
                 // Labels
                 ctx.fillStyle = p.label;
-                ctx.font = '17px Segoe UI';
+                ctx.font = Math.max(15, Math.round(17 * k)) + 'px Segoe UI';
                 ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
+                ctx.textBaseline = 'bottom';
 
                 const t = T[currentLang];
-                const labelY = H - 40;
-                ctx.fillText(t.waveUnpol, leftStart + (waveLen - 40) / 2, labelY);
+                const labelY = H - 6;
+                ctx.fillText(t.waveUnpol, leftStart + (waveLen - 26 * kx) / 2, labelY);
                 ctx.fillText(t.wavePol, rightStart + waveLen / 2, labelY);
             }
 
@@ -1175,8 +1191,14 @@
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
 
-                // LEFT: Sky dome with polarization pattern
-                const skyX = 120 * k, skyY = H / 2, skyR = 80 * k;
+                // LEFT: Sky dome with polarization pattern. Everything here is sized
+                // off skyR, not off raw design pixels — with fixed 12px arrows and a
+                // 35x25 cloud the dome's contents sprawled outside it once the canvas
+                // shrank to 316px on a phone.
+                const capH  = Math.max(15, Math.round(15 * k)) + 8;   // room for the bottom labels
+                const skyR  = Math.min(80 * k, (H - capH) * 0.62);
+                const skyX  = Math.max(skyR + 6, 120 * k);
+                const skyY  = (H - capH) * 0.62;
 
                 // Background sky gradient (light blue)
                 const grad = ctx.createRadialGradient(skyX, skyY - skyR * 0.6, 20, skyX, skyY, skyR);
@@ -1190,7 +1212,9 @@
                 // Polarization direction arrows (8 arrows showing polarization pattern)
                 ctx.strokeStyle = p.polarizer_line;
                 ctx.lineWidth = 1.5;
-                const angles = [-140, -100, -60, -20, 20, 60, 100, 140];
+                // only the sky half is drawn (arc 0..PI), so keep the pattern there —
+                // the old -140..140 spread put half the arrows below the dome's base
+                const angles = [18, 46, 74, 102, 130, 158];
                 for (let i = 0; i < angles.length; i++) {
                     const angle = angles[i] * Math.PI / 180;
                     const x = skyX + Math.cos(angle) * skyR * 0.7;
@@ -1198,7 +1222,7 @@
 
                     // Small perpendicular lines showing polarization
                     const perpAngle = angle + Math.PI / 2;
-                    const len = 12;
+                    const len = skyR * 0.19;
                     ctx.beginPath();
                     ctx.moveTo(x - Math.cos(perpAngle) * len, y - Math.sin(perpAngle) * len);
                     ctx.lineTo(x + Math.cos(perpAngle) * len, y + Math.sin(perpAngle) * len);
@@ -1208,7 +1232,7 @@
                 // Cloud hiding the sun
                 ctx.fillStyle = p.sec_bg;
                 ctx.beginPath();
-                ctx.ellipse(skyX + 30, skyY - 50, 35, 25, 0, 0, Math.PI * 2);
+                ctx.ellipse(skyX + skyR * 0.34, skyY - skyR * 0.56, skyR * 0.42, skyR * 0.30, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = p.sec_bdr;
                 ctx.lineWidth = 1;
@@ -1216,33 +1240,37 @@
 
                 // Label "sky"
                 ctx.fillStyle = p.label;
-                ctx.font = '13px Segoe UI';
+                ctx.font = Math.max(15, Math.round(15 * k)) + 'px Segoe UI';
                 ctx.textAlign = 'center';
-                ctx.fillText(T[currentLang].navOvercast, skyX, H - 10);
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(T[currentLang].navOvercast, skyX, H - 6);
 
                 // RIGHT: Crystal with refracted rays
-                const crystalX = 420 * k, crystalY = H / 2;
+                const crystalX = W - Math.max(skyR * 0.9, 70 * k);
+                const crystalY = skyY;
+                const cw = Math.max(14, 20 * k), ch = Math.max(20, 30 * k);
 
                 // Crystal shape (diamond)
                 ctx.fillStyle = p.beam_dim;
                 ctx.strokeStyle = p.accent;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(crystalX - 20, crystalY);
-                ctx.lineTo(crystalX, crystalY - 30);
-                ctx.lineTo(crystalX + 20, crystalY);
-                ctx.lineTo(crystalX, crystalY + 30);
+                ctx.moveTo(crystalX - cw, crystalY);
+                ctx.lineTo(crystalX, crystalY - ch);
+                ctx.lineTo(crystalX + cw, crystalY);
+                ctx.lineTo(crystalX, crystalY + ch);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
 
                 // Two refracted rays (dots) emerging from crystal
                 ctx.fillStyle = p.beam_bright;
+                const rayDx = cw * 1.25, rayDy = ch * 1.3;
                 ctx.beginPath();
-                ctx.arc(crystalX - 25, crystalY - 40, 4, 0, Math.PI * 2);
+                ctx.arc(crystalX - rayDx, crystalY - rayDy, Math.max(3, 4 * k), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.beginPath();
-                ctx.arc(crystalX - 25, crystalY + 40, 4, 0, Math.PI * 2);
+                ctx.arc(crystalX - rayDx, crystalY + rayDy, Math.max(3, 4 * k), 0, Math.PI * 2);
                 ctx.fill();
 
                 // Lines from crystal to rays
@@ -1250,28 +1278,35 @@
                 ctx.lineWidth = 1;
                 ctx.setLineDash([3, 3]);
                 ctx.beginPath();
-                ctx.moveTo(crystalX, crystalY - 15);
-                ctx.lineTo(crystalX - 20, crystalY - 40);
+                ctx.moveTo(crystalX, crystalY - ch / 2);
+                ctx.lineTo(crystalX - rayDx, crystalY - rayDy);
                 ctx.stroke();
                 ctx.beginPath();
-                ctx.moveTo(crystalX, crystalY + 15);
-                ctx.lineTo(crystalX - 20, crystalY + 40);
+                ctx.moveTo(crystalX, crystalY + ch / 2);
+                ctx.lineTo(crystalX - rayDx, crystalY + rayDy);
                 ctx.stroke();
                 ctx.setLineDash([]);
 
                 // Labels
-                ctx.font = '13px Segoe UI';
+                const lf = Math.max(15, Math.round(15 * k));
+                ctx.font = lf + 'px Segoe UI';
                 ctx.fillStyle = p.label;
                 ctx.textAlign = 'center';
-                ctx.fillText(T[currentLang].navCrystal, crystalX, H - 10);
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(T[currentLang].navCrystal, crystalX, H - 6);
 
                 // two centered lines above the crystal — canvas fillText has no \n,
-                // and a left-anchored label overflowed the right edge on phones
-                ctx.font = '13px Segoe UI';
-                ctx.fillStyle = p.label;
-                ctx.textAlign = 'center';
-                ctx.fillText(T[currentLang].navEqual1, crystalX, 18);
-                ctx.fillText(T[currentLang].navEqual2, crystalX, 34);
+                // and a left-anchored label overflowed the right edge on phones.
+                // Pinned to the top of the box so they clear the crystal at any size.
+                ctx.textBaseline = 'top';
+                const clampX = txt => {
+                    const half = ctx.measureText(txt).width / 2 + 3;
+                    return Math.min(Math.max(crystalX, half), W - half);
+                };
+                const e1 = T[currentLang].navEqual1, e2 = T[currentLang].navEqual2;
+                ctx.fillText(e1, clampX(e1), 4);
+                ctx.fillText(e2, clampX(e2), 4 + lf * 1.2);
+                ctx.textBaseline = 'alphabetic';
             }
 
             draw();
