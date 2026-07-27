@@ -12,13 +12,13 @@
             --sec-bg:   #f8f9fa;
             --sec-bdr:  #dee2e6;
             --glow:     none;
-            --accent:   #3498db;
+            --accent:   #1a5fb4;
             --btn-bg:   #2c3e50;
             --btn-txt:  #ffffff;
             --tbl-head: #e9ecef;
             --tbl-alt:  #eef2f7;
             --canv-bg:  #eef2f7;
-            --note:     #6c757d;
+            --note:     #666e77;
         }
         body.dark {
             --bg:       #0b0f19;
@@ -118,7 +118,8 @@
         /* ── Links panel ── */
         .links-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            /* min() or a 280px track is forced on a 320px screen */
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
             gap: 14px;
         }
         .link-card {
@@ -171,8 +172,8 @@
         footer a:hover { text-decoration: underline; }
 
         @media (max-width: 640px) {
-            .controls-grid { grid-template-columns: 1fr; }
-            .canvas-container { border-width: 1px; }
+            body { padding: 12px; }
+            .section { padding: 16px 14px; }
         }
     </style>
 </head>
@@ -199,6 +200,7 @@
 </div>
 
 <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
     <a id="footerLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank"></a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
@@ -219,6 +221,7 @@ const T = {
         langBtn: '🌐 English',
         linksTitle: 'משאבים מומלצים',
         footer: 'הבט נא השמיימה — גדי איידלהייט',
+        attrText: 'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
         links: [
             {
                 title: 'in-the-sky.org Sky Map',
@@ -267,6 +270,7 @@ const T = {
         langBtn: '🌐 עברית',
         linksTitle: 'Recommended Resources',
         footer: 'Look Toward Heaven — Gadi Eidelheit',
+        attrText: 'From the book "Look Toward Heaven" by Gadi Eidelheit',
         links: [
             {
                 title: 'in-the-sky.org Sky Map',
@@ -327,6 +331,7 @@ function applyLang(lang) {
     document.getElementById('mainSubtitle').textContent = t.subtitle;
     document.getElementById('linksTitle').textContent = t.linksTitle;
     document.getElementById('footerLink').textContent = t.footer;
+    document.getElementById('attrText').textContent = t.attrText;
 
     // Render links grid
     const grid = document.getElementById('linksGrid');
