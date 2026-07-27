@@ -586,6 +586,19 @@ function lighten(hex, amt) {
     return `rgb(${Math.min(255,(n>>16)+amt)},${Math.min(255,((n>>8)&0xff)+amt)},${Math.min(255,(n&0xff)+amt)})`;
 }
 
+/* AU label for one orbit. It sits just above its own orbit at 12 o'clock, so
+   the four labels are separated by the radius gaps (≥22 px even at 360 px) —
+   on the old shared centre-line they ran into each other and the outermost was
+   clipped by the canvas edge. Skipped while that orbit's planet passes under it. */
+function drawAuLabel(ctx, cx, cy, r, txt, k, planetAngle) {
+    let d = (planetAngle + Math.PI / 2) % (Math.PI * 2);
+    if (d < 0) d += Math.PI * 2;
+    if (d < 0.42 || d > Math.PI * 2 - 0.42) return;   // planet is at the label
+    ctx.font = '16px Segoe UI';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(txt, cx, Math.max(17, cy - r - 4 * k));
+}
+
 function drawPlanet(ctx, x, y, pl, angle, name, k) {
     const rad = pl.r * k;   // pl.r is a design-space (700px canvas) constant; scale by k=W/700
     if (pl.ring) {
@@ -627,13 +640,12 @@ function drawPlanet(ctx, x, y, pl, angle, name, k) {
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
 
-        INNER.forEach(pl => {
+        INNER.forEach((pl, i) => {
             const r = pl.au * SCALE;
             ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI*2);
             ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
-            ctx.font = '16px Segoe UI'; ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
-            ctx.fillText(`${pl.au.toFixed(2)} AU`, CX + r + 5*k, CY);
+            ctx.fillStyle = p.auTxt;
+            drawAuLabel(ctx, CX, CY, r, `${pl.au.toFixed(2)} AU`, k, angles[i]);
         });
 
         drawSun(ctx, CX, CY, 22*k);
@@ -693,13 +705,12 @@ function drawPlanet(ctx, x, y, pl, angle, name, k) {
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
 
-        OUTER.forEach(pl => {
+        OUTER.forEach((pl, i) => {
             const r = orbitR(pl.au);
             ctx.beginPath(); ctx.arc(CX, CY, r, 0, Math.PI*2);
             ctx.strokeStyle = p.orbit; ctx.lineWidth = 1; ctx.stroke();
-            ctx.font = '16px Segoe UI'; ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle'; ctx.fillStyle = p.auTxt;
-            ctx.fillText(`${pl.au.toFixed(1)} AU`, CX + r + 5*k, CY);
+            ctx.fillStyle = p.auTxt;
+            drawAuLabel(ctx, CX, CY, r, `${pl.au.toFixed(1)} AU`, k, angles[i]);
         });
 
         drawSun(ctx, CX, CY, 14*k);
