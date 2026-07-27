@@ -155,7 +155,17 @@
             background-color: var(--bg-color);
             transition: background-color 0.3s;
         }
-        canvas { max-height: 70vh; max-width: 70vw; } 
+        /* width:100% + height:auto is what makes fitCanvasDPR's adaptive sizing
+           work. Without it the canvas had no CSS width, so writing c.width from
+           clientWidth shrank the element, which shrank clientWidth on the next
+           re-fit — a ratchet that parked it at a fixed 306px at every viewport
+           size, desktop included. */
+        .canvas-container { padding: 12px; }
+        /* aspect-ratio keeps it square while max-width (not max-height) does the
+           capping — clamping the height instead left the element 1146x720 while
+           the backing store stayed square, which squashed the drawing. */
+        canvas { width: 100%; max-width: min(100%, 72vh); aspect-ratio: 1 / 1;
+                 height: auto; display: block; margin: 0 auto; }
         
         .legend {
             position: absolute;
@@ -178,7 +188,7 @@
             .sidebar, .sidebar * { box-sizing: border-box; }
             .sidebar { width: 100%; box-shadow: none; padding: 16px; }
             .canvas-container { width: 100%; min-height: 64vw; padding: 8px 0; }
-            canvas { max-width: 94vw; max-height: 94vw; }
+            canvas { max-width: 100%; }
             .legend { bottom: 12px; left: 12px; padding: 10px; }
             [dir="rtl"] .legend { left: auto; right: 12px; }
         }
@@ -310,6 +320,10 @@
                     <span id="ui_res_yield">Explosive Yield:</span>
                     <span id="resYield" class="result-value yield-value">0 MT</span>
                 </div>
+                <div class="result-row" id="rowReal" style="display:none;">
+                    <span id="ui_res_real">Measured crater:</span>
+                    <span id="resReal" class="result-value">–</span>
+                </div>
             </div>
 
             <button id="btnExport" class="export-btn">Export Canvas as PNG</button>
@@ -328,6 +342,8 @@
     <div class="info-section">
         <div class="info-content lang-en">
             <h2>The Science of Impact Craters</h2>
+            <p><em>About the presets:</em> each one uses a published estimate of the impactor that made a real crater, and the "measured crater" row shows what that crater actually spans. The two rarely match exactly — a scaling law is good to a few tens of percent, and the impactor's own size is itself inferred from the crater. Treat the agreement, not the digits, as the result.</p>
+
             <p>For typical impacts, the resulting crater is usually <span class="highlight">10 to 20 times larger in diameter</span> than the object that created it. For example, a rocky asteroid measuring 1 kilometer across will generally excavate a lunar crater between 10 and 20 kilometers wide. Craters are formed by explosive shockwaves rather than an object simply "punching a hole" into the ground. The immense kinetic energy dictates the final size.</p>
 
             <h3>Crater Scaling Laws (Pi-group)</h3>
@@ -338,7 +354,7 @@
             </div>
 
             <ul>
-                <li><code>D<sub>tc</sub></code> <strong>(Transient Crater):</strong> The initial crater diameter. Gravity causes steep walls to slump inward, widening the final rim by an additional ~20%.</li>
+                <li><code>D<sub>tc</sub></code> <strong>(Transient Crater):</strong> The initial crater diameter. Gravity then collapses the steep walls inward. For a <em>simple</em> bowl that widens the rim by about 25%; past the simple-to-complex transition (3.2 km on Earth, ~18.7 km on the Moon) the collapse runs away and the rim ends up far wider — Chicxulub's transient bowl of ~75 km became a ~180 km ring.</li>
                 <li><code>d</code> & <code>v</code> <strong>(Diameter & Velocity):</strong> The size (m) and speed (m/s) of the incoming asteroid.</li>
                 <li><code>g</code> <strong>(Surface Gravity):</strong> The gravitational pull of the target body. Earth's gravity (9.81 m/s&sup2;) is six times stronger than the Moon's (1.62 m/s&sup2;). Higher gravity actively fights the blast, resulting in smaller craters for the exact same impactor.</li>
                 <li><code>&rho;<sub>i</sub> / &rho;<sub>t</sub></code> <strong>(Density Ratio):</strong> The density of the impactor compared to the target crust. Iron asteroids (&sim;8000 kg/m&sup3;) punch much harder than icy comets (&sim;1000 kg/m&sup3;).</li>
@@ -356,6 +372,8 @@
 
         <div class="info-content lang-he">
             <h2>המדע שמאחורי מכתשי פגיעה</h2>
+            <p><em>על האירועים המוכנים מראש:</em> כל אחד מהם משתמש בהערכה מפורסמת של הגוף שיצר מכתש אמיתי, והשורה "המכתש במציאות" מראה את הקוטר הנמדד של אותו מכתש. השניים כמעט אף פעם לא זהים — חוק קנה מידה מדויק עד כמה עשרות אחוזים, וגם גודל הפוגע עצמו הוא הערכה שנגזרה מהמכתש. ההתאמה הכללית היא התוצאה, לא הספרות.</p>
+
             <p>עבור פגיעות אופייניות, המכתש שנוצר הוא בדרך כלל <span class="highlight">גדול פי 10 עד 20 בקוטרו</span> מהעצם שיצר אותו. לדוגמה, אסטרואיד סלעי בקוטר של קילומטר אחד יחפור מכתש ברוחב של 10 עד 20 קילומטרים. מכתשים נוצרים על ידי גלי הדף נפיצים ולא על ידי עצם שפשוט "מנקב חור" באדמה. האנרגיה הקינטית העצומה היא זו שמכתיבה את הגודל הסופי.</p>
 
             <h3>חוקי קנה מידה (Pi-group)</h3>
@@ -366,7 +384,7 @@
             </div>
 
             <ul>
-                <li><code dir="ltr">D<sub>tc</sub></code> <strong>(מכתש זמני):</strong> קוטר המכתש הראשוני. כוח המשיכה גורם לקירות לקרוס פנימה, מה שמרחיב את השפה הסופית בכ-20%.</li>
+                <li><code dir="ltr">D<sub>tc</sub></code> <strong>(מכתש זמני):</strong> קוטר המכתש הראשוני. כוח המשיכה מפיל את הקירות התלולים פנימה: במכתש <em>פשוט</em> זה מרחיב את השפה בכ-25%, אך מעבר לסף המעבר לפשוט־מורכב (3.2 ק"מ בכדור הארץ, כ-18.7 ק"מ בירח) הקריסה גדולה בהרבה — הקערה הזמנית של צ'יקשולוב, כ-75 ק"מ, הפכה לטבעת של כ-180 ק"מ.</li>
                 <li><code dir="ltr">d</code> ו- <code dir="ltr">v</code> <strong>(קוטר ומהירות):</strong> הגודל (במטרים) והמהירות (מטר/שנייה) של האסטרואיד הפוגע.</li>
                 <li><code dir="ltr">g</code> <strong>(כוח משיכה):</strong> המשיכה הכבידתית של גוף המטרה. כוח המשיכה של כדור הארץ (9.81) חזק פי שישה מזה של הירח (1.62). כוח משיכה חזק יותר נאבק בהדף הפיצוץ, וכתוצאה מכך נוצרים מכתשים קטנים יותר עבור אותו פוגע בדיוק.</li>
                 <li><code dir="ltr">&rho;<sub>i</sub> / &rho;<sub>t</sub></code> <strong>(יחס צפיפות):</strong> צפיפות הפוגע בהשוואה לקרום המטרה. אסטרואידים מברזל יוצרים פגיעה חזקה בהרבה משביטי קרח קלים.</li>
@@ -440,18 +458,42 @@
         let viewMode = 'top'; // 'top' or 'side'
 
         // Data Physics
+        // Dc = the simple-to-complex transition diameter of the target: 3.2 km on
+        // Earth, ~18.7 km on the Moon (Collins, Melosh & Marcus 2005).
         const BODIES = {
-            'moon': { g: 1.62, rho: 2800 },
-            'earth': { g: 9.81, rho: 2700 }
+            'moon': { g: 1.62, rho: 2800, Dc: 18.7 },
+            'earth': { g: 9.81, rho: 2700, Dc: 3.2 }
         };
+
+        /* Transient -> final rim diameter.
+
+           The old rule was a flat final = 1.20 x transient. That is the simple-
+           crater rule, and this page draws a central peak above 15 km — i.e. it
+           already knows those craters are complex, where the collapse is far
+           bigger than 20%. It made Chicxulub 89.6 km against a real ~180, and
+           Tycho 98.9 against 86.
+
+           Collins, Melosh & Marcus (2005):
+              simple   D_fr = 1.25 * D_tc
+              complex  D_fr = 1.17 * D_tc^1.13 / Dc^0.13
+           The published pair is discontinuous where it switches (the complex
+           branch is ~1.7 km *below* the simple one at the Moon's transition), so
+           taking the larger of the two keeps the readout monotone as the slider
+           moves. All four presets sit far from that band, so none of them is
+           affected by the choice. */
+        function finalDiameter(d_tc_km, Dc_km) {
+            return Math.max(1.25 * d_tc_km, 1.17 * Math.pow(d_tc_km, 1.13) / Math.pow(Dc_km, 0.13));
+        }
         const JOULES_PER_MEGATON = 4.184e15;
 
         // Presets Logic
+        // `real` = the measured rim diameter of the actual crater, so the model
+        // can be compared against the thing it is named after.
         const IMPACT_PRESETS = {
-            'tycho': { body: 'moon', mat: '3000', d: 8.5, v: 18, a: 45 },
-            'copernicus': { body: 'moon', mat: '3000', d: 10, v: 16, a: 45 },
-            'chicxulub': { body: 'earth', mat: '3000', d: 10.6, v: 20, a: 60 },
-            'barringer': { body: 'earth', mat: '8000', d: 0.05, v: 12, a: 45 }
+            'tycho': { body: 'moon', mat: '3000', d: 8.5, v: 18, a: 45, real: 86 },
+            'copernicus': { body: 'moon', mat: '3000', d: 10, v: 16, a: 45, real: 93 },
+            'chicxulub': { body: 'earth', mat: '3000', d: 10.6, v: 20, a: 60, real: 180 },
+            'barringer': { body: 'earth', mat: '8000', d: 0.05, v: 12, a: 45, real: 1.19 }
         };
 
         // Translations Dictionary
@@ -466,6 +508,7 @@
                 ui_diameter: 'Diameter:', ui_velocity: 'Velocity:', ui_angle: 'Angle:',
                 ui_results_title: 'Calculated Dimensions', ui_res_transient: 'Transient Crater:',
                 ui_res_final: 'Final Rim Diameter:', ui_res_yield: 'Explosive Yield:',
+                ui_res_real: 'Measured crater:',
                 btnExport: 'Export Canvas as PNG', leg_impactor: 'Impactor',
                 leg_transient: 'Transient Crater', leg_final: 'Final Crater',
                 scale_text: 'Scale', final_rim_text: 'Final Rim',
@@ -481,6 +524,7 @@
                 ui_diameter: 'קוטר:', ui_velocity: 'מהירות:', ui_angle: 'זווית:',
                 ui_results_title: 'מידות מחושבות', ui_res_transient: 'מכתש זמני:',
                 ui_res_final: 'קוטר שפה סופי:', ui_res_yield: 'עוצמת פיצוץ:',
+                ui_res_real: 'המכתש במציאות:',
                 btnExport: 'ייצא תמונה כ-PNG', leg_impactor: 'פוגע',
                 leg_transient: 'מכתש זמני', leg_final: 'שפת מכתש',
                 scale_text: 'קנה מידה', final_rim_text: 'שפה סופית',
@@ -577,12 +621,23 @@
 
             const d_tc_m = 1.161 * density_ratio * d_comp * v_comp * g_comp * angle_comp;
             const d_tc_km = d_tc_m / 1000;
-            const d_final_km = d_tc_km * 1.20;
+            const d_final_km = finalDiameter(d_tc_km, targetBody.Dc);
 
             // Update DOM
             resTransient.textContent = d_tc_km.toFixed(1) + " km";
             resFinal.textContent = d_final_km.toFixed(1) + " km";
             resYield.textContent = formatter.format(yield_mt) + " MT";
+
+            // Presets name a real crater — show what it actually measures, so the
+            // scaling law can be judged rather than taken on trust.
+            const preset = IMPACT_PRESETS[inpPresets.value];
+            const rowReal = document.getElementById('rowReal');
+            if (preset && preset.real) {
+                rowReal.style.display = '';
+                document.getElementById('resReal').textContent = preset.real + " km";
+            } else {
+                rowReal.style.display = 'none';
+            }
 
             if (viewMode === 'top') {
                 drawTopDown(d_km, d_tc_km, d_final_km);
@@ -664,7 +719,7 @@
             ctx.strokeStyle = c.finalBorder; ctx.lineWidth = 4; ctx.stroke();
             
             // Central Peak (If complex crater)
-            const isComplex = (inpBody.value === 'moon' && final_km > 15) || (inpBody.value === 'earth' && final_km > 3);
+            const isComplex = final_km > BODIES[inpBody.value].Dc;   // same transition the scaling uses
             if(isComplex) {
                 ctx.beginPath();
                 ctx.moveTo(centerX - (r_final * 0.15), surfaceY + depth_final - 2);
