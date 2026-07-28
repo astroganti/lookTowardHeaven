@@ -89,11 +89,11 @@ footer a{color:var(--accent);}
 }
 </style>
 </head>
-<body>
+<body class="dark">
 <header>
     <h1 id="ttl">תנועת הירח במהלך החודש</h1>
     <p class="subtitle" id="sub">הירח עובר את כל מזלות גלגל המזלות בחודש אחד — בדיוק כפי שהשמש עושה בשנה שלמה</p>
-    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
     &nbsp;
     <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
 </header>
@@ -126,12 +126,12 @@ footer a{color:var(--accent);}
     <div id="cmp">
         <div class="cmp-title" id="cmp-title">השוואת מהירויות — מאז תחילת הסימולציה</div>
         <div class="cmp-row">
-            <span class="cmp-lbl dot-sun" style="width:auto;" id="cmp-sun-lbl">שמש</span>
+            <span class="dot-sun"></span><span class="cmp-lbl" id="cmp-sun-lbl">שמש</span>
             <div class="cmp-track"><div class="cmp-fill sun" id="cmp-sun-fill" style="width:0%"></div></div>
             <span class="cmp-val" id="cmp-sun-val">0.0 מסלולים</span>
         </div>
         <div class="cmp-row">
-            <span class="cmp-lbl" id="cmp-moon-lbl">ירח</span>
+            <span class="dot-moon"></span><span class="cmp-lbl" id="cmp-moon-lbl">ירח</span>
             <div class="cmp-track"><div class="cmp-fill moon" id="cmp-moon-fill" style="width:0%"></div></div>
             <span class="cmp-val" id="cmp-moon-val">0.0 מסלולים</span>
         </div>
@@ -199,6 +199,10 @@ const ZODIAC = [
 ];
 
 async function loadZodiacNames() {
+    // The inlined names below are the CSV's. Over http the CSV stays the live
+    // source; from file:// the fetch is CORS-blocked and the browser logs a red
+    // console error before any catch runs, so do not ask.
+    if (location.protocol === 'file:') return;
     try {
         const r = await fetch('../../09_constellations/constellations-heb.csv');
         const txt = await r.text();
