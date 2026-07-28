@@ -93,3 +93,21 @@ Open in browser: `crater_size_sim.html`
   of the shorter canvas side, because a fixed 160px was half the width of a
   322px phone canvas.
 
+## `image_point_recorder_v3.html` — authoring tool, not a reader page
+
+Load an image, click points on it, and export `id,x,y,value` as CSV — the exact
+schema of `moon_features.csv`, which is how that file was made. Scroll to zoom,
+drag to pan, click to record; the table on the right is editable and the CSV can
+be re-imported to continue a session.
+
+**Deliberately English-only, with no theme or language toggle.** It is not a
+reader-facing page and should not be swept into the bilingual/dark-mode
+conventions.
+
+It used to be a bare fragment — no doctype, no `<html>`, no `<title>` — whose CSS
+referenced sixteen custom properties (`--color-background-primary`,
+`--font-sans`, `--border-radius-md` …) that it never defined, inherited from a
+host design system. Opened on its own it ran in quirks mode and rendered
+unstyled. It now carries its own document skeleton and a local palette defining
+exactly those names; keep the two in step if the markup gains new variables.
+
