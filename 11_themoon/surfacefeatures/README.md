@@ -81,3 +81,15 @@ Open in browser: `crater_size_sim.html`
   the repo; it used to be a `data-theme` attribute with the dark values in
   `:root`.
 
+### Things worth knowing before editing `moon_features_game.html`
+
+- **The feature list is embedded as well as fetched.** Over http the CSV
+  (`moon_features.csv`) is the live source; from `file://` the fetch is
+  CORS-blocked and the browser logs a red console error *before* any catch can
+  run, so the page checks `location.protocol` and goes straight to the embedded
+  copy. Keep the two in sync when the CSV changes.
+- The zoom inset already relocates to the corner diagonally opposite the target,
+  so it never covers the feature being asked about; its size is capped at a third
+  of the shorter canvas side, because a fixed 160px was half the width of a
+  322px phone canvas.
+
