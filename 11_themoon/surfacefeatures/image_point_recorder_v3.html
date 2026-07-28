@@ -34,6 +34,12 @@ body { margin: 0 auto; padding: 0 1rem; max-width: 1100px;
        background: var(--color-background-primary); color: var(--color-text-primary);
        font-family: var(--font-sans); }
 canvas { max-width: 100%; }
+/* Two columns are useless on a phone for a tool you drive by clicking precise
+   points, and the points table was overhanging the viewport there. Stack them. */
+@media (max-width: 760px) {
+  #layout { grid-template-columns: 1fr !important; }
+  #layout table { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -73,7 +79,7 @@ tr:hover td{background:var(--color-background-secondary);}
 </div>
 
 <!-- Main layout: image left, table right -->
-<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;">
+<div id="layout" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;">
 
   <!-- Image panel -->
   <div>
