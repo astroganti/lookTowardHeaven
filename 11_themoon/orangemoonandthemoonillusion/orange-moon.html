@@ -495,15 +495,19 @@ function drawSky() {
     // ── Circular atmosphere inset (bottom-left) ──
     {
         const showZenith = document.getElementById('zenithCheck') && document.getElementById('zenithCheck').checked;
-        const Cx = 78, Cy = H - 82;
-        const Re = 26, Ra = 44;   // Earth and atmosphere radii in px
+        // The inset was pinned at fixed pixels against the 516px design; on a 324px
+        // phone canvas it took a quarter of the scene and its caption ran off the
+        // left edge. Scale it with the canvas.
+        const ik = Math.max(0.62, Math.min(1, W / 516));
+        const Re = 26 * ik, Ra = 44 * ik;   // Earth and atmosphere radii in px
+        const Cx = Ra + 14 * ik, Cy = H - (82 * ik) - (H * 0.02);
 
         ctx.save();
 
         // Semi-transparent background panel
         ctx.fillStyle = 'rgba(0,8,25,0.75)';
         ctx.beginPath();
-        ctx.rect(Cx - Ra - 10, Cy - Ra - 12, (Ra + 10) * 2, (Ra + 10) * 2 + 22);
+        ctx.rect(Cx - Ra - 10 * ik, Cy - Ra - 12 * ik, (Ra + 10 * ik) * 2, (Ra + 10 * ik) * 2 + 22 * ik);
         ctx.fill();
         ctx.strokeStyle = 'rgba(60,100,180,0.30)';
         ctx.lineWidth = 1;
@@ -574,10 +578,17 @@ function drawSky() {
         }
 
         // Caption
-        ctx.fillStyle = 'rgba(160,185,230,0.70)';
-        ctx.font = '12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(lang === 'he' ? 'מסלול דרך האטמוספרה' : 'Path through atmosphere', Cx, Cy + Ra + 16);
+        // The caption repeats the panel heading directly above the canvas, so it is
+        // only worth the room on a wide canvas — where it also has to stay inside
+        // the left edge, since the inset lives in the corner.
+        if (W >= 420) {
+            ctx.fillStyle = 'rgba(160,185,230,0.70)';
+            ctx.font = Math.max(15, Math.round(13 * ik)) + 'px sans-serif';
+            ctx.textAlign = 'center';
+            const cap = lang === 'he' ? 'מסלול דרך האטמוספרה' : 'Path through atmosphere';
+            const half = ctx.measureText(cap).width / 2 + 3;
+            ctx.fillText(cap, Math.min(Math.max(Cx, half), W - half), Cy + Ra + 18 * ik);
+        }
 
         ctx.restore();
     }
