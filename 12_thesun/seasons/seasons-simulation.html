@@ -468,14 +468,15 @@
             <div class="en">
                 <p>Earth's seasons are caused by the <strong>23.44° tilt of its rotational axis</strong> relative to its orbital plane around the Sun. This tilt is the key to understanding seasonal variations in temperature and daylight.</p>
 
-                <p><strong>Orbital View (left):</strong> Shows Earth's position in its annual orbit with its axial tilt illustrated. The Northern Hemisphere tilts toward the Sun during summer (June solstice) and away during winter (December solstice). During equinoxes (March and September), Earth's axis is perpendicular to the Sun's rays.</p>
+                <p><strong>The orbital view:</strong> Shows Earth's position in its annual orbit with its axial tilt illustrated. The Northern Hemisphere tilts toward the Sun during summer (June solstice) and away during winter (December solstice). During equinoxes (March and September), Earth's axis is perpendicular to the Sun's rays.</p>
 
-                <p><strong>Observer's View (right):</strong> Demonstrates how the Sun's altitude angle changes throughout the year at a specific latitude. A higher noon sun means more direct rays, greater intensity, and longer days—the definition of summer. A lower sun means weaker rays, shorter days—the definition of winter.</p>
+                <p><strong>The observer's view:</strong> Demonstrates how the Sun's altitude angle changes throughout the year at a specific latitude. A higher noon sun means more direct rays, greater intensity, and longer days—the definition of summer. A lower sun means weaker rays, shorter days—the definition of winter.</p>
 
-                <p><strong>Three Critical Points:</strong></p>
+                <p><strong>Four Critical Points:</strong></p>
                 <ul style="margin: 1rem 0 1rem 2rem;">
                     <li><strong>Spring Equinox (March 20):</strong> Sun directly above the equator; equal day/night everywhere</li>
                     <li><strong>Summer Solstice (June 20-21):</strong> Northern Hemisphere tilts toward the Sun; longest day in the north</li>
+                    <li><strong>Autumn Equinox (September 22-23):</strong> Sun back over the equator; equal day/night again, on the way into the northern winter</li>
                     <li><strong>Winter Solstice (December 21-22):</strong> Northern Hemisphere tilts away; shortest day in the north</li>
                 </ul>
             </div>
@@ -483,14 +484,15 @@
             <div class="he">
                 <p><strong>23.44°</strong> של כדור הארץ סביב ציר הסיבוב שלו ביחס למישור המסלול שלו סביב השמש הוא הגורם לעונות. הנטיה הזו היא המפתח להבנת השינויים העונתיים בטמפרטורה ובכמות אור השמש.</p>
 
-                <p><strong>תצפית מסלולית (שמאל):</strong> מציגה את מיקום כדור הארץ בתנועתו השנתית סביב השמש עם הנטיה של ציר הסיבוב מודגמת. ההמיספירה הצפונית נוטה לעבר השמש בקיץ (יום הקיץ) ורחוקה ממנה בחורף (יום החורף). במהלך יום השוויון, ציר כדור הארץ מאונך לקרני השמש.</p>
+                <p><strong>התצפית המסלולית:</strong> מציגה את מיקום כדור הארץ בתנועתו השנתית סביב השמש עם הנטיה של ציר הסיבוב מודגמת. ההמיספירה הצפונית נוטה לעבר השמש בקיץ (יום הקיץ) ורחוקה ממנה בחורף (יום החורף). במהלך יום השוויון, ציר כדור הארץ מאונך לקרני השמש.</p>
 
-                <p><strong>תצפית המתבונן (ימין):</strong> מדגימה כיצד זווית הגובה של השמש משתנה לאורך השנה בקו רוחב מסוים. שמש גבוהה יותר בצהריים פירושה קרניים ישירות יותר, עוצמה גבוהה יותר וימים ארוכים יותר - זה הקיץ. שמש נמוכה יותר פירושה קרניים חלשות יותר, ימים קצרים יותר - זה החורף.</p>
+                <p><strong>תצפית המתבונן:</strong> מדגימה כיצד זווית הגובה של השמש משתנה לאורך השנה בקו רוחב מסוים. שמש גבוהה יותר בצהריים פירושה קרניים ישירות יותר, עוצמה גבוהה יותר וימים ארוכים יותר - זה הקיץ. שמש נמוכה יותר פירושה קרניים חלשות יותר, ימים קצרים יותר - זה החורף.</p>
 
-                <p><strong>שלוש נקודות קריטיות:</strong></p>
+                <p><strong>ארבע נקודות קריטיות:</strong></p>
                 <ul style="margin: 1rem 0 1rem 2rem;">
                     <li><strong>יום השוויון של האביב (20 במרץ):</strong> השמש ישירות מעל קו המשווה; יום ולילה שווים בכל מקום</li>
                     <li><strong>יום הקיץ (20-21 ביוני):</strong> ההמיספירה הצפונית נוטה לעבר השמש; הימים הארוכים ביותר בצפון</li>
+                    <li><strong>יום השוויון של הסתיו (22-23 בספטמבר):</strong> השמש חוזרת אל מעל קו המשווה; יום ולילה שווים שוב, בדרך אל חורף הצפון</li>
                     <li><strong>יום החורף (21-22 בדצמבר):</strong> ההמיספירה הצפונית רחוקה מהשמש; הימים הקצרים ביותר בצפון</li>
                 </ul>
             </div>
@@ -725,11 +727,14 @@
             ctx.textAlign = 'center';
             ctx.fillText(document.body.classList.contains('he') ? 'שמש' : 'Sun', cx, cy + 32);
 
-            // ── Three key orbital positions ────────────────────────────────
+            // ── The four cardinal points of the orbit ──────────────────────
+            // The autumn equinox used to be missing, leaving a seasons page that
+            // showed three of the four turning points of the year.
             const phases = [
-                { day: 355, angle: Math.PI,       enLabel: 'Winter Solstice', heLabel: 'תקופת החורף', date: 'Dec 21', color: '#3b82f6' },
-                { day: 79,  angle: -Math.PI / 2,  enLabel: 'Spring Equinox',  heLabel: 'שוויון האביב', date: 'Mar 20', color: '#22c55e' },
-                { day: 172, angle: 0,              enLabel: 'Summer Solstice', heLabel: 'תקופת הקיץ',  date: 'Jun 21', color: '#eab308' },
+                { day: 355, angle: Math.PI,       dec: -ECLIPTIC_TILT, enLabel: 'Winter Solstice', heLabel: 'תקופת החורף',  date: 'Dec 21', color: '#3b82f6' },
+                { day: 79,  angle: -Math.PI / 2,  dec: 0,              enLabel: 'Spring Equinox',  heLabel: 'שוויון האביב',  date: 'Mar 20', color: '#22c55e' },
+                { day: 172, angle: 0,             dec:  ECLIPTIC_TILT, enLabel: 'Summer Solstice', heLabel: 'תקופת הקיץ',   date: 'Jun 21', color: '#eab308' },
+                { day: 266, angle: Math.PI / 2,   dec: 0,              enLabel: 'Autumn Equinox',  heLabel: 'שוויון הסתיו', date: 'Sep 22', color: '#f97316' },
             ];
 
             phases.forEach(phase => {
@@ -830,7 +835,12 @@
                 // ── Labels ──
                 const isHe = document.body.classList.contains('he');
                 const mainLabel = isHe ? phase.heLabel : phase.enLabel;
-                const decl = calculateSolarDeclination(phase.day);
+                // The declination model is a sine approximation whose zeros fall on
+                // days 82 and 265, not on the calendar equinoxes — feeding it day 79
+                // and day 266 gave the two equinoxes noon altitudes 1.4 deg apart
+                // when the whole point is that they are equal (90 - |lat|). Each
+                // cardinal point carries its defining declination instead.
+                const decl = phase.dec !== undefined ? phase.dec : calculateSolarDeclination(phase.day);
                 const alt  = calculateNoonAltitude(currentLatitude, decl);
 
                 let lbx = ex, lby = ey;
