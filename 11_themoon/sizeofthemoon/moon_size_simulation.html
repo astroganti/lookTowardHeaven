@@ -612,11 +612,11 @@
             // The scene was drawn with a fixed 60px margin and fixed 12-14px labels
             // against a ~400px design. On a 294px phone canvas that left a small
             // ellipse ringed by six overlapping captions. The margin now scales, and
-            // below 420px the axis/average captions are dropped — their numbers are
+            // below 360px the axis/average captions are dropped — their numbers are
             // in the text panel underneath — leaving perigee and apogee, which are
             // the point of the picture.
             const k = LW / 400;
-            const compact = LW < 420;
+            const compact = LW < 360;
             const scale = (LW / 2 - Math.max(22, 60 * k)) / SEMI_MAJOR_AXIS;
             const lblFont = w => Math.max(15, Math.round(w * k)) + 'px sans-serif';
             // perigee/apogee sit on the canvas edges, so their captions have to be
@@ -644,12 +644,16 @@
             if (!compact) {
             ctx.font = 'bold ' + lblFont(13);
             ctx.fillStyle = isDark ? '#ff6b6b' : '#d32f2f';
-            ctx.textAlign = currentLanguage === 'he' ? 'right' : 'center';
+            // centred on the axis end and clamped inside — anchored at the end it
+            // ran off the canvas, since the axis reaches almost to the edge
+            ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             const majorLabel = currentLanguage === 'he' ? 'ציר גדול (אמיתי): ' : 'Semi-major axis (real): ';
-            ctx.fillText(majorLabel + SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'),
-                         currentLanguage === 'he' ? centerX - SEMI_MAJOR_AXIS * scale - 30 : centerX + SEMI_MAJOR_AXIS * scale + 30,
-                         centerY - 15);
+            const majorTxt = majorLabel + SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km');
+            // Top corner, not at the axis end: the major axis reaches almost to the
+            // canvas edge, so a label anchored there either ran off it or landed on
+            // the apogee caption. The red ink ties it to the red line.
+            ctx.fillText(majorTxt, clampX(majorTxt)(currentLanguage === 'he' ? 8 : LW - 8), 8);
 
             // Alongside the vertical axis, not above the ellipse: up there it landed
             // on the two "average distance" lines drawn at the top marker.
