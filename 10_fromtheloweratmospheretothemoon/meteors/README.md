@@ -117,11 +117,21 @@ Interactive tool to explore the factors that set a meteor's brightness and color
 **Features:**
 - Sliders for the two dominant factors — **entry speed** (11–72 km/s) and **mass/size** (0.001–1000 g, log scale) — plus a **material** selector that sets the color
 - Live apparent-magnitude readout: `M = 13.3 − 2.5·log₁₀(m_g · v³)`, calibrated so 1 g @ 59 km/s ≈ mag 0, 1 kg @ 72 km/s ≈ −8 (bolide)
-- Magnitude bar, brightness class (telescopic → bolide), comparison anchor (faint star → full Moon), and estimated diameter
+- Magnitude bar, brightness class (telescopic → bolide), comparison anchor (faint star → half Moon — the full-Moon anchor was dropped because the sliders bottom out at −8.1), and estimated diameter
 - Material→color from ablation emission lines: sodium (orange), iron (gold), magnesium (blue-green), calcium (violet), stony (warm white)
 - Animated sky: meteors rendered with trail length, head glow and color scaled to the computed brightness; travel speed scaled to entry speed
 - Secondary factors (entry angle, ablation altitude, fragmentation, body density) listed but **not** given controls, since their effect on peak brightness is minor
-- Dark/light theme, bilingual (he/en)
+- Dark/light theme, bilingual (he/en) — but the **sky canvas stays night-dark in
+  both themes**: on a pale "print" background the white-hot meteor measured 1.4:1
+  against it and the trail 1.06:1, i.e. the subject of the page was invisible
+
+**Model provenance.** The `m · v³` luminosity law with the 13.3 zero point is not a
+fitted curve — it follows from the standard assumption that luminous efficiency rises
+linearly with speed (I ∝ τ·v²·dm/dt, τ ∝ v). It was checked against Verniani's (1973)
+photographic mass–magnitude relation and agrees within 0.6 mag across the entire
+slider range: 1 g at 59 km/s gives +0.02 here vs −0.54 there; 1 mg at 20 km/s gives
++11.04 vs +11.19. The gauge endpoints (+13 … −9) contain the achievable range
+(+12.99 … −8.13) exactly.
 
 ---
 
