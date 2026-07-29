@@ -401,7 +401,7 @@
     <h3 class="exp-title" id="exp2Title">מדוע מרחק הניגוד משתנה כל כך?</h3>
     <p id="exp2Body">
       ניגוד מתרחש כל ~780 יום (הזמן שחולף בין שני ניגודים עוקבים).
-      אולם 780 הימים אינם כפולה שלמה של הקפת מאדים (686 יום),
+      אולם 780 הימים אינם כפולה שלמה של הקפת מאדים (687 יום),
       כך שכל ניגוד מתרחש בנקודה שונה לגמרי במסלולו של מאדים —
       לפעמים קרוב לפריהליון (הנקודה הקרובה ביותר לשמש) ולפעמים קרוב לאפהליון.
       <strong>ניגוד בסביבת הפריהליון</strong>, כמו זה של אוגוסט 2003, מתרחש כשמאדים נמצא בסמוך לפריהליון שלו —
@@ -473,7 +473,7 @@ const T = {
 המרחק ביניהם קטן מאוד — לפעמים פחות מ-60 מיליון ק״מ.`,
     exp2Title: 'מדוע מרחק הניגוד משתנה כל כך?',
     exp2Body: `ניגוד מתרחש כל ~780 יום (הזמן שחולף בין שני ניגודים עוקבים).
-אולם 780 הימים אינם כפולה שלמה של הקפת מאדים (686 יום),
+אולם 780 הימים אינם כפולה שלמה של הקפת מאדים (687 יום),
 כך שכל ניגוד מתרחש בנקודה שונה לגמרי במסלולו של מאדים —
 לפעמים קרוב לפריהליון (הנקודה הקרובה ביותר לשמש) ולפעמים קרוב לאפהליון.
 <strong>ניגוד בסביבת הפריהליון</strong>, כמו זה של אוגוסט 2003, מתרחש כשמאדים נמצא בסמוך לפריהליון שלו —
@@ -525,7 +525,7 @@ const T = {
     exp1Body: `Earth and Mars do not orbit the Sun in perfect circles — their orbits are ellipses.
 Mars, averaging about 1.52 AU from the Sun, swings between perihelion (1.38 AU, closest to the Sun)
 and aphelion (1.67 AU, farthest). Earth varies less (0.98–1.02 AU).
-When the two planets are on opposite sides of the Sun (superior conjunction),
+When the two planets are on opposite sides of the Sun (conjunction),
 the sum of their solar distances gives the largest possible separation — up to ~400 million km.
 When Earth passes directly between the Sun and Mars (opposition), the distance shrinks dramatically —
 sometimes below 60 million km.`,
@@ -666,7 +666,7 @@ function getDistance(jd) {
 const OPPOSITIONS_RAW = [
   // [year, month (1-based), day]
   [1950,  3, 23],
-  [1952,  5, 12],
+  [1952,  5,  1],
   [1954,  6, 24],
   [1956,  9, 10],
   [1958, 11, 16],
@@ -683,12 +683,12 @@ const OPPOSITIONS_RAW = [
   [1982,  3, 31],
   [1984,  5, 11],
   [1986,  7, 10],
-  [1988,  9, 22],
+  [1988,  9, 28],
   [1990, 11, 27],
   [1993,  1,  7],
   [1995,  2, 12],
   [1997,  3, 17],
-  [1999,  5,  1],
+  [1999,  4, 24],
   [2001,  6, 13],
   [2003,  8, 28],
   [2005, 11,  7],
@@ -713,15 +713,15 @@ const OPPOSITIONS_RAW = [
   [2046,  4, 17],
   [2048,  6,  3],
   [2050,  8, 14],
-  [2052, 10, 31],
-  [2054, 12, 21],
-  [2057,  1, 27],
-  [2059,  3,  1],
-  [2061,  4,  7],
-  [2063,  5, 21],
-  [2065,  7, 26],
-  [2067, 10, 14],
-  [2069, 12,  7],
+  [2052, 10, 28],
+  [2054, 12, 18],
+  [2057,  1, 24],
+  [2059,  2, 27],
+  [2061,  4,  2],
+  [2063,  5, 15],
+  [2065,  7, 14],
+  [2067, 10,  3],
+  [2069, 11, 30],
 ];
 
 // Build opposition objects with computed distances
@@ -835,7 +835,8 @@ function drawOrrery() {
     const stars = [[42,35],[97,80],[150,20],[210,45],[280,18],[380,55],[450,30],
                    [30,200],[470,190],[480,400],[25,420],[130,460],[400,445],
                    [350,480],[60,480],[490,470],[310,15],[440,480],[15,300]];
-    stars.forEach(([sx,sy]) => { octx.beginPath(); octx.arc(sx,sy,0.8,0,Math.PI*2); octx.fill(); });
+    const sk = lw / 500;   // positions are in design units — scale, don't clip
+    stars.forEach(([sx,sy]) => { octx.beginPath(); octx.arc(sx*sk,sy*sk,0.8,0,Math.PI*2); octx.fill(); });
   }
 
   // Draw orbit ellipse
@@ -1196,15 +1197,15 @@ function updateInfo() {
 
   // Next opposition
   const nowJD = simJD;
-  let nextOpp = OPPOSITIONS.find(o => o.minJD > nowJD);
+  let nextOpp = OPPOSITIONS.find(o => o.jd > nowJD);
   let prevOpp = null;
   for (let i = OPPOSITIONS.length - 1; i >= 0; i--) {
     if (OPPOSITIONS[i].minJD <= nowJD) { prevOpp = OPPOSITIONS[i]; break; }
   }
 
   if (nextOpp) {
-    const daysTo = nextOpp.minJD - nowJD;
-    const nextDate = jdToDate(nextOpp.minJD).toLocaleDateString(
+    const daysTo = nextOpp.jd - nowJD;
+    const nextDate = jdToDate(nextOpp.jd).toLocaleDateString(
       lang === 'he' ? 'he-IL' : 'en-US',
       { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }
     );
