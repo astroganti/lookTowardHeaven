@@ -21,8 +21,8 @@ Two views side by side:
 
 **Features:**
 - Simulation starts at the real-world current date/time
-- Speed presets: real-time, 1 day/sec, 1 Lagash year/sec, fast
-- Navigate to previous/next 1-sun windows (rare moments when only the red dwarf Dovim is in the sky)
+- Speed presets: slow day (0.1 d/s), a Lagash year in ~30 s (16 d/s), a Lagash year per second (480 d/s)
+- Navigate to previous/next 1-sun windows (rare moments when a single sun is in the sky — about half of them are Dovim)
 - Jump to the next nightfall eclipse event (moon eclipsing the last visible sun)
 - Moon eclipse indicator (🌑) when the eclipse floor activates
 - Bilingual Hebrew/English toggle
@@ -37,7 +37,20 @@ Two views side by side:
 | Trey-Patru binary center | 13.4 AU | 17,916 days |
 | Tano-Sitha binary center | 13.2 AU | 17,517 days |
 
-Initial phases are chosen so that the four coverage groups are spread across the sky (max angular gap 100°), guaranteeing at least one sun is always above the horizon through orbital mechanics alone. 1-sun windows occur ~3% of the time and are always Dovim.
+The initial phases spread the four direction groups evenly at t = 0 (largest gap
+100°), but the groups drift at different rates and the spread does not hold: by
+t = 1000 days the largest gap is already 172°, and it reaches ~220°. Sampling
+200,000 instants over 300 Lagash years gives:
+
+| suns above the horizon | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| fraction of the time | 2.1% | 3.4% | 25.0% | 38.9% | 25.0% | 3.4% | 2.1% |
+
+So orbital mechanics alone does **not** guarantee a sun in the sky — all six are
+down about 2% of the time. The page covers those moments with the moon-eclipse
+floor (it shows the highest below-horizon sun as eclipsed) to preserve the
+story's premise. 1-sun windows are Dovim only about half the time: measured over
+the same span, Dovim 51%, Onos 31%, the remaining four 18% between them.
 
 ## Reference Material
 
