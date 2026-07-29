@@ -12,10 +12,10 @@
         --sec-bg:  #f8f9fa;
         --sec-bdr: #dee2e6;
         --glow:    none;
-        --accent:  #3498db;
+        --accent:  #1a5fb4;   /* was #3498db — 2.99:1 on white; now 6.29 */
         --btn-bg:  #2c3e50;
         --btn-txt: #ffffff;
-        --note:    #6c757d;
+        --note:    #5c6470;   /* was #6c757d — 4.45:1;             now 5.98 */
         --canv-bg: #eef2f7;
     }
     body.dark {
@@ -103,9 +103,9 @@
     #speedDisplay {
         color: var(--accent);
         font-weight: bold;
-        min-width: 86px;
+        min-width: 96px;
         text-align: start;
-        font-size: 15px;
+        font-size: 1.05rem;
     }
 
     /* ── Latitude bar ── */
@@ -138,7 +138,7 @@
         border: 1.5px solid var(--accent);
         border-radius: 14px;
         padding: 5px 13px;
-        font-size: 15px;
+        font-size: 18px;
         cursor: pointer;
         transition: all .2s;
         white-space: nowrap;
@@ -1214,6 +1214,7 @@ function applyLang(lang) {
   document.documentElement.lang = t.lang;
   document.documentElement.dir  = t.dir;
 
+  document.title = t.title;
   document.getElementById('mainTitle').textContent    = t.title;
   document.getElementById('mainSubtitle').textContent = t.subtitle;
   document.getElementById('skyTitle').textContent     = t.skyTitle;
