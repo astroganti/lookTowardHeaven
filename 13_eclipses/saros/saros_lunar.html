@@ -114,7 +114,7 @@ footer a{color:var(--accent);}
     <a href="saros_solar.html" id="nav-solar">ליקויי חמה — סארוס 145 ←</a>
   </div>
   <div style="margin-top:10px;">
-    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
     &nbsp;
     <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
   </div>
@@ -182,7 +182,7 @@ footer a{color:var(--accent);}
     <p id="ex-p1">סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שים לב לאיך מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילת הסדרה הירח עובר רק בשוליים החיצוניים של חצי הצל; לאחר מכן נכנס לצל האומברלי ועד שהוא עובר ממש במרכז — ואז תהליך הפוך.</p>
     <ul>
       <li id="ex-li1">22 ליקויים <strong>ראשונים של חצי צל</strong> (1022–1401): הירח עובר בצל החיצוני בלבד — קשה לזהות חזותית.</li>
-      <li id="ex-li2">8 ליקויים <strong>חלקיים</strong> (1419–1527): הירח נכנס לצל האומברלי באופן חלקי.</li>
+      <li id="ex-li2">8 ליקויים <strong>חלקיים</strong> (1419–1545): הירח נכנס לצל האומברלי באופן חלקי.</li>
       <li id="ex-li3">28 ליקויים <strong>מלאים</strong> (1563–2050): הירח שוקע לגמרי בצל האומברלי — <em>ירח דמים</em>! המגניטודה מגיעה לשיא של <strong>1.84</strong> ב-1707.</li>
       <li id="ex-li4">בתהליך ההפוך: חלקי (2068–2176) → חצי צל (2194–2338).</li>
       <li id="ex-li5">ליקוי ירח נראה מכל חצי כדור הארץ החשוך — לכן <em>המיקום</em> פחות מרכזי מאשר בליקויי חמה.</li>
@@ -298,7 +298,7 @@ he:{
   ex_ttl:'מה לראות בסדרת סארוס 122?',
   ex_p1:'סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שים לב לאיך מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילה הירח עובר בשוליים החיצוניים — ובהדרגה נכנס עמוק יותר לצל.',
   ex_li1:'22 ליקויים <strong>ראשונים של חצי צל</strong> (1022–1401): הירח בצל החיצוני בלבד.',
-  ex_li2:'8 ליקויים <strong>חלקיים</strong> (1419–1527): כניסה חלקית לצל האומברלי.',
+  ex_li2:'8 ליקויים <strong>חלקיים</strong> (1419–1545): כניסה חלקית לצל האומברלי.',
   ex_li3:'28 ליקויים <strong>מלאים</strong> (1563–2050): הירח עמוק בצל האומברלי — <em>ירח דמים</em>. שיא מגניטודה 1.84 ב-1707.',
   ex_li4:'תהליך הפוך: חלקי (2068–2176) → חצי צל (2194–2338).',
   ex_li5:'ליקוי ירח נראה מכל חצי כדור הארץ החשוך — לכן <em>המיקום הגאוגרפי</em> פחות מרכזי מאשר בליקויי חמה.',
@@ -323,7 +323,7 @@ en:{
   ex_ttl:'What to notice in Saros 122',
   ex_p1:'Saros 122 contains <strong>74 lunar eclipses</strong> spanning <strong>1022–2338</strong>. Watch how the Moon\'s track through Earth\'s shadow <em>gradually shifts</em>: at first just grazing the outer penumbra, then progressively deeper into the umbra.',
   ex_li1:'22 <strong>penumbral</strong> eclipses (1022–1401): Moon in outer shadow only.',
-  ex_li2:'8 <strong>partial</strong> eclipses (1419–1527): Moon enters the umbra partially.',
+  ex_li2:'8 <strong>partial</strong> eclipses (1419–1545): Moon enters the umbra partially.',
   ex_li3:'28 <strong>total</strong> eclipses (1563–2050): Moon fully immersed — <em>blood moon</em>! Peak magnitude 1.84 in 1707.',
   ex_li4:'The reverse: partial (2068–2176) → penumbral (2194–2338).',
   ex_li5:'Lunar eclipses are visible from the entire night side of Earth — so <em>geographic location</em> matters less than for solar eclipses.',
@@ -334,7 +334,8 @@ en:{
 let lang = 'he';
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let curIdx = 38; // 1707 total eclipse (peak)
+const START_IDX = 38;   // 1707 total eclipse — the series' peak magnitude (1.84)
+let curIdx = START_IDX;
 let playing = false;
 let animFrame = null;
 let speed = 3;
@@ -388,33 +389,46 @@ function typeColor(type, alpha=1) {
 }
 
 // ── NASA GIF URL (lunar) ──────────────────────────────────────────────────────
-function nasaGifUrl(ec) {
+// The whole series was downloaded once by download_saros_maps.py and committed to
+// saros_lunar_122/, so the local copy is tried first and the page works with no
+// network at all; the NASA original stays as the fallback.
+function nasaGifUrls(ec) {
   const [yr, mo, dy, type] = ec;
   const centStart = Math.floor((yr - 1) / 100) * 100 + 1;
   const folder    = `${centStart}-${centStart + 99}`;
   const mm = String(mo).padStart(2, '0');
   const dd = String(dy).padStart(2, '0');
-  return `https://eclipse.gsfc.nasa.gov/5MCLEmap/${folder}/LE${yr}-${mm}-${dd}${type}.gif`;
+  const file = `LE${yr}-${mm}-${dd}${type}.gif`;
+  return [`saros_lunar_122/${file}`,
+          `https://eclipse.gsfc.nasa.gov/5MCLEmap/${folder}/${file}`];
 }
 
 function updateNasaGif() {
-  const ec      = S122[curIdx];
   const img     = document.getElementById('nasa-img');
   const unavail = document.getElementById('nasa-unavail');
-  const url     = nasaGifUrl(ec);
-  const pre = new Image();
-  pre.onload  = () => {
-    img.src = url;
-    img.style.display = 'block';
-    unavail.style.display = 'none';
-  };
-  pre.onerror = () => {
-    img.style.display = 'none';
-    unavail.style.display = 'block';
-    unavail.textContent = T[lang].nasa_unavail;
-  };
-  pre.src = url;
+  const urls    = nasaGifUrls(S122[curIdx]);
+  // token guards against a slow load from an earlier eclipse landing after a newer one
+  const token = ++updateNasaGif.seq;
+  (function tryUrl(i) {
+    if (i >= urls.length) {
+      if (token !== updateNasaGif.seq) return;
+      img.style.display = 'none';
+      unavail.style.display = 'block';
+      unavail.textContent = T[lang].nasa_unavail;
+      return;
+    }
+    const pre = new Image();
+    pre.onload = () => {
+      if (token !== updateNasaGif.seq) return;
+      img.src = urls[i];
+      img.style.display = 'block';
+      unavail.style.display = 'none';
+    };
+    pre.onerror = () => tryUrl(i + 1);
+    pre.src = urls[i];
+  })(0);
 }
+updateNasaGif.seq = 0;
 
 // ── Draw timeline strip ───────────────────────────────────────────────────────
 function drawTimeline() {
@@ -585,23 +599,28 @@ function updateInfo() {
 function draw() { drawTimeline(); drawMag(); updateInfo(); }
 
 // ── Animation ─────────────────────────────────────────────────────────────────
-let frameCount = 0;
-const FRAMES_PER_STEP = [null, 70, 50, 35, 22, 15, 10, 6, 3];
+// Seconds per eclipse, not frames per eclipse — a frame count runs twice as fast
+// on a 120 Hz display as on a 60 Hz one.
+const SECONDS_PER_STEP = [null, 1.17, 0.83, 0.58, 0.37, 0.25, 0.17, 0.10, 0.05];
+let stepAccum = 0, lastTS = null;
 
-function animLoop() {
-  frameCount++;
-  if (frameCount >= FRAMES_PER_STEP[speed]) {
-    frameCount = 0;
+function animLoop(ts) {
+  if (lastTS !== null) stepAccum += (ts - lastTS) / 1000;
+  lastTS = ts;
+  let stepped = false;
+  while (stepAccum >= SECONDS_PER_STEP[speed]) {
+    stepAccum -= SECONDS_PER_STEP[speed];
     curIdx = (curIdx + 1) % S122.length;
-    draw();
+    stepped = true;
   }
+  if (stepped) draw();
   if (playing) animFrame = requestAnimationFrame(animLoop);
 }
 
 function togglePlay() {
   playing = !playing;
   document.getElementById('playBtn').textContent = playing ? T[lang].pause : T[lang].play;
-  if (playing) { frameCount=0; animFrame = requestAnimationFrame(animLoop); }
+  if (playing) { stepAccum = 0; lastTS = null; animFrame = requestAnimationFrame(animLoop); }
   else if (animFrame) cancelAnimationFrame(animFrame);
 }
 
@@ -613,7 +632,7 @@ function step(dir) {
 
 function resetSim() {
   if (playing) togglePlay();
-  curIdx = 0; draw();
+  curIdx = START_IDX; draw();   // back to where the page opened, not to eclipse #1
 }
 
 function onSpeed() {
