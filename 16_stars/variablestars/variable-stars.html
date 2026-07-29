@@ -24,7 +24,7 @@
     body.light header { border-color: #c0c0d8; }
     header h1 { font-size: clamp(1.53rem,3vw,2.18rem); color: #6688ff; margin-bottom: 0.1rem; }
     body.light header h1 { color: #3344cc; }
-    header .subtitle { font-size: 1.09rem; color: #7070a0; }
+    header .subtitle { font-size: 1.09rem; color: #8f8fbe; }
 
     .top-bar {
       display: flex;
@@ -46,7 +46,7 @@
     body.light button { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
     button:hover { background: #2a2a4a; }
     body.light button:hover { background: #e0e0f0; }
-    button.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+    button.active { background: #4059cc; border-color: #4059cc; color: #fff; }
 
     /* ── STAR TABS ── */
     .star-tabs {
@@ -61,7 +61,7 @@
       padding: 0.4rem 1.3rem;
       border-radius: 20px;
     }
-    .tab-btn.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+    .tab-btn.active { background: #4059cc; border-color: #4059cc; color: #fff; }
 
     /* ── VIZ ROW ── */
     .viz-row {
@@ -91,7 +91,7 @@
       max-width: 370px;
       padding: 0 0.2rem;
     }
-    body.light .panel-desc { color: #5555aa; }
+    body.light .panel-desc { color: #5a5a86; }
     canvas { display: block; border-radius: 5px; max-width: 100%; height: auto; }
 
     /* ── CONTROLS BAR ── */
@@ -105,12 +105,12 @@
     }
     .ctrl-bar label {
       font-size: 1.06rem;
-      color: #7070a0;
+      color: #8f8fbe;
       display: flex;
       align-items: center;
       gap: 0.35rem;
     }
-    body.light .ctrl-bar label { color: #5555aa; }
+    body.light .ctrl-bar label { color: #5a5a86; }
     select {
       background: #0f0f24;
       border: 1px solid #2a2a4a;
@@ -123,11 +123,11 @@
     body.light select { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
     .phase-readout {
       font-size: 1.04rem;
-      color: #7070a0;
+      color: #8f8fbe;
       min-width: 90px;
       text-align: center;
     }
-    body.light .phase-readout { color: #5555aa; }
+    body.light .phase-readout { color: #5a5a86; }
 
     /* ── INFO CARD ── */
     .info-card {
@@ -145,8 +145,8 @@
       margin-bottom: 0.6rem;
     }
     .info-grid .item { font-size: 1.09rem; }
-    .info-grid .lbl { color: #7070a0; margin-left: 0.3rem; }
-    body.light .info-grid .lbl { color: #5555aa; }
+    .info-grid .lbl { color: #8f8fbe; margin-left: 0.3rem; }
+    body.light .info-grid .lbl { color: #5a5a86; }
     .info-grid .val { font-weight: bold; }
     #star-desc {
       font-size: 1.09rem;
@@ -159,10 +159,12 @@
       text-align: center;
       padding: 0.9rem;
       font-size: 1.04rem;
-      color: #7070a0;
+      color: #8f8fbe;
       border-top: 1px solid #1e1e3e;
     }
     body.light footer { border-color: #c0c0d8; }
+    body.light header .subtitle { color: #5a5a86; }
+    body.light footer { color: #5a5a86; }
     footer a { color: #6688ff; text-decoration: none; }
     body.light footer a { color: #3344cc; }
     @media (max-width: 600px) {
@@ -178,8 +180,8 @@
   </header>
 
   <div class="top-bar">
-    <button id="langBtn">EN</button>
-    <button id="modeBtn">☀️ בהיר</button>
+    <button id="langBtn">🌐 English</button>
+    <button id="modeBtn">☀️ תצוגת הדפסה</button>
   </div>
 
   <div class="star-tabs">
@@ -227,7 +229,9 @@
   </div>
 
   <footer>
-    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven</a> — גדי איידלהייט
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">GitHub</a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
 <script>
@@ -327,13 +331,14 @@ const I18N = {
     play: '▶ הפעל', pause: '⏸ עצור',
     spd: 'מהירות', reset: '↺',
     slow: 'איטי', normal: 'רגיל', fast: 'מהיר', vfast: 'מהיר מאוד',
-    light: '☀️ בהיר', dark: '🌙 כהה',
+    light: '☀️ תצוגת הדפסה', dark: '🌙 תצוגת מסך',
     lblType: 'סוג:', lblPer: 'מחזור:', lblRange: 'טווח:', lblConst: 'קבוצה:',
     phase: 'פאזה', day: 'יום', year: 'שנה',
     primaryEcl: 'מכסה ראשי', secondaryEcl: 'מכסה משני',
     expanding: 'מתרחב', contracting: 'מתכווץ',
     visibleNaked: 'גלוי לעין', binoOnly: 'נדרשת משקפת', cameraOnly: 'מצלמה בלבד',
     curveAxisX: 'פאזה', curveAxisY: 'מגניטודה',
+    attrText: 'גדי איידלהייט — הבט נא השמיימה',
     tabAlgol: 'אלגול (β פרסאוס)', tabDcep: 'דלתא קפיאוס', tabMira: 'מירה (ο לווייתן)',
   },
   en: {
@@ -344,13 +349,14 @@ const I18N = {
     play: '▶ Play', pause: '⏸ Pause',
     spd: 'Speed', reset: '↺',
     slow: 'Slow', normal: 'Normal', fast: 'Fast', vfast: 'Very fast',
-    light: '☀️ Light', dark: '🌙 Dark',
+    light: '☀️ Light mode', dark: '🌙 Dark mode',
     lblType: 'Type:', lblPer: 'Period:', lblRange: 'Range:', lblConst: 'Constellation:',
     phase: 'Phase', day: 'Day', year: 'Year',
     primaryEcl: 'Primary eclipse', secondaryEcl: 'Secondary eclipse',
     expanding: 'Expanding', contracting: 'Contracting',
     visibleNaked: 'Naked-eye visible', binoOnly: 'Binoculars needed', cameraOnly: 'Camera only',
     curveAxisX: 'Phase', curveAxisY: 'Magnitude',
+    attrText: 'Gadi Eidelheit — Look Toward Heaven',
     tabAlgol: 'Algol (β Persei)', tabDcep: 'δ Cephei', tabMira: 'Mira (ο Ceti)',
   },
 };
@@ -456,21 +462,21 @@ function drawAlgol(ctx, ph, w, h, dark) {
   const d0  = Math.min(phN, 1 - phN);
   const d05 = Math.abs(phN - 0.5);
   const txtC = dark ? 'rgba(220,225,255,0.85)' : 'rgba(30,30,100,0.85)';
-  ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = txtC; ctx.font = '16px Arial'; ctx.textAlign = 'center';
   const t = I18N[lang];
   if (d0 < 0.048)  ctx.fillText(t.primaryEcl,   cx, h - 14*k);
   else if (d05 < 0.048) ctx.fillText(t.secondaryEcl, cx, h - 14*k);
 
   // Star labels
   const lbl = dark ? 'rgba(190,200,255,0.6)' : 'rgba(40,40,120,0.6)';
-  ctx.fillStyle = lbl; ctx.font = '13px Arial';
+  ctx.fillStyle = lbl; ctx.font = '15px Arial';
   ctx.textAlign = 'left';  ctx.fillText('A (B8V)', Ax + rA + 4*k, Ay + 4*k);
   ctx.textAlign = 'right'; ctx.fillText('B (K2IV)', Bx - rB - 4*k, By + 4*k);
 
   // Observer arrow at bottom
   const arrowY = h - 38*k;
   ctx.fillStyle = dark ? 'rgba(140,150,210,0.5)' : 'rgba(80,90,160,0.5)';
-  ctx.font = '12px Arial'; ctx.textAlign = 'center';
+  ctx.font = '15px Arial'; ctx.textAlign = 'center';
   ctx.fillText(lang === 'he' ? '← צופה' : 'Observer ←', cx, arrowY);
 }
 
@@ -533,12 +539,12 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   // State label
   const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
   const t = I18N[lang];
-  ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = txtC; ctx.font = '16px Arial'; ctx.textAlign = 'center';
   ctx.fillText(isContracting ? t.contracting : t.expanding, cx, h - 14*k);
 
   // Avg size label
   const lblC = dark ? 'rgba(140,140,200,0.5)' : 'rgba(80,80,160,0.5)';
-  ctx.fillStyle = lblC; ctx.font = '12px Arial';
+  ctx.fillStyle = lblC; ctx.font = '15px Arial';
   ctx.fillText(lang === 'he' ? '— גודל ממוצע' : '— average size', cx + avgR + 5*k, cy + 3*k);
 }
 
@@ -591,7 +597,7 @@ function drawMira(ctx, ph, w, h, dark) {
   // Naked-eye / binoculars / camera label
   const txtC = dark ? 'rgba(220,225,255,0.8)' : 'rgba(30,30,100,0.8)';
   const t = I18N[lang];
-  ctx.fillStyle = txtC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = txtC; ctx.font = '16px Arial'; ctx.textAlign = 'center';
   let visLabel;
   if (mag < 6.5)       visLabel = t.visibleNaked;
   else if (mag < 9.5)  visLabel = t.binoOnly;
@@ -675,7 +681,7 @@ function drawLightCurve(ctx, ph, w, h, dark, starKey) {
   ctx.fillStyle = '#ffffff'; ctx.fill();
 
   // Axes
-  ctx.fillStyle = axC; ctx.font = '13px Arial';
+  ctx.fillStyle = axC; ctx.font = '15px Arial';
   // X ticks
   ctx.textAlign = 'center';
   for (const p of [0, 0.2, 0.4, 0.6, 0.8, 1.0]) {
@@ -688,14 +694,14 @@ function drawLightCurve(ctx, ph, w, h, dark, starKey) {
     ctx.fillText(m.toFixed(step < 1 ? 1 : 0), mg.l - 5, toY(m) + 4);
   }
   // Axis labels
-  ctx.fillStyle = axC; ctx.font = '14px Arial'; ctx.textAlign = 'center';
+  ctx.fillStyle = axC; ctx.font = '16px Arial'; ctx.textAlign = 'center';
   ctx.fillText(t.curveAxisX, mg.l + pw/2, h - 4);
   ctx.save(); ctx.translate(13, mg.t + pph/2); ctx.rotate(-Math.PI/2);
   ctx.fillText(t.curveAxisY, 0, 0); ctx.restore();
 
   // Magnitude readout next to dot
   ctx.fillStyle = dark ? 'rgba(210,230,255,0.9)' : 'rgba(20,20,100,0.9)';
-  ctx.font = 'bold 13px Arial';
+  ctx.font = 'bold 15px Arial';
   const lblX = cx2 + (cx2 > mg.l + pw * 0.75 ? -8 : 8);
   ctx.textAlign = cx2 > mg.l + pw * 0.75 ? 'right' : 'left';
   ctx.fillText(`m=${curMag.toFixed(2)}`, lblX, cy2 - 10);
@@ -788,7 +794,7 @@ function applyUI() {
   document.getElementById('curve-desc').textContent  = t.curveDesc;
   document.getElementById('playBtn').textContent     = animating ? t.pause : t.play;
   document.getElementById('modeBtn').textContent     = dark ? t.light : t.dark;
-  document.getElementById('langBtn').textContent     = lang === 'he' ? 'EN' : 'עב';
+  document.getElementById('langBtn').textContent     = lang === 'he' ? '🌐 English' : '🌐 עברית';
   document.getElementById('lbl-type').textContent    = t.lblType;
   document.getElementById('lbl-period').textContent  = t.lblPer;
   document.getElementById('lbl-range').textContent   = t.lblRange;
@@ -800,6 +806,7 @@ function applyUI() {
   document.getElementById('tab-algol').textContent = t.tabAlgol;
   document.getElementById('tab-dcep').textContent  = t.tabDcep;
   document.getElementById('tab-mira').textContent  = t.tabMira;
+  document.getElementById('attrText').textContent  = t.attrText;
   updateInfoCard();
   updateReadout();
 }
