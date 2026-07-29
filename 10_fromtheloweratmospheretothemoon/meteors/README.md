@@ -81,6 +81,27 @@ Explains why some meteor showers are fast and others slow, by visualizing the **
 - Velocity arrows at the crossing — Earth (blue), stream (shower color) and the resulting relative velocity (white) — with the crossing-angle arc and degree label
 - 5 real presets: Leonids (71 km/s, head-on/retrograde) → Draconids (20 km/s, prograde)
 - Relative speed from the law of cosines; impact speed adds Earth's escape velocity
+
+**Where the numbers come from, and what the drawing can and cannot show.** The
+observable is the impact speed (71 / 59 / 35 / 28 / 20 km/s); `vRel` follows from
+it by removing Earth's escape velocity in quadrature, `vStream` is vis-viva at
+1 AU for the parent body's semi-major axis, and **`theta` is then derived from
+those three by the law of cosines** — it is *not* the parent's orbital
+inclination. (Swift–Tuttle's inclination is 113.4°, but the angle between the
+velocity vectors at the crossing is 107°; the two were confused here until the
+July 2026 audit, when the drawn arc read 169° against a labelled 113°.)
+
+Most of the crossing angle comes from the stream's tilt out of the ecliptic,
+which a top-down drawing cannot represent. So the stream arrow is swung to the
+tabulated `theta` — the ellipse only shows *where the debris comes from*, while
+the arrows and the angle between them carry the real physics, and the drawn
+relative-velocity vector comes out at the tabulated `vRel` by construction. The
+page says this in its third explanation card.
+
+The Draconids are a special case: 21P/Giacobini–Zinner's perihelion is 1.035 AU,
+so its ellipse never reaches Earth's orbit in this flat model (the real stream
+meets Earth because the node happens to sit at 1 AU). The crossing marker is
+pinned onto Earth's orbit rather than drawn where the ellipse comes closest.
 - Meteor particles streak along the true relative-velocity direction, with speed scaled to the impact speed (slow showers animate slower)
 - Speed gauge (20–72 km/s), stream speed (vis-viva), crossing angle, direction, peak month
 - Three explanation cards (retrograde head-on, prograde catch-up, orbit speed), dark/light, bilingual

@@ -12,12 +12,12 @@
       --sec-bg:  #f8f9fa;
       --sec-bdr: #dee2e6;
       --glow:    none;
-      --accent:  #e67e22;
-      --accent2: #3498db;
+      --accent:  #a2521a;
+      --accent2: #1a5fb4;
       --btn-bg:  #2c3e50;
       --btn-txt: #ffffff;
       --canv-bg: #eef2f7;
-      --note:    #6c757d;
+      --note:    #5c6470;
     }
     body.dark {
       --bg:      #0b0f19;
@@ -429,7 +429,10 @@ const meteors = [];
 
 // ── Language / Theme ──
 function toggleLang()  { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
-function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+function toggleTheme() {
+  dark = !dark; document.body.classList.toggle('dark', dark);
+  updateThemeBtn(); updateInfoPanel();   // tier colours are theme-dependent
+}
 
 // Sync with parent wrapper (index.html) when embedded
 window.addEventListener('message', e => {
@@ -454,6 +457,7 @@ function applyLang() {
   document.getElementById('kMonth').textContent       = t.kMonth;
   document.getElementById('speedLabel').textContent   = t.speedLabel;
   document.getElementById('attrText').textContent     = t.attrText;
+  document.title = t.title;
   // preset buttons follow the UI language (they used to stay English forever)
   SHOWERS.forEach((sh, i) => {
     document.getElementById('pb' + i).textContent =
@@ -501,7 +505,7 @@ function updateInfoPanel() {
   document.getElementById('showerName').textContent   = lang === 'he' ? s.nameHe : s.nameEn;
   document.getElementById('showerSource').textContent = lang === 'he' ? s.sourceHe : s.sourceEn;
   document.getElementById('impactNum').textContent    = s.vImpact.toFixed(0);
-  document.getElementById('impactNum').style.color    = speedColor(s.vImpact);
+  document.getElementById('impactNum').style.color    = speedTextColor(s.vImpact);
 
   // Bar 20..72
   const pct = (s.vImpact - 20) / (72 - 20) * 100;
@@ -510,7 +514,7 @@ function updateInfoPanel() {
   bar.style.background = speedColor(s.vImpact);
 
   document.getElementById('speedTier').textContent  = speedTier(s.vImpact);
-  document.getElementById('speedTier').style.color  = speedColor(s.vImpact);
+  document.getElementById('speedTier').style.color  = speedTextColor(s.vImpact);
   document.getElementById('vStreamVal').textContent = '⁦' + s.vStream.toFixed(1) + ' km/s⁩';
   document.getElementById('angleVal').textContent   = s.theta.toFixed(0) + '°';
   // Direction keyed off the authoritative `retrograde` flag (also used to draw the
@@ -527,6 +531,14 @@ function speedColor(v) {
   if (v >= 40) return '#e67e22';
   if (v >= 30) return '#f1c40f';
   return '#27ae60';
+}
+// same scale darkened for TEXT in print mode, where the vivid tiers give 2.7-3.6:1
+function speedTextColor(v) {
+  if (dark) return speedColor(v);
+  if (v >= 55) return '#b02a1c';
+  if (v >= 40) return '#a2521a';
+  if (v >= 30) return '#7d6608';
+  return '#1c7a44';
 }
 function speedTier(v) {
   const t = T[lang];
