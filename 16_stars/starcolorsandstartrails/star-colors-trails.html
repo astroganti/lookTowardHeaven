@@ -27,7 +27,7 @@
       margin-bottom: 0.15rem;
     }
     body.light header h1 { color: #3344cc; }
-    header .subtitle { font-size: 1.09rem; color: #7070a0; }
+    header .subtitle { font-size: 1.09rem; color: #8f8fbe; }
     .top-controls {
       display: flex;
       justify-content: center;
@@ -48,7 +48,7 @@
     body.light button { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
     button:hover { background: #2a2a4a; }
     body.light button:hover { background: #e0e0f0; }
-    button.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+    button.active { background: #4059cc; border-color: #4059cc; color: #fff; }
     .viz-container {
       display: flex;
       gap: 1.2rem;
@@ -83,8 +83,8 @@
     }
     body.light .info-box { background: #f8f8ff; border-color: #c0c0d8; }
     .info-box .star-name { font-weight: bold; font-size: 1.16rem; }
-    .info-box .dim { color: #7070a0; margin-top: 0.15rem; font-size: 1.04rem; }
-    body.light .info-box .dim { color: #5555aa; }
+    .info-box .dim { color: #8f8fbe; margin-top: 0.15rem; font-size: 1.04rem; }
+    body.light .info-box .dim { color: #5a5a86; }
     .ctrl-row {
       display: flex;
       gap: 0.5rem;
@@ -93,8 +93,8 @@
       width: 100%;
       align-items: center;
     }
-    .ctrl-row label { font-size: 1.06rem; color: #7070a0; display: flex; align-items: center; gap: 0.3rem; }
-    body.light .ctrl-row label { color: #5555aa; }
+    .ctrl-row label { font-size: 1.06rem; color: #8f8fbe; display: flex; align-items: center; gap: 0.3rem; }
+    body.light .ctrl-row label { color: #5a5a86; }
     select {
       background: #0f0f24;
       border: 1px solid #2a2a4a;
@@ -136,8 +136,8 @@
       text-align: center;
       line-height: 1.2;
     }
-    .ms-mass-lbl { font-size: 1.04rem; color: #7070a0; }
-    body.light .ms-mass-lbl { color: #5555aa; }
+    .ms-mass-lbl { font-size: 1.04rem; color: #8f8fbe; }
+    body.light .ms-mass-lbl { color: #5a5a86; }
     input[type=range] {
       -webkit-appearance: none;
       width: 100%;
@@ -194,18 +194,20 @@
       width: 100%;
     }
     body.light .ms-prop-row { border-color: #e0e0f0; }
-    .ms-prop-row .lbl { color: #7070a0; white-space: nowrap; }
-    body.light .ms-prop-row .lbl { color: #5555aa; }
+    .ms-prop-row .lbl { color: #8f8fbe; white-space: nowrap; }
+    body.light .ms-prop-row .lbl { color: #5a5a86; }
     .ms-prop-row .val { font-weight: bold; font-size: 1.16rem; white-space: nowrap; }
 
     footer {
       text-align: center;
       padding: 0.9rem;
       font-size: 1.04rem;
-      color: #7070a0;
+      color: #8f8fbe;
       border-top: 1px solid #1e1e3e;
     }
     body.light footer { border-color: #c0c0d8; }
+    body.light header .subtitle { color: #5a5a86; }
+    body.light footer { color: #5a5a86; }
     footer a { color: #6688ff; text-decoration: none; }
     body.light footer a { color: #3344cc; }
     .panel-desc {
@@ -216,7 +218,7 @@
       max-width: 390px;
       padding: 0 0.3rem;
     }
-    body.light .panel-desc { color: #5555aa; }
+    body.light .panel-desc { color: #5a5a86; }
     .panel-desc a, .ms-desc a { color: #6688ff; text-decoration: none; }
     .panel-desc a:hover, .ms-desc a:hover { text-decoration: underline; }
     body.light .panel-desc a, body.light .ms-desc a { color: #3344cc; }
@@ -229,7 +231,7 @@
       text-align: center;
       padding: 0 0.5rem;
     }
-    body.light .ms-desc { color: #5555aa; }
+    body.light .ms-desc { color: #5a5a86; }
     @media (max-width: 580px) {
       .panel { padding: 0.65rem; }
       .ms-panel { margin: 0 0.5rem 1.2rem; padding: 0.75rem; }
@@ -243,8 +245,8 @@
   </header>
 
   <div class="top-controls">
-    <button id="langBtn">EN</button>
-    <button id="modeBtn">☀️ בהיר</button>
+    <button id="langBtn">🌐 English</button>
+    <button id="modeBtn">☀️ תצוגת הדפסה</button>
   </div>
 
   <div class="viz-container">
@@ -335,7 +337,9 @@
   </div>
 
   <footer>
-    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven</a> — גדי איידלהייט
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">GitHub</a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
 <script>
@@ -350,7 +354,7 @@ const T = {
     hint:'לחץ על כוכב לפרטים',
     lst:'זמן כוכבים מקומי',
     exp:'חשיפה', play:'▶ הפעל', pause:'⏸ עצור', spd:'מהירות',
-    light:'☀️ בהיר', dark:'🌙 כהה',
+    light:'☀️ תצוגת הדפסה', dark:'🌙 תצוגת מסך',
     temp:'טמפ׳', mv:'בהירות מוחלטת', dist:'מרחק',
     lum:'זוהר', sp:'סוג ספקטרלי', ly:'שנות אור', lsun:'L☉',
     mainseq:'סדרה ראשית', giants:'ענקים', supergiants:'ספר-ענקים', wd:'ננסים לבנים',
@@ -362,6 +366,7 @@ const T = {
     markerLbl:'הכוכב שלך',
     hrDesc:'הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחץ על כוכב לפרטיו. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">קרא עוד על הסדרה הראשית ←</a>',
     trDesc:'בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני מצלמים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולריס מציירים קשתות קצרות, הרחוקים — ארוכות.',
+    attrText:'גדי איידלהייט — הבט נא השמיימה',
     msDesc:'כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גרור את המחוון לשינוי המסה וראה כיצד טמפרטורה, זוהר, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלך ממוקם בסדרה.',
   },
   en: {
@@ -373,7 +378,7 @@ const T = {
     hint:'Click a star for details',
     lst:'Local Sidereal Time',
     exp:'Exposure', play:'▶ Play', pause:'⏸ Pause', spd:'Speed',
-    light:'☀️ Light', dark:'🌙 Dark',
+    light:'☀️ Light mode', dark:'🌙 Dark mode',
     temp:'Temp', mv:'Abs. Magnitude', dist:'Distance',
     lum:'Luminosity', sp:'Spectral Type', ly:'ly', lsun:'L☉',
     mainseq:'Main Sequence', giants:'Giants', supergiants:'Supergiants', wd:'White Dwarfs',
@@ -385,6 +390,7 @@ const T = {
     markerLbl:'Your star',
     hrDesc:'The diagram plots each star\'s temperature (x-axis, hot on left) against its absolute brightness (y-axis, bright at top). Most stars fall along the Main Sequence diagonal — hot, luminous blue stars at top-left; cool, faint red dwarfs at bottom-right. Click any star for details. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">Read more about the Main Sequence →</a>',
     trDesc:'In a long-exposure photo, stars near the North Celestial Pole trace circular arcs of light — star trails — caused by Earth\'s rotation. Stars close to Polaris draw short arcs; stars farther from the pole draw longer ones.',
+    attrText:'Gadi Eidelheit — Look Toward Heaven',
     msDesc:'Main-sequence stars fuse hydrogen in their cores. More massive stars burn hotter and far brighter — but exhaust their fuel faster, giving them much shorter lives. Drag the slider to change mass and watch temperature, luminosity, radius, and spectral type update. The diamond marker on the H-R diagram tracks the star\'s exact position.',
   }
 };
@@ -653,34 +659,35 @@ class HRDiagram {
     }
 
     // Tick labels
-    ctx.fillStyle=axC; ctx.font='13px Arial'; ctx.textAlign='center';
+    ctx.fillStyle=axC; ctx.font='15px Arial'; ctx.textAlign='center';
     for(const [Tv,lbl] of [[40000,'40k'],[20000,'20k'],[10000,'10k'],[7000,'7k'],[5000,'5k'],[3500,'3.5k']]){
       ctx.fillText(lbl, this._tx(Tv), t+ph+14);
     }
-    ctx.font='bold 14px Arial';
+    ctx.font='bold 16px Arial';
     for(const [Tv,sp] of [[35000,'O'],[18000,'B'],[9000,'A'],[6700,'F'],[5500,'G'],[4200,'K'],[3200,'M']]){
       ctx.fillStyle=spColor(sp); ctx.fillText(sp, this._tx(Tv), t+ph+29);
     }
-    ctx.fillStyle=axC; ctx.font='13px Arial'; ctx.textAlign='right';
+    ctx.fillStyle=axC; ctx.font='15px Arial'; ctx.textAlign='right';
     for(const Mv of [-10,-5,0,5,10,15]){
-      ctx.fillText(Mv, l-5, this._ty(Mv)+4);
+      // LTR isolate: on the RTL page a bare -10 came out as "10-"
+      ctx.fillText('\u2066'+Mv+'\u2069', l-5, this._ty(Mv)+4);
     }
 
     // Axis labels
-    ctx.fillStyle=axC; ctx.font='14px Arial'; ctx.textAlign='center';
+    ctx.fillStyle=axC; ctx.font='16px Arial'; ctx.textAlign='center';
     ctx.fillText(this.lang==='he'?'טמפרטורה (K)':'Temperature (K)', l+pw/2, h-4);
     ctx.save(); ctx.translate(13,t+ph/2); ctx.rotate(-Math.PI/2);
     ctx.fillText(this.lang==='he'?'בהירות מוחלטת (Mv)':'Absolute Magnitude (Mv)', 0,0);
     ctx.restore();
 
     // Region labels
-    ctx.font='12px Arial'; ctx.fillStyle=lblC;
+    ctx.font='15px Arial'; ctx.fillStyle=lblC;
     ctx.save(); ctx.translate(this._tx(8000),this._ty(5.5)); ctx.rotate(-0.58);
     ctx.textAlign='center'; ctx.fillText(T[this.lang].mainseq, 0,0); ctx.restore();
     ctx.textAlign='center';
-    ctx.fillText(T[this.lang].giants,      this._tx(5000), this._ty(-0.5));
-    ctx.fillText(T[this.lang].supergiants, this._tx(12000),this._ty(-7.5));
-    ctx.fillText(T[this.lang].wd,          this._tx(18000),this._ty(12.5));
+    ctx.fillText(T[this.lang].giants,      this._tx(3900), this._ty(-2.6));
+    ctx.fillText(T[this.lang].supergiants, this._tx(15000),this._ty(-8.6));
+    ctx.fillText(T[this.lang].wd,          this._tx(9000), this._ty(13.6));
 
     // Catalog stars
     for(const s of this.stars){
@@ -701,14 +708,25 @@ class HRDiagram {
       }
     }
 
-    // Star name labels
-    ctx.font='13px Arial'; ctx.fillStyle=D?'rgba(200,200,225,0.7)':'rgba(60,60,120,0.8)';
+    // Star name labels. Betelgeuse sits almost exactly on Antares here, and a
+    // few others are within a line height, so nudge each label clear of the ones
+    // already placed near the same x before drawing it.
+    ctx.font='15px Arial'; ctx.fillStyle=D?'rgba(200,200,225,0.7)':'rgba(60,60,120,0.8)';
+    const placed=[];
     for(const s of this.stars){
       if(!HR_LABELED.has(s.en)) continue;
       const nm=this.lang==='he'?s.he:s.en;
       const rightSide = s.x < l+pw*0.55;
+      const lx = s.x + (rightSide ? s.rad+4 : -(s.rad+4));
+      let ly = s.y+4;
+      for(let guard=0; guard<12; guard++){
+        const clash=placed.find(q=>Math.abs(q.x-lx)<70 && Math.abs(q.y-ly)<15);
+        if(!clash) break;
+        ly = clash.y + 15;
+      }
+      placed.push({x:lx,y:ly});
       ctx.textAlign = rightSide ? 'left' : 'right';
-      ctx.fillText(nm, s.x + (rightSide ? s.rad+4 : -(s.rad+4)), s.y+4);
+      ctx.fillText(nm, lx, ly);
     }
 
     // ── Mass marker (from main-sequence sim) ──
@@ -740,7 +758,7 @@ class HRDiagram {
       ctx.stroke();
 
       // Label
-      ctx.font = 'bold 13px Arial';
+      ctx.font = 'bold 15px Arial';
       ctx.fillStyle = D ? 'rgba(255,255,200,0.9)' : 'rgba(80,60,0,0.9)';
       ctx.textAlign = mx > l+pw*0.6 ? 'right' : 'left';
       const ox = mx > l+pw*0.6 ? -(ds+5) : (ds+5);
@@ -870,7 +888,7 @@ class StarTrails {
     for(const deg of [20,40,60]){
       const r=deg*this.scale;
       ctx.beginPath(); ctx.arc(this.cx,this.cy,r,0,Math.PI*2); ctx.stroke();
-      ctx.fillStyle=txtC; ctx.font='12px Arial'; ctx.textAlign='center';
+      ctx.fillStyle=txtC; ctx.font='15px Arial'; ctx.textAlign='center';
       ctx.fillText(`Dec ${90-deg}°`, this.cx, this.cy-r-3);
     }
     ctx.strokeStyle=gridC;
@@ -1074,7 +1092,7 @@ class MainSequenceSim {
     ctx.font = 'bold 17px Arial';
     ctx.fillText(spType, starCX, cy + starR + 20*k);
 
-    ctx.font = '13px Arial';
+    ctx.font = '15px Arial';
     ctx.fillStyle = dimC;
     ctx.fillText(p.R.toFixed(2) + ' R☉', starCX, cy + starR + 35*k);
 
@@ -1082,14 +1100,14 @@ class MainSequenceSim {
     ctx.font = 'bold 15px Arial';
     ctx.fillText('☉', sunCX, cy + SUN_REF + 19*k);
 
-    ctx.font = '13px Arial';
+    ctx.font = '15px Arial';
     ctx.fillStyle = dimC;
     ctx.fillText('1 R☉', sunCX, cy + SUN_REF + 33*k);
 
     // "not to scale" note when star hits cap
     if (p.R * SUN_REF > 86*k) {
       ctx.fillStyle = dimC;
-      ctx.font = 'italic 12px Arial';
+      ctx.font = 'italic 15px Arial';
       ctx.fillText(T[this.lang].notToScale, starCX, h - 6*k);
     }
   }
@@ -1121,7 +1139,7 @@ function applyUI() {
   document.getElementById('hr-ttl').textContent   = t.hrTtl;
   document.getElementById('tr-ttl').textContent   = t.trTtl;
   document.getElementById('ms-ttl').textContent   = t.msTtl;
-  document.getElementById('langBtn').textContent  = lang === 'he' ? 'EN' : 'עב';
+  document.getElementById('langBtn').textContent  = lang === 'he' ? '🌐 English' : '🌐 עברית';
   document.getElementById('modeBtn').textContent  = dark ? t.light : t.dark;
   document.getElementById('playBtn').textContent  = tr?.animating ? t.pause : t.play;
 
@@ -1142,6 +1160,7 @@ function applyUI() {
   document.getElementById('hr-desc').innerHTML       = t.hrDesc;
   document.getElementById('tr-desc').textContent     = t.trDesc;
   document.getElementById('ms-desc').textContent     = t.msDesc;
+  document.getElementById('attrText').textContent    = t.attrText;
 
   if (!document.getElementById('hrInfo').querySelector('.star-name'))
     document.getElementById('hrInfo').innerHTML = `<div class="dim">${t.hint}</div>`;
