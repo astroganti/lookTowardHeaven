@@ -128,7 +128,7 @@ footer a{color:var(--accent);}
     <a href="saros_lunar.html" id="nav-lunar">ליקויי ירח — סארוס 122 ←</a>
   </div>
   <div style="margin-top:10px;">
-    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
     &nbsp;
     <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
   </div>
@@ -307,6 +307,16 @@ const worldImg = new Image();
 worldImg.src = 'world_blue_marble.jpg';
 worldImg.onload = () => draw();
 
+// The eclipses one exeligmos (3 saroses, ~54 yr) either side of this one — they
+// are the ones that land back on the same longitude. Wrapped in an LTR isolate
+// so the year pair keeps its order inside the RTL info card.
+function exelPartners(i) {
+  const ys = [];
+  if (i - 3 >= 0)            ys.push(S145[i-3][0]);
+  if (i + 3 < S145.length)   ys.push(S145[i+3][0]);
+  return '⁦' + (ys.join(' · ') || '—') + '⁩';
+}
+
 // ── Translations ─────────────────────────────────────────────────────────────
 const T = {
 he:{
@@ -334,7 +344,7 @@ he:{
   foot_src:'נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל',
   dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} דק׳`,
   loc: (lat,lon) => `${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}`,
-  exel: i => `#${Math.floor(i/3)+1} (${i%3===0?'Exeligmos':''})`,
+  exel: i => `שרשרת ${i%3+1}/3 · ${exelPartners(i)}`,
 },
 en:{
   ttl:'Saros 145 — The Solar Eclipse Journey',
@@ -361,7 +371,7 @@ en:{
   foot_src:'Data: NASA Eclipse (Fred Espenak) · Map: NASA Blue Marble, public domain',
   dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}m ${s%60}s`,
   loc: (lat,lon) => `${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}`,
-  exel: i => `Group #${Math.floor(i/3)+1}`,
+  exel: i => `Chain ${i%3+1}/3 · ${exelPartners(i)}`,
 },
 };
 let lang = 'he';
@@ -492,21 +502,21 @@ function drawMap() {
     mctx.fillText(lbl, 3, latToY([60,30,0,-30,-60][i],H)+2);
   });
 
-  // ── Draw Exeligmos groups (every 3 eclipses share similar longitude) ──
-  // Draw faint connecting lines between eclipses in the same group
-  const grpCount = Math.floor(S145.length / 3);
-  for (let g = 0; g < grpCount; g++) {
-    const indices = [g*3, g*3+1, g*3+2].filter(i => i < S145.length);
-    if (indices.length < 2) continue;
-    // Find if they're all central eclipses
-    const allCentral = indices.every(i => S145[i][5] !== 'P');
-    if (!allCentral) continue;
+  // ── Draw Exeligmos chains ──────────────────────────────────────────────
+  // One saros later the shadow lands ~120° WEST; only after THREE saroses
+  // (the exeligmos, ~54 yr) does it come back to the same longitude. So the
+  // eclipses that belong together are i and i+3 — not i, i+1, i+2. Measured on
+  // this very table: consecutive dots are 112–122° apart, i→i+3 only 1–17°.
+  for (let start = 0; start < 3; start++) {
     mctx.beginPath();
-    indices.forEach((idx, j) => {
-      const [,,, lat, lon] = S145[idx];
+    let started = false;
+    for (let i = start; i < S145.length; i += 3) {
+      if (S145[i][5] === 'P') { started = false; continue; }   // chain only the central ones
+      const [,,, lat, lon] = S145[i];
       const x = lonToX(lon, W), y = latToY(lat, H);
-      j===0 ? mctx.moveTo(x,y) : mctx.lineTo(x,y);
-    });
+      started ? mctx.lineTo(x,y) : mctx.moveTo(x,y);
+      started = true;
+    }
     mctx.strokeStyle = dk?'rgba(200,180,100,0.12)':'rgba(180,140,50,0.12)';
     mctx.lineWidth=1; mctx.stroke();
   }
@@ -524,10 +534,9 @@ function drawMap() {
     mctx.fill();
   });
 
-  // ── Highlight previous Exeligmos group (same longitude group as curIdx) ──
-  const grp = Math.floor(curIdx/3);
-  [grp*3, grp*3+1, grp*3+2].forEach(idx => {
-    if (idx === curIdx || idx >= S145.length) return;
+  // ── Highlight the exeligmos neighbours (±54 yr ⇒ same longitude zone) ──
+  [curIdx - 3, curIdx + 3].forEach(idx => {
+    if (idx < 0 || idx >= S145.length) return;
     const ec = S145[idx];
     const [,,, lat,lon] = ec;
     const x = lonToX(lon,W), y = latToY(lat,H);
@@ -643,13 +652,18 @@ function drawGamma() {
 }
 
 // ── NASA eclipse map GIF URL ──────────────────────────────────────────────────
-function nasaGifUrl(ec) {
+// The whole series was downloaded once by download_saros_maps.py and committed to
+// saros_solar_145/, so the local copy is tried first and the page works with no
+// network at all; the NASA original stays as the fallback.
+function nasaGifUrls(ec) {
   const [yr, mo, dy] = ec;
   const centStart = Math.floor((yr - 1) / 100) * 100 + 1;
   const folder    = `${centStart}-${centStart + 99}`;
   const mm = String(mo).padStart(2, '0');
   const dd = String(dy).padStart(2, '0');
-  return `https://eclipse.gsfc.nasa.gov/5MCSEmap/${folder}/${yr}-${mm}-${dd}.gif`;
+  const file = `${yr}-${mm}-${dd}.gif`;
+  return [`saros_solar_145/${file}`,
+          `https://eclipse.gsfc.nasa.gov/5MCSEmap/${folder}/${file}`];
 }
 
 // ── Update info card + NASA GIF ───────────────────────────────────────────────
@@ -674,35 +688,49 @@ function updateInfo() {
   // NASA eclipse map GIF — preload to avoid blink on switch
   const img     = document.getElementById('nasa-img');
   const unavail = document.getElementById('nasa-unavail');
-  const url     = nasaGifUrl(ec);
-  const pre = new Image();
-  pre.onload  = () => {
-    img.src = url;
-    img.style.display = 'block';
-    unavail.style.display = 'none';
-  };
-  pre.onerror = () => {
-    img.style.display = 'none';
-    unavail.style.display = 'block';
-    unavail.textContent = L.nasa_unavail;
-  };
-  pre.src = url;
+  const urls    = nasaGifUrls(ec);
+  // token guards against a slow load from an earlier eclipse landing after a newer one
+  const token = ++updateInfo.seq;
+  (function tryUrl(i) {
+    if (i >= urls.length) {
+      if (token !== updateInfo.seq) return;
+      img.style.display = 'none';
+      unavail.style.display = 'block';
+      unavail.textContent = L.nasa_unavail;
+      return;
+    }
+    const pre = new Image();
+    pre.onload = () => {
+      if (token !== updateInfo.seq) return;
+      img.src = urls[i];
+      img.style.display = 'block';
+      unavail.style.display = 'none';
+    };
+    pre.onerror = () => tryUrl(i + 1);
+    pre.src = urls[i];
+  })(0);
 }
+updateInfo.seq = 0;
 
 // ── Full draw ─────────────────────────────────────────────────────────────────
 function draw() { drawMap(); drawGamma(); updateInfo(); }
 
 // ── Animation ─────────────────────────────────────────────────────────────────
-let frameCount = 0;
-const FRAMES_PER_STEP = [null, 60, 40, 28, 18, 12, 8, 5, 3];
+// Seconds per eclipse, not frames per eclipse — a frame count runs twice as fast
+// on a 120 Hz display as on a 60 Hz one.
+const SECONDS_PER_STEP = [null, 1.00, 0.67, 0.47, 0.30, 0.20, 0.13, 0.08, 0.05];
+let stepAccum = 0, lastTS = null;
 
-function animLoop() {
-  frameCount++;
-  if (frameCount >= FRAMES_PER_STEP[speed]) {
-    frameCount = 0;
+function animLoop(ts) {
+  if (lastTS !== null) stepAccum += (ts - lastTS) / 1000;
+  lastTS = ts;
+  let stepped = false;
+  while (stepAccum >= SECONDS_PER_STEP[speed]) {
+    stepAccum -= SECONDS_PER_STEP[speed];
     curIdx = (curIdx + 1) % S145.length;
-    draw();
+    stepped = true;
   }
+  if (stepped) draw();
   if (playing) animFrame = requestAnimationFrame(animLoop);
 }
 
@@ -710,7 +738,7 @@ function togglePlay() {
   playing = !playing;
   const L = T[lang];
   document.getElementById('playBtn').textContent = playing ? L.pause : L.play;
-  if (playing) { frameCount=0; animFrame = requestAnimationFrame(animLoop); }
+  if (playing) { stepAccum = 0; lastTS = null; animFrame = requestAnimationFrame(animLoop); }
   else if (animFrame) cancelAnimationFrame(animFrame);
 }
 
