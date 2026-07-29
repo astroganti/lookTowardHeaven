@@ -41,7 +41,7 @@
   .ctrl .val{ color:var(--accent); font-weight:700; }
   .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
-  .presets button{ font-size:1.0rem; padding:.32rem .58rem; background:transparent;
+  .presets button{ font-size:18px; padding:.32rem .58rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
   .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
 
@@ -276,6 +276,7 @@ function applyLang(l){
   lang = l; const t = T_[l];
   document.documentElement.lang = t.lang; document.documentElement.dir = t.dir;
   document.getElementById('langBtn').textContent = (l==='he')?'🌐 English':'🌐 עברית';
+  document.title = t.title;
   document.getElementById('ttl').textContent = t.title;
   document.getElementById('subttl').textContent = t.sub;
   document.getElementById('latLbl').firstChild.textContent = t.latLbl + ' ';
