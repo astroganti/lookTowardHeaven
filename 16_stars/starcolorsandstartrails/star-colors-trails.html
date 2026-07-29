@@ -454,8 +454,9 @@ const TRAIL = [
   {he:'דנב',      en:'Deneb',     ra:310.36, dec:45.28, mag:1.25, sp:'A2'},
   {he:'וגה',      en:'Vega',      ra:279.23, dec:38.78, mag:0.03, sp:'A0'},
   {he:'ארקטורוס', en:'Arcturus',  ra:213.92, dec:19.18, mag:-0.05,sp:'K1'},
-  {he:'רגולוס',   en:'Regulus',   ra:152.09, dec:11.97, mag:1.35, sp:'B7'},
-  {he:'פרוקציון', en:'Procyon',   ra:114.83, dec:5.23,  mag:0.34, sp:'F5'},
+  // Nothing below dec +18°: the chart's outer edge is maxDeg = 72° of polar
+  // distance. Regulus (dec 12°) and Procyon (dec 5°) used to sit in this list
+  // and were silently skipped by _starXY on every frame.
 ];
 
 // ── UTILITIES ────────────────────────────────────────────────────────────────
@@ -779,13 +780,16 @@ class StarTrails {
     if (!this.animating) this.draw();
   }
 
+  // Looking north with the pole at the centre: hour angle grows westward, and west
+  // is to the LEFT (east is drawn on the right), so the sky turns COUNTER-clockwise.
+  // Hence -sin: at HA=0 the star is above the pole, at HA=6h it is due west/left.
   _starXY(star, lst) {
     const d = 90 - star.dec;
     if (d > this.maxDeg) return null;
     const ha = ((lst - star.ra) % 360 + 360) % 360;
     const r = d * this.scale;
     const a = ha * Math.PI / 180;
-    return { x: this.cx + r*Math.sin(a), y: this.cy - r*Math.cos(a), r };
+    return { x: this.cx - r*Math.sin(a), y: this.cy - r*Math.cos(a), r };
   }
 
   _events() {
@@ -889,10 +893,12 @@ class StarTrails {
       const r=d*this.scale;
       const haEnd=((this.lst-s.ra)%360+360)%360;
       const haStart=haEnd-this.exposure*15;
-      const aStart=-Math.PI/2+haStart*Math.PI/180;
-      const aEnd  =-Math.PI/2+haEnd  *Math.PI/180;
+      // canvas angle for hour angle ha is -(90°+ha) — see _starXY. Growing ha
+      // therefore means a DECREASING canvas angle, so the sweep is anticlockwise.
+      const aStart=-Math.PI/2-haStart*Math.PI/180;
+      const aEnd  =-Math.PI/2-haEnd  *Math.PI/180;
       const alpha=Math.max(0.08, Math.min(0.75, 0.8-s.mag*0.18));
-      ctx.beginPath(); ctx.arc(this.cx,this.cy,r,aStart,aEnd,false);
+      ctx.beginPath(); ctx.arc(this.cx,this.cy,r,aStart,aEnd,true);
       ctx.strokeStyle=hexAlpha(spColor(s.sp),alpha);
       ctx.lineWidth=Math.max(0.6, 1.8-s.mag*0.35);
       ctx.stroke();
