@@ -24,7 +24,7 @@
     body.light header { border-color: #c0c0d8; }
     header h1 { font-size: clamp(1.53rem,3vw,2.18rem); color: #6688ff; margin-bottom: 0.1rem; }
     body.light header h1 { color: #3344cc; }
-    header .subtitle { font-size: 1.09rem; color: #7070a0; }
+    header .subtitle { font-size: 1.09rem; color: #8f8fbe; }
 
     .top-bar {
       display: flex; justify-content: center; gap: 0.7rem; padding: 0.6rem;
@@ -37,14 +37,14 @@
     body.light button { background: #fff; border-color: #c0c0d8; color: #1a1a2e; }
     button:hover { background: #2a2a4a; }
     body.light button:hover { background: #e0e0f0; }
-    button.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+    button.active { background: #4059cc; border-color: #4059cc; color: #fff; }
 
     .star-tabs {
       display: flex; justify-content: center; gap: 0.45rem;
       padding: 0.3rem 1rem 0.7rem; flex-wrap: wrap;
     }
     .tab-btn { font-size: 1.12rem; padding: 0.38rem 1.1rem; border-radius: 20px; }
-    .tab-btn.active { background: #5577ff; border-color: #5577ff; color: #fff; }
+    .tab-btn.active { background: #4059cc; border-color: #4059cc; color: #fff; }
 
     .main-area {
       display: flex; gap: 1.1rem; padding: 0 1rem 0.8rem;
@@ -60,16 +60,18 @@
       font-size: 1.04rem; color: #8080aa; text-align: center;
       line-height: 1.5; max-width: 380px; padding: 0 0.2rem;
     }
-    body.light .panel-desc { color: #5555aa; }
+    body.light .panel-desc { color: #5a5a86; }
     canvas { display: block; max-width: 100%; height: auto; }
     .eyepiece-ctrl {
       display: flex; gap: 0.5rem; align-items: center;
       flex-wrap: wrap; justify-content: center;
     }
     .eyepiece-ctrl label {
-      font-size: 1.06rem; color: #7070a0; display: flex; align-items: center; gap: 0.3rem;
+      font-size: 1.06rem; color: #8f8fbe; display: flex; align-items: center; gap: 0.3rem;
     }
-    body.light .eyepiece-ctrl label { color: #5555aa; }
+    body.light .eyepiece-ctrl label { color: #5a5a86; }
+    #fovReadout { font-size: 1.06rem; color: #8f8fbe; }
+    body.light #fovReadout { color: #5a5a86; }
     select {
       background: #0f0f24; border: 1px solid #2a2a4a; color: #dde0f0;
       padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 1.04rem; font-family: inherit;
@@ -85,8 +87,8 @@
       display: flex; flex-direction: column; align-items: center;
       gap: 0.3rem; width: 100%;
     }
-    .year-ctrl label { font-size: 1.06rem; color: #7070a0; }
-    body.light .year-ctrl label { color: #5555aa; }
+    .year-ctrl label { font-size: 1.06rem; color: #8f8fbe; }
+    body.light .year-ctrl label { color: #5a5a86; }
     input[type=range] {
       -webkit-appearance: none; width: 100%; height: 6px;
       border-radius: 3px; background: #2a2a4a; outline: none; cursor: pointer;
@@ -109,17 +111,19 @@
       display: flex; gap: 0.8rem 2.5rem; flex-wrap: wrap; margin-bottom: 0.6rem;
     }
     .info-grid .item { font-size: 1.09rem; }
-    .info-grid .lbl { color: #7070a0; margin-left: 0.3rem; }
-    body.light .info-grid .lbl { color: #5555aa; }
+    .info-grid .lbl { color: #8f8fbe; margin-left: 0.3rem; }
+    body.light .info-grid .lbl { color: #5a5a86; }
     .info-grid .val { font-weight: bold; }
     #star-desc { font-size: 1.09rem; color: #a0a0c0; line-height: 1.6; }
     body.light #star-desc { color: #444466; }
 
     footer {
       text-align: center; padding: 0.9rem; font-size: 1.04rem;
-      color: #7070a0; border-top: 1px solid #1e1e3e;
+      color: #8f8fbe; border-top: 1px solid #1e1e3e;
     }
     body.light footer { border-color: #c0c0d8; }
+    body.light header .subtitle { color: #5a5a86; }
+    body.light footer { color: #5a5a86; }
     footer a { color: #6688ff; text-decoration: none; }
     body.light footer a { color: #3344cc; }
     @media (max-width: 600px) {
@@ -134,8 +138,8 @@
   </header>
 
   <div class="top-bar">
-    <button id="langBtn">EN</button>
-    <button id="modeBtn">☀️ בהיר</button>
+    <button id="langBtn">🌐 English</button>
+    <button id="modeBtn">☀️ תצוגת הדפסה</button>
   </div>
 
   <div class="star-tabs">
@@ -160,7 +164,7 @@
             <option value="8">8×</option>
           </select>
         </label>
-        <div id="fovReadout" style="font-size:1rem;color:#7070a0;"></div>
+        <div id="fovReadout"></div>
       </div>
     </div>
 
@@ -191,7 +195,9 @@
   </div>
 
   <footer>
-    <a href="https://github.com/gadieid/lookTowardHeaven">Look Toward Heaven</a> — גדי איידלהייט
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/gadieid/lookTowardHeaven" target="_blank">GitHub</a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
 <script>
@@ -359,24 +365,26 @@ const I18N = {
   he: {
     main:'כוכבים כפולים',
     sub:'מיזאר ואלקור · אלבירו · קסטור · 61 ברבור — עינית טלסקופ ומסלולים',
-    light:'☀️ בהיר', dark:'🌙 כהה',
+    light:'☀️ תצוגת הדפסה', dark:'🌙 תצוגת מסך',
     lblType:'סוג:', lblSep:'הפרדה:', lblMags:'בהירויות:', lblDist:'מרחק:',
     zoomLbl:'הגדלה:', fovPfx:'שדה ראייה:',
     yearLbl:'שנה:', animBtn:'▶ הנפש', stopBtn:'⏸ עצור', resetBtn:'↺ 2024',
     northLbl:'צ׳', eastLbl:'מ׳',
     sepAs:'שניות קשת', paLbl:'זווית מיקום',
     orbitNorth:'צ׳', orbitEast:'מ׳(E)',
+    attrText:'גדי איידלהייט — הבט נא השמיימה',
   },
   en: {
     main:'Double Stars',
     sub:'Mizar & Alcor · Albireo · Castor · 61 Cygni — Telescope Views and Orbits',
-    light:'☀️ Light', dark:'🌙 Dark',
+    light:'☀️ Light mode', dark:'🌙 Dark mode',
     lblType:'Type:', lblSep:'Separation:', lblMags:'Magnitudes:', lblDist:'Distance:',
     zoomLbl:'Zoom:', fovPfx:'Field of view:',
     yearLbl:'Year:', animBtn:'▶ Animate', stopBtn:'⏸ Stop', resetBtn:'↺ 2024',
     northLbl:'N', eastLbl:'E',
     sepAs:'arcsec', paLbl:'PA',
     orbitNorth:'N', orbitEast:'E',
+    attrText:'Gadi Eidelheit — Look Toward Heaven',
   },
 };
 
@@ -486,11 +494,18 @@ function drawEyepiece() {
     // Label for secondary (dim), pushed away from the centre so it can't be
     // squeezed off the near edge of the field
     eCtx.fillStyle = dark?'rgba(170,180,220,0.5)':'rgba(40,40,120,0.5)';
-    eCtx.font = '13px Arial';
+    eCtx.font = '15px Arial';
     if (c.dE !== 0 || c.dN !== 0) {
+      const nm  = lang==='he'?c.nameHe:c.nameEn;
       const off = starRadius(c.mag,k) + 4*k;
-      eCtx.textAlign = sx < cx ? 'right' : 'left';
-      eCtx.fillText(lang==='he'?c.nameHe:c.nameEn, sx + (sx < cx ? -off : off), sy+3*k);
+      // away from the centre by default, but flipped back if that would push the
+      // text off the canvas — Alcor sits close to the rim at the widest field
+      const tw  = eCtx.measureText(nm).width;
+      let left = sx < cx;
+      if (left && sx - off - tw < 2) left = false;
+      else if (!left && sx + off + tw > w - 2) left = true;
+      eCtx.textAlign = left ? 'right' : 'left';
+      eCtx.fillText(nm, sx + (left ? -off : off), sy+3*k);
     }
   }
 
@@ -510,7 +525,7 @@ function drawEyepiece() {
   const t = I18N[lang];
   const indR = R + 5*k;
   eCtx.fillStyle = dark?'rgba(160,170,220,0.7)':'rgba(50,50,140,0.7)';
-  eCtx.font = 'bold 14px Arial'; eCtx.textAlign = 'center';
+  eCtx.font = 'bold 16px Arial'; eCtx.textAlign = 'center';
   eCtx.fillText(t.northLbl, cx, cy-indR-2);  // North = up
   eCtx.textAlign = 'right';
   eCtx.fillText(t.eastLbl, cx-indR-2, cy+4); // East = left (astronomical convention)
@@ -557,7 +572,7 @@ function drawOrbit() {
   for (const as of [5,10,15,20,25].filter(v=>v<=halfAs)) {
     oCtx.beginPath(); oCtx.arc(cx,cy,as*scale,0,Math.PI*2); oCtx.stroke();
     oCtx.fillStyle = D?'rgba(100,100,160,0.45)':'rgba(80,80,140,0.5)';
-    oCtx.font='11px Arial'; oCtx.textAlign='left';
+    oCtx.font='15px Arial'; oCtx.textAlign='left';
     oCtx.fillText(as+'"', cx+as*scale+2*k, cy+3*k);
   }
 
@@ -569,7 +584,7 @@ function drawOrbit() {
 
   // Axis labels
   const lC = D?'rgba(130,140,200,0.6)':'rgba(60,70,160,0.6)';
-  oCtx.fillStyle=lC; oCtx.font='13px Arial';
+  oCtx.fillStyle=lC; oCtx.font='15px Arial';
   oCtx.textAlign='center'; oCtx.fillText(t.orbitNorth, cx, 14*k);
   oCtx.textAlign='left';   oCtx.fillText(t.orbitEast,  8*k, cy-4*k);
 
@@ -612,7 +627,7 @@ function drawOrbit() {
 
   // Readout: rho, PA
   oCtx.fillStyle=D?'rgba(190,200,240,0.85)':'rgba(20,20,100,0.85)';
-  oCtx.font='bold 13px Arial'; oCtx.textAlign='center';
+  oCtx.font='bold 15px Arial'; oCtx.textAlign='center';
   oCtx.fillText(`⁦ρ = ${pos.rho.toFixed(2)}″   PA = ${pos.pa.toFixed(0)}°⁩`, cx, h-8*k);
 
   // Periastron marker (T0)
@@ -621,7 +636,7 @@ function drawOrbit() {
   oCtx.beginPath(); oCtx.arc(tx,ty,3*k,0,Math.PI*2);
   oCtx.fillStyle=D?'rgba(255,200,80,0.6)':'rgba(200,140,0,0.6)'; oCtx.fill();
   oCtx.fillStyle=D?'rgba(220,190,100,0.5)':'rgba(160,120,0,0.5)';
-  oCtx.font='11px Arial'; oCtx.textAlign='left';
+  oCtx.font='15px Arial'; oCtx.textAlign='left';
   oCtx.fillText('π '+el.T0, tx+5*k, ty-3*k);
 }
 
@@ -687,7 +702,7 @@ function applyUI() {
   document.getElementById('ttl-main').textContent = t.main;
   document.getElementById('ttl-sub').textContent  = t.sub;
   document.getElementById('modeBtn').textContent  = dark ? t.light : t.dark;
-  document.getElementById('langBtn').textContent  = lang==='he' ? 'EN' : 'עב';
+  document.getElementById('langBtn').textContent  = lang==='he' ? '🌐 English' : '🌐 עברית';
   document.getElementById('lbl-type').textContent = t.lblType;
   document.getElementById('lbl-sep').textContent  = t.lblSep;
   document.getElementById('lbl-mags').textContent = t.lblMags;
@@ -696,6 +711,7 @@ function applyUI() {
   document.getElementById('yearLbl').childNodes[0].textContent = t.yearLbl + ' ';
   document.getElementById('animYrBtn').textContent = animYr ? t.stopBtn : t.animBtn;
   document.getElementById('resetYrBtn').textContent = t.resetBtn;
+  document.getElementById('attrText').textContent   = t.attrText;
 
   // Tab labels
   ['mizar','albireo','castor','cygni61'].forEach(k=>{
