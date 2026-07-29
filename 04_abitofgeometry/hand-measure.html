@@ -542,10 +542,22 @@ function fitCanvasDPR(canvas) {
 }
 const cv  = document.getElementById('sky'),  ctx = cv.getContext('2d');
 const gcv = document.getElementById('geo'),  gtx = gcv.getContext('2d');
-fitCanvasDPR(cv); fitCanvasDPR(gcv);
+/* The geometry canvas is very wide and short (760×320). Below ~430px that leaves
+   ~130px of height for a figure whose labels are floored at 15px — re-fit it taller. */
+function refitGeoTall() {
+  const lw = +gcv.dataset.lw;
+  if (lw >= 430) return;
+  const dpr = window.devicePixelRatio || 1;
+  const lh = Math.round(lw * 0.62);
+  gcv.dataset.lh = lh;
+  gcv.height = lh * dpr;
+  gcv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fitAll() { fitCanvasDPR(cv); fitCanvasDPR(gcv); refitGeoTall(); }
+fitAll();
 window.addEventListener('resize', () => {
-  fitCanvasDPR(cv); fitCanvasDPR(gcv);
-  draw(); onGeoInput();
+  fitAll();
+  resetHand(); draw(); onGeoInput();
 });
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -597,7 +609,11 @@ function sceneLayout() {
   const W = +cv.dataset.lw, H = +cv.dataset.lh;
   const sc = SCENES[scene];
   if (sc.type === 'alt') {
-    const horizonY = H - 56, ppd = 9.2;
+    // ppd MUST follow the canvas height: with the old fixed 9.2 px/° Polaris (32°)
+    // landed at y = −86 on a 390px phone and −108 at 360px — off the top, together
+    // with every altitude line above 20°. 56° of sky always fits above the horizon.
+    const horizonY = H - Math.max(30, H * 0.13);
+    const ppd = horizonY / 56;
     return { W, H, ppd, horizonY, vertical:true };
   }
   return { W, H, ppd: W / sc.fov, cx: W / 2, cy: H / 2, vertical:false };
@@ -643,13 +659,15 @@ function drawBracket(c, x1, y1, x2, y2, label, col, opts) {
   c.moveTo(x2 - nx*7, y2 - ny*7); c.lineTo(x2 + nx*7, y2 + ny*7);
   c.stroke();
   c.setLineDash([]);
-  c.font = (opts.dim ? '15px' : 'bold 17px') + " 'Segoe UI', sans-serif";
+  if (!opts.keepFont) c.font = (opts.dim ? '15px' : 'bold 17px') + " 'Segoe UI', sans-serif";
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  const off = opts.labelOff || 18;
-  let mx = (x1+x2)/2 + nx*off*side, my = (y1+y2)/2 + ny*off*side;
-  const W = +c.canvas.dataset.lw;
-  mx = Math.max(26, Math.min(W - 26, mx));
-  c.fillText(label, mx, my);
+  if (label) {
+    const off = opts.labelOff || 18;
+    let mx = (x1+x2)/2 + nx*off*side, my = (y1+y2)/2 + ny*off*side;
+    const W = +c.canvas.dataset.lw;
+    mx = Math.max(26, Math.min(W - 26, mx));
+    c.fillText(label, mx, my);
+  }
   c.restore();
 }
 
@@ -806,12 +824,13 @@ function drawSceneBg(c, L) {
     c.lineTo(L.W, L.H); c.lineTo(0, L.H); c.closePath(); c.fill();
     c.strokeStyle = C.groundEdge; c.lineWidth = 2;
     c.beginPath(); c.moveTo(0, L.horizonY); c.lineTo(L.W, L.horizonY); c.stroke();
-    // tree silhouette
+    // tree silhouette (scaled with the canvas)
+    const tk = L.W / 760;
     c.fillStyle = C.ground === '#101826' ? '#0a111c' : '#a8b8a0';
     c.beginPath();
     c.moveTo(L.W*0.85, L.horizonY);
-    c.lineTo(L.W*0.85 + 14, L.horizonY - 34);
-    c.lineTo(L.W*0.85 + 28, L.horizonY);
+    c.lineTo(L.W*0.85 + 14*tk, L.horizonY - 34*tk);
+    c.lineTo(L.W*0.85 + 28*tk, L.horizonY);
     c.closePath(); c.fill();
     c.fillStyle = C.lbl; c.textAlign = 'right'; c.textBaseline = 'bottom';
     c.fillText(t.starLbl.horizon, L.W - 10, L.horizonY - 6);
@@ -923,41 +942,65 @@ function drawGeo(d, w, theta) {
   const C = colors(), t = T[currentLang];
   const W = +gcv.dataset.lw, H = +gcv.dataset.lh, c = gtx;
   c.clearRect(0, 0, W, H);
-  const PX = 7;                       // px per cm
-  const ex = 92, ey = 140;            // eye position
+  c.direction = 'ltr';                       // canvas inherits rtl — labels are physical
+  /* Every position below is derived from the live canvas size. The old version was
+     written in design pixels (eye 92,140 · hand x=491 · brackets y=268/295) against a
+     760×320 canvas, so on a phone (320×135 at 390px, 290×122 at 360px) the entire
+     diagram — eye, hand, rays, arc and both dimension brackets — fell outside it. */
+  const F  = Math.max(15, Math.round(W / 48));   // label size, 15px floor
+  const ex = Math.max(30, W * 0.115);            // eye x
+  const pad = Math.max(52, W * 0.13);            // room for the w-bracket + its label
+  const PX = (W - ex - pad) / 82;                // px per cm — worst case arm = 80 cm
+  const k  = PX / 7;                             // shape scale (1 = old design size)
+  const ey = H * 0.42;                           // eye y
+  const h  = w * PX;                             // fist height in px
   const handX = ex + d * PX;
-  const h = w * PX;
+  const headR = Math.max(8, 26 * k), headX = ex - headR * 0.92;
+  const barY  = H - F - 14;                      // arm-length bracket
   // stick figure
   c.strokeStyle = C.hand; c.fillStyle = C.hand; c.lineCap = 'round';
-  c.lineWidth = 4;
-  c.beginPath(); c.arc(68, 144, 26, 0, 2*Math.PI); c.stroke();          // head
-  c.beginPath(); c.moveTo(68, 170); c.lineTo(68, 295); c.stroke();      // body
-  c.lineWidth = 9;
-  c.beginPath(); c.moveTo(68, 205); c.lineTo(handX - 6, ey + h/2 + 6); c.stroke(); // arm
-  // eye
+  c.lineWidth = Math.max(2, 4 * k);
+  c.beginPath(); c.arc(headX, ey + 4 * k, headR, 0, 2*Math.PI); c.stroke();
+  c.beginPath(); c.moveTo(headX, ey + 4*k + headR); c.lineTo(headX, barY - 12); c.stroke();
+  c.lineWidth = Math.max(4, 9 * k);
+  c.beginPath(); c.moveTo(headX, ey + 65*k);
+  c.lineTo(handX - 6*k, ey + h/2 + 6*k); c.stroke();                       // arm
+  // eye + label (label kept to the RIGHT of the eye so it clears the head outline)
   c.fillStyle = C.acc;
-  c.beginPath(); c.arc(ex, ey, 5, 0, 2*Math.PI); c.fill();
-  c.fillStyle = C.lbl; c.font = "15px 'Segoe UI', sans-serif";
-  c.textAlign = 'center'; c.textBaseline = 'bottom';
-  c.fillText(t.geoEye, ex, ey - 10);
+  c.beginPath(); c.arc(ex, ey, Math.max(3, 5*k), 0, 2*Math.PI); c.fill();
+  c.fillStyle = C.lbl; c.font = F + "px 'Segoe UI', sans-serif";
+  c.textAlign = 'left'; c.textBaseline = 'bottom';
+  c.fillText(t.geoEye, ex + 6, ey - Math.max(9, 10*k));
   // hand (fist) at arm's end
   c.fillStyle = C.hand;
-  c.beginPath(); c.roundRect(handX - 9, ey - h/2, 20, h, 8); c.fill();
+  c.beginPath(); c.roundRect(handX - 9*k, ey - h/2, Math.max(6, 20*k), h, Math.min(8*k, h/2)); c.fill();
   // sight rays
-  c.strokeStyle = C.acc; c.lineWidth = 1.8; c.setLineDash([7, 5]);
+  c.strokeStyle = C.acc; c.lineWidth = Math.max(1.2, 1.8*k); c.setLineDash([7, 5]);
   c.beginPath();
   c.moveTo(ex, ey); c.lineTo(handX, ey - h/2);
   c.moveTo(ex, ey); c.lineTo(handX, ey + h/2);
   c.stroke(); c.setLineDash([]);
-  // angle arc + label
+  // angle arc + label, placed clear of the upper ray
   const a = Math.atan2(h/2, handX - ex);
-  c.beginPath(); c.arc(ex, ey, 70, -a, a); c.stroke();
-  c.fillStyle = C.acc; c.font = "bold 17px 'Segoe UI', sans-serif";
-  c.textAlign = 'left'; c.textBaseline = 'middle';
-  c.fillText('θ = ' + theta.toFixed(1) + '°', ex + 82, ey);
+  const arcR = Math.min(70 * k, (handX - ex) * 0.5);
+  c.beginPath(); c.arc(ex, ey, arcR, -a, a); c.stroke();
+  const lx = ex + arcR + 8;
+  c.fillStyle = C.acc; c.font = 'bold ' + Math.max(15, Math.round(17*k)) + "px 'Segoe UI', sans-serif";
+  c.textAlign = 'left'; c.textBaseline = 'bottom';
+  c.fillText('\u2066\u03b8 = ' + theta.toFixed(1) + '\u00b0\u2069', lx, ey - (lx - ex) * Math.tan(a) - 6);
   // dimension brackets
-  drawBracket(c, ex, 268, handX, 268, t.geoArm + ' = ' + d + ' ' + t.cm, C.lbl, { dim:true, side:1, labelOff:20 });
-  drawBracket(c, handX + 30, ey - h/2, handX + 30, ey + h/2, t.geoHand + ' = ' + w + ' ' + t.cm, C.lbl, { dim:true, side:-1, labelOff:30 });
+  c.font = F + "px 'Segoe UI', sans-serif";
+  drawBracket(c, ex, barY, handX, barY,
+              '\u2066' + t.geoArm + ' = ' + d + ' ' + t.cm + '\u2069', C.lbl,
+              { dim:true, side:1, labelOff: F + 4, keepFont:true });
+  // the w-label goes ABOVE its bracket: beside it, a long label ("w = 10 ס״מ")
+  // hits drawBracket's edge clamp on a narrow canvas and lands back on the fist
+  const bx = handX + Math.max(14, 30*k);
+  drawBracket(c, bx, ey - h/2, bx, ey + h/2, '', C.lbl, { dim:true, side:-1, keepFont:true });
+  c.fillStyle = C.lbl; c.textAlign = 'center'; c.textBaseline = 'bottom';
+  c.fillText('\u2066' + t.geoHand + ' = ' + w + ' ' + t.cm + '\u2069',
+             Math.min(W - 4 - c.measureText('w = 00 ' + t.cm).width / 2, bx),
+             ey - h/2 - 6);
 }
 
 /* ───────────────────────── Language & theme ───────────────────────── */
@@ -985,7 +1028,7 @@ function applyLang(lang) {
   document.getElementById('title').textContent    = t.title;
   document.getElementById('subtitle').textContent = t.subtitle;
   document.getElementById('langBtn').textContent  = t.langBtn;
-  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
   document.getElementById('gestTitle').textContent = t.gestTitle;
   document.getElementById('stampBtn').textContent  = t.stamp;
   document.getElementById('clearBtn').textContent  = t.clearStamps;
@@ -1020,7 +1063,7 @@ function toggleLang() {
 function toggleTheme() {
   document.body.classList.toggle('dark');
   const t = T[currentLang];
-  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
   onGeoInput();
   draw();
 }
