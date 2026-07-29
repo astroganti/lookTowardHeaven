@@ -176,18 +176,19 @@ const T = {
     phaseTitle: 'מופעי האור מנקודת מבט כדור הארץ',
     mercury:'כוכב חמה', venus:'נוגה', earth:'כדור הארץ', sun:'שמש',
     elongLabel: t => `מרחק זוויתי: ${t}`,
-    phaseLabel: t => `שלב: ${t}`,
+    phaseLabel: t => `מופע: ${t}`,
     visEvening:'⭐ כוכב ערב', visMorning:'⭐ כוכב בוקר', visConj:'☀ קרוב לשמש',
     angSizeLabel: t => `גודל זוויתי: ${t}`,
     simTime: t => `זמן: שנת ${(t/365.25 + 2000).toFixed(1)}`,
     maxElong: a => `מרחק זוויתי מרבי: ${a}°`,
     east:'מזרח', west:'מערב',
-    superiorConj:'מציאות עליון', inferiorConj:'מציאות תחתון',
+    maxOf: a => `מרבי \u2066${a}″\u2069`,
+    superiorConj:'התקבצות עליונה', inferiorConj:'התקבצות תחתונה',
     full:'מלא', gibbous:'גיבוס', quarter:'רבע', crescent:'סהר', newPhase:'חדש',
     footAttr:'מבוסס על מנגנוני מסלול סולאריים — הסימולציה פדגוגית',
     footLink:'Look Toward Heaven — גדי איידלהייט',
     expTitle: 'על הסימולציה',
-    expBody: '<p><strong>כוכב חמה ונוגה הם "כוכבים פנימיים"</strong> — מסלולם סביב השמש נמצא <em>בתוך</em> מסלול כדור הארץ. בגלל מיקומם, הם לעולם אינם נראים רחוק מהשמש בשמים: כוכב חמה (כחול) עד כ־23° מהשמש, ונוגה (כתום) עד כ־46°.</p><p><strong>הקו המרכזי המקוטע</strong> הוא קו כדור הארץ–שמש. הכוכב הפנימי מתנדנד לאיטו <em>לסירוגין</em> משני צידי קו זה: תחילה הוא מתרחק לצד אחד עד לזווית המרבית שלו (קו המשיק), חוזר, עובר ליד השמש, ממשיך לצד השני עד לזווית המרבית — ואז חוזר שוב. בכל רגע נתון הוא נמצא <em>רק בצד אחד</em>, מזרח או מערב, בתוך הזווית המרבית שלו. <strong>הקווים המקוטעים הצדדיים</strong> (קווי משיק) מראים עד היכן הוא יכול להגיע לכל כיוון — מעבר להם הכוכב לא ייראה לעולם.</p><p><strong>כוכב ערב / כוכב בוקר:</strong> כשהכוכב ממזרח לשמש הוא שוקע אחריה — נראה בשמי הערב במערב. כשהוא ממערב לשמש הוא זורח לפניה — נראה בשמי הבוקר במזרח.</p><p><strong>שינוי גודל הדיסק ומופע האור:</strong> הכוכב נראה גדול יותר כשהוא קרוב לכדור הארץ. בו בזמן, המופע (חלק הדיסק המואר) משתנה — הכוכב נראה "מלא" כשהוא רחוק, מאחורי השמש, וסהר דק כשהוא קרוב מצידנו.</p>',
+    expBody: '<p><strong>כוכב חמה ונוגה הם "כוכבים פנימיים"</strong> — מסלולם סביב השמש נמצא <em>בתוך</em> מסלול כדור הארץ. בגלל מיקומם, הם לעולם אינם נראים רחוק מהשמש בשמים: כוכב חמה (כחול) עד כ־23° מהשמש, ונוגה (כתום) עד כ־46°. <em>הסימולציה משתמשת במסלולים מעגליים, ולכן המרחק הזוויתי המרבי בה קבוע. במציאות המסלולים אליפטיים והמרחק המרבי משתנה ממחזור למחזור — אצל כוכב חמה בין 18° ל־28°, ואצל נוגה בין 45° ל־47°.</em></p><p><strong>הקו המרכזי המקוטע</strong> הוא קו כדור הארץ–שמש. הכוכב הפנימי מתנדנד לאיטו <em>לסירוגין</em> משני צידי קו זה: תחילה הוא מתרחק לצד אחד עד לזווית המרבית שלו (קו המשיק), חוזר, עובר ליד השמש, ממשיך לצד השני עד לזווית המרבית — ואז חוזר שוב. בכל רגע נתון הוא נמצא <em>רק בצד אחד</em>, מזרח או מערב, בתוך הזווית המרבית שלו. <strong>הקווים המקוטעים הצדדיים</strong> (קווי משיק) מראים עד היכן הוא יכול להגיע לכל כיוון — מעבר להם הכוכב לא ייראה לעולם.</p><p><strong>כוכב ערב / כוכב בוקר:</strong> כשהכוכב ממזרח לשמש הוא שוקע אחריה — נראה בשמי הערב במערב. כשהוא ממערב לשמש הוא זורח לפניה — נראה בשמי הבוקר במזרח.</p><p><strong>שינוי גודל הדיסק ומופע האור:</strong> הכוכב נראה גדול יותר כשהוא קרוב לכדור הארץ. בו בזמן, המופע (חלק הדיסק המואר) משתנה — הכוכב נראה "מלא" כשהוא רחוק, מאחורי השמש, וסהר דק כשהוא קרוב מצידנו.</p>',
   },
   en: {
     dir:'ltr', lang:'en',
@@ -207,12 +208,13 @@ const T = {
     simTime: t => `Time: year ${(t/365.25 + 2000).toFixed(1)}`,
     maxElong: a => `Max elongation: ${a}°`,
     east:'East', west:'West',
+    maxOf: a => `max ${a}″`,
     superiorConj:'Superior conj.', inferiorConj:'Inferior conj.',
     full:'Full', gibbous:'Gibbous', quarter:'Quarter', crescent:'Crescent', newPhase:'New',
     footAttr:'Pedagogical simulation based on Solar System orbital mechanics',
     footLink:'Look Toward Heaven — Gadi Eidelheit',
     expTitle: 'About this simulation',
-    expBody: '<p><strong>Mercury and Venus are "inferior planets"</strong> — their orbits lie <em>inside</em> Earth\'s orbit. Because of this, they are never seen far from the Sun: Mercury (blue) can reach at most ~23° from the Sun, and Venus (orange) up to ~46°.</p><p><strong>The central dashed line</strong> is the Earth–Sun direction. An inferior planet swings <em>alternately</em> to each side of this line: it moves away from it toward one side up to its maximum angle (the tangent line), then swings back, passes close to the Sun, continues to the other side up to its maximum angle — and so on. At any given moment the planet is on <em>one side only</em>, east or west, never exceeding its limit. <strong>The two side dashed lines</strong> (tangent lines) show exactly how far it can go in each direction — the planet is never seen beyond them.</p><p><strong>Evening star / Morning star:</strong> When the planet is east of the Sun it sets after it — visible in the western evening sky. When it is west of the Sun it rises before it — visible in the eastern morning sky.</p><p><strong>Disc size and phase:</strong> The planet appears larger when close to Earth and smaller when far. Its phase also changes — it looks "full" when far away (behind the Sun) and shows a thin crescent when it is close on our side.</p>',
+    expBody: '<p><strong>Mercury and Venus are "inferior planets"</strong> — their orbits lie <em>inside</em> Earth\'s orbit. Because of this, they are never seen far from the Sun: Mercury (blue) can reach at most ~23° from the Sun, and Venus (orange) up to ~46°. <em>This simulation uses circular orbits, so its maximum elongation is a constant. The real orbits are ellipses and the maximum varies from one apparition to the next — 18°–28° for Mercury, 45°–47° for Venus.</em></p><p><strong>The central dashed line</strong> is the Earth–Sun direction. An inferior planet swings <em>alternately</em> to each side of this line: it moves away from it toward one side up to its maximum angle (the tangent line), then swings back, passes close to the Sun, continues to the other side up to its maximum angle — and so on. At any given moment the planet is on <em>one side only</em>, east or west, never exceeding its limit. <strong>The two side dashed lines</strong> (tangent lines) show exactly how far it can go in each direction — the planet is never seen beyond them.</p><p><strong>Evening star / Morning star:</strong> When the planet is east of the Sun it sets after it — visible in the western evening sky. When it is west of the Sun it rises before it — visible in the eastern morning sky.</p><p><strong>Disc size and phase:</strong> The planet appears larger when close to Earth and smaller when far. Its phase also changes — it looks "full" when far away (behind the Sun) and shows a thin crescent when it is close on our side.</p>',
   },
 };
 
@@ -349,14 +351,22 @@ function drawGlow(ctx, x, y, r, color) {
 }
 
 /* Pixel-accurate phase disc — rendered at device resolution so it's sharp on HiDPI screens.
-   putImageData() bypasses the canvas transform, so we work in device pixels throughout.
+   The pixels are built on an OFFSCREEN canvas and blitted with drawImage: putImageData
+   replaces the destination outright, including alpha, so writing it straight to the main
+   canvas punched a transparent square through the glow drawn underneath (a visible black
+   box around every disc). drawImage composites instead.
    illuminFrac: 0=new, 1=full
    sunDirA: angle in canvas coords of direction FROM PLANET TO SUN */
+const _discBuf = document.createElement('canvas');
 function drawPhaseDisc(ctx, cx, cy, r, illuminFrac, rgb, sunDirA) {
   const dpr  = window.devicePixelRatio || 1;
   const devR = Math.ceil(r * dpr);
   const size = 2 * devR;
-  const imgData = ctx.createImageData(size, size);
+  const bctx = _discBuf.getContext('2d');
+  if (_discBuf.width !== size || _discBuf.height !== size) {
+    _discBuf.width = size; _discBuf.height = size;
+  }
+  const imgData = bctx.createImageData(size, size);
   const d    = imgData.data;
   const k    = 2 * illuminFrac - 1;  // -1=new, 0=quarter, 1=full
   const cA   = Math.cos(sunDirA), sA = Math.sin(sunDirA);
@@ -382,8 +392,10 @@ function drawPhaseDisc(ctx, cx, cy, r, illuminFrac, rgb, sunDirA) {
       d[idx+3] = 255;
     }
   }
-  /* Place at device-pixel coordinates (cx,cy are logical; multiply by dpr) */
-  ctx.putImageData(imgData, Math.round(cx * dpr - devR), Math.round(cy * dpr - devR));
+  /* Blit the device-resolution sprite at logical size — drawImage respects the
+     DPR transform and composites over the glow instead of erasing it */
+  bctx.putImageData(imgData, 0, 0);
+  ctx.drawImage(_discBuf, cx - r, cy - r, 2 * r, 2 * r);
 
   /* Limb outline — drawn via ctx which respects the DPR transform */
   ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},.5)`;
@@ -397,6 +409,7 @@ function drawPhaseDisc(ctx, cx, cy, r, illuminFrac, rgb, sunDirA) {
 function drawOrrery(pos) {
   const canvas = document.getElementById('orrCanvas');
   const ctx    = canvas.getContext('2d');
+  ctx.direction = 'ltr';   // canvas inherits dir=rtl; planet labels are placed by hand
   const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
   const cx = W/2, cy = H/2;
   const EXTENT = 1.18;            // AU shown from center
@@ -531,45 +544,58 @@ function drawOrrery(pos) {
 function drawPhasePanel(pos) {
   const canvas = document.getElementById('phaseCanvas');
   const ctx    = canvas.getContext('2d');
+  ctx.direction = 'ltr';   // the canvas inherits dir=rtl; 'start'/'end' must mean left/right here
   const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
   const lang = T[currentLang];
 
   ctx.fillStyle = pal('bg');
   ctx.fillRect(0, 0, W, H);
 
-  /* ── Phase discs ── */
-  const discY  = 155;
-  const discLx = 135, discRx = 385;  // mercury left, venus right
-  const mercR  = 55, venR = 72;
+  /* Everything below is a fraction of the LOGICAL canvas size. It used to be
+     hardcoded against the 520px design, so on a 390px phone (logical 324) the
+     Venus disc at x=385 and the whole elongation bar at y=330+ fell off the
+     canvas — the panel lost its entire lower half. */
+  const k = W / 520;                 // uniform scale from the design size
+  // Canvas labels keep the 15px floor, so on a narrow canvas the type does NOT
+  // shrink with k — the rows below are therefore laid out from a running cursor
+  // driven by the actual font size, not by fractions of H.
+  const fBase = Math.max(15, Math.round(14 * k));
 
-  // Max angular size for scaling: Venus at inferior conj ≈ 64"
-  // We show the disc size proportional to current angular size, capped for display
-  const MERC_REF_ARCSEC = 11;  // Mercury max ≈ 11" at inferior conj (4879 km / 0.613 AU)
-  const VEN_REF_ARCSEC  = 64;  // Venus max ≈ 64" at inferior conj (12104 km / 0.277 AU)
+  /* ── Phase discs ── */
+  const mercR  = 55 * k, venR = 72 * k;
+  const discY  = 14 * k + Math.max(15, Math.round(17*k)) + venR;
+  const discLx = 0.26 * W, discRx = 0.74 * W;   // mercury left, venus right
+
+  // Each planet's disc is scaled against ITS OWN maximum apparent size, so the
+  // discs show each planet's distance change — they are NOT to a common scale
+  // (Venus really is ~6x Mercury's apparent diameter). The dashed reference
+  // circles are labelled with those maxima to make that explicit.
+  const MERC_REF_ARCSEC = 11.0;  // Mercury max at inferior conj (4879 km / 0.613 AU)
+  const VEN_REF_ARCSEC  = 60.2;  // Venus max in this circular model (12104 km / 0.277 AU)
   const mercDispR = Math.round(mercR * Math.min(1, pos.mercAngSize / MERC_REF_ARCSEC));
   const venDispR  = Math.round(venR  * Math.min(1, pos.venAngSize  / VEN_REF_ARCSEC));
-  const mercDispR2 = Math.max(12, mercDispR);
-  const venDispR2  = Math.max(15, venDispR);
+  const mercDispR2 = Math.max(12 * k, mercDispR);
+  const venDispR2  = Math.max(15 * k, venDispR);
 
   // Mercury
-  drawGlow(ctx, discLx, discY, mercDispR2 * 1.3, MERC.color);
+  drawGlow(ctx, discLx, discY, mercDispR2 * 0.45, MERC.color);
   drawPhaseDisc(ctx, discLx, discY, mercDispR2,
                 pos.mercIllum, MERC.rgb, sunDirAngle(pos.merc));
 
   // Venus
-  drawGlow(ctx, discRx, discY, venDispR2 * 1.3, VEN.color);
+  drawGlow(ctx, discRx, discY, venDispR2 * 0.45, VEN.color);
   drawPhaseDisc(ctx, discRx, discY, venDispR2,
                 pos.venIllum, VEN.rgb, sunDirAngle(pos.ven));
 
   /* Disc labels */
-  ctx.font = `bold 17px "Segoe UI",sans-serif`;
+  ctx.font = `bold ${Math.max(15, Math.round(17*k))}px "Segoe UI",sans-serif`;
   ctx.textBaseline = 'bottom'; ctx.textAlign = 'center';
   ctx.fillStyle = MERC.color;
-  ctx.fillText(lang.mercury, discLx, discY - mercDispR2 - 10);
+  ctx.fillText(lang.mercury, discLx, discY - mercR - 6);
   ctx.fillStyle = VEN.color;
-  ctx.fillText(lang.venus, discRx, discY - venDispR2 - 10);
+  ctx.fillText(lang.venus, discRx, discY - venR - 6);
 
-  /* Angular size reference circles */
+  /* Angular size reference circles, each labelled with that planet's own maximum */
   ctx.setLineDash([2, 3]);
   ctx.strokeStyle = isDark() ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)';
   ctx.lineWidth = 1;
@@ -577,17 +603,21 @@ function drawPhasePanel(pos) {
   ctx.beginPath(); ctx.arc(discRx, discY, venR,   0, 2*Math.PI); ctx.stroke();
   ctx.setLineDash([]);
 
-  /* Phase text below discs */
-  const txtY = discY + 90;
-  ctx.font = '14px "Segoe UI",sans-serif';
+  /* Phase text below discs + the reference maximum, so the two independent
+     scales can't be read as a size comparison */
+  const txtY = discY + venR + 6;
+  ctx.font = `${fBase}px "Segoe UI",sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)';
-  ctx.fillText(`${(pos.mercIllum*100).toFixed(0)}%`, discLx, txtY);
-  ctx.fillText(`${(pos.venIllum*100).toFixed(0)}%`, discRx, txtY);
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.55)';
+  ctx.fillText(`${(pos.mercIllum*100).toFixed(0)}% · ${lang.maxOf(MERC_REF_ARCSEC.toFixed(0))}`, discLx, txtY);
+  ctx.fillText(`${(pos.venIllum*100).toFixed(0)}% · ${lang.maxOf(VEN_REF_ARCSEC.toFixed(0))}`, discRx, txtY);
 
-  /* ── Elongation bar ── */
-  const barY  = 330;
-  const barX0 = 50, barX1 = W - 50;
+  /* ── Elongation bar ── rows stacked below the discs, each a font-height apart */
+  const barH  = 32 * k;
+  const weY   = txtY + fBase + 14 * k + fBase / 2;      // west/east row (middle baseline)
+  const degY  = weY + fBase / 2 + 6 + fBase;            // 23°/46° labels (bottom baseline)
+  const barY  = degY + barH / 2 + 2;                    // bar centre
+  const barX0 = 50 * k, barX1 = W - 50 * k;
   const barW  = barX1 - barX0;
   const RANGE = 50;  // ° each side
 
@@ -596,25 +626,28 @@ function drawPhasePanel(pos) {
 
   // Bar background
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)';
-  ctx.fillRect(barX0, barY - 16, barW, 32);
+  ctx.fillRect(barX0, barY - barH/2, barW, barH);
 
   // West/East labels
-  ctx.font = `14px "Segoe UI",sans-serif`;
+  ctx.font = `${fBase}px "Segoe UI",sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = pal('text');
   ctx.textAlign = 'start';
-  ctx.fillText(`← ${lang.west}`, barX0, barY - 26);
+  ctx.fillText(`← ${lang.west}`, barX0, weY);
   ctx.textAlign = 'end';
-  ctx.fillText(`${lang.east} →`, barX1, barY - 26);
+  ctx.fillText(`${lang.east} →`, barX1, weY);
 
   // Tick marks every 10°
+  const tickNumY = barY + barH/2 + 4;
+  const meY      = tickNumY + fBase + 8;
   ctx.strokeStyle = pal('grid'); ctx.lineWidth = 1;
   for (let deg = -50; deg <= 50; deg += 10) {
     const x = elongToX(deg);
-    ctx.beginPath(); ctx.moveTo(x, barY - 10); ctx.lineTo(x, barY + 10); ctx.stroke();
-    ctx.fillStyle = isDark() ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
-    ctx.font = '12px "Segoe UI",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText(Math.abs(deg), x, barY + 13);
+    ctx.beginPath(); ctx.moveTo(x, barY - barH/3); ctx.lineTo(x, barY + barH/3); ctx.stroke();
+    ctx.fillStyle = isDark() ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)';
+    ctx.font = `${Math.max(15, Math.round(12*k))}px "Segoe UI",sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(Math.abs(deg), x, tickNumY);
   }
 
   // Max elongation boundary lines
@@ -623,12 +656,13 @@ function drawPhasePanel(pos) {
       const x = elongToX(sign * maxDeg);
       ctx.strokeStyle = color; ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(x, barY - 22); ctx.lineTo(x, barY + 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, barY - barH*0.7); ctx.lineTo(x, barY + barH*0.7); ctx.stroke();
       ctx.setLineDash([]);
       if (sign > 0) {
-        ctx.fillStyle = color; ctx.font = 'bold 13px "Segoe UI",sans-serif';
+        ctx.fillStyle = color;
+        ctx.font = `bold ${Math.max(15, Math.round(13*k))}px "Segoe UI",sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.fillText(`${maxDeg.toFixed(0)}°`, x, barY - 24);
+        ctx.fillText(`${maxDeg.toFixed(0)}°`, x, degY);
       }
     }
   }
@@ -644,7 +678,7 @@ function drawPhasePanel(pos) {
   // Constrained zone shading (between planet's max elongation lines)
   ctx.fillStyle = `rgba(255,165,0,${isDark()?.05:.04})`;
   const mx = elongToX(MERC_MAX_ELONG);
-  ctx.fillRect(elongToX(-MERC_MAX_ELONG), barY - 16, mx - elongToX(-MERC_MAX_ELONG), 32);
+  ctx.fillRect(elongToX(-MERC_MAX_ELONG), barY - barH/2, mx - elongToX(-MERC_MAX_ELONG), barH);
 
   // Mercury dot on bar
   const mercX = elongToX(Math.max(-RANGE, Math.min(RANGE, pos.mercElong)));
@@ -658,31 +692,48 @@ function drawPhasePanel(pos) {
   ctx.fillStyle = VEN.color;
   ctx.beginPath(); ctx.arc(venX, barY, 6, 0, 2*Math.PI); ctx.fill();
 
-  // Legend below bar
-  ctx.font = '14px "Segoe UI",sans-serif'; ctx.textBaseline = 'top';
-  const legY = barY + 40;
-  ctx.fillStyle = MERC.color; ctx.textAlign = 'start';
-  ctx.fillText(`● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`, barX0, legY);
-  ctx.fillStyle = VEN.color; ctx.textAlign = 'end';
-  ctx.fillText(`${lang.maxElong(VEN_MAX_ELONG.toFixed(0))}  ${lang.venus} ●`, barX1, legY);
-
-  /* ── Note about angular size ── */
-  const noteY = barY + 70;
-  ctx.font = `italic 13px "Segoe UI",sans-serif`;
-  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const noteText = currentLang === 'he'
-    ? 'גודל הדיסק משקף את הגודל הזוויתי האמיתי (גדול יותר = קרוב יותר לכדור הארץ)'
-    : 'Disc size reflects real angular size (larger = closer to Earth)';
-  ctx.fillText(noteText, W/2, noteY);
-
-  /* ── +-label: morning/evening ── */
-  ctx.font = `13px "Segoe UI",sans-serif`;
-  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
+  /* ── morning / evening side labels ── */
+  ctx.font = `${Math.max(15, Math.round(13*k))}px "Segoe UI",sans-serif`;
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.4)';
   ctx.textAlign = 'start'; ctx.textBaseline = 'top';
-  ctx.fillText(lang.visMorning, barX0, barY + 23);
+  ctx.fillText(lang.visMorning, barX0, meY);
   ctx.textAlign = 'end';
-  ctx.fillText(lang.visEvening, barX1, barY + 23);
+  ctx.fillText(lang.visEvening, barX1, meY);
+
+  /* ── Legend below bar ── side by side when there is room, stacked when not
+     (at 360px the two entries are wider than the canvas at the 15px floor) ── */
+  ctx.font = `${fBase}px "Segoe UI",sans-serif`; ctx.textBaseline = 'top';
+  const legY  = meY + fBase + 10;
+  const legM  = `● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`;
+  const legV  = `${lang.maxElong(VEN_MAX_ELONG.toFixed(0))}  ${lang.venus} ●`;
+  const stack = ctx.measureText(legM).width + ctx.measureText(legV).width + 20 > barW;
+  if (stack) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = MERC.color; ctx.fillText(legM, W/2, legY);
+    ctx.fillStyle = VEN.color;  ctx.fillText(legV, W/2, legY + fBase + 4);
+  } else {
+    ctx.fillStyle = MERC.color; ctx.textAlign = 'start'; ctx.fillText(legM, barX0, legY);
+    ctx.fillStyle = VEN.color;  ctx.textAlign = 'end';   ctx.fillText(legV, barX1, legY);
+  }
+
+  /* ── Note about the disc scales ── */
+  const noteY = legY + (stack ? 2*(fBase + 4) : fBase + 10);
+  ctx.font = `italic ${Math.max(15, Math.round(13*k))}px "Segoe UI",sans-serif`;
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.45)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const noteText = W < 430
+    ? (currentLang === 'he' ? 'כל דיסק בקנה מידה משלו — גדול יותר = קרוב יותר'
+                            : 'Each disc has its own scale — larger = closer')
+    : (currentLang === 'he' ? 'כל דיסק בקנה מידה משלו (מלא = הגודל הזוויתי המרבי שלו) — גדול יותר = קרוב יותר'
+                            : 'Each disc is scaled to its own maximum (larger = closer) — not to a common scale');
+  // canvas labels stay at the 15px floor, so wrap at the dash instead of shrinking
+  if (ctx.measureText(noteText).width > W - 16) {
+    const cut = noteText.indexOf('—');
+    ctx.fillText(noteText.slice(0, cut).trim(), W/2, noteY);
+    ctx.fillText(noteText.slice(cut).trim(),    W/2, noteY + Math.max(15, Math.round(13*k)) + 3);
+  } else {
+    ctx.fillText(noteText, W/2, noteY);
+  }
 }
 
 /* ══════════════════════════════════════════════════════
@@ -735,7 +786,7 @@ function updateStats(pos) {
   document.getElementById('mercVis').innerHTML =
     `<span class="info-val">${visStatus(mE)}</span>`;
   document.getElementById('mercSize').innerHTML =
-    `<span class="info-val">${lang.angSizeLabel(pos.mercAngSize.toFixed(1) + '"')}</span>`;
+    `<span class="info-val">${lang.angSizeLabel('\u2066' + pos.mercAngSize.toFixed(1) + '\u2033\u2069')}</span>`;
 
   document.getElementById('venElong').innerHTML =
     `<span class="info-val">${lang.elongLabel(elongStr(vE))}</span>`;
@@ -744,7 +795,7 @@ function updateStats(pos) {
   document.getElementById('venVis').innerHTML =
     `<span class="info-val">${visStatus(vE)}</span>`;
   document.getElementById('venSize').innerHTML =
-    `<span class="info-val">${lang.angSizeLabel(pos.venAngSize.toFixed(1) + '"')}</span>`;
+    `<span class="info-val">${lang.angSizeLabel('\u2066' + pos.venAngSize.toFixed(1) + '\u2033\u2069')}</span>`;
 
   document.getElementById('mercStat').style.borderColor = MERC.color;
   document.getElementById('venStat').style.borderColor  = VEN.color;
@@ -796,7 +847,7 @@ function updateSpeed() {
 function updateSpeedDisplay() {
   const v = speedFactor;
   document.getElementById('speedDisplay').textContent =
-    v < 1 ? `×${v.toFixed(1)} d/s` : v < 100 ? `×${Math.round(v)} d/s` : `×${(v/365.25).toFixed(0)} yr/s`;
+    '\u2066' + (v < 1 ? `×${v.toFixed(1)} d/s` : v < 100 ? `×${Math.round(v)} d/s` : `×${(v/365.25).toFixed(0)} yr/s`) + '\u2069';
 }
 
 /* ══════════════════════════════════════════════════════
@@ -828,16 +879,31 @@ function applyLang(lang) {
 /* ══════════════════════════════════════════════════════
    INIT
 ══════════════════════════════════════════════════════ */
-fitCanvasDPR(document.getElementById('orrCanvas'));
-fitCanvasDPR(document.getElementById('phaseCanvas'));
+/* The phase panel stacks discs + elongation bar + legend + note vertically, and
+   canvas type keeps its 15px floor rather than shrinking with the canvas — so on
+   a narrow screen the stack is taller than a square. Give it a taller aspect. */
+function refitPhaseTall() {
+  const cv = document.getElementById('phaseCanvas');
+  if (+cv.dataset.lw >= 430) return;          // desktop keeps the square design
+  const dpr = window.devicePixelRatio || 1;
+  const lh  = Math.round(+cv.dataset.lw * 1.22);
+  cv.dataset.lh = lh;
+  cv.height = lh * dpr;                        // attribute change also fixes the CSS aspect
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function fitAll() {
+  fitCanvasDPR(document.getElementById('orrCanvas'));
+  fitCanvasDPR(document.getElementById('phaseCanvas'));
+  refitPhaseTall();
+}
+
+fitAll();
 applyLang(currentLang);
 updateSpeed();
 requestAnimationFrame(loop);
 /* re-fit the adaptive-size canvases on resize / orientation change */
-window.addEventListener('resize', () => {
-  fitCanvasDPR(document.getElementById('orrCanvas'));
-  fitCanvasDPR(document.getElementById('phaseCanvas'));
-});
+window.addEventListener('resize', fitAll);
 </script>
 </body>
 </html>
