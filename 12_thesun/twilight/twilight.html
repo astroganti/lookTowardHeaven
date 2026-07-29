@@ -35,7 +35,7 @@
 
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
     border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
-  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));
     gap:1rem 1.4rem; align-items:start; }
   .ctrl label{ display:block; font-size:1.08rem; font-weight:600; margin-bottom:.3rem; }
   .ctrl .val{ color:var(--accent); font-weight:700; }
@@ -85,7 +85,7 @@
     </div>
     <div class="top-btns">
       <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
-      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+      <button id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
     </div>
   </header>
 
@@ -98,7 +98,7 @@
       </div>
       <div class="ctrl">
         <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
-        <input type="range" id="dateSlider" min="0" max="364" step="1" value="172" oninput="onDate(this.value)">
+        <input type="range" id="dateSlider" min="1" max="365" step="1" value="172" oninput="onDate(this.value)">
         <div class="presets" id="datePresets"></div>
       </div>
     </div>
@@ -152,9 +152,17 @@
 <script>
 /* ===================== constants & physics ===================== */
 const T = 365.2422, EPS = 23.44*Math.PI/180, D2R = Math.PI/180, R2D = 180/Math.PI;
-const D_VE = 79;
-const SOLSTICE = { jun:172, dec:355 }, EQUINOX = { mar:79, sep:265 };
-const MONTH_START = [0,31,59,90,120,151,181,212,243,273,304,334];
+/* D_VE is the day of zero MEAN longitude. The true λ is +1.87° on day 79, so the old
+   value put the model's own equinox on Mar 18 and its solstice on Jun 18; 80.876
+   solves λ(79)=0 and lands the seasons on Mar 20 / Jun 20 / Sep 22 / Dec 21.
+   Days are 1-based day-of-year (Jan 1 = 1), matching every constant here. */
+const D_VE = 80.876;
+/* Sunset/sunrise are the standard −0.833° (upper limb + refraction), not the
+   geometric 0°. With 0° the page computed 24 min of civil twilight at the equator
+   while its own explanation said "~20 min"; the real figure is 20.7 min. The −6°,
+   −12° and −18° twilight boundaries are unchanged. */
+const SUNSET_ALT = -0.833;
+const MONTH_START = [1,32,60,91,121,152,182,213,244,274,305,335];
 const MONTH_DAYS  = [31,28,31,30,31,30,31,31,30,31,30,31];
 // twilight band sky colours (semantic — same in both themes)
 const BAND = { night:'#0a1124', astro:'#16264a', naut:'#274a82', civil:'#6d86b4', day:'#a9cef4' };
@@ -188,7 +196,7 @@ function boundary(phiDeg, delta, aDeg){
 }
 
 /* ===================== formatting ===================== */
-function dayToDate(d){ let dd=((d%365)+365)%365, m=0; while(dd>=MONTH_DAYS[m]){dd-=MONTH_DAYS[m];m++;} return {m,day:Math.floor(dd)+1}; }
+function dayToDate(d){ let dd=(((d-1)%365)+365)%365, m=0; while(dd>=MONTH_DAYS[m]){dd-=MONTH_DAYS[m];m++;} return {m,day:Math.floor(dd)+1}; }
 function fmtDate(d){ const o=dayToDate(d), L=T_[lang]; return lang==='he'?`${o.day} ${L.months[o.m]}`:`${L.months[o.m]} ${o.day}`; }
 function fmtClock(h){ h=((h%24)+24)%24; let hh=Math.floor(h), mm=Math.round((h-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} return `${hh}:${String(mm).padStart(2,'0')}`; }
 function fmtDur(min){ const h=Math.floor(min/60), m=Math.round(min%60); return h>0?`${h}:${String(m).padStart(2,'0')} ${T_[lang].hrs}`:`${Math.round(min)} ${T_[lang].minu}`; }
@@ -206,7 +214,7 @@ const T_ = {
     yearCap:'<b>השנה כולה בקו הרוחב שנבחר</b> — ציר אופקי: חודשים, ציר אנכי: שעה ביום (חצות למעלה ולמטה, צהריים במרכז, בזמן שמש מקומי). הרצועות מציגות אור יום, דמדומים (אזרחיים/ימיים/אסטרונומיים) ולילה מלא. הגדילו את קו הרוחב וראו כיצד בקיץ הלילה מצטמצם ונעלם — והשמש אינה שוקעת.',
     dayCap:'<b>גובה השמש לאורך היממה</b> בתאריך ובקו הרוחב שנבחרו. שימו לב לזווית שבה העקומה חוצה את קו האופק (0°) — ככל שהיא שטוחה יותר, כך השמש שוהה זמן רב יותר בתחום הדמדומים. עקומה שאינה חוצה את האופק = השמש אינה שוקעת.',
     rows:{ sunrise:'זריחה', sunset:'שקיעה', daylen:'אורך היום',
-           civil:'דמדומים אזרחיים (0° עד −6°)', naut:'דמדומים ימיים (−6° עד −12°)', astro:'דמדומים אסטרונומיים (−12° עד −18°)' },
+           civil:'דמדומים אזרחיים (מהשקיעה עד −6°)', naut:'דמדומים ימיים (−6° עד −12°)', astro:'דמדומים אסטרונומיים (−12° עד −18°)' },
     st:{ midsun:'☀️ שמש חצות — השמש אינה שוקעת כלל',
          polar:'🌑 לילה קוטבי — השמש אינה זורחת כלל',
          white:'🌗 לילות לבנים — השמש לא יורדת אל מתחת ל־6° (אין לילה אמיתי)',
@@ -214,7 +222,7 @@ const T_ = {
          normal:'🌙 השמש זורחת ושוקעת כרגיל, ולאחר הדמדומים יורד לילה מלא' },
     p3:{ head:'מהשקיעה ועד סוף הדמדומים האזרחיים',
       prefix:'משך הדמדומים האזרחיים שאחרי השקיעה',
-      eveCap:'<b>זום אל הערב</b> — ירידת השמש מקו האופק (0°, רגע השקיעה) ועד סוף הדמדומים האזרחיים (−6°). ככל שהירידה שטוחה יותר, המקטע רחב יותר — כלומר הדמדומים נמשכים זמן רב יותר.',
+      eveCap:'<b>זום אל הערב</b> — ירידת השמש מרגע השקיעה ועד סוף הדמדומים האזרחיים (−6°). ככל שהירידה שטוחה יותר, המקטע רחב יותר — כלומר הדמדומים נמשכים זמן רב יותר.',
       civCap:'<b>אורך המקטע לאורך השנה</b> בקו הרוחב הנבחר (דקות מול חודש). הסמן מציין את התאריך הנבחר. אזורים מוצללים: שמש חצות / לילה קוטבי (אין שקיעה) או לילות לבנים (הדמדומים אינם מסתיימים).',
       afterSunset:'דקות מהשקיעה',
       sunset:'שקיעה', civEnd:'סוף דמדומים אזרחיים',
@@ -223,7 +231,7 @@ const T_ = {
       noset_pol:'השמש אינה זורחת (לילה קוטבי)',
       reg:{ midsun:'שמש חצות', polar:'לילה קוטבי', noend:'לילות לבנים' } },
     exH:'מדוע אורך הדמדומים משתנה כל כך?',
-    exP1:'<span class="k">הדמדומים</span> הם פרק הזמן שבו השמש כבר (או עדיין) מתחת לאופק אך מאירה את האטמוספרה. דמדומים אזרחיים: 0° עד −6°; ימיים: −6° עד −12°; אסטרונומיים: −12° עד −18°. אורכם נקבע ממהירות שינוי הגובה של השמש סביב הזריחה/שקיעה.',
+    exP1:'<span class="k">הדמדומים</span> הם פרק הזמן שבו השמש כבר (או עדיין) מתחת לאופק אך מאירה את האטמוספרה. דמדומים אזרחיים: מהשקיעה ועד −6°; ימיים: −6° עד −12°; אסטרונומיים: −12° עד −18°. אורכם נקבע ממהירות שינוי הגובה של השמש סביב הזריחה/שקיעה.',
     exP2:'<span class="k">ליד קו המשווה</span> השמש צוללת אנכית מתחת לאופק, חוצה את שלושת התחומים במהירות, והדמדומים קצרים (כ־20 דקות). <span class="k">ככל שמתרחקים אל הקטבים</span> השמש נעה במסלול יומי משופע, חוצה את האופק בזווית שטוחה, והדמדומים מתארכים מאוד.',
     exP3:'<span class="k">מעבר לקו רוחב קריטי</span> (התלוי בעונה) המסלול היומי של השמש כלל אינו חוצה את האופק: בקיץ — שמש חצות (השמש אינה שוקעת), ובחורף — לילה קוטבי. עוד לפני כן מופיעים «לילות לבנים», שבהם השמש אינה יורדת אל מתחת ל־6° והלילה אינו מחשיך לגמרי.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
@@ -239,7 +247,7 @@ const T_ = {
     yearCap:'<b>The whole year at the chosen latitude</b> — x: months, y: time of day (midnight top & bottom, noon centre, in local solar time). Bands show daylight, twilight (civil/nautical/astronomical) and full night. Raise the latitude and watch the night shrink and vanish in summer — the Sun stops setting.',
     dayCap:"<b>The Sun's altitude through the day</b> for the chosen date and latitude. Note the angle at which the curve crosses the horizon (0°) — the shallower it is, the longer the Sun lingers in the twilight zone. A curve that never crosses 0° means the Sun never sets.",
     rows:{ sunrise:'Sunrise', sunset:'Sunset', daylen:'Day length',
-           civil:'Civil twilight (0° to −6°)', naut:'Nautical twilight (−6° to −12°)', astro:'Astronomical twilight (−12° to −18°)' },
+           civil:'Civil twilight (sunset to −6°)', naut:'Nautical twilight (−6° to −12°)', astro:'Astronomical twilight (−12° to −18°)' },
     st:{ midsun:'☀️ Midnight Sun — the Sun never sets',
          polar:'🌑 Polar night — the Sun never rises',
          white:'🌗 White nights — the Sun stays above −6° (no real night)',
@@ -247,7 +255,7 @@ const T_ = {
          normal:'🌙 The Sun rises and sets normally; full night follows twilight' },
     p3:{ head:'From sunset to the end of civil twilight',
       prefix:'Civil twilight after sunset',
-      eveCap:'<b>Zoom into the evening</b> — the Sun dropping from the horizon (0°, the moment of sunset) to the end of civil twilight (−6°). The shallower the descent, the wider this segment — i.e. the longer twilight lasts.',
+      eveCap:'<b>Zoom into the evening</b> — the Sun dropping from the moment of sunset to the end of civil twilight (−6°). The shallower the descent, the wider this segment — i.e. the longer twilight lasts.',
       civCap:'<b>Length of this segment through the year</b> at the chosen latitude (minutes vs month). The cursor marks the selected date. Shaded zones: midnight Sun / polar night (no sunset) or white nights (twilight never ends).',
       afterSunset:'minutes after sunset',
       sunset:'Sunset', civEnd:'Civil dusk',
@@ -256,7 +264,7 @@ const T_ = {
       noset_pol:'the Sun never rises (polar night)',
       reg:{ midsun:'midnight Sun', polar:'polar night', noend:'white nights' } },
     exH:'Why does twilight length vary so much?',
-    exP1:'<span class="k">Twilight</span> is the time the Sun is below the horizon yet still lights the sky. Civil: 0° to −6°; nautical: −6° to −12°; astronomical: −12° to −18°. Its length depends on how fast the Sun’s altitude changes around sunrise/sunset.',
+    exP1:'<span class="k">Twilight</span> is the time the Sun is below the horizon yet still lights the sky. Civil: sunset to −6°; nautical: −6° to −12°; astronomical: −12° to −18°. Its length depends on how fast the Sun’s altitude changes around sunrise/sunset.',
     exP2:'<span class="k">Near the equator</span> the Sun plunges straight down, crossing all three zones quickly — twilight is short (~20 min). <span class="k">Toward the poles</span> the Sun travels a slanted daily path, meeting the horizon at a shallow angle, so twilight lengthens dramatically.',
     exP3:'<span class="k">Beyond a critical latitude</span> (season-dependent) the Sun’s daily circle no longer crosses the horizon at all: in summer the midnight Sun (it never sets), in winter the polar night. Just before that come the “white nights”, when the Sun stays above −6° and it never gets truly dark.',
     attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
@@ -281,14 +289,14 @@ function applyLang(l){
   document.getElementById('attrText').textContent = t.attr;
   document.getElementById('footLink').textContent = 'github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent =
-    document.body.classList.contains('dark') ? t.themeDark : t.themeLight;
+    document.body.classList.contains('dark') ? t.themeLight : t.themeDark;
   buildLegend(); buildPresets(); refreshLabels(); redraw();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function toggleTheme(){
   document.body.classList.toggle('dark');
   document.getElementById('themeBtn').textContent =
-    document.body.classList.contains('dark') ? T_[lang].themeDark : T_[lang].themeLight;
+    document.body.classList.contains('dark') ? T_[lang].themeLight : T_[lang].themeDark;
   redraw();
 }
 function buildLegend(){
@@ -337,13 +345,13 @@ function drawYear(){
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
   const padL=52, padR=14, padT=12, padB=30;
   const x0=padL, w=W-padL-padR, ytop=padT, ybot=H-padB, ph=ybot-ytop;
-  const xDay=d=> x0 + (d/365)*w;
+  const xDay=d=> x0 + ((d-1)/365)*w;
   const yTime=h=> ytop + (h/24)*ph;     // 0h top, 24h bottom
 
   // sample per day
   const N=366, mB=[], days=[];
-  for(let i=0;i<N;i++){ const d=i*365/(N-1); const de=declination(d); days.push(d);
-    mB.push({ d, b0:boundary(latDeg,de,0), b6:boundary(latDeg,de,-6), b12:boundary(latDeg,de,-12), b18:boundary(latDeg,de,-18) }); }
+  for(let i=0;i<N;i++){ const d=1+i*365/(N-1); const de=declination(d); days.push(d);
+    mB.push({ d, b0:boundary(latDeg,de,SUNSET_ALT), b6:boundary(latDeg,de,-6), b12:boundary(latDeg,de,-12), b18:boundary(latDeg,de,-18) }); }
 
   // base = full night
   c.fillStyle=BAND.night; c.fillRect(x0,ytop,w,ph);
@@ -362,9 +370,11 @@ function drawYear(){
     c.fillStyle=P.note; c.fillText((h===24?'0':h)+':00', x0-6, y+4); }
   c.restore();
   c.textAlign='center';
+  // thin the labels out until they fit — 12 of them in a phone-width plot is mush
+  const mStep=Math.max(1,Math.ceil(c.measureText(T_[lang].months[8]).width*1.2/(w/12)));
   for(let m=0;m<12;m++){ const x=xDay(MONTH_START[m]);
     c.strokeStyle='rgba(150,150,150,.18)'; c.beginPath(); c.moveTo(x,ytop); c.lineTo(x,ybot); c.stroke();
-    c.fillStyle=P.note; c.fillText(T_[lang].months[m], xDay(MONTH_START[m]+15), ybot+19); }
+    if(m%mStep===0){ c.fillStyle=P.note; c.fillText(T_[lang].months[m], xDay(MONTH_START[m]+15), ybot+19); } }
   // noon line
   c.strokeStyle='rgba(255,255,255,.25)'; c.setLineDash([4,4]); c.beginPath();
   c.moveTo(x0,yTime(12)); c.lineTo(x0+w,yTime(12)); c.stroke(); c.setLineDash([]);
@@ -411,11 +421,19 @@ function drawDay(){
   for(let i=0;i<=480;i++){ const t=i*24/480, Hh=(t-12)*15, a=solarAlt(latDeg,de,Hh);
     const y=yA(Math.max(yLo,Math.min(yHi,a))); (i?c.lineTo(xT(t),y):c.moveTo(xT(t),y)); }
   c.stroke();
-  // band labels on right
-  c.textAlign='start'; c.font='15px sans-serif'; const t=T_[lang];
-  const lab=(a,txt,col)=>{ if(a<yLo||a>yHi)return; c.fillStyle=col; c.fillText(txt, x0+w+10, yA(a)+5); };
+  // band labels in the right margin — 'start' is mirrored by the inherited rtl
+  // context and printed them 30px INSIDE the plot; 'left' is physical
+  c.textAlign='left'; c.font='15px sans-serif'; const t=T_[lang];
+  let lastLabY=-1e9;
+  const lab=(a,txt,col)=>{ if(a<yLo||a>yHi)return; const y=yA(a)+5;
+    if(y-lastLabY<14) return;            // drop a label rather than stack it
+    lastLabY=y; c.fillStyle=col; c.fillText(txt, x0+w+10, y); };
   c.fillStyle=P.text; c.font='14px sans-serif';
-  lab(yHi-4, t.bands.day, P.text); lab(-3, '0°', P.text); lab(-9, '−6°', P.text); lab(-15,'−12°',P.text); lab(-19,'−18°',P.text);
+  // \u2066…\u2069 or the rtl context puts the minus after the digits ("6°−") — the
+  // left-hand axis (drawn inside a direction:'ltr' block) already shows "−6°"
+  const iso = x => '\u2066' + x + '\u2069';
+  lab(yHi-4, t.bands.day, P.text); lab(0, iso('0°'), P.text); lab(-6, iso('−6°'), P.text);
+  lab(-12, iso('−12°'), P.text); lab(-18, iso('−18°'), P.text);
   // border
   c.strokeStyle=P.grid; c.lineWidth=1; c.strokeRect(x0,ytop,w,ph);
 }
@@ -433,7 +451,7 @@ function dur(inner, outer){
 }
 function fillReadout(){
   const t=T_[lang], de=declination(dateDay);
-  const H0=halfW(latDeg,de,0), H6=halfW(latDeg,de,-6), H12=halfW(latDeg,de,-12), H18=halfW(latDeg,de,-18);
+  const H0=halfW(latDeg,de,SUNSET_ALT), H6=halfW(latDeg,de,-6), H12=halfW(latDeg,de,-12), H18=halfW(latDeg,de,-18);
   // status
   let key, bg;
   if(H0.state==='allAbove'){ key='midsun'; bg='rgba(255,174,94,.18)'; }
@@ -460,7 +478,7 @@ function fillReadout(){
 /* ===================== panel 3: sunset → end of civil twilight ===================== */
 function eveCivil(phi, d){
   const de=declination(d);
-  const H0=halfW(phi,de,0), H6=halfW(phi,de,-6);
+  const H0=halfW(phi,de,SUNSET_ALT), H6=halfW(phi,de,-6);
   if(H0.state!=='normal') return { state:'noset', mid:H0.state==='allAbove'?'midsun':'polar', de };
   if(H6.state==='allAbove') return { state:'noend', h0:H0.h, de };
   return { state:'normal', min:(H6.h-H0.h)*60, h0:H0.h, h6:H6.h, de };
@@ -488,7 +506,8 @@ function drawEve(){
   c.save(); c.direction='ltr'; c.textAlign='end'; c.font='13px sans-serif';
   for(let a=0;a>=yLo;a-=2){ const y=yA(a); c.strokeStyle='rgba(150,150,150,.18)'; c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke(); c.fillStyle=P.note; c.fillText(a+'°',x0-6,y+4); }
   c.restore();
-  c.strokeStyle='#fff'; c.lineWidth=1.5; c.beginPath(); c.moveTo(x0,yA(0)); c.lineTo(x0+w,yA(0)); c.stroke();
+  c.strokeStyle='#fff'; c.lineWidth=1.5; c.beginPath();
+  c.moveTo(x0,yA(SUNSET_ALT)); c.lineTo(x0+w,yA(SUNSET_ALT)); c.stroke();
   c.strokeStyle='rgba(255,255,255,.55)'; c.setLineDash([5,4]); c.beginPath(); c.moveTo(x0,yA(-6)); c.lineTo(x0+w,yA(-6)); c.stroke(); c.setLineDash([]);
   // x ticks (minutes after sunset)
   c.save(); c.direction='ltr'; c.textAlign='center'; c.font='13px sans-serif'; c.fillStyle=P.note;
@@ -505,10 +524,10 @@ function drawEve(){
   c.stroke();
   // endpoint dots + labels
   const dot=(x,y)=>{ c.fillStyle=P.accent2; c.beginPath(); c.arc(x,y,5,0,2*Math.PI); c.fill(); c.strokeStyle=P.canv; c.lineWidth=1.5; c.stroke(); };
-  dot(xT(0),yA(0));
+  dot(xT(0),yA(SUNSET_ALT));
   c.save(); c.direction='ltr'; c.font='bold 14px sans-serif'; c.textAlign='left';
   c.fillStyle='#16202e';   // sunset label sits over the bright daylight band — keep it dark in both themes
-  c.fillText(t.p3.sunset+' '+fmtClock(sunsetH), xT(0)+8, yA(0)-8);
+  c.fillText(t.p3.sunset+' '+fmtClock(sunsetH), xT(0)+8, yA(SUNSET_ALT)-8);
   if(r.state==='normal'){
     dot(xT(durMin),yA(-6));
     c.textAlign='right'; c.fillStyle=P.text;
@@ -525,9 +544,9 @@ function drawCivYear(){
   const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H);
   const padL=50,padR=14,padT=16,padB=30;
   const x0=padL,w=W-padL-padR,ytop=padT,ybot=H-padB,ph=ybot-ytop;
-  const xDay=d=> x0+(d/365)*w;
+  const xDay=d=> x0+((d-1)/365)*w;
   const N=366, pts=[]; let maxMin=20;
-  for(let i=0;i<N;i++){ const d=i*365/(N-1); const r=eveCivil(latDeg,d); pts.push({d,r}); if(r.state==='normal') maxMin=Math.max(maxMin,r.min); }
+  for(let i=0;i<N;i++){ const d=1+i*365/(N-1); const r=eveCivil(latDeg,d); pts.push({d,r}); if(r.state==='normal') maxMin=Math.max(maxMin,r.min); }
   const yHi=Math.min(180, Math.ceil((maxMin+6)/10)*10);
   const yFor=m=> ybot-(Math.min(m,yHi)/yHi)*ph;
   const stOf=r=> r.state==='normal'?'normal':(r.state==='noend'?'noend':r.mid);
@@ -547,7 +566,9 @@ function drawCivYear(){
   c.restore();
   // month axis
   c.textAlign='center'; c.font='13px sans-serif';
-  for(let m=0;m<12;m++){ const x=xDay(MONTH_START[m]); c.strokeStyle='rgba(150,150,150,.12)'; c.beginPath(); c.moveTo(x,ytop); c.lineTo(x,ybot); c.stroke(); c.fillStyle=P.note; c.fillText(T_[lang].months[m], xDay(MONTH_START[m]+15), ybot+18); }
+  const mStep=Math.max(1,Math.ceil(c.measureText(T_[lang].months[8]).width*1.2/(w/12)));
+  for(let m=0;m<12;m++){ const x=xDay(MONTH_START[m]); c.strokeStyle='rgba(150,150,150,.12)'; c.beginPath(); c.moveTo(x,ytop); c.lineTo(x,ybot); c.stroke();
+    if(m%mStep===0){ c.fillStyle=P.note; c.fillText(T_[lang].months[m], xDay(MONTH_START[m]+15), ybot+18); } }
   // duration curve (normal segments only)
   c.strokeStyle=P.accent2; c.lineWidth=2.6; c.beginPath(); let pen=false;
   for(const p of pts){ if(p.r.state==='normal'){ const x=xDay(p.d),y=yFor(p.r.min); pen?c.lineTo(x,y):c.moveTo(x,y); pen=true; } else pen=false; }
@@ -571,13 +592,22 @@ function updateP3(){
 
 /* ===================== orchestration ===================== */
 function redraw(){ drawYear(); drawDay(); drawEve(); drawCivYear(); updateP3(); fillReadout(); }
-function init(){
-  ['yearCanvas','dayCanvas','eveCanvas','civYearCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  applyLang('he');
+/* The year and day charts are 2.6:1 and 3.1:1 by design. At 360px that leaves an
+   84px plot for 24 hours — the civil/nautical/astronomical bands come out ~2px each
+   and the whole point of the chart disappears. Re-fit them much taller when narrow. */
+function refitTall(id, aspect){
+  const cv=document.getElementById(id), lw=+cv.dataset.lw;
+  if (lw>=560) return;
+  const dpr=window.devicePixelRatio||1, lh=Math.round(lw*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
-window.addEventListener('resize', ()=>{
-  ['yearCanvas','dayCanvas','eveCanvas','civYearCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); redraw();
-});
+function fitAll(){
+  ['yearCanvas','dayCanvas','eveCanvas','civYearCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  refitTall('yearCanvas',0.92); refitTall('dayCanvas',0.80);
+}
+function init(){ fitAll(); applyLang('he'); }
+window.addEventListener('resize', ()=>{ fitAll(); redraw(); });
 init();
 </script>
 </body>
