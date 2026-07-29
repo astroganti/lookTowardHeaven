@@ -12,12 +12,12 @@
       --sec-bg:  #f8f9fa;
       --sec-bdr: #dee2e6;
       --glow:    none;
-      --accent:  #e67e22;
-      --accent2: #3498db;
+      --accent:  #a2521a;   /* was #e67e22 — 2.70:1 on white; now 5.59 */
+      --accent2: #1a5fb4;   /* was #3498db — 3.10:1;             now 6.29 */
       --btn-bg:  #2c3e50;
       --btn-txt: #ffffff;
       --canv-bg: #eef2f7;
-      --note:    #6c757d;
+      --note:    #5c6470;   /* was #6c757d — 4.17:1;             now 5.98 */
     }
     body.dark {
       --bg:      #0b0f19;
@@ -75,7 +75,7 @@
     @media(max-width:880px){ #mainWrap{flex-direction:column;} #ctrlCol{flex-basis:auto;width:100%;} }
 
     .cw { background:var(--canv-bg); border-radius:12px 12px 0 0; overflow:hidden; }
-    .cw canvas { width:100%; display:block; touch-action:none; cursor:grab; }
+    .cw canvas { width:100%; height:auto; display:block; touch-action:none; cursor:grab; }
 
     .scene-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
     .scene-btn, .gest-btn {
@@ -1025,6 +1025,7 @@ function applyLang(lang) {
   const t = T[lang];
   document.documentElement.lang = t.lang;
   document.documentElement.dir  = t.dir;
+  document.title = t.title;
   document.getElementById('title').textContent    = t.title;
   document.getElementById('subtitle').textContent = t.subtitle;
   document.getElementById('langBtn').textContent  = t.langBtn;
