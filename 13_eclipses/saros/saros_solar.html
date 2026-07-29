@@ -7,8 +7,8 @@
 <style>
 :root {
   --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
-  --card:#f4f6f8; --bdr:#dee2e6; --accent:#e06020;
-  --btn:#2c3e50; --btntxt:#ffffff; --note:#6c757d;
+  --card:#f4f6f8; --bdr:#dee2e6; --accent:#a34b00;
+  --btn:#2c3e50; --btntxt:#ffffff; --note:#666e77;
   --total:#cc2200; --annular:#e08800; --hybrid:#e0a800; --partial:#888888;
   --map-sea:#b8d4e8; --map-land:#c8b87a; --map-grid:rgba(80,80,80,0.18);
 }
@@ -70,7 +70,7 @@ h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.24rem);margin:0 0 6px;}
 
 /* Gamma chart */
 #gamma-section{margin-bottom:8px;}
-#gammaCanvas{width:100%;height:90px;display:block;border-radius:8px;border:1px solid var(--bdr);}
+#gammaCanvas{width:100%;height:120px;display:block;border-radius:8px;border:1px solid var(--bdr);}
 
 /* Info card */
 #info-card{
@@ -495,7 +495,7 @@ function drawMap() {
   mctx.lineWidth=0.8; mctx.stroke();
 
   // Grid labels
-  mctx.font = `${Math.max(9,Math.round(W*0.014))}px sans-serif`;
+  mctx.font = `${Math.max(15,Math.round(W*0.018))}px sans-serif`;
   mctx.fillStyle = dk?'rgba(160,180,210,0.50)':'rgba(60,80,120,0.45)';
   mctx.textBaseline='top'; mctx.textAlign='left';
   ['60°N','30°N','EQ','30°S','60°S'].forEach((lbl,i)=>{
@@ -562,7 +562,7 @@ function drawMap() {
 
   // Year label near selected dot
   const yr = ec[0];
-  mctx.font = `bold ${Math.max(11,Math.round(W*0.018))}px sans-serif`;
+  mctx.font = `bold ${Math.max(16,Math.round(W*0.024))}px sans-serif`;
   mctx.textAlign = x > W*0.85 ? 'right' : 'left';
   mctx.textBaseline = 'middle';
   mctx.fillStyle = dk?'#ffffff':'#111111';
@@ -604,14 +604,17 @@ function drawGamma() {
   // Axis lines
   gctx.strokeStyle = dk?'rgba(120,140,200,0.25)':'rgba(60,80,140,0.20)';
   gctx.lineWidth=0.8;
+  // Gridline at every level, but label only -1, 0, +1: five labels will not fit
+  // in a strip this short without piling on top of each other, and |gamma| = 1 is
+  // the line that matters (inside it the eclipse can be central).
   [-1.5,-1,0,1,1.5].forEach(g => {
     const y = gamToY(g);
     gctx.beginPath(); gctx.moveTo(padL,y); gctx.lineTo(W-padR,y); gctx.stroke();
-    gctx.fillStyle = dk?'rgba(160,180,220,0.50)':'rgba(60,80,140,0.45)';
-    gctx.font=`${Math.max(8,Math.round(W*0.012))}px sans-serif`;
-    gctx.textAlign='right'; gctx.textBaseline='middle';
-    gctx.fillText(g.toFixed(1), padL-1, y);
   });
+  gctx.fillStyle = dk?'rgba(160,180,220,0.60)':'rgba(60,80,140,0.55)';
+  gctx.font=`${Math.max(15,Math.round(W*0.016))}px sans-serif`;
+  gctx.textAlign='left'; gctx.textBaseline='middle';
+  [-1,0,1].forEach(g => gctx.fillText('⁦γ = '+(g>0?'+':'')+g+'⁩', padL+3, gamToY(g)-1));
   // Zero line (bolder)
   gctx.beginPath(); gctx.moveTo(padL,gamToY(0)); gctx.lineTo(W-padR,gamToY(0));
   gctx.strokeStyle = dk?'rgba(80,160,255,0.30)':'rgba(40,100,200,0.25)';
@@ -635,18 +638,22 @@ function drawGamma() {
 
   // Year axis labels (every ~10 eclipses)
   gctx.fillStyle = dk?'rgba(160,180,220,0.55)':'rgba(60,80,140,0.50)';
-  gctx.font=`${Math.max(8,Math.round(W*0.012))}px sans-serif`;
-  gctx.textAlign='center'; gctx.textBaseline='top';
-  [0,10,20,30,40,50,60,70,76].forEach(i => {
-    if (i >= S145.length) return;
+  gctx.font=`${Math.max(15,Math.round(W*0.016))}px sans-serif`;
+  // First and last pinned inside the canvas edges instead of centred on their
+  // dot, where half the digits fell outside; a decade label too close to the
+  // pinned last one is dropped.
+  gctx.textBaseline='top';
+  const last = N-1, ticks = [0,10,20,30,40,50,60,70].filter(i => last-i >= 8).concat([last]);
+  ticks.forEach(i => {
     const x = padL + i/(N-1)*cW;
-    gctx.fillText(S145[i][0], x, H-padB+2);
+    gctx.textAlign = i===0 ? 'left' : i===last ? 'right' : 'center';
+    gctx.fillText(S145[i][0], i===0 ? padL : i===last ? W-padR : x, H-padB+2);
   });
 
   // Gamma label
   gctx.save(); gctx.translate(8, H/2); gctx.rotate(-Math.PI/2);
   gctx.fillStyle=dk?'rgba(160,180,220,0.45)':'rgba(60,80,140,0.40)';
-  gctx.font=`${Math.max(8,Math.round(W*0.013))}px sans-serif`;
+  gctx.font=`${Math.max(15,Math.round(W*0.017))}px sans-serif`;
   gctx.textAlign='center'; gctx.textBaseline='middle';
   gctx.fillText('γ', 0, 0); gctx.restore();
 }
