@@ -7,18 +7,18 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a85a17;  /* accent2 was #d4762a = 3.27:1 as table text */
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
-    --grid:#d7dde8; --ghost:#9aa6b6; --obl:#6f7a8a; --ecc:#9d4edd;
-    --day:rgba(255,196,61,.16);
+    --grid:#d7dde8; --ghost:#6b7684; --obl:#6f7a8a; --ecc:#9d4edd;   /* ghost was #9aa6b6 = 2.47:1 */
+    --day:rgba(255,196,61,.16); --curve2:#d4762a;   /* chart-only warm orange */
   }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#0f1726; --glow:rgba(84,168,255,.25);
     --grid:#26334a; --ghost:#5a6a80; --obl:#8895a8; --ecc:#c08bff;
-    --day:rgba(255,196,61,.10);
+    --day:rgba(255,196,61,.10); --curve2:#ffae5e;
   }
   body{
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
@@ -45,7 +45,7 @@
   .ctrl .val{ color:var(--accent); font-weight:700; }
   .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
-  .presets button{ font-size:1.02rem; padding:.32rem .6rem; background:transparent;
+  .presets button{ font-size:18px; padding:.32rem .6rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
   .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
   .toggles{ display:flex; gap:1.2rem; flex-wrap:wrap; align-items:center; margin-top:.2rem; }
@@ -314,6 +314,7 @@ function applyLang(l){
   document.documentElement.lang = t.lang;
   document.documentElement.dir  = t.dir;
   document.getElementById('langBtn').textContent = (l==='he') ? '🌐 English' : '🌐 עברית';
+  document.title = t.title;
   document.getElementById('ttl').textContent = t.title;
   document.getElementById('subttl').textContent = t.sub;
   document.getElementById('periLbl').firstChild.textContent = t.periLbl + ' ';
@@ -400,7 +401,7 @@ function fitCanvasDPR(canvas){
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 function palette(){
-  return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--accent2'),
+  return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--curve2'),
            grid:cssVar('--grid'), ghost:cssVar('--ghost'), obl:cssVar('--obl'),
            ecc:cssVar('--ecc'), note:cssVar('--note'), canv:cssVar('--canv-bg'),
            day:cssVar('--day') };
@@ -490,7 +491,8 @@ function drawEoT(cv, cur, today){
   drawMonthAxis(c, x0, ybot, w, P, true);
   drawSeasonLines(c, x0, w, ytop, ybot, P);
   c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='14px sans-serif';
-  const step = m>40?20:(m>20?10:5);
+  let step = m>40?20:(m>20?10:5);
+  while ((ybot-ytop) / (2*m/step) < 16) step *= 2;      // keep ≥16px between labels
   c.save(); c.textAlign='end'; c.direction='ltr';
   for (let v=-m; v<=m; v+=step){
     const y=yFor(v);
@@ -540,10 +542,11 @@ function drawSun(cv, cur, today){
   // grid
   drawMonthAxis(c, x0, ybot, w, P, true);
   c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='14px sans-serif'; c.textAlign='right';
+  const hStep = Math.max(1, Math.ceil(18 / ((ybot-ytop)/(hi-lo))));   // ≥18px between labels
   for (let h=lo; h<=hi; h++){
     const y=yFor(h);
     c.strokeStyle=P.grid; c.lineWidth=1; c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
-    c.fillText(h+':00', x0-6, y+4);
+    if ((h-lo) % hStep === 0) c.fillText(h+':00', x0-6, y+4);
   }
   drawSeasonLines(c, x0, w, ytop, ybot, P);
   // ghost today
@@ -554,25 +557,32 @@ function drawSun(cv, cur, today){
   // current curves
   plotCurve(c, cur.arr, 'sunrise', x0, w, yFor, P.accent, 2.6);
   plotCurve(c, cur.arr, 'sunset',  x0, w, yFor, P.accent2, 2.6);
-  // moving extreme markers + labels
+  // legend — in the right margin normally; inside the plot (over a backing plate,
+  // since no corner of a phone-width chart is reliably empty) when narrow
   const t=T_[lang];
+  c.textAlign='left'; c.font=(narrow?13:15)+'px sans-serif';
+  const lx = narrow ? x0+6 : x0+w+12;
+  const ly = narrow ? ybot-24 : ytop+18;
+  const lgap = narrow ? 16 : 20;
+  if (narrow){
+    const lwid = Math.max(c.measureText('— '+t.set).width, c.measureText('— '+t.sun).width) + 10;
+    c.save(); c.globalAlpha=0.82; c.fillStyle=P.canv;
+    c.fillRect(lx-5, ly-13, lwid, lgap+17); c.restore();
+  }
+  c.fillStyle=P.accent2; c.fillText('— '+t.set, lx, ly);
+  c.fillStyle=P.accent;  c.fillText('— '+t.sun, lx, ly+lgap);
+  // moving extreme markers + labels (after the legend, so a label is never hidden)
   const mark = (ex,col,txt) => {
     const x=xForDay(ex[1],x0,w), y=yFor(ex[0]);
     drawDot(c,x,y,col,5.5);
-    c.fillStyle=col; c.font='bold 14px sans-serif';
+    c.fillStyle=col; c.font='bold '+(narrow?13:14)+'px sans-serif';
     c.textAlign= (ex[1]<60)?'left':((ex[1]>305)?'right':'center');
-    c.fillText(txt+' '+fmtDate(ex[1]), x, y + (txt===t.set?-9:18));
+    c.fillText(narrow ? fmtDate(ex[1]) : txt+' '+fmtDate(ex[1]), x, y + (txt===t.set?-9:18));
   };
   mark(cur.ex.erSet, P.accent2, t.set);
   mark(cur.ex.laSet, P.accent2, t.set);
   mark(cur.ex.laRise, P.accent, t.sun);
   mark(cur.ex.erRise, P.accent, t.sun);
-  // legend — in the right margin normally, inside the (empty) night corner when narrow
-  c.textAlign='left'; c.font='15px sans-serif';
-  const lx = narrow ? x0+8 : x0+w+12;
-  const ly = narrow ? ybot-26 : ytop+18;
-  c.fillStyle=P.accent2; c.fillText('— '+t.set, lx, ly);
-  c.fillStyle=P.accent;  c.fillText('— '+t.sun, lx, ly+20);
 }
 
 /* ---- Orbit inset ---- */
@@ -693,14 +703,21 @@ function fillReadout(){
 }
 
 /* ===================== init ===================== */
-function init(){
-  ['eotCanvas','sunCanvas','orbitCanvas','analemmaCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  applyLang('he');
+/* The two wide charts are 3.4:1 and 2.9:1 by design. At 360px that leaves ~85px of
+   plot for a 16-hour axis — the hour labels pile on top of each other. Re-fit taller. */
+function refitTall(id, aspect){
+  const cv=document.getElementById(id), lw=+cv.dataset.lw;
+  if (lw>=560) return;
+  const dpr=window.devicePixelRatio||1, lh=Math.round(lw*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
-window.addEventListener('resize', ()=>{
+function fitAll(){
   ['eotCanvas','sunCanvas','orbitCanvas','analemmaCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  redraw();
-});
+  refitTall('eotCanvas',0.62); refitTall('sunCanvas',0.78);
+}
+function init(){ fitAll(); applyLang('he'); }
+window.addEventListener('resize', ()=>{ fitAll(); redraw(); });
 init();
 </script>
 </body>
