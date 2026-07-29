@@ -44,11 +44,25 @@ Interactive simulation showing how and why the distance between Earth and Mars v
 - Opposition / conjunction status badge
 - Earth–Sun and Mars–Sun distances in AU and Mkm
 - Next opposition and closest opposition (1950–2070) info rows
-- **Opposition timeline** — all 59 real Mars oppositions 1950–2070, color-coded and height-scaled by distance; click any dot to jump to that date
-- Speed slider (logarithmic, 0.1–1000 days/sec), pause, and "jump to today" button
+- **Opposition timeline** — all 57 real Mars oppositions 1950–2070, color-coded and height-scaled by distance; click any dot to jump to that date
+- Speed slider (logarithmic, 1–1000 days/sec — below ~1 d/s the orrery reads as frozen), pause, and "jump to today" button
 - Two explanatory text panels:
   - *מדוע המרחק כל כך משתנה?* — elliptical orbits, conjunction vs. opposition geometry
   - *מדוע מרחק הניגוד משתנה כל כך?* — perihelic vs. aphelic oppositions, synodic period, Mars eccentricity
 - Bilingual Hebrew/English toggle, dark/light theme
 
-**Orbital data source:** Meeus *Astronomical Algorithms* Table 31.a (J2000.0 elements); opposition dates from published astronomical tables / NASA.
+**Orbital data source:** Meeus *Astronomical Algorithms* Table 31.a (J2000.0
+elements); opposition dates from published astronomical tables / NASA.
+
+**Things worth knowing before editing:**
+- The two opposition rows mean different things and must stay that way: *ניגוד
+  הבא* uses the opposition date (`opp.jd`), while the distance shown is the
+  minimum found within ±15 days of it (`opp.minJD`) — closest approach can fall
+  a week either side of opposition, and did in 2020 (Oct 6 vs Oct 13).
+- The table was audited in July 2026 against the page's own Kepler model run to
+  peak elongation: 45 of the 57 entries matched the published date to under a
+  day, and the other 12 were wrong by 3–12 days (1952, 1988, 1999 and every
+  entry from 2052 on). All corrected; every entry is now within 0.7 d. Model
+  distances match published values to ~0.3% (2003: 55.52 vs 55.76 Mkm).
+- Canvas drawing must stay parametric on `dataset.lw`: the star field was
+  written in 500px design units and lost 11 of its 19 stars at 390px.

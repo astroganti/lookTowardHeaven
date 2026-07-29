@@ -12,12 +12,12 @@
       --sec-bg:  #f8f9fa;
       --sec-bdr: #dee2e6;
       --glow:    none;
-      --accent:  #c0392b;
-      --accent2: #3498db;
+      --accent:  #b02a1c;
+      --accent2: #1a5fb4;
       --btn-bg:  #2c3e50;
       --btn-txt: #ffffff;
       --canv-bg: #eef2f7;
-      --note:    #6c757d;
+      --note:    #5c6470;
     }
     body.dark {
       --bg:      #0b0f19;
@@ -318,7 +318,7 @@
         <input type="range" id="speedSlider" min="0" max="100" value="49" oninput="onSpeedChange()">
         <span id="speedDisp" style="font-size:15px;color:var(--note);min-width:60px">30 יום/ש׳</span>
       </div>
-      <button class="pause-btn" id="todayBtn" onclick="jumpToToday()" style="font-size:15px;">📅</button>
+      <button class="pause-btn" id="todayBtn" onclick="jumpToToday()" style="font-size:15px;" title="קפוץ להיום" aria-label="קפוץ להיום">📅</button>
     </div>
   </div>
 
@@ -572,6 +572,9 @@ function applyLang() {
   document.getElementById('leg3').textContent         = t.leg3;
   document.getElementById('leg4').textContent         = t.leg4;
   document.getElementById('attrText').textContent     = t.attrText;
+  const todayBtn = document.getElementById('todayBtn');
+  todayBtn.title = t.todayTip; todayBtn.setAttribute('aria-label', t.todayTip);
+  document.title = t.title;
   document.getElementById('exp1Title').textContent    = t.exp1Title;
   document.getElementById('exp1Body').innerHTML       = t.exp1Body.replace(/\n/g, ' ');
   document.getElementById('exp2Title').textContent    = t.exp2Title;
