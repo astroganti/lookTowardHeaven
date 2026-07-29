@@ -299,8 +299,8 @@ const STARS = {
     descHe: 'דלתא קפיאוס הוא הכוכב שנתן את שמו למשפחת הצפאידים — כוכבים פועמים מהסוג הנפוץ ביותר. הכוכב מתכווץ ומתרחב כל 5.37 ימים: הוא עולה לבהירותו המרבית במהירות (כ-10% מהמחזור) ואז יורד לאט. עקומת האור הא-סימטרית האופיינית הפכה אותו לאמת מידה לחישוב מרחקים קוסמיים — ה"נר הסטנדרטי" של האסטרונומיה.',
     descEn: 'Delta Cephei gave its name to the entire class of Cepheid pulsating variables. The star expands and contracts every 5.37 days: it brightens rapidly (roughly 10% of the period) then slowly fades. This characteristic asymmetric light curve made Cepheids the standard candles of cosmology, used to measure distances across the universe.',
     visTtlHe: 'הכוכב הפולס', visTtlEn: 'The Pulsating Star',
-    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. בהירות המרבית מגיעה כשהכוכב מתכווץ ומתחמם — לא בנקודת הגודל המרבי.',
-    visDescEn: 'The star alternately expands and contracts. Maximum brightness occurs as it contracts and heats up — not at its largest size.',
+    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. בהירות המרבית מגיעה כשהכוכב בגודלו המזערי והחם ביותר — לא בנקודת הגודל המרבי. (בפועל שינוי הגודל מפגר מעט אחרי עקומת האור.)',
+    visDescEn: 'The star alternately expands and contracts. Maximum brightness comes when the star is at its smallest and hottest — not at its largest size. (In reality the size change lags slightly behind the light curve.)',
   },
   mira: {
     nameHe: 'מירה (ο לווייתן)', nameEn: 'Mira (ο Ceti)',
@@ -650,9 +650,12 @@ function drawLightCurve(ctx, ph, w, h, dark, starKey) {
   ctx.strokeStyle = dark ? 'rgba(100,120,220,0.35)' : 'rgba(80,100,200,0.35)';
   ctx.lineWidth = 1.8; ctx.stroke();
 
-  // Trail
+  // Trail. Skip the segment where the phase wraps 1 → 0: joining those two points
+  // draws a straight line right across the plot, which reads as a flat piece of
+  // the light curve rather than as the seam it is.
   ctx.lineWidth = 1;
   for (let i = 1; i < trail.length; i++) {
+    if (trail[i].ph < trail[i-1].ph) continue;
     const a = (i / trail.length) * 0.75;
     ctx.beginPath();
     ctx.moveTo(toX(trail[i-1].ph), toY(trail[i-1].mag));
@@ -843,9 +846,13 @@ window.addEventListener('load', () => {
     });
   });
 
-  // Draw loop even when paused (for subtle pulse animations)
+  // Draw loop even when paused — but only δ Cephei's star canvas has a
+  // time-based pulse. Algol and Mira are pure functions of the phase, and the
+  // light curve never moves on its own, so redrawing all of it at 60 fps while
+  // the user reads the page was wasted work.
   function idleLoop() {
-    if (!animating) drawAll();
+    if (!animating && currentStar === 'deltacep')
+      drawDeltaCep(sCtx, phase, +starCanvas.dataset.lw, +starCanvas.dataset.lh, dark);
     requestAnimationFrame(idleLoop);
   }
   requestAnimationFrame(idleLoop);
