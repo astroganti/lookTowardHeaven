@@ -53,7 +53,7 @@ Interactive simulation showing why Mercury and Venus — the two inferior planet
 
 **Two panels:**
 - **Top-down orrery** — Sun at center, Earth, Mercury (blue), and Venus (orange) orbiting. Shows the Earth–Sun reference line and dashed tangent lines to each orbit, marking the maximum angular distance each planet can reach.
-- **Phase panel** — pixel-accurate phase discs scaled to current angular size, plus a horizontal elongation bar showing both planets' positions relative to the Sun with their maximum-distance limits marked.
+- **Phase panel** — pixel-accurate phase discs, plus a horizontal elongation bar showing both planets' positions relative to the Sun with their maximum-distance limits marked. **Each disc is scaled to its own maximum apparent size** (11″ for Mercury, 60.2″ for Venus in this model), so a disc shows that planet's own distance change; the two are deliberately *not* on a common scale — Venus's disc would otherwise be six times Mercury's and Mercury's phase unreadable. The dashed reference circles are labelled with those maxima.
 
 **Key concepts demonstrated:**
 - Maximum angular distance from the Sun: Mercury ≈ 23°, Venus ≈ 46° (geometry of tangent lines to inner orbits)
@@ -68,5 +68,13 @@ Interactive simulation showing why Mercury and Venus — the two inferior planet
 - Real-time angular size display in arcseconds
 - Speed presets, bilingual Hebrew/English toggle, dark/light theme
 
-**Orbital parameters:** anchored to J2000.0 mean longitudes, Kepler-consistent circular orbits.  
-**Source:** Deshmukh & Murthy style simplified ephemeris; physical diameters from NASA planetary fact sheets.
+**Orbital parameters:** circular coplanar orbits anchored to the J2000.0 mean
+longitudes (Mercury 252.25°, Venus 181.98°, Earth 100.46°); physical diameters
+from the NASA planetary fact sheets.
+
+**What the circular model costs.** Maximum elongation comes out as a constant —
+arcsin(a) = 22.8° for Mercury, 46.3° for Venus. The real orbits are ellipses and
+the maximum varies from one apparition to the next: **17.8°–27.8°** for Mercury
+and 45.4°–47.2° for Venus (measured against a JPL ephemeris over 2020–2030).
+Venus tracks the real elongation to about a degree; Mercury, with e = 0.21, can
+be off by 4–5°. The page says so in its explanation text.

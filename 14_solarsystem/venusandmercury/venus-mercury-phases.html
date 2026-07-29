@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg:#ffffff; --text:#2c3e50; --heading:#1a252f; --sec-bg:#f8f9fa;
-      --sec-bdr:#dee2e6; --accent:#3498db; --note:#6c757d;
+      --sec-bdr:#dee2e6; --accent:#1a5fb4; --note:#5c6470;
       --btn-bg:#2c3e50; --btn-txt:#ffffff; --glow:none; --canv-bg:#eef2f7;
     }
     body.dark {
@@ -224,8 +224,10 @@ const T = {
    phase0: mean longitude relative to Earth at J2000.0 (radians)
    rgb: colour for drawing   diamKm: physical diameter
 ══════════════════════════════════════════════════════ */
-const MERC = { a:0.387, T:87.97,  phase0:2.6500, rgb:[130,196,228], color:'#82C4E4', diamKm:4879  };
-const VEN  = { a:0.723, T:224.70, phase0:1.4231, rgb:[240,168,40],  color:'#F0A828', diamKm:12104 };
+// `color` is the sky-true colour used for the discs and orbits; `textColor` is a
+// darkened stand-in for TEXT in print mode, where #82C4E4 / #F0A828 give 1.9-2.0:1
+const MERC = { a:0.387, T:87.97,  phase0:2.6500, rgb:[130,196,228], color:'#82C4E4', textColor:'#22688f', diamKm:4879  };
+const VEN  = { a:0.723, T:224.70, phase0:1.4231, rgb:[240,168,40],  color:'#F0A828', textColor:'#8a5c00', diamKm:12104 };
 const EARTH= { a:1.000, T:365.25, phase0:0.0000, rgb:[80,170,255],  color:'#50AAFF', diamKm:12742 };
 
 /* Canonical maximum elongation (circular orbit, arcsin(a/1 AU)) */
@@ -427,7 +429,7 @@ function drawOrrery(pos) {
   drawGlow(ctx, cx, cy, 22, isDark() ? '#FFD700' : '#FFAA00');
   ctx.fillStyle = '#FFD700';
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2*Math.PI); ctx.fill();
-  ctx.font = `bold 14px "Segoe UI",sans-serif`;
+  ctx.font = `bold 15px "Segoe UI",sans-serif`;
   ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(lang.sun, cx, cy + 12);
 
@@ -511,19 +513,19 @@ function drawOrrery(pos) {
   drawElongArc(elongVenRad,  pos.venElong  > 0 ? 1 : -1, 'rgba(240,168,40,.7)');
 
   /* Planet bodies */
-  function drawPlanet(pPos, r, gColor, label) {
+  function drawPlanet(pPos, r, gColor, label, textColor) {
     const px = toX(pPos.x), py = toY(pPos.y);
     drawGlow(ctx, px, py, r, gColor);
     ctx.fillStyle = gColor;
     ctx.beginPath(); ctx.arc(px, py, r, 0, 2*Math.PI); ctx.fill();
-    ctx.font = `14px "Segoe UI",sans-serif`;
-    ctx.fillStyle = gColor; ctx.textAlign = 'start'; ctx.textBaseline = 'middle';
+    ctx.font = `15px "Segoe UI",sans-serif`;
+    ctx.fillStyle = textColor || gColor; ctx.textAlign = 'start'; ctx.textBaseline = 'middle';
     ctx.fillText(label, px + r + 5, py - 2);
   }
 
-  drawPlanet(pos.merc,  5, MERC.color, lang.mercury);
-  drawPlanet(pos.ven,   7, VEN.color,  lang.venus);
-  drawPlanet(pos.earth, 6, EARTH.color, lang.earth);
+  drawPlanet(pos.merc,  5, MERC.color, lang.mercury,  isDark() ? MERC.color : MERC.textColor);
+  drawPlanet(pos.ven,   7, VEN.color,  lang.venus,     isDark() ? VEN.color  : VEN.textColor);
+  drawPlanet(pos.earth, 6, EARTH.color, lang.earth,    isDark() ? EARTH.color : '#1a5fb4');
 
   /* Scale bar */
   const barAU = 0.5;
@@ -533,7 +535,7 @@ function drawOrrery(pos) {
   ctx.beginPath(); ctx.moveTo(bx - bPx, by); ctx.lineTo(bx, by); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx - bPx, by-4); ctx.lineTo(bx - bPx, by+4); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(bx, by-4); ctx.lineTo(bx, by+4); ctx.stroke();
-  ctx.font = '13px "Segoe UI",sans-serif';
+  ctx.font = '15px "Segoe UI",sans-serif';
   ctx.fillStyle = pal('text'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(`${barAU} AU`, bx - bPx/2, by + 6);
 }
@@ -590,9 +592,9 @@ function drawPhasePanel(pos) {
   /* Disc labels */
   ctx.font = `bold ${Math.max(15, Math.round(17*k))}px "Segoe UI",sans-serif`;
   ctx.textBaseline = 'bottom'; ctx.textAlign = 'center';
-  ctx.fillStyle = MERC.color;
+  ctx.fillStyle = isDark() ? MERC.color : MERC.textColor;
   ctx.fillText(lang.mercury, discLx, discY - mercR - 6);
-  ctx.fillStyle = VEN.color;
+  ctx.fillStyle = isDark() ? VEN.color : VEN.textColor;
   ctx.fillText(lang.venus, discRx, discY - venR - 6);
 
   /* Angular size reference circles, each labelled with that planet's own maximum */
@@ -709,11 +711,11 @@ function drawPhasePanel(pos) {
   const stack = ctx.measureText(legM).width + ctx.measureText(legV).width + 20 > barW;
   if (stack) {
     ctx.textAlign = 'center';
-    ctx.fillStyle = MERC.color; ctx.fillText(legM, W/2, legY);
-    ctx.fillStyle = VEN.color;  ctx.fillText(legV, W/2, legY + fBase + 4);
+    ctx.fillStyle = isDark() ? MERC.color : MERC.textColor; ctx.fillText(legM, W/2, legY);
+    ctx.fillStyle = isDark() ? VEN.color : VEN.textColor;  ctx.fillText(legV, W/2, legY + fBase + 4);
   } else {
-    ctx.fillStyle = MERC.color; ctx.textAlign = 'start'; ctx.fillText(legM, barX0, legY);
-    ctx.fillStyle = VEN.color;  ctx.textAlign = 'end';   ctx.fillText(legV, barX1, legY);
+    ctx.fillStyle = isDark() ? MERC.color : MERC.textColor; ctx.textAlign = 'start'; ctx.fillText(legM, barX0, legY);
+    ctx.fillStyle = isDark() ? VEN.color : VEN.textColor;  ctx.textAlign = 'end';   ctx.fillText(legV, barX1, legY);
   }
 
   /* ── Note about the disc scales ── */
@@ -799,8 +801,8 @@ function updateStats(pos) {
 
   document.getElementById('mercStat').style.borderColor = MERC.color;
   document.getElementById('venStat').style.borderColor  = VEN.color;
-  document.getElementById('mercName').style.color = MERC.color;
-  document.getElementById('venName').style.color  = VEN.color;
+  document.getElementById('mercName').style.color = isDark() ? MERC.color : MERC.textColor;
+  document.getElementById('venName').style.color  = isDark() ? VEN.color  : VEN.textColor;
 
   document.getElementById('simTimeLbl').textContent = lang.simTime(simTime);
 }
