@@ -306,6 +306,9 @@
             padding: 4px 0;
             user-select: none;
         }
+        /* the 5-column canonical table is wider than a phone: let it scroll
+           inside its own box instead of pushing the page sideways */
+        #infoTable { overflow-x: auto; }
         .info-panel table {
             width: 100%;
             margin-top: 12px;
@@ -461,15 +464,18 @@
    • 2D coplanar circular orbits (no eccentricity, no inclination)
    • Onos treated as the system barycenter (no mutual perturbations)
    • Equatorial observer on Lagash with zero axial tilt
-   • Periods follow Kepler's 3rd law (T² = a³/M in solar units),
-     including the binary mutual orbits (sep 1.0 AU/1.0 M☉ → 365 d;
-     sep 1.6 AU/1.96 M☉ → 528 d)
-   • Orbital radii and stellar taxonomy from Deshmukh & Murthy (2014)
+   • Orbital radii, periods and stellar taxonomy from Deshmukh & Murthy (2014).
+     Those periods are Kepler-consistent about ONE solar mass — Onos alone —
+     so the orbits here ignore the other 3.58 M☉ in the system exactly as they
+     ignore its mutual gravity. (With the full 4.58 M☉ Dovim's period would be
+     ~3,480 d, not 4,431.) The two binaries DO use their own total mass:
+     sep 1.0 AU/1.0 M☉ → 365 d; sep 1.6 AU/1.96 M☉ → 528 d.
    • The 4 direction groups seen from Lagash (Onos, Dovim, Trey-Patru,
      Tano-Sitha) drift at different rates, so no choice of initial phases
-     can keep them spread < 180° forever — all suns end up on one side of
-     the sky ~0.6% of the time. The moon-eclipse floor covers those
-     moments, preserving the story's premise that darkness never falls.
+     can keep them spread < 180° forever — measured over 300 Lagash years,
+     all six suns are below the horizon ~2.1% of the time. The moon-eclipse
+     floor covers those moments, preserving the story's premise that
+     darkness never falls.
    • Nightfall cycle = 2049 Lagash years (story-canonical recurrence);
      the jump button finds a true "only Dovim above the horizon" moment
      near that date and stamps the moon's phase to eclipse Dovim then.
@@ -544,7 +550,7 @@ const T = {
 בתוך זמן קצר אסטרונומית. הסימולציה פשוט מתעלמת מהכבידה ההדדית.</li>
 <li><strong>אור יום נצחי.</strong> גם אם המסלולים היו שורדים, ארבע קבוצות הכיוון (עונוס, דובים
 ושני הזוגות) נסחפות זו ביחס לזו בקצבים שונים, ולכן אין שום בחירת מופעים שתמנע מכל
-השמשות להתקבץ בצד אחד של השמיים. בסימולציה זה קורה כ־0.6% מהזמן — לילות "אסורים"
+השמשות להתקבץ בצד אחד של השמיים. בסימולציה זה קורה כ־2% מהזמן — לילות "אסורים"
 שמוסתרים באמצעות רצפת ליקוי הירח, כדי לשמר את הנחת הסיפור.</li>
 <li><strong>אקלים.</strong> שמשות שמתקרבות ומתרחקות פירושן שטף קרינה שמשתנה בחדות — עולם
 אמיתי כזה היה נע בין קיפאון לרתיחה, לא שומר על אקלים נוח ויציב לאורך אלפי שנים.</li>
@@ -626,7 +632,7 @@ timescales. The simulation simply ignores mutual gravity.</li>
 <li><strong>Perpetual daylight.</strong> Even if the orbits survived, the four direction groups
 (Onos, Dovim and the two pairs) drift relative to one another at different rates, so no choice
 of initial phases can keep the suns from bunching on one side of the sky. In this simulation
-that happens about 0.6% of the time — "forbidden" nights that are masked by the moon-eclipse
+that happens about 2% of the time — "forbidden" nights that are masked by the moon-eclipse
 floor to preserve the story's premise.</li>
 <li><strong>Climate.</strong> Suns that approach and recede mean a sharply varying radiation
 flux — a real world like this would swing between freezing and roasting rather than keep a
@@ -814,6 +820,10 @@ const ZOOM_EXTENTS = [16, 8, 3]; // AU shown from center at each zoom level
 function drawOrrery() {
   const canvas = document.getElementById('orreryCanvas');
   const ctx = canvas.getContext('2d');
+  // The canvas inherits dir="rtl" from the document, which makes textAlign
+  // 'start' anchor the RIGHT edge — every label then ran leftward across the
+  // star it names. Labels here are positioned by hand, so force an LTR base.
+  ctx.direction = 'ltr';
   const W = +canvas.dataset.logicalW, H = +canvas.dataset.logicalH;
   const cx = W / 2, cy = H / 2;
   const ext = ZOOM_EXTENTS[zoomLevel];
@@ -986,6 +996,7 @@ function getStarfield(W, H) {
 function drawSkyChart() {
   const canvas = document.getElementById('skyCanvas');
   const ctx = canvas.getContext('2d');
+  ctx.direction = 'ltr';   // see drawOrrery — 'start' must mean left here
   const W = +canvas.dataset.logicalW, H = +canvas.dataset.logicalH;
   const lang = T[currentLang];
 
@@ -1148,14 +1159,25 @@ function drawSkyChart() {
       ctx.stroke();
     }
 
-    /* Label at curve endpoint (right margin) — reuse cached altitude */
-    const yLabel  = altToY(altCache[STEPS][key]);
-    if (yLabel >= mT - 4 && yLabel <= mT + cH + 4) {
-      ctx.font = `bold 14px "Segoe UI", sans-serif`;
-      ctx.fillStyle = SUN_COLORS[key];
-      ctx.textAlign = 'start';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(lang.sunNames[key], mL + cW + 3, yLabel);
+  }
+
+  /* Labels at the curve endpoints (right margin). Several suns can end the day
+     at nearly the same altitude — collect first, then push apart vertically so
+     the names never sit on top of each other. */
+  {
+    const labels = SUN_KEYS
+      .map(key => ({ key, y: altToY(altCache[STEPS][key]) }))
+      .filter(l => l.y >= mT - 4 && l.y <= mT + cH + 4)
+      .sort((a, b) => a.y - b.y);
+    const GAP = 15;
+    for (let i = 1; i < labels.length; i++)
+      if (labels[i].y - labels[i-1].y < GAP) labels[i].y = labels[i-1].y + GAP;
+    ctx.font = `bold 14px "Segoe UI", sans-serif`;
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'middle';
+    for (const l of labels) {
+      ctx.fillStyle = SUN_COLORS[l.key];
+      ctx.fillText(lang.sunNames[l.key], mL + cW + 3, l.y);
     }
   }
 
@@ -1333,8 +1355,12 @@ function showStatus(msg) {
 }
 
 function setPreset(daysPerSec) {
-  speedFactor = Math.max(1, daysPerSec);
-  const v = Math.max(0, Math.min(100, Math.round(Math.log10(speedFactor) * 33)));
+  // The slider bottoms out at 1 d/s (below that the orbits read as frozen), but
+  // a preset may legitimately ask for less: the slow-day preset and the landing
+  // after "jump to a 1-sun moment" both need it — those windows are minutes of
+  // sim time wide and at 1 d/s they are over in a fraction of a second.
+  speedFactor = daysPerSec;
+  const v = Math.max(0, Math.min(100, Math.round(Math.log10(Math.max(1, daysPerSec)) * 33)));
   document.getElementById('speedSlider').value = v;
   updateSpeedDisplay();
 }
@@ -1424,7 +1450,9 @@ function updateSpeedDisplay() {
   if (v < 1)        txt = `×${v.toFixed(1)} d/s`;
   else if (v < 100) txt = `×${Math.round(v)} d/s`;
   else              txt = `×${Math.round(v/480)} yr/s`;
-  document.getElementById('speedDisplay').textContent = txt;
+  // whole-string LTR isolate: in an RTL paragraph the number and the Latin unit
+  // are two separate runs, and "×10 d/s" comes out as "d/s 10×"
+  document.getElementById('speedDisplay').textContent = '⁦' + txt + '⁩';
 }
 
 /* ════════════════════════════════════════════════
@@ -1543,6 +1571,7 @@ requestAnimationFrame(loop);
 window.addEventListener('resize', () => {
   fitCanvasDPR(document.getElementById('orreryCanvas'));
   fitCanvasDPR(document.getElementById('skyCanvas'));
+  _starfield = null;   // regenerate for the new logical size (it is seeded, so it is stable)
 });
 </script>
 </body>
