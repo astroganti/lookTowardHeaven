@@ -375,7 +375,8 @@ const T = {
     poleN: a => `גובה כוכב הצפון: ${a}° (= קו הרוחב!)`,
     poleS: a => `גובה הקוטב הדרומי: ${a}°`,
     pole0: 'שני הקטבים מונחים על האופק',
-    circ: d => `סובבי־קוטב: כוכבים בנטייה מעל ${d}°`,
+    circN: d => `סובבי־קוטב: כוכבים בנטייה מעל ${d}°`,
+    circS: d => `סובבי־קוטב: כוכבים בנטייה מתחת ל־\u2066\u2212${d}°\u2069`,
     circNone: 'בקו המשווה אין כוכבים סובבי־קוטב',
     circAll: 'בקוטב — כל הכוכבים הנראים סובבי־קוטב',
     // sky view labels
@@ -392,7 +393,7 @@ const T = {
     c1t: 'למה הכול מסתובב?',
     c1b: 'השמיים אינם זזים — <strong>כדור הארץ מסתובב</strong>. סיבוב אחד שלם ביחס לכוכבים אורך <strong>23 שעות ו־56 דקות</strong> (יממת כוכבים), ולכן כל כיפת השמיים נראית כמסתובבת סביב ציר אחד — הציר שעליו מסתובב כדור הארץ, המצביע אל <strong>הקוטב השמיימי</strong>.',
     c2t: 'כוכבים סובבי־קוטב',
-    c2b: 'כוכבים הקרובים מספיק לקוטב השמיימי מסיימים את המעגל היומי שלהם <strong>בלי לרדת מתחת לאופק לעולם</strong>. מישראל (קו רוחב 32°) — כל כוכב בנטייה גבוהה מ־58° הוא סובב־קוטב: קאסיופיאה ורוב הדובה הגדולה כמעט לא שוקעות. ובאותה מידה — אזור סביב הקוטב הנגדי <strong>לעולם אינו נראה</strong>: הצלב הדרומי אינו זורח בישראל.',
+    c2b: 'כוכבים הקרובים מספיק לקוטב השמיימי מסיימים את המעגל היומי שלהם <strong>בלי לרדת מתחת לאופק לעולם</strong>. מישראל (קו רוחב 32°) — כל כוכב בנטייה גבוהה מ־58° הוא סובב־קוטב: רוב קאסיופיאה עונה על התנאי, אך מהדובה הגדולה רק דובהה — שאר כוכביה כן שוקעים, ארבעה מהם רק מעט מתחת לאופק הצפוני ואלקאיד שבקצה הידית יורד כמעט 9° מתחתיו. ובאותה מידה — אזור סביב הקוטב הנגדי <strong>לעולם אינו נראה</strong>: הצלב הדרומי אינו זורח בישראל.',
     c3t: 'גובה כוכב הצפון = קו הרוחב שלכם',
     c3b: 'הזיזו את סרגל קו הרוחב ושימו לב: <strong>גובה הקוטב השמיימי מעל האופק שווה בדיוק לקו הרוחב</strong>. בישראל כוכב הצפון נמצא 32° מעל האופק הצפוני; בקוטב הוא בזנית; בקו המשווה — על האופק. זה הבסיס לניווט ימי במשך אלפי שנים: מדדו את גובה כוכב הצפון — וידעתם היכן אתם.',
     c4t: 'שלושה עולמות שונים',
@@ -428,7 +429,8 @@ const T = {
     poleN: a => `Polaris altitude: ${a}° (= your latitude!)`,
     poleS: a => `South celestial pole altitude: ${a}°`,
     pole0: 'Both poles sit on the horizon',
-    circ: d => `Circumpolar: stars with declination above ${d}°`,
+    circN: d => `Circumpolar: stars with declination above ${d}°`,
+    circS: d => `Circumpolar: stars with declination below \u2212${d}°`,
     circNone: 'At the equator no star is circumpolar',
     circAll: 'At the pole every visible star is circumpolar',
     north: 'North', south: 'South', east: 'East', west: 'West',
@@ -444,7 +446,7 @@ const T = {
     c1t: 'Why does everything turn?',
     c1b: 'The sky is not moving — <strong>Earth is rotating</strong>. One full turn relative to the stars takes <strong>23 hours 56 minutes</strong> (a sidereal day), so the whole dome appears to wheel around a single axis — Earth\'s own spin axis, pointing at the <strong>celestial pole</strong>.',
     c2t: 'Circumpolar stars',
-    c2b: 'Stars close enough to the celestial pole complete their daily circle <strong>without ever dipping below the horizon</strong>. From Israel (latitude 32°), any star with declination above 58° is circumpolar: Cassiopeia and most of Ursa Major barely set. Equally — a region around the opposite pole <strong>never rises</strong>: the Southern Cross cannot be seen from Israel.',
+    c2b: 'Stars close enough to the celestial pole complete their daily circle <strong>without ever dipping below the horizon</strong>. From Israel (latitude 32°), any star with declination above 58° is circumpolar: most of Cassiopeia qualifies, but of the Big Dipper only Dubhe does — the rest do set, four of them only just below the northern horizon and Alkaid, at the tip of the handle, by almost 9°. Equally — a region around the opposite pole <strong>never rises</strong>: the Southern Cross cannot be seen from Israel.',
     c3t: 'Polaris altitude = your latitude',
     c3b: 'Move the latitude slider and watch: <strong>the celestial pole\'s altitude above the horizon equals your latitude exactly</strong>. From Israel, Polaris stands 32° above the northern horizon; at the pole it is overhead; at the equator it sits on the horizon. This was the basis of marine navigation for millennia: measure Polaris — know where you are.',
     c4t: 'Three different worlds',
@@ -901,13 +903,14 @@ function drawSky() {
     const p = altAz(POLARIS[0], POLARIS[1], lst, lat);
     if (p.alt >= 0 || full) {
       const pt = skyXY(p.alt, p.az, cx, cy, R);
-      if (!pt) return;
-      ctx.font = '15px "Segoe UI", sans-serif';
-      ctx.fillStyle = COL.pole;
-      ctx.globalAlpha = (p.alt >= 0 ? 1 : bAlpha) * panoFade(p.alt / D2R);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText(t.polaris, pt.x, pt.y + 9);
-      ctx.globalAlpha = 1;
+      if (pt) {                       /* was `return` — that aborted the whole draw */
+        ctx.font = '15px "Segoe UI", sans-serif';
+        ctx.fillStyle = COL.pole;
+        ctx.globalAlpha = (p.alt >= 0 ? 1 : bAlpha) * panoFade(p.alt / D2R);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(t.polaris, pt.x, pt.y + 9);
+        ctx.globalAlpha = 1;
+      }
     }
   }
 }
@@ -1104,7 +1107,8 @@ function updateInfo() {
   const circEl = document.getElementById('circItem');
   if (a === 0)        circEl.textContent = t.circNone;
   else if (a === 90)  circEl.textContent = t.circAll;
-  else                circEl.textContent = t.circ(90 - a);
+  // southern latitudes circle the SOUTH pole — starClass() marks dec < −(90−|φ|)
+  else                circEl.textContent = (latDeg > 0 ? t.circN : t.circS)(90 - a);
 }
 
 /* ════════════════════════════════════════════════
@@ -1169,8 +1173,9 @@ function updateSpeedDisplay() {
 }
 function onLat() {
   latDeg = +document.getElementById('latSlider').value;
+  // \u2066…\u2069: without it RTL puts the minus AFTER the digits ("32°−")
   document.getElementById('latValue').textContent =
-    (latDeg < 0 ? '−' : '') + Math.abs(latDeg) + '°';
+    '\u2066' + (latDeg < 0 ? '\u2212' : '') + Math.abs(latDeg) + '°\u2069';
   markPreset();
   updateInfo();
 }
