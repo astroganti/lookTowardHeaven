@@ -12,12 +12,12 @@
       --sec-bg:  #f8f9fa;
       --sec-bdr: #dee2e6;
       --glow:    none;
-      --accent:  #e67e22;
-      --accent2: #3498db;
+      --accent:  #a2521a;   /* was #e67e22 — 2.70:1 on white; now 5.59 */
+      --accent2: #1a5fb4;   /* was #3498db — 2.91:1;             now 6.29 */
       --btn-bg:  #2c3e50;
       --btn-txt: #ffffff;
       --canv-bg: #eef2f7;
-      --note:    #6c757d;
+      --note:    #5c6470;   /* was #6c757d — 4.45:1;             now 5.98 */
     }
     body.dark {
       --bg:      #0b0f19;
@@ -74,7 +74,7 @@
     @media(max-width:800px){ #mainWrap{flex-direction:column;} #skyCol{flex-basis:auto;width:100%;min-width:0;} #ctrlCol{flex-basis:auto;width:100%;} }
 
     .cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; }
-    .cw canvas { width:100%; display:block; }
+    .cw canvas { width:100%; height:auto; display:block; }
 
     .canv-ctrl {
       display:flex; align-items:center; gap:12px; padding:9px 14px;
@@ -408,7 +408,8 @@ function diameterCm(massG) {
 //  LANG / THEME
 // ══════════════════════════════════════════════════════════
 function toggleLang()  { lang = lang==='he'?'en':'he'; buildMatOptions(); applyLang(); }
-function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
+function toggleTheme() { dark = !dark; document.body.classList.toggle('dark', dark);
+  updateThemeBtn(); updatePreview(); }   // magnitude-class colour is theme-dependent
 
 // Sync with parent wrapper (index.html) when embedded
 window.addEventListener('message', e => {
@@ -435,6 +436,7 @@ function applyLang() {
   document.documentElement.lang = t.lang;
   document.documentElement.dir  = t.dir;
   const set = (id,v)=>document.getElementById(id).textContent=v;
+  document.title = t.title;
   set('mainTitle',t.title); set('mainSubtitle',t.subtitle);
   set('langBtn',t.lang_btn);
   set('ctrlTitle',t.ctrlTitle);
@@ -459,14 +461,21 @@ function applyLang() {
 // ══════════════════════════════════════════════════════════
 //  READOUT
 // ══════════════════════════════════════════════════════════
+/* Two palettes: the dark one is the colour a meteor of that class actually looks,
+   the light one is a darkened stand-in — on white the originals ran 1.7–2.9:1 on a
+   54px readout (#58d68d was 1.74). */
+const MAG_COL = {
+  invisible:['#7f8c8d','#5f6c6d'], faint:['#5dade2','#1c6ea4'], normal:['#58d68d','#17784a'],
+  bright:['#f4d03f','#8a6d00'],    fireball:['#e67e22','#a2521a'], bolide:['#e74c3c','#b8342a'],
+};
 function magClass(M) {
-  const t=T[lang];
-  if (M>6.5) return {txt:t.cls_invisible, color:'#7f8c8d'};
-  if (M>3)   return {txt:t.cls_faint,    color:'#5dade2'};
-  if (M>0)   return {txt:t.cls_normal,   color:'#58d68d'};
-  if (M>-4)  return {txt:t.cls_bright,   color:'#f4d03f'};
-  if (M>-8)  return {txt:t.cls_fireball, color:'#e67e22'};
-  return {txt:t.cls_bolide, color:'#e74c3c'};
+  const t=T[lang], i = dark ? 0 : 1;
+  if (M>6.5) return {txt:t.cls_invisible, color:MAG_COL.invisible[i]};
+  if (M>3)   return {txt:t.cls_faint,     color:MAG_COL.faint[i]};
+  if (M>0)   return {txt:t.cls_normal,    color:MAG_COL.normal[i]};
+  if (M>-4)  return {txt:t.cls_bright,    color:MAG_COL.bright[i]};
+  if (M>-8)  return {txt:t.cls_fireball,  color:MAG_COL.fireball[i]};
+  return {txt:t.cls_bolide, color:MAG_COL.bolide[i]};
 }
 function compareTxt(M) {
   const t=T[lang];
