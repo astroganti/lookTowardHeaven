@@ -226,7 +226,6 @@ function orbitPosition(el, year) {
   // Mean anomaly (normalised to [0, 2π))
   const M = ((2*Math.PI*(year - T0)/P) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
   const E = solveKepler(M, e);
-  const nu = 2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2), Math.sqrt(1-e)*Math.cos(E/2));
 
   // Thiele–Innes constants (arcsec)
   const A = a*( Math.cos(Omega)*Math.cos(omega) - Math.sin(Omega)*Math.sin(omega)*Math.cos(i));
@@ -234,7 +233,13 @@ function orbitPosition(el, year) {
   const F = a*(-Math.cos(Omega)*Math.sin(omega) - Math.sin(Omega)*Math.cos(omega)*Math.cos(i));
   const G = a*(-Math.sin(Omega)*Math.sin(omega) + Math.cos(Omega)*Math.cos(omega)*Math.cos(i));
 
-  const X = Math.cos(nu), Y = Math.sin(nu);
+  // The constants must multiply the ELLIPTIC rectangular coordinates, not the
+  // unit vector (cos ν, sin ν): with a unit vector X²+Y² = 1 always, so what
+  // gets drawn is a projected CIRCLE with the primary at its centre instead of
+  // a projected ellipse with the primary at a focus — the tell being that the
+  // maximum separation comes out exactly equal to a for every system.
+  const X = Math.cos(E) - e;
+  const Y = Math.sqrt(1 - e*e) * Math.sin(E);
   const dN = A*X + F*Y;   // North
   const dE = B*X + G*Y;   // East
 
@@ -258,7 +263,10 @@ const DOUBLES = {
     distHe: '83 שנות אור', distEn: '83 ly',
     constHe: 'דב גדול', constEn: 'Ursa Major',
     hasOrbit: false,
-    baseField: 820,   // arcsec for zoom-1 (wide — shows Alcor at 11.8')
+    // Full field at zoom 1, so the half-field is 900" — Alcor sits at 707",
+    // comfortably inside. (At 820 the half-field was 410" and Alcor, the whole
+    // point of this card, fell outside the eyepiece at every zoom.)
+    baseField: 1800, defaultZoom: 1,
     descHe: 'מיזאר (ζ Ursae Majoris) ואלקור הם זוג הנראה לעין בשר בזנב הדב הגדול. אלקור נמצא כ-12 דקות קשת ממיזר — מבחן ראייה ידוע עתיק. בעזרת טלסקופ קטן ניתן לפצל את מיזר לשני רכיבים: מיזאר A ומיזאר B, המופרדים בכ-14.4 שניות קשת. ביחד, המערכת כוללת לפחות 6 כוכבים — כל "רכיב" הוא עצמו בינארית ספקטרלית.',
     descEn: 'Mizar (ζ UMa) and Alcor are naked-eye companions in the handle of the Big Dipper, separated by about 12 arcminutes — a traditional eyesight test. A small telescope splits Mizar into two components (A & B) at ~14.4", slowly shifting in position angle. The full system contains at least six stars, each resolved pair being a spectroscopic binary.',
     eyeTtlHe: 'עינית — מיזאר ואלקור', eyeTtlEn: 'Eyepiece — Mizar & Alcor',
@@ -266,8 +274,9 @@ const DOUBLES = {
     eyeDescEn: 'Low zoom shows Mizar & Alcor; zoom 8× splits Mizar A & B.',
     components: [
       { nameHe:'מיזאר A', nameEn:'Mizar A', mag:2.27, sp:'A2V', dE:0,    dN:0    },
-      { nameHe:'מיזאר B', nameEn:'Mizar B', mag:3.95, sp:'A1V', dE:-9.2, dN:-11.1 }, // ~14.4" PA152°
-      { nameHe:'אלקור',  nameEn:'Alcor',   mag:3.99, sp:'A5V', dE: 613, dN: 353  }, // ~708" PA60°
+      // offsets are ρ·sin(PA) east, ρ·cos(PA) north
+      { nameHe:'מיזאר B', nameEn:'Mizar B', mag:3.95, sp:'A1V', dE:  6.8, dN:-12.7 }, // 14.4" PA 152°
+      { nameHe:'אלקור',  nameEn:'Alcor',   mag:3.99, sp:'A5V', dE:612.6, dN:353.7 }, // 707" PA 60°
     ],
     magsStr: '2.3 + 4.0 + 4.0',
     sepStr:  '14.4″ (AB) · 11.8′ (Alcor)',
@@ -278,7 +287,7 @@ const DOUBLES = {
     distHe: '430 שנות אור', distEn: '430 ly',
     constHe: 'ברבור', constEn: 'Cygnus',
     hasOrbit: false,
-    baseField: 140,
+    baseField: 140, defaultZoom: 1,
     descHe: 'אלבירו (β ברבור) נחשב לאחד הזוגות הצבעוניים היפים ביותר בשמיים. הרכיב הבהיר (A) הוא ענק כתום-זהוב (K3II, מגניטודה 3.1), ואחיו (B) — כוכב כחול צעיר (B8Ve, מגניטודה 5.1). ההפרש הצבעוני נגרם מהפרש טמפרטורות: ~4300K לעומת ~11500K. עדיין לא ידוע בוודאות אם זהו זוג פיזי אמיתי או צמד אופטי מקרי בלבד.',
     descEn: 'Albireo (β Cygni) is considered one of the finest colour-contrast doubles in the sky. The bright primary (A) is a warm golden-orange giant (K3II, mag 3.1); its companion (B) is a hot blue star (B8Ve, mag 5.1). The colour difference reflects their temperature contrast: ~4300 K vs ~11500 K. Whether the pair is a true gravitational binary or a chance optical alignment is still debated.',
     eyeTtlHe: 'עינית — אלבירו', eyeTtlEn: 'Eyepiece — Albireo',
@@ -286,7 +295,7 @@ const DOUBLES = {
     eyeDescEn: 'The orange–blue colour contrast is among the finest telescopic showpieces. Separation 34.4″, PA 54°.',
     components: [
       { nameHe:'אלבירו A', nameEn:'Albireo A', mag:3.09, sp:'K3', dE:0,     dN:0     },
-      { nameHe:'אלבירו B', nameEn:'Albireo B', mag:5.11, sp:'B',  dE: 27.9, dN:-19.4 }, // 34.4" PA54.5°
+      { nameHe:'אלבירו B', nameEn:'Albireo B', mag:5.11, sp:'B',  dE: 28.0, dN: 20.0 }, // 34.4" PA 54.5°
     ],
     magsStr: '3.1 + 5.1',
     sepStr:  '34.4″ · PA 54°',
@@ -297,11 +306,13 @@ const DOUBLES = {
     distHe: '51 שנות אור', distEn: '51 ly',
     constHe: 'תאומים', constEn: 'Gemini',
     hasOrbit: true,
-    baseField: 22,
+    baseField: 32, defaultZoom: 2,   // half-field 8" at zoom 1 — clears apastron (7.4")
     orbitScaleAs: 10,   // half-range of orbit diagram (arcsec)
-    elements: { P:445.6, a:6.0, e:0.494, i_deg:115.9, Omega_deg:43.2, omega_deg:255.3, T0:1965.4 },
-    descHe: 'קסטור (α Geminorum) הוא אחד מהזוגות החזותיים הידועים ביותר. שני הרכיבים הלבנים-כחלחלים (A1V ו-A2Vm) מקיפים את מרכז המסה אחת ל-445 שנה, כשההפרדה הנצפית משתנה בין 1.8 לכ-7 שניות קשת. בפועל, מדובר במערכת של 6 כוכבים: כל רכיב הוא בינארית ספקטרלית, ובנוסף קיים הזוג האדום-גמד YY Geminorum במרחק.',
-    descEn: 'Castor (α Geminorum) is one of the most observed visual binaries. The two blue-white components (A1V and A2Vm) orbit their common centre of mass every 445 years, with the apparent separation ranging from 1.8″ to about 7″. In reality, Castor is a 6-star system: each visual component is itself a close spectroscopic binary, and the red-dwarf pair YY Geminorum is a distant third member.',
+    // Heintz (1988), WDS 6th Orbit Catalog. Reproduces 2024 at 5.4"/52° and a
+    // 1.9" periastron in 1965 — see orbDesc.
+    elements: { P:445.37, a:6.803, e:0.343, i_deg:114.5, Omega_deg:41.3, omega_deg:249.5, T0:1965.3 },
+    descHe: 'קסטור (α Geminorum) הוא אחד מהזוגות החזותיים הידועים ביותר. שני הרכיבים הלבנים-כחלחלים (A1V ו-A2Vm) מקיפים את מרכז המסה אחת ל-445 שנה, כשההפרדה הנצפית משתנה בין 1.9 לכ-7.4 שניות קשת. בפועל, מדובר במערכת של 6 כוכבים: כל רכיב הוא בינארית ספקטרלית, ובנוסף קיים הזוג האדום-גמד YY Geminorum במרחק.',
+    descEn: 'Castor (α Geminorum) is one of the most observed visual binaries. The two blue-white components (A1V and A2Vm) orbit their common centre of mass every 445 years, with the apparent separation ranging from 1.9″ to about 7.4″. In reality, Castor is a 6-star system: each visual component is itself a close spectroscopic binary, and the red-dwarf pair YY Geminorum is a distant third member.',
     eyeTtlHe: 'עינית — קסטור', eyeTtlEn: 'Eyepiece — Castor',
     eyeDescHe: 'שני כוכבים לבנים-כחלחלים הנראים כמעט זהים. ההפרדה משתנה עם השנים — ראה את המסלול מימין.',
     eyeDescEn: 'Two nearly identical blue-white stars. Separation changes over decades — see the orbit diagram on the right.',
@@ -310,10 +321,10 @@ const DOUBLES = {
       { nameHe:'קסטור B', nameEn:'Castor B', mag:2.97, sp:'A', dE:0, dN:0 }, // updated per year
     ],
     magsStr: '1.9 + 3.0',
-    sepStr:  '2″ – 7″ (משתנה / variable)',
+    sepStr:  '1.9″ – 7.4″ (משתנה / variable)',
     orbTtlHe: 'מסלול קסטור B סביב A', orbTtlEn: 'Orbit of Castor B around A',
-    orbDescHe: 'ההפרדה הנראית משתנה בין 1.8" בנקודה הקרובה (פריאסטרון, 1966) ל-8.9" בנקודה הרחוקה (אפואסטרון). הנקודה מציינת את מיקום B בשנה הנבחרת.',
-    orbDescEn: 'The projected separation ranges from 1.8″ at periastron (1966) to 8.9″ at apastron. The dot marks Castor B\'s position in the selected year.',
+    orbDescHe: 'ההפרדה הנראית משתנה בין 1.9" בנקודה הקרובה (פריאסטרון, 1965) ל-7.4" בנקודה הרחוקה (אפואסטרון). הנקודה מציינת את מיקום B בשנה הנבחרת.',
+    orbDescEn: 'The projected separation ranges from 1.9″ at periastron (1965) to 7.4″ at apastron. The dot marks Castor B\'s position in the selected year.',
   },
   cygni61: {
     tabHe: '61 ברבור', tabEn: '61 Cygni',
@@ -321,9 +332,11 @@ const DOUBLES = {
     distHe: '11.4 שנות אור', distEn: '11.4 ly',
     constHe: 'ברבור', constEn: 'Cygnus',
     hasOrbit: true,
-    baseField: 80,
-    orbitScaleAs: 30,
-    elements: { P:659, a:24.3, e:0.40, i_deg:50, Omega_deg:178, omega_deg:149, T0:1820 },
+    baseField: 100, defaultZoom: 1,  // half-field 50" at zoom 1 — clears the 34" apastron
+    orbitScaleAs: 36,
+    // WDS 6th Orbit Catalog. Reproduces 2024 at 32"/154°, close to the observed
+    // 31.6"/152°; the older elements here gave 17"/123°.
+    elements: { P:678, a:24.272, e:0.49, i_deg:51.8, Omega_deg:178.1, omega_deg:149.9, T0:1709.5 },
     descHe: '61 ברבור (61 Cyg) הוא זוג ידוע של ננסים כתומים (K5V + K7V), מהשכנים הקרובים ביותר שלנו — רק 11.4 שנות אור. בשנת 1838 מדד פרידריך בסל לראשונה בהיסטוריה את הפרלקסה של כוכב (מלבד השמש), ו-61 ברבור היה המטרה. ניתן לצפות בזוג בקלות בטלסקופ קטן, כשההפרדה הנראית משתנה לאורך 659 שנות המסלול.',
     descEn: '61 Cygni is a pair of orange dwarf stars (K5V + K7V), one of our nearest neighbours at just 11.4 light-years. In 1838, Friedrich Bessel became the first person to measure a stellar parallax (other than the Sun), choosing 61 Cygni as his target because of its large proper motion. The pair is easily split in a small telescope, with the apparent separation slowly varying over its 659-year orbit.',
     eyeTtlHe: 'עינית — 61 ברבור', eyeTtlEn: 'Eyepiece — 61 Cygni',
@@ -334,7 +347,7 @@ const DOUBLES = {
       { nameHe:'61 Cyg B', nameEn:'61 Cyg B', mag:6.03, sp:'M', dE:0, dN:0 }, // updated per year
     ],
     magsStr: '5.2 + 6.0',
-    sepStr:  '~28″ (2024) · PA ~150°',
+    sepStr:  '~32″ (2024) · PA ~154°',
     orbTtlHe: 'מסלול 61 Cyg B סביב A', orbTtlEn: 'Orbit of 61 Cyg B around A',
     orbDescHe: 'מסלול של 659 שנה. הנקודה מציינת את מיקום הרכיב B בשנה הנבחרת.',
     orbDescEn: '659-year orbit. The dot marks component B\'s sky position in the selected year.',
@@ -459,26 +472,33 @@ function drawEyepiece() {
   // Get components (possibly with orbital position)
   const comps = getComponents();
 
-  // Draw stars (brightest last for rendering order)
+  // Draw stars (brightest last for rendering order).
+  // North up, east LEFT — the sky-chart convention the N/E indicators below use.
+  const toSX = dE => cx - dE * scale;
   const sorted = [...comps].sort((a,b) => b.mag - a.mag);
   for (const c of sorted) {
-    const sx = cx + c.dE * scale;
+    const sx = toSX(c.dE);
     const sy = cy - c.dN * scale;   // North up
     // Skip if outside circle
     if ((sx-cx)**2+(sy-cy)**2 > (R+20*k)**2) continue;
     drawStar(eCtx, sx, sy, c.mag, c.sp, false, k);
 
-    // Label for secondary (dim)
+    // Label for secondary (dim), pushed away from the centre so it can't be
+    // squeezed off the near edge of the field
     eCtx.fillStyle = dark?'rgba(170,180,220,0.5)':'rgba(40,40,120,0.5)';
-    eCtx.font = '12px Arial'; eCtx.textAlign = 'left';
-    if (c.dE !== 0 || c.dN !== 0) eCtx.fillText(lang==='he'?c.nameHe:c.nameEn, sx+starRadius(c.mag,k)+3*k, sy+3*k);
+    eCtx.font = '13px Arial';
+    if (c.dE !== 0 || c.dN !== 0) {
+      const off = starRadius(c.mag,k) + 4*k;
+      eCtx.textAlign = sx < cx ? 'right' : 'left';
+      eCtx.fillText(lang==='he'?c.nameHe:c.nameEn, sx + (sx < cx ? -off : off), sy+3*k);
+    }
   }
 
   // Separation line (primary → secondary)
   if (comps.length >= 2) {
     const s1 = comps[0], s2 = comps[1];
-    const x1=cx+s1.dE*scale, y1=cy-s1.dN*scale;
-    const x2=cx+s2.dE*scale, y2=cy-s2.dN*scale;
+    const x1=toSX(s1.dE), y1=cy-s1.dN*scale;
+    const x2=toSX(s2.dE), y2=cy-s2.dN*scale;
     eCtx.beginPath(); eCtx.moveTo(x1,y1); eCtx.lineTo(x2,y2);
     eCtx.strokeStyle='rgba(100,120,200,0.2)'; eCtx.lineWidth=0.7; eCtx.setLineDash([3,4]); eCtx.stroke();
     eCtx.setLineDash([]);
@@ -503,8 +523,9 @@ function drawEyepiece() {
     const pa=((Math.atan2(dE,dN)*180/Math.PI)+360)%360;
     const rhoStr = rho >= 60 ? (rho/60).toFixed(1)+"'" : rho.toFixed(1)+'"';
     eCtx.fillStyle = dark?'rgba(180,190,230,0.75)':'rgba(30,30,110,0.75)';
-    eCtx.font = '13px Arial'; eCtx.textAlign = 'left';
-    eCtx.fillText(`${rhoStr}  PA ${pa.toFixed(0)}°`, 14*k, h-14*k);
+    eCtx.font = '15px Arial'; eCtx.textAlign = 'left';
+    // LTR isolate: without it the RTL page renders this as  PA 152°  "14.4
+    eCtx.fillText(`⁦${rhoStr}  PA ${pa.toFixed(0)}°⁩`, 14*k, h-14*k);
   }
 
   // FOV readout
@@ -550,7 +571,7 @@ function drawOrbit() {
   const lC = D?'rgba(130,140,200,0.6)':'rgba(60,70,160,0.6)';
   oCtx.fillStyle=lC; oCtx.font='13px Arial';
   oCtx.textAlign='center'; oCtx.fillText(t.orbitNorth, cx, 14*k);
-  oCtx.textAlign='right';  oCtx.fillText(t.orbitEast,  w-8*k, cy-4*k);
+  oCtx.textAlign='left';   oCtx.fillText(t.orbitEast,  8*k, cy-4*k);
 
   // Full orbit path
   const el = cfg.elements;
@@ -558,7 +579,7 @@ function drawOrbit() {
   let first=true;
   for (let dy=0; dy<=el.P; dy += el.P/360) {
     const pos = orbitPosition(el, el.T0 + dy);
-    const px = cx + pos.dE * scale;
+    const px = cx - pos.dE * scale;   // east left, as in the eyepiece
     const py = cy - pos.dN * scale;
     if (first){ oCtx.moveTo(px,py); first=false; } else oCtx.lineTo(px,py);
   }
@@ -575,7 +596,7 @@ function drawOrbit() {
 
   // Secondary at selected year
   const pos = orbitPosition(el, year);
-  const bx = cx + pos.dE * scale;
+  const bx = cx - pos.dE * scale;
   const by = cy - pos.dN * scale;
   const colB = cfg===DOUBLES.cygni61 ? '#ff9966' : '#c8d8ff';
   const gB = oCtx.createRadialGradient(bx,by,0,bx,by,10*k);
@@ -592,11 +613,11 @@ function drawOrbit() {
   // Readout: rho, PA
   oCtx.fillStyle=D?'rgba(190,200,240,0.85)':'rgba(20,20,100,0.85)';
   oCtx.font='bold 13px Arial'; oCtx.textAlign='center';
-  oCtx.fillText(`ρ = ${pos.rho.toFixed(2)}″   PA = ${pos.pa.toFixed(0)}°`, cx, h-8*k);
+  oCtx.fillText(`⁦ρ = ${pos.rho.toFixed(2)}″   PA = ${pos.pa.toFixed(0)}°⁩`, cx, h-8*k);
 
   // Periastron marker (T0)
   const posT = orbitPosition(el, el.T0);
-  const tx=cx+posT.dE*scale, ty=cy-posT.dN*scale;
+  const tx=cx-posT.dE*scale, ty=cy-posT.dN*scale;
   oCtx.beginPath(); oCtx.arc(tx,ty,3*k,0,Math.PI*2);
   oCtx.fillStyle=D?'rgba(255,200,80,0.6)':'rgba(200,140,0,0.6)'; oCtx.fill();
   oCtx.fillStyle=D?'rgba(220,190,100,0.5)':'rgba(160,120,0,0.5)';
@@ -622,7 +643,7 @@ function drawAll() {
 }
 
 // ── SELECT STAR ───────────────────────────────────────────────────────────────
-function selectStar(key) {
+function selectStar(key, resetZoom = true) {
   currentStar = key;
   const cfg = DOUBLES[key];
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.star===key));
@@ -648,10 +669,14 @@ function selectStar(key) {
   document.getElementById('val-dist').textContent  = lang==='he' ? cfg.distHe : cfg.distEn;
   document.getElementById('star-desc').textContent = lang==='he' ? cfg.descHe : cfg.descEn;
 
-  // Reset zoom to a sensible default
-  const zoomSel = document.getElementById('zoomSel');
-  zoomSel.value = key==='mizar' ? '1' : key==='castor' ? '2' : '2';
-  zoom = +zoomSel.value;
+  // Zoom back to this system's default — but only when the system itself
+  // changed. applyUI() also runs on a theme or language toggle, and dropping
+  // the reader from 8x back to the default there was pure surprise.
+  if (resetZoom) {
+    const zoomSel = document.getElementById('zoomSel');
+    zoomSel.value = String(cfg.defaultZoom);
+    zoom = cfg.defaultZoom;
+  }
 
   drawAll();
 }
@@ -679,7 +704,7 @@ function applyUI() {
     document.getElementById(id).textContent = lang==='he'?cfg.tabHe:cfg.tabEn;
   });
 
-  selectStar(currentStar);
+  selectStar(currentStar, false);
 }
 
 // ── YEAR ANIMATION ────────────────────────────────────────────────────────────
@@ -694,6 +719,8 @@ function tickYear() {
 // ── INIT ──────────────────────────────────────────────────────────────────────
 window.addEventListener('load', () => {
   applyUI();
+  selectStar(currentStar, true);   // applyUI() deliberately keeps the current zoom,
+                                   // so the first system's default is applied here
 
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = lang==='he' ? 'en' : 'he';
@@ -713,6 +740,7 @@ window.addEventListener('load', () => {
       if (btn.dataset.star===currentStar) return;
       currentStar = btn.dataset.star;
       applyUI();
+      selectStar(currentStar, true);
     });
   });
 
