@@ -9,12 +9,12 @@
   :root{
     --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
-    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8; --btn-on-txt:#ffffff;
   }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
-    --note:#9fb0c4; --canv-bg:#070b14; --grid:#22304a;
+    --note:#9fb0c4; --canv-bg:#070b14; --grid:#22304a; --btn-on-txt:#0b1220;
   }
   body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
     background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
@@ -35,8 +35,8 @@
   .ctrl .val{ color:var(--accent); font-weight:700; }
   .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
-  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent; color:var(--accent); border:1px solid var(--sec-bdr); }
-  .presets button.active{ background:var(--accent); color:var(--btn-txt); }
+  .presets button{ font-size:1.05rem; padding:.3rem .55rem; background:transparent; color:var(--accent); border:1px solid var(--sec-bdr); }
+  .presets button.active{ background:var(--accent); color:var(--btn-on-txt); }
 
   .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
   .skycol{ flex:1 1 440px; max-width:600px; }
@@ -224,7 +224,7 @@ const T_={
     whyCap:'<b>מתי נראה?</b> אור הזודיאק נמוך וצמוד למלקה. כשהמלקה <b>זקופה</b> מול האופק (אביב בערב, סתיו בבוקר) הקונוס מתרומם גבוה ונראה היטב; כשהיא <b>שטוחה</b> הוא נבלע באופק. כשהפס הכחלחל של <b>שביל החלב</b> חוצה את הקונוס — קל לבלבל ביניהם.',
     roVNeed:'דרוש שמיים חשוכים', roVGood:'תנאי גובה מצוינים', roVOk:'נראה — בינוני', roVPoor:'נמוך — קשה לראות', roVNo:'המלקה מתחת לאופק', roVNoNight:'אין חשכה אסטרונומית — השמש לא יורדת מספיק',
     roAngleTpl:'זווית המלקה לאופק: <b>{a}°</b> ({az})',
-    roSeasonTpl:'{date} · אורך השמש על המלקה ≈ <b>{lam}°</b>',
+    roSeasonTpl:'{when} · אורך השמש על המלקה ≈ <b>{lam}°</b>',
     roLPTpl:'בורטל {b}: אור הזודיאק {z}; שביל החלב {m}',
     zStrong:'בולט', zFaint:'חיוור', zGone:'נעלם', mStrong:'מרהיב', mCore:'רק הגרעין', mGone:'דהוי',
     exH:'אור הזודיאק — האבק של מערכת השמש',
@@ -248,7 +248,7 @@ const T_={
     whyCap:'<b>When is it visible?</b> The zodiacal light is low and hugs the ecliptic. When the ecliptic stands <b>steeply</b> to the horizon (spring evening, autumn morning) the cone rises high and shows well; when it lies <b>flat</b> it is lost in the horizon. When the bluish <b>Milky Way</b> band crosses the cone, the two are easy to confuse.',
     roVNeed:'needs a dark sky', roVGood:'excellent elevation', roVOk:'visible — moderate', roVPoor:'low — hard to see', roVNo:'ecliptic below horizon', roVNoNight:'no astronomical night — Sun stays too high',
     roAngleTpl:'Ecliptic-to-horizon angle: <b>{a}°</b> ({az})',
-    roSeasonTpl:'{date} · Sun\'s ecliptic longitude ≈ <b>{lam}°</b>',
+    roSeasonTpl:'{when} · Sun\'s ecliptic longitude ≈ <b>{lam}°</b>',
     roLPTpl:'Bortle {b}: zodiacal light {z}; Milky Way {m}',
     zStrong:'prominent', zFaint:'faint', zGone:'gone', mStrong:'spectacular', mCore:'core only', mGone:'washed out',
     exH:'Zodiacal light — the dust of the solar system',
@@ -266,6 +266,7 @@ function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
   document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.title=t.title;
   document.getElementById('ttl').textContent=t.title;
   document.getElementById('subttl').textContent=t.sub;
   document.getElementById('latLbl').firstChild.textContent=t.latLbl+' ';
@@ -440,7 +441,7 @@ function drawSky(){
   // the label used to sit on the ☉ marker and the cardinal letters and spill outside the disc
   function skyLabel(txt,p,col){
     if(!p) return;
-    c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
     const hw=c.measureText(txt).width/2+4, hh=10;
     let dx=p[0]-cx, dy=p[1]-cy; const d=Math.hypot(dx,dy)||1;
     const maxD=Math.max(0, R-Math.hypot(hw,hh)-6);
@@ -490,7 +491,7 @@ function drawWhy(){
   c.fillStyle=tg; c.fillRect(0,0,W,horizY);
   // horizon line
   c.strokeStyle=SKY_LINE; c.lineWidth=1.5; c.beginPath(); c.moveTo(0,horizY); c.lineTo(W,horizY); c.stroke();
-  c.fillStyle=SKY_LABEL; c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillStyle=SKY_LABEL; c.font='15px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
   c.fillText(t.whyHoriz, 6, horizY-4);
 
   const ang=ca?ca.angle:8;
@@ -540,7 +541,7 @@ function drawWhy(){
         c.strokeStyle=`rgba(216,226,255,${aa})`; c.lineWidth=2;
         c.beginPath(); c.moveTo(ox-dxm*Llen+pxn*w, oy-dym*Llen+pyn*w); c.lineTo(ox+dxm*Llen+pxn*w, oy+dym*Llen+pyn*w); c.stroke(); }
       c.restore();
-      c.fillStyle=SKY_MARK; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle=SKY_MARK; c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
       c.fillText(t.mw, ox+dxm*Llen*0.62, oy+dym*Llen*0.62);
       mwOnCone=true;
     }
@@ -548,17 +549,17 @@ function drawWhy(){
 
   // Sun below horizon
   c.fillStyle='#ffce54'; c.beginPath(); c.arc(baseX,horizY+14,6,0,2*Math.PI); c.fill();
-  c.fillStyle=SKY_LABEL; c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillStyle=SKY_LABEL; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
   c.fillText(t.sun, baseX, horizY+22);
   // angle arc + label
   c.strokeStyle=SKY_MARK; c.lineWidth=1.4; c.beginPath(); c.arc(baseX,horizY,30,-angR,0); c.stroke();
-  c.fillStyle=SKY_MARK; c.font='bold 14px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillStyle=SKY_MARK; c.font='bold 16px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
   c.fillText(ca?(Math.round(ang)+'°'):'—', baseX+34, horizY-6);
-  c.fillStyle=SKY_WARM; c.font='bold 13px sans-serif'; c.textAlign='center';
+  c.fillStyle=SKY_WARM; c.font='bold 15px sans-serif'; c.textAlign='center';
   if(ca){ c.save(); c.translate((baseX+ex)/2,(horizY+ey)/2); c.rotate(-angR*dirX);
     c.fillText(ang>=50?t.whySteep:(ang>=30?'':t.whyFlat), 0, -half-6); c.restore(); }
   // interference note
-  if(mwOnCone){ c.fillStyle=SKY_ALERT; c.font='bold 13px sans-serif';
+  if(mwOnCone){ c.fillStyle=SKY_ALERT; c.font='bold 15px sans-serif';
     c.textAlign=lang==='he'?'right':'left'; c.textBaseline='top';
     c.fillText(t.mwCross, lang==='he'?W-8:8, 6); }
 }
@@ -585,7 +586,7 @@ function refresh(){
     ? t.roAngleTpl.replace('{a}',Math.round(ca.angle)).replace('{az}',azName(ca.az))
     : '—';
   document.getElementById('roSeason').innerHTML=t.roSeasonTpl
-    .replace('{date}', (evening?t.whenPresets[0][0]:t.whenPresets[1][0]))
+    .replace('{when}', (evening?t.whenPresets[0][0]:t.whenPresets[1][0]))
     .replace('{lam}', Math.round(g.lam));
   const zi=bortle<=2?t.zStrong:bortle<=4?t.zFaint:t.zGone;
   const mi=bortle<=2?t.mStrong:bortle<=6?t.mCore:t.mGone;
