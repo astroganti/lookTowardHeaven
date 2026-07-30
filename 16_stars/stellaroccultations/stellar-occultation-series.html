@@ -37,7 +37,8 @@
   body:not(.dark) .badge { background:#2e7d32; }
   .panel { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:12px; padding:.9rem 1rem; margin:.8rem 0; }
   .cw { width:100%; }
-  canvas { width:100%; height:auto; display:block; border-radius:10px; background:var(--canv-bg); }
+  /* margin-inline:auto — capped at the design width, an RTL block leaves all the slack on one side */
+  canvas { width:100%; height:auto; display:block; border-radius:10px; background:var(--canv-bg); margin-inline:auto; }
   .scrub { touch-action:none; cursor:crosshair; }
   .ctrls { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; margin:.6rem 0; }
   .ctrls label { font-size:1.08rem; }
@@ -135,7 +136,9 @@ const OM0 = 125.04452, OMRATE = 0.0529538083;      // deg, deg/day
 const L0 = 218.3164477, LRATE = 13.17639648;       // deg, deg/day
 const SIDMONTH = 27.321662;                        // days
 const D2R = Math.PI/180;
-const YR0 = 2008, YR1 = 2048;                      // sim/chart span
+const YR0 = 2008, YR1 = 2048;                      // sim/chart span (what the charts show)
+const SCAN0 = 1985, SCAN1 = 2065;                  // window scan runs wider, so a series
+                                                   // straddling YR0/YR1 is measured in full
 
 const STARS = [   // col = dark-theme colour, colL = light-theme (print) colour
   { id:'antares',  lam:249.76, beta:-4.57, col:'#ff6a55', colL:'#d84a35', mag:'1.0' },
@@ -146,6 +149,10 @@ const STARS = [   // col = dark-theme colour, colL = light-theme (print) colour
 ];
 const POLLUX = { id:'pollux', lam:113.22, beta:+6.68, col:'#9aa0a8' };
 const eCol = s => document.body.classList.contains('dark') ? s.col : (s.colL || s.col);
+/* a signed degree value is a single LTR token: without the isolate the RTL run pulled the
+   minus to the right of the digits and "-4.6°" read as "4.6-" */
+const degLTR = v => '\u2066' + (v>0?'+':v<0?'\u2212':'') + Math.abs(v).toFixed(1) + '\u00b0\u2069';
+const degInt = v => '\u2066' + (v>0?'+':v<0?'\u2212':'') + Math.abs(v) + '\u00b0\u2069';
 
 const yr2d = y => (y-2000)*365.25 - 0.5;
 const d2yr = d => (d+0.5)/365.25 + 2000;
@@ -156,14 +163,17 @@ const moonLam = d => (((L0 + LRATE*d) % 360)+360)%360;
 // precompute series windows per star: [{a,b}] in decimal years
 function findWindows(st){
   const wins=[]; let inW=false, t0=0;
-  for(let y=YR0; y<=YR1; y+=1/365){
+  for(let y=SCAN0; y<=SCAN1; y+=1/365){
     const on = Math.abs(betaAtStar(st.lam, yr2d(y)) - st.beta) < REACH;
     if(on && !inW){ inW=true; t0=y; }
     if(!on && inW){ inW=false; wins.push({a:t0, b:y}); }
   }
-  if(inW) wins.push({a:t0, b:YR1});
+  if(inW) wins.push({a:t0, b:SCAN1});
   return wins;
 }
+/* the longest window is the representative series length — immune to any residual
+   truncation at the scan edges (all windows for a star are within ~2% of each other) */
+function typicalWin(s){ return s.wins.reduce((a,w)=>(w.b-w.a)>(a.b-a.a)?w:a, s.wins[0]); }
 STARS.forEach(s => { s.wins = findWindows(s); });
 
 const NOW_Y = (() => { const n=new Date();
@@ -205,7 +215,7 @@ const T = {
     ecliptic:'המלקה', node_asc:'קשר עולה ☊', node_desc:'קשר יורד ☋',
     moonpath:'מסלול הירח', reach:'טווח השגה ±1.22°',
     zone:'רצועת ההתכסויות ±6.4°', never:'כאן — לעולם אין התכסות',
-    neverPollux:'פולוקס — בחוץ ב־0.3° בלבד, לעולם לא מתכסה!',
+    neverPollux:'פולוקס — בחוץ ב־0.3° בלבד, לעולם לא מתכסה!', neverShort:'בחוץ ב־0.3° — לעולם לא',
     offscale:'סיריוס −40° · בטלגז −16° · הרחק מחוץ לרצועה',
     lat:'רוחב אקליפטי (°)', years:'שנה',
     curveLbl:'רוחב הירח במעבר בקו האורך של', bandLbl:'±1.22° סביב',
@@ -244,7 +254,7 @@ const T = {
     ecliptic:'Ecliptic', node_asc:'Ascending node ☊', node_desc:'Descending node ☋',
     moonpath:'Moon’s path', reach:'Reach ±1.22°',
     zone:'Occultation zone ±6.4°', never:'Here — never occulted',
-    neverPollux:'Pollux — outside by just 0.3°, never occulted!',
+    neverPollux:'Pollux — outside by just 0.3°, never occulted!', neverShort:'outside by 0.3° — never',
     offscale:'Sirius −40° · Betelgeuse −16° · far outside the zone',
     lat:'Ecliptic latitude (°)', years:'Year',
     curveLbl:'Moon’s latitude when passing', bandLbl:'±1.22° around',
@@ -283,6 +293,21 @@ function fitCanvasDPR(canvas) {
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 const CANVAS_IDS = ['cvBand','cvChart','cvGantt'];
+/* A 2.4-3.1:1 chart at 360px leaves 107-139px of height: the gantt got a 9.8px row pitch
+   under a 15px font (all six names overprinting) and the chart's plot fell to 46px.
+   Re-fit each to a taller aspect below 620px, exactly as the other audited pages do. */
+const TALL = { cvBand:0.62, cvChart:0.72, cvGantt:0.68 };
+function refitTall(id, aspect){
+  const cv = byId(id), dpr = window.devicePixelRatio || 1;
+  if (!cv.clientWidth) return;                 // hidden: lw fell back to the design width
+  const lh = Math.round((+cv.dataset.lw) * aspect);
+  cv.dataset.lh = lh; cv.height = lh * dpr;
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fitAll(){
+  CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id)));
+  if (window.innerWidth < 620) CANVAS_IDS.forEach(id => refitTall(id, TALL[id]));
+}
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 
 /* ---------------- band view ---------------- */
@@ -313,7 +338,7 @@ function drawBand() {
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   for (let b = -8; b <= 8; b += 4) {
     ctx.beginPath(); ctx.moveTo(ML, yOf(b)); ctx.lineTo(ML+pw, yOf(b)); ctx.stroke();
-    ctx.fillText((b>0?'+':'') + b + '°', ML-5, yOf(b));
+    ctx.fillText(degInt(b), ML-5, yOf(b));
   }
   // ecliptic
   ctx.strokeStyle = dark ? 'rgba(255,212,121,.55)' : 'rgba(138,90,0,.55)';
@@ -343,7 +368,7 @@ function drawBand() {
   ctx.fillText('☋', xOf((Om+180)%360), yOf(0) + fs*1.1);
 
   // off-scale reminder
-  ctx.fillStyle = cssVar('--note'); ctx.font = (fs-1) + 'px sans-serif';
+  ctx.fillStyle = cssVar('--note'); ctx.font = fs + 'px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(t.offscale + ' ↓', ML + pw/2, yOf(-INC-REACH) + (MT+ph-yOf(-INC-REACH))/2 + 2);
   ctx.fillText(t.never, ML + pw/2, MT + (yOf(INC+REACH)-MT)/2 + 2);
@@ -351,7 +376,7 @@ function drawBand() {
   // Pollux (never)
   ctx.beginPath(); ctx.arc(xOf(POLLUX.lam), yOf(POLLUX.beta), 5, 0, 7);
   ctx.fillStyle = POLLUX.col; ctx.fill();
-  ctx.font = (fs-1) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = cssVar('--note');
+  ctx.font = fs + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = cssVar('--note');
   ctx.fillText(SN.pollux[currentLang] + ' +6.7° ✕', xOf(POLLUX.lam), yOf(POLLUX.beta) - fs*0.8);
 
   // stars
@@ -444,14 +469,16 @@ function drawChart() {
   ctx.font = fs + 'px sans-serif'; ctx.textBaseline = 'middle';
   ctx.strokeStyle = dark ? 'rgba(160,180,210,.13)' : 'rgba(60,80,110,.12)';
   ctx.fillStyle = cssVar('--note');
+  const cStep = (pw/((YR1-YR0)/5) < fs*2.6) ? 10 : 5;      // thin the ticks when they'd collide
   for (let y = 2010; y <= YR1; y += 5) {
     ctx.beginPath(); ctx.moveTo(xOf(y), MT); ctx.lineTo(xOf(y), MT+ph); ctx.stroke();
+    if (y % cStep) continue;
     ctx.textAlign = 'center'; ctx.fillText(y, xOf(y), MT + ph + fs*1.1);
   }
   ctx.textAlign = 'right';
   for (let b = -6; b <= 6; b += 3) {
     ctx.beginPath(); ctx.moveTo(ML, yOf(b)); ctx.lineTo(ML+pw, yOf(b)); ctx.stroke();
-    ctx.fillText((b>0?'+':'') + b + '°', ML-5, yOf(b));
+    ctx.fillText(degInt(b), ML-5, yOf(b));
   }
   // ecliptic zero
   ctx.strokeStyle = dark ? 'rgba(255,212,121,.4)' : 'rgba(138,90,0,.4)';
@@ -465,12 +492,15 @@ function drawChart() {
 
   // series windows shading + labels
   s.wins.forEach(w => {
+    if (w.b < YR0 || w.a > YR1) return;                 // scanned wider than we draw
+    const xa = xOf(Math.max(w.a, YR0)), xb = xOf(Math.min(w.b, YR1));
     ctx.fillStyle = eCol(s) + '55';
-    ctx.fillRect(xOf(w.a), yOf(s.beta + REACH), xOf(w.b) - xOf(w.a), yOf(s.beta - REACH) - yOf(s.beta + REACH));
-    ctx.fillStyle = cssVar('--text'); ctx.font = 'bold ' + (fs-1) + 'px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillRect(xa, yOf(s.beta + REACH), xb - xa, yOf(s.beta - REACH) - yOf(s.beta + REACH));
+    ctx.fillStyle = cssVar('--text'); ctx.font = 'bold ' + fs + 'px sans-serif'; ctx.textAlign = 'center';
     const lbl = Math.floor(w.a) + '–' + Math.floor(w.b);
+    if (ctx.measureText(lbl).width > xb - xa) return;    // no room without overprinting the axis
     const yLbl = s.beta > 0 ? yOf(s.beta + REACH) - fs*0.7 : yOf(s.beta - REACH) + fs*1.1;
-    ctx.fillText(lbl, (xOf(w.a) + xOf(w.b))/2, yLbl);
+    ctx.fillText(lbl, (xa + xb)/2, yLbl);
   });
 
   // moon-latitude wave at star longitude
@@ -496,7 +526,7 @@ function drawChart() {
   const tx = currentLang === 'he' ? ML + pw - 4 : ML + 4;
   ctx.fillText(t.curveLbl + ' ' + SN[s.id][currentLang], tx, MT - fs*0.6);
   ctx.font = fs + 'px sans-serif'; ctx.fillStyle = eCol(s);
-  ctx.fillText(t.bandLbl + ' β = ' + (s.beta>0?'+':'') + s.beta.toFixed(1) + '°', tx, MT + fs*0.9);
+  ctx.fillText(t.bandLbl + ' β = ' + degLTR(s.beta), tx, MT + fs*0.9);
 }
 
 /* ---------------- gantt ---------------- */
@@ -506,7 +536,7 @@ function drawGantt() {
   const W = +cv.dataset.lw, H = +cv.dataset.lh, t = T[currentLang];
   const dark = document.body.classList.contains('dark');
   const he = currentLang === 'he';
-  const LBL = Math.min(150, W*0.19);
+  const LBL = Math.min(150, W * (W < 620 ? 0.34 : 0.19));   // names need ~108px; 19% of 336 is 64
   const ML = he ? 14 : LBL, MR = he ? LBL : 14, MT = 12, MB = 36;
   const pw = W - ML - MR, ph = H - MT - MB;
   const rows = GANTT_ROWS.length, rh = ph/rows;
@@ -517,8 +547,10 @@ function drawGantt() {
   ctx.font = fs + 'px sans-serif'; ctx.textBaseline = 'middle';
   ctx.strokeStyle = dark ? 'rgba(160,180,210,.13)' : 'rgba(60,80,110,.12)';
   ctx.fillStyle = cssVar('--note');
+  const gStep = (pw/((YR1-YR0)/5) < fs*2.6) ? 10 : 5;      // thin the ticks when they'd collide
   for (let y = 2010; y <= YR1; y += 5) {
     ctx.beginPath(); ctx.moveTo(xOf(y), MT); ctx.lineTo(xOf(y), MT+ph); ctx.stroke();
+    if (y % gStep) continue;
     ctx.textAlign = 'center'; ctx.fillText(y, xOf(y), MT + ph + fs*1.0);
   }
   GANTT_ROWS.forEach((id, i) => {
@@ -531,17 +563,21 @@ function drawGantt() {
     ctx.font = ((st && STARS[selIdx].id === id) ? 'bold ' : '') + fs + 'px sans-serif';
     ctx.fillText(SN[id][currentLang], lx, yC);
     if (!st) {   // pollux: empty row
-      ctx.fillStyle = cssVar('--note'); ctx.font = (fs-1) + 'px sans-serif';
+      ctx.fillStyle = cssVar('--note'); ctx.font = fs + 'px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('✕ ' + t.neverPollux, ML + pw/2, yC);
+      // the full sentence is wider than a phone plot and used to be clipped at both ends
+      let cap = '✕ ' + t.neverPollux;
+      if (ctx.measureText(cap).width > pw - 8) cap = '✕ ' + t.neverShort;
+      ctx.fillText(cap, ML + pw/2, yC);
       return;
     }
     st.wins.forEach(w => {
-      const x0 = xOf(w.a), x1 = xOf(w.b);
+      if (w.b < YR0 || w.a > YR1) return;                // scanned wider than we draw
+      const x0 = xOf(Math.max(w.a, YR0)), x1 = xOf(Math.min(w.b, YR1));
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.roundRect(x0, yC - rh*0.28, Math.max(3, x1-x0), rh*0.56, 5); ctx.fill();
       if (x1 - x0 > fs*3.2) {
-        ctx.fillStyle = '#10151f'; ctx.font = 'bold ' + (fs-2) + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#10151f'; ctx.font = 'bold ' + fs + 'px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(winEvents(w) + '×', (x0+x1)/2, yC);
       }
     });
@@ -560,9 +596,9 @@ function updateStatus() {
   const d = yr2d(simY), bM = betaAtStar(s.lam, d);
   const win = curWin(s), nxt = nextWin(s);
   let html = '<b style="color:' + eCol(s) + '">' + SN[s.id][currentLang] + '</b> — ' +
-    t.st_star_beta + ' <b>' + (s.beta>0?'+':'') + s.beta.toFixed(1) + '°</b> · ' +
-    t.st_now_beta + ' <b>' + (bM>0?'+':'') + bM.toFixed(1) + '°</b> · ' +
-    t.st_gap + ' <b>' + Math.abs(bM - s.beta).toFixed(1) + '°</b><br>';
+    t.st_star_beta + ' <b>' + degLTR(s.beta) + '</b> · ' +
+    t.st_now_beta + ' <b>' + degLTR(bM) + '</b> · ' +
+    t.st_gap + ' <b>\u2066' + Math.abs(bM - s.beta).toFixed(1) + '\u00b0\u2069</b><br>';
   if (win) {
     html += '<span class="act">● ' + t.st_active + '</span> ' +
       fmtYM(win.a) + ' – ' + fmtYM(win.b) + ' · ' +
@@ -580,23 +616,24 @@ function buildTable() {
   let h = '<tr>' + t.tbl.map(x => '<th>' + x + '</th>').join('') + '</tr>';
   const rows = [...STARS].sort((a,b) => a.lam - b.lam);
   rows.forEach(s => {
-    const len = s.wins.length ? (s.wins[0].b - s.wins[0].a) : 0;
+    const tw = s.wins.length ? typicalWin(s) : null;
+    const len = tw ? (tw.b - tw.a) : 0;
     const two = Math.abs(s.beta) < INC - REACH;
     const cur = s.wins.find(w => NOW_Y >= w.a && NOW_Y <= w.b) ||
                 [...s.wins].reverse().find(w => w.b < NOW_Y);
     const nx = s.wins.find(w => w.a > (cur ? cur.b : NOW_Y));
     h += '<tr><td><b style="color:' + eCol(s) + '">' + SN[s.id][currentLang] + '</b></td>' +
       '<td>' + (currentLang==='he' ? CONST_HE[s.id] : CONST_EN[s.id]) + '</td>' +
-      '<td>' + (s.beta>0?'+':'') + s.beta.toFixed(1) + '°</td>' +
+      '<td>' + degLTR(s.beta) + '</td>' +
       '<td>' + len.toFixed(1) + ' ' + (currentLang==='he'?'שנים':'yr') + '</td>' +
-      '<td>~' + (s.wins.length?winEvents(s.wins[0]):0) + '</td>' +
+      '<td>~' + (tw?winEvents(tw):0) + '</td>' +
       '<td>' + (two ? t.perCycle2 : t.perCycle1) + '</td>' +
       '<td>' + (cur ? Math.floor(cur.a) + '–' + Math.floor(cur.b) : '—') + '</td>' +
       '<td>' + (nx ? Math.floor(nx.a) + '–' + Math.floor(nx.b) : '—') + '</td></tr>';
   });
   h += '<tr><td><b style="color:' + POLLUX.col + '">' + SN.pollux[currentLang] + '</b></td>' +
     '<td>' + (currentLang==='he' ? CONST_HE.pollux : CONST_EN.pollux) + '</td>' +
-    '<td>+6.7°</td><td colspan="5">' + t.neverTbl + '</td></tr>';
+    '<td>' + degLTR(POLLUX.beta) + '</td><td colspan="5">' + t.neverTbl + '</td></tr>';
   byId('dataTable').innerHTML = h;
 }
 
@@ -659,7 +696,7 @@ function applyLang(lang) {
 function toggleLang(){ currentLang = currentLang === 'he' ? 'en' : 'he'; applyLang(currentLang); }
 function updateThemeBtn(){
   const t = T[currentLang];
-  byId('themeBtn').textContent = document.body.classList.contains('dark') ? t.theme_light : t.theme_dark;
+  byId('themeBtn').textContent = document.body.classList.contains('dark') ? t.theme_dark : t.theme_light;
 }
 function toggleTheme(){ document.body.classList.toggle('dark'); updateThemeBtn(); buildStarBtns(); buildTable(); redrawAll(); }
 
@@ -738,8 +775,8 @@ function buildStarBtnsIfChanged(){
 }
 
 /* ---------------- init ---------------- */
-window.addEventListener('resize', () => { CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id))); redrawAll(); });
-CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id)));
+window.addEventListener('resize', () => { fitAll(); redrawAll(); });
+fitAll();
 attachScrub(byId('cvChart'));
 attachScrub(byId('cvGantt'));
 updateSpeedRead();
