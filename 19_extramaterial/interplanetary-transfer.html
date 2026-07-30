@@ -9,7 +9,7 @@
   :root{
     --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
-    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#7f8da0;
   }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
@@ -148,10 +148,19 @@ const LAUNCH_FLASH_YR = 12/365.25;   // how long the wedge flashes green AND the
 
 /* Earth fixed at a=1 AU, T=1 yr. Targets are outer planets (circular, coplanar — the
    Hohmann idealisation). */
+/* col = dark theme, colL = light theme. Unlike the sky pages this canvas is a diagram
+   and follows the theme, so every ink needs a light-mode partner: on the white print
+   canvas the dark-theme values measured 1.4–2.6:1 and the orbits were invisible. */
 const PLANETS = {
-  mars:    { a:1.524, T:1.881,  col:'#e0663f' },
-  jupiter: { a:5.204, T:11.862, col:'#d8a566' },
+  mars:    { a:1.524, T:1.881,  col:'#e0663f', colL:'#b23d16' },
+  jupiter: { a:5.204, T:11.862, col:'#d8a566', colL:'#8a6320' },
 };
+const PAL = {
+  dark:  { earth:'#4ea3ff', earthLbl:'#9ccaff', sun:'#ffd23b', sunCore:'#fff6c8', sunLbl:'#e8c24a', flash:'#3bbf6f' },
+  light: { earth:'#1c5fa8', earthLbl:'#14508f', sun:'#cc7a00', sunCore:'#ffcc66', sunLbl:'#8a5a00', flash:'#1f8f4d' },
+};
+const pal = ()=> dark ? PAL.dark : PAL.light;
+const pcol = ()=> dark ? PLANETS[target].col : PLANETS[target].colL;
 const ORDER = ['mars','jupiter'];
 
 /* ---- per-target Hohmann geometry (computed once) ---- */
@@ -237,7 +246,7 @@ function viewOf(cv){
 
 function drawMap(){
   const cv = document.getElementById('mapCanvas'), c = cv.getContext('2d'), t = T_[lang];
-  const V = viewOf(cv), pe = PLANETS[target];
+  const V = viewOf(cv), pe = PLANETS[target], P = pal(), PC = pcol();
   c.clearRect(0,0,V.W,V.H);
   const X = (ang,r) => V.cx + Math.cos(ang)*r*V.s;
   const Y = (ang,r) => V.cy - Math.sin(ang)*r*V.s;
@@ -254,19 +263,28 @@ function drawMap(){
   //      value — so the wedge flashes green at the moment of liftoff. ----
   const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < LAUNCH_FLASH_YR;
   c.setLineDash([4,4]); c.lineWidth = 1.4; c.globalAlpha = .6;
-  c.strokeStyle = '#4ea3ff'; c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(eAng,1), Y(eAng,1)); c.stroke();
-  c.strokeStyle = pe.col;    c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(pAng,tr.ra), Y(pAng,tr.ra)); c.stroke();
+  c.strokeStyle = P.earth;   c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(eAng,1), Y(eAng,1)); c.stroke();
+  c.strokeStyle = PC;        c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(X(pAng,tr.ra), Y(pAng,tr.ra)); c.stroke();
   c.setLineDash([]); c.globalAlpha = 1;
-  const rArc = V.maxR*0.27, hot = justLaunched ? '#3bbf6f' : cssVar('--accent2');
+  // The wedge must always subtend the LEAD (planet ahead of Earth). eAng and pAng
+  // accumulate without bound, so the old `eAng>pAng` anticlockwise flag flipped for good
+  // once Earth overtook at t~0.26 yr and the arc drew 360-lead ever after (315.7° instead
+  // of 44.3° at every Mars window but the first). Sweeping clockwise on screen from the
+  // planet to Earth is always the lead, so the flag is constant.
+  const leadR = ((pAng - eAng) % TAU + TAU) % TAU;
+  const rArc = V.maxR*0.27, hot = justLaunched ? P.flash : cssVar('--accent2');
   c.strokeStyle = hot; c.lineWidth = Math.max(3, V.s*0.018);
-  c.beginPath(); c.arc(V.cx, V.cy, rArc*V.s, -pAng, -eAng, eAng>pAng); c.stroke();
-  const lead = (((pAng - eAng) % TAU + TAU) % TAU) * 180/Math.PI, midA = (eAng + pAng)/2;
+  c.beginPath(); c.arc(V.cx, V.cy, rArc*V.s, -pAng, -pAng + leadR, false); c.stroke();
+  // bisector of that same wedge — (eAng+pAng)/2 is the mean of the RAW angles, which
+  // jumps 180° whenever the winding parity changes, so the number used to land on the
+  // far side of the Sun half the time
+  const lead = leadR * 180/Math.PI, midA = eAng + leadR/2;
   c.font = 'bold ' + labelFont(V); c.textAlign='center'; c.textBaseline='middle'; c.fillStyle = hot;
   c.fillText(Math.round(lead) + '°', V.cx + Math.cos(midA)*rArc*V.s*1.16, V.cy - Math.sin(midA)*rArc*V.s*1.16);
 
   // ---- every active transfer: flown arc (solid) + remaining arc to aphelion (dashed) ----
   const ellArc = (la, nu0, nu1, w, alpha, dash) => {
-    c.strokeStyle = pe.col; c.lineWidth = w; c.globalAlpha = alpha; c.setLineDash(dash || []); c.beginPath();
+    c.strokeStyle = PC; c.lineWidth = w; c.globalAlpha = alpha; c.setLineDash(dash || []); c.beginPath();
     const steps = 110;
     for(let i=0;i<=steps;i++){ const nu = nu0 + (nu1-nu0)*i/steps; const r = tr.p / (1 + tr.e*Math.cos(nu));
       const x = V.cx + Math.cos(la+nu)*r*V.s, y = V.cy - Math.sin(la+nu)*r*V.s; i ? c.lineTo(x,y) : c.moveTo(x,y); }
@@ -279,14 +297,14 @@ function drawMap(){
 
   // ---- Sun ----
   const sg = c.createRadialGradient(V.cx,V.cy,1, V.cx,V.cy, sr*2.6);
-  sg.addColorStop(0,'#fff6c8'); sg.addColorStop(.5,'#ffd23b'); sg.addColorStop(1,'rgba(255,180,0,0)');
+  sg.addColorStop(0,P.sunCore); sg.addColorStop(.5,P.sun); sg.addColorStop(1,'rgba(255,180,0,0)');
   c.fillStyle = sg; c.fillRect(V.cx-sr*2.6, V.cy-sr*2.6, sr*5.2, sr*5.2);
-  c.beginPath(); c.arc(V.cx, V.cy, sr, 0, TAU); c.fillStyle = '#ffd23b'; c.fill();
+  c.beginPath(); c.arc(V.cx, V.cy, sr, 0, TAU); c.fillStyle = P.sun; c.fill();
 
   // ---- Earth, target, spacecraft (one dot per active flight) ----
   const ex = X(eAng,1), ey = Y(eAng,1), px = X(pAng,tr.ra), py = Y(pAng,tr.ra);
-  c.beginPath(); c.arc(ex,ey,Math.max(5,V.s*0.03),0,TAU); c.fillStyle = '#4ea3ff'; c.fill();
-  c.beginPath(); c.arc(px,py,Math.max(6,V.s*0.045),0,TAU); c.fillStyle = pe.col; c.fill();
+  c.beginPath(); c.arc(ex,ey,Math.max(5,V.s*0.03),0,TAU); c.fillStyle = P.earth; c.fill();
+  c.beginPath(); c.arc(px,py,Math.max(6,V.s*0.045),0,TAU); c.fillStyle = PC; c.fill();
   flights.forEach(f => { const cp = craftPos(f), sx = X(cp.ang,cp.r), sy = Y(cp.ang,cp.r);
     c.beginPath(); c.arc(sx,sy,4.5,0,TAU); c.fillStyle = cssVar('--text'); c.fill();
     c.strokeStyle = cssVar('--text'); c.lineWidth = 1.4; c.beginPath(); c.arc(sx,sy,8,0,TAU); c.stroke();
@@ -294,9 +312,9 @@ function drawMap(){
 
   // ---- labels ----
   c.font = labelFont(V); c.textAlign='center'; c.textBaseline='middle';
-  c.fillStyle = '#9ccaff'; c.fillText(t.earth, ex + Math.cos(eAng)*18, ey - Math.sin(eAng)*18);
-  c.fillStyle = pe.col;    c.fillText(t['name_'+target], px + Math.cos(pAng)*20, py - Math.sin(pAng)*20);
-  c.fillStyle = '#e8c24a'; c.fillText(t.sun, V.cx, V.cy - sr - 10);
+  c.fillStyle = P.earthLbl; c.fillText(t.earth, ex + Math.cos(eAng)*18, ey - Math.sin(eAng)*18);
+  c.fillStyle = PC;         c.fillText(t['name_'+target], px + Math.cos(pAng)*20, py - Math.sin(pAng)*20);
+  c.fillStyle = P.sunLbl;   c.fillText(t.sun, V.cx, V.cy - sr - 10);
 }
 function labelFont(V){ return Math.max(13, Math.round(V.W*0.026)) + 'px sans-serif'; }
 
