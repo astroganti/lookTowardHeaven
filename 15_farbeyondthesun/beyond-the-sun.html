@@ -302,6 +302,23 @@ function fitCanvasDPR(canvas){
   canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
+/* A 3.2:1 canvas leaves ~109 logical px of height on a phone — not enough for a
+   log axis with two label rows AND the linear bar. Below the threshold re-fit to a
+   taller aspect (CSS height:auto follows the backing-store ratio, so the displayed
+   box grows with it). */
+function refitTall(id,aspect){
+  const cv=document.getElementById(id), dpr=window.devicePixelRatio||1;
+  if(!cv.clientWidth) return;      // hidden tab: lw fell back to the design width,
+                                   // so re-fitting would give a 1100x682 backing
+                                   // store. showMode() re-fits it on reveal anyway.
+  const lh=Math.round((+cv.dataset.lw)*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function fitAll(){
+  ['journeyCanvas','scaleCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  if(window.innerWidth<620){ refitTall('journeyCanvas',0.62); refitTall('scaleCanvas',0.84); }
+}
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 function P(){ return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--accent2'),
   grid:cssVar('--grid'), note:cssVar('--note'), canv:cssVar('--canv-bg') }; }
@@ -313,17 +330,18 @@ function starfield(c,x0,y0,w,h,n,seed){
 }
 
 /* ===================== MODE 1: light journey ===================== */
+/* pri = label priority when the axis is too narrow for every name (higher wins) */
 const MILES=[
-  {au:0.00465, he:'השמש', en:'Sun'},
-  {au:0.387,   he:'חמה', en:'Mercury'},
-  {au:0.723,   he:'נוגה', en:'Venus'},
-  {au:1,       he:'כדור הארץ', en:'Earth'},
-  {au:5.203,   he:'צדק', en:'Jupiter'},
-  {au:9.537,   he:'שבתאי', en:'Saturn'},
-  {au:30.07,   he:'נפטון', en:'Neptune'},
-  {au:167,     he:'וויאג׳ר 1', en:'Voyager 1'},
-  {au:63241,   he:'שנת אור', en:'1 light-year'},
-  {au:PROX_AU, he:'פרוקסימה', en:'Proxima'},
+  {au:0.00465, he:'השמש', en:'Sun',         pri:9},
+  {au:0.387,   he:'חמה', en:'Mercury',      pri:2},
+  {au:0.723,   he:'נוגה', en:'Venus',       pri:2},
+  {au:1,       he:'כדור הארץ', en:'Earth',  pri:8},
+  {au:5.203,   he:'צדק', en:'Jupiter',      pri:5},
+  {au:9.537,   he:'שבתאי', en:'Saturn',     pri:3},
+  {au:30.07,   he:'נפטון', en:'Neptune',    pri:6},
+  {au:167,     he:'וויאג׳ר 1', en:'Voyager 1', pri:6},
+  {au:63241,   he:'שנת אור', en:'1 light-year', pri:8},
+  {au:PROX_AU, he:'פרוקסימה', en:'Proxima', pri:9},
 ];
 const D_START=0.00465, D_END=PROX_AU;
 const sAt=d=>Math.log(d/D_START)/Math.log(D_END/D_START);
@@ -333,7 +351,10 @@ function speed1(){ const v=+document.getElementById('m1speed').value; const dur=
 function togglePlay1(){ if(s1>=1) s1=0; playing1=!playing1; updatePlay1Btn(); }
 function updatePlay1Btn(){ document.getElementById('m1play').textContent=playing1?T_[lang].m1pause:T_[lang].m1play; }
 function reset1(){ s1=0; playing1=false; updatePlay1Btn(); drawJourney(); updateM1Readout(); }
-function redrawSpeed1(){ /* speed read live */ }
+/* the readout shows the speed the dot represents — it must follow the slider even
+   while paused (it used to update only from the animation loop, so the figure
+   stayed frozen at the previous slider value until you pressed play) */
+function redrawSpeed1(){ updateM1Readout(); }
 const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 function supExp(e){ return String(e).split('').map(d=>SUP[d]||d).join(''); }
 function fmtSpeed(kms){
@@ -360,49 +381,74 @@ function updateM1Readout(){
   let last=MILES[0]; for(const m of MILES){ if(d>=m.au*0.999) last=m; }
   document.getElementById('m1dist').textContent=t.m1from+fmtDistAU(d)+'   ·   '+t.m1reached+last[lang];
 }
+/* Layout is derived from the CURRENT logical canvas size, never from the design
+   size: at 390px the canvas is ~353 px wide, and the old fixed y-values (bar at
+   y=185 in a 109 px-tall canvas) put the whole linear bar — the "solar system is
+   one dot" punchline — off the bitmap. Both the drawing and the drag mapping read
+   this one helper so they cannot drift apart. */
+function jGeom(cv){
+  const W=+cv.dataset.lw, H=+cv.dataset.lh;
+  const padL=Math.max(28,W*0.042), padR=Math.max(22,W*0.028);
+  const F=Math.max(15,Math.round(W/70)), yLog=H*0.27;
+  // stack the log block's rows explicitly, then put the bar below whichever is
+  // lower — a flat fraction let the axis caption and the orange "one dot" caption
+  // collide once the canvas was re-fitted taller for a phone
+  const yAxisCap=yLog+2*F+14, ySysCap=yAxisCap+F+10;
+  return { W, H, F, x0:padL, w:W-padL-padR,
+    yLog, yAxisCap, ySysCap,
+    barY:Math.max(H*0.545, ySysCap+10), barH:Math.max(16,H*0.088) };
+}
 function drawJourney(){
   const cv=document.getElementById('journeyCanvas'), c=cv.getContext('2d'), p=P();
-  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const g=jGeom(cv), {W,H,F,x0,w,yLog,yAxisCap,ySysCap,barY,barH}=g;
+  c.clearRect(0,0,W,H);
   c.direction='ltr';
-  starfield(c,0,0,W,H,90,7);
-  const padL=46,padR=30;
-  const x0=padL, w=W-padL-padR;
+  starfield(c,0,0,W,H,Math.round(90*W*H/(1100*340)),7);
   // --- log track ---
-  const yLog=92;
   c.strokeStyle=p.grid; c.lineWidth=2; c.beginPath(); c.moveTo(x0,yLog); c.lineTo(x0+w,yLog); c.stroke();
-  c.font='13px sans-serif';
-  MILES.forEach((m,i)=>{ const x=x0+sAt(m.au)*w; const up=i%2===0;
-    c.strokeStyle=p.note; c.lineWidth=1; c.beginPath(); c.moveTo(x,yLog-5); c.lineTo(x,yLog+5); c.stroke();
-    c.fillStyle=p.text; c.textAlign='center'; c.fillText(m[lang], x, up?yLog-12:yLog+20); });
+  // ticks first, then labels by priority so the important names survive a narrow axis
+  c.strokeStyle=p.note; c.lineWidth=1;
+  MILES.forEach(m=>{ const x=x0+sAt(m.au)*w;
+    c.beginPath(); c.moveTo(x,yLog-5); c.lineTo(x,yLog+5); c.stroke(); });
+  c.font=F+'px sans-serif'; c.textAlign='center'; c.fillStyle=p.text;
+  const rows=[[],[]];                       // occupied x-spans, upper row / lower row
+  MILES.map((m,i)=>({m,i})).sort((a,b)=>b.m.pri-a.m.pri).forEach(({m,i})=>{
+    const x=x0+sAt(m.au)*w, tw=c.measureText(m[lang]).width;
+    const cxL=Math.max(tw/2+2, Math.min(W-tw/2-2, x));   // keep the label on the bitmap
+    const a=cxL-tw/2-2, b=cxL+tw/2+2, row=i%2===0?0:1;
+    if(rows[row].some(s=>a<s[1]&&s[0]<b)) return;        // would collide — drop this name
+    rows[row].push([a,b]);
+    c.fillText(m[lang], cxL, row===0?yLog-10:yLog+F+6);
+  });
   // photon on log track
   const xs=x0+sAt(dAt(s1))*w;
   c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=14; c.beginPath(); c.arc(xs,yLog,6,0,2*Math.PI); c.fill(); c.shadowBlur=0;
-  c.fillStyle=p.note; c.font='12px sans-serif'; c.textAlign=lang==='he'?'right':'left';
   // axis label
-  c.fillStyle=p.note; c.font='13px sans-serif'; c.textAlign='start';
-  c.fillText((lang==='he'?'ציר לוגריתמי':'logarithmic axis'), x0, yLog+38);
+  c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
+  c.fillText((lang==='he'?'ציר לוגריתמי':'logarithmic axis'), x0, yAxisCap);
 
   // --- linear bar ---
-  const barY=185, barH=30;
   c.fillStyle=p.canv; c.strokeStyle=p.grid; c.lineWidth=1.5; c.strokeRect(x0,barY,w,barH);
   const frac=dAt(s1)/D_END;
-  const g=c.createLinearGradient(x0,0,x0+w,0); g.addColorStop(0,'#ffd24d'); g.addColorStop(1,'#54a8ff');
-  c.fillStyle=g; c.fillRect(x0,barY,w*frac,barH);
+  const gr=c.createLinearGradient(x0,0,x0+w,0); gr.addColorStop(0,'#ffd24d'); gr.addColorStop(1,'#54a8ff');
+  c.fillStyle=gr; c.fillRect(x0,barY,w*frac,barH);
   // ticks on linear bar
   const tick=(au,label,al)=>{ const x=x0+(au/D_END)*w; c.strokeStyle=p.note; c.lineWidth=1;
     c.beginPath(); c.moveTo(x,barY-4); c.lineTo(x,barY+barH+4); c.stroke();
-    c.fillStyle=p.text; c.font='13px sans-serif'; c.textAlign=al||'center'; c.fillText(label,x,barY+barH+20); };
+    c.fillStyle=p.text; c.font=F+'px sans-serif'; c.textAlign=al||'center';
+    const tw=c.measureText(label).width, tx=al==='right'?Math.min(x,W-2):Math.max(tw/2+2,Math.min(W-tw/2-2,x));
+    c.fillText(label,tx,barY+barH+F+4); };
   tick(63241, lang==='he'?'שנת אור':'1 ly','center');
-  tick(PROX_AU, lang==='he'?'פרוקסימה':'Proxima','end');
+  tick(PROX_AU, lang==='he'?'פרוקסימה':'Proxima','right');
   // "entire solar system" marker at far left
-  c.fillStyle=p.accent2; c.font='13px sans-serif'; c.textAlign='start';
-  c.fillText(lang==='he'?'כל מערכת השמש = נקודה אחת':'entire solar system = a single dot', x0+4, barY-10);
+  c.fillStyle=p.accent2; c.font=F+'px sans-serif'; c.textAlign='left';
+  c.fillText(lang==='he'?'כל מערכת השמש = נקודה אחת':'entire solar system = a single dot', x0+14, ySysCap);
   // photon marker on bar
   const xb=x0+frac*w; c.fillStyle='#fff'; c.beginPath(); c.moveTo(xb,barY-6); c.lineTo(xb-5,barY-14); c.lineTo(xb+5,barY-14); c.closePath(); c.fill();
 
   // caption note about reaching Proxima
-  if(s1>=1){ c.fillStyle=p.accent2; c.font='bold 15px sans-serif'; c.textAlign='center';
-    c.fillText((lang==='he'?'האור הגיע לפרוקסימה אחרי 4.24 שנים':'light reached Proxima after 4.24 years'), W/2, barY+barH+50); }
+  if(s1>=1){ c.fillStyle=p.accent2; c.font='bold '+F+'px sans-serif'; c.textAlign='center';
+    c.fillText((lang==='he'?'האור הגיע לפרוקסימה אחרי 4.24 שנים':'light reached Proxima after 4.24 years'), W/2, barY+barH+2.6*F); }
 }
 
 /* ===================== MODE 2: scale model ===================== */
@@ -414,9 +460,10 @@ function setSun(mm){ sunMM=mm; document.getElementById('m2sun').value=mmToSlider
 function scaledKm(realKm){ const k=(sunMM*1e-6)/SUN_DIAM_KM; return realKm*k; }  // sunMM in mm -> km (1e-6), factor
 function refreshScale(){
   const t=T_[lang];
-  document.getElementById('m2sunVal').textContent=fmtLen(sunMM*1e-6);
+  document.getElementById('m2sunVal').textContent='\u2066'+fmtLen(sunMM*1e-6)+'\u2069';
   const eDist=scaledKm(AU_KM), pDist=scaledKm(PROX_AU*AU_KM);
-  document.getElementById('m2hl').innerHTML=t.m2hlTpl.replace('{e}',fmtLen(eDist)).replace('{p}',fmtLen(pDist));
+  const iso=x=>'\u2066'+x+'\u2069';   // whole number+unit pair, or RTL splits it
+  document.getElementById('m2hl').innerHTML=t.m2hlTpl.replace('{e}',iso(fmtLen(eDist))).replace('{p}',iso(fmtLen(pDist)));
   const rows=[
     ['sun', SUN_DIAM_KM, fmtLen(scaledKm(SUN_DIAM_KM))],
     ['earthSize', EARTH_DIAM_KM, fmtLen(scaledKm(EARTH_DIAM_KM))],
@@ -438,34 +485,42 @@ function drawScale(){
   const cv=document.getElementById('scaleCanvas'), c=cv.getContext('2d'), p=P();
   const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H);
   c.direction='ltr';
-  starfield(c,0,0,W,H,60,3);
+  // every position below is a fraction of the live canvas — the old fixed values
+  // (circles marching from x=120 in steps of 170, ruler at y=250) put Earth, every
+  // label and the whole distance ruler outside a 353x109 phone canvas
+  const F=Math.max(15,Math.round(W/70)), Fs=Math.max(15,Math.round(W/80));
+  starfield(c,0,0,W,H,Math.round(60*W*H/(1100*340)),3);
   const t=T_[lang];
   // --- size comparison (relative sizes, scale-independent) ---
-  const cyA=92, baseR=46;  // Sun reference radius px
+  const cyA=H*0.27, baseR=Math.min(H*0.135, W*0.042);   // Sun reference radius px
   const sun={r:baseR,label:t.msSun,real:SUN_DIAM_KM,col:'#ffce54'};
   const prox={r:baseR*PROX_DIAM_KM/SUN_DIAM_KM,label:t.msProx,real:PROX_DIAM_KM,col:'#ff7b54'};
   const earth={r:Math.max(1.2,baseR*EARTH_DIAM_KM/SUN_DIAM_KM),label:t.msEarth,real:EARTH_DIAM_KM,col:'#54a8ff'};
-  const items=[sun,prox,earth]; let x=120;
+  const items=[sun,prox,earth];
   c.textAlign='center';
-  items.forEach(it=>{ c.fillStyle=it.col; c.beginPath(); c.arc(x,cyA,it.r,0,2*Math.PI); c.fill();
-    c.fillStyle=p.text; c.font='14px sans-serif'; c.fillText(it.label, x, cyA+it.r+22);
-    c.fillStyle=p.note; c.font='12px sans-serif'; c.fillText(fmtLen(scaledKm(it.real)), x, cyA+it.r+40);
-    x+=it.r+170; });
-  c.fillStyle=p.note; c.font='13px sans-serif'; c.textAlign='start';
-  c.fillText((lang==='he'?'גדלים יחסיים (קוטר במודל)':'relative sizes (model diameter)'), 30, 24);
+  items.forEach((it,i)=>{ const x=W*(0.16+i*0.29);
+    c.fillStyle=it.col; c.beginPath(); c.arc(x,cyA,it.r,0,2*Math.PI); c.fill();
+    c.fillStyle=p.text; c.font=F+'px sans-serif'; c.fillText(it.label, x, cyA+it.r+F+6);
+    c.fillStyle=p.note; c.font=Fs+'px sans-serif'; c.fillText(fmtLen(scaledKm(it.real)), x, cyA+it.r+2*F+8); });
+  c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
+  c.fillText((lang==='he'?'גדלים יחסיים (קוטר במודל)':'relative sizes (model diameter)'), W*0.027, F+4);
 
   // --- distance log ruler ---
-  const ry=250, x0=60, w=W-120;
+  const ry=H*0.735, x0=Math.max(34,W*0.055), w=W-2*x0;
   c.strokeStyle=p.grid; c.lineWidth=2; c.beginPath(); c.moveTo(x0,ry); c.lineTo(x0+w,ry); c.stroke();
   const dmin=AU_KM, dmax=PROX_AU*AU_KM;        // Earth .. Proxima
   const rx=km=>x0 + Math.log(km/dmin)/Math.log(dmax/dmin)*w;
   const marks=[['earth',AU_KM,t.msEarth],['neptune',30.07*AU_KM,t.m2rows.neptune],['voyager',167*AU_KM,'Voyager 1'],['ly',LY_KM,T_[lang].units.ly],['prox',PROX_AU*AU_KM,t.msProx]];
+  const clamp=(x,tw)=>Math.max(tw/2+2, Math.min(W-tw/2-2, x));
   marks.forEach((m,i)=>{ const X=rx(m[1]); const up=i%2===0;
     c.strokeStyle=p.note; c.lineWidth=1; c.beginPath(); c.moveTo(X,ry-5); c.lineTo(X,ry+5); c.stroke();
-    c.fillStyle=p.text; c.font='13px sans-serif'; c.textAlign='center'; c.fillText(m[2],X,up?ry-22:ry+20);
-    c.fillStyle=p.accent; c.font='12px sans-serif'; c.fillText(fmtLen(scaledKm(m[1])),X,up?ry-7:ry+36); });
-  c.fillStyle=p.note; c.font='13px sans-serif'; c.textAlign='start';
-  c.fillText((lang==='he'?'מרחקים במודל (ציר לוגריתמי)':'model distances (log axis)'), 30, ry+58);
+    c.fillStyle=p.text; c.font=F+'px sans-serif'; c.textAlign='center';
+    c.fillText(m[2], clamp(X,c.measureText(m[2]).width), up?ry-F-6:ry+F+5);
+    const val=fmtLen(scaledKm(m[1]));
+    c.fillStyle=p.accent; c.font=Fs+'px sans-serif';
+    c.fillText(val, clamp(X,c.measureText(val).width), up?ry-7:ry+2*F+6); });
+  c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
+  c.fillText((lang==='he'?'מרחקים במודל (ציר לוגריתמי)':'model distances (log axis)'), W*0.027, ry+H*0.17);
 }
 
 /* ===================== mode switching & loop ===================== */
@@ -476,7 +531,7 @@ function showMode(m){
   document.getElementById('mode1').classList.toggle('hidden',m!==1);
   document.getElementById('mode2').classList.toggle('hidden',m!==2);
   /* the now-visible canvas may have had 0 width while hidden — re-fit it (adaptive size) */
-  fitCanvasDPR(document.getElementById(m===1?'journeyCanvas':'scaleCanvas'));
+  fitAll();
   refreshAll();
 }
 function refreshAll(){
@@ -494,9 +549,8 @@ function loop(ts){
 /* ===================== drag-to-scrub the light dot ===================== */
 function s1FromEvent(e){
   const jc=document.getElementById('journeyCanvas'), rect=jc.getBoundingClientRect();
-  const lw=+jc.dataset.lw, xL=(e.clientX-rect.left)*(lw/rect.width);
-  const x0=46, w=lw-46-30;
-  s1=Math.max(0,Math.min(1,(xL-x0)/w));
+  const g=jGeom(jc), xL=(e.clientX-rect.left)*(g.W/rect.width);
+  s1=Math.max(0,Math.min(1,(xL-g.x0)/g.w));
   drawJourney(); updateM1Readout();
 }
 function initDrag(){
@@ -510,15 +564,13 @@ function initDrag(){
 
 /* ===================== init ===================== */
 function init(){
-  ['journeyCanvas','scaleCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  fitAll();
   sunMM=sliderToMM(+document.getElementById('m2sun').value);
   initDrag();
   applyLang('he');
   requestAnimationFrame(loop);
 }
-window.addEventListener('resize', ()=>{
-  ['journeyCanvas','scaleCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); refreshAll();
-});
+window.addEventListener('resize', ()=>{ fitAll(); refreshAll(); });
 init();
 </script>
 </body>
