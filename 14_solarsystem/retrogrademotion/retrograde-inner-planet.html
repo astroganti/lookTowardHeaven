@@ -61,7 +61,9 @@
   .col.sky { flex:1 1 54%; }
   .panel-lbl { text-align:center; font-size:1.04rem; color:var(--note); font-weight:600; margin-bottom:5px; }
   .cw { background:var(--canv-bg); border-radius:12px; border:1px solid var(--card-bdr); overflow:hidden; }
-  .cw canvas { display:block; width:100%; height:auto; }
+  /* margin-inline:auto — the canvas is capped at its design width, and without this
+     an RTL block puts the whole surplus on one side as a dead band */
+  .cw canvas { display:block; width:100%; height:auto; margin-inline:auto; }
 
   /* Rate breakdown box */
   .ratebox { background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px;
@@ -875,7 +877,7 @@ function applyLang(lang){
   const set=(id,txt)=>{const e=document.getElementById(id); if(e)e.textContent=txt;};
   set('mainTitle',L.title); set('subtitle',L.subtitle);
   set('planetBtn', P.key==='merc'?T[lang].switchTo(T[lang].planetVenus):T[lang].switchTo(T[lang].planetMerc));
-  set('themeBtn', dk?L.themeLight:L.themeDark);
+  set('themeBtn', dk?L.themeDark:L.themeLight);
   set('langBtn',L.langBtn);
   set('playBtn', playing?L.play:L.pause);
   set('stepBackBtn',L.stepBack); set('stepFwdBtn',L.stepFwd);
