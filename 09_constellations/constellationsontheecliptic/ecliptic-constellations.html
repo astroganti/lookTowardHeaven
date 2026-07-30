@@ -49,7 +49,8 @@
     .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
   }
   .cw{ width:100%; }
-  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+  /* margin-inline:auto — capped at the design width, an RTL block leaves all the slack on one side */
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; margin-inline:auto; }
   #stripCanvas{ height:250px; }
   .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
   .cap b{ color:var(--text); }
