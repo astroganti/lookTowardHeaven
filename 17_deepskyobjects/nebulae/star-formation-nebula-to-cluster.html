@@ -51,13 +51,17 @@
 
   .cw { background:var(--canv-bg); border-radius:14px; border:1px solid var(--card-bdr);
         overflow:hidden; margin-bottom:12px; }
-  .cw canvas { display:block; width:100%; height:auto; }
+  /* margin-inline:auto — the canvas is capped at its design width, and without this
+     an RTL block puts the whole surplus on one side as a dead band */
+  .cw canvas { display:block; width:100%; height:auto; margin-inline:auto; }
 
   /* gas bar */
   .gasbar-wrap { display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:1.0rem; color:var(--note); }
   .gasbar { flex:1; min-width:0; height:14px; border-radius:8px; overflow:hidden;
             background:linear-gradient(90deg,#c0392b,#e67e22,#f1c40f,#2ecc71); position:relative; }
-  .gasbar .fill { position:absolute; top:0; bottom:0; right:0; background:var(--card-bg); border-inline-start:2px solid var(--accent); }
+  /* the fill is pinned to the PHYSICAL right, so its marker must be physical too:
+     border-inline-start put the accent on the bar's outer edge in RTL, not on the boundary */
+  .gasbar .fill { position:absolute; top:0; bottom:0; right:0; background:var(--card-bg); border-left:2px solid var(--accent); }
 
   /* controls */
   .panel { background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px;
@@ -579,7 +583,7 @@ function applyLang(lang){
   const set=(id,txt)=>{const e=document.getElementById(id); if(e)e.textContent=txt;};
   set('mainTitle',L.title); set('subtitle',L.subtitle);
   document.getElementById('qbanner').innerHTML=L.qbanner;
-  set('themeBtn', dk?L.themeLight:L.themeDark); set('langBtn',L.langBtn);
+  set('themeBtn', dk?L.themeDark:L.themeLight); set('langBtn',L.langBtn);
   set('playBtn', playing?L.play:L.pause); set('resetBtn',L.reset);
   set('timeCtrlLbl',L.timeCtrl);
   set('mmLbl',L.mmLbl); set('cmLbl',L.cmLbl); set('effLbl',L.effLbl);
@@ -603,9 +607,12 @@ function loop(ts){
     simT += Math.min((ts-lastTS)/1000, 0.25) * 0.85;   // ~0.85 Myr per second
     if(simT>=T_MAX){ simT=T_MAX; playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause; }
     setSlider();
+    frame();
   }
+  // nothing changes between frames while paused, and each frame paints ~230 gas blobs
+  // (1-2 radial gradients each) plus the stars — so only redraw when the model moves.
+  // Every other entry point (onTime/onParam/jumpToStage/resetTime/applyLang) calls frame().
   lastTS=ts;
-  frame();
   requestAnimationFrame(loop);
 }
 
