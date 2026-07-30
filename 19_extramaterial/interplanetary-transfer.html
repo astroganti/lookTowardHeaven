@@ -9,12 +9,12 @@
   :root{
     --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
-    --note:#5a6678; --canv-bg:#ffffff; --grid:#7f8da0;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#7f8da0; --btn-on-txt:#ffffff;
   }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
-    --note:#9fb0c4; --canv-bg:#05080f; --grid:#1b2740;
+    --note:#9fb0c4; --canv-bg:#05080f; --grid:#1b2740; --btn-on-txt:#0b1220;
   }
   body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
     background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
@@ -34,7 +34,7 @@
   .targsel{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.2rem; }
   .targsel button{ font-size:1.05rem; padding:.5rem 1rem; background:transparent; color:var(--text);
     border:1px solid var(--sec-bdr); border-radius:.6rem; font-weight:700; }
-  .targsel button.active{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .targsel button.active{ background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); }
 
   .playrow{ display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
   .playrow .spd{ flex:1 1 220px; min-width:200px; }
@@ -175,6 +175,8 @@ function transferOf(key){
   const vp = Math.sqrt(MU_SUN * (2/(rp*AU) - 1/(a*AU)));     // speed at transfer perihelion
   const va = Math.sqrt(MU_SUN * (2/(ra*AU) - 1/(a*AU)));     // speed at transfer aphelion
   const vpl = Math.sqrt(MU_SUN / (ra*AU));                   // target circular speed
+  // dvArrive is the arrival/capture burn — kept because it completes the Hohmann budget,
+  // though only the injection Δv is surfaced in the readout
   return { ra, rp, a, e, p, Tt, alpha, S, dvInject:vp-V_EARTH, dvArrive:vpl-va, col:P.col, T:P.T };
 }
 
@@ -203,7 +205,7 @@ function stepLaunch(){
   while(simT >= nextWindow - 1e-9){
     if(simT - nextWindow < tr.Tt){          // skip windows already long past (e.g. after a speed jump)
       flights.push({ start: nextWindow, launchAng: earthAng(nextWindow) });
-      launches++; lastLaunchT = simT;
+      launches++; lastLaunchT = nextWindow;   // the actual liftoff, not the frame we noticed it
     }
     nextWindow += tr.S;
   }
@@ -316,7 +318,7 @@ function drawMap(){
   c.fillStyle = PC;         c.fillText(t['name_'+target], px + Math.cos(pAng)*20, py - Math.sin(pAng)*20);
   c.fillStyle = P.sunLbl;   c.fillText(t.sun, V.cx, V.cy - sr - 10);
 }
-function labelFont(V){ return Math.max(13, Math.round(V.W*0.026)) + 'px sans-serif'; }
+function labelFont(V){ return Math.max(15, Math.round(V.W*0.026)) + 'px sans-serif'; }
 
 /* ============================ readout ============================ */
 function fmtDays(yr){ return Math.round(yr*365.25).toLocaleString(); }
@@ -353,7 +355,7 @@ function loop(ts){
 /* ============================ controls ============================ */
 function setTarget(k){ target = k; recompute(); resetSim(); document.querySelectorAll('#targSel button').forEach(b=>b.classList.toggle('active', b.dataset.k===k)); }
 function togglePlay(){ paused = !paused; document.getElementById('playBtn').textContent = paused ? T_[lang].play : T_[lang].pause; }
-function restart(){ resetSim(); }
+function restart(){ resetSim(); paused = false; document.getElementById('playBtn').textContent = T_[lang].pause; }
 function onSpeed(v){ speedDays = Math.pow(10, +v/30); }   // ~1..2150 sim-days / sec
 
 /* ============================ i18n ============================ */
@@ -402,6 +404,7 @@ let lang = 'he', dark = true;
 function applyLang(l){
   lang = l; const t = T_[l];
   document.documentElement.lang = t.lang; document.documentElement.dir = t.dir;
+  document.title = t.title;
   document.getElementById('ttl').textContent = t.title;
   document.getElementById('subttl').textContent = t.sub;
   document.getElementById('langBtn').textContent = l==='he' ? '🌐 English' : '🌐 עברית';
