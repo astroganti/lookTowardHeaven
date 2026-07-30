@@ -7,10 +7,11 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a2521a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
   }
+  body.dark .verify .ok{ color:#3aae6a; }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
@@ -55,7 +56,7 @@
   .ro .u{ font-size:.7em; color:var(--note); font-weight:600; }
   .ro.a{ color:var(--accent); } .ro.t{ color:var(--accent2); }
   .verify{ font-size:1.3rem; font-weight:700; margin-top:.2rem; }
-  .verify .ok{ color:#3aae6a; }
+  .verify .ok{ color:#237a45; }
   .k2big{ font-size:clamp(1.22rem,3.2vw,1.55rem); font-weight:800; color:var(--accent2); margin-bottom:.15rem; }
   .row{ display:flex; gap:1rem 1.2rem; align-items:center; flex-wrap:wrap; margin-top:.5rem; }
   .seg{ display:flex; gap:.4rem; }
@@ -309,7 +310,7 @@ function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function toggleTheme(){
   document.body.classList.toggle('dark');
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
-  refresh();
+  refresh1(); refresh2(); refresh();     // all three canvases read the CSS vars
 }
 function buildPresets(){
   const host=document.getElementById('planetPresets'); host.innerHTML='';
