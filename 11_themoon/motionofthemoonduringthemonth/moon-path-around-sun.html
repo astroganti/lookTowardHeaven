@@ -7,16 +7,16 @@
 <style>
 :root{
   --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
-  --card:#f8f9fa; --bdr:#dee2e6; --accent:#3498db; --accent2:#e0663f;
-  --btn:#2c3e50; --btntxt:#ffffff; --note:#6c757d;
+  --card:#f8f9fa; --bdr:#dee2e6; --accent:#1d6fd0; --accent2:#b23d16;
+  --btn:#2c3e50; --btntxt:#ffffff; --note:#5a6678; --warn:#a35400;
   --canv-bg:#eef3f8;
-  --sun:#e67e22; --earth:#2e86de; --moon:#9aa7b4; --path:#16a085;
+  --sun:#e67e22; --earth:#2e86de; --moon:#9aa7b4; --path:#0e7a65;
   --orbit:#c8d2dc;
 }
 body.dark{
   --bg:#0b0f19; --text:#e0f7fa; --heading:#ffffff;
   --card:#131b2a; --bdr:#2a4a6a; --accent:#00e5ff; --accent2:#ff8a5c;
-  --btn:#00e5ff; --btntxt:#0b0f19; --note:#7fb8d0;
+  --btn:#00e5ff; --btntxt:#0b0f19; --note:#7fb8d0; --warn:#ffd060;
   --canv-bg:#070b14;
   --sun:#ffd060; --earth:#4aa3ff; --moon:#cdd8e4; --path:#2ee6b6;
   --orbit:#24364c;
@@ -71,7 +71,7 @@ input[type=range]{width:150px;max-width:46vw;min-width:0;cursor:pointer;accent-c
 .rval{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
 #verdict{font-weight:700;}
 .v-wave{color:var(--path);}
-.v-cusp{color:var(--sun);}
+.v-cusp{color:var(--warn);}
 .v-loop{color:var(--accent2);}
 
 /* explanation */
@@ -82,7 +82,7 @@ input[type=range]{width:150px;max-width:46vw;min-width:0;cursor:pointer;accent-c
 #expl li{margin-bottom:7px;}
 #expl b{color:var(--text);}
 footer{text-align:center;margin-top:30px;padding-top:14px;
-  border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
+  border-top:1px solid var(--bdr);font-size:1.02rem;opacity:.8;}
 footer a{color:var(--accent);}
 
 @media(max-width:720px){
@@ -116,7 +116,7 @@ footer a{color:var(--accent);}
     </div>
     <div id="insetCol">
       <div class="canv-lbl" id="insetLbl">תקריב — צורת הגל ליד כדור-הארץ</div>
-      <div class="cw"><canvas id="inset" width="360" height="360"></canvas></div>
+      <div class="cw"><canvas id="inset" width="360" height="250"></canvas></div>
     </div>
   </div>
 
@@ -357,27 +357,36 @@ function drawInset(){
   const lw=+c.dataset.lw, lh=+c.dataset.lh;
   ctx.clearRect(0,0,lw,lh);
   const fs=Math.max(15, lw/360*15);
-  // center on current Earth, zoom so ~2.2 months of path show
   const e0=earthPos(simDay);
-  const s=viewScale(BASE,BASE); // base AU->px at design
-  const zoom=(Math.min(lw,lh)*0.5-20)/( (AM_REAL*Math.max(exag,6)) + (TAU/T_YEAR*1.1*22) );
   const cx=lw/2, cy=lh/2;
-  const X=ax=>cx+(ax-e0.x)*zoom, Y=ay=>cy-(ay-e0.y)*zoom;
+  // Frame the window on the WAVE. The old scale added a fixed ~0.416 AU term (22 days of
+  // Earth travel) that swamped the Moon-orbit radius — 0.051 AU even at x20 — so the
+  // "close-up" barely zoomed: peak-to-peak was 1.8px at x1 and 9.7% of the canvas at x20.
+  // Shrink the day window as the enlargement shrinks, then fit the path's bounding box.
+  const dayWin=Math.max(4, Math.min(40, AM_REAL*exag*8/(TAU/T_YEAR)));
+  // no clipping to [0, T_YEAR]: moonPos/earthPos are continuous in d, and clipping left
+  // the Moon path ending mid-frame against a full-length Earth arc near the year wrap
+  const step=dayWin/75, win=[];
+  for(let dd=-dayWin;dd<=dayWin+1e-9;dd+=step) win.push(moonPos(simDay+dd));
+  let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;
+  win.forEach(p=>{ const X=p.x-e0.x, Y=p.y-e0.y;
+    if(X<bx0)bx0=X; if(X>bx1)bx1=X; if(Y<by0)by0=Y; if(Y>by1)by1=Y; });
+  const bcx=(bx0+bx1)/2, bcy=(by0+by1)/2;
+  const zoom=Math.min((lw-40)/Math.max(1e-9,bx1-bx0), (lh-40)/Math.max(1e-9,by1-by0));
+  const X=ax=>cx+(ax-e0.x-bcx)*zoom, Y=ay=>cy-(ay-e0.y-bcy)*zoom;
 
   // Earth smooth-orbit guide arc over window — solid coloured when Earth's path shown
   if(showEarth){ ctx.strokeStyle=cssVar('--earth'); ctx.lineWidth=Math.max(1.4,lw/360*1.8); }
   else { ctx.strokeStyle=cssVar('--orbit'); ctx.lineWidth=Math.max(1,lw/360*1.4); ctx.setLineDash([4,5]); }
   ctx.beginPath();
-  for(let dd=-30;dd<=30;dd+=1){ const p=earthPos(simDay+dd); const px=X(p.x),py=Y(p.y);
-    if(dd===-30)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+  for(let i=0;i<=60;i++){ const p=earthPos(simDay-dayWin+2*dayWin*i/60); const px=X(p.x),py=Y(p.y);
+    if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
   ctx.stroke(); ctx.setLineDash([]);
 
   // Moon path window
   ctx.strokeStyle=cssVar('--path'); ctx.lineWidth=Math.max(1.8,lw/360*2.4); ctx.lineJoin='round';
   ctx.beginPath();
-  for(let dd=-30;dd<=30;dd+=0.4){ const d=simDay+dd; if(d<0||d>T_YEAR)continue;
-    const p=moonPos(d); const px=X(p.x),py=Y(p.y);
-    if(dd<=-30+0.4)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+  win.forEach((p,i)=>{ const px=X(p.x),py=Y(p.y); if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); });
   ctx.stroke();
 
   // arrow to Sun (toward -Earth direction)
@@ -542,6 +551,7 @@ let L=T.he, currentLang='he';
 function applyLang(lang){
   L=T[lang]; currentLang=lang;
   document.documentElement.lang=L.lang; document.documentElement.dir=L.dir;
+  document.title=L.ttl;
   byId('ttl').textContent=L.ttl; byId('sub').textContent=L.sub; byId('langBtn').textContent=L.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?L.themeD:L.theme;
   byId('pReal').textContent=L.pReal; byId('pWave').textContent=L.pWave; byId('pLoop').textContent=L.pLoop;
