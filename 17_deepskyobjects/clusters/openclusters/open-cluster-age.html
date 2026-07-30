@@ -187,6 +187,17 @@ function tempToRGB(T){
   return [cl(r),cl(g),cl(b)];
 }
 function rgbStr(a){ return `rgb(${a[0]},${a[1]},${a[2]})`; }
+/* Blackbody colours are near-white by construction, which is fine on the deep-field
+   canvas but invisible on the H-R diagram's paper background: measured against
+   white, a 6500 K star is 1.01:1, a 7500 K star 1.19:1 and even a 30000 K star only
+   1.86:1 — the main sequence visibly broke in two where the white F/G stars fell.
+   In light mode deepen the colour (hue and therefore the blue->red ordering, which
+   is what the diagram teaches, are preserved) to clear the 3:1 non-text floor. */
+function plotRGB(rgb){
+  if(document.body.classList.contains('dark')) return rgb;
+  const m=Math.max(rgb[0],rgb[1],rgb[2])||1, k=0.52*255/m;
+  return rgb.map(v=>Math.round(v*k));
+}
 
 /* ===================== cluster population (fixed seed → stable across ages) ===================== */
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
@@ -397,7 +408,7 @@ function drawHR(){
   const ticks=[[35000,'O'],[15000,'B'],[8500,'A'],[6700,'F'],[5500,'G'],[4400,'K'],[3300,'M']];
   for(const [Tk,sp] of ticks){ const x=hrX(W,Tk); c.globalAlpha=0.4;
     c.strokeStyle=cssVar('--grid'); c.beginPath(); c.moveTo(x,mt); c.lineTo(x,mt+ph); c.stroke();
-    c.globalAlpha=1; c.fillStyle=rgbStr(tempToRGB(Tk)); c.font='bold 15px Arial';
+    c.globalAlpha=1; c.fillStyle=rgbStr(plotRGB(tempToRGB(Tk))); c.font='bold 15px Arial';
     c.fillText(sp, x, mt+ph+6);
     c.fillStyle=cssVar('--note'); c.font='12px Arial';
     c.fillText((Tk>=10000?(Tk/1000)+'k':Tk), x, mt+ph+26); }
@@ -429,7 +440,7 @@ function drawHR(){
     const Tj=st.Teff*(1+jx);
     const x=hrX(W,Tj), y=hrY(H,st.Mv+jM);
     if(x<ml-2||x>ml+pw+2||y<mt-2||y>mt+ph+2) continue;
-    const rgb=tempToRGB(st.Teff);
+    const rgb=plotRGB(tempToRGB(st.Teff));
     const rad=st.phase==='giant'?3.6:2.2;
     if(st.phase==='giant'){ c.shadowColor=rgbStr(rgb); c.shadowBlur=8; } else c.shadowBlur=0;
     c.fillStyle=rgbStr(rgb); c.beginPath(); c.arc(x,y,rad,0,7); c.fill();
@@ -481,8 +492,12 @@ function updateReadout(){
   // turnoff
   const Mto=turnoffMass(ageGyr), pto=massToProps(Mto);
   const sp=spClass(pto.Teff)+Math.max(0,Math.min(9,Math.round(9*(spBandHi(pto.Teff)-pto.Teff)/(spBandHi(pto.Teff)-spBandLo(pto.Teff)))));
+  // "5.5☉" — U+2609 is a neutral, so at the end of the string it took the RTL
+  // paragraph direction and rendered detached from its number, in front of the
+  // spectral type ("☉B6, ~17202K, 5.5"). Keep the mass and its symbol in one run.
   document.getElementById('roTurn').textContent=
-    t.spStar.replace('{sp}',sp).replace('{t}',Math.round(pto.Teff)).replace('{m}',Mto.toFixed(Mto<2?2:1));
+    t.spStar.replace('{sp}',sp).replace('{t}',Math.round(pto.Teff))
+      .replace('{m}☉','\u2066'+Mto.toFixed(Mto<2?2:1)+'☉\u2069');
   const tc=tempToRGB(pto.Teff); document.getElementById('swTurn').style.color=rgbStr(tc);
   document.getElementById('swTurn').style.background=rgbStr(tc);
   document.getElementById('roBluest').textContent=spClass(pto.Teff)+' — '+colourWordT(pto.Teff);
