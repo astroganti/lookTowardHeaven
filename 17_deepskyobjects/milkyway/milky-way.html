@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a2521a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
   }
@@ -42,6 +42,7 @@
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
   .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
+  .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
 
   .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
   .skycol{ flex:1 1 440px; max-width:600px; }
@@ -251,6 +252,7 @@ function applyLang(l){
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  document.title=t.title;
   buildPresets(); refresh();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
@@ -261,16 +263,21 @@ function toggleTheme(){
 }
 function buildPresets(){
   const t=T_[lang];
-  const mk=(host,list,fn)=>{ host.innerHTML='';
-    list.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label; b.onclick=()=>fn(val); host.appendChild(b); }); };
-  mk(document.getElementById('latPresets'), t.latPresets, v=>{ document.getElementById('latSlider').value=v; onLat(v); });
-  mk(document.getElementById('timePresets'), t.timePresets, v=>{ if(v===null){ togglePlay(); } else { document.getElementById('timeSlider').value=v; onTime(v); } });
-  mk(document.getElementById('bortlePresets'), t.bortlePresets, v=>{ document.getElementById('bortleSlider').value=v; onBortle(v); });
+  // the other pages in this chapter mark the active preset — do the same here
+  const mk=(host,list,cur,fn)=>{ host.innerHTML='';
+    list.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label;
+      if(cur(val)) b.classList.add('on'); b.onclick=()=>fn(val); host.appendChild(b); }); };
+  mk(document.getElementById('latPresets'), t.latPresets, v=>v===lat,
+     v=>{ document.getElementById('latSlider').value=v; onLat(v); });
+  mk(document.getElementById('timePresets'), t.timePresets, v=>v===null?playing:v===Math.round(lst),
+     v=>{ if(v===null){ togglePlay(); } else { document.getElementById('timeSlider').value=v; onTime(v); } });
+  mk(document.getElementById('bortlePresets'), t.bortlePresets, v=>v===bortle,
+     v=>{ document.getElementById('bortleSlider').value=v; onBortle(v); });
 }
-function onLat(v){ lat=+v; refresh(); }
-function onTime(v){ lst=+v; refresh(); }
-function onBortle(v){ bortle=+v; refresh(); }
-function togglePlay(){ playing=!playing; }
+function onLat(v){ lat=+v; buildPresets(); refresh(); }
+function onTime(v){ lst=+v; buildPresets(); refresh(); }
+function onBortle(v){ bortle=+v; buildPresets(); refresh(); }
+function togglePlay(){ playing=!playing; buildPresets(); }
 
 /* ===================== canvas / DPR ===================== */
 function fitCanvasDPR(canvas){
@@ -416,13 +423,13 @@ function drawWhy(){
   // Sun
   c.fillStyle='#ffce54'; c.beginPath(); c.arc(sx,sy,5,0,2*Math.PI); c.fill();
   const t=T_[lang];
-  c.fillStyle=text; c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillStyle=text; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
   c.fillText(t.whySun, sx, sy+8);
-  c.fillStyle=accent2; c.font='bold 13px sans-serif'; c.textBaseline='bottom';
+  c.fillStyle=accent2; c.font='bold 15px sans-serif'; c.textBaseline='bottom';
   c.fillText(t.whyMany, (sx+cx-dw)/2, sy-7);
   c.fillStyle=accent; c.textAlign=lang==='he'?'right':'left'; c.textBaseline='middle';
   c.fillText(t.whyFew, sx+(lang==='he'?-8:8), cy-dh*3.2);
-  c.fillStyle=note; c.font='12px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillStyle=note; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
   c.fillText(t.whyDisk, cx, cy+dh+6);
 }
 
