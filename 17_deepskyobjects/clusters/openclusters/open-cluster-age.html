@@ -311,6 +311,17 @@ function fitCanvasDPR(canvas){
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);   // CSS keeps it responsive
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function refitTall(id,aspect){
+  const cv=document.getElementById(id), dpr=window.devicePixelRatio||1;
+  if(!cv.clientWidth) return;
+  const lh=Math.round((+cv.dataset.lw)*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function fitAll(){
+  ['apCanvas','hrCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  if(window.innerWidth<620) refitTall('hrCanvas',0.95);   // 22 mag in a 126px plot otherwise
+}
 
 /* ===================== controls ===================== */
 function sliderToAge(v){ return AGE_LO*Math.pow(AGE_HI/AGE_LO, v/1000); }
@@ -378,17 +389,19 @@ function drawAppearance(){
 
 /* ===================== draw: H-R / colour-magnitude diagram ===================== */
 const HR={ Tlo:2500, Thi:42000, Mlo:-8.5, Mhi:13.5, mg:{t:24,r:24,b:60,l:62} };
-function hrX(W,T){ const {l,r}=HR.mg, pw=W-l-r;
+function hrMg(W,H){ return { t:Math.max(20,H*0.040), r:Math.max(18,W*0.023),
+                             b:Math.max(58,H*0.100), l:Math.max(50,W*0.060) }; }
+function hrX(W,T){ const {l,r}=hrMg(W,+document.getElementById('hrCanvas').dataset.lh), pw=W-l-r;
   const lo=Math.log10(HR.Thi), hi=Math.log10(HR.Tlo);   // hot(left)→cool(right)
   return l + pw*(lo-Math.log10(T))/(lo-hi); }
-function hrY(H,Mv){ const {t,b}=HR.mg, ph=H-t-b;
+function hrY(H,Mv){ const {t,b}=hrMg(+document.getElementById('hrCanvas').dataset.lw,H), ph=H-t-b;
   return t + ph*(Mv-HR.Mlo)/(HR.Mhi-HR.Mlo); }
 function drawHR(){
   const cv=document.getElementById('hrCanvas'), c=cv.getContext('2d');
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
   c.direction='ltr';
   const D=document.body.classList.contains('dark'), t=T_[lang];
-  const {t:mt,r:mr,b:mb,l:ml}=HR.mg, pw=W-ml-mr, ph=H-mt-mb;
+  const {t:mt,r:mr,b:mb,l:ml}=hrMg(W,H), pw=W-ml-mr, ph=H-mt-mb;
   c.fillStyle=cssVar('--canv-bg'); c.fillRect(0,0,W,H);
   // faint colour wash columns (left blue → right red)
   c.save(); c.globalAlpha=D?0.13:0.10;
@@ -407,21 +420,31 @@ function drawHR(){
   // temperature ticks + spectral letters
   c.textAlign='center'; c.textBaseline='top';
   const ticks=[[35000,'O'],[15000,'B'],[8500,'A'],[6700,'F'],[5500,'G'],[4400,'K'],[3300,'M']];
+  let lastNumR=-1e9;
   for(const [Tk,sp] of ticks){ const x=hrX(W,Tk); c.globalAlpha=0.4;
     c.strokeStyle=cssVar('--grid'); c.beginPath(); c.moveTo(x,mt); c.lineTo(x,mt+ph); c.stroke();
     c.globalAlpha=1; c.fillStyle=rgbStr(plotRGB(tempToRGB(Tk))); c.font='bold 15px Arial';
     c.fillText(sp, x, mt+ph+6);
+    // the K numbers crowd long before the spectral letters do — thin them
+    const num=String(Tk>=10000?(Tk/1000)+'k':Tk);
     c.fillStyle=cssVar('--note'); c.font='15px Arial';
-    c.fillText((Tk>=10000?(Tk/1000)+'k':Tk), x, mt+ph+26); }
+    const nw=c.measureText(num).width;
+    if(x-nw/2 > lastNumR+6){ lastNumR=x+nw/2; c.fillText(num, x, mt+ph+26); } }
   // axis labels
   c.fillStyle=cssVar('--text'); c.font='15px Arial';
   c.textAlign='center'; c.fillText(t.axT+' (K)', ml+pw/2, mt+ph+44);
   c.save(); c.translate(16, mt+ph/2); c.rotate(-Math.PI/2);
   c.fillText(t.axM, 0, 0); c.restore();
-  // hot/cool hints
-  c.font='15px Arial'; c.fillStyle=cssVar('--accent');
-  c.textAlign='left';  c.fillText('◄ '+t.cHot,  ml+4, mt+6);
-  c.textAlign='right'; c.fillStyle=cssVar('--accent2'); c.fillText(t.cCool+' ►', ml+pw-4, mt+6);
+  // hot/cool hints — they share the top strip with the turnoff flag, so each is
+  // drawn only if it clears it (on a narrow plot the turnoff sits far right)
+  const tx0=hrX(W,massToProps(turnoffMass(ageGyr)).Teff);
+  c.font='bold 15px Arial'; const toW=c.measureText('▼ '+t.cTurn).width;
+  c.font='15px Arial';
+  const hotW=c.measureText('◄ '+t.cHot).width, coolW=c.measureText(t.cCool+' ►').width;
+  if(ml+4+hotW < tx0-toW/2-8){ c.fillStyle=cssVar('--accent');
+    c.textAlign='left'; c.fillText('◄ '+t.cHot, ml+4, mt+6); }
+  if(ml+pw-4-coolW > tx0+toW/2+8){ c.fillStyle=cssVar('--accent2');
+    c.textAlign='right'; c.fillText(t.cCool+' ►', ml+pw-4, mt+6); }
 
   // theoretical isochrone (smooth guide) — mass grid ascending, break at dead
   c.strokeStyle=D?'rgba(180,200,255,0.5)':'rgba(60,90,180,0.5)'; c.lineWidth=2;
@@ -527,13 +550,11 @@ function redraw(){ drawAppearance(); drawHR(); updateReadout(); }
 
 function init(){
   buildStars();
-  ['apCanvas','hrCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  fitAll();
   document.getElementById('ageSlider').value=ageToSlider(ageGyr);
   applyLang('he');
 }
-window.addEventListener('resize', ()=>{
-  ['apCanvas','hrCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); redraw();
-});
+window.addEventListener('resize', ()=>{ fitAll(); redraw(); });
 init();
 </script>
 </body>
