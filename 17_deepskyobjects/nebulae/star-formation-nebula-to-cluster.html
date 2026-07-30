@@ -8,7 +8,7 @@
   :root {
     --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
     --card-bg:#f4f6f9; --card-bdr:#dce1e7;
-    --accent:#8e44ad; --btn-bg:#2c3e50; --btn-txt:#ffffff; --note:#6c757d;
+    --accent:#8e44ad; --btn-bg:#2c3e50; --btn-txt:#ffffff; --note:#5a6678;
     --canv-bg:#f6f2fb; --glow:none;
   }
   body.dark {
@@ -56,7 +56,7 @@
   .cw canvas { display:block; width:100%; height:auto; margin-inline:auto; }
 
   /* gas bar */
-  .gasbar-wrap { display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:1.0rem; color:var(--note); }
+  .gasbar-wrap { display:flex; align-items:center; gap:10px; margin-bottom:14px; font-size:1.05rem; color:var(--note); }
   .gasbar { flex:1; min-width:0; height:14px; border-radius:8px; overflow:hidden;
             background:linear-gradient(90deg,#c0392b,#e67e22,#f1c40f,#2ecc71); position:relative; }
   /* the fill is pinned to the PHYSICAL right, so its marker must be physical too:
@@ -69,7 +69,7 @@
   .timeline-ctrl { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:center; }
   .slider-row { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin-top:4px; }
   .sctl { display:flex; flex-direction:column; gap:3px; min-width:180px; flex:1 1 200px; max-width:260px; }
-  .sctl label { font-size:1.0rem; color:var(--note); }
+  .sctl label { font-size:1.05rem; color:var(--note); }
   .sctl .val { color:var(--accent); font-weight:bold; }
   input[type=range] { width:100%; min-width:0; cursor:pointer; accent-color:var(--accent); }
   #timeSlider { width:min(420px,70vw); }
@@ -82,8 +82,8 @@
   .gcard:hover { border-color:var(--accent); transform:translateY(-2px); }
   .gcard.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
   .gcard .gname { font-weight:bold; color:var(--heading); font-size:1.1rem; }
-  .gcard .gstage { color:var(--accent); font-size:.98rem; margin:3px 0; }
-  .gcard .gdesc { color:var(--note); font-size:.95rem; line-height:1.45; }
+  .gcard .gstage { color:var(--accent); font-size:1.05rem; margin:3px 0; }
+  .gcard .gdesc { color:var(--note); font-size:1.05rem; line-height:1.45; }
 
   #expl { background:var(--card-bg); border:1px solid var(--card-bdr); border-radius:12px;
           padding:18px 22px; font-size:1.12rem; line-height:1.75; }
@@ -92,7 +92,7 @@
   #expl a { color:var(--accent); }
 
   footer { text-align:center; margin-top:28px; padding-top:14px; border-top:1px solid var(--card-bdr);
-           font-size:1.0rem; color:var(--note); }
+           font-size:1.02rem; color:var(--note); }
   footer a { color:var(--accent); }
 
   @media (max-width:720px){
@@ -508,9 +508,9 @@ function stageInfo(){
   let idx, key, badge, badgeCol;
   const L=T[currentLang];
   if(gr>0.72){ idx=0; key=simT<T_IGN?L.stg_collapse:L.stg_ignite; badge=L.stEmbedded; badgeCol='#8e44ad'; }
-  else if(gr>0.4){ idx=1; key=L.stg_carve; badge=L.stEmerging; badgeCol='#c0392b'; }
-  else if(gr>0.15){ idx=2; key=L.stg_carve; badge=L.stEmerging; badgeCol='#e67e22'; }
-  else { idx=3; key=L.stg_clear; badge=L.stExposed; badgeCol='#27ae60'; }
+  else if(gr>0.4){ idx=1; key=L.stg_carve; badge=L.stEmerging; badgeCol='#a5301f'; }
+  else if(gr>0.15){ idx=2; key=L.stg_carve; badge=L.stEmerging; badgeCol='#9c5700'; }
+  else { idx=3; key=L.stg_clear; badge=L.stExposed; badgeCol='#1c7c46'; }
   return {idx,key,badge,badgeCol};
 }
 
