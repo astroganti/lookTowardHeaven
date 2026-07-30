@@ -40,8 +40,10 @@ h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.3rem);margin:0 0 8px;}
 #wrap{max-width:920px;margin:0 auto;}
 
 .cw{width:100%;}
+/* no touch-action:none here — neither canvas has a pointer handler, and blocking
+   touch turned ~660px of a phone page into a dead scroll zone */
 canvas{width:100%;height:auto;display:block;background:var(--canv-bg);
-  border-radius:12px;border:1px solid var(--bdr);touch-action:none;}
+  border-radius:12px;border:1px solid var(--bdr);}
 
 #stage{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
 #mainCol{flex:1 1 60%;min-width:0;}
@@ -95,7 +97,7 @@ footer a{color:var(--accent);}
 <header>
   <h1 id="ttl">מסלול הירח סביב השמש — גל, לא לולאות</h1>
   <p class="subtitle" id="sub">לאורך שנה שלמה: צורת המסלול האמיתי של הירח במערכת השמש</p>
-  <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+  <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
   &nbsp;
   <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
 </header>
@@ -223,7 +225,7 @@ function rebuildPath(){
 }
 
 /* phase: new moon when Moon between Earth & Sun (offset antiparallel to Earth radius) */
-function phaseFrac(day){ // 0=new, .5=full
+function phaseFrac(day){ // 0 = FULL (offset away from the Sun), .5 = NEW
   const e=earthPos(day), o=moonOffset(day);
   // angle of offset relative to outward (Earth) direction
   const ea=Math.atan2(e.y,e.x), oa=Math.atan2(o.y,o.x);
@@ -233,6 +235,15 @@ function phaseFrac(day){ // 0=new, .5=full
 
 /* ---------- drawing ---------- */
 function viewScale(lw,lh){ return (Math.min(lw,lh)*0.5 - 30)/1.18; }
+/* greedy word wrap — the ×1 hint is two fixed lines that measured 375px and 408px
+   inside a 334px canvas at 360px viewport, clipped at both edges */
+function wrapLines(ctx,text,maxW){
+  const words=text.split(' '), lines=[]; let cur='';
+  for(const w of words){ const t=cur?cur+' '+w:w;
+    if(cur && ctx.measureText(t).width>maxW){ lines.push(cur); cur=w; } else cur=t; }
+  if(cur) lines.push(cur);
+  return lines;
+}
 
 function drawMain(){
   const c=byId('main'), ctx=c.getContext('2d');
@@ -301,6 +312,14 @@ function drawMain(){
   dot(ctx,ex,ey,Math.max(5,lw/BASE*7),cssVar('--earth'));
   dot(ctx,mx,my,Math.max(4,lw/BASE*5),cssVar('--moon'));
 
+  // reserve the bottom band for the x1 hint so the velocity labels never land in it
+  let hintLines=null, hintTop=lh;
+  if(exag<=2){
+    ctx.font='600 '+fs+'px Segoe UI,sans-serif';
+    hintLines=wrapLines(ctx, L.realHint1+' '+L.realHint2, lw-16);
+    hintTop=lh-7-(hintLines.length-1)*(fs+3)-fs;
+  }
+
   // velocity vectors (Sun frame): Earth's (blue) and the Moon's (orange).
   // The Moon's arrow always points forward — it never reverses.
   if(showVec){
@@ -311,8 +330,13 @@ function drawMain(){
     arrow(ctx, mx,my, m2x,m2y, cssVar('--accent2'), lw/BASE*1.3);
     const vf=Math.max(14, lw/BASE*15);
     ctx.font='700 '+vf+'px Segoe UI,sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle=cssVar('--earth');   ctx.fillText(L.vEarthLbl, e2x, e2y-6);
-    ctx.fillStyle=cssVar('--accent2'); ctx.fillText(L.vMoonLbl,  m2x, m2y+vf+2);
+    // keep a centred label inside the canvas (the arrow tip can sit near an edge)
+    const clampX=t=>{ const hw=ctx.measureText(t).width/2+4; return x=>Math.max(hw,Math.min(lw-hw,x)); };
+    // near true scale the two arrows coincide, so two labels just overprint each other
+    if(exag>2){ ctx.fillStyle=cssVar('--earth');
+      ctx.fillText(L.vEarthLbl, clampX(L.vEarthLbl)(e2x), Math.min(e2y-6, hintTop-6)); }
+    ctx.fillStyle=cssVar('--accent2');
+    ctx.fillText(L.vMoonLbl, clampX(L.vMoonLbl)(m2x), Math.min(m2y+vf+2, hintTop-6));
   }
 
   // Sun label
@@ -321,11 +345,10 @@ function drawMain(){
   ctx.fillText(L.sun, cx, cy+sunR+fs+2);
 
   // low-exaggeration hint: at true scale the wiggle is sub-pixel, dots merge
-  if(exag<=2){
+  if(hintLines){
     ctx.fillStyle=cssVar('--note'); ctx.textAlign='center';
     ctx.font='600 '+fs+'px Segoe UI,sans-serif';
-    ctx.fillText(L.realHint1, cx, lh-fs-6);
-    ctx.fillText(L.realHint2, cx, lh-7);
+    hintLines.forEach((ln,i)=> ctx.fillText(ln, cx, lh-7-(hintLines.length-1-i)*(fs+3)));
   }
 }
 
@@ -405,7 +428,7 @@ function updateReadout(){
   const evm=Math.hypot(ev.x,ev.y);
   const proj=(mv.x*ev.x+mv.y*ev.y)/evm;          // AU/day along travel
   const fwdKms=proj/ (TAU/T_YEAR) * V_EARTH;       // normalize: Earth's |v| -> 29.78
-  byId('vFwd').textContent=fwdKms.toFixed(1)+' km/s '+(proj>0?L.fwd:L.back);
+  byId('vFwd').textContent=fwdKms.toFixed(1)+' km/s '+(proj>0?L.fwdW:L.backW);
   // verdict
   const vd=byId('verdict');
   if(ratioShown<0.97){ vd.textContent=L.vWave; vd.className='rval v-wave'; }
@@ -451,8 +474,9 @@ function markPreset(kind){
 const T={
 he:{ dir:'rtl',lang:'he',
   ttl:'מסלול הירח סביב השמש — גל, לא לולאות',
+  langBtn:'English',
   sub:'לאורך שנה שלמה: צורת המסלול האמיתי של הירח במערכת השמש',
-  theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך', lang:'English',
+  theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך',
   pReal:'×1 — המרחק האמיתי', pWave:'גל נראה לעין', pLoop:'מה שמדמיינים — לולאות',
   mainLbl:'מבט-על על מערכת השמש — מסלול הירח לאורך שנה',
   insetLbl:'תקריב — צורת הגל ליד כדור-הארץ',
@@ -483,8 +507,9 @@ he:{ dir:'rtl',lang:'he',
 },
 en:{ dir:'ltr',lang:'en',
   ttl:'The Moon’s Path Around the Sun — a Wave, Not Loops',
+  langBtn:'עברית',
   sub:'Over one full year: the true shape the Moon traces through the Solar System',
-  theme:'☀️ Light mode', themeD:'🌙 Dark mode', lang:'עברית',
+  theme:'☀️ Light mode', themeD:'🌙 Dark mode',
   pReal:'×1 — true distance', pWave:'visible wave', pLoop:'what people imagine — loops',
   mainLbl:'Top-down Solar-System view — the Moon’s path over a year',
   insetLbl:'Close-up — the wave shape near Earth',
@@ -517,8 +542,8 @@ let L=T.he, currentLang='he';
 function applyLang(lang){
   L=T[lang]; currentLang=lang;
   document.documentElement.lang=L.lang; document.documentElement.dir=L.dir;
-  byId('ttl').textContent=L.ttl; byId('sub').textContent=L.sub; byId('langBtn').textContent=L.lang;
-  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.theme:L.themeD;
+  byId('ttl').textContent=L.ttl; byId('sub').textContent=L.sub; byId('langBtn').textContent=L.langBtn;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.themeD:L.theme;
   byId('pReal').textContent=L.pReal; byId('pWave').textContent=L.pWave; byId('pLoop').textContent=L.pLoop;
   byId('mainLbl').textContent=L.mainLbl; byId('insetLbl').textContent=L.insetLbl;
   byId('playBtn').textContent=paused?L.play:L.pause; byId('resetBtn').textContent=L.reset;
@@ -536,20 +561,17 @@ function applyLang(lang){
   byId('eList').innerHTML=L.eList.map(s=>'<li>'+s+'</li>').join('');
   byId('attrText').textContent=L.attr;
   byId('speedV').textContent=Math.round(speedDays)+' '+L.dPerS;
-  // patch forward/back word used in readout
-  L.fwd=currentLang==='he'?'קדימה':'forward'; L.back=currentLang==='he'?'אחורה':'backward';
   updateReadout();
 }
 function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
 function toggleTheme(){
   document.body.classList.toggle('dark');
-  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.theme:L.themeD;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?L.themeD:L.theme;
 }
 
 /* ---------- init ---------- */
 const CANV=['main','inset'];
 function init(){
-  L.fwd='קדימה'; L.back='אחורה';
   CANV.forEach(id=>fitCanvasDPR(byId(id)));
   speedDays=Math.pow(10, 55/40 + 0.4);
   rebuildPath();
