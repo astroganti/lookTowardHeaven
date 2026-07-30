@@ -9,12 +9,12 @@
   :root{
     --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
-    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8; --btn-on-txt:#ffffff;
   }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
-    --note:#9fb0c4; --canv-bg:#05080f; --grid:#1b2740;
+    --note:#9fb0c4; --canv-bg:#05080f; --grid:#1b2740; --btn-on-txt:#0b1220;
   }
   body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
     background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
@@ -35,9 +35,9 @@
   .trajsel button{ font-size:1.04rem; padding:.45rem .8rem; background:transparent; color:var(--text);
     border:1px solid var(--sec-bdr); border-radius:.6rem; display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; }
   .trajsel button .nm{ font-weight:700; }
-  .trajsel button .bd{ font-size:.86rem; color:var(--note); }
-  .trajsel button.active{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
-  .trajsel button.active .bd{ color:var(--btn-txt); opacity:.85; }
+  .trajsel button .bd{ font-size:1.05rem; color:var(--note); }
+  .trajsel button.active{ background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); }
+  .trajsel button.active .bd{ color:var(--btn-on-txt); opacity:.85; }
 
   .playrow{ display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
   .playrow .spd{ flex:1 1 220px; min-width:200px; }
@@ -58,7 +58,7 @@
   .mdata .row{ margin:.22rem 0; } .mdata .row b{ color:var(--accent); }
   .pc{ display:flex; gap:.8rem; flex-wrap:wrap; margin-top:.5rem; }
   .pc div{ flex:1 1 130px; } .pc .h{ font-weight:700; margin-bottom:.15rem; }
-  .pc ul{ margin:0; padding-inline-start:1.1rem; font-size:1.0rem; color:var(--note); }
+  .pc ul{ margin:0; padding-inline-start:1.1rem; font-size:1.05rem; color:var(--note); }
 
   .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
@@ -453,7 +453,7 @@ function drawTrade(){
   const xOf=d=>{ const lo=Math.log10(1), hi=Math.log10(420); return gx0+(Math.log10(d)-lo)/(hi-lo)*(gx1-gx0); };
   const yOf=f=>gy0+(0-f)/(0-1)*(gy1-gy0);  // fuel 0 bottom .. 1 top
   // axes
-  c.strokeStyle=cssVar('--grid'); c.lineWidth=1; c.fillStyle=cssVar('--note'); c.font='14px sans-serif';
+  c.strokeStyle=cssVar('--grid'); c.lineWidth=1; c.fillStyle=cssVar('--note'); c.font='16px sans-serif';
   c.beginPath(); c.moveTo(gx0,gy1); c.lineTo(gx0,gy0); c.lineTo(gx1,gy0); c.stroke();
   c.textAlign='center';
   [[1,'1'],[3,'3'],[10,'10'],[30,'30'],[100,'100'],[400,'400']].forEach(([d,l])=>{
@@ -473,7 +473,7 @@ function drawTrade(){
     const x=xOf(META[k].days), y=yOf(META[k].fuel), sel=k===current;
     c.fillStyle=COL[k]; c.beginPath(); c.arc(x,y,sel?8:5.5,0,2*Math.PI); c.fill();
     if(sel){ c.strokeStyle=cssVar('--text'); c.lineWidth=2; c.stroke(); }
-    c.fillStyle=sel?cssVar('--text'):cssVar('--note'); c.font=(sel?'bold ':'')+'14px sans-serif';
+    c.fillStyle=sel?cssVar('--text'):cssVar('--note'); c.font=(sel?'bold ':'')+'16px sans-serif';
     c.textAlign = x>(gx0+gx1)/2?'right':'left';
     c.fillText(t.traj[k].nm, x+(x>(gx0+gx1)/2?-9:9), y+ (k==='ion'?14: -8));
   });
@@ -536,7 +536,7 @@ he:{ dir:'rtl', lang:'he',
   sub:'מהשיגור הישיר והיקר ועד הסחיפה האיטית והחסכונית — חמש דרכים להגיע מכדור הארץ לירח, עם המשימות האמיתיות שטסו בהן.',
   themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
   attr:'הבט נא השמיימה — גדי איידלהייט',
-  play:'נגן', pause:'השהה', again:'שוב', elapsed:'זמן טיסה',
+  play:'נגן', pause:'השהה', again:'שוב', restart:'התחל מחדש', elapsed:'זמן טיסה',
   uHours:'שעות', uDays:'ימים', uMonths:'חודשים',
   spdLbl:'מהירות הנפשה',
   earth:'כדור הארץ', moon:'ירח', toSun:'אל השמש (L1)', thouskm:'אלף ק״מ',
@@ -603,7 +603,7 @@ en:{ dir:'ltr', lang:'en',
   sub:'From the fast, expensive direct shot to the slow, economical drift — five ways to get from Earth to the Moon, with the real missions that flew them.',
   themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
   attr:'Look Toward Heaven — Gadi Eidelheit',
-  play:'Play', pause:'Pause', again:'Replay', elapsed:'Flight time',
+  play:'Play', pause:'Pause', again:'Replay', restart:'Restart', elapsed:'Flight time',
   uHours:'h', uDays:'days', uMonths:'months',
   spdLbl:'Animation speed',
   earth:'Earth', moon:'Moon', toSun:'to Sun (L1)', thouskm:'thousand km',
@@ -683,6 +683,7 @@ function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
   document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.title=t.title;
   document.getElementById('ttl').textContent=t.title;
   document.getElementById('subttl').textContent=t.sub;
   document.getElementById('spdLbl').textContent=t.spdLbl;
@@ -691,7 +692,7 @@ function applyLang(l){
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=dark?t.themeDark:t.themeLight;
-  document.getElementById('restartBtn').textContent='↻ '+(l==='he'?'התחל מחדש':'Restart');
+  document.getElementById('restartBtn').textContent='↻ '+t.restart;
   buildSelector(); updatePanel(); syncPlayBtn(); redraw();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
