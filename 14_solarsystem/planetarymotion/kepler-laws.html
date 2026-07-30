@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>חוק קפלר השלישי — T² = a³</title>
+<title>חוקי קפלר — שלושת החוקים</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
@@ -183,19 +183,23 @@
 <script>
 /* ===================== data ===================== */
 // a in AU, T in years (real values; satisfy T^2 = a^3 to ~0.1%)
+/* pri = which names survive when the plot is too small for all eight labels */
 const PLANETS=[
-  {he:'חמה',   en:'Mercury', a:0.387,  T:0.2408},
-  {he:'נוגה',  en:'Venus',   a:0.723,  T:0.6152},
-  {he:'ארץ',   en:'Earth',   a:1.000,  T:1.000 },
-  {he:'מאדים', en:'Mars',    a:1.524,  T:1.881 },
-  {he:'צדק',   en:'Jupiter', a:5.203,  T:11.862},
-  {he:'שבתאי', en:'Saturn',  a:9.537,  T:29.457},
-  {he:'אורנוס',en:'Uranus',  a:19.191, T:84.02 },
-  {he:'נפטון', en:'Neptune', a:30.07,  T:164.8 },
+  {he:'חמה',   en:'Mercury', a:0.387,  T:0.2408, pri:3},
+  {he:'נוגה',  en:'Venus',   a:0.723,  T:0.6152, pri:3},
+  {he:'ארץ',   en:'Earth',   a:1.000,  T:1.000 , pri:9},
+  {he:'מאדים', en:'Mars',    a:1.524,  T:1.881 , pri:5},
+  {he:'צדק',   en:'Jupiter', a:5.203,  T:11.862, pri:7},
+  {he:'שבתאי', en:'Saturn',  a:9.537,  T:29.457, pri:6},
+  {he:'אורנוס',en:'Uranus',  a:19.191, T:84.02 , pri:5},
+  {he:'נפטון', en:'Neptune', a:30.07,  T:164.8 , pri:7},
 ];
 const A_MIN=0.2, A_MAX=55, A_LO=0.2, A_HI=50;      // axis range / drag clamp
 const T_MIN=0.08, T_MAX=440;
-const PAD={l:66,r:28,t:24,b:54};
+/* margins scale with the live canvas — fixed 66/28/24/54 left an 83px-tall plot
+   for four decades of period once the canvas narrowed to a phone */
+function pad(W,H){ return { l:Math.max(58,W*0.060), r:Math.max(20,W*0.026),
+                            t:Math.max(18,H*0.043), b:Math.max(46,H*0.096) }; }
 
 let lang='he', view='log', customA=4;
 
@@ -298,6 +302,7 @@ function applyLang(l){
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  document.title=t.title;
   buildPresets(); refresh1(); refresh2(); refresh();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
@@ -351,12 +356,27 @@ function fitCanvasDPR(canvas){
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+/* Wide canvases leave almost no height on a phone (the 1100x520 ellipse canvas
+   becomes 316x149). Re-fit to a taller aspect below the breakpoint — CSS
+   height:auto follows the backing-store ratio, so the displayed box grows too. */
+function refitTall(id,aspect){
+  const cv=document.getElementById(id), dpr=window.devicePixelRatio||1;
+  if(!cv.clientWidth) return;
+  const lh=Math.round((+cv.dataset.lw)*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+const CANVASES=['firstCanvas','areaCanvas','kCanvas'];
+function fitAll(){
+  CANVASES.forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  if(window.innerWidth<620){ refitTall('firstCanvas',0.78); refitTall('areaCanvas',0.78); refitTall('kCanvas',0.86); }
+}
 
 /* ===================== axis mapping ===================== */
 function geom(){
   const cv=document.getElementById('kCanvas');
-  const W=+cv.dataset.lw,H=+cv.dataset.lh;
-  return { W,H, x0:PAD.l, y0:PAD.t, w:W-PAD.l-PAD.r, h:H-PAD.t-PAD.b };
+  const W=+cv.dataset.lw,H=+cv.dataset.lh, P=pad(W,H);
+  return { W,H, x0:P.l, y0:P.t, w:W-P.l-P.r, h:H-P.t-P.b, F:Math.max(15,Math.round(W/70)) };
 }
 function Xa(a){ const g=geom();
   return view==='log'
@@ -378,13 +398,16 @@ function drawKepler(){
   c.clearRect(0,0,g.W,g.H);
   c.direction='ltr';
   // gridlines
-  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='13px sans-serif';
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font=g.F+'px sans-serif';
   const aTicks = view==='log' ? [0.2,0.5,1,2,5,10,20,50] : [0,10,20,30,40,50];
   const tTicks = view==='log' ? [0.1,1,10,100] : [0,100,200,300,400];
   c.textAlign='center'; c.textBaseline='top';
+  let lastTickX=-1e9;
   aTicks.forEach(a=>{ if(a<A_MIN||a>A_MAX)return; const x=Xa(a);
     c.strokeStyle=grid; c.beginPath(); c.moveTo(x,g.y0); c.lineTo(x,g.y0+g.h); c.stroke();
-    c.fillStyle=note; c.fillText(String(a), x, g.y0+g.h+7); });
+    const lw=c.measureText(String(a)).width;
+    if(x-lastTickX < lw+10) return;                  // thin the axis on a narrow plot
+    lastTickX=x; c.fillStyle=note; c.fillText(String(a), x, g.y0+g.h+7); });
   c.textAlign='right'; c.textBaseline='middle';
   tTicks.forEach(T=>{ if(T<T_MIN||T>T_MAX)return; const y=Yt(T);
     c.strokeStyle=grid; c.beginPath(); c.moveTo(g.x0,y); c.lineTo(g.x0+g.w,y); c.stroke();
@@ -393,8 +416,8 @@ function drawKepler(){
   c.strokeStyle=note; c.lineWidth=1.4; c.strokeRect(g.x0,g.y0,g.w,g.h);
   // axis titles
   const t=T_[lang];
-  c.fillStyle=text; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
-  c.fillText(t.axA, g.x0+g.w/2, g.y0+g.h+26);
+  c.fillStyle=text; c.font=g.F+'px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(t.axA, g.x0+g.w/2, g.y0+g.h+g.F+10);
   c.save(); c.translate(18,g.y0+g.h/2); c.rotate(-Math.PI/2); c.textBaseline='alphabetic';
   c.fillText(t.axT, 0, 0); c.restore();
 
@@ -404,14 +427,26 @@ function drawKepler(){
   for(let i=0;i<=steps;i++){ const a=A_MIN*Math.pow(A_MAX/A_MIN, i/steps);
     const x=Xa(a), y=Yt(Math.pow(a,1.5)); i?c.lineTo(x,y):c.moveTo(x,y); }
   c.stroke();
-  c.fillStyle=accent; c.font='italic 15px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
-  { const ax=A_MAX*0.62, ay=Math.pow(ax,1.5); c.fillText('T = a^1.5', Xa(ax)+6, Yt(ay)-4); }
+  const taken=[];                                    // label boxes already drawn
+  c.fillStyle=accent; c.font='italic '+g.F+'px sans-serif'; c.textBaseline='bottom';
+  { const ax=A_MAX*0.62, ay=Math.pow(ax,1.5), lw=c.measureText('T = a^1.5').width;
+    // right of the curve if it fits, otherwise flipped to its left — at 390px the
+    // label used to run 22px past the canvas edge
+    const rx=Xa(ax)+6;
+    const fits=rx+lw<=g.x0+g.w, lx=fits?rx:Xa(ax)-6-lw;
+    c.textAlign='left'; c.fillText('T = a^1.5', lx, Yt(ay)-4);
+    taken.push([lx-3,Yt(ay)-4-g.F-2,lx+lw+3,Yt(ay)-1]); }
 
   // planets
   PLANETS.forEach(pl=>{ const x=Xa(pl.a), y=Yt(pl.T);
-    c.fillStyle=text; c.beginPath(); c.arc(x,y,5,0,2*Math.PI); c.fill();
-    c.fillStyle=note; c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
-    c.fillText(pl[lang], x+7, y-3); });
+    c.fillStyle=text; c.beginPath(); c.arc(x,y,5,0,2*Math.PI); c.fill(); });
+  c.font=g.F+'px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  PLANETS.slice().sort((a,b)=>b.pri-a.pri).forEach(pl=>{
+    const x=Xa(pl.a), y=Yt(pl.T), lw=c.measureText(pl[lang]).width;
+    const bx=Math.min(x+7, g.x0+g.w-lw-2), by=y-3;
+    const box=[bx-3,by-g.F-2,bx+lw+3,by+3];
+    if(taken.some(q=>box[0]<q[2]&&q[0]<box[2]&&box[1]<q[3]&&q[1]<box[3])) return;
+    taken.push(box); c.fillStyle=note; c.fillText(pl[lang], bx, by); });
 
   // custom planet (rides the curve)
   const cT=Math.pow(customA,1.5), cx=Xa(customA), cy=Yt(cT);
@@ -423,11 +458,13 @@ function drawKepler(){
   c.beginPath(); c.arc(cx,cy,8,0,2*Math.PI); c.fill(); c.shadowBlur=0;
   c.strokeStyle=canv; c.lineWidth=2; c.stroke();
   // value tags on axes
-  c.fillStyle=accent2; c.font='bold 14px sans-serif';
-  c.textAlign='center'; c.textBaseline='top';
-  c.fillText('a='+fmtNum(customA), cx, g.y0+g.h+7);
-  c.textAlign='right'; c.textBaseline='middle';
-  c.fillText('T='+fmtNum(cT), g.x0-8, cy);
+  c.font='bold '+g.F+'px sans-serif';
+  const plate=(txt,x,y,align)=>{ const w=c.measureText(txt).width;
+    const x0=align==='right'?x-w:x-w/2;
+    c.fillStyle=canv; c.globalAlpha=.85; c.fillRect(x0-3,y-2,w+6,g.F+5); c.globalAlpha=1;
+    c.fillStyle=accent2; c.textAlign=align; c.textBaseline='top'; c.fillText(txt,x,y); };
+  plate('a='+fmtNum(customA), cx, g.y0+g.h+7, 'center');
+  plate('T='+fmtNum(cT), g.x0+6, cy-g.F/2-1, 'left');
 }
 
 /* ===================== refresh ===================== */
@@ -477,24 +514,31 @@ function drawFirst(){
   c.lineWidth=2.4;
   c.strokeStyle=accent2; c.beginPath(); c.moveTo(G.F1x,G.Sy); c.lineTo(P[0],P[1]); c.stroke();   // to Sun (r1)
   c.strokeStyle=accent;  c.beginPath(); c.moveTo(G.F2x,G.Sy); c.lineTo(P[0],P[1]); c.stroke();   // to empty focus (r2)
-  c.font='bold 15px sans-serif'; c.textBaseline='bottom';
-  c.fillStyle=accent2; c.textAlign='center'; c.fillText('r₁',(G.F1x+P[0])/2+8,(G.Sy+P[1])/2);
-  c.fillStyle=accent;  c.fillText('r₂',(G.F2x+P[0])/2-8,(G.Sy+P[1])/2);
-  // centre
-  c.fillStyle=note; c.beginPath(); c.arc(G.cxc,G.cyc,3,0,2*Math.PI); c.fill();
-  c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k1center,G.cxc,G.cyc+7);
-  // empty focus
-  c.strokeStyle=accent; c.lineWidth=1.8; c.beginPath(); c.arc(G.F2x,G.Sy,6,0,2*Math.PI); c.stroke();
-  c.fillStyle=note; c.fillText(t.k1focus2,G.F2x,G.Sy+12);
-  // Sun at focus
-  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.F1x,G.Sy,11,0,2*Math.PI); c.fill(); c.shadowBlur=0;
-  c.fillStyle=text; c.font='14px sans-serif'; c.fillText(t.k2sun,G.F1x,G.Sy+13);
+  c.font='bold '+G.F+'px sans-serif'; c.textBaseline='bottom';
+  c.fillStyle=accent2; c.textAlign='center'; c.fillText('r₁',(G.F1x+P[0])/2+9,(G.Sy+P[1])/2);
+  c.fillStyle=accent;  c.fillText('r₂',(G.F2x+P[0])/2-9,(G.Sy+P[1])/2);
+  // centre — labelled ABOVE the major axis so it can never stack on the Sun and
+  // the empty focus, which all converge on the same point as e -> 0
+  c.fillStyle=note; c.beginPath(); c.arc(G.cxc,G.cyc,3*G.S,0,2*Math.PI); c.fill();
+  c.font=G.F+'px sans-serif'; c.textAlign='center';
+  const sunR=11*G.S, gap=6*G.S;
+  if(Math.abs(G.cxc-G.F1x)>sunR+4){                       // hidden under the Sun at e~0
+    c.textBaseline='bottom'; c.fillText(t.k1center,G.cxc,G.cyc-sunR-4); }
+  // Sun at focus (drawn before the empty-focus label so we can test against it)
+  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.F1x,G.Sy,sunR,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font=G.F+'px sans-serif'; c.textBaseline='top';
+  c.fillText(t.k2sun,G.F1x,G.Sy+sunR+3);
+  const sunW=c.measureText(t.k2sun).width;
+  // empty focus — ring always, label only when it has cleared the Sun's label
+  c.strokeStyle=accent; c.lineWidth=1.8; c.beginPath(); c.arc(G.F2x,G.Sy,gap,0,2*Math.PI); c.stroke();
+  c.fillStyle=note; c.font=G.F+'px sans-serif';
+  const f2W=c.measureText(t.k1focus2).width;
+  if(Math.abs(G.F2x-G.F1x) > (sunW+f2W)/2+8) c.fillText(t.k1focus2,G.F2x,G.Sy+sunR+3);
   // perihelion / aphelion
-  c.fillStyle=note; c.font='13px sans-serif'; c.textBaseline='middle';
-  c.textAlign='left';  c.fillText(t.k2peri,G.cxc+G.aPx+6,G.Sy);
-  c.textAlign='right'; c.fillText(t.k2apo, G.cxc-G.aPx-6,G.Sy);
+  c.fillStyle=note; c.font=G.F+'px sans-serif'; c.textBaseline='middle';
+  apsisLabels(c,G,t);
   // planet
-  c.fillStyle=accent2; c.beginPath(); c.arc(P[0],P[1],7,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke();
+  c.fillStyle=accent2; c.beginPath(); c.arc(P[0],P[1],7*G.S,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke();
 }
 function refresh1(){
   drawFirst();
@@ -520,13 +564,35 @@ let ecc2=0.6, M0=0.35, playing2=false;
 const F2=1/12;                                   // wedge time = 1/12 of the period
 function ellipseGeom(id,e){
   const cv=document.getElementById(id); const W=+cv.dataset.lw,H=+cv.dataset.lh;
-  const mx=84,my=54;
+  // proportional margins: the fixed my=54 left 41px of height on a phone, so the
+  // ellipse collapsed to a 146x41 blob inside a 316x149 canvas
+  const mx=Math.max(28,W*0.076), my=Math.max(20,H*0.104);
   let aPx=(W-2*mx)/2, bPx=aPx*Math.sqrt(1-e*e);
   if(bPx>(H-2*my)/2){ bPx=(H-2*my)/2; aPx=bPx/Math.sqrt(1-e*e); }
   const cPx=aPx*e, cxc=W/2, cyc=H/2;
-  return { W,H,aPx,bPx,cPx,cxc,cyc, F1x:cxc+cPx, F2x:cxc-cPx, Sy:cyc };
+  // S scales the fixed-px decorations (Sun disc, planet dot) with the canvas, so
+  // they cannot end up larger than the ellipse they sit on
+  return { W,H,aPx,bPx,cPx,cxc,cyc, F1x:cxc+cPx, F2x:cxc-cPx, Sy:cyc,
+           S:Math.max(0.60,Math.min(1,W/1100)), F:Math.max(15,Math.round(W/70)) };
 }
 function posPix(E,G){ return [G.cxc+G.aPx*Math.cos(E), G.cyc-G.bPx*Math.sin(E)]; }
+/* perihelion/aphelion sit outside the vertices when there is room and flip to the
+   inside when there isn't — on a phone the ellipse nearly fills the width, so the
+   outside labels ran off both edges */
+function apsisLabels(c,G,t){
+  const pw=c.measureText(t.k2peri).width, aw=c.measureText(t.k2apo).width;
+  // beside the vertex when the margin allows, otherwise centred just ABOVE it —
+  // never inward along the axis, which would drop the label onto the Sun
+  if(G.cxc+G.aPx+6+pw<=G.W-2){ c.textAlign='left'; c.textBaseline='middle';
+    c.fillText(t.k2peri,G.cxc+G.aPx+6,G.Sy); }
+  else { c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(t.k2peri,Math.min(G.cxc+G.aPx,G.W-pw/2-3),G.Sy-9); }
+  if(G.cxc-G.aPx-6-aw>=2){ c.textAlign='right'; c.textBaseline='middle';
+    c.fillText(t.k2apo,G.cxc-G.aPx-6,G.Sy); }
+  else { c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(t.k2apo,Math.max(G.cxc-G.aPx,aw/2+3),G.Sy-9); }
+  c.textBaseline='middle';
+}
 function wedgeData(mStart,G){
   const N=30, pts=[[G.F1x,G.Sy]]; let len=0, prev=null;
   for(let i=0;i<=N;i++){ const m=mStart+(i/N)*2*Math.PI*F2; const px=posPix(solveE(m,ecc2),G); pts.push(px);
@@ -542,9 +608,8 @@ function drawAreas(){
   c.strokeStyle=note; c.lineWidth=1.8; c.beginPath(); c.ellipse(G.cxc,G.cyc,G.aPx,G.bPx,0,0,2*Math.PI); c.stroke();
   // apsides line + labels
   const t=T_[lang];
-  c.fillStyle=note; c.font='13px sans-serif'; c.textBaseline='middle';
-  c.textAlign='left';  c.fillText(t.k2peri, G.cxc+G.aPx+6, G.cyc);
-  c.textAlign='right'; c.fillText(t.k2apo,  G.cxc-G.aPx-6, G.cyc);
+  c.fillStyle=note; c.font=G.F+'px sans-serif'; c.textBaseline='middle';
+  apsisLabels(c,G,t);
   // wedges
   const w1=wedgeData(M0,G), w2=wedgeData(M0+Math.PI,G);
   const fill=(w,col)=>{ c.fillStyle=col; c.beginPath(); w.pts.forEach((p,i)=> i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill();
@@ -552,11 +617,11 @@ function drawAreas(){
   fill(w1,'rgba(255,174,94,.45)');     // orange wedge (planet 1)
   fill(w2,'rgba(84,168,255,.42)');     // blue wedge (planet 2)
   // Sun at focus
-  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.F1x,G.Sy,11,0,2*Math.PI); c.fill(); c.shadowBlur=0;
-  c.fillStyle=text; c.font='14px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k2sun,G.F1x,G.Sy+14);
+  c.fillStyle='#ffce54'; c.shadowColor='#ffce54'; c.shadowBlur=18; c.beginPath(); c.arc(G.F1x,G.Sy,11*G.S,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  c.fillStyle=text; c.font=G.F+'px sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText(t.k2sun,G.F1x,G.Sy+11*G.S+3);
   // planet dots at wedge starts
   const p1=posPix(solveE(M0,ecc2),G), p2=posPix(solveE(M0+Math.PI,ecc2),G);
-  const dot=(p,col)=>{ c.fillStyle=col; c.beginPath(); c.arc(p[0],p[1],7,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke(); };
+  const dot=(p,col)=>{ c.fillStyle=col; c.beginPath(); c.arc(p[0],p[1],7*G.S,0,2*Math.PI); c.fill(); c.strokeStyle=canv; c.lineWidth=2; c.stroke(); };
   dot(p1,'#ffae5e'); dot(p2,'#54a8ff');
   return { len1:w1.len, len2:w2.len };
 }
@@ -592,22 +657,19 @@ function loop2(ts){
 function jumpTo(n){
   const d=document.getElementById('law'+n); d.open=true;
   /* re-fit in case the panel was reopened at a new width (adaptive logical size) */
-  fitCanvasDPR(document.getElementById(n===1?'firstCanvas':n===2?'areaCanvas':'kCanvas'));
+  fitAll();
   if(n===1) refresh1(); else if(n===2) refresh2(); else refresh();
   d.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 /* ===================== init ===================== */
 function init(){
-  ['firstCanvas','areaCanvas','kCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  fitAll();
   initDrag1(); initDrag2(); initDrag();
   applyLang('he');
   requestAnimationFrame(loop2);
 }
-window.addEventListener('resize', ()=>{
-  ['firstCanvas','areaCanvas','kCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  refresh1(); refresh2(); refresh();
-});
+window.addEventListener('resize', ()=>{ fitAll(); refresh1(); refresh2(); refresh(); });
 init();
 </script>
 </body>
