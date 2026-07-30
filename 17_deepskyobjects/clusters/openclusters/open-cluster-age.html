@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a2521a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
   }
@@ -283,6 +283,7 @@ function applyLang(l){
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  document.title=t.title;
   buildPresets();
   redraw();
 }
@@ -398,7 +399,7 @@ function drawHR(){
   }
   c.restore();
   // grid + magnitude ticks
-  c.strokeStyle=cssVar('--grid'); c.lineWidth=1; c.font='13px Arial'; c.textBaseline='middle';
+  c.strokeStyle=cssVar('--grid'); c.lineWidth=1; c.font='15px Arial'; c.textBaseline='middle';
   c.fillStyle=cssVar('--note'); c.textAlign='right';
   for(let Mv=-8;Mv<=12;Mv+=2){ const y=hrY(H,Mv); c.globalAlpha=0.5;
     c.beginPath(); c.moveTo(ml,y); c.lineTo(ml+pw,y); c.stroke(); c.globalAlpha=1;
@@ -410,7 +411,7 @@ function drawHR(){
     c.strokeStyle=cssVar('--grid'); c.beginPath(); c.moveTo(x,mt); c.lineTo(x,mt+ph); c.stroke();
     c.globalAlpha=1; c.fillStyle=rgbStr(plotRGB(tempToRGB(Tk))); c.font='bold 15px Arial';
     c.fillText(sp, x, mt+ph+6);
-    c.fillStyle=cssVar('--note'); c.font='12px Arial';
+    c.fillStyle=cssVar('--note'); c.font='15px Arial';
     c.fillText((Tk>=10000?(Tk/1000)+'k':Tk), x, mt+ph+26); }
   // axis labels
   c.fillStyle=cssVar('--text'); c.font='15px Arial';
@@ -418,7 +419,7 @@ function drawHR(){
   c.save(); c.translate(16, mt+ph/2); c.rotate(-Math.PI/2);
   c.fillText(t.axM, 0, 0); c.restore();
   // hot/cool hints
-  c.font='13px Arial'; c.fillStyle=cssVar('--accent');
+  c.font='15px Arial'; c.fillStyle=cssVar('--accent');
   c.textAlign='left';  c.fillText('◄ '+t.cHot,  ml+4, mt+6);
   c.textAlign='right'; c.fillStyle=cssVar('--accent2'); c.fillText(t.cCool+' ►', ml+pw-4, mt+6);
 
@@ -450,7 +451,7 @@ function drawHR(){
   // Sun reference
   const sx=hrX(W,5778), sy=hrY(H,4.83);
   c.strokeStyle=cssVar('--note'); c.lineWidth=1.4; c.beginPath(); c.arc(sx,sy,5,0,7); c.stroke();
-  c.fillStyle=cssVar('--note'); c.font='13px Arial'; c.textAlign='left'; c.textBaseline='middle';
+  c.fillStyle=cssVar('--note'); c.font='15px Arial'; c.textAlign='left'; c.textBaseline='middle';
   c.fillText(t.cSun, sx+9, sy);
 
   // turnoff marker
@@ -463,7 +464,7 @@ function drawHR(){
   c.textAlign='center'; c.textBaseline='bottom'; c.fillText('▼ '+t.cTurn, tx, mt+13);
 
   // region labels
-  c.fillStyle=cssVar('--note'); c.font='14px Arial'; c.textAlign='center';
+  c.fillStyle=cssVar('--note'); c.font='15px Arial'; c.textAlign='center';
   c.textBaseline='middle'; c.globalAlpha=0.85;
   c.fillText(t.cMS,     hrX(W,5000), hrY(H,8.5));
   c.fillText(t.cGiants, hrX(W,4000), hrY(H,-2.5));
