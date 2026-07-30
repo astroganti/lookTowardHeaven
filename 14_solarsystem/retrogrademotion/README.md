@@ -82,3 +82,13 @@ Physics (circular, coplanar model — exact for the elongation/rate story):
 - Mercury: a = 0.387 AU, T = 87.97 d → max elongation ≈ 22.8°, synodic ≈ 116 d, retrograde arc ≈ 23 d, stationary at elongation ≈ ±18°
 - Venus:   a = 0.723 AU, T = 224.70 d → max elongation ≈ 46.3°, synodic ≈ 584 d, retrograde arc ≈ 42 d, stationary at elongation ≈ ±29°
 - A small ecliptic-latitude term (from each planet's real inclination) is added **only** to open the sky-strip loop for legibility; real Mercury eccentricity varies max elongation from ~18° to ~28°.
+
+- The canvases are capped at their design width and so need `margin-inline:auto`
+  — an RTL block otherwise leaves all the slack on one side (280px beside the
+  synodic timeline at desktop width).
+- `--sun-c` and `--pro-c` are readout text **and** canvas ink, so they have to
+  clear 4.5:1 against the light card background, not just read well on the
+  canvas. They measured 2.7:1 and 3.31:1 before the July 2026 audit.
+- The 900×210 timeline looks like it should need `refitTall` on a phone. It
+  doesn't — checked at 360px (334×78) it stays legible, because it is a single
+  row of bar plus labels rather than a stacked chart.

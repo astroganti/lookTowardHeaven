@@ -45,3 +45,28 @@ before Antares A, grazes at series edges, parallax limiting each event to part o
 Earth, and the same 18.61-yr cycle driving major lunar standstills.
 
 Dark + light (print) themes, adaptive `fitCanvasDPR`, mobile-ready, touch scrubbing.
+
+## Things worth knowing before editing
+
+- **Scan for series windows over a WIDER span than you draw.** `findWindows` once
+  scanned only the displayed 2008–2048, so any series already running at the start
+  was cut in half and the table under-reported it while the explainer beside it
+  quoted the true figure — Antares 2.1 yr/~28 events in the table vs "5 years" in
+  the prose. It now scans 1985–2065 (`SCAN0`/`SCAN1`) and reports the longest
+  window; the chart and gantt clip their shading back to `YR0..YR1`.
+- **Verified against published observation**: Antares 2023.6–2028.7 / 68 events,
+  Aldebaran 2015.0–2018.6 then 2033.7–2037.2, Spica 2024.3–2025.9 / 21, Regulus
+  2016.9–2018.3 and 2025.7–2027.1, Pleiades 2023.7–2029.6. The one-long-vs-two-short
+  rule (`|β| < INC − REACH`) is correct for all five.
+- **All three charts need `refitTall` on a phone.** At 2.4–3.1:1 they leave only
+  107–139px of height at 360px: the gantt got a 9.8px row pitch under a 15px font
+  (all six star names overprinting) and the chart's plot fell to 46px. Year ticks
+  also need thinning to every 10 years once the plot narrows, and the gantt's name
+  gutter needs 34% of the width, not 19% (names measure ~108px).
+- **Signed degrees need LTR isolates.** Without them the RTL run pulls the minus to
+  the right of its digits and "−4.6°" reads "4.6-". Use `degLTR` / `degInt`; the
+  explainer prose already did this by hand with LRM.
+- `colL` values are chart ink **and** the bold star names in the status box and
+  table, so they have to clear 4.5:1 as text — which is why they are much darker
+  than the dark-theme `col` values. The in-bar occultation count flips with the
+  theme for the same reason.

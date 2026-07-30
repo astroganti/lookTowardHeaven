@@ -47,3 +47,25 @@ Gallery photos downloaded from Wikimedia Commons — all **CC0 or public domain*
 | `analemmatic-bexhill.jpg` | Analemmatic "human" sundial, Bexhill-on-Sea | Poliphilo | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Bexhill_sundial,_June_2021.jpg) |
 
 Images resized to 800 px width for the web.
+
+## Things worth knowing before editing
+
+- **The time slider is apparent SOLAR time, not clock time.** `setNow()` used to
+  copy the browser clock straight into it, which skipped the very corrections the
+  explainer tells the reader to apply — 66 minutes off on a UTC+3 daylight-saving
+  zone. It now undoes DST and applies the equation of time. The remaining
+  longitude-within-timezone term (up to ±30 min) is genuinely unrecoverable here:
+  the page asks for latitude only.
+- **The analemmatic construction is exact, and worth re-checking after any change.**
+  Hour points at `(a·sinH, a·sinφ·cosH)` with the gnomon at `(0, a·cosφ·tanδ)` put
+  the shadow exactly along the anti-solar azimuth: measured to **0.000000°** over
+  163 samples (lat 26.9–60°, δ ±23.44°, H ±75°). Semi-minor axis = `a·sinφ`, date
+  scale half-extent = `a·cosφ·tan(23.44°)`.
+- **The vertical dial's shade test is right.** A south wall at latitude 32 is lit
+  09:00–15:00 solar at the summer solstice, 06:15–17:45 at the equinox, 07:15–16:45
+  at the winter solstice. If you touch `Math.abs(S.azS) < 90`, re-check those.
+- The canvas is capped at its 760px design width inside a full-width `.cw` that
+  carries the dial background, so it needs `margin-inline:auto` — without it an RTL
+  block dumps all 360px of slack on one side as a bare cream slab.
+- `T.playBtn` / `T.pauseBtn` are named for what they hold; they used to be `play`
+  and `pause` holding each other's captions.

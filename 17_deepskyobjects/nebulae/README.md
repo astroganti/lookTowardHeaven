@@ -32,3 +32,23 @@ fixed distance before dispersing (gives a gradual, realistic cavity-and-shell ra
 an all-at-once cliff). Emphasises that these are always young **open** clusters — never
 gas-free globulars. Cross-links to `../clusters/openclusters/open-cluster-age.html`.
 Dark + light (print) themes, adaptive `fitCanvasDPR`, mobile-ready.
+
+## Things worth knowing before editing
+
+- **Only redraw while the model moves.** The rAF loop used to call `frame()`
+  unconditionally, so a paused page repainted 60×/s — each frame ~230 gas blobs
+  (1–2 radial gradients apiece) plus the stars, with nothing changing. Every other
+  entry point (`onTime` / `onParam` / `jumpToStage` / `resetTime` / `applyLang`)
+  already calls `frame()`, so the loop only needs to while `playing`.
+- **The gas bar's fill is pinned with a PHYSICAL `right:0`, so its marker must be
+  physical too.** It was `border-inline-start`, which in RTL put the accent line on
+  the bar's outer edge instead of on the fill boundary — correct in English, wrong
+  in Hebrew.
+- `draw()` scales the whole scene with `ctx.scale(sx,sy)`, so there is no
+  design-pixel hazard here — geometry can stay in the 760×520 design frame.
+- **The gallery→stage mapping is exact and worth preserving**: the four cards land
+  at 100% / 62.2% / 30.4% / 0% gas remaining, i.e. stages 0/1/2/3, and the stage
+  sequence over 0–8 Myr is monotonic. `jumpToStage` resets the three parameter
+  sliders first so the preset times land where they should.
+- The readout reports ~58 stars while the prose says "hundreds at once" — the
+  population is deliberately thinned for legibility, not a bug.

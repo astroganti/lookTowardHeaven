@@ -15,3 +15,15 @@ An interactive simulation: through the year the Sun travels through **13 constel
 **Model:** Sun position from the standard low-precision solar formula (~0.01°); IAU boundary crossings of the ecliptic (J2000), shifted at the precession rate (50.29″/yr) for other epochs; boundary-crossing dates found by bisection. Hebrew constellation names from `../constellations-heb.csv`.
 
 Bilingual (Hebrew/English), dark/light themes, mobile-friendly, works from `file://`.
+
+## Things worth knowing before editing
+
+- The canvases are capped at their design width, so they need `margin-inline:auto`:
+  an RTL block otherwise puts the whole surplus on one side.
+- The year strip uses the **CSS-pinned-height** variant of `fitCanvasDPR` (its CSS
+  fixes `height:250px`, so the logical height is re-derived from `clientHeight`
+  rather than the design aspect). A sweep that compares the border-box ratio to the
+  backing-store ratio will flag it as an "aspect mismatch" — that is the 1px border
+  on each side, not distortion.
+- The active preset button needs `--btn-on-txt`: `--btn-txt` on `--accent` measures
+  2.21:1 in **dark** mode.
