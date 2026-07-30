@@ -33,7 +33,7 @@
   .starbtns { display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0; }
   .starbtns button { display:flex; align-items:center; gap:.45rem; }
   .sdot { width:14px; height:14px; border-radius:50%; display:inline-block; box-shadow:0 0 6px currentColor; }
-  .badge { font-size:.95rem; padding:.05rem .5rem; border-radius:8px; background:#2e7d32; color:#fff; }
+  .badge { font-size:1.05rem; padding:.05rem .5rem; border-radius:8px; background:#2e7d32; color:#fff; }
   body:not(.dark) .badge { background:#2e7d32; }
   .panel { background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:12px; padding:.9rem 1rem; margin:.8rem 0; }
   .cw { width:100%; }
@@ -46,7 +46,7 @@
   .readout { font-size:1.15rem; }
   .readout b { color:var(--accent); }
   .status { font-size:1.2rem; padding:.5rem .8rem; border-radius:10px; border:1px solid var(--sec-bdr); background:var(--sec-bg); }
-  .status .act { color:#4caf50; font-weight:bold; }
+  .status .act { color:#2f8a33; font-weight:bold; }
   .status .nxt { color:var(--note); }
   table { border-collapse:collapse; width:100%; font-size:1.08rem; }
   th, td { border:1px solid var(--sec-bdr); padding:.4rem .55rem; text-align:center; }
@@ -141,13 +141,13 @@ const SCAN0 = 1985, SCAN1 = 2065;                  // window scan runs wider, so
                                                    // straddling YR0/YR1 is measured in full
 
 const STARS = [   // col = dark-theme colour, colL = light-theme (print) colour
-  { id:'antares',  lam:249.76, beta:-4.57, col:'#ff6a55', colL:'#d84a35', mag:'1.0' },
-  { id:'spica',    lam:203.84, beta:-2.06, col:'#a8c4ff', colL:'#4f74c9', mag:'1.0' },
-  { id:'regulus',  lam:149.83, beta:+0.46, col:'#dfe9ff', colL:'#6c88bd', mag:'1.4' },
-  { id:'aldebaran',lam: 69.79, beta:-5.47, col:'#ffab66', colL:'#d9822b', mag:'0.9' },
-  { id:'pleiades', lam: 60.02, beta:+4.05, col:'#8fd8ff', colL:'#2f95c9', mag:'—'   },
+  { id:'antares',  lam:249.76, beta:-4.57, col:'#ff6a55', colL:'#a8301c', mag:'1.0' },
+  { id:'spica',    lam:203.84, beta:-2.06, col:'#a8c4ff', colL:'#3b5aa8', mag:'1.0' },
+  { id:'regulus',  lam:149.83, beta:+0.46, col:'#dfe9ff', colL:'#4a6491', mag:'1.4' },
+  { id:'aldebaran',lam: 69.79, beta:-5.47, col:'#ffab66', colL:'#9c5c10', mag:'0.9' },
+  { id:'pleiades', lam: 60.02, beta:+4.05, col:'#8fd8ff', colL:'#1f6b93', mag:'—'   },
 ];
-const POLLUX = { id:'pollux', lam:113.22, beta:+6.68, col:'#9aa0a8' };
+const POLLUX = { id:'pollux', lam:113.22, beta:+6.68, col:'#9aa0a8', colL:'#5c626a' };
 const eCol = s => document.body.classList.contains('dark') ? s.col : (s.colL || s.col);
 /* a signed degree value is a single LTR token: without the isolate the RTL run pulled the
    minus to the right of the digits and "-4.6°" read as "4.6-" */
@@ -375,7 +375,7 @@ function drawBand() {
 
   // Pollux (never)
   ctx.beginPath(); ctx.arc(xOf(POLLUX.lam), yOf(POLLUX.beta), 5, 0, 7);
-  ctx.fillStyle = POLLUX.col; ctx.fill();
+  ctx.fillStyle = eCol(POLLUX); ctx.fill();
   ctx.font = fs + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = cssVar('--note');
   ctx.fillText(SN.pollux[currentLang] + ' +6.7° ✕', xOf(POLLUX.lam), yOf(POLLUX.beta) - fs*0.8);
 
@@ -556,7 +556,7 @@ function drawGantt() {
   GANTT_ROWS.forEach((id, i) => {
     const yC = MT + rh*(i + 0.5);
     const st = STARS.find(x => x.id === id);
-    const col = st ? eCol(st) : POLLUX.col;
+    const col = st ? eCol(st) : eCol(POLLUX);
     ctx.textAlign = he ? 'left' : 'right';
     const lx = he ? W - MR + 8 : ML - 8;
     ctx.fillStyle = (st && STARS[selIdx].id === id) ? cssVar('--accent') : cssVar('--text');
@@ -577,7 +577,8 @@ function drawGantt() {
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.roundRect(x0, yC - rh*0.28, Math.max(3, x1-x0), rh*0.56, 5); ctx.fill();
       if (x1 - x0 > fs*3.2) {
-        ctx.fillStyle = '#10151f'; ctx.font = 'bold ' + fs + 'px sans-serif'; ctx.textAlign = 'center';
+        // bars are light in dark mode and dark in light mode, so the in-bar count flips too
+        ctx.fillStyle = dark ? '#10151f' : '#ffffff'; ctx.font = 'bold ' + fs + 'px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(winEvents(w) + '×', (x0+x1)/2, yC);
       }
     });
@@ -631,7 +632,7 @@ function buildTable() {
       '<td>' + (cur ? Math.floor(cur.a) + '–' + Math.floor(cur.b) : '—') + '</td>' +
       '<td>' + (nx ? Math.floor(nx.a) + '–' + Math.floor(nx.b) : '—') + '</td></tr>';
   });
-  h += '<tr><td><b style="color:' + POLLUX.col + '">' + SN.pollux[currentLang] + '</b></td>' +
+  h += '<tr><td><b style="color:' + eCol(POLLUX) + '">' + SN.pollux[currentLang] + '</b></td>' +
     '<td>' + (currentLang==='he' ? CONST_HE.pollux : CONST_EN.pollux) + '</td>' +
     '<td>' + degLTR(POLLUX.beta) + '</td><td colspan="5">' + t.neverTbl + '</td></tr>';
   byId('dataTable').innerHTML = h;
