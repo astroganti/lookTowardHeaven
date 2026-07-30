@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a2521a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
   }
@@ -207,6 +207,7 @@ function applyLang(l){
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  document.title=t.title;
   updateRevealBtn(); redraw();
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
@@ -278,7 +279,7 @@ function drawSky(){
   const X=l=>{ let lc=((l+180)%360)-180; return x0 + w*(0.5 - lc/360); };   // l=0 centre, l increases left
   const Y=b=> y0 + h*(0.5 - b/180);
   // grid
-  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='12px sans-serif';
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='15px sans-serif';
   for(let l=-180;l<=180;l+=60){ const x=X(l); c.beginPath(); c.moveTo(x,y0); c.lineTo(x,y0+h); c.stroke();
     c.textAlign='center'; c.textBaseline='top'; c.fillText((((l)%360)+360)%360+'°', x, y0+h+5); }
   for(let b=-60;b<=60;b+=30){ const y=Y(b); c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
@@ -320,7 +321,7 @@ function drawTop(){
   const wand=document.getElementById('wandChk').checked;
   const sunPx=[SX(0),SY(0)];
   // galactocentric range rings (centred on the cluster centre)
-  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='11px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
   for(let r=5;r<=25;r+=5){ c.beginPath(); c.arc(cxC,cyC,r*kpc,0,2*Math.PI); c.stroke(); if(r%10===0) c.fillText(r+' kpc',cxC,cyC-r*kpc+13); }
   // density glow — overlapping clusters near the centre light up (additive)
   c.globalCompositeOperation='lighter';
