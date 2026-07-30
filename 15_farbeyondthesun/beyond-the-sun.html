@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a2521a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
   }
@@ -152,9 +152,8 @@
 /* ===================== constants ===================== */
 const C_KMS=299792.458, AU_KM=149597870.7, LY_KM=9.4607304725808e12;
 const LT_PER_AU=499.005;            // light-seconds per AU
-const SUN_DIAM_KM=1391400, EARTH_DIAM_KM=12742, PROX_DIAM_KM=214000, MOON_DIST_KM=384400;
-const PROX_AU=268553, PROX_LY=4.2465, PROX_PC=1.3020;
-const PC_LY=3.2615638;
+const SUN_DIAM_KM=1391400, EARTH_DIAM_KM=12742, PROX_DIAM_KM=214000;
+const PROX_AU=268553;   // = 4.2465 ly, the page's own light-travel figure
 const YEAR_S=31557600;
 
 let lang='he', mode=1;
@@ -179,13 +178,6 @@ const T_ = {
     m2cols:['עצם','גודל אמיתי','במודל'],
     m2rows:{ sun:'השמש (קוטר)', earthSize:'כדור הארץ (קוטר)', earthDist:'מרחק כדור הארץ',
              neptune:'מרחק נפטון', voyager:'מרחק וויאג׳ר 1', proxSize:'פרוקסימה (קוטר)', proxDist:'מרחק פרוקסימה' },
-    // mode 3
-    m3play:'⏸️ עצירת מסלול', m3playOff:'▶️ הפעלת מסלול',
-    m3distLbl:'מרחק הכוכב:',
-    m3presets:[['פרוקסימה 1.30 פס״ק',130],['כוכב בארנרד 1.83',183],['סיריוס 2.64',264],['וגה 7.68',768]],
-    m3hlTpl:'מרחק <b>{pc} פארסק</b> (={ly} שנות אור) ⟵ היסט שנתי של <b>{p}″</b> (שניות קשת). פארסק אחד = המרחק שבו ההיסט הוא 1″.',
-    m3cap:'<b>היסט שנתי (פרלקסה)</b>: ככל שכדור הארץ מקיף את השמש, כוכב קרוב נראה «נע» על רקע הכוכבים הרחוקים. ככל שהכוכב רחוק יותר — ההיסט קטן יותר. הגאומטריה כאן מוגזמת מאוד; אפילו לכוכב הקרוב ביותר ההיסט קטן מ־1″.',
-    skyView:'מראה בשמיים', baseline:'בסיס = 2 יחב״א',
     // explain
     exH:'הרחק מעבר לשמש',
     exP1:'<span class="k">האור</span> חוצה את מערכת השמש בשעות ספורות (8 דקות עד כדור הארץ, ~4 שעות עד נפטון) — אך נדרשות לו <span class="k">4.24 שנים</span> להגיע אל פרוקסימה קנטאורי, הכוכב הקרוב ביותר. החלל הבין־כוכבי ריק ועצום בהשוואה למערכת השמש.',
@@ -210,12 +202,6 @@ const T_ = {
     m2cols:['Object','Real size','In the model'],
     m2rows:{ sun:'Sun (diameter)', earthSize:'Earth (diameter)', earthDist:'Earth distance',
              neptune:'Neptune distance', voyager:'Voyager 1 distance', proxSize:'Proxima (diameter)', proxDist:'Proxima distance' },
-    m3play:'⏸️ Stop orbit', m3playOff:'▶️ Start orbit',
-    m3distLbl:'Star distance:',
-    m3presets:[['Proxima 1.30 pc',130],['Barnard’s 1.83',183],['Sirius 2.64',264],['Vega 7.68',768]],
-    m3hlTpl:'Distance <b>{pc} parsec</b> (={ly} light-years) ⟵ annual parallax of <b>{p}″</b> (arcseconds). One parsec = the distance at which the parallax is 1″.',
-    m3cap:'<b>Annual parallax</b>: as Earth orbits the Sun, a nearby star appears to “shift” against the distant background. The farther the star, the smaller the shift. The geometry here is hugely exaggerated; even the nearest star shifts by less than 1″.',
-    skyView:'Sky view', baseline:'baseline = 2 AU',
     exH:'Far beyond the Sun',
     exP1:'<span class="k">Light</span> crosses the solar system in mere hours (8 minutes to Earth, ~4 hours to Neptune) — yet it needs <span class="k">4.24 years</span> to reach Proxima Centauri, the nearest star. Interstellar space is vast and empty compared with the solar system.',
     exP2:'To describe such distances we use the <span class="k">light-year</span> — the distance light travels in one year (≈9.46 trillion km). Proxima lies 4.24 light-years away. The scale model lets you feel how empty and vast the space between the stars really is.',
@@ -244,6 +230,7 @@ function applyLang(l){
   document.getElementById('attrText').textContent=t.attr;
   document.getElementById('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  document.title=t.title;
   updatePlay1Btn();
   buildPresets(); refreshAll();
 }
@@ -323,6 +310,7 @@ function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).t
 function P(){ return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--accent2'),
   grid:cssVar('--grid'), note:cssVar('--note'), canv:cssVar('--canv-bg') }; }
 function starfield(c,x0,y0,w,h,n,seed){
+  if(!document.body.classList.contains('dark')) return;   // invisible on white paper
   let s=seed||1; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
   c.save(); for(let i=0;i<n;i++){ const x=x0+rnd()*w, y=y0+rnd()*h, r=rnd()*1.1+.2;
     c.globalAlpha=.3+rnd()*.5; c.fillStyle='#cdd8ee'; c.beginPath(); c.arc(x,y,r,0,2*Math.PI); c.fill(); }
@@ -421,8 +409,9 @@ function drawJourney(){
     c.fillText(m[lang], cxL, row===0?yLog-10:yLog+F+6);
   });
   // photon on log track
-  const xs=x0+sAt(dAt(s1))*w;
+  const xs=x0+sAt(dAt(s1))*w, dark=document.body.classList.contains('dark');
   c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=14; c.beginPath(); c.arc(xs,yLog,6,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  if(!dark){ c.strokeStyle=p.accent2; c.lineWidth=2; c.stroke(); }   // 1.2:1 on paper alone
   // axis label
   c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
   c.fillText((lang==='he'?'ציר לוגריתמי':'logarithmic axis'), x0, yAxisCap);
