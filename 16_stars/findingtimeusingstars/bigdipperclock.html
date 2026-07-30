@@ -7,13 +7,13 @@
 <meta name="description" content="סימולציה אינטראקטיבית: מדידת זמן בעזרת העגלה הגדולה וקאסיופיאה המסתובבות סביב פולאריס.">
 <style>
 :root{
-  --bg:#eef2f7; --text:#2c3e50; --heading:#b8860b; --note:#5b6b7d; --desc:#5b6b7d;
-  --panel:#ffffff; --panel-bdr:#d7dee6; --accent:#0a7ea4; --gold:#b8860b;
+  --bg:#eef2f7; --text:#2c3e50; --heading:#8a6508; --note:#5b6b7d; --desc:#5b6b7d;
+  --panel:#ffffff; --panel-bdr:#d7dee6; --accent:#07677f; --gold:#7a5a07;
   --input-bg:#ffffff; --input-bdr:#c2ccd6;
   --btn:#2c5282; --btn-hover:#2b6cb0; --btn-txt:#ffffff; --btn-pri:#0ea5e9; --btn-pri-hover:#0284c7;
   --canv-bg:#f3f6fb; --canv-bg2:#e3ebf4;
   --horizon:#5d6d80; --star-above:#1a2030; --star-below:#5d646e;
-  --bigdipper:#b8860b; --cassiopeia:#0a7ea4; --polaris:#c1121f; --cardinal:#6b7280;
+  --bigdipper:#8a6508; --cassiopeia:#07677f; --polaris:#a50f1a; --cardinal:#4b5563;
 }
 body.dark{
   --bg:#0a0e27; --text:#e0e0e0; --heading:#ffd60a; --note:#8b95a5; --desc:#9aa3b0;
@@ -84,7 +84,7 @@ input[type="checkbox"]{width:20px;height:20px;cursor:pointer;accent-color:var(--
 .slider-header label{margin:0;}
 .speed-value{color:var(--gold);font-weight:600;font-size:1.05rem;font-variant-numeric:tabular-nums;}
 input[type="range"]{width:100%;min-width:0;height:6px;background:var(--input-bg);border-radius:3px;outline:none;cursor:pointer;accent-color:var(--accent);}
-.slider-ticks{display:flex;justify-content:space-between;font-size:1.0rem;color:var(--note);margin-top:5px;}
+.slider-ticks{display:flex;justify-content:space-between;font-size:1.05rem;color:var(--note);margin-top:5px;}
 .tip{font-size:1.05rem;color:var(--note);margin-top:10px;line-height:1.5;}
 
 .info-display{background:var(--input-bg);border:1px solid var(--input-bdr);border-radius:6px;padding:12px;margin-bottom:15px;}
@@ -104,7 +104,7 @@ input[type="range"]{width:100%;min-width:0;height:6px;background:var(--input-bg)
 .legend-color.polaris{background:var(--polaris);width:14px;height:14px;border-radius:50%;}
 .legend-text{color:var(--text);font-size:1.05rem;}
 
-footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--panel-bdr);color:var(--note);font-size:0.96rem;line-height:1.7;}
+footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--panel-bdr);color:var(--note);font-size:1.02rem;line-height:1.7;}
 footer a{color:var(--accent);text-decoration:none;}
 footer a:hover{text-decoration:underline;}
 .foot-attr{margin-top:12px;}
@@ -487,7 +487,7 @@ function init(){
   state.location=getDefaultLocation();
   updateTimeInputs(state.currentTime);
   anim.setUpdateCallback(onAnimationUpdate);
-  speedDisplay.textContent=CONFIG.ANIMATION_SPEEDS[CONFIG.DEFAULT_SPEED_INDEX]+'x';
+  // (speedCaption needs L, which applyLang sets a few lines below)
   setupEventListeners();
   applyLang('he');                 // sets all strings + location name + draws
   updateVisualization();
@@ -563,9 +563,13 @@ function onToggleChange(e){
 }
 function onPlayPauseClick(){ anim.toggle(); updatePlayPauseButton(); }
 function updatePlayPauseButton(){ playPauseButton.textContent=anim.isAnimating()?L.pause:L.play; }
+// the label says "time for a full day rotation" and the ticks are durations, so show a
+// duration here too rather than the raw time multiplier
+function speedCaption(s){ const sec=Math.round(86400/s);
+  return sec>=60 ? (sec/60)+' '+L.uMin : sec+' '+L.uSec; }
 function onSpeedChange(){
   const s=CONFIG.ANIMATION_SPEEDS[parseInt(speedSlider.value)];
-  anim.setSpeed(s); speedDisplay.textContent=s+'x';
+  anim.setSpeed(s); speedDisplay.textContent=speedCaption(s);
 }
 function onResetClick(){
   anim.reset(); state.currentTime=anim.getTime(); state.baseTime=new Date(state.currentTime);
@@ -609,6 +613,8 @@ function onCanvasUp(){
 const T={
 he:{ dir:'rtl', lang:'he',
   ttl:'⭐ שעון העגלה הגדולה', sub:'מציאת הזמן בעזרת הכוכבים',
+  docTitle:'שעון העגלה הגדולה — מציאת הזמן בעזרת הכוכבים',
+  metaDesc:'סימולציה אינטראקטיבית: מדידת זמן בעזרת העגלה הגדולה וקאסיופיאה המסתובבות סביב פולאריס.',
   desc:'לפני שהומצאו השעונים המכניים, נווטים קדמונים השתמשו בקבוצות הכוכבים הקרובות לקוטב כשעון שמיימי. העגלה הגדולה (חלק מהדובה הגדולה) וקאסיופיאה מקיפות את פולאריס (כוכב הצפון) פעם בכל 23 שעות ו-56 דקות — יממה כוכבית אחת. הסימולציה מראה כיצד הן נעות בכיפת השמיים, ומאפשרת להבין את שיטת מדידת הזמן העתיקה.',
   theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך', langBtn:'🌐 English',
   h3time:'תאריך ושעה', date:'תאריך', time:'שעה', lst:'זמן כוכבי מקומי:',
@@ -617,6 +623,7 @@ he:{ dir:'rtl', lang:'he',
   gpsGetting:'מאתר מיקום…', curLoc:'מיקום נוכחי:',
   h3anim:'הנפשה', play:'נגן', pause:'השהה', reset:'אפס',
   speed:'מהירות (זמן לסיבוב יממה מלא)', tick0:'2 דק׳', tick1:'1 דק׳', tick2:'30 שנ׳', tick3:'15 שנ׳',
+  uMin:'דק׳', uSec:'שנ׳',
   stepBack:'← 30 דק׳ עם השעון', stepFwd:'נגד השעון 30 דק׳ →',
   tipLbl:'טיפ:', tip:'גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.',
   h3disp:'אפשרויות תצוגה', bd:'הצג את העגלה הגדולה', cas:'הצג את קאסיופיאה', below:'הצג כוכבים מתחת לאופק',
@@ -632,6 +639,8 @@ he:{ dir:'rtl', lang:'he',
 },
 en:{ dir:'ltr', lang:'en',
   ttl:'⭐ Big Dipper Clock', sub:'Finding Time Using the Stars',
+  docTitle:'Big Dipper Clock — Finding Time Using the Stars',
+  metaDesc:'Interactive simulation: telling the time from the Big Dipper and Cassiopeia circling Polaris.',
   desc:'Before mechanical clocks, ancient navigators used the circumpolar constellations as a celestial clock. The Big Dipper (part of Ursa Major) and Cassiopeia rotate around Polaris (the North Star) once every 23 hours 56 minutes — one sidereal day. This simulation shows how they move across the sky, helping you understand this ancient timekeeping method.',
   theme:'☀️ Light mode', themeD:'🌙 Dark mode', langBtn:'🌐 עברית',
   h3time:'Time & Date', date:'Date', time:'Time', lst:'Local Sidereal Time:',
@@ -640,6 +649,7 @@ en:{ dir:'ltr', lang:'en',
   gpsGetting:'Getting location…', curLoc:'Current Location:',
   h3anim:'Animation', play:'Play', pause:'Pause', reset:'Reset',
   speed:'Speed (full day rotation time)', tick0:'2 min', tick1:'1 min', tick2:'30 sec', tick3:'15 sec',
+  uMin:'min', uSec:'sec',
   stepBack:'← 30m CW', stepFwd:'30m CCW →',
   tipLbl:'Tip:', tip:'Drag on the canvas to rotate the stars and match your night-sky view.',
   h3disp:'Display Options', bd:'Show Big Dipper', cas:'Show Cassiopeia', below:'Show stars below horizon',
@@ -657,6 +667,8 @@ let L=T.he, currentLang='he';
 function applyLang(lang){
   L=T[lang]; currentLang=lang;
   document.documentElement.lang=L.lang; document.documentElement.dir=L.dir;
+  document.title=L.docTitle;
+  document.querySelector('meta[name=description]').setAttribute('content',L.metaDesc);
   byId('ttl').textContent=L.ttl; byId('sub').textContent=L.sub; byId('desc').textContent=L.desc;
   byId('langBtn').textContent=L.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?L.themeD:L.theme;
@@ -667,6 +679,7 @@ function applyLang(lang){
   gpsButton.textContent=L.gps; byId('lblCurLoc').textContent=L.curLoc;
   byId('h3anim').textContent=L.h3anim; byId('resetButton').textContent=L.reset;
   byId('lblSpeed').textContent=L.speed;
+  onSpeedChange();
   byId('tick0').textContent=L.tick0; byId('tick1').textContent=L.tick1;
   byId('tick2').textContent=L.tick2; byId('tick3').textContent=L.tick3;
   byId('stepBackward').textContent=L.stepBack; byId('stepForward').textContent=L.stepFwd;
