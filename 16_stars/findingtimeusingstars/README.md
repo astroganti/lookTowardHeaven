@@ -73,3 +73,28 @@ Star data: Hipparcos catalog via the
 [SIMBAD Astronomical Database](http://simbad.u-strasbg.fr/simbad/).
 Part of **"Look Toward Heaven" / "הבט נא השמיימה"** by Gadi Eidelheit —
 <https://github.com/gadieid/lookTowardHeaven>. Code under CC BY-NC 4.0.
+
+## Things worth knowing before editing
+
+- **Dim once, not twice.** `--star-below` is already the dimmed colour for
+  below-horizon stars; `drawStar` also applied `globalAlpha 0.3` on top, and
+  the composite measured 1.17:1 against the sky in both themes — so "הצג
+  כוכבים מתחת לאופק" drew nothing visible and only the faint constellation
+  lines showed. Alpha is 0.75 now; measured 4.9–5.3:1 dark, 3.4:1 light.
+- **Round the horizon `y`.** The 2px line sat at a fractional y, so
+  antialiasing split it across two rows and halved the ink — 1.12:1 in dark
+  mode, for the one reference the whole "which stars are up" story rests on.
+- **The straight horizon line is an approximation, and a fair one here.** In
+  this pole-centred azimuthal projection the true horizon is not a straight
+  line; the drawn line is its tangent at due north. Checked against every
+  catalogue star: the worst case is Alkaid (the outermost, dec 49.31°), which
+  crosses the drawn line at a true altitude of −1.89°. Adding a lower-declination
+  star would widen that error.
+- `T.he`/`T.en` once carried a **duplicate `lang:` key** (the BCP-47 code and
+  the button caption), and the caption won, so the document reported
+  `<html lang="🌐 English">`. The button caption is `langBtn`.
+- The speed slider's label and ticks are **durations** ("time for a full day
+  rotation"), so the readout shows a duration too — not the raw `ANIMATION_SPEEDS`
+  multiplier it used to print as "2880x".
+- Polaris is pinned to the exact canvas centre, i.e. it stands in for the
+  celestial pole; the real star circles it by 0.74°.

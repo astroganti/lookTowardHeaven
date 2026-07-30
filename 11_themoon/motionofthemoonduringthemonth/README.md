@@ -64,3 +64,26 @@ it never loops at true scale).
 Technology: plain HTML5 Canvas + JS, no framework, works from `file://`.
 Bilingual (Hebrew primary / English toggle), dark + light themes, adaptive
 HiDPI canvas, mobile-clean at 390/360 px.
+
+## Things worth knowing before editing (moon-path-around-sun)
+
+- **The close-up inset cannot be square.** One scallop is a fixed 27.3 days
+  whatever the enlargement, while its amplitude scales with it, so a single
+  scallop is intrinsically ~4.6:1 wide and shallow. The old inset also scaled
+  by a magic `+0.416 AU` term (22 days of Earth travel) that swamped the
+  Moon-orbit radius (0.051 AU even at ×20), giving a 1.8px wave at ×1. It now
+  sizes the day window from the enlargement and fits the path's bounding box,
+  in a 360×250 frame — 5.2% / 15.9% / 25.8% of canvas height at ×1 / ×20 / ×45.
+  Do not "restore" a square inset; the dead lower third was that mismatch.
+- **Do not clip the inset window to `[0, T_YEAR]`.** `moonPos`/`earthPos` are
+  continuous in `d`; clipping left the Moon path ending mid-frame against a
+  full-length Earth arc whenever the sim ran near the year wrap.
+- **`applyLang` must not mutate the shared `T` object.** It used to end with
+  `L.fwd='קדימה'`, which overwrote the row *label* `fwd` — so "מהירות הירח
+  במסגרת השמש" read "קדימה" from the very first paint. The direction words live
+  in `fwdW`/`backW`; keep them separate.
+- `T.he`/`T.en` once carried a **duplicate `lang:` key** (the BCP-47 code and
+  the button caption), and the caption won, so the document reported
+  `<html lang="English">`. The button caption is `langBtn`.
+- Neither canvas has a pointer handler, so they must not set `touch-action:
+  none` — that only made ~660px of the phone page unscrollable.
