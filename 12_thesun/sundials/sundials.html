@@ -41,7 +41,9 @@
   .tab.active { background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
 
   .cw { background:var(--dial-bg); border-radius:14px; border:1px solid var(--card-bdr); overflow:hidden; margin-bottom:12px; }
-  .cw canvas { display:block; width:100%; height:auto; }
+  /* margin-inline:auto — the canvas is capped at its design width, and without this the
+     whole surplus lands on one side (360px of bare dial-bg on an RTL desktop) */
+  .cw canvas { display:block; width:100%; height:auto; margin-inline:auto; }
 
   .readouts { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-bottom:12px; font-size:1.05rem; }
   .ro { color:var(--note); } .ro b { color:var(--heading); }
@@ -522,8 +524,18 @@ function onCtl(){ lat=+document.getElementById('latSlider').value; day=+document
   tmin=+document.getElementById('timeSlider').value; frame(); }
 function setMode(m){ mode=m; [...document.querySelectorAll('.tab')].forEach((t,i)=>t.classList.toggle('active',i===m)); frame(); }
 function togglePlay(){ playing=!playing; document.getElementById('playBtn').textContent=playing?T[currentLang].play:T[currentLang].pause; }
-function setNow(){ const n=new Date(); tmin=n.getHours()*60+n.getMinutes();
+/* minutes of daylight saving currently in force (std time = the larger UTC offset) */
+function dstMinutes(d){
+  const jan=new Date(d.getFullYear(),0,1).getTimezoneOffset();
+  const jul=new Date(d.getFullYear(),6,1).getTimezoneOffset();
+  return Math.max(jan,jul) - d.getTimezoneOffset();
+}
+function setNow(){ const n=new Date();
   day=Math.floor((n-new Date(n.getFullYear(),0,0))/86400000);
+  // the slider is APPARENT SOLAR time, not clock time. Undo daylight saving and apply the
+  // equation of time; the remaining longitude-within-timezone term (up to +-30 min) cannot
+  // be recovered without the observer's longitude, which this page does not ask for.
+  tmin=n.getHours()*60+n.getMinutes() - dstMinutes(n) + eot(day);
   document.getElementById('timeSlider').value=Math.max(240,Math.min(1200,tmin));
   document.getElementById('dateSlider').value=day; playing=false;
   document.getElementById('playBtn').textContent=T[currentLang].pause; onCtl(); }
@@ -551,7 +563,7 @@ function applyLang(lang){
   document.documentElement.lang=L.lang; document.documentElement.dir=L.dir; document.title=L.title;
   const set=(id,txt)=>{const e=document.getElementById(id); if(e)e.textContent=txt;};
   set('mainTitle',L.title); set('subtitle',L.subtitle);
-  set('themeBtn', dk?L.themeLight:L.themeDark); set('langBtn',L.langBtn);
+  set('themeBtn', dk?L.themeDark:L.themeLight); set('langBtn',L.langBtn);
   set('playBtn', playing?L.play:L.pause); set('nowBtn',L.now);
   set('latLbl',L.latLbl); set('dateLbl',L.dateLbl); set('timeLbl',L.timeLbl);
   set('galTitle',L.galTitle); set('explTitle',L.explTitle);
