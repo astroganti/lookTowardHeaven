@@ -159,7 +159,7 @@ const ORDER = ['direct','apollo','phasing','wsb','ion'];
 const COL = { direct:'#ff5d6c', apollo:'#ffae3b', phasing:'#46d39a', wsb:'#9b8cff', ion:'#36c4e6' };
 /* transit time (days) and a qualitative propellant-cost score (0..1) for the trade chart */
 const META = {
-  direct:{ days:1.5,  fuel:0.95 },
+  direct:{ days:1.42, fuel:0.95 },   // = 34 h, matching the panel text (1.5 made the clock say 36 h)
   apollo:{ days:3.0,  fuel:0.85 },
   phasing:{ days:45,  fuel:0.55 },
   wsb:{ days:130,     fuel:0.30 },
@@ -347,12 +347,22 @@ function drawMap(){
   const placed=[];   // label rects to avoid (collected here, used for body/marker labels)
   c.strokeStyle=cssVar('--grid'); c.fillStyle=cssVar('--note'); c.font='15px sans-serif';
   c.textAlign='left'; c.textBaseline='alphabetic'; c.lineWidth=1;
-  const ringKm = V.maxR>9e5 ? [4e5,8e5,1.2e6] : (V.maxR>5e5? [1e5,2e5,3e5,4e5] : [1e5,2e5,3e5,4e5]);
+  // Ring labels used to be pinned at cx+4, so on a phone (where the rings crowd together)
+  // all four stacked in one column just right of Earth, straight across the trajectory and
+  // into the Moon label. Lay them on a 45° diagonal instead, and on a narrow canvas thin
+  // the rings themselves rather than drawing four and labelling only the two that fit.
+  let ringKm = V.maxR>9e5 ? [4e5,8e5,1.2e6] : [1e5,2e5,3e5,4e5];
+  if(V.W<430) ringKm = ringKm.filter((_,i)=>i%2===0);
+  const SIN45=Math.SQRT1_2;
   ringKm.forEach(rk=>{ if(rk*V.s<14||rk>V.maxR) return;
     c.beginPath(); c.arc(V.cx,V.cy,rk*V.s,0,2*Math.PI); c.globalAlpha=.5; c.stroke(); c.globalAlpha=1;
-    const lab=(rk/1000).toFixed(0)+' '+t.thouskm, lx=V.cx+4, ly=Y(0)-rk*V.s-3;
+    const lab=(rk/1000).toFixed(0)+' '+t.thouskm, lw=c.measureText(lab).width;
+    const lx=V.cx+rk*V.s*SIN45+5, ly=V.cy-rk*V.s*SIN45-4;
+    if(lx+lw>V.W-3||ly<14) return;                       // would leave the canvas
+    const r={x:lx-2, y:ly-15, w:lw+4, h:19};
+    if(placed.some(q=>rectsOverlap(r,q))) return;
     c.fillText(lab, lx, ly);
-    placed.push({x:lx-2, y:ly-15, w:c.measureText(lab).width+4, h:19});
+    placed.push(r);
   });
 
   /* Moon orbit */
@@ -542,7 +552,7 @@ he:{ dir:'rtl', lang:'he',
   traj:{
     direct:{ nm:'מסלול ישיר', bd:'מהיר · יקר',
       mission:'לונה 2 (ברה״מ, 1959) — הגוף הראשון שהגיע לירח',
-      dur:'כ-34 שעות (כ-1.5 ימים)', fuel:'הגבוה ביותר — דורש משגר ענק',
+      dur:'כ-34 שעות (כ-1.4 ימים)', fuel:'הגבוה ביותר — דורש משגר ענק',
       pros:['המהיר ביותר','פשוט מבחינה ניווטית'],
       cons:['צריכת אנרגיה מקסימלית','אין מרווח לתיקון','דורש משגר עצום'],
       exH:'מסלול ישיר — "לכוון ולירות"',
@@ -609,7 +619,7 @@ en:{ dir:'ltr', lang:'en',
   traj:{
     direct:{ nm:'Direct', bd:'fast · costly',
       mission:'Luna 2 (USSR, 1959) — first craft to reach the Moon',
-      dur:'~34 hours (≈1.5 days)', fuel:'Highest — needs a giant launcher',
+      dur:'~34 hours (≈1.4 days)', fuel:'Highest — needs a giant launcher',
       pros:['Fastest','Navigationally simple'],
       cons:['Maximum energy','No margin for error','Needs a huge launcher'],
       exH:'Direct trajectory — "aim and shoot"',
