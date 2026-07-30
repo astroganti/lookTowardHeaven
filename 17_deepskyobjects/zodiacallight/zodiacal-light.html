@@ -190,6 +190,11 @@ function zodiBright(dl,beta){
   const geg=0.13*Math.exp(-((e-180)*(e-180))/(2*15*15))*Math.exp(-(beta*beta)/(2*11*11)); // gegenschein
   return cone+geg;
 }
+/* Both canvases depict a NIGHT SKY and stay dark in light mode too, so anything drawn
+   on them needs ink that ignores the theme — --note/--text/--accent turn into dark ink
+   in light mode and measured 1.1–2.9:1 against the sky before the July 2026 audit. */
+const SKY_LABEL='#c3cede', SKY_MARK='#a8d4ff', SKY_WARM='#ffe9c2', SKY_LINE='#8fa0b8', SKY_ALERT='#ffae5e';
+
 /* per-Bortle visibility multipliers — zodiacal light fades sooner than the Milky Way */
 const ZODI_MULT=[0, 1.0, 0.82, 0.55, 0.28, 0.10, 0.02, 0, 0, 0];
 const BAND_MULT=[0, 1.0, 0.95, 0.85, 0.62, 0.42, 0.22, 0.09, 0.03, 0.0];
@@ -351,6 +356,9 @@ function project(alt,az,cx,cy,R){
 function drawSky(){
   const cv=document.getElementById('skyCanvas'), c=cv.getContext('2d');
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  // set the text direction explicitly rather than inheriting it: drawWhy used to force
+  // 'ltr' while this canvas silently kept 'rtl', so one page ordered Hebrew two ways
+  c.direction=T_[lang].dir;
   const cx=W/2, cy=H/2, R=Math.min(W,H)/2-26;
   const dark=document.body.classList.contains('dark');
   const g=geom(), lst=g.lst, lam=g.lam;
@@ -428,23 +436,31 @@ function drawSky(){
   c.fillText('☉', sxr, syr);
 
   // --- labels for the two glows ---
+  // pulled inward so the whole text box clears the rim: centred on a rim-adjacent point
+  // the label used to sit on the ☉ marker and the cardinal letters and spill outside the disc
+  function skyLabel(txt,p,col){
+    if(!p) return;
+    c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    const hw=c.measureText(txt).width/2+4, hh=10;
+    let dx=p[0]-cx, dy=p[1]-cy; const d=Math.hypot(dx,dy)||1;
+    const maxD=Math.max(0, R-Math.hypot(hw,hh)-6);
+    if(d>maxD){ dx*=maxD/d; dy*=maxD/d; }
+    c.fillStyle=col; c.fillText(txt, cx+dx, cy+dy);
+  }
   const ca=eclAngle(lam,lst);
-  if(ca){ // zodiacal-light label near a mid-cone point
+  if(ca){ // zodiacal-light label on the HIGHEST visible point of the cone (was: the first found)
+    let best=null;
     for(let dl=35; dl<=70; dl+=5){
       for(const s of [1,-1]){
         const e=ecl2eq(lam+s*dl,8), hp=eq2hor(e.ra,e.dec,lat,lst);
-        if(hp.alt>6 && zodiBright(s*dl,0)*ZODI_MULT[bortle]>0.08){
-          const p=project(hp.alt,hp.az,cx,cy,R);
-          if(p){ c.fillStyle=dark?'#ffe9c2':'#9a5a00'; c.font='bold 13px sans-serif'; c.textAlign='center';
-            c.fillText(t.zodi, p[0], p[1]); dl=999; break; }
-        }
+        if(hp.alt>6 && zodiBright(s*dl,0)*ZODI_MULT[bortle]>0.08 && (!best||hp.alt>best.alt)) best=hp;
       }
     }
+    if(best) skyLabel(t.zodi, project(best.alt,best.az,cx,cy,R), SKY_WARM);
   }
   // Milky Way label near galactic centre if up
   const gcp=gal2eq(40,0), gch=eq2hor(gcp.ra,gcp.dec,lat,lst);
-  if(gch.alt>10 && BAND_MULT[bortle]>0.1){ const p=project(gch.alt,gch.az,cx,cy,R);
-    if(p){ c.fillStyle=dark?'#dce6ff':'#26407a'; c.font='bold 13px sans-serif'; c.textAlign='center'; c.fillText(t.mw, p[0], p[1]); } }
+  if(gch.alt>10 && BAND_MULT[bortle]>0.1) skyLabel(t.mw, project(gch.alt,gch.az,cx,cy,R), SKY_MARK);
 
   // --- horizon ring, cardinal points, altitude rings ---
   c.strokeStyle=cssVar('--note'); c.lineWidth=2; c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.stroke();
@@ -457,7 +473,10 @@ function drawSky(){
 /* ===================== "when is it visible" inset (horizon view) ===================== */
 function drawWhy(){
   const cv=document.getElementById('whyCanvas'), c=cv.getContext('2d');
-  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
+  // direction follows the UI language: forcing 'ltr' put the leading ☉ / ⚠ of a Hebrew
+  // label on the LEFT, i.e. last in reading order. No textAlign here uses start/end,
+  // so 'left'/'right'/'center' stay physical and are unaffected.
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction=T_[lang].dir;
   const dark=document.body.classList.contains('dark'), t=T_[lang];
   const g=geom(), ca=eclAngle(g.lam,g.lst);
   // sky + ground
@@ -470,8 +489,8 @@ function drawWhy(){
   tg.addColorStop(0,'rgba(255,170,90,0.5)'); tg.addColorStop(1,'rgba(255,170,90,0)');
   c.fillStyle=tg; c.fillRect(0,0,W,horizY);
   // horizon line
-  c.strokeStyle=cssVar('--note'); c.lineWidth=1.5; c.beginPath(); c.moveTo(0,horizY); c.lineTo(W,horizY); c.stroke();
-  c.fillStyle=cssVar('--note'); c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.strokeStyle=SKY_LINE; c.lineWidth=1.5; c.beginPath(); c.moveTo(0,horizY); c.lineTo(W,horizY); c.stroke();
+  c.fillStyle=SKY_LABEL; c.font='13px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
   c.fillText(t.whyHoriz, 6, horizY-4);
 
   const ang=ca?ca.angle:8;
@@ -521,7 +540,7 @@ function drawWhy(){
         c.strokeStyle=`rgba(216,226,255,${aa})`; c.lineWidth=2;
         c.beginPath(); c.moveTo(ox-dxm*Llen+pxn*w, oy-dym*Llen+pyn*w); c.lineTo(ox+dxm*Llen+pxn*w, oy+dym*Llen+pyn*w); c.stroke(); }
       c.restore();
-      c.fillStyle=dark?'#dce6ff':'#26407a'; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillStyle=SKY_MARK; c.font='bold 13px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
       c.fillText(t.mw, ox+dxm*Llen*0.62, oy+dym*Llen*0.62);
       mwOnCone=true;
     }
@@ -529,17 +548,17 @@ function drawWhy(){
 
   // Sun below horizon
   c.fillStyle='#ffce54'; c.beginPath(); c.arc(baseX,horizY+14,6,0,2*Math.PI); c.fill();
-  c.fillStyle=cssVar('--text'); c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillStyle=SKY_LABEL; c.font='13px sans-serif'; c.textAlign='center'; c.textBaseline='top';
   c.fillText(t.sun, baseX, horizY+22);
   // angle arc + label
-  c.strokeStyle=cssVar('--accent'); c.lineWidth=1.4; c.beginPath(); c.arc(baseX,horizY,30,-angR,0); c.stroke();
-  c.fillStyle=cssVar('--accent'); c.font='bold 14px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.strokeStyle=SKY_MARK; c.lineWidth=1.4; c.beginPath(); c.arc(baseX,horizY,30,-angR,0); c.stroke();
+  c.fillStyle=SKY_MARK; c.font='bold 14px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
   c.fillText(ca?(Math.round(ang)+'°'):'—', baseX+34, horizY-6);
-  c.fillStyle=dark?'#ffe9c2':'#9a5a00'; c.font='bold 13px sans-serif'; c.textAlign='center';
+  c.fillStyle=SKY_WARM; c.font='bold 13px sans-serif'; c.textAlign='center';
   if(ca){ c.save(); c.translate((baseX+ex)/2,(horizY+ey)/2); c.rotate(-angR*dirX);
     c.fillText(ang>=50?t.whySteep:(ang>=30?'':t.whyFlat), 0, -half-6); c.restore(); }
   // interference note
-  if(mwOnCone){ c.fillStyle=cssVar('--accent2'); c.font='bold 13px sans-serif';
+  if(mwOnCone){ c.fillStyle=SKY_ALERT; c.font='bold 13px sans-serif';
     c.textAlign=lang==='he'?'right':'left'; c.textBaseline='top';
     c.fillText(t.mwCross, lang==='he'?W-8:8, 6); }
 }
