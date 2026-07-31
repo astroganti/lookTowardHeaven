@@ -34,8 +34,11 @@
   button:hover{ opacity:.88; }
 
   .cw{ width:100%; }
+  /* No touch-action:none — neither canvas has a pointer/touch listener (the stage is
+     scrub-driven from the slider below it), so suppressing panning only made a large
+     block of the page unscrollable on a phone. */
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
-    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+    border:1px solid var(--sec-bdr); border-radius:.6rem; }
   canvas:fullscreen{ border:none; border-radius:0; object-fit:contain; background:#000; }
 
   /* Reel mode: fixed 1080×1920 (9:16) canvas for external screen recording */
@@ -606,16 +609,26 @@ function drawCaps(ctx,caps,tt,W,H,port,bf,k){
     if(tt<a||tt>b) continue;
     const al=Math.min(1,(tt-a)/0.5,(b-tt)/0.5);
     const y1=H*(port?0.735:0.885);               // reel: above the bottom ~18% platform UI
+    // The two font sizes have px floors, so on a phone they stop shrinking at 19/15px —
+    // but the row offsets and the scrim used to keep scaling with k, collapsing the
+    // baseline gap to ~8px and printing the subtitle inside the title. Derive the
+    // spacing from the ACTUAL font sizes instead.
+    const f1=Math.max(19,27*k*bf), f2=Math.max(15,18.5*k*bf);
+    const gap=Math.max(6,4*k*bf), pad=Math.max(7,10*k*bf);
+    // keep the title where it has always been, then lift the block if the floored
+    // subtitle would now run off the bottom of a short phone canvas
+    const lift=Math.max(0,((y1-6*k*bf)+f2+gap+pad)-(H-2));
+    const yTitle=y1-6*k*bf-lift, ySub=yTitle+f2+gap;
     ctx.save(); ctx.globalAlpha=Math.max(0,al);
     ctx.fillStyle='rgba(3,5,8,0.55)';
-    ctx.fillRect(0,y1-34*k*bf,W,64*k*bf);
+    ctx.fillRect(0, yTitle-f1-pad, W, (ySub+pad)-(yTitle-f1-pad));
     ctx.textAlign='center';
-    fitFont(l1, Math.max(19,27*k*bf), '800');
+    fitFont(l1, f1, '800');
     ctx.fillStyle='#f2f6ff';
-    ctx.fillText(l1, W/2, y1-6*k*bf);
-    fitFont(l2, Math.max(15,18.5*k*bf), '');
+    ctx.fillText(l1, W/2, yTitle);
+    fitFont(l2, f2, '');
     ctx.fillStyle='rgba(215,228,250,0.95)';
-    ctx.fillText(l2, W/2, y1+20*k*bf);
+    ctx.fillText(l2, W/2, ySub);
     ctx.restore();
   }
 }
