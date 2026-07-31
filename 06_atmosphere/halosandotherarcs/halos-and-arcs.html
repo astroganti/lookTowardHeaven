@@ -6,12 +6,16 @@
 <title>הילות ושאר קשתות — Halos and Other Arcs</title>
 <style>
 :root{
-  --bg:#f5f2ea; --text:#222; --accent:#b07020; --btn-bg:#e0d8c8; --btn-txt:#222;
-  --sec-bg:#fbf9f3; --sec-bdr:#d8d0c0; --note:#666; --canv-bg:#fff; --glow:rgba(176,112,32,.25);
+  --bg:#f5f2ea; --text:#222; --accent:#8a5510; --btn-bg:#e0d8c8; --btn-txt:#222;
+  --sec-bg:#fbf9f3; --sec-bdr:#d8d0c0; --note:#666; --canv-bg:#fff; --glow:rgba(138,85,16,.25);
+  /* ink for text ON the accent: dark accent in print mode needs light ink, the light
+     accent of screen mode needs dark ink — #1a1208 on either one alone fails AA */
+  --btn-on-txt:#fff;
 }
 body.dark{
   --bg:#0d1117; --text:#e6e6e6; --accent:#ffc46b; --btn-bg:#21262d; --btn-txt:#e6e6e6;
   --sec-bg:#161b22; --sec-bdr:#30363d; --note:#9aa4b2; --canv-bg:#0a0e14; --glow:rgba(255,196,107,.25);
+  --btn-on-txt:#1a1208;
 }
 *{box-sizing:border-box}
 body{
@@ -29,7 +33,7 @@ button{
   background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
 }
 button:hover{border-color:var(--accent)}
-button.on{background:var(--accent); color:#1a1208; border-color:var(--accent); font-weight:700}
+button.on{background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700}
 .warn{
   background:var(--sec-bg); border:1px solid var(--accent); border-radius:10px;
   padding:.55rem .9rem; font-size:1.08rem; margin:.4rem 0 .9rem;
@@ -61,7 +65,7 @@ input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--a
   font-size:1.05rem; padding:.22rem .6rem; border-radius:999px; border:1px solid var(--sec-bdr);
   background:var(--bg); cursor:pointer;
 }
-.chip.sel{background:var(--accent); color:#1a1208; border-color:var(--accent); font-weight:700}
+.chip.sel{background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700}
 /* "not in the sky right now" — muted, but still clickable: clicking sets the sun /
    wobble to a state that does produce it (see makeVisible) */
 .chip.na{opacity:.55; border-style:dashed}
