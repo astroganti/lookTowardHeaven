@@ -23,12 +23,13 @@ the lit fraction of the real pass model below, not from the drawing).
 **② A real pass — 26 July 2026 over Israel.** The centerpiece: an all-sky dome
 (fisheye, N up, E left) replaying a real, excellent ISS pass taken from
 **[Heavens-Above](https://www.heavens-above.com/)** (linked in the page and footer):
-magnitude −3.7, rising 21:08 IDT at 10° NW, peaking 66° NE, and **vanishing into
-Earth's shadow at 21:12 at 51° in the east** — still high in the sky. The pass is
-reconstructed with a circular-orbit model (closest approach at az 45° / el 66°,
+magnitude −3.7, rising 21:08 IDT at 10° NW, peaking 67° NE, and **vanishing into
+Earth's shadow at 21:12 at 48° in the ESE** — still high in the sky. The pass is
+reconstructed with a circular-orbit model (closest approach at az 45° / el 67°,
 ground heading 133°, Earth-rotation-corrected rate) and a cylinder shadow test —
-**validated in Python against the site's numbers** (model start 10.5° @ az 320,
-shadow entry ~50° @ az ~100 for the real Sun depression 17.4°). Play/scrub the pass:
+**validated against the site's numbers** (model start 10.5° @ az 320, culmination
+67.0° @ az 45, shadow entry 48.1° @ az 104 = ESE, for the real Sun depression 17.4°
+— all three anchors reproduced). Play/scrub the pass:
 the dot brightens toward culmination, then pales, reddens and fades at the marked ✕
 shadow-entry point; chips show clock (real IDT times), alt/az, magnitude and range.
 The same "minutes after sunset" slider (synced with ①) moves the pass to another
@@ -111,8 +112,8 @@ All pass data from [Heavens-Above](https://www.heavens-above.com/) (Chris Peat),
 fetched 2026-07-19:
 
 - `satellite-viewing.html`: the ISS pass of 2026-07-26 for 31.8°N 35.0°E —
-  magnitude −3.7, start 21:08:01 IDT alt 10° az NW, max 66° NE, end 21:12:03 alt
-  51° az E (shadow entry).
+  magnitude −3.7, start 21:07:56 IDT alt 10° az NW, max 67° NE, end 21:12:03 alt
+  48° az ESE (shadow entry). Same row as in the `real-pass-simulator.html` table.
 - `real-pass-simulator.html`: all visible ISS (12) and Tiangong (8) passes for Tel
   Aviv (32.0853°N 34.7818°E), 19–28 July 2026 — date, magnitude and the three
   time/alt/az anchors per pass.

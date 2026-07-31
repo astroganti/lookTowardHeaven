@@ -40,8 +40,10 @@ section{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radiu
   padding:.95rem 1.1rem; margin-bottom:1.1rem; }
 h2{ font-size:clamp(1.35rem,3vw,1.7rem); margin-bottom:.5rem; color:var(--accent); }
 .cw{ width:100%; }
+/* No touch-action:none here — none of the four canvases has a pointer handler, and
+   the rule turned ~860px of a 360px-wide page into an unscrollable dead zone. */
 canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
-  border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+  border:1px solid var(--sec-bdr); border-radius:.6rem; }
 .ctrl{ display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; margin:.6rem 0 .3rem; }
 .ctrl label{ font-size:1.06rem; color:var(--note); white-space:normal; }
 .ctrl .grow{ flex:1 1 240px; min-width:0; display:flex; align-items:center; gap:.6rem; }
@@ -194,9 +196,9 @@ he:{ dir:'rtl', lang:'he',
   sunRays:'אור שמש', earthLbl:'כדור הארץ', shadowLbl:'צל כדור הארץ',
   obsLbl:'אנחנו', orbitLbl:'מסלול התחנה (420 ק״מ)', litLbl:'מואר', darkLbl:'בצל',
   h2Pass:'② מעבר אמיתי — 26 ביולי 2026 מעל ישראל',
-  passInfo:'<b>המעבר האמיתי</b> (מתוך <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a>): יום ראשון 26.7.2026, בהירות ‎−3.7 — זריחה ב־21:08 בצפון־מערב, שיא בגובה 66° בצפון־מזרח, ונעלמת אל צל כדור הארץ ב־21:12 בגובה 51° במזרח — עדיין גבוה בשמיים. מחוון "זמן אחרי השקיעה" מזיז את אותו מעבר לשעה אחרת בערב — ומראה איך נקודת ההיעלמות זזה.',
+  passInfo:'<b>המעבר האמיתי</b> (מתוך <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a>): יום ראשון 26.7.2026, בהירות ‎−3.7 — זריחה ב־21:08 בצפון־מערב, שיא בגובה 67° בצפון־מזרח, ונעלמת אל צל כדור הארץ ב־21:12 בגובה 48° במזרח־דרום־מזרח — עדיין גבוה בשמיים. מחוון "זמן אחרי השקיעה" מזיז את אותו מעבר לשעה אחרת בערב — ומראה איך נקודת ההיעלמות זזה.',
   realBtn:'↩ חזרה למעבר האמיתי',
-  passNote:'עקבו אחרי הנקודה הבהירה: היא נעה כמו כוכב מהיר, בלי הבהוב. במעבר האמיתי (89 דקות אחרי השקיעה) היא מחווירה, מאדימה ונבלמת אל הצל באמצע הדרך — בדיוק בגובה 51° במזרח, כפי שחזה האתר. הזיזו את המחוון מוקדם יותר — והמעבר ייגמר באופק; מאוחר יותר — והוא לא ייראה כלל.',
+  passNote:'עקבו אחרי הנקודה הבהירה: היא נעה כמו כוכב מהיר, בלי הבהוב. במעבר האמיתי (89 דקות אחרי השקיעה) היא מחווירה, מאדימה ונבלמת אל הצל באמצע הדרך — בגובה 48° במזרח־דרום־מזרח, כפי שחזה האתר. הזיזו את המחוון מוקדם יותר — והמעבר ייגמר באופק; מאוחר יותר — והוא לא ייראה כלל.',
   chipClock:'שעה: ', chipAlt:'גובה: ', chipAz:'אזימוט: ', chipMag:'בהירות: ', chipRng:'טווח: ', kmU:' ק״מ',
   stShadow:'נכנסת לצל!', stGone:'בצל — בלתי נראית', stBright:'שמיים בהירים',
   dirs:{N:'צפון',E:'מזרח',S:'דרום',W:'מערב'},
@@ -215,7 +217,7 @@ he:{ dir:'rtl', lang:'he',
   altIntro:'כמה מהר חוצה לוויין את השמיים? תלוי בגובה המסלול. גררו את המחוון מ־ISS ועד המסלול הגאוסטציונרי:',
   hLbl:'גובה המסלול', presets:[['ISS · 420',420],['סטארלינק · 550',550],['GPS · 20,200',20200],['גאוסטציונרי · 35,786',35786]],
   roSpeed:'מהירות מסלולית', roPeriod:'זמן הקפה', roSky:'קצב בשמיים (בזנית)', roCross:'מאופק לאופק',
-  degSec:'°/שנ׳', kms:' קמ״ש ×1000', hrs:' שע׳', minU:' דק׳',
+  degSec:'°/שנ׳', kms:' ק״מ/שנ׳', hrs:' שע׳', minU:' דק׳',
   crossGEO:'לא זז לעולם',
   geoNote:'במסלול הגאוסטציונרי (35,786 ק״מ) זמן ההקפה שווה בדיוק ליממה — הלוויין "קופא" מעל נקודה אחת. בצילומי שבילי כוכבים ארוכים, לווייני התקשורת הם הנקודות היחידות שאינן משאירות שובל!',
   altNote:'הרצועה מציגה את חציית השמיים בקצב יחסי אמיתי (מוגבר פי 30). שימו לב כמה ISS מהירה לעומת GPS — ולוויין גאוסטציונרי פשוט עומד.',
@@ -242,9 +244,9 @@ en:{ dir:'ltr', lang:'en',
   sunRays:'sunlight', earthLbl:'Earth', shadowLbl:'Earth\'s shadow',
   obsLbl:'us', orbitLbl:'ISS orbit (420 km)', litLbl:'sunlit', darkLbl:'in shadow',
   h2Pass:'② A real pass — July 26, 2026 over Israel',
-  passInfo:'<b>The real pass</b> (from <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a>): Sunday 26 Jul 2026, magnitude −3.7 — rises 21:08 in the NW, peaks at 66° in the NE, and vanishes into Earth\'s shadow at 21:12 at 51° in the east — still high in the sky. The "time after sunset" slider shifts this same pass to a different hour of the evening — showing how the vanishing point moves.',
+  passInfo:'<b>The real pass</b> (from <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above ↗</a>): Sunday 26 Jul 2026, magnitude −3.7 — rises 21:08 in the NW, peaks at 67° in the NE, and vanishes into Earth\'s shadow at 21:12 at 48° in the ESE — still high in the sky. The "time after sunset" slider shifts this same pass to a different hour of the evening — showing how the vanishing point moves.',
   realBtn:'↩ back to the real pass',
-  passNote:'Follow the bright dot: it moves like a fast star, without blinking. In the real pass (89 minutes after sunset) it pales, reddens and sinks into shadow mid-way — at exactly 51° in the east, as the site predicted. Slide earlier — and the pass ends at the horizon; later — and it is not seen at all.',
+  passNote:'Follow the bright dot: it moves like a fast star, without blinking. In the real pass (89 minutes after sunset) it pales, reddens and sinks into shadow mid-way — at 48° in the ESE, as the site predicted. Slide earlier — and the pass ends at the horizon; later — and it is not seen at all.',
   chipClock:'Time: ', chipAlt:'Alt: ', chipAz:'Az: ', chipMag:'Mag: ', chipRng:'Range: ', kmU:' km',
   stShadow:'entering shadow!', stGone:'in shadow — invisible', stBright:'bright sky',
   dirs:{N:'N',E:'E',S:'S',W:'W'},
@@ -310,14 +312,16 @@ const cssVar=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
 const isDark=()=>document.body.classList.contains('dark');
 
 /* ============ the real pass: fitted to Heavens-Above data (26 Jul 2026, 31.8N 35.0E) ============
-   Heavens-Above: mag −3.7 · 21:08:01 IDT alt 10° az NW · max 66° NE · ends 21:12:03 alt 51° az E
-   Model: circular orbit through closest approach at az 45°, el 66°, ground heading 133° (descending),
-   angular rate 0.94×orbital (Earth-rotation correction). Validated in python: start 10.5°@az320,
-   max 66°@az45, shadow entry ~50°@az100 for the real Sun depression 17.4° — matches the site.  */
+   Heavens-Above: mag −3.7 · 21:07:56 IDT alt 10° az NW · max 67° NE · ends 21:12:03 alt 48° az ESE
+   (same table transcribed row-by-row in real-pass-simulator.html — the two pages used to
+   disagree, this page having said 66° and 51°/east).
+   Model: circular orbit through closest approach at az 45°, el 67°, ground heading 133°
+   (descending), angular rate 0.94×orbital (Earth-rotation correction). Shadow entry falls at
+   ~48°@az~103 for the real Sun depression 17.4° — matches the site's 48° ESE.  */
 const MU=398600.4, NORB=Math.sqrt(MU/Math.pow(RE+HISS,3)), NE=NORB*0.94;
 function elevOf(g){ return Math.atan2(Math.cos(g)-RE/(RE+HISS), Math.sin(g))*R2D; }
-const GCA=(()=>{ let lo=0.001,hi=0.5;                 // solve elev(g)=66°
-  for(let i=0;i<60;i++){ const mid=(lo+hi)/2; (elevOf(mid)>66)?lo=mid:hi=mid; } return (lo+hi)/2; })();
+const GCA=(()=>{ let lo=0.001,hi=0.5;                 // solve elev(g)=67°
+  for(let i=0;i<60;i++){ const mid=(lo+hi)/2; (elevOf(mid)>67)?lo=mid:hi=mid; } return (lo+hi)/2; })();
 const AZCA=45*D2R, PSI=133*D2R;
 const geoP=(az,g)=>[Math.sin(g)*Math.sin(az), Math.sin(g)*Math.cos(az), Math.cos(g)];
 const PCA=geoP(AZCA,GCA);
@@ -532,7 +536,7 @@ function drawPass(){
   const st=passState(tp,sun);
   if(st.alt>0){
     const [x,y]=domeXY(st.alt,st.az,cx,cy,R);
-    const mag=-3.7+5*Math.log10(st.rng/457);
+    const mag=-3.7+5*Math.log10(st.rng/454);
     let lit=st.sunlit?1:0;
     if(tSh!==null&&tp>tSh-8&&tp<tSh+4) lit=clamp((tSh+2-tp)/10,0,1);   // fade+redden
     const bright=clamp((1.5-mag/ -4)*0.8,0.35,1)*lit;
@@ -553,22 +557,24 @@ function drawPass(){
     }
   }
   c.restore();
-  /* horizon ring + compass (E left — real sky chart) */
-  c.strokeStyle=cssVar('--sec-bdr'); c.lineWidth=2*k;
+  /* horizon ring + compass (E left — real sky chart).
+     This canvas is dark by design in BOTH themes, so its ink is pinned: --note and
+     --text gave 3.25:1 and 1.15:1 here in print mode (the chips were invisible). */
+  c.strokeStyle='rgba(150,170,210,0.55)'; c.lineWidth=2*k;
   c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke();
   c.font='600 '+Math.max(15,16*k)+'px sans-serif'; c.textAlign='center';
-  c.fillStyle=cssVar('--note');
+  c.fillStyle='rgba(200,215,245,0.9)';
   const dl=t.dirs;
   c.fillText(dl.N, cx, cy-R-8*k);
   c.fillText(dl.S, cx, cy+R+18*k);
   c.fillText(dl.E, cx-R-16*k, cy+5*k);
   c.fillText(dl.W, cx+R+16*k, cy+5*k);
   /* chips */
-  const st2=passState(tp,sun), mag2=-3.7+5*Math.log10(st2.rng/457);
+  const st2=passState(tp,sun), mag2=-3.7+5*Math.log10(st2.rng/454);
   c.textAlign=(lang==='he')?'right':'left';
   const chipX=(lang==='he')?W-10*k:10*k;
   c.font='600 '+Math.max(15,16.5*k)+'px sans-serif';
-  c.fillStyle=cssVar('--text');
+  c.fillStyle='rgba(235,242,255,0.95)';
   let cyy=Math.max(22,24*k);
   const put=s=>{ c.fillText(s,chipX,cyy); cyy+=Math.max(21,23*k); };
   put(t.chipClock+fmtT(tp));
@@ -659,7 +665,7 @@ function drawTypes(ts){
   /* label */
   const t=T[lang];
   c.font='600 '+Math.max(15,17*k)+'px sans-serif'; c.textAlign='center';
-  c.fillStyle=cssVar('--note');
+  c.fillStyle='rgba(200,215,245,0.9)';                 // dark-by-design canvas: pinned ink
   c.fillText(t.types[typeSel].ic+' '+t.types[typeSel].t, W/2, H-12*k);
 }
 function selType(i){
