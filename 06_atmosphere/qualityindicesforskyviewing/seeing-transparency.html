@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ראייה ושקיפות — שני מדדים לאיכות השמיים</title>
+<title>ראייה ושקיפות — Seeing &amp; Transparency</title>
 <style>
 :root{
   --bg:#f5f2ea; --text:#222; --accent:#0b5394; --btn-bg:#e8e2d2; --btn-txt:#222;
@@ -321,10 +321,11 @@ const objFlux = () => Math.pow(10, -0.4*(extK()-0.12));
    galaxy's took 0.11 for the same k: 3.8x more veil on the same night, which read as
    somebody sliding a grey card in behind the planet. */
 const fieldVeil = () => clamp((extK()-0.12)*0.16, 0, 0.18);
-/* What the EYEPIECE reaches, which is far deeper than the naked eye. limMag() is the
-   naked-eye limit and belongs to the transparency readout; using it as the threshold for
-   telescopic field stars emptied the galaxy view completely (0 of 46 stars at the worst
-   setting) and looked like a rendering failure. */
+/* Display threshold for the telescopic field stars — deeper than limMag(), which is the
+   naked-eye limit and belongs to the transparency readout. Using limMag() here emptied the
+   galaxy view completely (0 of 46 stars at the worst setting) and looked like a rendering
+   failure. Not a real aperture limit: it is tuned so the field thins visibly with the
+   transparency slider without ever going bare. */
 const telLim = () => 7.6 - 1.6*(transpV/100);
 
 const PRESETS = [

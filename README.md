@@ -39,6 +39,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [create_cyanometer.html](06_atmosphere/thebluesky/create_cyanometer.html) | Digital cyanometer for estimating sky-blue intensity |
 | [clouds.html](06_atmosphere/clouds/clouds.html) | Cloud atlas by altitude (sea level to 90 km) with real photos, why noctilucent clouds glow, and a Schmidt–Appleman contrail predictor |
 | [halos-and-arcs.html](06_atmosphere/halosandotherarcs/halos-and-arcs.html) | Ice-crystal halo display — an all-sky dome built by Monte-Carlo ray tracing through hexagonal crystals (22°/46° halos, sun dogs, tangent arcs, circumzenithal & circumhorizontal arcs, parhelic circle, sun pillar) plus a prism panel showing why the light piles up at 22° |
+| [seeing-transparency.html](06_atmosphere/qualityindicesforskyviewing/seeing-transparency.html) | Seeing vs transparency — two independent ratings of the air, shown as three live eyepieces (double star, Jupiter, faint galaxy) wrecked in different ways by two sliders, with four real-night presets and the Antoniadi/extinction scales |
 
 ### Ch 07 — The Celestial Sphere
 | File | Description |
