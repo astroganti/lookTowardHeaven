@@ -37,8 +37,10 @@
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
     border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
   .cw{ width:100%; }
+  /* tap-only (play/pause): `none` would make this full-width canvas an unscrollable
+     dead zone on a phone — there is no drag interaction to protect */
   #stageCanvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
-    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:pointer; touch-action:none; }
+    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:pointer; touch-action:manipulation; }
 
   .ctrlrow{ display:flex; gap:.8rem 1.1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
   .ctrlrow .grow{ flex:1 1 240px; min-width:0; }
@@ -185,6 +187,8 @@ const T_ = {
     ],
     attr:'הבט נא השמיימה · גדי איידלהייט',
     reelBar:{ record:'⏺ הקלט', stop:'⏹ עצור והורד', exit:'✕ יציאה', rec:'⏺ מקליט…' },
+    recNoSupport:'הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.',
+    recFail:'לא ניתן להתחיל הקלטה: ',
     phases:['ירח חדש','סהר מתמלא','רבע ראשון','גיבוס מתמלא','ירח מלא','גיבוס מתרוקן','רבע אחרון','סהר מתרוקן'],
     timeEve:'🌆 מיד אחרי השקיעה', timeMorn:'🌅 לפנות בוקר, לפני הזריחה',
     lit:'מואר', dayWord:'יום',
@@ -201,7 +205,7 @@ const T_ = {
     record:'⏺ Record', recordStop:'⏹ Stop & download',
     trailOnLbl:'👣 Previous days: shown', trailOffLbl:'👣 Previous days: hidden',
     exH:'What are we looking at?',
-    exP1:'Each day we take a single "snapshot" of the sky from the same place — we do not follow the Moon through the night itself. During the first half of the month the snapshot is taken just after sunset; during the second half — before sunrise. Two things change from night to night: the Moon drifts about 12° eastward every day, and its phase waxes to full moon — then wanes until it disappears next to the rising Sun.',
+    exP1:'Each day we take a single "snapshot" of the sky from the same place — we do not follow the Moon through the night itself. During the first half of the month the snapshot is taken just after sunset; during the second half — before sunrise. Two things change from night to night: the Moon drifts about 12° eastward every day, and its phase waxes to full moon — then wanes until it disappears next to the rising Sun. This cycle is exactly the Hebrew month: the first thin crescent in the west is Rosh Chodesh, the full moon rises mid-month (the 15th), and the Moon\'s disappearance at the end of the month is the molad.',
     exP2:'A deliberate simplification: the Moon is drawn low above the horizon all month long, so everything fits one panorama. In reality, mid-way through each half-month the Moon crosses the sky much higher. Also important: the way the crescent "leans" — the tilt of the shadow line — varies greatly with the seasons, the hour of observation and the observer\'s location on Earth. For the purposes of this simulation no attempt was made to rotate the Moon, and the terminator is always drawn vertical.',
     exReelH:'Reel mode — record for mobile',
     exReelList:[
@@ -212,6 +216,8 @@ const T_ = {
     ],
     attr:'Look Toward Heaven · Gadi Eidelheit',
     reelBar:{ record:'⏺ Record', stop:'⏹ Stop & download', exit:'✕ Exit', rec:'⏺ Recording…' },
+    recNoSupport:'This browser cannot record a canvas. Use screen recording instead.',
+    recFail:'Could not start recording: ',
     phases:['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'],
     timeEve:'🌆 Just after sunset', timeMorn:'🌅 Before sunrise (~6 am)',
     lit:'Lit', dayWord:'Day',
@@ -467,8 +473,8 @@ function drawScene(ctx,W,H,half,d,t,k){
       drawMoonGhost(ctx,x,y,moonR*0.55,j,a);
       if(k>0.5){
         ctx.globalAlpha=Math.max(0.35,a); ctx.fillStyle='#cfdcf5';
-        ctx.font='600 '+Math.max(11,Math.round(12*k))+'px -apple-system,Arial,sans-serif';
-        ctx.fillText(String(j), x, y+moonR*0.55+Math.max(12,13*k));
+        ctx.font='600 '+Math.max(15,Math.round(12*k))+'px -apple-system,Arial,sans-serif';
+        ctx.fillText(String(j), x, y+moonR*0.55+Math.max(16,13*k));
         ctx.globalAlpha=1;
       }
     }
@@ -494,19 +500,19 @@ function drawScene(ctx,W,H,half,d,t,k){
   drawPerson(ctx, W*0.5, horY+H*0.035, H*(port?0.045:0.085), '#020304');
   // compass labels on the ground
   ctx.save(); ctx.textAlign='center'; ctx.direction=tl.dir;
-  ctx.font='700 '+Math.max(12,Math.round(16*k))+'px -apple-system,Arial,sans-serif';
+  ctx.font='700 '+Math.max(16,Math.round(16*k))+'px -apple-system,Arial,sans-serif';
   ctx.fillStyle='rgba(160,190,235,0.8)';
   const compY=horY+Math.max(20,24*k)+H*0.012;
   [[90,tl.east],[180,tl.south],[270,tl.west]].forEach(([a,txt])=>{
-    const x=azX(a,W);
-    ctx.fillText(txt, x, compY);
+    const x=azX(a,W), hw=ctx.measureText(txt).width/2+3;
+    ctx.fillText(txt, Math.max(hw,Math.min(W-hw,x)), compY);   // clamp: 16px clipped at 360px
     ctx.strokeStyle='rgba(160,190,235,0.5)'; ctx.lineWidth=1.5;
     ctx.beginPath(); ctx.moveTo(x,horY-4*k); ctx.lineTo(x,horY+6*k); ctx.stroke();
   });
   ctx.restore();
   // where the Sun is (below the horizon)
   ctx.save(); ctx.textAlign='center'; ctx.direction=tl.dir;
-  ctx.font='600 '+Math.max(12,Math.round(15*k))+'px -apple-system,Arial,sans-serif';
+  ctx.font='600 '+Math.max(15,Math.round(15*k))+'px -apple-system,Arial,sans-serif';
   ctx.fillStyle='rgba(255,205,140,0.85)';
   ctx.shadowColor='rgba(0,0,0,0.7)'; ctx.shadowBlur=4;
   const sTxt=half==='eve'?tl.sunSet:tl.sunRise;
@@ -537,22 +543,26 @@ function drawInfoCard(ctx,W,H,d,k,port){
   const tl=T_[lang];
   const n=Math.min(29, Math.floor(d+1e-6));   // td(n) lands a hair under n (float)
   const f=illum(d);
-  const dayF   = Math.max(13, Math.round(W*(port?0.036:0.023)));
-  const phaseF = Math.max(12, Math.round(W*(port?0.031:0.020)));
-  const smallF = Math.max(11, Math.round(W*(port?0.027:0.017)));
+  const dayF   = Math.max(17, Math.round(W*(port?0.036:0.023)));   // canvas-label floors
+  const phaseF = Math.max(16, Math.round(W*(port?0.031:0.020)));   // (CLAUDE.md: >= 15px,
+  const smallF = Math.max(15, Math.round(W*(port?0.027:0.017)));   //  prefer 16)
   // On a narrow landscape stage the card's own moon is pure duplication — the same moon,
   // in the same phase, is already in the scene behind it — and with the px font floors it
   // pushed the card to 45% of the width and 76% of the height, burying the panorama and
   // colliding with the caption block. Drop the disc there and keep the three text lines.
-  const showDisc = port || W>=560;
+  const showDisc = port || W>=560, compact = !port && W<560;
   const R  = showDisc ? (port ? W*0.135 : Math.max(26, W*0.066)) : 0;
   const pad= Math.max(8, W*0.012);
   const lineHs=[dayF*1.35, phaseF*1.35, smallF*1.35, smallF*1.4];
-  const ph = pad + 2*R + (showDisc?pad*0.8:0) + lineHs.reduce((a,b)=>a+b,0) + pad*0.7;
+  const nLines = compact ? 3 : 4;          // compact drops the "lit: NN%" row
+  const ph = pad + 2*R + (showDisc?pad*0.8:0)
+           + lineHs.slice(0,nLines).reduce((a,b)=>a+b,0) + pad*0.7;
   // the fonts have px floors, so on narrow phones the card must grow to fit the text
+  const dayTxt = lang==='he'
+    ? tl.dayWord+' '+n+' · '+hebDay(n)+(compact?'':' בחודש')
+    : tl.dayWord+' '+n+(compact?'':' of 29.5');
   const texts=[
-    ['700 '+dayF+'px -apple-system,Arial,sans-serif',
-     lang==='he' ? tl.dayWord+' '+n+' · '+hebDay(n)+' בחודש' : tl.dayWord+' '+n+' of 29.5'],
+    ['700 '+dayF+'px -apple-system,Arial,sans-serif', dayTxt],
     ['600 '+phaseF+'px -apple-system,Arial,sans-serif', tl.phases[phaseIdx(d)]],
     ['600 '+smallF+'px -apple-system,Arial,sans-serif', (d<HALF?tl.timeEve:tl.timeMorn)]];
   let textW=0;
@@ -572,16 +582,17 @@ function drawInfoCard(ctx,W,H,d,k,port){
   ctx.textAlign='center'; ctx.direction=tl.dir;
   ctx.fillStyle='#ffffff';
   ctx.font='700 '+dayF+'px -apple-system,Arial,sans-serif';
-  ctx.fillText(lang==='he' ? tl.dayWord+' '+n+' · '+hebDay(n)+' בחודש'
-                           : tl.dayWord+' '+n+' of 29.5', cx, y);
+  ctx.fillText(dayTxt, cx, y);
   y+=lineHs[1];
   ctx.fillStyle='#ffd98a';
   ctx.font='600 '+phaseF+'px -apple-system,Arial,sans-serif';
   ctx.fillText(tl.phases[phaseIdx(d)], cx, y);
-  y+=lineHs[2];
-  ctx.fillStyle='#cfe2ff';
-  ctx.font='500 '+smallF+'px -apple-system,Arial,sans-serif';
-  ctx.fillText(tl.lit+': ‎'+Math.round(f*100)+'%', cx, y);   // LRM keeps "97%" LTR in Hebrew
+  if(!compact){                                   // the phase name already says it
+    y+=lineHs[2];
+    ctx.fillStyle='#cfe2ff';
+    ctx.font='500 '+smallF+'px -apple-system,Arial,sans-serif';
+    ctx.fillText(tl.lit+': ‎'+Math.round(f*100)+'%', cx, y); // LRM keeps "97%" LTR in Hebrew
+  }
   y+=lineHs[3];
   ctx.fillStyle='#9fd0a8';
   ctx.font='600 '+smallF+'px -apple-system,Arial,sans-serif';
@@ -743,11 +754,11 @@ function pickMime(){ const c=['video/webm;codecs=vp9','video/webm;codecs=vp8','v
 function toggleRecord(){ recording?stopRecord():startRecord(); }
 function startRecord(){
   const cv=activeCanvas();
-  if(!cv.captureStream || !window.MediaRecorder){ alert('הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.'); return; }
+  if(!cv.captureStream || !window.MediaRecorder){ alert(T_[lang].recNoSupport); return; }
   const stream=cv.captureStream(30);
   const mime=pickMime();
   try{ rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6}); }
-  catch(e){ alert('לא ניתן להתחיל הקלטה: '+e.message); return; }
+  catch(e){ alert(T_[lang].recFail+e.message); return; }
   const fname = mode==='reel' ? 'moon-month-reel.webm' : 'moon-month-landscape.webm';
   chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   rec.onstop=()=>{ const blob=new Blob(chunks,{type:'video/webm'});
@@ -779,6 +790,7 @@ function updateRecUI(){
 function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;
   byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
   byId('langBtn').textContent=t.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
