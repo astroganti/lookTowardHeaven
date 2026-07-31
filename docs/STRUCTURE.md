@@ -86,6 +86,7 @@ Referenced from `CLAUDE.md`; for what has actually been built see [SIMULATIONS.m
 | `seasons` | עונות השנה |
 | `equinox` | יום השוויון |
 | `sundials` | שעוני שמש |
+| `followthesun` | ללכת בעקבות השמש (לא תת־פרק בספר) |
 | `determiningnorthusingthesun` | קביעת הצפון באמצעות השמש |
 | `auroraborealis` | הזוהר הצפוני |
 | `tides` | גאות ושפל |

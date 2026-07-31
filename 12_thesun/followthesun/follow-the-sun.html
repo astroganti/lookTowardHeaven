@@ -8,15 +8,15 @@
 <style>
   :root{
     --bg:#0d1117; --text:#e6edf3; --accent:#f5b301; --btn-bg:#21324a; --btn-txt:#e6edf3;
-    --sec-bg:#161f2e; --sec-bdr:#2b3b52; --note:#9fb2c8; --canv-bg:#0a1120; --glow:#f5b30144;
+    --sec-bg:#161f2e; --sec-bdr:#2b3b52; --note:#9fb2c8; --canv-bg:#0a1120;
     --morning:#5ec8ff; --afternoon:#ff9d5e; --net:#7fffb0;
     /* canvas marks: kept off --sec-bdr / hardcoded hexes so they survive print mode */
     --ring:#54709c; --sun:#f5b301; --mark-a:#2ec96b; --mark-b:#ff5252;
   }
   body:not(.dark){
-    --bg:#f6f4ee; --text:#1d2530; --accent:#c8791a; --btn-bg:#e7dfcf; --btn-txt:#1d2530;
-    --sec-bg:#efe9db; --sec-bdr:#d3c8b0; --note:#5b5140; --canv-bg:#f2ecdd; --glow:#c8791a33;
-    --morning:#1f78c8; --afternoon:#d0631a; --net:#128a4e;
+    --bg:#f6f4ee; --text:#1d2530; --accent:#9a5608; --btn-bg:#e7dfcf; --btn-txt:#1d2530;
+    --sec-bg:#efe9db; --sec-bdr:#d3c8b0; --note:#5b5140; --canv-bg:#f2ecdd;
+    --morning:#1f78c8; --afternoon:#d0631a; --net:#0f7443;
     --ring:#8e846c; --sun:#b87b00; --mark-a:#1a9c4f; --mark-b:#d32f2f;
   }
   *{box-sizing:border-box}
@@ -31,7 +31,6 @@
   button{font-size:18px;background:var(--btn-bg);color:var(--btn-txt);border:1px solid var(--sec-bdr);
     border-radius:8px;padding:.4rem .8rem;cursor:pointer;transition:filter .15s}
   button:hover{filter:brightness(1.15)}
-  button.on{outline:2px solid var(--accent)}
   .riddle{background:var(--sec-bg);border:1px solid var(--sec-bdr);border-inline-start:5px solid var(--accent);
     border-radius:10px;padding:.8rem 1rem;margin:.6rem 0 1rem;font-size:1.3rem}
   .panel{background:var(--sec-bg);border:1px solid var(--sec-bdr);border-radius:12px;padding:1rem;margin:1rem 0}
@@ -40,10 +39,10 @@
   .ctl label{font-size:1.05rem;color:var(--note)}
   .ctl .val{font-size:1.1rem;color:var(--accent);font-weight:600}
   input[type=range]{width:100%;max-width:230px;min-width:0}
-  input[type=date],select{font-size:1.1rem;padding:.3rem .4rem;background:var(--btn-bg);color:var(--text);
+  input[type=number],input[type=date],select{font-size:1.1rem;padding:.3rem .4rem;background:var(--btn-bg);color:var(--text);
     border:1px solid var(--sec-bdr);border-radius:6px}
   .presets{display:flex;gap:.4rem;flex-wrap:wrap}
-  .presets button{font-size:15px;padding:.3rem .55rem}
+  .presets button{font-size:18px;padding:.3rem .55rem}
   #map{width:100%;height:460px;border-radius:12px;border:1px solid var(--sec-bdr);background:var(--canv-bg)}
   .cw{width:100%}
   /* no touch-action:none — neither canvas has a pointer handler, and it would
@@ -65,7 +64,7 @@
   summary{cursor:pointer;font-size:1.15rem;color:var(--accent);font-weight:600}
   table{border-collapse:collapse;font-size:1.08rem;margin:.4rem 0}
   td,th{border:1px solid var(--sec-bdr);padding:.35rem .6rem;text-align:start}
-  footer{margin-top:1.6rem;font-size:1.02rem;color:var(--note);border-top:1px solid var(--sec-bdr);padding-top:.7rem}
+  footer{margin-top:1.6rem;font-size:1.05rem;color:var(--note);border-top:1px solid var(--sec-bdr);padding-top:.7rem}
   footer a{color:var(--accent)}
   .leaflet-container{font-size:1rem}
   @media (max-width:720px){
@@ -96,7 +95,7 @@
       </div>
       <div class="ctl">
         <label id="lLat">קו רוחב (°)</label>
-        <input type="number" id="latIn" step="0.5" min="-89" max="89" value="32.08" onchange="onLatLon()" style="width:6.5rem">
+        <input type="number" id="latIn" step="0.5" min="-89.5" max="89.5" value="32.08" onchange="onLatLon()" style="width:6.5rem">
       </div>
       <div class="ctl">
         <label id="lLon">קו אורך (°)</label>
@@ -187,9 +186,10 @@ const T = {
     attr:'הבט נא השמיימה — פרק 12: השמש',
     footLink:'קוד ותרשימים ב־GitHub',
     mapCredit:'מפות: © OpenStreetMap · © CARTO',
+    noMap:'🗺️ המפה דורשת חיבור לרשת (Leaflet לא נטען) — שאר העמוד עובד כרגיל.',
     // readout builders
     rTime:'שעון שמש', rAz:'אזימוט השמש', rAlt:'גובה השמש', rWalk:'הלכת', rDay:'אורך היום',
-    sunUp:'למעלה', km:' ק״מ', h:' שעות',
+    km:' ק״מ', h:' שעות',
     dirN:'צפון', dirE:'מזרח', dirS:'דרום', dirW:'מערב',
     cN:'צ', cE:'מז', cS:'ד', cW:'מע',
     start:'התחלה', end:'סוף',
@@ -221,8 +221,9 @@ const T = {
     attr:'Look Toward Heaven — Ch. 12: The Sun',
     footLink:'Code & diagrams on GitHub',
     mapCredit:'Maps: © OpenStreetMap · © CARTO',
+    noMap:'🗺️ The map needs a network connection (Leaflet did not load) — the rest of the page works.',
     rTime:'Solar time', rAz:'Sun azimuth', rAlt:'Sun altitude', rWalk:'Walked', rDay:'Day length',
-    sunUp:'up', km:' km', h:' h',
+    km:' km', h:' h',
     dirN:'north', dirE:'east', dirS:'south', dirW:'west',
     cN:'N', cE:'E', cS:'S', cW:'W',
     start:'Start', end:'End',
@@ -317,7 +318,7 @@ function computePath(){
 }
 
 /* ============================ Leaflet map ============================ */
-let map=null, tiles=null, fullLine=null, doneLine=null, netLine=null;
+let map=null, tiles=null, doneLine=null, netLine=null;
 let mkStart=null, mkWalker=null, mkEnd=null, sunRay=null;
 function tileURL(){
   return isDark()
@@ -325,7 +326,7 @@ function tileURL(){
     : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 }
 function initMap(){
-  if(typeof L==='undefined'){ byId('map').innerHTML='<div style="padding:1rem">🗺️ Leaflet לא נטען (נדרש חיבור לרשת).</div>'; return; }
+  if(typeof L==='undefined'){ return; }   // offline: applyLang fills #map with t.noMap
   map=L.map('map',{zoomControl:true}).setView([lat,lon],11);
   tiles=L.tileLayer(tileURL(),{maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
   map.on('click',e=>{
@@ -363,8 +364,8 @@ function toggleLayer(layer,on){
   else if(!on && map.hasLayer(layer)) map.removeLayer(layer);
 }
 function clearMapLayers(){
-  [fullLine,doneLine,netLine,mkStart,mkWalker,mkEnd,sunRay].forEach(l=>{if(l&&map&&map.hasLayer(l))map.removeLayer(l);});
-  fullLine=doneLine=netLine=mkStart=mkWalker=mkEnd=sunRay=null;
+  [doneLine,netLine,mkStart,mkWalker,mkEnd,sunRay].forEach(l=>{if(l&&map&&map.hasLayer(l))map.removeLayer(l);});
+  doneLine=netLine=mkStart=mkWalker=mkEnd=sunRay=null;
 }
 function idxAt(){ return Math.round(tFrac*(PATH.pts.length-1)); }
 function updateWalker(){
@@ -434,7 +435,7 @@ function drawCompass(){
   ctx.strokeStyle=acc; ctx.lineWidth=4; ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(tip.x,tip.y);ctx.stroke();
   // arrowhead
   const a=cur.az*D2R;
-  const back=6, wsz=7;
+  const wsz=7;
   const bx=tip.x-Math.sin(a)*12, by=tip.y+Math.cos(a)*12;
   ctx.fillStyle=acc;ctx.beginPath();
   ctx.moveTo(tip.x,tip.y);
@@ -474,7 +475,7 @@ function drawShape(){
   ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.stroke();
   ctx.globalAlpha=1;
   // compass letters
-  ctx.fillStyle=notec;ctx.font='13px system-ui';ctx.textAlign='center';
+  ctx.fillStyle=notec;ctx.font='15px system-ui';ctx.textAlign='center';
   ctx.fillText(t.cN,X(0),12);ctx.fillText(t.cS,X(0),H-4);
   ctx.fillText(t.cE,W-12,Y(0)-6);ctx.fillText(t.cW,12,Y(0)-6);
   // path drawn only as far as we have walked (morning blue, afternoon orange)
@@ -491,7 +492,9 @@ function drawShape(){
   if(revealed){
     ctx.strokeStyle=net;ctx.lineWidth=3;ctx.setLineDash([6,5]);
     ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(PATH.netE),Y(PATH.netN));ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle=css('--mark-b');ctx.beginPath();ctx.arc(X(PATH.netE),Y(PATH.netN),6,0,2*Math.PI);ctx.fill();
+    // r=8: the walker (r=5) sits on this exact point at the end of the day, so a
+    // same-size dot was invisible — this leaves a red ring around it
+    ctx.fillStyle=css('--mark-b');ctx.beginPath();ctx.arc(X(PATH.netE),Y(PATH.netN),8,0,2*Math.PI);ctx.fill();
   }
   // start dot
   ctx.fillStyle=css('--mark-a');ctx.beginPath();ctx.arc(X(0),Y(0),6,0,2*Math.PI);ctx.fill();
@@ -505,7 +508,7 @@ function drawShape(){
   ctx.strokeStyle=notec;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx0,by0);ctx.lineTo(bx0+barW,by0);ctx.stroke();
   // 'left', not 'start': the canvas inherits direction:rtl on the Hebrew page, so
   // 'start' anchored the RIGHT edge and drew the label off the canvas (x -13..34)
-  ctx.fillStyle=notec;ctx.font='13px system-ui';ctx.textAlign='left';
+  ctx.fillStyle=notec;ctx.font='15px system-ui';ctx.textAlign='left';
   ctx.fillText(barKm+t.km,bx0,by0-6);
 }
 function niceKm(span){ const raw=span/4; const p=Math.pow(10,Math.floor(Math.log10(raw)||0));
@@ -663,6 +666,7 @@ function applyLang(){
   byId('hExpl').textContent=t.hExpl; byId('tryTitle').textContent=t.tryTitle;
   byId('attrText').textContent=t.attr; byId('footLink').textContent=t.footLink;
   byId('mapCredit').textContent=t.mapCredit;
+  if(!map) byId('map').innerHTML='<div class="note" style="padding:1rem">'+t.noMap+'</div>';
   byId('playBtn').textContent=playing?t.pauseBtn:t.playBtn;
   byId('themeBtn').textContent=themeLabel();   // was left in the previous language
   byId('explBox').innerHTML=EXPL[lang];

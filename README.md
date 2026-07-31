@@ -93,6 +93,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [twilight.html](12_thesun/twilight/twilight.html) | Twilight length vs season & latitude — annual twilight-band chart + single-day Sun-altitude curve; midnight sun, polar night, white nights |
 | [analemma.html](12_thesun/thesunspathduringtheyear/analemma.html) | The Sun photographed at a fixed hour all year — the figure-8 analemma, with the declination × equation-of-time skeleton beside it |
 | [sun-in-constellations.html](12_thesun/thesunspathduringtheyear/sun-in-constellations.html) | The Sun's yearly march through the 13 ecliptic constellations — a "reveal the stars" slider dims the daylight; real IAU entry dates |
+| [follow-the-sun.html](12_thesun/followthesun/follow-the-sun.html) | The classic riddle — walk from sunrise to sunset always facing the Sun, on a real map; the east–west drift always cancels, so you land due south (or north) of where you started |
 
 ### Ch 13 — Eclipses
 | File | Description |
@@ -171,6 +172,7 @@ lookTowardHeaven/
 │   ├── sizeofthemoon/
 │   └── surfacefeatures/
 ├── 12_thesun/
+│   ├── followthesun/
 │   ├── seasons/
 │   ├── structureregionsandprocesses/
 │   ├── sunriseandsunset/
