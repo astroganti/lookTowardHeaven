@@ -10,11 +10,14 @@
     --bg:#0d1117; --text:#e6edf3; --accent:#f5b301; --btn-bg:#21324a; --btn-txt:#e6edf3;
     --sec-bg:#161f2e; --sec-bdr:#2b3b52; --note:#9fb2c8; --canv-bg:#0a1120; --glow:#f5b30144;
     --morning:#5ec8ff; --afternoon:#ff9d5e; --net:#7fffb0;
+    /* canvas marks: kept off --sec-bdr / hardcoded hexes so they survive print mode */
+    --ring:#54709c; --sun:#f5b301; --mark-a:#2ec96b; --mark-b:#ff5252;
   }
   body:not(.dark){
     --bg:#f6f4ee; --text:#1d2530; --accent:#c8791a; --btn-bg:#e7dfcf; --btn-txt:#1d2530;
     --sec-bg:#efe9db; --sec-bdr:#d3c8b0; --note:#5b5140; --canv-bg:#f2ecdd; --glow:#c8791a33;
     --morning:#1f78c8; --afternoon:#d0631a; --net:#128a4e;
+    --ring:#8e846c; --sun:#b87b00; --mark-a:#1a9c4f; --mark-b:#d32f2f;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
@@ -43,7 +46,9 @@
   .presets button{font-size:15px;padding:.3rem .55rem}
   #map{width:100%;height:460px;border-radius:12px;border:1px solid var(--sec-bdr);background:var(--canv-bg)}
   .cw{width:100%}
-  canvas{width:100%;height:auto;display:block;background:var(--canv-bg);border-radius:10px;touch-action:none}
+  /* no touch-action:none — neither canvas has a pointer handler, and it would
+     turn ~600px of a phone page into a scroll trap */
+  canvas{width:100%;height:auto;display:block;background:var(--canv-bg);border-radius:10px}
   .grid2{display:flex;gap:1rem;flex-wrap:wrap}
   .grid2 .col{flex:1 1 340px;min-width:0}
   .answer{font-size:1.35rem;background:var(--canv-bg);border:1px solid var(--sec-bdr);border-radius:10px;
@@ -53,7 +58,9 @@
   .read span b{color:var(--accent)}
   .note{color:var(--note);font-size:1.06rem}
   .timebar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.4rem 0}
-  .timebar input[type=range]{flex:1 1 260px;max-width:none}
+  /* direct child only: the speed slider lives in a COLUMN .ctl, where a 260px
+     flex-basis becomes its HEIGHT (it rendered 260px tall) */
+  .timebar>input[type=range]{flex:1 1 260px;max-width:none}
   details{margin:.5rem 0}
   summary{cursor:pointer;font-size:1.15rem;color:var(--accent);font-weight:600}
   table{border-collapse:collapse;font-size:1.08rem;margin:.4rem 0}
@@ -194,7 +201,7 @@ const T = {
     dirNorthPure:'בסוף היום אתה נמצא כמעט <b>בדיוק בצפון</b> של נקודת ההתחלה',
     dirBack:'בסוף היום אתה חוזר <b>כמעט בדיוק לנקודת ההתחלה</b>',
     ansDist:'במרחק', ansEW:'הסטייה מזרח־מערב מתאפסת:',
-    speeds:['0','1','5','20'],
+    speeds:['0.5','1','5','20'],
   },
   en:{ dir:'ltr', lang:'en',
     title:'Walking After the Sun',
@@ -227,7 +234,7 @@ const T = {
     dirNorthPure:'At the end of the day you are almost <b>exactly due north</b> of your start',
     dirBack:'At the end of the day you return <b>almost exactly to your start</b>',
     ansDist:'at a distance of', ansEW:'The east–west drift cancels out:',
-    speeds:['0','1','5','20'],
+    speeds:['0.5','1','5','20'],
   }
 };
 let lang='he';
@@ -235,11 +242,24 @@ let lang='he';
 /* ============================ astronomy ============================ */
 const D2R=Math.PI/180, R2D=180/Math.PI;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function decl(N){ return -23.44*D2R*Math.cos(2*Math.PI/365*(N+10)); }   // radians
-function dateToN(str){
-  const d=new Date(str+'T00:00:00');
-  const start=new Date(d.getFullYear(),0,0);
-  return Math.floor((d-start)/86400000);
+function julianDay(y,m,d){                       // JD at 0h UT, Gregorian
+  if(m<=2){ y-=1; m+=12; }
+  const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+}
+// Solar declination (radians) at 12h UT on the given yyyy-mm-dd.
+// The old -23.44*cos(2pi/365*(N+10)) (Cooper) is ~0.9 deg off at the equinoxes,
+// which put the equator-at-equinox case 3.4 km from the start instead of 0.3 —
+// contradicting the page's own explanation. Meeus low-precision is exact to ~0.01 deg.
+function declOf(str){
+  const [y,m,d]=str.split('-').map(Number);
+  const T=(julianDay(y,m,d)+0.5-2451545.0)/36525;
+  const L0=(280.46646+36000.76983*T)%360;
+  const M =(357.52911+35999.05029*T)*D2R;
+  const C =(1.914602-0.004817*T)*Math.sin(M)+0.019993*Math.sin(2*M)+0.000289*Math.sin(3*M);
+  const lam=(L0+C-0.00569)*D2R;
+  const eps=(23.439291-0.0130042*T)*D2R;
+  return Math.asin(Math.sin(eps)*Math.sin(lam));
 }
 // sun horizontal unit vector components at hour angle H (rad), plus altitude
 function sunVec(phi,dlt,H){
@@ -256,8 +276,7 @@ let tFrac=0, playing=false, speedIdx=1, lastTS=null;
 const REVEAL=0.999;         // day complete → reveal the answer
 
 function computePath(){
-  const N=dateToN(byId('dateIn').value);
-  const phi=lat*D2R, dlt=decl(N), alt0=-0.833*D2R;
+  const phi=lat*D2R, dlt=declOf(byId('dateIn').value), alt0=-0.833*D2R;
   const cosH0=(Math.sin(alt0)-Math.sin(phi)*Math.sin(dlt))/(Math.cos(phi)*Math.cos(dlt));
   let polar=null, H0;
   if(cosH0<-1){ polar='day'; H0=180; }
@@ -276,19 +295,25 @@ function computePath(){
     pts.push({lat:clat,lon:clon,e:ce,n:cn,az,alt,Hdeg,solarHour:12+Hdeg/15});
     minE=Math.min(minE,ce);maxE=Math.max(maxE,ce);minN=Math.min(minN,cn);maxN=Math.max(maxN,cn);
     if(i<steps){
-      const hn=Math.hypot(s.x,s.y)||1e-9;
-      const de=s.x/hn, dn=s.y/hn;          // unit east, north
+      // walk each step in the direction the Sun has at the MIDDLE of that step.
+      // Sampling at the left endpoint biases the east integral by a constant
+      // ~0.08 km (it printed as a non-zero "east-west drift cancels: 0.09 km");
+      // the midpoint rule leaves ~1e-15 while netN is unchanged.
+      const sm=sunVec(phi,dlt,(-H0+2*H0*(i+0.5)/steps)*D2R);
+      const hn=Math.hypot(sm.x,sm.y)||1e-9;
+      const de=sm.x/hn, dn=sm.y/hn;        // unit east, north
       const stepKm=paceKmh*dHhr;
       ce+=de*stepKm; cn+=dn*stepKm; dist+=stepKm;
+      const lat0=clat;
       clat+=(dn*stepKm*1000)/111320;
-      clon+=(de*stepKm*1000)/(111320*Math.cos(clat*D2R));
+      clon+=(de*stepKm*1000)/(111320*Math.cos((lat0+clat)/2*D2R));
     }
   }
   const start=pts[0], end=pts[pts.length-1];
   return {polar,H0,pts,start,end,dist,
           netN:end.n, netE:end.e,
           bounds:{minE,maxE,minN,maxN},
-          dayLen:2*H0/15, N};
+          dayLen:2*H0/15, decl:dlt*R2D};
 }
 
 /* ============================ Leaflet map ============================ */
@@ -381,11 +406,12 @@ function drawCompass(){
   ctx.clearRect(0,0,W,H);
   const cx=W/2, cy=H/2, R=Math.min(W,H)*0.40;
   const t=T[lang];
-  const textc=css('--text'), notec=css('--note'), acc=css('--accent'), bdr=css('--sec-bdr');
-  // compass ring
-  ctx.strokeStyle=bdr; ctx.lineWidth=2;
+  const textc=css('--text'), notec=css('--note'), acc=css('--accent'),
+        ring=css('--ring'), sunc=css('--sun'), halo=css('--canv-bg');
+  // compass ring (--ring, not --sec-bdr: a border colour is 1.4:1 on this canvas)
+  ctx.strokeStyle=ring; ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(cx,cy,R,0,2*Math.PI);ctx.stroke();
-  ctx.beginPath();ctx.arc(cx,cy,R*0.5,0,2*Math.PI);ctx.strokeStyle=bdr;ctx.globalAlpha=.4;ctx.stroke();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(cx,cy,R*0.5,0,2*Math.PI);ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;
   // cardinal labels
   ctx.fillStyle=notec; ctx.font='bold 17px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText(t.cN,cx,cy-R-14);
@@ -415,14 +441,16 @@ function drawCompass(){
   ctx.lineTo(bx+Math.cos(a)*wsz, by+Math.sin(a)*wsz);
   ctx.lineTo(bx-Math.cos(a)*wsz, by-Math.sin(a)*wsz);
   ctx.closePath();ctx.fill();
-  // sun glyph
-  ctx.fillStyle='#f5b301';ctx.beginPath();ctx.arc(tip.x,tip.y,9,0,2*Math.PI);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  // sun glyph — themed fill, background-coloured halo so it reads on top of the arc
+  ctx.fillStyle=sunc;ctx.beginPath();ctx.arc(tip.x,tip.y,9,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle=halo;ctx.lineWidth=1.5;ctx.stroke();
   // walker at center
   ctx.fillStyle=textc;ctx.beginPath();ctx.arc(cx,cy,5,0,2*Math.PI);ctx.fill();
   // altitude text
   ctx.fillStyle=notec;ctx.font='15px system-ui';ctx.textAlign='center';
-  ctx.fillText(t.rAlt+': '+cur.alt.toFixed(0)+'°',cx,cy+R*0.5+18);
+  // ‎: without it a negative altitude (the -0.8° at sunrise/sunset, i.e. the
+  // state the page OPENS in) renders as "1°-" — the sign detaches to the far side
+  ctx.fillText(t.rAlt+': ‎'+cur.alt.toFixed(0)+'°',cx,cy+R*0.5+18);
 }
 
 function drawShape(){
@@ -430,7 +458,7 @@ function drawShape(){
   const W=+cv.dataset.lw, H=+cv.dataset.lh;
   ctx.clearRect(0,0,W,H);
   const t=T[lang];
-  const notec=css('--note'), bdr=css('--sec-bdr'), textc=css('--text');
+  const notec=css('--note'), ring=css('--ring'), textc=css('--text'), halo=css('--canv-bg');
   if(!PATH||PATH.polar==='night'){ ctx.fillStyle=notec;ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText('—',W/2,H/2);return; }
   const b=PATH.bounds;
   const pad=34;
@@ -439,15 +467,16 @@ function drawShape(){
   const midE=(b.minE+b.maxE)/2, midN=(b.minN+b.maxN)/2;
   const X=e=>W/2+(e-midE)*s;                    // east right
   const Y=n=>H/2-(n-midN)*s;                     // north up
-  // grid axes through start
-  ctx.strokeStyle=bdr;ctx.globalAlpha=.5;ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(X(midE),0);ctx.lineTo(X(midE),H);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(0,Y(midN));ctx.lineTo(W,Y(midN));ctx.stroke();
+  // grid axes through the START point (the caption says the path is drawn around
+  // it) — they used to cross at the centre of the bounding box, ~13 km away
+  ctx.strokeStyle=ring;ctx.globalAlpha=.55;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(X(0),0);ctx.lineTo(X(0),H);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.stroke();
   ctx.globalAlpha=1;
   // compass letters
   ctx.fillStyle=notec;ctx.font='13px system-ui';ctx.textAlign='center';
-  ctx.fillText(t.cN,X(midE),12);ctx.fillText(t.cS,X(midE),H-4);
-  ctx.fillText(t.cE,W-12,Y(midN)-6);ctx.fillText(t.cW,12,Y(midN)-6);
+  ctx.fillText(t.cN,X(0),12);ctx.fillText(t.cS,X(0),H-4);
+  ctx.fillText(t.cE,W-12,Y(0)-6);ctx.fillText(t.cW,12,Y(0)-6);
   // path drawn only as far as we have walked (morning blue, afternoon orange)
   const idx=idxAt(), revealed=tFrac>=REVEAL;
   const mor=css('--morning'), aft=css('--afternoon'), net=css('--net');
@@ -462,19 +491,21 @@ function drawShape(){
   if(revealed){
     ctx.strokeStyle=net;ctx.lineWidth=3;ctx.setLineDash([6,5]);
     ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(PATH.netE),Y(PATH.netN));ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#ff5252';ctx.beginPath();ctx.arc(X(PATH.netE),Y(PATH.netN),6,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle=css('--mark-b');ctx.beginPath();ctx.arc(X(PATH.netE),Y(PATH.netN),6,0,2*Math.PI);ctx.fill();
   }
   // start dot
-  ctx.fillStyle='#2ec96b';ctx.beginPath();ctx.arc(X(0),Y(0),6,0,2*Math.PI);ctx.fill();
-  // walker
+  ctx.fillStyle=css('--mark-a');ctx.beginPath();ctx.arc(X(0),Y(0),6,0,2*Math.PI);ctx.fill();
+  // walker — halo in the canvas background so it reads over the coloured path
   const cur=PATH.pts[idx];
   ctx.fillStyle=textc;ctx.beginPath();ctx.arc(X(cur.e),Y(cur.n),5,0,2*Math.PI);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
-  // scale bar
-  const barKm=niceKm(spanE);
-  const bx0=pad, by0=H-14;
-  ctx.strokeStyle=notec;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx0,by0);ctx.lineTo(bx0+barKm*s,by0);ctx.stroke();
-  ctx.fillStyle=notec;ctx.font='13px system-ui';ctx.textAlign='start';
+  ctx.strokeStyle=halo;ctx.lineWidth=1.5;ctx.stroke();
+  // scale bar, bottom-right (the S letter now sits on the axis at bottom-LEFT-ish)
+  const barKm=niceKm(spanE), barW=barKm*s;
+  const bx0=W-pad-barW, by0=H-14;
+  ctx.strokeStyle=notec;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx0,by0);ctx.lineTo(bx0+barW,by0);ctx.stroke();
+  // 'left', not 'start': the canvas inherits direction:rtl on the Hebrew page, so
+  // 'start' anchored the RIGHT edge and drew the label off the canvas (x -13..34)
+  ctx.fillStyle=notec;ctx.font='13px system-ui';ctx.textAlign='left';
   ctx.fillText(barKm+t.km,bx0,by0-6);
 }
 function niceKm(span){ const raw=span/4; const p=Math.pow(10,Math.floor(Math.log10(raw)||0));
@@ -501,7 +532,7 @@ function updateReadout(){
   byId('readout').innerHTML=
     `<span>${t.rTime}: <b>${lrm}${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}</b></span>`+
     `<span>${t.rAz}: <b>${lrm}${cur.az.toFixed(0)}°</b></span>`+
-    `<span>${t.rAlt}: <b>${lrm}${cur.alt.toFixed(0)}° ${t.sunUp}</b></span>`+
+    `<span>${t.rAlt}: <b>${lrm}${cur.alt.toFixed(0)}°</b></span>`+
     `<span>${t.rWalk}: <b>${lrm}${walked}${t.km}</b></span>`+
     `<span>${t.rDay}: <b>${lrm}${PATH.dayLen.toFixed(1)}${t.h}</b></span>`;
   // keep the answer hidden until the day has fully run — let the reader think first
@@ -514,11 +545,12 @@ function updateReadout(){
   else if(d.kind==='south') msg=`${t.dirSouthPure}, ${t.ansDist} <b>${lrm}${dist}${t.km}</b>.`;
   else if(d.kind==='north') msg=`${t.dirNorthPure}, ${t.ansDist} <b>${lrm}${dist}${t.km}</b>.`;
   else {
-    const compass=bearingWord(d.brg);
-    msg=`${t.ansStrong} ${lrm}${dist}${t.km} ${lang==='he'?'לכיוון':'toward'} ${compass} (${lrm}${d.brg.toFixed(0)}°).`;
+    const compass=bearingWord(d.brg);   // no t.ansStrong here — line below already prints it
+    msg=`${lrm}${dist}${t.km} ${lang==='he'?'לכיוון':'toward'} ${compass} (${lrm}${d.brg.toFixed(0)}°).`;
   }
   let poll = PATH.polar==='day' ? ' ☀︎ '+t.polarDay : '';
-  byId('answer').innerHTML=`<b>${t.ansStrong}</b> ${msg} <span class="note">${t.ansEW} ${lrm}${PATH.netE.toFixed(2)}${t.km} ${lang==='he'?'מזרח־מערב':'east–west'}.</span>${poll}`;
+  const ew=Math.abs(PATH.netE)<0.005?0:PATH.netE;   // else 1e-15 prints as "-0.00"
+  byId('answer').innerHTML=`<b>${t.ansStrong}</b> ${msg} <span class="note">${t.ansEW} ${lrm}${ew.toFixed(2)}${t.km}.</span>${poll}`;
 }
 function bearingWord(brg){
   const t=T[lang];
@@ -584,7 +616,9 @@ function loop(ts){
   if(!playing)return;
   if(lastTS!=null){
     const dt=(ts-lastTS)/1000;
-    const spd=[0,1,5,20][speedIdx];   // sim-days? -> fraction per sec: 1 => day in ~ (dur) ; use dayLen scaling
+    // 0.5 is the slow end, NOT 0: at x0 the play button flipped to "pause" and
+    // nothing ever moved, which reads as a broken control
+    const spd=[0.5,1,5,20][speedIdx];
     // advance so speed 1 ≈ whole day in ~24s, 5 ≈ ~5s, 20 ≈ ~1.2s
     tFrac+=dt*(spd/24);
     if(tFrac>=1){ tFrac=1; playing=false; byId('playBtn').textContent=T[lang].playBtn; }
@@ -630,15 +664,21 @@ function applyLang(){
   byId('attrText').textContent=t.attr; byId('footLink').textContent=t.footLink;
   byId('mapCredit').textContent=t.mapCredit;
   byId('playBtn').textContent=playing?t.pauseBtn:t.playBtn;
+  byId('themeBtn').textContent=themeLabel();   // was left in the previous language
   byId('explBox').innerHTML=EXPL[lang];
   byId('tryBody').innerHTML=TRY[lang];
   fillPresets(); fillDatePresets();
   recompute(false, true);   // language toggle keeps the current time/reveal state
 }
 function toggleLang(){ lang=lang==='he'?'en':'he'; applyLang(); }
+// the button names the mode you are IN (house convention: dark page → 🌙 תצוגת מסך)
+function themeLabel(){
+  return isDark() ? (lang==='he'?'🌙 תצוגת מסך':'🌙 Dark mode')
+                  : (lang==='he'?'☀️ תצוגת הדפסה':'☀️ Light mode');
+}
 function toggleTheme(){
   document.body.classList.toggle('dark');
-  byId('themeBtn').textContent=isDark()?(lang==='he'?'🌙 תצוגת מסך':'🌙 Dark mode'):(lang==='he'?'☀️ תצוגת הדפסה':'☀️ Light mode');
+  byId('themeBtn').textContent=themeLabel();
   refreshTiles(); drawCompass(); drawShape();
 }
 
