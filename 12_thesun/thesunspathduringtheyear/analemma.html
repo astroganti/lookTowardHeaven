@@ -292,7 +292,9 @@ function computeYear(){
   } else {
     right=normv(cross(fwd,[0,0,1])); up=normv(cross(right,fwd));
   }
-  CAM={fwd,right,up};
+  // the horizon is only DRAWN when the camera points below 55 deg (see drawSky); keep
+  // that altitude on CAM so frame() can use the same test — the two used to disagree
+  CAM={fwd,right,up, alt:Math.asin(fwd[2])*R2D};
 }
 /* stereographic projection of a unit vector into camera plane units */
 function proj(v){
@@ -306,9 +308,11 @@ function frame(W,H){
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   PTS.forEach(p=>{ const q=proj(p.v); if(!q) return;
     x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); });
-  // when the figure hangs low, pull the horizon+ground into the frame (photo feel)
+  // when the figure hangs low, pull the horizon+ground into the frame (photo feel).
+  // Gated on CAM.alt too: with a high camera the horizon is never drawn, and reserving
+  // room for it left the analemma using 36% of the canvas height at the default view.
   const minAlt=Math.min(...PTS.map(p=>p.alt));
-  if(minAlt<40){
+  if(minAlt<40 && CAM.alt<55){
     let mx=0,my=0; PTS.forEach(p=>{ mx+=p.v[0]; my+=p.v[1]; });
     const azm=Math.atan2(mx,my)*R2D;
     const q=proj(dirVec(-5,azm));
@@ -350,7 +354,7 @@ function drawSky(){
   // --- horizon + ground (project the alt=0 circle) ---
   // skip when the camera points high (near-zenith view, e.g. equator noon):
   // the horizon then surrounds the frame and a "fill below the line" polygon is meaningless
-  const camAlt=Math.asin(CAM.fwd[2])*R2D;
+  const camAlt=CAM.alt;
   const hor=[];
   if(camAlt<55) for(let az=0; az<=360; az+=1.5){
     const p=scr(dirVec(0,az));
@@ -426,18 +430,48 @@ function drawSky(){
     ctx.fillStyle=p.alt>0?'rgba(255,240,190,0.85)':'rgba(255,240,190,0.25)';
     ctx.beginPath(); ctx.arc(s.x,s.y,2.1*k,0,7); ctx.fill();
   }
-  // month markers + labels
-  ctx.font=Math.max(15,15.5*k)+'px sans-serif';
+  // month markers, then labels through a collision-aware placer. Inline "dot then its
+  // name" pushed outward from the CANVAS centre is what produced the pile-ups: the
+  // analemma is intrinsically tall and narrow, so that direction is nearly vertical and
+  // stacked the labels on each other (3 overlapping pairs at the default view, and
+  // June/July in every configuration). Offset along the local NORMAL to the curve
+  // instead, trying both sides at increasing distance, and drop a label that cannot fit.
+  const fsM=Math.max(15,15.5*k);
+  ctx.font=fsM+'px sans-serif'; ctx.textAlign='center';
+  const mPts=[]; let mcx=0, mcy=0;
   for(let m=0;m<12;m++){
-    const d=MSTART[m], p=PTS[d], s=scr(p.v); if(!s) continue;
-    const dim=p.alt>0?1:0.35;
-    ctx.fillStyle='rgba(255,255,255,'+(0.95*dim)+')';
-    ctx.beginPath(); ctx.arc(s.x,s.y,3.6*k,0,7); ctx.fill();
-    // push label outward from curve centroid
-    const dx=s.x-W/2, dy=s.y-H/2, L=Math.hypot(dx,dy)||1;
-    ctx.fillStyle='rgba(215,232,255,'+(0.95*dim)+')';
-    ctx.textAlign='center';
-    ctx.fillText(t.months[m], s.x+dx/L*24*k, s.y+dy/L*24*k+5*k);
+    const d=MSTART[m], p=PTS[d], s0=scr(p.v); if(!s0) continue;
+    mPts.push({m,d,s:s0,dim:p.alt>0?1:0.35}); mcx+=s0.x; mcy+=s0.y;
+  }
+  if(mPts.length){
+    mcx/=mPts.length; mcy/=mPts.length;
+    mPts.forEach(({s:s0,dim})=>{
+      ctx.fillStyle='rgba(255,255,255,'+(0.95*dim)+')';
+      ctx.beginPath(); ctx.arc(s0.x,s0.y,3.6*k,0,7); ctx.fill();
+    });
+    const taken=[];
+    if(sp) taken.push({x:sp.x-12*k, y:sp.y-12*k, w:24*k, h:24*k});   // the current Sun
+    for(const {m,d,s:s0,dim} of mPts){
+      const txt=t.months[m], tw=ctx.measureText(txt).width;
+      const a=scr(PTS[(d+362)%365].v), b=scr(PTS[(d+3)%365].v);
+      let nx=0, ny=1;
+      if(a&&b){ const tx=b.x-a.x, ty=b.y-a.y, L=Math.hypot(tx,ty)||1;
+        nx=-ty/L; ny=tx/L;
+        if((s0.x-mcx)*nx+(s0.y-mcy)*ny < 0){ nx=-nx; ny=-ny; }        // away from the figure
+      }
+      let put=null;
+      outer:
+      for(const r of [20,32,46,62]) for(const sg of [1,-1]){
+        const lx=s0.x+nx*sg*r*k, ly=s0.y+ny*sg*r*k+fsM*0.34;
+        const bx={x:lx-tw/2-2, y:ly-fsM, w:tw+4, h:fsM+4};
+        if(bx.x<2||bx.x+bx.w>W-2||bx.y<2||bx.y+bx.h>H-2) continue;
+        if(taken.some(q=>bx.x<q.x+q.w&&q.x<bx.x+bx.w&&bx.y<q.y+q.h&&q.y<bx.y+bx.h)) continue;
+        taken.push(bx); put={lx,ly}; break outer;
+      }
+      if(!put) continue;                                   // rather no label than a pile-up
+      ctx.fillStyle='rgba(215,232,255,'+(0.95*dim)+')';
+      ctx.fillText(txt, put.lx, put.ly);
+    }
   }
   // solstice/equinox diamonds
   [79,171,265,354].forEach(d=>{
