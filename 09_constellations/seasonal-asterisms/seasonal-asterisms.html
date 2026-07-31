@@ -686,15 +686,24 @@ function drawStrip(){
   const x0=mL, x1=W-mR, y0=mT, y1=H-mB;
   const tx=t=>x0+(t-12)/24*(x1-x0);
   const ya=a=>y1-(a/90)*(y1-y0);
-  // night / twilight shading from the Sun's altitude
-  const NS=120;
-  for(let i=0;i<NS;i++){
-    const t=12+ i/NS*24, sa=sunAltAt(doy,t).alt;
-    let col=null;
-    if(sa<-12) col=dark?'rgba(10,16,34,.92)':'rgba(24,36,64,.35)';
-    else if(sa<-6) col=dark?'rgba(22,30,52,.75)':'rgba(50,66,100,.22)';
-    else if(sa<0) col=dark?'rgba(48,52,66,.55)':'rgba(120,130,150,.16)';
-    if(col){ c.fillStyle=col; c.fillRect(tx(t),y0,(x1-x0)/NS+1,y1-y0); }
+  // Night / twilight shading from the Sun's altitude.
+  // In dark mode the canvas is already near-black, so painting night DARKER made day,
+  // twilight and night the same colour (measured 1.04:1 day-vs-night). Shade the DAY
+  // side instead when the canvas is dark, so the band the caption promises is visible.
+  // Bands are also merged into runs before filling: drawing 120 translucent slices with
+  // a +1px overlap double-painted every seam and striped the band.
+  const NS=240, band=t=>{ const sa=sunAltAt(doy,t).alt;
+    return sa<-12?3 : sa<-6?2 : sa<0?1 : 0; };
+  const FILL=dark
+    ? [ 'rgba(150,170,210,.34)','rgba(120,138,178,.24)','rgba(74,90,124,.15)', null ] // lighten day/twilight
+    : [ null,'rgba(120,130,150,.16)','rgba(50,66,100,.22)','rgba(24,36,64,.35)' ];   // darken evening/night
+  let i=0;
+  while(i<NS){
+    const b=band(12+i/NS*24); let j=i+1;
+    while(j<NS && band(12+j/NS*24)===b) j++;
+    if(FILL[b]){ const xa=tx(12+i/NS*24), xb=tx(12+j/NS*24);
+      c.fillStyle=FILL[b]; c.fillRect(xa,y0,xb-xa,y1-y0); }
+    i=j;
   }
   // grid + labels
   c.strokeStyle='rgba(140,150,170,.25)'; c.lineWidth=1;
