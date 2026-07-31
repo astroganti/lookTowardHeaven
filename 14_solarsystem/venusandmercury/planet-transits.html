@@ -276,7 +276,7 @@ he: {
   s3Hook:'<b>12 מעברי נוגה בלבד ב-660 שנה</b> — לעומת 89 של כוכב חמה. כל מי שחי היום וראה את מעבר 2004 או 2012 — ראה את האחרונים עד 2117. לעומת זאת, מעבר כוכב חמה הבא ממש מעבר לפינה: נובמבר 2032.',
   lifeSpan:'אנחנו כאן',
   vLane:'נוגה', mLane:'כוכב חמה', mayT:'מעברי מאי', novT:'מעברי נובמבר',
-  yrs:'שנים', now:'2026',
+  yrs:'שנים',
   s4Title:'④ איך מעברים מדדו את מערכת השמש',
   s4Intro:'עד המאה ה-18 ידעו האסטרונומים את היחסים בין מרחקי כוכבי הלכת (מחוקי קפלר) — אבל אף אחד לא ידע את המרחקים עצמם. אדמונד האלי הבין ב-1716: שני צופים בקצוות כדור הארץ יראו את נוגה חוצה את השמש על שני מסלולים מעט שונים. מדידת הפרש הזמנים בין המסלולים נותנת את זווית ההיסט — וממנה, בעזרת גודל כדור הארץ הידוע, את המרחק לשמש: היחידה האסטרונומית. גררו את הצופים וראו את השיטה פועלת (על נתוני המעבר האמיתי של 1769):',
   cook:'תצפית 1769: טהיטי ↔ לפלנד', pole:'קו המשווה ↔ הקוטב',
@@ -356,7 +356,7 @@ en: {
   s3Hook:'<b>Only 12 Venus transits in 660 years</b> — versus 89 for Mercury. Everyone alive today who saw 2004 or 2012 saw the last ones before 2117. The next Mercury transit, though, is just around the corner: November 2032.',
   lifeSpan:'we are here',
   vLane:'Venus', mLane:'Mercury', mayT:'May transits', novT:'November transits',
-  yrs:'years', now:'2026',
+  yrs:'years',
   s4Title:'④ How transits measured the Solar System',
   s4Intro:'Until the 18th century astronomers knew the ratios of planetary distances (from Kepler’s laws) — but nobody knew the distances themselves. Edmond Halley realized in 1716: two observers at opposite ends of the Earth would see Venus cross the Sun along two slightly different tracks. Timing the difference between the tracks gives the shift angle — and from it, using Earth’s known size, the distance to the Sun: the Astronomical Unit. Drag the observers and watch the method work (using the real 1769 transit geometry):',
   cook:'The 1769 campaign: Tahiti ↔ Lapland', pole:'Equator ↔ pole',
@@ -395,6 +395,18 @@ function fitCanvasDPR(canvas){
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
 const CANVAS_IDS=['cvDisc','cvOrr','cvMiss','cvPair','cvTime','cvHal'];
+/* Wide charts collapse to a thin band on a phone: cvTime is 3.2:1 (93px tall at 360px)
+   and cvMiss 2.8:1. Below 620 CSS px give them a taller aspect — CSS `height:auto`
+   follows the bitmap, so nothing else changes. */
+function refitTall(id, aspect){
+  const cv=byId(id), lw=+cv.dataset.lw;
+  if(lw>=620) return;
+  const dpr=window.devicePixelRatio||1, lh=Math.round(lw*aspect);
+  if(lh<=+cv.dataset.lh) return;
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function refitTime(){ refitTall('cvTime',0.46); refitTall('cvMiss',0.48); }
 const isDark=()=>document.body.classList.contains('dark');
 function pal(){
   return isDark() ?
@@ -405,7 +417,7 @@ function pal(){
      gold:'#b3541e', cyan:'#0e7490', red:'#c0392b', green:'#1e8449',
      sun0:'#fff3c4', sun1:'#f5b93a', sun2:'#dd8420', rim:'#a35414' };
 }
-function toggleTheme(){ document.body.classList.toggle('dark'); applyLang(currentLang); }
+function toggleTheme(){ document.body.classList.toggle('dark'); applyLang(currentLang); }   // applyLang marks all
 function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
 function jump(id){ byId(id).scrollIntoView({behavior:'smooth'}); }
 
@@ -488,16 +500,16 @@ function trackPos(h){ // quadratic Lagrange through (dI,pI),(0,pG),(dIV,pIV) —
   const lA=h*(h-b)/(a*(a-b)), lg=(h-a)*(h-b)/(a*b), lB=h*(h-a)/(b*(b-a));
   return { x:r[8]*lA+r[10]*lg+r[12]*lB, y:r[9]*lA+r[11]*lg+r[13]*lB };
 }
-function selTransit(i){ trIdx=+i; s1h=hRange()[0]; s1play=true; refreshS1UI(); }
-function stepTransit(d){ trIdx=(trIdx+d+ALL_TR.length)%ALL_TR.length; s1h=hRange()[0]; refreshS1UI(); }
-function togglePlay1(){ s1play=!s1play; if(s1play&&s1h>=hRange()[1]) s1h=hRange()[0]; syncPlayBtns(); }
+function selTransit(i){ trIdx=+i; s1h=hRange()[0]; s1play=true; refreshS1UI(); mark('disc'); }
+function stepTransit(d){ trIdx=(trIdx+d+ALL_TR.length)%ALL_TR.length; s1h=hRange()[0]; refreshS1UI(); mark('disc'); }
+function togglePlay1(){ s1play=!s1play; if(s1play&&s1h>=hRange()[1]) s1h=hRange()[0]; syncPlayBtns(); mark('disc'); }
 function syncPlayBtns(){
   byId('playBtn1').textContent=s1play?t().pause:t().play;
   byId('playBtn2').textContent=s2play?t().pause:t().play;
 }
 byId('spd1').addEventListener('input',e=>{ s1speed=Math.pow(10,e.target.value/50-1); }); // 0.1–10 h/s
 byId('timeSl').addEventListener('input',e=>{
-  const[h0,h1]=hRange(); s1h=h0+(h1-h0)*e.target.value/1000; s1play=false; syncPlayBtns();
+  const[h0,h1]=hRange(); s1h=h0+(h1-h0)*e.target.value/1000; s1play=false; syncPlayBtns(); mark('disc');
 });
 
 /* ============================ SECTION ② STATE ============================ */
@@ -509,6 +521,7 @@ function setModelPlanet(p){
   byId('pMer').classList.toggle('on',p==='mercury');
   byId('missIntro').textContent = p==='venus'?t().missIntroV:t().missIntroM;
   const ics=ICS[p]; if(dJ2000/365.25+2000 < ics[0].yr || dJ2000/365.25+2000 > ics[ics.length-1].yr) dJ2000=2100;
+  mark('orr','miss','pair'); refreshICStatus();
 }
 function togglePlay2(){ s2play=!s2play; syncPlayBtns(); }
 function nearestIC(){
@@ -519,12 +532,12 @@ function nearestIC(){
 function jumpNextIC(){
   const ics=ICS[mPlanet];
   const nxt=ics.find(ic=>ic.Tc*36525 > dJ2000+6) || ics[0];
-  dJ2000=nxt.Tc*36525-30; s2play=true; syncPlayBtns();
+  dJ2000=nxt.Tc*36525-30; s2play=true; syncPlayBtns(); mark('orr','miss');
 }
 
 /* ============================ SECTION ④ STATE ============================ */
 let latA=70, latB=-17.5, halDrag=null;                    // observer latitudes (deg)
-function halPreset(a,b){ latA=a; latB=b; }
+function halPreset(a,b){ latA=a; latB=b; refreshHal(); mark('hal'); }
 // real 1769 chord geometry (row TRV[3]): y=+602.8″N, Re=sunSD+plSD, half-duration 3.167h
 const HAL={ y:602.8, Re:945.3+28.87, halfDur:3.167 };
 function halCalc(){
@@ -541,6 +554,37 @@ function halCalc(){
 function label(ctx,txt,x,y,size,color,align){
   ctx.font=size+'px "Segoe UI", Arial, sans-serif'; ctx.fillStyle=color;
   ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillText(txt,x,y);
+}
+/* ---- collision-aware labelling, shared by the charts ----
+   These canvases are 3:1 or wider and the label sizes floor at 15px, so on a phone the
+   chart furniture, the year ticks and the callouts all land on each other. Reserve the
+   fixed furniture, then place the rest by priority and DROP what will not fit. */
+let LB=[];
+const lbReset=()=>{ LB=[]; };
+function lbBox(ctx,txt,x,y,size,align){
+  const w=ctx.measureText(txt).width;
+  let x0=x; if(align==='right')x0=x-w; else if(align==='left')x0=x; else x0=x-w/2;
+  return {x:x0-2, y:y-size*0.62, w:w+4, h:size*1.15};
+}
+function lbFree(b,W,H){
+  if(b.x<0||b.x+b.w>W||b.y<0||b.y+b.h>H) return false;
+  return !LB.some(q=>b.x<q.x+q.w&&q.x<b.x+b.w&&b.y<q.y+q.h&&q.y<b.y+b.h);
+}
+// draw and reserve unconditionally (fixed furniture)
+function lbFixed(ctx,txt,x,y,size,color,align){
+  ctx.font=size+'px "Segoe UI", Arial, sans-serif';
+  LB.push(lbBox(ctx,txt,x,y,size,align));
+  label(ctx,txt,x,y,size,color,align);
+}
+// draw only if it fits somewhere; offs = candidate [dx,dy] offsets
+function lbTry(ctx,txt,x,y,size,color,align,W,H,offs){
+  ctx.font=size+'px "Segoe UI", Arial, sans-serif';
+  for(const [ox,oy] of (offs||[[0,0]])){
+    const b=lbBox(ctx,txt,x+ox,y+oy,size,align);
+    if(!lbFree(b,W,H)) continue;
+    LB.push(b); label(ctx,txt,x+ox,y+oy,size,color,align); return true;
+  }
+  return false;
 }
 function drawSunDisc(ctx,cx,cy,R,P){
   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
@@ -575,14 +619,17 @@ function drawDisc(){
   const [h0,h1]=hRange();
   for(let i=0;i<=80;i++){ const p=trackPos(h0+(h1-h0)*i/80); i?ctx.lineTo(SX(p.x),SY(p.y)):ctx.moveTo(SX(p.x),SY(p.y)); }
   ctx.stroke(); ctx.setLineDash([]);
-  const cNames=[t().cI,t().cII,'',t().cIII,t().cIV];
+  lbReset();
   ctx.direction='ltr';
   for(let i=1;i<=5;i++){
     if(i===3)continue;
     const p=trackPos(contactH(i));
     ctx.fillStyle=P.cyan; ctx.beginPath(); ctx.arc(SX(p.x),SY(p.y),3.2*k,0,7); ctx.fill();
     const flip=(i===2||i===4)?-1:1;                       // II/III opposite side: avoids overlap on short tracks
-    label(ctx,['I','II','','III','IV'][i-1],SX(p.x),SY(p.y)+(p.y>0?-14:14)*k*flip,fs(15),P.cyan);
+    const d0=(p.y>0?-1:1)*Math.max(14,14*k)*flip;
+    // III/IV are only a few px apart on a short track at 360px — let the placer move them
+    lbTry(ctx,['I','II','','III','IV'][i-1],SX(p.x),SY(p.y)+d0,fs(15),P.cyan,'center',W,H,
+      [[0,0],[0,d0],[Math.max(16,16*k),0],[-Math.max(16,16*k),0],[0,2*d0]]);
   }
   // motion arrow (planet travels east→west = left→right on screen)
   const pa=trackPos(h0), pb=trackPos(h0+0.6);
@@ -614,8 +661,8 @@ function drawDisc(){
   else label(ctx,clk+' UT',cx,H-Math.max(20,24*k),fs(19),P.accent);
   const ph=phaseOf(dC,sunSD,plSD);
   ctx.direction=currentLang==='he'?'rtl':'ltr';
-  if(narrow) label(ctx,ph,10,28,fs(15),P.ink,'left');
-  else label(ctx,ph,cx,Math.max(22,26*k),fs(17),P.ink);
+  if(narrow) lbTry(ctx,ph,10,Math.max(fs(15)*0.7,14),fs(15),P.ink,'left',W,H,[[0,0],[0,fs(15)*1.2]]);
+  else lbFixed(ctx,ph,cx,Math.max(22,26*k),fs(17),P.ink);
   drawMagnifier(ctx,W,H,k,P,{px,py,pp,pr,cx,cy,R,s,sunSD,plSD,dC,outside,inside});
 }
 function phaseOf(dC,sunSD,plSD){
@@ -773,7 +820,10 @@ function drawMiss(){
   ctx.clearRect(0,0,W,H);
   const ics=ICS[mPlanet];
   const y0=ics[0].yr-2, y1=ics[ics.length-1].yr+2;
-  const mL=44*k, mR=14*k, mT=16*k, mB=34*k;
+  const fsn=fs(15);
+  lbReset();
+  // margins from the font, not from k: mB=34*k reserved 10px for a 15px tick label
+  const mL=Math.max(44*k,fsn*2.4), mR=Math.max(14*k,8), mT=Math.max(16*k,fsn*1.2), mB=Math.max(34*k,fsn+12);
   const X=yr=>mL+(yr-y0)/(y1-y0)*(W-mL-mR);
   const bMax=mPlanet==='venus'?9.4:4.9;
   const Y=b=>mT+(1-(b+bMax)/(2*bMax))*(H-mT-mB);
@@ -788,17 +838,19 @@ function drawMiss(){
   ctx.setLineDash([4,4]); ctx.strokeStyle=P.dim;
   ctx.beginPath(); ctx.moveTo(mL,Y(mm)); ctx.lineTo(W-mR,Y(mm));
   ctx.moveTo(mL,Y(-mm)); ctx.lineTo(W-mR,Y(-mm)); ctx.stroke(); ctx.setLineDash([]);
-  label(ctx,t().missMax(mm),W/2,Y(mm)-11*k,fs(15),P.dim);
-  label(ctx,t().missBand,W-mR-8*k,Y(-lim)+13*k,fs(15),P.accent,'right');
-  // axes ticks
+  lbFixed(ctx,t().missMax(mm),W/2,Math.max(fsn*0.7,Y(mm)-11*k),fsn,P.dim);
+  lbFixed(ctx,t().missBand,W-mR-8*k,Y(-lim)+Math.max(13,13*k),fsn,P.accent,'right');
+  // axes ticks — year labels thinned by measured width
   ctx.direction='ltr';
-  const stepYr=mPlanet==='venus'?20:10;
+  ctx.font=fsn+'px "Segoe UI", Arial, sans-serif';
+  let stepYr=mPlanet==='venus'?20:10;
+  while((ctx.measureText('2000').width+10) > (X(y0+stepYr)-X(y0))) stepYr*=2;
   for(let yr=Math.ceil(y0/stepYr)*stepYr; yr<=y1; yr+=stepYr){
     ctx.strokeStyle=P.grid; ctx.beginPath(); ctx.moveTo(X(yr),H-mB); ctx.lineTo(X(yr),H-mB+5); ctx.stroke();
-    label(ctx,yr,X(yr),H-mB+15*k,fs(15),P.dim);
+    lbFixed(ctx,yr,X(yr),H-mB+fsn*0.85,fsn,P.dim);
   }
   for(const b of [-8,-4,0,4,8].filter(v=>Math.abs(v)<=bMax)){
-    label(ctx,(b>0?'+':'')+b+'°',mL-8*k,Y(b),fs(15),P.dim,'right');
+    lbFixed(ctx,(b>0?'+':'')+b+'°',mL-8*k,Y(b),fsn,P.dim,'right');
   }
   // dots
   for(const ic of ics){
@@ -806,7 +858,8 @@ function drawMiss(){
       ctx.fillStyle=P.gold; ctx.beginPath(); ctx.arc(X(ic.yr),Y(ic.beta),4.6*k,0,7); ctx.fill();
       ctx.strokeStyle=P.gold; ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.arc(X(ic.yr),Y(ic.beta),7.5*k,0,7); ctx.stroke();
-      label(ctx,Math.floor(ic.yr),X(ic.yr),Y(ic.beta)-14*k,fs(15),P.gold);
+      lbTry(ctx,Math.floor(ic.yr),X(ic.yr),Y(ic.beta)-Math.max(14,14*k),fsn,P.gold,'center',W,H,
+        [[0,0],[0,Math.max(28,28*k)],[0,-Math.max(28,28*k)]]);
     } else {
       ctx.fillStyle=isDark()?'rgba(154,163,181,.7)':'rgba(90,86,72,.55)';
       ctx.beginPath(); ctx.arc(X(ic.yr),Y(ic.beta),Math.max(1.6,2.1*k),0,7); ctx.fill();
@@ -862,18 +915,38 @@ function drawTime(){
   const ctx=cv.getContext('2d'), W=+cv.dataset.lw, H=+cv.dataset.lh, P=pal(), k=W/960;
   const fs=n=>Math.max(15,Math.round(n*k));
   ctx.clearRect(0,0,W,H);
-  const y0=1600,y1=2265, mL=16*k, mR=16*k;
+  const fsn=fs(15);
+  ctx.font=fsn+'px "Segoe UI", Arial, sans-serif';
+  const y0=1600,y1=2265;
+  // margins from the MEASURED end labels — a flat 16*k clipped "1600" to "600" at 360px
+  const mE=ctx.measureText('1600').width/2+3;
+  const mL=Math.max(16*k,mE), mR=Math.max(16*k,mE);
   const X=yr=>mL+(yr-y0)/(y1-y0)*(W-mL-mR);
-  const vy=H*0.30, my=H*0.68;
+  // vertical layout derived from the font, so nothing lands on anything else once the
+  // label sizes hit their 15px floor on a phone
+  lbReset();
+  const rowNow=fsn*0.72, vLaneY=rowNow+fsn*1.25;
+  const vy=Math.max(H*0.30, vLaneY+fsn*1.5);
+  const mLaneY=Math.max(H*0.52, vy+fsn*1.9);
+  const my=Math.max(H*0.68, mLaneY+fsn*1.3);
   ctx.direction='ltr';
-  // century grid
+  { // reserve the NOW caption up front — it outranks the pair brackets
+    const d0=new Date(), tx=d0.getFullYear()+' — '+t().lifeSpan;
+    ctx.font=fsn+'px "Segoe UI", Arial, sans-serif';
+    const w0=ctx.measureText(tx).width/2+3;
+    const yr0=d0.getFullYear()+(d0.getMonth()+0.5)/12;
+    const x0n=mL+(Math.max(y0+4,Math.min(y1-4,yr0))-y0)/(y1-y0)*(W-mL-mR);
+    LB.push(lbBox(ctx,tx,Math.max(w0,Math.min(W-w0,x0n)),rowNow,fsn,'center'));
+  }
+  // century grid — labels thinned by measured width so they never touch
+  const cStep=(ctx.measureText('1600').width+10)>((X(1700)-X(1600)))?200:100;
   for(let yr=1600; yr<=2200; yr+=100){
     ctx.strokeStyle=P.grid; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(X(yr),H*0.10); ctx.lineTo(X(yr),H*0.84); ctx.stroke();
-    label(ctx,yr,X(yr),H*0.90,fs(15),P.dim);
+    if(yr%cStep===0) lbFixed(ctx,yr,X(yr),H-fsn*0.75,fsn,P.dim);
   }
   // Venus lane
-  label(ctx,t().vLane,mL,H*0.10,fs(17),P.gold,'left');
+  lbFixed(ctx,t().vLane,mL,vLaneY,fs(17),P.gold,'left');
   const vyr=TRV.map(r=>+r[0].slice(0,4)+(+r[0].slice(5,7)-1)/12);
   for(let i=0;i<vyr.length;i++){
     const x=X(vyr[i]);
@@ -885,26 +958,47 @@ function drawTime(){
     const xa=X(vyr[i]), xb=X(vyr[i+1]);
     ctx.strokeStyle=P.gold; ctx.lineWidth=1.4;
     ctx.beginPath(); ctx.moveTo(xa,vy-14*k); ctx.lineTo(xa,vy-19*k); ctx.lineTo(xb,vy-19*k); ctx.lineTo(xb,vy-14*k); ctx.stroke();
-    label(ctx,'8',(xa+xb)/2,vy-28*k,fs(15),P.gold);
+    lbTry(ctx,'8',(xa+xb)/2,vy-Math.max(20,28*k),fsn,P.gold,'center',W,H,[[0,0]]);
     if(i+2<vyr.length){
       const gap=(vyr[i+2]-vyr[i+1]).toFixed(1).replace('.5','½').replace('.0','');
-      label(ctx,gap+(currentLang==='he'?' שנה':' yr'),(xb+X(vyr[i+2]))/2,vy+22*k,fs(15),P.dim);
+      const txt=gap+(currentLang==='he'?' שנה':' yr'), gw=X(vyr[i+2])-xb;
+      ctx.font=fsn+'px "Segoe UI", Arial, sans-serif';
+      // only if it fits between this pair and the next — at 360px they overlapped
+      if(ctx.measureText(txt).width<=gw-4)
+        lbTry(ctx,txt,(xb+X(vyr[i+2]))/2,vy+Math.max(18,22*k),fsn,P.dim,'center',W,H,[[0,0]]);
     }
   }
   // Mercury lane
-  label(ctx,t().mLane,mL,H*0.52,fs(17),P.cyan,'left');
+  lbFixed(ctx,t().mLane,mL,mLaneY,fs(17),P.cyan,'left');
   for(const [yr,mo] of MER_ALL){
     ctx.strokeStyle=mo===5?P.gold:P.cyan; ctx.lineWidth=Math.max(1.4,1.8*k);
     const x=X(yr+(mo-1)/12);
     ctx.beginPath(); ctx.moveTo(x,my-9*k); ctx.lineTo(x,my+9*k); ctx.stroke();
   }
-  label(ctx,'| '+t().novT,W-mR,H*0.52,fs(15),P.cyan,'right');
-  label(ctx,'| '+t().mayT,W-mR-(currentLang==='he'?150:150)*k,H*0.52,fs(15),P.gold,'right');
-  // NOW
-  const xn=X(2026.5);
+  // legend: the offset used to be a flat 150*k (with a no-op he/en ternary), so the two
+  // captions overlapped each other and the lane label at 360px. Measure, then stack or
+  // drop if there is no room.
+  const nov='| '+t().novT, may='| '+t().mayT;
+  ctx.font=fsn+'px "Segoe UI", Arial, sans-serif';
+  const wNov=ctx.measureText(nov).width, wMay=ctx.measureText(may).width;
+  ctx.font=fs(17)+'px "Segoe UI", Arial, sans-serif';
+  const laneEnd=mL+ctx.measureText(t().mLane).width+8;
+  if(W-mR-wNov-wMay-10 > laneEnd){
+    lbFixed(ctx,nov,W-mR,mLaneY,fsn,P.cyan,'right');
+    lbFixed(ctx,may,W-mR-wNov-10,mLaneY,fsn,P.gold,'right');
+  } else if(W-mR-Math.max(wNov,wMay) > laneEnd){
+    lbFixed(ctx,nov,W-mR,mLaneY-fsn*0.72,fsn,P.cyan,'right');
+    lbFixed(ctx,may,W-mR,mLaneY+fsn*0.72,fsn,P.gold,'right');
+  }
+  // NOW — from the clock, not a hardcoded 2026.5 that goes stale in a few months
+  const dNow=new Date(), yrNow=dNow.getFullYear()+(dNow.getMonth()+0.5)/12;
+  const xn=X(Math.max(y0+4,Math.min(y1-4,yrNow)));
   ctx.strokeStyle=P.red; ctx.lineWidth=2; ctx.setLineDash([5,4]);
-  ctx.beginPath(); ctx.moveTo(xn,H*0.08); ctx.lineTo(xn,H*0.86); ctx.stroke(); ctx.setLineDash([]);
-  label(ctx,t().now+' — '+t().lifeSpan,xn,H*0.045,fs(15),P.red);
+  ctx.beginPath(); ctx.moveTo(xn,fsn*1.5); ctx.lineTo(xn,H*0.86); ctx.stroke(); ctx.setLineDash([]);
+  const nowTxt=dNow.getFullYear()+' — '+t().lifeSpan;
+  ctx.font=fsn+'px "Segoe UI", Arial, sans-serif';
+  const nw=ctx.measureText(nowTxt).width/2+3;
+  label(ctx,nowTxt,Math.max(nw,Math.min(W-nw,xn)),rowNow,fsn,P.red);
   ctx.direction=currentLang==='he'?'rtl':'ltr';
 }
 /* -------- ④ Halley -------- */
@@ -926,10 +1020,13 @@ function drawHal(){
   gE.addColorStop(0,'#7db4e8'); gE.addColorStop(1,'#1d4e89');
   ctx.fillStyle=gE; ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fill();
   ctx.strokeStyle=P.grid; ctx.beginPath(); ctx.moveTo(ex-er,ey); ctx.lineTo(ex+er,ey); ctx.stroke();
-  label(ctx,t().earthBig,ex,ey+er+16*k,fs(15),P.dim);
+  ctx.font=fs(15)+'px "Segoe UI", Arial, sans-serif';
+  const ebw=ctx.measureText(t().earthBig).width/2+4;
+  label(ctx,t().earthBig,Math.max(ebw,Math.min(W-ebw,ex)),ey+er+Math.max(16,16*k),fs(15),P.dim);
   // observers on the Sun-facing limb
   const oPos=lat=>[ex-er*Math.cos(lat*D2R)*0.92, ey-er*Math.sin(lat*D2R)];
   const [axp,ayp]=oPos(latA), [bxp,byp]=oPos(latB);
+  let vLabel=[0,0];
   // straight sight lines observer → own chord; Venus sits at their intersection
   const chx=sx+sr*0.55;
   const d1x=chx-axp, d1y=yA-ayp, d2x=chx-bxp, d2y=yB-byp;
@@ -950,31 +1047,47 @@ function drawHal(){
   }
   ctx.restore();
   // Venus dot at the sight-line intersection
-  ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(vxy[0],vxy[1],5*k,0,7); ctx.fill();
-  ctx.strokeStyle=P.dim; ctx.lineWidth=1; ctx.stroke();
-  label(ctx,t().venusPt,vxy[0],vxy[1]+16*k,fs(15),P.ink);
-  // observers (draggable)
-  ctx.direction='ltr';
+  const vr=Math.max(4,5*k);
+  ctx.fillStyle='#050505'; ctx.beginPath(); ctx.arc(vxy[0],vxy[1],vr,0,7); ctx.fill();
+  ctx.strokeStyle=P.ink; ctx.lineWidth=Math.max(1.5,1.6*k); ctx.stroke();  // #050505 on the
+  ctx.strokeStyle=P.dim; ctx.lineWidth=1;                                 // dark canvas is
+  ctx.beginPath(); ctx.arc(vxy[0],vxy[1],vr+2.5,0,7); ctx.stroke();       // 1.04:1
+  vLabel=[vxy[0],vxy[1]+Math.max(16,16*k)];        // placed after the observer labels
+  // observers (draggable) — reserved BEFORE the Venus callout, which moves out of the way
+  lbReset(); ctx.direction='ltr';
   for(const [x,y,col,name,lat] of [[axp,ayp,P.gold,t().obsA,latA],[bxp,byp,P.cyan,t().obsB,latB]]){
     ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,7*k,0,7); ctx.fill();
     ctx.strokeStyle=P.ink; ctx.lineWidth=1; ctx.stroke();
     ctx.direction=currentLang==='he'?'rtl':'ltr';
-    label(ctx,name+' '+LRM+Math.round(lat)+'°',x+14*k,y-2,fs(15),col,'left');
+    const oTxt=name+' '+LRM+Math.round(lat)+'°';
+    ctx.font=fs(15)+'px "Segoe UI", Arial, sans-serif';
+    const ow=ctx.measureText(oTxt).width;                 // flip inside rather than clip
+    if(x+14*k+ow<=W-4) lbFixed(ctx,oTxt,x+14*k,y-2,fs(15),col,'left');
+    else               lbFixed(ctx,oTxt,x-14*k,y-2,fs(15),col,'right');
     ctx.direction='ltr';
   }
+  ctx.direction=currentLang==='he'?'rtl':'ltr';
+  lbTry(ctx,t().venusPt,vLabel[0],vLabel[1],fs(15),P.ink,'center',W,H,
+    [[0,0],[0,-Math.max(30,32*k)],[-Math.max(34,36*k),0],[Math.max(34,36*k),0]]);
+  ctx.direction='ltr';
   // zoom strip: two chords magnified
   const zx0=sx-sr*0.9, zx1=sx+sr*0.9, zy=H*0.885, zh=H*0.125;
   ctx.fillStyle=isDark()?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
   ctx.fillRect(zx0,zy-zh/2,zx1-zx0,zh);
   ctx.strokeStyle=P.grid; ctx.strokeRect(zx0,zy-zh/2,zx1-zx0,zh);
-  const zScale=zh/(Math.max(4,c.dSep)*2.2);
+  const Z_FULL=22.6*2;                                   // widest possible chord split
+  const zScale=zh/(Z_FULL*1.25);                         // FIXED arcsec/px: the strip
+                                                         // must move when you drag
   for(const [sh,col] of [[c.shA,P.gold],[c.shB,P.cyan]]){
     const yy=zy-(sh-(c.shA+c.shB)/2)*zScale;
     ctx.strokeStyle=col; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(zx0+6,yy); ctx.lineTo(zx1-6,yy); ctx.stroke();
   }
   ctx.direction=currentLang==='he'?'rtl':'ltr';
-  label(ctx,t().halZoom+' — Δ = '+LRM+c.dSep.toFixed(1)+'″',(zx0+zx1)/2,zy-zh/2-12*k,fs(15),P.dim);
+  const zTxt=t().halZoom+' — Δ = '+LRM+c.dSep.toFixed(1)+'″';
+  ctx.font=fs(15)+'px "Segoe UI", Arial, sans-serif';
+  const zw=ctx.measureText(zTxt).width/2+4;
+  label(ctx,zTxt,Math.max(zw,Math.min(W-zw,(zx0+zx1)/2)),zy-zh/2-Math.max(12,12*k),fs(15),P.dim);
 }
 /* ============================ UI REFRESH ================================= */
 function planetName(pl){ return pl==='venus'?t().selVen:t().selMer; }
@@ -1055,7 +1168,7 @@ function applyLang(lang){
   byId('dragHint').textContent=tt.dragHint;
   byId('histCards').innerHTML=tt.hist.map(c=>`<div class="explain-card"><h3>${c.h}</h3><p>${c.p}</p></div>`).join('');
   byId('attrText').textContent=tt.attr; byId('footLink').textContent=tt.foot;
-  refreshS1UI(); refreshHal();
+  refreshS1UI(); refreshHal(); refreshICStatus(); markAll();
 }
 /* ============================ INTERACTION ================================ */
 function cvPos(cv,src){
@@ -1079,8 +1192,8 @@ function cvPos(cv,src){
     return best;
   };
   cv.addEventListener('pointerdown',e=>{ drag=true; cv.setPointerCapture(e.pointerId);
-    s1h=toH(cvPos(cv,e)); s1play=false; syncPlayBtns(); });
-  cv.addEventListener('pointermove',e=>{ if(drag){ s1h=toH(cvPos(cv,e)); } });
+    s1h=toH(cvPos(cv,e)); s1play=false; syncPlayBtns(); mark('disc'); });
+  cv.addEventListener('pointermove',e=>{ if(drag){ s1h=toH(cvPos(cv,e)); mark('disc'); } });
   cv.addEventListener('pointerup',()=>drag=false);
 })();
 // ② click miss chart to jump
@@ -1091,7 +1204,7 @@ byId('cvMiss').addEventListener('pointerdown',e=>{
   const yr=y0+(p.x-mL)/(W-mL-mR)*(y1-y0);
   let best=null,bd=1e9;
   for(const ic of ics){ const d=Math.abs(ic.yr-yr); if(d<bd){bd=d;best=ic;} }
-  if(best){ dJ2000=best.Tc*36525-10; s2play=true; syncPlayBtns(); }
+  if(best){ dJ2000=best.Tc*36525-10; s2play=true; syncPlayBtns(); mark('orr','miss'); }
 });
 // ③ timeline click
 byId('cvTime').addEventListener('pointerdown',e=>{
@@ -1128,7 +1241,7 @@ byId('cvTime').addEventListener('pointerdown',e=>{
     if(!halDrag)return;
     const lat=toLat(cvPos(cv,e));
     if(halDrag==='A')latA=lat; else latB=lat;
-    refreshHal();
+    refreshHal(); mark('hal');
   });
   cv.addEventListener('pointerup',()=>halDrag=null);
 })();
@@ -1139,6 +1252,12 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ============================== MAIN LOOP ================================ */
+/* Six canvases redrawn unconditionally, 60x a second, forever — measured at 15,609
+   ctx.fill() calls in 2 s on a phone with nothing playing. Each canvas now repaints
+   only when one of its own inputs has changed. */
+const DIRTY={disc:1,orr:1,miss:1,pair:1,time:1,hal:1};
+function mark(...k){ for(const n of k) DIRTY[n]=1; }
+function markAll(){ mark('disc','orr','miss','pair','time','hal'); }
 let lastTS=null, icRefresh=0;
 function loop(ts){
   const dt=lastTS===null?0:Math.min(0.1,(ts-lastTS)/1000); lastTS=ts;
@@ -1147,6 +1266,7 @@ function loop(ts){
     const [h0,h1]=hRange();
     if(s1h>h1){ s1h=h1; s1play=false; syncPlayBtns(); }
     byId('timeSl').value=Math.round((s1h-h0)/(h1-h0)*1000);
+    mark('disc');
   }
   if(s2play){
     const {dd}=nearestIC();
@@ -1154,13 +1274,19 @@ function loop(ts){
     dJ2000+=dt*s2speed*slow;
     const ics=ICS[mPlanet];
     if(dJ2000>ics[ics.length-1].Tc*36525+40) dJ2000=ics[0].Tc*36525-40;
+    mark('orr','miss');
+    if((icRefresh+=dt)>0.12){ icRefresh=0; refreshICStatus(); }
   }
-  if((icRefresh+=dt)>0.12){ icRefresh=0; refreshICStatus(); }
-  drawDisc(); drawOrr(); drawMiss(); drawPair(); drawTime(); drawHal();
+  if(DIRTY.disc){ DIRTY.disc=0; drawDisc(); }
+  if(DIRTY.orr ){ DIRTY.orr =0; drawOrr();  }
+  if(DIRTY.miss){ DIRTY.miss=0; drawMiss(); }
+  if(DIRTY.pair){ DIRTY.pair=0; drawPair(); }
+  if(DIRTY.time){ DIRTY.time=0; drawTime(); }
+  if(DIRTY.hal ){ DIRTY.hal =0; drawHal();  }
   requestAnimationFrame(loop);
 }
 /* ================================ INIT =================================== */
-function fitAll(){ CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id))); }
+function fitAll(){ CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id))); refitTime(); markAll(); }
 window.addEventListener('resize',fitAll);
 fitAll();
 applyLang('he');
