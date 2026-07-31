@@ -7,12 +7,12 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a; --accent2-ink:#9a4a10;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
   }
   body.dark{
-    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e; --accent2-ink:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#070b14; --glow:rgba(84,168,255,.25);
   }
@@ -70,7 +70,7 @@
 
   .ro{ font-size:1.12rem; margin:.3rem 0; }
   .ro b{ color:var(--accent); }
-  .verdict{ font-size:1.22rem; font-weight:800; color:var(--accent2); margin-bottom:.35rem; }
+  .verdict{ font-size:1.22rem; font-weight:800; color:var(--accent2-ink); margin-bottom:.35rem; }
 
   .chips{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.6rem 0 .8rem; }
   .chip{ display:flex; align-items:center; gap:.4rem; font-size:1.05rem;
@@ -87,7 +87,7 @@
   .factrow .fk{ color:var(--note); flex-shrink:0; }
   .factrow .fv{ font-weight:600; text-align:end; }
   .funfact{ font-size:1.06rem; color:var(--note); margin-top:.55rem; line-height:1.5; }
-  .funfact b{ color:var(--accent2); }
+  .funfact b{ color:var(--accent2-ink); }
 
   .explain h2{ font-size:clamp(1.35rem,3vw,1.65rem); margin:.9rem 0 .5rem; }
   .explain h2:first-child{ margin-top:0; }
@@ -395,6 +395,7 @@ function byId(id){ return document.getElementById(id); }
 function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;                 // the tab kept the Hebrew title in English mode
   byId('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
   byId('ttl').textContent=t.title;
   byId('subttl').textContent=t.sub;
@@ -737,10 +738,10 @@ function drawStrip(){
     }
     c.stroke(); c.globalAlpha=1;
   }
-  // current-time marker
-  c.strokeStyle=cssVar('--accent2'); c.lineWidth=2;
+  // current-time marker (this canvas IS theme-aware — white in light mode)
+  c.strokeStyle=cssVar('--accent2-ink'); c.lineWidth=2;
   c.beginPath(); c.moveTo(tx(tl),y0); c.lineTo(tx(tl),y1); c.stroke();
-  c.fillStyle=cssVar('--accent2'); c.font='bold 15px sans-serif';
+  c.fillStyle=cssVar('--accent2-ink'); c.font='bold 15px sans-serif';
   c.textAlign='center'; c.textBaseline='bottom';
   c.fillText(fmtTime(tl), clamp(tx(tl),26,W-26), y0+14);
   cv.dataset.geo=JSON.stringify({x0,x1});
