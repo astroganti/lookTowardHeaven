@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#9a4a10;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
   }
@@ -387,6 +387,7 @@ function byId(id){ return document.getElementById(id); }
 function applyLang(l){
   lang=l; const t_=T_[l];
   document.documentElement.lang=t_.lang; document.documentElement.dir=t_.dir;
+  document.title=t_.title;                 // the tab kept the Hebrew title in English mode
   byId('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
   byId('ttl').textContent=t_.title; byId('subttl').textContent=t_.sub;
   byId('dayLbl').firstChild.textContent=t_.dayLbl+' ';
@@ -530,7 +531,7 @@ function drawOrr(){
   c.fillStyle=sg; c.beginPath(); c.arc(sunX,sunY,110*s,0,7); c.fill();
   c.fillStyle='#ffd54a'; c.beginPath(); c.arc(sunX,sunY,26*s,0,7); c.fill();
   c.fillStyle=dark?'#ffd98a':'#ffe1a0'; c.font='bold 16px sans-serif';
-  c.textAlign=lang==='he'?'right':'right'; c.textBaseline='bottom';
+  c.textAlign='right'; c.textBaseline='bottom';
   c.fillText(t_.sun, W-14, cy-32*s);
 
   // moon orbit
@@ -617,14 +618,14 @@ function drawCurve(){
     c.fillText(ic, clamp(txf(d*24),14,W-14), y0-4);
   });
   // envelope
-  c.strokeStyle='rgba(255,174,94,.55)'; c.lineWidth=1.4; c.setLineDash([5,4]);
+  c.strokeStyle=cssVar('--accent2'); c.globalAlpha=.65; c.lineWidth=1.4; c.setLineDash([5,4]);
   for(const sgn of [1,-1]){
     c.beginPath();
     for(let i=0;i<=200;i++){ const tt=i/200*SYN; const e=rEnv(rv,tt);
       const X=txf(tt), Y=yf(sgn*e); if(i===0) c.moveTo(X,Y); else c.lineTo(X,Y); }
     c.stroke();
   }
-  c.setLineDash([]);
+  c.setLineDash([]); c.globalAlpha=1;
   // tide curve
   c.strokeStyle=cssVar('--accent'); c.lineWidth=1.7;
   c.beginPath();
@@ -697,11 +698,20 @@ function drawScene(){
   c.textBaseline='bottom';
   for(const [lv,lab] of [[rv.Rs/2,t_.mhws],[-rv.Rs/2,t_.mlws]]){
     const y=y_of(lv);
-    c.strokeStyle='rgba(255,174,94,.7)';
+    c.strokeStyle=cssVar('--accent2');
     c.beginPath(); c.moveTo(waterX0,y); c.lineTo(waterX1,y); c.stroke();
-    c.fillStyle='rgba(255,174,94,.95)';
     c.textAlign=(lang==='he')?'left':'right';
-    c.fillText(lab,(lang==='he')?waterX0+6:waterX1-6, y-2);
+    const lx=(lang==='he')?waterX0+6:waterX1-6;
+    // The high guide sits in the sky and the low guide in the water, so no single ink
+    // is legible on both — give each a plate keyed to the theme (measured 1.3-2.0:1
+    // against the light sky and the water without it).
+    const tw=c.measureText(lab).width;
+    c.setLineDash([]);
+    c.fillStyle=dark?'rgba(6,10,20,.62)':'rgba(255,255,255,.78)';
+    c.fillRect((lang==='he')?lx-4:lx-tw-4, y-2-14, tw+8, 17);
+    c.setLineDash([6,5]);
+    c.fillStyle=cssVar('--accent2');
+    c.fillText(lab, lx, y-2);
   }
   c.setLineDash([]);
 
