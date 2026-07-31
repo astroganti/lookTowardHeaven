@@ -103,6 +103,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [kepler-laws.html](14_solarsystem/planetarymotion/kepler-laws.html) | Kepler's three laws as interactive panels — ellipse focus, equal areas, and the T²=a³ graph |
 | [retrograde-motion.html](14_solarsystem/retrogrademotion/retrograde-motion.html) | Why superior planets appear to reverse direction as Earth overtakes them |
 | [venus-mercury-phases.html](14_solarsystem/venusandmercury/venus-mercury-phases.html) | Phases and maximum elongation of the inferior planets, with an elongation bar |
+| [planet-transits.html](14_solarsystem/venusandmercury/planet-transits.html) | Mercury & Venus transits — real NASA contact times, why they are rare, a 660-year timeline, and how Halley's method measured the AU |
 
 ### Ch 15 — Far Beyond the Sun
 | File | Description |

@@ -9,11 +9,15 @@
   --bg:#f5f1e8; --text:#1e2430; --accent:#b3541e; --btn-bg:#e8e0d0; --btn-txt:#1e2430;
   --sec-bg:#fbf8f1; --sec-bdr:#d8cfba; --note:#5a5648; --canv-bg:#fdfaf2; --glow:none;
   --gold:#b3541e; --cyan:#0e7490;
+  --btn-on-txt:#ffffff;    /* ink on a filled --accent button: #101010 on #b3541e = 3.81:1 */
+  --accent-txt:#8f4218;    /* --accent as TEXT on --btn-bg: 3.81:1 at 17.4px bold */
 }
 body.dark{
   --bg:#0b0e14; --text:#e8e4da; --accent:#f0a83c; --btn-bg:#1c2333; --btn-txt:#e8e4da;
   --sec-bg:#121826; --sec-bdr:#2a3348; --note:#9aa3b5; --canv-bg:#080b12; --glow:0 0 14px rgba(240,168,60,.35);
   --gold:#f0a83c; --cyan:#4cc3dd;
+  --btn-on-txt:#101010;
+  --accent-txt:#f0a83c;
 }
 *{ box-sizing:border-box; }
 body{ margin:0; padding:1.3rem; background:var(--bg); color:var(--text);
@@ -29,7 +33,7 @@ h3{ font-size:1.22rem; margin:.5rem 0 .3rem; }
 button{ font-size:18px; padding:.44rem .95rem; border-radius:999px; border:1px solid var(--sec-bdr);
   background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:transform .12s; }
 button:hover{ transform:translateY(-1px); }
-button.on{ background:var(--accent); color:#101010; border-color:var(--accent); font-weight:700; }
+button.on{ background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700; }
 select{ font-size:18px; padding:.4rem .6rem; border-radius:.6rem; border:1px solid var(--sec-bdr);
   background:var(--btn-bg); color:var(--btn-txt); max-width:100%; }
 input[type=range]{ width:100%; max-width:260px; min-width:0; accent-color:var(--accent); }
@@ -39,7 +43,10 @@ section.panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border
   padding:1rem 1.1rem; margin:0 0 1.2rem; }
 .cw{ width:100%; }
 canvas{ width:100%; height:auto; display:block; border-radius:12px; background:var(--canv-bg); }
-.interactive-canvas{ touch-action:none; cursor:crosshair; }
+.interactive-canvas{ touch-action:none; cursor:crosshair; }        /* real drags */
+/* cvMiss and cvTime only take a tap — `none` would make them dead scroll zones */
+#cvMiss, #cvTime{ touch-action:manipulation; }
+canvas{ margin-inline:auto; }
 .row{ display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; margin:.5rem 0; }
 .row label{ font-size:1.06rem; color:var(--note); }
 .grid2{ display:flex; gap:1rem; align-items:flex-start; }
@@ -47,8 +54,8 @@ canvas{ width:100%; height:auto; display:block; border-radius:12px; background:v
 .sidecol{ flex:1 1 300px; min-width:0; }
 .card{ background:var(--btn-bg); border:1px solid var(--sec-bdr); border-radius:12px;
   padding:.7rem .9rem; margin:.5rem 0; font-size:1.09rem; }
-.card b{ color:var(--accent); }
-.bignum{ font-size:1.5rem; font-weight:700; color:var(--accent); }
+.card b{ color:var(--accent-txt); }
+.bignum{ font-size:1.5rem; font-weight:700; color:var(--accent-txt); }
 .warn{ border:2px solid #c0392b; background:rgba(192,57,43,.12); border-radius:12px;
   padding:.6rem .9rem; margin:.6rem 0 1rem; font-weight:600; font-size:1.12rem; }
 .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(330px,100%),1fr)); gap:.8rem; margin:.7rem 0; }
@@ -226,7 +233,7 @@ he: {
   warn:'⚠️ לעולם אין להביט בשמש בלי מסנן שמש ייעודי — לא בעין, לא במשקפת ולא בטלסקופ. מבט אחד ללא הגנה עלול לגרום נזק בלתי הפיך לראייה.',
   intro:'מעבר (טרנזיט) הוא ליקוי חמה זעיר: כוכב לכת פנימי — כוכב חמה או נוגה — עובר בדיוק בינינו ובין השמש, ונראה כעיגול שחור קטן הנע על פני הדיסקה במשך שעות. רק שני כוכבי הלכת הפנימיים יכולים לעשות זאת. מעברי כוכב חמה מתרחשים 13–14 פעמים במאה; מעברי נוגה הם מהמחזות הנדירים ביותר בשמים — זוגות בהפרש 8 שנים, ואחריהם המתנה של יותר ממאה שנה.',
   s1Title:'① המעבר עצמו — מבט דרך טלסקופ (עם מסנן!)',
-  s1Note:'מבט על השמש כשצפון המילקה למעלה ומזרח משמאל. הקו המקווקו — המסלול האמיתי של המעבר שנבחר; סימוני I–IV — ארבעת המגעים. אפשר לגרור את כוכב הלכת לאורך המסלול. הזכוכית המגדלת מראה את הרגעים המעניינים: לפני מגע I כוכב הלכת פשוט בלתי נראה!',
+  s1Note:'מבט על השמש כשצפון המלקה למעלה ומזרח משמאל. הקו המקווקו — המסלול האמיתי של המעבר שנבחר; סימוני I–IV — ארבעת המגעים. אפשר לגרור את כוכב הלכת לאורך המסלול. הזכוכית המגדלת מראה את הרגעים המעניינים: לפני מגע I כוכב הלכת פשוט בלתי נראה!',
   play:'▶ הפעלה', pause:'⏸ השהיה', speed:'מהירות', timeLbl:'זמן',
   selMer:'כוכב חמה', selVen:'נוגה',
   phase0:'לפני המעבר — בלתי נראה', phase1:'כניסה (מגע ‎I→II‎)', phase2:'המעבר בעיצומו',
@@ -254,10 +261,10 @@ he: {
    '2032-11-13':'המעבר הבא של כוכב חמה — נראה מישראל (אחר הצהריים).',
    '2039-11-07':'מעבר משיק וקצר — פחות משלוש שעות.'},
   s2Title:'② למה מעברי נוגה כל כך נדירים?',
-  s2Intro:'נוגה עוברת בינינו ובין השמש (התקבצות תחתונה) כל 584 ימים — אבל כמעט תמיד היא חולפת מעל השמש או מתחתיה, כי מסלולה נטוי ב-3.4° ביחס למישור המילקה. מעבר מתרחש רק כשההתקבצות התחתונה נופלת בדיוק כשנוגה חוצה את מישור המילקה — על «קו הקשרים». כדור הארץ נמצא בכיוון הזה רק פעמיים בשנה: בתחילת יוני ובתחילת דצמבר. ולכן כל מעברי נוגה בהיסטוריה אירעו ביוני או בדצמבר!',
+  s2Intro:'נוגה עוברת בינינו ובין השמש (התקבצות תחתונה) כל 584 ימים — אבל כמעט תמיד היא חולפת מעל השמש או מתחתיה, כי מסלולה נטוי ב-3.4° ביחס למישור המלקה. מעבר מתרחש רק כשההתקבצות התחתונה נופלת בדיוק כשנוגה חוצה את מישור המלקה — על «קו הקשרים». כדור הארץ נמצא בכיוון הזה רק פעמיים בשנה: בתחילת יוני ובתחילת דצמבר. ולכן כל מעברי נוגה בהיסטוריה אירעו ביוני או בדצמבר!',
   pVen:'נוגה', pMer:'כוכב חמה',
   nextIC:'⏭ להתקבצות הבאה',
-  ecliptic:'מישור המילקה', nodeLine:'קו הקשרים', ascNode:'קשר עולה ☊', descNode:'קשר יורד ☋',
+  ecliptic:'מישור המלקה', nodeLine:'קו הקשרים', ascNode:'קשר עולה ☊', descNode:'קשר יורד ☋',
   aboveP:'מעל המישור', belowP:'מתחת למישור', earth:'הארץ', sun:'השמש',
   tiltNote:'הנטייה מוגדלת פי 6 לשם המחשה',
   icWait:'ממתינים להתקבצות התחתונה הבאה…',
@@ -1144,6 +1151,7 @@ function refreshHal(){
 function applyLang(lang){
   currentLang=lang; const tt=t();
   document.documentElement.lang=tt.lang; document.documentElement.dir=tt.dir;
+  document.title=tt.title;
   byId('langBtn').textContent=tt.langBtn;
   byId('themeBtn').textContent=isDark()?tt.themeDark:tt.themeLight;
   byId('hTitle').textContent=tt.title; byId('hSub').textContent=tt.sub;
