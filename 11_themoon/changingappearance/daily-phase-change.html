@@ -7,10 +7,13 @@
 <style>
 :root{
   --bg:#eef1f6; --text:#1c2230; --accent:#2f6fb0; --btn-bg:#dde4ee; --btn-txt:#1c2230;
+  /* ink for text ON the accent — #08111c is only legible over the light screen accent */
+  --btn-on-txt:#fff;
   --sec-bg:#f7f9fc; --sec-bdr:#cdd6e4; --note:#5a6577; --canv-bg:#eaf1fb; --glow:rgba(47,111,176,.25);
 }
 body.dark{
   --bg:#0b0f17; --text:#e6e9ef; --accent:#6fb7ff; --btn-bg:#1a2130; --btn-txt:#e6e9ef;
+  --btn-on-txt:#08111c;
   --sec-bg:#131a26; --sec-bdr:#2a3648; --note:#93a1b5; --canv-bg:#080c14; --glow:rgba(111,183,255,.28);
 }
 *{box-sizing:border-box}
@@ -29,7 +32,7 @@ button{
   background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
 }
 button:hover{border-color:var(--accent)}
-button.on{background:var(--accent); color:#08111c; border-color:var(--accent); font-weight:700}
+button.on{background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700}
 .nav{display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .8rem}
 .nav a{font-size:1.05rem; padding:.3rem .7rem; border:1px solid var(--sec-bdr); border-radius:999px;
   background:var(--sec-bg); color:var(--text); text-decoration:none}
@@ -217,7 +220,7 @@ he:{ dir:'rtl', lang:'he',
   title:'הירח מיום ליום — קצב שינוי המופע',
   lead:'ליד ירח חדש וליד ירח מלא המופע משתנה בקושי ב־1%–2% ביממה; ליד הרבעים — כמעט 11%. למה הקצב אינו אחיד? ולמה כל־כך קשה לזהות בעין את החצי המדויק ואת הירח המלא המדויק?',
   nav1:'① כמה השתנה מאתמול?', nav2:'② למה הקצב לא אחיד?', nav3:'③ למצוא את החצי המדויק', nav4:'④ למצוא את הירח המלא',
-  theme:['☀️ תצוגת הדפסה','🌙 תצוגת מסך'], langBtn:'🌐 English',
+  theme:['🌙 תצוגת מסך','☀️ תצוגת הדפסה'], langBtn:'🌐 English',
   s1h:'① כמה השתנה הירח מאתמול?',
   s1intro:'גררו את סרגל הימים (או את הגרף למטה) והשוו כל לילה ללילה שלפניו. הרצועה הצבועה על הירח היא בדיוק מה שנוסף (כחול) או נגרע (כתום) ביממה אחת; הקו המקווקו — קו ההארה של אתמול.',
   play:['▶ הפעלה','⏸ השהיה'], prev:'− יום', next:'+ יום', ghost:'קו ההארה של אתמול',
@@ -268,7 +271,7 @@ en:{ dir:'ltr', lang:'en',
   title:'The Moon night to night — how fast the phase changes',
   lead:'Near new and full moon the phase changes by barely 1–2% a day; near the quarters — almost 11%. Why is the rate so uneven? And why is it so hard to spot, by eye, the exact half moon and the exact full moon?',
   nav1:'① Change since yesterday', nav2:'② Why the rate is uneven', nav3:'③ Finding the exact half', nav4:'④ Finding the exact full',
-  theme:['☀️ Light mode','🌙 Dark mode'], langBtn:'🌐 עברית',
+  theme:['🌙 Dark mode','☀️ Light mode'], langBtn:'🌐 עברית',
   s1h:'① How much did the Moon change since yesterday?',
   s1intro:'Drag the day slider (or the chart below) and compare each night to the one before. The tinted band on the Moon is exactly what was added (blue) or removed (orange) in one day; the dashed line is yesterday’s terminator.',
   play:['▶ Play','⏸ Pause'], prev:'− day', next:'+ day', ghost:'Yesterday’s terminator',

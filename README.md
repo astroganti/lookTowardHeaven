@@ -72,6 +72,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | File | Description |
 |------|-------------|
 | [moon-phases.html](11_themoon/changingappearance/moon-phases.html) | Draggable orbital diagram linked to a live Moon-phase disc with terminator |
+| [daily-phase-change.html](11_themoon/changingappearance/daily-phase-change.html) | The Moon night to night — why the phase changes ~1% a day near new/full but 10.6% at the quarters, with a change-band overlay, a projected-terminator explainer, and two quizzes on spotting the exact half and the exact full moon |
 | [orange-moon.html](11_themoon/orangemoonandthemoonillusion/orange-moon.html) | The orange Moon near the horizon — atmospheric reddening and the Moon illusion |
 | [moon_size_simulation.html](11_themoon/sizeofthemoon/moon_size_simulation.html) | Orbital simulation of the Moon's changing apparent size |
 | [moon_features_game.html](11_themoon/surfacefeatures/moon_features_game.html) | Click-to-identify game for craters and maria using real LRO photography |
