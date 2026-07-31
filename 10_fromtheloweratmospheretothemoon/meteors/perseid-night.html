@@ -505,7 +505,7 @@ function introB(ctx,t,W,H,k,F,tl,port,bf){
   ctx.beginPath(); ctx.moveTo(0,atmoY); ctx.lineTo(W,atmoY); ctx.stroke(); ctx.setLineDash([]);
   ctx.font='600 '+F(15.5)+'px sans-serif'; ctx.textAlign='center';
   ctx.fillStyle='rgba(170,200,240,0.9)';
-  ctx.fillText(tl.iAtmo, W*0.76, atmoY-9*k);
+  ctx.fillText(tl.iAtmo, clampX(ctx,tl.iAtmo,W*0.76,W), atmoY-9*k);
   const yTop=H*0.05, yEnd=atmoY+(groundY-atmoY)*(port?0.30:0.52);
   const pc=(atmoY-yTop)/(yEnd-yTop);
   [[0,W*0.26],[3.9,W*0.48]].forEach(([off,x0])=>{
@@ -517,7 +517,7 @@ function introB(ctx,t,W,H,k,F,tl,port,bf){
       ctx.beginPath(); ctx.arc(x,y,3.4*k,0,7); ctx.fill();
       ctx.font='600 '+F(16)+'px sans-serif';
       ctx.fillStyle='rgba(230,225,210,0.9)';
-      ctx.fillText(tl.iMeteoroid, x, y-16*k);
+      ctx.fillText(tl.iMeteoroid, clampX(ctx,tl.iMeteoroid,x,W), y-16*k);
     } else {                                     // it ignites: the streak IS the meteor
       const xc=x0+W*0.11*pc, fade=1-smooth(0.86,1,p);
       ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -525,7 +525,7 @@ function introB(ctx,t,W,H,k,F,tl,port,bf){
       ctx.restore();
       ctx.font='700 '+F(17)+'px sans-serif';
       ctx.fillStyle='rgba(190,255,215,'+(0.95*fade).toFixed(2)+')';
-      ctx.fillText(tl.iMeteor, x+64*k, (atmoY+y)/2);
+      ctx.fillText(tl.iMeteor, clampX(ctx,tl.iMeteor,x+64*k,W), (atmoY+y)/2);
     }
   });
 }
@@ -598,12 +598,21 @@ function introC(ctx,t,W,H,k,F,tl,port){
     ctx.restore();
   }
 }
+/* keep a centred label inside the canvas (measured, so a font bump cannot re-break it) */
+function clampX(ctx,txt,x,W){ const hw=ctx.measureText(txt).width/2;
+  return Math.min(Math.max(x,hw+3), W-hw-3); }
 /* caption drawing shared by the intro and the main presentation */
 function drawCaps(ctx,caps,tt,W,H,port,bf,k){
-  const fitFont=(txt,base,weight)=>{            // shrink to fit narrow screens
-    ctx.font=(weight?weight+' ':'')+base+'px sans-serif';
-    const w=ctx.measureText(txt).width;
-    if(w>W*0.94) ctx.font=(weight?weight+' ':'')+Math.max(11,Math.floor(base*W*0.94/w))+'px sans-serif';
+  // Long captions used to be shrunk to fit one line, down to 11px — well under the
+  // repo's 15px canvas floor. Wrap them instead and keep the font size.
+  const wrapAt=(txt,maxW,font)=>{
+    ctx.font=font;
+    if(ctx.measureText(txt).width<=maxW) return [txt];
+    const words=txt.split(' '), out=[]; let cur='';
+    for(const w of words){ const t=cur?cur+' '+w:w;
+      if(cur && ctx.measureText(t).width>maxW){ out.push(cur); cur=w; } else cur=t; }
+    if(cur) out.push(cur);
+    return out;
   };
   for(const [a,b,l1,l2] of caps){
     if(tt<a||tt>b) continue;
@@ -615,20 +624,24 @@ function drawCaps(ctx,caps,tt,W,H,port,bf,k){
     // spacing from the ACTUAL font sizes instead.
     const f1=Math.max(19,27*k*bf), f2=Math.max(15,18.5*k*bf);
     const gap=Math.max(6,4*k*bf), pad=Math.max(7,10*k*bf);
-    // keep the title where it has always been, then lift the block if the floored
-    // subtitle would now run off the bottom of a short phone canvas
-    const lift=Math.max(0,((y1-6*k*bf)+f2+gap+pad)-(H-2));
-    const yTitle=y1-6*k*bf-lift, ySub=yTitle+f2+gap;
+    const maxW=W*0.94, lh1=f1*1.15, lh2=f2*1.25;
+    const F1='800 '+f1+'px sans-serif', F2=f2+'px sans-serif';
+    const L1=wrapAt(l1,maxW,F1), L2=l2?wrapAt(l2,maxW,F2):[];
+    // The single-line layout is the reference: extra title lines stack upward from
+    // the original title baseline, extra subtitle lines downward from its own.
+    let yT=y1-6*k*bf, yS=yT+f2+gap;
+    const top=yT-(L1.length-1)*lh1-f1-pad, bottom=yS+(L2.length-1)*lh2+pad;
+    const lift=Math.max(0,bottom-(H-2));
+    yT-=lift; yS-=lift;
     ctx.save(); ctx.globalAlpha=Math.max(0,al);
     ctx.fillStyle='rgba(3,5,8,0.55)';
-    ctx.fillRect(0, yTitle-f1-pad, W, (ySub+pad)-(yTitle-f1-pad));
+    ctx.fillRect(0, top-lift, W, (bottom-lift)-(top-lift));
     ctx.textAlign='center';
-    fitFont(l1, f1, '800');
-    ctx.fillStyle='#f2f6ff';
-    ctx.fillText(l1, W/2, yTitle);
-    fitFont(l2, f2, '');
+    ctx.font=F1; ctx.fillStyle='#f2f6ff';
+    L1.forEach((ln,i)=>ctx.fillText(ln, W/2, yT-(L1.length-1-i)*lh1));
+    ctx.font=F2;
     ctx.fillStyle='rgba(215,228,250,0.95)';
-    ctx.fillText(l2, W/2, ySub);
+    L2.forEach((ln,i)=>ctx.fillText(ln, W/2, yS+i*lh2));
     ctx.restore();
   }
 }
@@ -845,7 +858,7 @@ function render(t){
   ctx.font='700 '+Math.max(20,30*k*bf)+'px ui-monospace,Consolas,monospace';
   ctx.fillStyle='rgba(235,242,255,0.92)'; ctx.textAlign='right';
   ctx.fillText(fmtClock(clock), W-18*k, topOff+Math.max(28,40*k*bf));
-  ctx.font=Math.max(14,15.5*k*bf)+'px sans-serif'; ctx.fillStyle='rgba(200,215,240,0.75)';
+  ctx.font=Math.max(15,15.5*k*bf)+'px sans-serif'; ctx.fillStyle='rgba(200,215,240,0.75)';
   ctx.fillText(lang==='he'?(clock<24?'12 באוגוסט':'13 באוגוסט'):(clock<24?'August 12':'August 13'), W-18*k, topOff+Math.max(48,62*k*bf));
   /* left chips */
   ctx.textAlign='left';
@@ -926,6 +939,7 @@ function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;                 // the tab kept the Hebrew title in English mode
   byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
   byId('langBtn').textContent=t.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
