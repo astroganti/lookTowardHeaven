@@ -159,7 +159,7 @@
    month (in reality it crosses the sky much higher mid-half).
    ============================================================ */
 
-let lang='he', mode='regular', trailOn=true;
+let lang='he', mode='regular', trailOn=true, needsDraw=true;
 const byId = id => document.getElementById(id);
 
 /* ---------- language / strings ---------- */
@@ -274,9 +274,13 @@ function phaseIdx(d){
   if(deg<22.5||deg>=337.5) return 0;
   return Math.min(7, Math.floor((deg+22.5)/45));
 }
-// panorama: facing south — East (az 90) on the LEFT, West (az 270) on the RIGHT
-function moonAz(d){ const e=epsDeg(d);
-  return Math.max(90, Math.min(270, d<HALF ? 270-e : 450-e)); }
+// panorama: facing south — East (az 90) on the LEFT, West (az 270) on the RIGHT.
+// `half` MUST come from the scene being drawn, not from d: during the evening->morning
+// crossfade both buffers get the same d, and a d-only test made the Moon jump the whole
+// panorama (90 -> 270 deg = 900 of 1000 px) in a single frame, un-crossfaded.
+function moonAz(d, half){ const e=epsDeg(d);
+  const h = half || (d<HALF ? 'eve' : 'morn');
+  return Math.max(90, Math.min(270, h==='eve' ? 270-e : 450-e)); }
 function azX(az,W){ return W*(0.05 + 0.90*(az-90)/180); }
 function altFrac(az){ return Math.sin((az-90)/180*Math.PI); } // 0 at both horizons
 
@@ -291,6 +295,7 @@ const STARS = (()=>{ const r=mulberry32(20260710), a=[];
 
 /* ---------- Moon photo (public domain, data URI) + phase mask ---------- */
 const MOONI = new Image();
+MOONI.onload = () => { needsDraw = true; };
 if(typeof MOON_IMG!=='undefined') MOONI.src = MOON_IMG;
 function moonReady(){ return MOONI.complete && MOONI.naturalWidth>0; }
 
@@ -457,7 +462,7 @@ function drawScene(ctx,W,H,half,d,t,k){
     const last = Math.floor(d-0.999);
     ctx.save(); ctx.textAlign='center';
     for(let j=dstart; j<=last; j++){
-      const az=moonAz(j), x=azX(az,W), y=horY-altFrac(az)*maxAlt-moonR*0.8;
+      const az=moonAz(j,half), x=azX(az,W), y=horY-altFrac(az)*maxAlt-moonR*0.8;
       const a=Math.max(0.16, 0.55-0.035*(Math.floor(d)-j));
       drawMoonGhost(ctx,x,y,moonR*0.55,j,a);
       if(k>0.5){
@@ -470,7 +475,7 @@ function drawScene(ctx,W,H,half,d,t,k){
     ctx.restore();
   }
   // the Moon (tonight's snapshot)
-  const az=moonAz(d), mx=azX(az,W), my=horY-altFrac(az)*maxAlt-moonR*0.8;
+  const az=moonAz(d,half), mx=azX(az,W), my=horY-altFrac(az)*maxAlt-moonR*0.8;
   drawMoonPhase(ctx,mx,my,moonR,d,0.96);
   const fNow=illum(d);
   if(fNow<0.06){                        // help spot the near-invisible crescent
@@ -504,8 +509,10 @@ function drawScene(ctx,W,H,half,d,t,k){
   ctx.font='600 '+Math.max(12,Math.round(15*k))+'px -apple-system,Arial,sans-serif';
   ctx.fillStyle='rgba(255,205,140,0.85)';
   ctx.shadowColor='rgba(0,0,0,0.7)'; ctx.shadowBlur=4;
-  const sx=Math.max(W*0.11,Math.min(W*0.89,gx));
-  ctx.fillText(half==='eve'?tl.sunSet:tl.sunRise, sx, horY-Math.max(10,12*k));
+  const sTxt=half==='eve'?tl.sunSet:tl.sunRise;
+  const sHalf=ctx.measureText(sTxt).width/2+4;            // clamp by the MEASURED width:
+  const sx=Math.max(sHalf,Math.min(W-sHalf,gx));          // a fixed 11% margin clipped it
+  ctx.fillText(sTxt, sx, horY-Math.max(10,12*k));
   ctx.restore();
 }
 
@@ -533,10 +540,15 @@ function drawInfoCard(ctx,W,H,d,k,port){
   const dayF   = Math.max(13, Math.round(W*(port?0.036:0.023)));
   const phaseF = Math.max(12, Math.round(W*(port?0.031:0.020)));
   const smallF = Math.max(11, Math.round(W*(port?0.027:0.017)));
-  const R  = port ? W*0.135 : Math.max(26, W*0.066);
+  // On a narrow landscape stage the card's own moon is pure duplication — the same moon,
+  // in the same phase, is already in the scene behind it — and with the px font floors it
+  // pushed the card to 45% of the width and 76% of the height, burying the panorama and
+  // colliding with the caption block. Drop the disc there and keep the three text lines.
+  const showDisc = port || W>=560;
+  const R  = showDisc ? (port ? W*0.135 : Math.max(26, W*0.066)) : 0;
   const pad= Math.max(8, W*0.012);
   const lineHs=[dayF*1.35, phaseF*1.35, smallF*1.35, smallF*1.4];
-  const ph = pad + 2*R + pad*0.8 + lineHs.reduce((a,b)=>a+b,0) + pad*0.7;
+  const ph = pad + 2*R + (showDisc?pad*0.8:0) + lineHs.reduce((a,b)=>a+b,0) + pad*0.7;
   // the fonts have px floors, so on narrow phones the card must grow to fit the text
   const texts=[
     ['700 '+dayF+'px -apple-system,Arial,sans-serif',
@@ -555,8 +567,8 @@ function drawInfoCard(ctx,W,H,d,k,port){
   ctx.strokeStyle='rgba(120,170,255,0.4)'; ctx.lineWidth=1.5;
   roundRect(ctx,px0,py0,pw,ph,Math.max(10,14*k)); ctx.stroke();
   const cx=px0+pw/2;
-  drawMoonPhase(ctx, cx, py0+pad+R, R, d, 0.90);
-  let y=py0+pad+2*R+pad*0.8+dayF;
+  if(showDisc) drawMoonPhase(ctx, cx, py0+pad+R, R, d, 0.90);
+  let y=py0+pad+2*R+(showDisc?pad*0.8:0)+dayF;
   ctx.textAlign='center'; ctx.direction=tl.dir;
   ctx.fillStyle='#ffffff';
   ctx.font='700 '+dayF+'px -apple-system,Arial,sans-serif';
@@ -587,7 +599,10 @@ function drawCaption(ctx,W,H,cap,sub,alpha){
   ctx.save(); ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.direction=T_[lang].dir;
   const mainF=Math.round(W*0.056), subF=Math.round(W*0.034);
   const maxW=W*0.88;
-  const blockBottom=H*0.82;                 // mobile-video safe zone
+  // mobile-video safe zone — except on a short landscape stage, where H*0.82 lands on
+  // the compass row below the horizon (the reel and the desktop stage keep the safe zone)
+  const {port:cPort,horY:cHorY}=layout(W,H);
+  const blockBottom=(!cPort && H<300) ? Math.min(H*0.82, cHorY-4) : H*0.82;
   const scrimTop=H*0.52;
   const sg=ctx.createLinearGradient(0,scrimTop,0,H*0.90);
   sg.addColorStop(0,'rgba(0,0,0,0)'); sg.addColorStop(0.55,'rgba(0,0,0,0.5)'); sg.addColorStop(1,'rgba(0,0,0,0)');
@@ -653,20 +668,27 @@ function render(ctx,W,H,t){
    MAIN LOOP
    ============================================================ */
 function activeCanvas(){ return mode==='reel'? byId('reelCanvas') : byId('stageCanvas'); }
+/* The page opens paused, and the starfield twinkle is a function of tSec — so while
+   paused the scene is genuinely static. Repainting it 60x a second (measured: 24,720
+   ctx.fill() calls in 2 s on a phone) burns battery for nothing. */
 function loop(ts){
   if(lastTS!==null && !paused){
     tSec += (ts-lastTS)/1000 * speed;
     if(tSec>=TOTAL){ tSec=TOTAL; paused=true; onEnd(); }
     syncScrub();
+    needsDraw=true;
   }
   lastTS=ts;
-  const cv=activeCanvas();
-  if(mode==='reel'){
-    const ctx=cv.getContext('2d'); ctx.setTransform(1,0,0,1,0,0);
-    render(ctx,1080,1920,tSec);
-  } else {
-    const ctx=cv.getContext('2d');
-    render(ctx, +cv.dataset.lw, +cv.dataset.lh, tSec);
+  if(needsDraw || recording){
+    needsDraw=false;
+    const cv=activeCanvas();
+    if(mode==='reel'){
+      const ctx=cv.getContext('2d'); ctx.setTransform(1,0,0,1,0,0);
+      render(ctx,1080,1920,tSec);
+    } else {
+      const ctx=cv.getContext('2d');
+      render(ctx, +cv.dataset.lw, +cv.dataset.lh, tSec);
+    }
   }
   requestAnimationFrame(loop);
 }
@@ -677,37 +699,37 @@ function onEnd(){ updatePlay(); if(recording) stopRecord(); }
    ============================================================ */
 function togglePlay(){
   if(tSec>=TOTAL) tSec=0;
-  paused=!paused; updatePlay();
+  paused=!paused; updatePlay(); needsDraw=true;
 }
 function updatePlay(){
   const lbl=paused?T_[lang].play:T_[lang].pause;
   byId('playBtn').textContent=lbl; byId('rPlay').textContent=lbl;
 }
-function restart(){ tSec=0; paused=false; updatePlay(); syncScrub(); }
+function restart(){ tSec=0; paused=false; updatePlay(); syncScrub(); needsDraw=true; }
 function stepDay(dir){
   const cur=Math.round(dayAt(tSec));
   if(dir>0 && cur>=29){ tSec=TOTAL; }
   else { const nd=Math.max(1,Math.min(29,cur+dir)); tSec=td(nd); }
-  paused=true; updatePlay(); syncScrub();
+  paused=true; updatePlay(); syncScrub(); needsDraw=true;
 }
-function onScrub(v){ tSec=(v/1000)*TOTAL; paused=true; updatePlay(); }
+function onScrub(v){ tSec=(v/1000)*TOTAL; paused=true; updatePlay(); needsDraw=true; }
 function syncScrub(){ byId('scrub').value=Math.round(tSec/TOTAL*1000); }
 function onSpeed(v){ speed=v/100; byId('speedLbl').innerHTML=T_[lang].speed+': <span class="val">'+speed.toFixed(1)+'×</span>'; }
-function toggleTrail(){ trailOn=!trailOn; updateTrailBtn(); }
+function toggleTrail(){ trailOn=!trailOn; updateTrailBtn(); needsDraw=true; }
 function updateTrailBtn(){ byId('trailBtn').textContent = trailOn?T_[lang].trailOnLbl:T_[lang].trailOffLbl; }
 
 /* ---------- reel mode ---------- */
 let barTimer=null;
 function enterReel(){
   if(recording) stopRecord();
-  mode='reel'; document.body.classList.add('reel');
+  mode='reel'; document.body.classList.add('reel'); needsDraw=true;
   byId('reelBar').classList.remove('hidden');
   tSec=0; paused=false; updatePlay();
   showBar();
 }
 function exitReel(){
   if(recording) stopRecord();
-  mode='regular'; document.body.classList.remove('reel');
+  mode='regular'; document.body.classList.remove('reel'); needsDraw=true;
   byId('reelBar').classList.add('hidden');
   paused=true; updatePlay();
 }
@@ -769,11 +791,13 @@ function applyLang(l){
   byId('attrText').textContent=t.attr;
   byId('footLink').textContent='github.com/gadieid/lookTowardHeaven';
   onSpeed(byId('speed').value); updatePlay(); updateTrailBtn(); updateRecUI();
+  needsDraw=true;
 }
 function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function toggleTheme(){
   document.body.classList.toggle('dark');
   byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  needsDraw=true;
 }
 
 /* ============================================================
@@ -789,10 +813,24 @@ function fitCanvasDPR(canvas){
   canvas.style.maxWidth='min(100%, '+aw+'px)';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
+/* The 1000x560 stage collapses to ~183px tall on a 360px phone — no room for the info
+   card, the panorama and the caption block at once. Below 560 CSS px re-fit to a taller
+   aspect; CSS `height:auto` follows the bitmap, so nothing else has to change. */
+function refitStage(){
+  const cv=byId('stageCanvas');
+  fitCanvasDPR(cv);
+  const lw=+cv.dataset.lw;
+  if(lw<560){
+    const dpr=window.devicePixelRatio||1, lh=Math.round(lw*0.74);
+    cv.dataset.lh=lh; cv.height=lh*dpr;
+    cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+  needsDraw=true;
+}
 function initEvents(){
   const sc=byId('stageCanvas');
   sc.addEventListener('click', ()=>togglePlay());
-  window.addEventListener('resize', ()=>{ fitCanvasDPR(sc); });
+  window.addEventListener('resize', refitStage);
   window.addEventListener('keydown', e=>{
     if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
     else if(e.key==='r'||e.key==='R'){ restart(); }
@@ -806,7 +844,7 @@ function initEvents(){
   reelStage.addEventListener('click', ()=>{ if(byId('reelBar').classList.contains('dim')) showBar(); });
 }
 window.addEventListener('load', ()=>{
-  fitCanvasDPR(byId('stageCanvas'));
+  refitStage();
   initEvents();
   applyLang('he');
   updatePlay(); syncScrub();
