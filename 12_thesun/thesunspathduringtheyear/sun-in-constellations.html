@@ -356,10 +356,48 @@ function drawSky(){
   ctx.strokeStyle='rgba(255,210,110,0.5)'; ctx.lineWidth=1.4*k;
   ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font=Math.max(15,15.5*k)+'px sans-serif';
+  const fsE=Math.max(15,15.5*k);
+  ctx.font=fsE+'px sans-serif';
   ctx.fillStyle='rgba(255,210,110,0.75)';
   ctx.textAlign=lang==='he'?'right':'left';
-  ctx.fillText(t.eclLbl, lang==='he'?W-10*k:10*k, cy-8*k);
+  // the full caption is ~90% of a 336px canvas and landed on the Sun and the
+  // constellation names — below 640px use the bare term
+  const eclTxt=W<640?(lang==='he'?'המלקה':'ecliptic'):t.eclLbl;
+  const eclX=lang==='he'?W-Math.max(10,10*k):Math.max(10,10*k), eclY=cy-Math.max(8,8*k);
+  ctx.fillText(eclTxt, eclX, eclY);
+
+  /* ---- one collision-aware placer for every label on this canvas ----
+     Drawing "star, then its name" inline is what piled the ecliptic caption, the
+     constellation names and the bright-star names on top of each other (3 overlapping
+     pairs at 360px, 1 even at 1280). Reserve the fixed furniture first, then place the
+     names by priority and drop what cannot fit. */
+  const taken=[];
+  const reserve=(x,y,w,h)=>taken.push({x,y,w,h});
+  const eclW=ctx.measureText(eclTxt).width;
+  reserve(lang==='he'?eclX-eclW:eclX, eclY-fsE, eclW, fsE*1.15);
+  const fsW0=Math.max(15,15*k), yW0=fsW0+Math.max(6,7*k), xW0=Math.max(10,10*k);
+  const eTxt=lang==='he'?'מזרח ←':'← East', wTxt=lang==='he'?'→ מערב':'West →';
+  ctx.font=fsW0+'px sans-serif';
+  reserve(xW0, yW0-fsW0, ctx.measureText(eTxt).width, fsW0*1.15);
+  reserve(W-xW0-ctx.measureText(wTxt).width, yW0-fsW0, ctx.measureText(wTxt).width, fsW0*1.15);
+  const rSun0=Math.max(4*k, 0.265*px), ay0=cy+rSun0+Math.max(16,16*k);
+  reserve(cx-rSun0-Math.max(24,30*k), cy-rSun0*3.2, rSun0*6.4+Math.max(24,30*k), rSun0*6.4);
+  ctx.font=Math.max(15,15*k)+'px sans-serif';
+  reserve(cx+rSun0+Math.max(8,8*k), ay0-Math.max(15,15*k),
+          ctx.measureText(t.rateLbl).width, Math.max(15,15*k)*1.3);
+  const place=(txt,ax0,ay1,fs,offs,style,weight)=>{
+    ctx.font=(weight?weight+' ':'')+fs+'px sans-serif';
+    const w=ctx.measureText(txt).width;
+    for(const [ox,oy] of offs){
+      const px2=ax0+ox, py2=ay1+oy, x0=px2-w/2;
+      const b={x:x0-2, y:py2-fs, w:w+4, h:fs*1.15};
+      if(b.x<1||b.x+b.w>W-1||b.y<1||b.y+b.h>H-1) continue;
+      if(taken.some(q=>b.x<q.x+q.w&&q.x<b.x+b.w&&b.y<q.y+q.h&&q.y<b.y+b.h)) continue;
+      taken.push(b); ctx.textAlign='center'; ctx.fillStyle=style; ctx.fillText(txt,px2,py2);
+      return true;
+    }
+    return false;
+  };
 
   if(!hasZ){
     ctx.fillStyle='rgba(255,120,120,0.9)'; ctx.textAlign='center';
@@ -380,6 +418,7 @@ function drawSky(){
     });
     // --- constellation figures ---
     const cur=constAt(lamS);
+    const nameQ=[];
     CONSTS.forEach((C,i)=>{
       const segs=Z.lines[C.abbr]; if(!segs) return;
       const isCur=i===cur;
@@ -405,27 +444,32 @@ function drawSky(){
         ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+al.toFixed(2)+')';
         ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
       }));
-      // constellation name at anchor (clamped into view vertically)
+      // name queued for the placer below — the hosting constellation gets first refusal
       const an=Z.anchors[C.abbr];
       const ax=X(an[0]);
       if(ax>-60*k && ax<W+60*k && lineA>0.05){
-        const ay=Math.max(30*k, Math.min(H-16*k, Y(an[1])));
-        ctx.font='700 '+Math.max(16,(isCur?22:18)*k)+'px sans-serif';
-        ctx.textAlign='center';
-        ctx.fillStyle=isCur?'rgba(150,205,255,'+(0.95*lineA)+')':'rgba(150,175,215,'+(0.6*lineA)+')';
-        ctx.fillText(lang==='he'?C.he:C.en, ax, ay);
+        const fsC=Math.max(16,(isCur?22:18)*k);
+        nameQ.push({isCur, txt:lang==='he'?C.he:C.en, fs:fsC,
+          x:ax, y:Math.max(fsC+4, Math.min(H-fsC*0.4, Y(an[1]))),
+          col:isCur?'rgba(150,205,255,'+(0.95*lineA)+')':'rgba(150,175,215,'+(0.6*lineA)+')'});
       }
     });
+    nameQ.sort((a,b)=>(b.isCur?1:0)-(a.isCur?1:0));
+    for(const q of nameQ)
+      place(q.txt, q.x, q.y, q.fs,
+        [[0,0],[0,-q.fs*1.3],[0,q.fs*1.3],[0,-q.fs*2.6],[0,q.fs*2.6]], q.col, '700');
     // --- famous star names ---
     if(v>0.45){
-      ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='center';
+      const fsS=Math.max(15,15*k);
+      ctx.font=fsS+'px sans-serif'; ctx.textAlign='center';
       Z.names.forEach(([idx,name])=>{
         if(!(name in STAR_HE)) return;
         const s=Z.stars[idx];
         const x=X(s[0]); if(x<30||x>W-30) return;
-        const y=Y(s[1]); if(y<20||y>H-20) return;
-        ctx.fillStyle='rgba(255,235,200,'+(0.75*Math.min(1,(v-0.45)/0.3)).toFixed(2)+')';
-        ctx.fillText(lang==='he'?STAR_HE[name]:name, x, y+16*k);
+        const y=Y(s[1]); if(y<fsS||y>H-fsS*1.6) return;
+        place(lang==='he'?STAR_HE[name]:name, x, y+Math.max(15,16*k), fsS,
+          [[0,0],[0,-Math.max(30,32*k)],[Math.max(30,34*k),0],[-Math.max(30,34*k),0]],
+          'rgba(255,235,200,'+(0.75*Math.min(1,(v-0.45)/0.3)).toFixed(2)+')');
       });
     }
     // --- IAU boundaries ---
@@ -456,12 +500,13 @@ function drawSky(){
   ctx.beginPath(); ctx.arc(cx,cy,rSun,0,7); ctx.stroke();
   // motion arrow (eastward = left) + label
   ctx.strokeStyle='rgba(255,235,170,0.85)'; ctx.lineWidth=2*k;
-  const ay=cy+rSun+16*k, ax1=cx-rSun-4*k, ax2=ax1-26*k;
+  const fsR=Math.max(15,15*k);
+  const ay=cy+rSun+Math.max(16,16*k), ax1=cx-rSun-4*k, ax2=ax1-Math.max(20,26*k);
   ctx.beginPath(); ctx.moveTo(ax1,ay); ctx.lineTo(ax2,ay);
   ctx.moveTo(ax2+7*k,ay-5*k); ctx.lineTo(ax2,ay); ctx.lineTo(ax2+7*k,ay+5*k); ctx.stroke();
-  ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='left';
+  ctx.font=fsR+'px sans-serif'; ctx.textAlign='left';
   ctx.fillStyle='rgba(255,235,170,0.9)';
-  ctx.fillText(t.rateLbl, cx+rSun+8*k, ay+5*k);
+  ctx.fillText(t.rateLbl, cx+rSun+Math.max(8,8*k), ay+fsR*0.36);
 
   // hint when in full daylight
   if(veil<0.18){
@@ -470,10 +515,11 @@ function drawSky(){
     wrapText(ctx, t.hintReveal, cx, H*0.16, W*0.8, 26*k);
   }
   // east/west edge labels
-  ctx.font=Math.max(15,15*k)+'px sans-serif';
+  const fsW=fsW0, yW=yW0, xW=xW0;
+  ctx.font=fsW+'px sans-serif';
   ctx.fillStyle=veil>0.5?'rgba(200,220,255,0.55)':'rgba(30,50,90,0.55)';
-  ctx.textAlign='left';  ctx.fillText(lang==='he'?'מזרח ←':'← East', 10*k, 22*k);
-  ctx.textAlign='right'; ctx.fillText(lang==='he'?'→ מערב':'West →', W-10*k, 22*k);
+  ctx.textAlign='left';  ctx.fillText(lang==='he'?'מזרח ←':'← East', xW, yW);
+  ctx.textAlign='right'; ctx.fillText(lang==='he'?'→ מערב':'West →', W-xW, yW);
 }
 function wrapText(ctx,txt,x,y,maxW,lh){
   const words=txt.split(' '); let line='', yy=y;
@@ -493,8 +539,11 @@ function drawStrip(){
   const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/1080;
   const cs=getComputedStyle(document.body);
   ctx.fillStyle=cs.getPropertyValue('--canv-bg'); ctx.fillRect(0,0,W,H);
+  // the month row's height must come from the FONT (which has a 15px floor), not from a
+  // 52*k constant — at 360px that reserved 14px for a 15px label and clipped it
+  const fsM=Math.max(15,14*k);
   const x0=8*k, x1=W-8*k, bw=x1-x0;
-  const bandY=10*k, bandH=H-52*k;
+  const bandY=Math.max(6,10*k), bandH=H-bandY-fsM-Math.max(14,18*k);
   const dx=d=>x0+bw*(((d%365)+365)%365)/365;
   // bands
   const cols=['#27405f','#1f4a44'];
@@ -511,31 +560,39 @@ function drawStrip(){
     else if(x1-xa>=xb-x0){ mid=(xa+x1)/2; wpx=x1-xa; }
     else { mid=(x0+xb)/2; wpx=xb-x0; }
     const name=lang==='he'?CONSTS[i].he:CONSTS[i].en;
+    const fsB=Math.max(15,15.5*k);
     ctx.fillStyle='rgba(225,238,255,0.92)';
     ctx.textAlign='center';
-    ctx.font='600 '+Math.max(14,15.5*k)+'px sans-serif';
+    ctx.font='600 '+fsB+'px sans-serif';
     if(wpx>40*k && ctx.measureText(name).width<=wpx-6*k){
       ctx.fillText(name, mid, bandY+bandH*0.42);
-      ctx.font=Math.max(13,13.5*k)+'px sans-serif';
+      ctx.font=Math.max(15,13.5*k)+'px sans-serif';
       ctx.fillStyle='rgba(200,220,245,0.75)';
       const dstr=Math.round(((ENTRY[(i+1)%13]-ENTRY[i])%365+365)%365)+(lang==='he'?' ימים':' d');
       if(ctx.measureText(dstr).width<=wpx-4*k) ctx.fillText(dstr, mid, bandY+bandH*0.78);
-    } else if(wpx>18*k){
-      // narrow band (Sco, Oph, Cnc…): full name rotated vertically, abbr as last resort
-      ctx.font='600 '+Math.max(13,14*k)+'px sans-serif';
-      const lbl=ctx.measureText(name).width<=bandH-8*k?name:CONSTS[i].abbr;
+    } else if(wpx>14){
+      // narrow band (Sco, Oph, Cnc…): full name rotated vertically. The Latin-abbr
+      // fallback is a LAST resort — with the old short strip it fired for nine of the
+      // thirteen bands and printed "Sgr"/"Cnc"/"Oph" in the middle of the Hebrew page.
+      ctx.font='600 '+Math.max(15,14*k)+'px sans-serif';
+      const lbl=ctx.measureText(name).width<=bandH-6*k?name:CONSTS[i].abbr;
       ctx.save(); ctx.translate(mid, bandY+bandH*0.55); ctx.rotate(-Math.PI/2);
       ctx.fillText(lbl, 0, 4*k); ctx.restore();
     }
   }
-  // month ticks
-  ctx.font=Math.max(13,14*k)+'px sans-serif'; ctx.textAlign='center';
+  // month ticks — the tick marks always, the LABELS only as often as they measurably
+  // fit: all twelve at 15px need ~360px and smeared into one another on a phone
+  ctx.font=fsM+'px sans-serif'; ctx.textAlign='center';
+  let widest=0;
+  for(let m=0;m<12;m++) widest=Math.max(widest, ctx.measureText(T_[lang].months[m]).width);
+  const every=Math.max(1, Math.ceil((widest+8)/(bw/12)));
   for(let m=0;m<12;m++){
     const x=dx(MSTART[m]);
     ctx.strokeStyle=cs.getPropertyValue('--grid'); ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x,bandY+bandH); ctx.lineTo(x,bandY+bandH+6*k); ctx.stroke();
+    if(m%every) continue;
     ctx.fillStyle=cs.getPropertyValue('--note');
-    ctx.fillText(T_[lang].months[m], dx(MSTART[m]+15), bandY+bandH+22*k);
+    ctx.fillText(T_[lang].months[m], dx(MSTART[m]+15), bandY+bandH+fsM+8*k);
   }
   // sun marker
   const sx=dx(doy);
@@ -651,8 +708,20 @@ function applyLang(l){
 
 /* ===================== init ===================== */
 const CANVASES=['skyCanvas','stripCanvas'];
-window.addEventListener('resize',()=>{ CANVASES.forEach(id=>fitCanvasDPR(byId(id))); redraw(); });
-CANVASES.forEach(id=>fitCanvasDPR(byId(id)));
+/* The strip is 1080x150 (7.2:1): at 360px that is a 41px-tall band, where 13 rotated
+   band names and 12 month labels have nowhere to go. Below 620 CSS px give it a much
+   taller aspect — CSS `height:auto` follows the bitmap, so nothing else changes. */
+function refitAll(){
+  CANVASES.forEach(id=>fitCanvasDPR(byId(id)));
+  const cv=byId('stripCanvas'), lw=+cv.dataset.lw;
+  if(lw<620){
+    const dpr=window.devicePixelRatio||1, lh=Math.round(lw*0.30);
+    cv.dataset.lh=lh; cv.height=lh*dpr;
+    cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+window.addEventListener('resize',()=>{ refitAll(); redraw(); });
+refitAll();
 byId('dateSlider').value=doy;
 applyLang('he');
 </script>
