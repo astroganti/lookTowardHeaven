@@ -68,6 +68,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [meteors/terminology.html](10_fromtheloweratmospheretothemoon/meteors/terminology.html) | Meteoroid → meteor → meteorite terminology illustrated |
 | [meteors/shower-speeds.html](10_fromtheloweratmospheretothemoon/meteors/shower-speeds.html) | Why showers are fast or slow — Earth-orbit vs debris-stream crossing angle, with five real-shower presets |
 | [meteors/meteor-brightness.html](10_fromtheloweratmospheretothemoon/meteors/meteor-brightness.html) | What makes a meteor bright — speed & size sliders, material→colour, live magnitude over an animated sky |
+| [satelliteviewing/real-pass-simulator.html](10_fromtheloweratmospheretothemoon/satelliteviewing/real-pass-simulator.html) | Twenty real ISS and Tiangong passes over Tel Aviv from Heavens-Above — pick a row, watch it replayed over a horizon panorama or a head-tracking follow view, and record it to WebM with the date and clock burned in |
 
 ### Ch 11 — The Moon
 | File | Description |
