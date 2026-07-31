@@ -185,7 +185,7 @@ he:{ dir:'rtl', lang:'he',
   spdLbl:'מהירות',
   recStart:'⏺ הקלטה לווידאו', recStop:'⏹ עצירת הקלטה',
   recNote:'⏺ מתחיל את המעבר מההתחלה ומקליט את הקנבס לקובץ WebM (התאריך והשעה מוטבעים בווידאו). ההקלטה נעצרת לבד בסוף המעבר והקובץ יורד אוטומטית. להקלטה בקצב אמיתי בחרו מהירות ×1.',
-  simNote:'השמיים, הדמדומים והכוכבים מחושבים לתאריך ולשעה האמיתיים של המעבר; הנתיב משוחזר משלוש נקודות העיגון של Heavens-Above (התחלה, שיא, סיום). כשהמעבר מסתיים גבוה בשמיים — התחנה נכנסת לצל כדור הארץ: היא מחווירה, מאדימה ונעלמת. שתי תצוגות: 🌆 פנורמת אופק — כל מסלול המעבר בבת אחת; 🔭 מבט עוקב — המצלמה עוקבת אחרי התחנה כמו הראש שלכם: רואים רק חלק מהשמיים, האופק מתעקל וזז ככל שהיא מטפסת, ובמעבר גבוה הוא יוצא מהתמונה — התחנה כמעט מעל הראש.',
+  simNote:'השמיים, הדמדומים והכוכבים מחושבים לתאריך ולשעה האמיתיים של המעבר; הנתיב משוחזר משתי נקודות העיגון הראשונות של Heavens-Above (התחלה ושיא), שיחד עם מרכז כדור הארץ קובעות את מישור המסלול; נקודת הסיום קובעת מתי המעבר נגמר ואם הוא נגמר בצל או באופק (בבדיקה מול נקודת הסיום הסטייה היא עד 6° בגובה ועד 18° באזימוט). כשהמעבר מסתיים גבוה בשמיים — התחנה נכנסת לצל כדור הארץ: היא מחווירה, מאדימה ונעלמת. שתי תצוגות: 🌆 פנורמת אופק — כל מסלול המעבר בבת אחת; 🔭 מבט עוקב — המצלמה עוקבת אחרי התחנה כמו הראש שלכם: רואים רק חלק מהשמיים, האופק מתעקל וזז ככל שהיא מטפסת, ובמעבר גבוה הוא יוצא מהתמונה — התחנה כמעט מעל הראש.',
   dow:['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'],
   satNames:{iss:'תחנת החלל הבינלאומית (ISS)', tg:'תחנת החלל טיאנגונג'},
   satShort:{iss:'ISS', tg:'טיאנגונג'},
@@ -213,7 +213,7 @@ en:{ dir:'ltr', lang:'en',
   spdLbl:'Speed',
   recStart:'⏺ Record video', recStop:'⏹ Stop recording',
   recNote:'⏺ restarts the pass and records the canvas to a WebM file (date & time are burned into the video). Recording stops by itself at the end of the pass and the file downloads automatically. For a real-time recording choose ×1 speed.',
-  simNote:'Sky, twilight and stars are computed for the real date and time of the pass; the track is reconstructed from the three Heavens-Above anchor points (start, peak, end). When a pass ends high in the sky, the station enters Earth\'s shadow: it pales, reddens and disappears. Two views: 🌆 horizon panorama — the whole track at once; 🔭 follow view — the camera tracks the station like your head would: you see only part of the sky, the horizon curves and shifts as it climbs, and on a high pass it leaves the frame — the station is almost overhead.',
+  simNote:'Sky, twilight and stars are computed for the real date and time of the pass; the track is reconstructed from the first two Heavens-Above anchors (start and peak), which together with Earth\'s centre fix the orbital plane; the end anchor sets when the pass finishes and whether it ends in shadow or at the horizon (checked against that end anchor the track lands within 6° in altitude and 18° in azimuth). When a pass ends high in the sky, the station enters Earth\'s shadow: it pales, reddens and disappears. Two views: 🌆 horizon panorama — the whole track at once; 🔭 follow view — the camera tracks the station like your head would: you see only part of the sky, the horizon curves and shifts as it climbs, and on a high pass it leaves the frame — the station is almost overhead.',
   dow:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
   satNames:{iss:'International Space Station (ISS)', tg:'Tiangong space station'},
   satShort:{iss:'ISS', tg:'Tiangong'},
@@ -446,7 +446,6 @@ function draw(){
   });
   /* ---- the satellite: trail + dot ---- */
   const stNow=P.state(simT);
-  const inShadowNow=P.shadow&&simT>=P.tE;
   const fade=P.shadow?clamp((P.tE-simT)/8,0,1):1;    // 8 s fade into the shadow
   const horFade=smooth(-1,4,stNow.alt);
   const lit=fade*horFade;
@@ -476,7 +475,7 @@ function draw(){
     c.font='600 '+Math.max(15,16*k)+'px sans-serif'; c.textAlign='center';
     c.fillStyle='rgba(215,230,255,'+(0.9*lit)+')';
     c.fillText(t.satShort[satKey], x, y-16*k);
-    c.font=Math.max(14,14.5*k)+'px sans-serif';
+    c.font=Math.max(15,14.5*k)+'px sans-serif';
     c.fillStyle='rgba(180,200,235,'+(0.8*lit)+')';
     c.fillText(t.magLbl+' ‎'+mag.toFixed(1)+' · '+t.altLbl+' '+Math.max(0,Math.round(stNow.alt))+'°', x, y+24*k);
   }
@@ -532,10 +531,10 @@ function drawHUD(c,W,H,k,t){
   c.font='700 '+Math.max(20,27*k)+'px ui-monospace,Consolas,monospace';
   c.fillStyle='rgba(240,246,255,0.97)';
   c.fillText(fmtHMS(localT), W/2, Math.max(26,30*k));
-  c.font='600 '+Math.max(14,16.5*k)+'px sans-serif';
+  c.font='600 '+Math.max(15,16.5*k)+'px sans-serif';
   c.fillStyle='rgba(200,214,240,0.92)';
   c.fillText(dow+' · '+Dd+'.'+Mo+'.'+Yr+' · '+t.telAviv, W/2, Math.max(48,54*k));
-  c.font='600 '+Math.max(14,16*k)+'px sans-serif';
+  c.font='600 '+Math.max(15,16*k)+'px sans-serif';
   c.textAlign=(lang==='he')?'right':'left';
   c.fillStyle='rgba(215,228,250,0.9)';
   c.fillText(t.satNames[satKey], (lang==='he')?W-12*k:12*k, Math.max(26,30*k));
@@ -685,7 +684,7 @@ function drawFollow(){
       c.font='600 '+Math.max(15,16*k)+'px sans-serif'; c.textAlign='center';
       c.fillStyle='rgba(215,230,255,'+(0.9*lit)+')';
       c.fillText(t.satShort[satKey], p0.x, p0.y-16*k);
-      c.font=Math.max(14,14.5*k)+'px sans-serif';
+      c.font=Math.max(15,14.5*k)+'px sans-serif';
       c.fillStyle='rgba(180,200,235,'+(0.8*lit)+')';
       c.fillText(t.magLbl+' ‎'+mag.toFixed(1)+' · '+t.altLbl+' '+Math.max(0,Math.round(satAlt))+'° · '+
                  t.rngShort+' '+Math.round(stNow.rng)+t.kmU, p0.x, p0.y+24*k);
@@ -720,7 +719,11 @@ function renderTable(){
       '<td>‎'+fmtHMS(hms2s(S[0])+TZOFF*3600).slice(0,5)+'</td>'+
       '<td>‎'+mag.toFixed(1)+'</td>'+
       '<td>'+M[1]+'°</td>'+
-      '<td>'+S[2]+(lang==='he'?' ← ':' → ')+E[2]+'</td>'+
+      /* Always '→': both endpoints are Latin compass points, so the run resolves as a
+         single LTR island inside the RTL cell and never reverses. The '←' meant for
+         Hebrew therefore rendered start-on-the-left with the arrow pointing back at it,
+         i.e. the track read in reverse (measured with DOM ranges: NW at x357, ESE at x412). */
+      '<td>'+S[2]+' → '+E[2]+'</td>'+
       '<td>'+(shadow?t.endShadow:t.endHorizon)+'</td></tr>';
   });
   byId('passTbl').innerHTML=html+'</tbody>';
