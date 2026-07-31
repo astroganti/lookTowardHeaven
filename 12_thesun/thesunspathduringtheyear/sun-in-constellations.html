@@ -43,7 +43,8 @@
 
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
-    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none;
+    margin-inline:auto; }
   .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
   .cap b{ color:var(--text); }
 
@@ -215,7 +216,7 @@ const FACTS={
        Gem:'קסטור ופולוקס — התאומים. השמש שוהה כאן בשיא הקיץ, ובה נמצאת נקודת ההיפוך של יוני.',
        Cnc:'הקבוצה החיוורת ביותר במלקה — אך בה שוכן צביר הכוורת היפה (M44).',
        Leo:'רגולוס, "הלב של האריה", יושב כמעט בדיוק על המלקה — הירח והשמש חולפים ממש לידו.',
-       Vir:'הקבוצה שהשמש שוהה בה הכי הרבה — כ־45 יום! ספיקה בוהקת מתחת למסלול השמש.',
+       Vir:'הקבוצה שהשמש שוהה בה הכי הרבה — 44 יום! ספיקה בוהקת מתחת למסלול השמש.',
        Lib:'המאזניים — פעם היו "צבתות העקרב". שתי כוכביה הבהירים עדיין נושאים שמות של צבתות.',
        Sco:'השהות הקצרה ביותר — כשבוע בלבד! השמש רק חוצה את "ראש" העקרב, ליד אנטארס האדום.',
        Oph:'הקבוצה ה־13, נושא הנחש — השמש עוברת בה כ־19 יום, יותר מבעקרב — אך היא מעולם לא נכללה בגלגל המזלות.',
@@ -228,7 +229,7 @@ const FACTS={
        Gem:'Castor and Pollux, the twins. The Sun is here at midsummer, and the June solstice point lies in Gemini.',
        Cnc:'The faintest zodiac constellation — home of the lovely Beehive cluster (M44).',
        Leo:'Regulus, "the Lion\'s heart", sits almost exactly on the ecliptic — the Moon and Sun skim right past it.',
-       Vir:'The Sun\'s longest stay — about 45 days! Spica shines just below the Sun\'s path.',
+       Vir:'The Sun\'s longest stay — 44 days! Spica shines just below the Sun\'s path.',
        Lib:'The Scales — once "the claws of the Scorpion". Its two bright stars still carry claw names.',
        Sco:'The shortest stay — barely a week! The Sun only clips the Scorpion\'s "head", near red Antares.',
        Oph:'The 13th constellation, the Serpent Bearer — the Sun spends ~19 days here, more than in Scorpius — yet it was never part of the zodiac wheel.',
@@ -259,7 +260,7 @@ const T_={
     roMidnightTpl:'🌌 בחצות הלילה, מול השמש בדיוק: <b>{c}</b> — נראית כל הלילה',
     hintReveal:'הזיזו את מחוון "חשיפת הכוכבים" כדי לראות אילו כוכבים מסתתרים מאחורי אור היום',
     exH:'הכוכבים שמאחורי השמש',
-    exP1:'<span class="k">מעלה אחת ביום.</span> בעוד כדור הארץ מקיף את השמש, השמש נראית לנו נעה על רקע הכוכבים — לאורך קו קבוע בשמיים הנקרא <b>המלקה</b>, בקצב של כמעלה ביום (כשני קטרים של השמש עצמה). בתוך שנה היא משלימה הקפה שלמה דרך <b>13 קבוצות כוכבים</b> — הן קבוצות המלקה. הרצועות אינן שוות כלל: בבתולה השמש שוהה כ־45 יום, בעקרב כשבוע בלבד, וגם נושא הנחש — שאינו "מזל" — זוכה ל־19 יום. על 13 הקבוצות מול 12 המזלות — <a href="../../09_constellations/constellationsontheecliptic/ecliptic-constellations.html">בעמוד המורחב</a>.',
+    exP1:'<span class="k">מעלה אחת ביום.</span> בעוד כדור הארץ מקיף את השמש, השמש נראית לנו נעה על רקע הכוכבים — לאורך קו קבוע בשמיים הנקרא <b>המלקה</b>, בקצב של כמעלה ביום (כשני קטרים של השמש עצמה). בתוך שנה היא משלימה הקפה שלמה דרך <b>13 קבוצות כוכבים</b> — הן קבוצות המלקה. הרצועות אינן שוות כלל: בבתולה השמש שוהה 44 יום, בעקרב כשבוע בלבד, וגם נושא הנחש — שאינו "מזל" — זוכה ל־19 יום. על 13 הקבוצות מול 12 המזלות — <a href="../../09_constellations/constellationsontheecliptic/ecliptic-constellations.html">בעמוד המורחב</a>.',
     exP2:'<span class="k">אז למה אי אפשר לראות את זה?</span> כשכוכבי קבוצה כלשהי נמצאים מאחורי השמש — הם בשמיים ביום, ושמי היום בהירים פי מיליארד מכוכב טיפוסי. הקבוצה ש"מארחת" את השמש היא בדיוק הקבוצה שאי אפשר לראות באותו חודש: היא זורחת ושוקעת יחד עם השמש. מחוון "חשיפת הכוכבים" עושה מה שהטבע אינו מרשה — מעמעם את אור היום ומשאיר את הכוכבים.',
     exP3:'<span class="k">איך בכל זאת יודעים?</span> הדרך העתיקה: להביט אל השמיים לפנות בוקר, רגע לפני הזריחה, ולראות איזו קבוצה עולה ממש לפני השמש (זריחה הליאקלית) — או להביט בחצות אל הקבוצה שבדיוק ממול, ולדעת שהשמש נמצאת בקבוצה הנגדית. כך מיפו הבבלים והיוונים את מסלול השמש בלי לראות אותה בין הכוכבים ולוּ פעם אחת.',
     exP4:'<span class="k">הרגע היחיד שבו רואים באמת.</span> בליקוי חמה מלא הירח מכבה את אור היום למשך דקות ספורות — הכוכבים נדלקים, והשמש (המוחשכת) עומדת ביניהם, בדיוק בקבוצה שהמפה הזו מציגה. בליקוי המפורסם של 1919 צילם ארתור אדינגטון את הכוכבים סביב השמש המלוקה — בקבוצת שור, ליד ההיאדות — ומדד שאורם מוסט בדיוק כפי שחזה איינשטיין.',
@@ -286,7 +287,7 @@ const T_={
     roMidnightTpl:'🌌 At midnight, exactly opposite the Sun: <b>{c}</b> — visible all night',
     hintReveal:'Drag the "reveal the stars" slider to see the stars hiding behind the daylight',
     exH:'The stars behind the Sun',
-    exP1:'<span class="k">One degree a day.</span> As Earth orbits the Sun, the Sun appears to move against the background stars — along a fixed line in the sky called the <b>ecliptic</b>, at about a degree per day (two of its own diameters). In one year it completes a full lap through <b>13 constellations</b> — the ecliptic constellations. The stretches are far from equal: ~45 days in Virgo, barely a week in Scorpius, and Ophiuchus — never a "sign" — gets 19 days. For the full 13-vs-12 story see <a href="../../09_constellations/constellationsontheecliptic/ecliptic-constellations.html">the dedicated page</a>.',
+    exP1:'<span class="k">One degree a day.</span> As Earth orbits the Sun, the Sun appears to move against the background stars — along a fixed line in the sky called the <b>ecliptic</b>, at about a degree per day (two of its own diameters). In one year it completes a full lap through <b>13 constellations</b> — the ecliptic constellations. The stretches are far from equal: 44 days in Virgo, barely a week in Scorpius, and Ophiuchus — never a "sign" — gets 19 days. For the full 13-vs-12 story see <a href="../../09_constellations/constellationsontheecliptic/ecliptic-constellations.html">the dedicated page</a>.',
     exP2:'<span class="k">So why can\'t we watch it?</span> When a constellation\'s stars are behind the Sun, they are in the daytime sky — and the daytime sky is a billion times brighter than a typical star. The constellation hosting the Sun is precisely the one you cannot see that month: it rises and sets together with the Sun. The "reveal the stars" slider does what nature won\'t — dims the daylight and leaves the stars.',
     exP3:'<span class="k">How did anyone ever know?</span> The ancient way: look at the pre-dawn sky and note which constellation rises just ahead of the Sun (its heliacal rising) — or look at midnight toward the constellation directly opposite, and infer that the Sun stands in the opposing one. That is how the Babylonians and Greeks mapped the Sun\'s path without ever once seeing it among the stars.',
     exP4:'<span class="k">The one moment you truly can.</span> During a total solar eclipse the Moon switches the daylight off for a few minutes — the stars come out, and the darkened Sun stands among them, in exactly the constellation this map shows. In the famous 1919 eclipse Arthur Eddington photographed the stars around the eclipsed Sun — in Taurus, near the Hyades — and measured their light bending just as Einstein predicted.',
@@ -489,15 +490,21 @@ function drawSky(){
   }
 
   // --- the Sun: TRUE angular size (0.53°) on the map scale ---
-  const rSun=Math.max(4*k, 0.265*px);
+  // the disc is drawn at true size (the caption and exP5 both say so); when that is
+  // only a couple of px across, a thin finder ring marks it instead of inflating it
+  const rSun=0.265*px;
   const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,rSun*3.2);
   sg.addColorStop(0,'rgba(255,252,230,1)'); sg.addColorStop(0.4,'rgba(255,225,140,0.75)');
   sg.addColorStop(1,'rgba(255,210,110,0)');
   ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(cx,cy,rSun*3.2,0,7); ctx.fill();
   ctx.fillStyle='#fff8dc';
   ctx.beginPath(); ctx.arc(cx,cy,rSun,0,7); ctx.fill();
-  ctx.strokeStyle='rgba(255,170,60,0.95)'; ctx.lineWidth=1.6*k;
+  ctx.strokeStyle='rgba(255,170,60,0.95)'; ctx.lineWidth=Math.max(1,1.6*k);
   ctx.beginPath(); ctx.arc(cx,cy,rSun,0,7); ctx.stroke();
+  if(W<640){                                // phone: a 2px true-size disc needs a locator
+    ctx.strokeStyle='rgba(255,200,110,0.5)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(cx,cy,Math.max(7,rSun*4),0,7); ctx.stroke();
+  }
   // motion arrow (eastward = left) + label
   ctx.strokeStyle='rgba(255,235,170,0.85)'; ctx.lineWidth=2*k;
   const fsR=Math.max(15,15*k);
@@ -691,6 +698,7 @@ function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;
   byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
   byId('langBtn').textContent=t.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;

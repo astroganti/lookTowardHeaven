@@ -86,6 +86,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [sunrise-sunset-eot.html](12_thesun/sunriseandsunset/sunrise-sunset-eot.html) | Equation of time & perihelion — why earliest/latest sunrise & sunset shift away from the solstices; EoT curve and analemma |
 | [twilight.html](12_thesun/twilight/twilight.html) | Twilight length vs season & latitude — annual twilight-band chart + single-day Sun-altitude curve; midnight sun, polar night, white nights |
 | [analemma.html](12_thesun/thesunspathduringtheyear/analemma.html) | The Sun photographed at a fixed hour all year — the figure-8 analemma, with the declination × equation-of-time skeleton beside it |
+| [sun-in-constellations.html](12_thesun/thesunspathduringtheyear/sun-in-constellations.html) | The Sun's yearly march through the 13 ecliptic constellations — a "reveal the stars" slider dims the daylight; real IAU entry dates |
 
 ### Ch 13 — Eclipses
 | File | Description |
