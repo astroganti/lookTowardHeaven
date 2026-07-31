@@ -105,7 +105,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 ### Ch 15 — Far Beyond the Sun
 | File | Description |
 |------|-------------|
-| [beyond-the-sun.html](15_farbeyondthesun/beyond-the-sun.html) | Three modes — a light-travel journey Sun→Proxima, a scale model of distances, and a parallax demo defining the parsec |
+| [beyond-the-sun.html](15_farbeyondthesun/beyond-the-sun.html) | Two modes — an animated light-travel journey Sun→Proxima, and a scale model turning a chosen Sun size into every distance and size |
 
 ### Ch 16 — Stars
 | File | Description |
