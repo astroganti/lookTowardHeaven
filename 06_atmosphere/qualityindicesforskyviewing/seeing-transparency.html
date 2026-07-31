@@ -85,6 +85,9 @@ footer{ color:var(--note); font-size:1.05rem; margin:1.2rem 0 .4rem; }
 footer a{ color:var(--accent); }
 .explain p{ margin:.45rem 0; font-size:1.12rem; }
 .explain b{ color:var(--accent); }
+/* links injected via innerHTML into .explain had no rule at all and fell back to the
+   browser default #0000EE — 1.79:1 against the dark section background */
+.explain a, .note a{ color:var(--accent); }
 @media (max-width:720px){
   body{ padding:.75rem; }
   .sub{ max-width:none; }
@@ -209,7 +212,7 @@ he: {
   imgLbl:'תמונת הכוכב', lightLbl:'אור שמגיע:', blurLbl:'הכוכב נמרח ל:',
   turbNote:'ראייה גרועה איננה אוויר מלוכלך — האוויר יכול להיות צלול לגמרי. תאי אוויר בטמפרטורות שונות זורמים מעל הטלסקופ, וכל תא שובר את האור מעט אחרת; קרן האור "נשברת" שוב ושוב בדרכה למטה, ותמונת הכוכב רוקדת ומיטשטשת עשרות פעמים בשנייה. לכן כוכבים מנצנצים — וככל שהנצנוץ בעין חזק יותר, הראייה גרועה יותר.',
   aeroNote:'שקיפות גרועה איננה עיוות — האוויר יכול להיות יציב לחלוטין. אבק, אובך, לחות ואירוסולים פשוט מפזרים חלק מהאור הצידה לפני שהוא מגיע לעין. עצמים בהירים רק מתעממים מעט, אבל אור חלש — גלקסיה, ערפילית, שביל החלב — נבלע כליל. קרוב לאופק האור עובר דרך פי כמה יותר אוויר, ושני המדדים מתדרדרים יחד.',
-  h2Nights:'③ איזה לילה זה? ארבעה תרחישים',
+  h2Nights:'③ מה לצפות באיזה לילה',
   nightsIntro:'ארבעה לילות אמיתיים — לחצו על אחד מהם, והמחוונים למעלה והעיניות שמתחת ישתנו מיד. שימו לב: שני המדדים כמעט תמיד מנוגדים זה לזה. (בכרטיסים: חמש נקודות = מצוין.)',
   presets:[
     { icon:'🌬️', title:'אחרי חזית קרה', desc:'האוויר נשטף ונקי להפליא — אבל סוער ולא יציב (זרם סילון, רוחות).', obs:'ליל גלקסיות וערפיליות' },
@@ -218,7 +221,6 @@ he: {
     { icon:'⛰️', title:'ליל הרים מושלם', desc:'מעל שכבת האובך, אוויר יציב וצלול — הלילה שכולם מחכים לו.', obs:'הכול!' },
   ],
   rateSee:'ראייה', rateTr:'שקיפות', obsLbl:'מתאים ל:',
-  tblTitle:'מה לצפות באיזה לילה',
   obsHead:['מטרה','המדד הקובע','למה'],
   obsRows:[
     ['הירח וכוכבי הלכת','ראייה','פרטים דקים בהגדלה גבוהה; הם בהירים — השקיפות כמעט לא מפריעה'],
@@ -267,7 +269,7 @@ en: {
   imgLbl:'star image', lightLbl:'light arriving:', blurLbl:'star smeared to:',
   turbNote:'Bad seeing is not dirty air — the air can be perfectly clear. Air cells at different temperatures stream above the telescope, each bending light slightly differently; the ray is refracted again and again on its way down, and the star image dances and blurs dozens of times a second. That is why stars twinkle — and the stronger the naked-eye twinkling, the worse the seeing.',
   aeroNote:'Bad transparency is not distortion — the air can be perfectly steady. Dust, haze, humidity and aerosols simply scatter part of the light away before it reaches your eye. Bright objects only dim a little, but faint light — a galaxy, a nebula, the Milky Way — is swallowed whole. Near the horizon the light crosses several times more air, and both ratings degrade together.',
-  h2Nights:'③ Which night is it? Four scenarios',
+  h2Nights:'③ What to observe on which night',
   nightsIntro:'Four real nights — tap one and the sliders above, and the eyepieces just below, change at once. Note how the two ratings almost always oppose each other. (On the cards: five dots = excellent.)',
   presets:[
     { icon:'🌬️', title:'After a cold front', desc:'The air is washed astonishingly clean — but stormy and unsteady (jet stream, winds).', obs:'a galaxy & nebula night' },
@@ -276,7 +278,6 @@ en: {
     { icon:'⛰️', title:'A perfect mountain night', desc:'Above the haze layer, steady and clear air — the night everyone waits for.', obs:'everything!' },
   ],
   rateSee:'seeing', rateTr:'transparency', obsLbl:'Best for:',
-  tblTitle:'What to observe on which night',
   obsHead:['Target','Deciding rating','Why'],
   obsRows:[
     ['Moon & planets','Seeing','fine detail at high power; they are bright — transparency hardly matters'],
@@ -401,7 +402,7 @@ function circleOf(cell){
   return { cx, cy, r };
 }
 function vColor(i, n){    // verdict colour: 0 = best … n-1 = worst
-  const good = isDark()?'#5fd08a':'#2c8a52', mid = isDark()?'#e8c35a':'#a8821a', bad = isDark()?'#e07a6a':'#b8452e';
+  const good = isDark()?'#5fd08a':'#1c6b3c', mid = isDark()?'#e8c35a':'#8a6a10', bad = isDark()?'#e07a6a':'#b8452e';
   return i === 0 ? good : (i >= n-1 ? bad : mid);
 }
 function eyeLabels(c, cell, name, verdict, vcol){
@@ -437,12 +438,14 @@ function drawDouble(c, cell, t){
   for (const st of stars){
     const jd = jit(tt, st.sd, s*0.05*pas);
     const px = cx + st.dx*pas + j.x + jd.x, py = cy + st.dy*pas + j.y + jd.y;
-    /* 2.2σ with a steeper falloff, capped inside the field: at 3σ with a flat 0.55 stop
-       a badly-seeing-blurred pair filled the whole eyepiece edge to edge and read as a
-       glowing sphere rather than a star image. Peak brightness falls as the same light
-       spreads over more sky, so bad seeing gives a dim smudge, not a bright disc. */
-    const R = Math.min(sigma*2.2 + 1, r*0.92);
-    const a = clamp(st.pk * flux * Math.min(1, 1.4/s), 0.06, 1);
+    /* Capped inside the field: at 3σ with a flat 0.55 stop a badly-seeing-blurred pair
+       filled the whole eyepiece edge to edge and read as a glowing sphere rather than a
+       star image. Peak brightness falls as the same light spreads over more sky, so bad
+       seeing gives a dim smudge, not a bright disc — but at 2.2σ the smudge was 4.6" wide
+       in a 10" field at alpha 0.28, i.e. a uniform wash with no visible blob at the page's
+       own opening preset. 1.6σ keeps the falloff inside the field and reads as one star. */
+    const R = Math.min(sigma*1.6 + 1, r*0.82);
+    const a = clamp(st.pk * flux * Math.min(1, 2.2/s), 0.10, 1);
     const g = c.createRadialGradient(px, py, 0, px, py, R);
     g.addColorStop(0, `rgba(${st.col},${a})`);
     g.addColorStop(0.4, `rgba(${st.col},${a*0.38})`);
@@ -711,7 +714,7 @@ function drawTurb(c, cell, t){
   c.font = '15px system-ui'; c.textAlign = 'center'; c.fillStyle = cssVar('--text');
   c.fillText(`${tt2.blurLbl} ${LRM}${s.toFixed(1)}″`, cx, by - 8);
   c.fillStyle = cssVar('--sec-bdr'); c.fillRect(bx, by, bw, 10);
-  c.fillStyle = fr < 0.2 ? (isDark()?'#5fd08a':'#2c8a52') : fr < 0.42 ? (isDark()?'#e8c35a':'#a8821a') : (isDark()?'#e07a6a':'#b8452e');
+  c.fillStyle = fr < 0.2 ? (isDark()?'#5fd08a':'#1c6b3c') : fr < 0.42 ? (isDark()?'#e8c35a':'#8a6a10') : (isDark()?'#e07a6a':'#b8452e');
   c.fillRect(bx, by, bw*fr, 10);
 }
 
@@ -776,7 +779,7 @@ function drawAero(c, cell, t){
   c.font = '15px system-ui'; c.textAlign = 'center'; c.fillStyle = cssVar('--text');
   c.fillText(`${tt2.lightLbl} ${LRM}${Math.round(f*100)}%`, cx, by - 8);
   c.fillStyle = cssVar('--sec-bdr'); c.fillRect(bx, by, bw, 10);
-  c.fillStyle = f > 0.7 ? (isDark()?'#5fd08a':'#2c8a52') : f > 0.5 ? (isDark()?'#e8c35a':'#a8821a') : (isDark()?'#e07a6a':'#b8452e');
+  c.fillStyle = f > 0.7 ? (isDark()?'#5fd08a':'#1c6b3c') : f > 0.5 ? (isDark()?'#e8c35a':'#8a6a10') : (isDark()?'#e07a6a':'#b8452e');
   c.fillRect(bx, by, bw*f, 10);
 }
 
@@ -868,7 +871,7 @@ function applyLang(lang){
   byId('h2Why').textContent = tt.h2Why;
   byId('turbNote').textContent = tt.turbNote;
   byId('aeroNote').textContent = tt.aeroNote;
-  byId('h2Nights').textContent = tt.tblTitle;
+  byId('h2Nights').textContent = tt.h2Nights;
   byId('nightsIntro').textContent = tt.nightsIntro;
   byId('h2Scales').textContent = tt.h2Scales;
   byId('scaleSeeing').innerHTML = tt.scaleSeeing;
