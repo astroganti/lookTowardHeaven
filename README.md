@@ -37,6 +37,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [rainbow-geometry.html](06_atmosphere/rainbow/rainbow-geometry.html) | Ray-tracing simulation showing how rainbows form inside a raindrop |
 | [reflection-vs-reflected.html](06_atmosphere/rainbow/reflection-vs-reflected.html) | Compares primary and secondary (anti-solar) rainbow geometry |
 | [create_cyanometer.html](06_atmosphere/thebluesky/create_cyanometer.html) | Digital cyanometer for estimating sky-blue intensity |
+| [clouds.html](06_atmosphere/clouds/clouds.html) | Cloud atlas by altitude (sea level to 90 km) with real photos, why noctilucent clouds glow, and a Schmidt–Appleman contrail predictor |
 
 ### Ch 07 — The Celestial Sphere
 | File | Description |

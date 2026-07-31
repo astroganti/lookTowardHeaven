@@ -8,10 +8,12 @@
 :root{
   --bg:#eef1f6; --text:#1c2230; --accent:#2f6fb0; --btn-bg:#dde4ee; --btn-txt:#1c2230;
   --sec-bg:#f7f9fc; --sec-bdr:#cdd6e4; --note:#5a6577; --canv-bg:#eaf1fb; --glow:rgba(47,111,176,.25);
+  --btn-on-txt:#ffffff;   /* ink on a filled --accent chip: #08111c on #2f6fb0 = 3.63:1 */
 }
 body.dark{
   --bg:#0b0f17; --text:#e6e9ef; --accent:#6fb7ff; --btn-bg:#1a2130; --btn-txt:#e6e9ef;
   --sec-bg:#131a26; --sec-bdr:#2a3648; --note:#93a1b5; --canv-bg:#080c14; --glow:rgba(111,183,255,.28);
+  --btn-on-txt:#08111c;
 }
 *{box-sizing:border-box}
 body{
@@ -29,7 +31,7 @@ button{
   background:var(--btn-bg); color:var(--btn-txt); cursor:pointer;
 }
 button:hover{border-color:var(--accent)}
-button.on{background:var(--accent); color:#08111c; border-color:var(--accent); font-weight:700}
+button.on{background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700}
 .nav{display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .8rem}
 .nav a{font-size:1.05rem; padding:.3rem .7rem; border:1px solid var(--sec-bdr); border-radius:999px;
   background:var(--sec-bg); color:var(--text); text-decoration:none}
@@ -55,7 +57,7 @@ input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--a
   font-size:1.05rem; padding:.22rem .6rem; border-radius:999px; border:1px solid var(--sec-bdr);
   background:var(--bg); cursor:pointer;
 }
-.chip.sel{background:var(--accent); color:#08111c; border-color:var(--accent); font-weight:700}
+.chip.sel{background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700}
 .facts{
   border:1px solid var(--sec-bdr); border-radius:11px; padding:.6rem .8rem; margin-top:.5rem;
   background:var(--bg); font-size:1.08rem; min-height:8.5rem;
@@ -324,8 +326,10 @@ he:{
   lblTemp:'טמפרטורת האוויר בגובה', lblHum:'לחות יחסית',
   mixRead1:'רוויה יחסית לקרח', mixRead2:'התעבות',
   yes:'כן', no:'לא',
-  verdicts:{ none:['אין שובל','#8a8f99'], short:['שובל קצר־חיים','#5aa9e6'],
-             persist:['שובל מתמשך','#3d8b40'], spread:['שובל מתפשט לצירוס','#c07a1c'] },
+  /* badge fills darkened to clear 4.5:1 against white text at 17.6px bold — the
+     originals measured 3.25 / 2.54 / 4.23 / 3.48 */
+  verdicts:{ none:['אין שובל','#5f646d'], short:['שובל קצר־חיים','#1f6ba8'],
+             persist:['שובל מתמשך','#337936'], spread:['שובל מתפשט לצירוס','#945c0f'] },
   s3note:'אוויר חם או יבש מדי — אין שובל. אוויר קר ולח — השובל נשאר, ולעיתים מתפשט לשמיכת "צירוס מלאכותי". לכן שני מטוסים באותו רגע יכולים להתנהג אחרת: הם טסים בגבהים ובמסות אוויר מעט שונים.',
   c1h:'קו־הערבוב (שמידט־אפלמן)', c1t:'הגרף מראה לחץ אדי המים מול הטמפרטורה. העקום הכחול = רוויה מעל מים; המקווקו = רוויה מעל קרח. הנקודה = האוויר בחוץ; הקו העולה ממנה = פליטת המנוע החמה מתקררת. אם הקו נוגע בעקום הכחול — נוצר שובל.',
   c2h:'שובל שנשאר = ענן צירוס', c2t:'אם האוויר בגובה כבר רווי־על ביחס לקרח, גבישי השובל לא מתאדים — הם צומחים, שוקעים ומתפשטים לשמיכה דמוית צירוס. שובלי מטוסים מתמשכים הם עננים גבוהים שהאדם יצר, וממש כמו צירוס טבעי הם מחזירים ולוכדים חום.',
@@ -387,8 +391,8 @@ en:{
   lblTemp:'Air temperature aloft', lblHum:'Relative humidity',
   mixRead1:'Humidity vs ice', mixRead2:'Condenses',
   yes:'yes', no:'no',
-  verdicts:{ none:['No contrail','#8a8f99'], short:['Short-lived contrail','#5aa9e6'],
-             persist:['Persistent contrail','#3d8b40'], spread:['Spreads into cirrus','#c07a1c'] },
+  verdicts:{ none:['No contrail','#5f646d'], short:['Short-lived contrail','#1f6ba8'],
+             persist:['Persistent contrail','#337936'], spread:['Spreads into cirrus','#945c0f'] },
   s3note:'Air too warm or too dry — no trail. Cold and humid — the trail lingers, sometimes spreading into an "artificial cirrus" sheet. So two planes at the same moment can behave differently: they fly at slightly different altitudes and air masses.',
   c1h:'The mixing line (Schmidt–Appleman)', c1t:'The graph plots water-vapour pressure against temperature. The blue curve = saturation over water; dashed = saturation over ice. The dot = the outside air; the rising line from it = the hot engine exhaust cooling down. If the line touches the blue curve, a trail forms.',
   c2h:'A lingering trail = a cirrus cloud', c2t:'If the air aloft is already supersaturated with respect to ice, the trail’s crystals don’t evaporate — they grow, sink and spread into a cirrus-like sheet. Persistent contrails are high clouds we made, and just like natural cirrus they trap and reflect heat.',
@@ -480,7 +484,7 @@ function drawAtlas(){
   // km unit label
   aCtx.save(); aCtx.translate(13, H*0.5); aCtx.rotate(-Math.PI/2);
   aCtx.textAlign='center'; aCtx.fillStyle = dark?'#6f7f97':'#5d7186';
-  aCtx.font='14px Segoe UI,Arial'; aCtx.fillText(currentLang==='he'?'ק״מ':'km', 0,0); aCtx.restore();
+  aCtx.font='15px Segoe UI,Arial'; aCtx.fillText(currentLang==='he'?'ק״מ':'km', 0,0); aCtx.restore();
 
   if(showTemp){
     // temperature curve mapped into left gutter width [4 .. marginL-14]
@@ -895,7 +899,7 @@ function drawNLC(){
     for(let x=Math.round(W*0.30); x<W-90; x+=6){ const y=shYAt(x);
       if(y>34 && y<groundY-70){ lx=x; ly=y; break; } }   // clear of the low-cloud row too
     if(lx>=0){
-      nCtx.fillStyle='#ffd24a'; nCtx.font='13px Segoe UI,Arial';
+      nCtx.fillStyle='#ffd24a'; nCtx.font='15px Segoe UI,Arial';
       nCtx.textAlign='left'; nCtx.textBaseline='bottom';
       nCtx.fillText(currentLang==='he'?'קצה צל כדור הארץ':'top of Earth’s shadow', lx+6, ly-5);
     }
@@ -923,13 +927,15 @@ function drawNLC(){
     for(let k=-2;k<=2;k++) nCtx.arc(cx+k*9, cy+(k%2?2:0), 7,0,TAU);
     nCtx.fill(); nCtx.shadowBlur=0;
     // km + name label
-    nCtx.fillStyle = lit ? '#dfe8f6' : '#5b6676';
-    nCtx.font='13px Segoe UI,Arial';
+    // the "in shadow" grey is deliberately dim, but 3.4:1 against the shadowed sky it
+    // sits on was too dim to read at all — 6.4:1 still reads as greyed out
+    nCtx.fillStyle = lit ? '#dfe8f6' : '#8794a6';
+    nCtx.font='15px Segoe UI,Arial';
     nCtx.fillText(`${c[currentLang]} · ${c.km} ${currentLang==='he'?'ק״מ':'km'}`, cx+26, cy);
   }
   // altitude ticks — direction forced LTR so the digits don't pick up the page's RTL run
   nCtx.save(); nCtx.direction='ltr';
-  nCtx.textAlign='right'; nCtx.fillStyle='#9fb0c8'; nCtx.font='12px Segoe UI,Arial';
+  nCtx.textAlign='right'; nCtx.fillStyle='#9fb0c8'; nCtx.font='15px Segoe UI,Arial';
   for(const km of [0,15,30,75,85]) nCtx.fillText(km+' km', W-4, nKmToY(H,km));
   nCtx.restore();
 }
@@ -985,7 +991,7 @@ function contrailState(){
 function drawMix(){
   const W=+mixCv.dataset.lw, H=+mixCv.dataset.lh, dark=isDark();
   mCtx.clearRect(0,0,W,H);
-  const padL=52,padB=38,padT=16,padR=12;
+  const padL=58,padB=42,padT=20,padR=14;   // room for the 15px tick labels
   const gx0=padL, gx1=W-padR, gy0=H-padB, gy1=padT;
   const Tmin=-70,Tmax=-5;                 // °C — cruise / exhaust-cooling range
   const Lmin=Math.log10(2e-3), Lmax=Math.log10(10);   // log10(hPa): decades from 0.002 to 10
@@ -995,7 +1001,7 @@ function drawMix(){
   mCtx.strokeStyle=dark?'#2a3648':'#c4d0e2'; mCtx.lineWidth=1;
   mCtx.beginPath(); mCtx.moveTo(gx0,gy0); mCtx.lineTo(gx1,gy0); mCtx.moveTo(gx0,gy0); mCtx.lineTo(gx0,gy1); mCtx.stroke();
   // log gridlines + e ticks (hPa)
-  mCtx.font='11px Segoe UI,Arial'; mCtx.textAlign='right'; mCtx.textBaseline='middle';
+  mCtx.font='15px Segoe UI,Arial'; mCtx.textAlign='right'; mCtx.textBaseline='middle';
   for(const e of [0.01,0.1,1,10]){ const y=Y(e); if(y>gy1&&y<gy0+1){
     mCtx.strokeStyle=dark?'#1c2634':'#e2e8f2'; mCtx.beginPath(); mCtx.moveTo(gx0,y); mCtx.lineTo(gx1,y); mCtx.stroke();
     mCtx.fillStyle=dark?'#7d8ea8':'#8593a6'; mCtx.fillText(e+'', gx0-5, y); } }
@@ -1011,7 +1017,7 @@ function drawMix(){
   mCtx.beginPath(); for(let Tc=Tmin;Tc<=Tmax;Tc+=0.5){ const y=Y(esi(Tc)); Tc===Tmin?mCtx.moveTo(X(Tc),y):mCtx.lineTo(X(Tc),y);} mCtx.stroke();
   mCtx.setLineDash([]);
   // curve labels
-  mCtx.font='12px Segoe UI,Arial'; mCtx.textAlign='left'; mCtx.textBaseline='bottom';
+  mCtx.font='15px Segoe UI,Arial'; mCtx.textAlign='left'; mCtx.textBaseline='bottom';
   mCtx.fillStyle='#4a90d9'; mCtx.fillText(currentLang==='he'?'רוויה — מים':'sat. water', X(-24), Y(esw(-24))-4);
   mCtx.fillStyle='#63c6d6'; mCtx.textBaseline='top'; mCtx.fillText(currentLang==='he'?'רוויה — קרח':'sat. ice', X(-58), Y(esi(-58))+3);
   const st=contrailState();
@@ -1025,7 +1031,7 @@ function drawMix(){
   const ax=X(ambT), ay=Y(st.ea);
   mCtx.fillStyle='#fff'; mCtx.strokeStyle='#111'; mCtx.lineWidth=1.5;
   mCtx.beginPath(); mCtx.arc(ax,ay,5,0,TAU); mCtx.fill(); mCtx.stroke();
-  mCtx.fillStyle=dark?'#e6e9ef':'#1c2230'; mCtx.font='13px Segoe UI,Arial';
+  mCtx.fillStyle=dark?'#e6e9ef':'#1c2230'; mCtx.font='15px Segoe UI,Arial';
   mCtx.textAlign=ambT>-45?'right':'left'; mCtx.textBaseline='bottom';
   mCtx.fillText((currentLang==='he'?'אוויר בגובה':'air aloft'), ax+(ambT>-45?-8:8), ay-6);
 }
