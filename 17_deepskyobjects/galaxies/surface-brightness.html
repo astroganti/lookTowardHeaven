@@ -284,6 +284,20 @@ function fitCanvasDPR(canvas){
   canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
+/* The 3:1 chart becomes ~295x98 on a phone, leaving ~38px of plot for six labels
+   that need ~93px — they pile up and the bottom two fall off the canvas. Give it a
+   taller aspect once it is narrow (same refitTall pattern as ch16/ch12). */
+function refitTall(id, aspect){
+  const cv=document.getElementById(id), dpr=window.devicePixelRatio||1;
+  if(!cv.clientWidth) return;                    // hidden: lw fell back to the design width
+  const lh=Math.round((+cv.dataset.lw)*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function fitAll(){
+  ['demoCanvas','chartCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  if(window.innerWidth<620) refitTall('chartCanvas',0.62);
+}
 
 /* ===================== demo canvas ===================== */
 // real M31 photo (m31-img.js, CC0): black sky was pedestal-subtracted, so drawing it
@@ -432,10 +446,12 @@ function drawChart(){
   // axes
   c.strokeStyle=grid; c.lineWidth=1.5;
   c.beginPath(); c.moveTo(xL,yTop); c.lineTo(xL,yBot); c.moveTo(xR,yTop); c.lineTo(xR,yBot); c.stroke();
-  // axis titles
-  c.fillStyle=text; c.font='bold 14px sans-serif'; c.textBaseline='alphabetic';
-  c.textAlign='center'; c.fillText(t.magAxis, xL, yTop-12);
-  c.fillText(t.sbAxis, xR, yTop-12);
+  // axis titles — clamp by measured width so a narrow canvas cannot clip them
+  c.fillStyle=text; c.font='bold 15px sans-serif'; c.textBaseline='alphabetic';
+  c.textAlign='center';
+  const titleX=(x,s)=>{ const hw=c.measureText(s).width/2; return Math.min(Math.max(x,hw+2), W-hw-2); };
+  c.fillText(t.magAxis, titleX(xL,t.magAxis), yTop-12);
+  c.fillText(t.sbAxis,  titleX(xR,t.sbAxis),  yTop-12);
   // bright/faint hints
   c.fillStyle=note; c.font='12px sans-serif';
   c.textAlign=lang==='he'?'right':'left';
@@ -448,11 +464,6 @@ function drawChart(){
   c.strokeStyle=cssVar('--accent2'); c.lineWidth=2; c.setLineDash([7,5]);
   c.beginPath(); c.moveTo(xL,ySky); c.lineTo(xR,ySky); c.stroke(); c.setLineDash([]);
   const xMid=(xL+xR)/2;
-  c.textAlign='center';
-  c.fillStyle=cssVar('--accent2'); c.font='bold 12.5px sans-serif'; c.textBaseline='bottom';
-  c.fillText(t.skyLine+' (B'+bortle+')', xMid, ySky-4);
-  c.textBaseline='top'; c.fillStyle=note; c.font='12px sans-serif';
-  c.fillText(t.faintLbl, xMid, ySky+3);
 
   // lines + endpoints per galaxy (labels drawn afterwards, de-collided)
   chartHit=[];
@@ -492,6 +503,22 @@ function drawChart(){
   };
   drawLabels(leftL, xL, lang==='he'?+1:-1);
   drawLabels(rightL, xR, lang==='he'?-1:+1);
+
+  // Sky-line caption LAST, over a backing plate: on a narrow canvas the two label
+  // columns reach the middle, and whatever is drawn first loses.
+  c.textAlign='center'; c.textBaseline='bottom';
+  c.font='bold 12.5px sans-serif';
+  const slTxt=t.skyLine+' (B'+bortle+')', slW=c.measureText(slTxt).width;
+  c.fillStyle=cssVar('--canv-bg');
+  c.fillRect(xMid-slW/2-4, ySky-17, slW+8, 15);
+  c.fillStyle=cssVar('--accent2');
+  c.fillText(slTxt, xMid, ySky-4);
+  if(W>=420){                                    // second line only when there is room
+    c.textBaseline='top'; c.font='12px sans-serif';
+    const flW=c.measureText(t.faintLbl).width;
+    c.fillStyle=cssVar('--canv-bg'); c.fillRect(xMid-flW/2-4, ySky+2, flW+8, 15);
+    c.fillStyle=note; c.fillText(t.faintLbl, xMid, ySky+3);
+  }
 }
 
 /* ===================== readout ===================== */
@@ -612,7 +639,7 @@ function loop(ts){
 
 /* ===================== init ===================== */
 function init(){
-  ['demoCanvas','chartCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  fitAll();
   buildObjRow();
   const cc=document.getElementById('chartCanvas');
   cc.addEventListener('click', e=>chartPick(e));
@@ -620,7 +647,7 @@ function init(){
   applyLang('he');
   requestAnimationFrame(loop);
 }
-window.addEventListener('resize', ()=>{ ['demoCanvas','chartCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id))); refresh(); });
+window.addEventListener('resize', ()=>{ fitAll(); refresh(); });
 init();
 </script>
 </body>
