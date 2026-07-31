@@ -493,21 +493,27 @@ function drawAtlas(){
     aCtx.stroke();
   }
 
-  // layer boundary dashed lines
+  // layer boundary dashed lines — their captions are reserved so no cloud name lands on them
+  const taken=[];
   aCtx.textAlign = currentLang==='he' ? 'left':'right';
-  aCtx.font='13px Segoe UI,Arial';
+  aCtx.font='15px Segoe UI,Arial';
   for(const L of LAYER_LINES){ const y=kmToY(H,L.km);
     aCtx.setLineDash([5,5]); aCtx.strokeStyle = dark?'#3b4a63':'#c4d0e2';
     aCtx.beginPath(); aCtx.moveTo(x0,y); aCtx.lineTo(x1,y); aCtx.stroke(); aCtx.setLineDash([]);
     aCtx.fillStyle = dark?'#6f8099':'#9fb4cc';   // drawn over the dark upper sky in both themes
     const lx = currentLang==='he' ? x0+4 : x1-4;
     aCtx.fillText(L.name, lx, y-8);
+    const lw2=aCtx.measureText(L.name).width;
+    // textBaseline is still 'middle' here (inherited from the altitude ticks above), so
+    // the caption's box is centred on its y — reserving y-15..y is off by half a line
+    taken.push({x:(currentLang==='he'?lx:lx-lw2)-3, y:y-8-9, w:lw2+6, h:18});
   }
   // stratosphere / mesosphere region tint
   aCtx.fillStyle = dark? 'rgba(60,90,140,.10)':'rgba(80,120,180,.10)';
   aCtx.fillRect(x0, kmToY(H,27), dw, kmToY(H,15)-kmToY(H,27));
 
-  // draw clouds
+  // draw clouds (glyphs first, then every label through one placer)
+  const labQ=[];
   for(const c of CLOUDS){
     const cx = AX(c.xf), cy = kmToY(H, c.km);
     const active = selCloud===c.id;   // selCloud may be null — then nothing is dimmed
@@ -515,20 +521,32 @@ function drawAtlas(){
     const box = drawGlyph(c, cx, cy, H, dark, active);
     aCtx.globalAlpha = 1;
     aHit.push({...box, id:c.id});
-    if(showLabels){
-      /* scales with the drawing. A fixed 14px against a glyph scale that floors at 0.70
-         made the labels 1.4x oversized on a phone: 5 overlapping pairs at 390px, 6 at 360. */
-      const lf = Math.max(11, Math.round(14*Math.max(0.7,(+atlasCv.dataset.lw)/720)));
+    if(showLabels) labQ.push({c, cx, box, active});
+  }
+  if(labQ.length){
+    /* Inline "glyph, then its name" is what produced the pile-ups: at 360px the
+       tropopause caption, cirrus and cirrocumulus landed on one another, and so did
+       cumulus and stratocumulus. Reserve the layer captions, then place the cloud names
+       (selected one first) at increasing offsets and drop what cannot fit. */
+    const lf = Math.max(15, Math.round(14*Math.max(0.7,(+atlasCv.dataset.lw)/720)));
+    labQ.sort((a,b)=>(b.active?1:0)-(a.active?1:0));
+    for(const {c, cx, box, active} of labQ){
+      const nm = c[currentLang].n;
       aCtx.font = (active?'bold ':'') + lf + 'px Segoe UI,Arial';
+      const tw = aCtx.measureText(nm).width;
+      const lx = clamp(cx, x0+tw/2+2, x1-tw/2-2);
+      let put=null;
+      for(const dy of [3, lf+6, 2*lf+9, -(box.h+lf), 3*lf+12]){
+        const b={x:lx-tw/2-3, y:box.y-dy-lf, w:tw+6, h:lf+4};
+        if(b.y<2||b.y+b.h>H-2) continue;
+        if(taken.some(q=>b.x<q.x+q.w&&q.x<b.x+b.w&&b.y<q.y+q.h&&q.y<b.y+b.h)) continue;
+        taken.push(b); put=box.y-dy; break;
+      }
+      if(put===null) continue;
       aCtx.textAlign='center'; aCtx.textBaseline='bottom';
       aCtx.fillStyle = active ? cssVar('--accent') : (dark?'#c9d4e4':'#f0f5fc');
       aCtx.globalAlpha = (selCloud && !active) ? 0.5 : 1;
-      const nm = c[currentLang].n;
-      // narrow screens: stagger neighbours in the same étage onto two lanes — scaling the
-      // font alone still left the closest pairs touching at 360px
-      const lane = (W < 560) ? (LANE[c.id]||0) : 0;
-      aCtx.fillText(nm, clamp(cx, x0+aCtx.measureText(nm).width/2, x1-aCtx.measureText(nm).width/2),
-                    box.y-3 - lane*(lf+4));
+      aCtx.fillText(nm, lx, put);
       aCtx.globalAlpha = 1;
     }
   }
@@ -1103,8 +1121,12 @@ function toggleTemp(){ showTemp=!showTemp; byId('tempBtn').classList.toggle('on'
 byId('depSl').addEventListener('input', e=>{ depDeg=+e.target.value; updateNLC(); });
 byId('tempSl').addEventListener('input', e=>{ ambT=+e.target.value; updateContrail(); });
 byId('humSl').addEventListener('input', e=>{ ambRH=+e.target.value; updateContrail(); });
+/* `click` alone. Binding touchstart AS WELL meant one tap on a touch device ran
+   atlasPick twice — touchstart, then the synthesised click — and the toggle
+   `selCloud = (selCloud===best ? null : best)` cancelled itself, so tapping any cloud
+   in the drawing left nothing selected. touch-action:manipulation (above) already
+   removes the double-tap-zoom delay, so click is immediate. */
 atlasCv.addEventListener('click', e=>atlasPick(e));
-atlasCv.addEventListener('touchstart', e=>{ atlasPick(e.touches[0]); }, {passive:true});
 
 const CANVAS_IDS=['atlasCv','nlcCv','mixCv','jetCv'];
 function refit(){
