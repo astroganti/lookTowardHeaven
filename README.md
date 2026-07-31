@@ -85,6 +85,7 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 | [fusion_and_structure.html](12_thesun/structureregionsandprocesses/fusion_and_structure.html) | Illustrated explainer of the Sun's internal structure, regions, and energy processes |
 | [sunrise-sunset-eot.html](12_thesun/sunriseandsunset/sunrise-sunset-eot.html) | Equation of time & perihelion — why earliest/latest sunrise & sunset shift away from the solstices; EoT curve and analemma |
 | [twilight.html](12_thesun/twilight/twilight.html) | Twilight length vs season & latitude — annual twilight-band chart + single-day Sun-altitude curve; midnight sun, polar night, white nights |
+| [analemma.html](12_thesun/thesunspathduringtheyear/analemma.html) | The Sun photographed at a fixed hour all year — the figure-8 analemma, with the declination × equation-of-time skeleton beside it |
 
 ### Ch 13 — Eclipses
 | File | Description |

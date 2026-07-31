@@ -10,11 +10,15 @@
     --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
+    --btn-on-txt:#ffffff;      /* ink on a filled --accent chip; see .presets button.sel */
+    --accent2-txt:#a2551b;     /* --accent2 is a canvas colour: 3.27:1 as body text */
   }
   body.dark{
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#050810; --glow:rgba(84,168,255,.25); --grid:#22304a;
+    --btn-on-txt:#08131f;      /* #eaf2ff on #54a8ff is 2.21:1 — dark ink on the light accent */
+    --accent2-txt:#ffae5e;
   }
   body{
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
@@ -42,7 +46,7 @@
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
   .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
-  .presets button.sel{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .presets button.sel{ background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); }
   .btnrow{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.4rem; }
 
   .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
@@ -56,7 +60,9 @@
   }
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
-    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none; }
+    border:1px solid var(--sec-bdr); border-radius:.6rem; margin-inline:auto; }
+  /* only the canvas you can actually drag may swallow touch scrolling */
+  #skyCanvas{ touch-action:none; }
   .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
   .cap b{ color:var(--text); }
 
@@ -215,7 +221,7 @@ const T_={
     latFmt:v=>Math.abs(v).toFixed(1)+'°'+(v>=0?' צפון':' דרום'),
     hourFmt:h=>{ const hh=Math.floor(h), mm=Math.round((h-hh)*60); return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'); },
     dateFmt:doy=>{ const {d,m}=doyToDM(doy); return d+' ב'+['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][m]; },
-    scaleLbl:'10°',
+    scaleLbl:'10°', zenith:'זנית',
     exH:'למה דווקא ספרת 8?',
     exP1:'<span class="k">מה רואים כאן?</span> אילו השמש הייתה "שעון מושלם", היא הייתה חוזרת בדיוק לאותה נקודה בשמיים בכל יום באותה שעה. אבל היא לא: במשך השנה היא מטפסת ויורדת בין הקיץ לחורף, וגם מקדימה ומפגרת ביחס לשעון. צילום באותה שעה לאורך שנה חושף את שתי התנועות יחד — ספרת 8 בשמיים, האנלמה.',
     exP2:'<span class="k">שתי תנועות, צורה אחת.</span> הציר האנכי של ה־8 הוא <b>נטיית השמש</b> — בין +23.4° בהיפוך יוני ל‎−23.4° בהיפוך דצמבר: אלו העונות. הציר האופקי הוא <b>משוואת הזמן</b> — השמש האמיתית מקדימה או מפגרת עד ~16 דקות אחרי השעון (בגלל צורת המסלול האליפטית ונטיית ציר כדור הארץ). ולמה האונות אינן שוות? רכיב האליפטיות מתחזק סביב הפריהליון בתחילת ינואר, ולכן האונה של חורף־הצפון רחבה וגדולה מאחותה. ההסבר המלא — בעמוד <a href="../sunriseandsunset/sunrise-sunset-eot.html">משוואת הזמן והפריהליון</a>.',
@@ -242,7 +248,7 @@ const T_={
     latFmt:v=>Math.abs(v).toFixed(1)+'°'+(v>=0?' N':' S'),
     hourFmt:h=>{ const hh=Math.floor(h), mm=Math.round((h-hh)*60); return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'); },
     dateFmt:doy=>{ const {d,m}=doyToDM(doy); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d; },
-    scaleLbl:'10°',
+    scaleLbl:'10°', zenith:'Zenith',
     exH:'Why a figure 8?',
     exP1:'<span class="k">What are we seeing?</span> If the Sun were a perfect clock, it would return to exactly the same spot in the sky every day at the same hour. It does not: over the year it climbs and descends between summer and winter, and it also runs ahead of and behind the clock. Photographing it at a fixed hour for a year reveals both motions at once — a figure 8 in the sky, the analemma.',
     exP2:'<span class="k">Two motions, one shape.</span> The vertical axis of the 8 is the <b>Sun\'s declination</b> — from +23.4° at the June solstice to −23.4° at the December one: the seasons. The horizontal axis is the <b>equation of time</b> — the true Sun runs up to ~16 minutes fast or slow relative to the clock (from the elliptical orbit and the tilt of Earth\'s axis). Why are the lobes unequal? The eccentricity component peaks near perihelion in early January, so the northern-winter lobe is the wide, big one. The full story is on the <a href="../sunriseandsunset/sunrise-sunset-eot.html">equation-of-time page</a>.',
@@ -402,7 +408,7 @@ function drawSky(){
     ctx.moveTo(zp.x,zp.y-7*k); ctx.lineTo(zp.x,zp.y+7*k); ctx.stroke();
     ctx.font=Math.max(15,15*k)+'px sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='rgba(255,255,255,0.65)';
-    ctx.fillText(lang==='he'?'זנית':'Zenith', zp.x, zp.y-12*k);
+    ctx.fillText(t.zenith, zp.x, zp.y-Math.max(12,12*k));
   }
 
   // --- glow at current sun (if above horizon) ---
@@ -520,14 +526,18 @@ function drawEot(){
   ctx.strokeStyle=grid; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(mx(-17),my(0)); ctx.lineTo(mx(17),my(0));
   ctx.moveTo(mx(0),my(-25)); ctx.lineTo(mx(0),my(25)); ctx.stroke();
-  ctx.font=Math.max(13,13*k)+'px sans-serif'; ctx.fillStyle=txt; ctx.textAlign='center';
+  const fsX=Math.max(15,13*k);
+  ctx.font=fsX+'px sans-serif'; ctx.fillStyle=txt; ctx.textAlign='center';
   const t=T_[lang];
-  ctx.fillText(t.eotAxX, W/2, H-8*k);
+  ctx.fillText(t.eotAxX, W/2, H-Math.max(8,8*k));
   ctx.textAlign=lang==='he'?'right':'left';
-  ctx.fillText(t.eotAxY, lang==='he'?W-6*k:6*k, 16*k);
+  ctx.fillText(t.eotAxY, lang==='he'?W-6*k:6*k, fsX+Math.max(4,4*k));
   ctx.textAlign='center';
-  [-15,-10,-5,5,10,15].forEach(v=>{ ctx.fillText(String(v), mx(v), my(0)-5*k); });
-  [-20,-10,10,20].forEach(v=>{ ctx.textAlign='left'; ctx.fillText(String(v), mx(0)+5*k, my(v)+4*k); });
+  // thin the minute ticks when 15px labels no longer fit side by side
+  const tickStep=(ctx.measureText('-15').width+6) > (mx(5)-mx(0)) ? 10 : 5;
+  [-15,-10,-5,5,10,15].filter(v=>v%tickStep===0)
+    .forEach(v=>{ ctx.fillText(String(v), mx(v), my(0)-Math.max(5,5*k)); });
+  [-20,-10,10,20].forEach(v=>{ ctx.textAlign='left'; ctx.fillText(String(v), mx(0)+Math.max(5,5*k), my(v)+fsX*0.35); });
   // curve
   ctx.strokeStyle='rgba(255,170,70,0.9)'; ctx.lineWidth=2*k;
   ctx.beginPath();
@@ -562,7 +572,7 @@ function updateRO(){
   byId('roAz').innerHTML=t.roAzTpl.replace('{v}',p.az.toFixed(0)).replace('{d}',t.dirWord(p.az));
   const vis=byId('roVis');
   vis.textContent=p.alt>0?t.visUp:t.visDown;
-  vis.style.color=p.alt>0?'var(--accent2)':'var(--note)';
+  vis.style.color=p.alt>0?'var(--accent2-txt)':'var(--note)';
   byId('latVal').textContent=t.latFmt(lat);
   byId('hourVal').textContent=t.hourFmt(hour);
   byId('dateVal').textContent=t.dateFmt(doy);
@@ -631,6 +641,7 @@ function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;
   byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
   byId('langBtn').textContent=t.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
