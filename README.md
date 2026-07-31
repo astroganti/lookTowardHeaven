@@ -146,24 +146,33 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 ## Repository Layout
 
 One directory per chapter; each simulation lives in a named sub-directory alongside its `README.md`.
+Only sub-directories that contain a simulation are listed below — see `docs/STRUCTURE.md` for the
+complete sub-chapter map, including the ones still empty.
 
 ```
 lookTowardHeaven/
+├── 01_beholdtheheavens/
 ├── 02_fromthesources/
 ├── 03_introduction/
 ├── 04_abitofgeometry/
 ├── 05_abitofoptics/
 ├── 06_atmosphere/
+│   ├── clouds/
+│   ├── halosandotherarcs/
+│   ├── qualityindicesforskyviewing/
 │   ├── rainbow/
 │   └── thebluesky/
 ├── 07_thecelestialsphere/
 │   └── guidelinesandtipsforskyviewing/
 ├── 08_motionofthecelestialsphere/
 ├── 09_constellations/
+│   ├── constellationsontheecliptic/
 │   ├── constellationsquiz/
-│   └── planisphere/
+│   ├── planisphere/
+│   └── seasonal-asterisms/
 ├── 10_fromtheloweratmospheretothemoon/
-│   └── meteors/
+│   ├── meteors/
+│   └── satelliteviewing/
 ├── 11_themoon/
 │   ├── changingappearance/
 │   ├── librations/
@@ -175,7 +184,10 @@ lookTowardHeaven/
 │   ├── followthesun/
 │   ├── seasons/
 │   ├── structureregionsandprocesses/
+│   ├── sundials/
 │   ├── sunriseandsunset/
+│   ├── thesunspathduringtheyear/
+│   ├── tides/
 │   └── twilight/
 ├── 13_eclipses/
 │   └── saros/
@@ -189,12 +201,15 @@ lookTowardHeaven/
 │   ├── doublestars/
 │   ├── findingtimeusingstars/
 │   ├── starcolorsandstartrails/
+│   ├── stellaroccultations/
 │   └── variablestars/
 ├── 17_deepskyobjects/
 │   ├── clusters/
 │   │   ├── globularclusters/
 │   │   └── openclusters/
+│   ├── galaxies/
 │   ├── milkyway/
+│   ├── nebulae/
 │   └── zodiacallight/
 └── 19_extramaterial/        # not part of the book
 ```
