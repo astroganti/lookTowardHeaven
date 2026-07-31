@@ -37,8 +37,11 @@
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
     border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
   .cw{ width:100%; }
+  /* No touch-action:none here — the canvas only listens for 'click' (play/pause),
+     which touch delivers anyway. Suppressing panning made a 325x183 block of the
+     page unscrollable on a phone for no benefit. */
   #stageCanvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
-    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:pointer; touch-action:none; }
+    border:1px solid var(--sec-bdr); border-radius:.6rem; cursor:pointer; }
 
   .ctrlrow{ display:flex; gap:.8rem 1.1rem; align-items:center; flex-wrap:wrap; margin-top:.9rem; }
   .ctrlrow .grow{ flex:1 1 240px; min-width:0; }
