@@ -499,6 +499,11 @@ function fitAll(){
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+/* A signed number inside an RTL paragraph (page OR canvas — the canvas inherits the
+   page's rtl direction) has its sign reordered to the far side: "+3.3" renders "3.3+".
+   Wrap the whole token in an LTR isolate so it keeps its written order either way. */
+function ltr(s){ return '⁦'+s+'⁩'; }
+function signed(v,dp){ return ltr((v>=0?'+':'−')+Math.abs(v).toFixed(dp)); }
 
 /* ===================== orrery ===================== */
 let moonHit=null;
@@ -603,7 +608,7 @@ function drawCurve(){
   }
   c.textAlign='right'; c.textBaseline='middle';
   const yt=A>=1?A.toFixed(1):A.toFixed(2);
-  c.fillText('+'+yt, x0-6, yf(A)); c.fillText('0', x0-6, ym); c.fillText('−'+yt, x0-6, yf(-A));
+  c.fillText(ltr('+'+yt), x0-6, yf(A)); c.fillText('0', x0-6, ym); c.fillText(ltr('−'+yt), x0-6, yf(-A));
   c.strokeStyle='rgba(140,150,170,.4)';
   c.beginPath(); c.moveTo(x0,ym); c.lineTo(x1,ym); c.stroke();
   // phase icons
@@ -647,7 +652,15 @@ function drawScene(){
   const t_=T_[lang], rv=RIVERS[river];
   const SCALE=16;                                   // metres shown top-to-bottom
   const pad=26, quayW=86*(W/620);
-  const y_of=m=>H-pad-( (m+SCALE/2)/SCALE )*(H-2*pad);   // m relative to mean level
+  // The 1.8 m person stands ON TOP of the quay, so the scale cannot start at the
+  // canvas edge — reserve a band above it that is at least one figure tall, or the
+  // person is drawn off-canvas (it used to lose 35–69% of its height, head included).
+  const phNom=(1.8/SCALE)*(H-2*pad);                 // nominal figure height
+  const yTopS=Math.round(phNom*0.95+14);             // y of the +SCALE/2 line
+  const yBotS=H-pad;                                 // y of the −SCALE/2 line
+  const SPAN=yBotS-yTopS;                            // pixels spanned by SCALE metres
+  const y_of=m=>yBotS-( (m+SCALE/2)/SCALE )*SPAN;    // m relative to mean level
+  const quayTop=yTopS-8;                             // top of the quay cap
   const h=rLevel(rv,t);
   const yW=y_of(h), yMean=y_of(0);
   // bed clearance shrinks with range: big-tide places expose mud & ground boats at low
@@ -696,7 +709,7 @@ function drawScene(){
   const draft=0.9, bx=(waterX0+waterX1)/2, bw=74*(W/620), bh=20*(W/620);
   const depth=h-bedM;
   const aground=depth<draft;
-  const by=aground? yBed-bh*0.45 : yW+ (draft/SCALE)*(H-2*pad) - bh*0.5;
+  const by=aground? yBed-bh*0.45 : yW+ (draft/SCALE)*SPAN - bh*0.5;
   c.save();
   c.translate(bx,by);
   if(aground) c.rotate(0.16);
@@ -715,9 +728,9 @@ function drawScene(){
 
   // quay wall + metre scale
   c.fillStyle=dark?'#39434f':'#9aa5b1';
-  c.fillRect(quayX,pad-8,quayW,H-2*pad+14);
+  c.fillRect(quayX,quayTop+8,quayW,yBotS-quayTop+6);
   c.fillStyle=dark?'#2c343e':'#7d8894';
-  c.fillRect(quayX,pad-14,quayW,10);
+  c.fillRect(quayX,quayTop,quayW,8);
   const tickX=(lang==='he')?quayW:W-quayW;
   c.strokeStyle=dark?'#aab7c4':'#3c4650'; c.lineWidth=1.4;
   c.fillStyle=dark?'#cfd9e4':'#2c3640'; c.font='15px sans-serif';
@@ -725,10 +738,10 @@ function drawScene(){
   for(let m=-8;m<=8;m+=2){
     const y=y_of(m);
     c.beginPath(); c.moveTo(tickX,y); c.lineTo(tickX+((lang==='he')?-10:10),y); c.stroke();
-    c.fillText((m>0?'+':'')+m, tickX+((lang==='he')?-14:14), y);
+    c.fillText(ltr((m>0?'+':'')+m), tickX+((lang==='he')?-14:14), y);
   }
   // person on the quay (1.8 m tall)
-  const ph=(1.8/SCALE)*(H-2*pad), px=quayX+quayW*0.45, pyTop=pad-14-ph;
+  const ph=(1.8/SCALE)*SPAN, px=quayX+quayW*0.45, pyTop=quayTop-ph;
   c.strokeStyle=dark?'#e7ecf4':'#222b36'; c.lineWidth=2;
   c.beginPath(); c.arc(px,pyTop+ph*0.14,ph*0.14,0,7); c.stroke();
   c.beginPath(); c.moveTo(px,pyTop+ph*0.28); c.lineTo(px,pyTop+ph*0.66);
@@ -748,7 +761,7 @@ function drawScene(){
   c.fillStyle=cssVar('--accent2'); c.font='bold 17px sans-serif';
   c.textAlign=(lang==='he')?'right':'left'; c.textBaseline='top';
   const infoX=(lang==='he')?W-10:10;
-  c.fillText(t_.sceneNow.replace('{v}',(h>=0?'+':'')+h.toFixed(rv.Rs<1?2:1)), infoX, 8);
+  c.fillText(t_.sceneNow.replace('{v}',signed(h,rv.Rs<1?2:1)), infoX, 8);
   c.fillStyle=cssVar('--text'); c.font='15px sans-serif';
   c.fillText(t_.sceneRange.replace('{r}',(2*rEnv(rv,t)).toFixed(rv.Rs<1?2:1)), infoX, 30);
 }
@@ -848,10 +861,10 @@ function refresh(){
   const h=rLevel(rv,t), rising=rLevel(rv,t+0.05)>h;
   byId('roLevel').innerHTML=t_.roLevelTpl
     .replace('{place}',t_.rivNames[river])
-    .replace('{v}',(h>=0?'+':'')+h.toFixed(rv.Rs<1?2:1))
+    .replace('{v}',signed(h,rv.Rs<1?2:1))
     .replace('{arrow}',rising?'↑':'↓');
   byId('rivCtrlRO').innerHTML=PHASE_ICONS[pi]+' '+t_.phases[pi]+' · <b>'
-    +(h>=0?'+':'')+h.toFixed(rv.Rs<1?2:1)+' '+t_.m+'</b> '+(rising?'↑':'↓');
+    +signed(h,rv.Rs<1?2:1)+' '+t_.m+'</b> '+(rising?'↑':'↓');
   const nx=nextExtreme(rv);
   byId('roNext').innerHTML=rising
     ? t_.roNextHigh.replace('{h}',(nx.hiIn||0).toFixed(1))
