@@ -259,7 +259,7 @@ he:{ dir:'rtl', lang:'he',
   fullQ:'מי מהשלושה מלא באמת? הקישו על הירח לבחירתכם.',
   tagFull:'ירח מלא', tagAW:'מתמלא', tagAN:'מתרוקן',
   h4a:'הפס החסר דק מכושר ההפרדה של העין',
-  t4a:'יומיים לפני המלא הירח מואר כ־97% — והפס החשוך שנותר צמוד לשפה ומעוות בהקרנה: רוחבו המרבי כ־6% מהרדיוס, שהם פחות מדקת קשת אחת בשמיים — בערך גבול ההפרדה של עין חדה. וליד המלא הקצב היומי הוא כאחוז אחד בלבד, כך שגם ההשוואה ללילה הקודם כמעט לא עוזרת.',
+  t4a:'יום וחצי לפני המלא הירח מואר כ־97.5% — בדיוק כמו שני הירחים ה"כמעט מלאים" בחידה — והפס החשוך שנותר צמוד לשפה ומעוות בהקרנה: רוחבו המרבי כ־5% מהרדיוס, שהם כ־0.8 דקת קשת בשמיים — בערך גבול ההפרדה של עין חדה. וליד המלא הקצב היומי הוא כאחוז אחד בלבד, כך שגם ההשוואה ללילה הקודם כמעט לא עוזרת.',
   h4b:'אז מה זה בכלל "ירח מלא"?',
   t4b:'רגע הירח המלא המדויק מוגדר גאומטרית — הירח בניגוד, בדיוק מול השמש — ומודפס בלוחות השנה בדיוק של דקה. לעין הדיסקה נראית מלאה כיומיים: בירח מלא הצללים על פני השטח נעלמים, הדיסקה "משתטחת" ומאירה באופן אחיד — וזה מסתיר את הפס האחרון עוד יותר.',
   attr:'הבט נא השמיימה — הירח מיום ליום', footLink:'github.com/gadieid/lookTowardHeaven',
@@ -310,7 +310,7 @@ en:{ dir:'ltr', lang:'en',
   fullQ:'Which of the three is truly full? Tap a moon to choose.',
   tagFull:'full moon', tagAW:'waxing', tagAN:'waning',
   h4a:'The missing sliver is finer than the eye can resolve',
-  t4a:'Two days before full, the Moon is ~97% illuminated — and the remaining dark strip hugs the limb, foreshortened by the projection: its maximum width is about 6% of the radius, which is less than one arcminute on the sky — roughly the resolution limit of a sharp eye. And near full the daily rate is only about 1%, so comparing with last night hardly helps either.',
+  t4a:'A day and a half before full, the Moon is ~97.5% illuminated — exactly like the two "nearly full" moons in the quiz — and the remaining dark strip hugs the limb, foreshortened by the projection: its maximum width is about 5% of the radius, which is some 0.8 arcminutes on the sky — roughly the resolution limit of a sharp eye. And near full the daily rate is only about 1%, so comparing with last night hardly helps either.',
   h4b:'So what is a "full moon", really?',
   t4b:'The exact full-moon instant is defined geometrically — the Moon at opposition, exactly opposite the Sun — and is printed in calendars to the minute. To the eye the disc looks full for about two days: at full moon the surface shadows vanish and the disc "flattens" into uniform brightness — hiding that last strip even better.',
   attr:'Look Toward Heaven — The Moon Night to Night', footLink:'github.com/gadieid/lookTowardHeaven',
@@ -579,6 +579,18 @@ function drawMoon(){
   }
 }
 
+/* Left margin has to clear the "100%" tick label: at 360px that label measures 38.4px
+   against the old flat 40px floor, so it was clipped 3.4px off the canvas edge. Derived
+   from the measured text and shared with stripScrub, so the scrub mapping cannot drift
+   away from the drawing. */
+const STRIP_MR = 10;
+const stripFS = W => Math.max(15, Math.round(15*W/960));
+function stripML(W){
+  sCtx.save(); sCtx.font = FONT(stripFS(W));
+  const w = sCtx.measureText('100%').width;
+  sCtx.restore();
+  return Math.max(w + 9, 46*W/960);
+}
 function drawStrip(){
   const W = +cvStrip.dataset.lw, H = +cvStrip.dataset.lh;
   const kk = W/960;
@@ -588,7 +600,7 @@ function drawStrip(){
   const txt = dark ? '#cdd7e6' : '#3a4557', grid = dark ? 'rgba(140,160,190,0.16)' : 'rgba(60,80,110,0.14)';
   const acc = cssVar('--accent');
   const iconR = Math.max(7, 9*kk), iconY = iconR + 6;
-  const mL = Math.max(40, 46*kk), mR = 10, mT = 2*iconR + 14;
+  const mL = stripML(W), mR = STRIP_MR, mT = 2*iconR + 14;
   const x0 = mL, x1 = W - mR;
   const X = d => x0 + (x1-x0)*d/SYN;
   const curveH = (H - mT - Math.max(52, 58*kk)) * 0.60;
@@ -596,7 +608,7 @@ function drawStrip(){
   const yC0 = mT, yC1 = mT + curveH;                    // curve area
   const yB0 = yC1 + Math.max(14, 16*kk), yB1 = yB0 + barsH; // bars area
   const axisY = yB1;
-  const fs = Math.max(15, Math.round(15*kk));
+  const fs = stripFS(W);
   sCtx.font = FONT(fs);
 
   // curve grid + labels
@@ -671,8 +683,7 @@ function drawStrip(){
 
 /* strip scrubbing */
 function stripScrub(p){
-  const W = +cvStrip.dataset.lw;
-  const kk = W/960, mL = Math.max(40, 46*kk), mR = 10;
+  const W = +cvStrip.dataset.lw, mL = stripML(W), mR = STRIP_MR;
   const dd = clamp((p.x-mL)/(W-mL-mR)*SYN, 0, SYN);
   setDay(dd);
 }
@@ -983,17 +994,27 @@ function drawTrioCanvas(cv, ctx, items, correct, pick, revealed, tagFn){
       ctx.beginPath(); ctx.arc(cx,cy,R+6,0,TAU); ctx.stroke();
       ctx.setLineDash([]);
     }
-    // label
+    /* label — one line only while it fits its own cell. The revealed label measures
+       ~150px against a 100px cell at 360px (and clears by just 4px at 1280), so all
+       three used to run into each other with the outermost one clipped by the canvas
+       edge; past that width it breaks after the percentage. */
     ctx.fillStyle = txt; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const lbls = t().letters;
     const letter = t().dir==='rtl' && !vertical ? lbls[n-1-i] : lbls[i];
     const ly = !vertical ? cy + R + 10 : cy + R + 6;
-    const lx = !vertical ? cx : cx;
+    const avail = (!vertical ? W/n : W) - 10;
+    const lx = clamp(cx, avail/2 + 5, W - avail/2 - 5);
     if(!revealed){
       ctx.fillText(letter, lx, ly);
     }else{
       const kPct = it.k !== undefined ? it.k : Math.round(1000*kOf(it.d))/10;
-      ctx.fillText(letter + ' · ‎' + kPct + '% — ' + tagFn(it), lx, ly);
+      const head = letter + ' · ‎' + kPct + '%', tail = tagFn(it);
+      if(ctx.measureText(head + ' — ' + tail).width <= avail){
+        ctx.fillText(head + ' — ' + tail, lx, ly);
+      }else{
+        ctx.fillText(head, lx, ly);
+        ctx.fillText(tail, lx, ly + fs + 2);
+      }
     }
     hits.push({x:cx, y:cy, r:R+10, i});
   }
