@@ -8,8 +8,8 @@ A continuous **staged presentation of a whole observing night** — the night of
 Perseid peak, **August 12→13, 2026**, looking northeast from a dark site in Israel.
 A ~24-second general intro and then ten hours compressed into ~75 seconds, built to
 be screen-recorded and narrated (oversized on-canvas bilingual captions, on-canvas
-clock/date and chips, a ⛶ fullscreen button for a clean capture — no built-in
-recorder).
+clock/date and chips, a ⛶ fullscreen button for a clean capture, and a ⏺ button
+that records the film straight to a video file).
 
 **The intro (3 stages, before the night):** ① *what to expect* — a dark sky raining
 deterministic meteors ("dozens per hour, naked eye only"); ② *meteoroid vs. meteor* —
@@ -27,8 +27,18 @@ canvas (Facebook Reels / YouTube Shorts resolution and ratio) with a
 portrait-specific sky window (azimuth 8°→68°, radiant and dawn glow stay in
 frame), enlarged captions/chips kept inside the mobile safe zones (clear of the
 top ~10% and bottom ~18% platform UI), and the progress bar hidden for a clean
-capture. Floating play/restart/exit bar auto-dims; Esc exits. Record it with
-any screen recorder — there is deliberately no built-in recorder here.
+capture. Floating play/restart/record/exit bar auto-dims; Esc exits.
+
+**⏺ Recording to a file.** The ⏺ button runs the film from the start and records
+the **active** canvas to a WebM file (VP9 when available, 12 Mbps) via
+`canvas.captureStream(30)` + `MediaRecorder`; recording stops by itself at the end
+of the night and the file downloads automatically
+(`perseid-night-2026-08-12.webm`, or `…-9x16.webm` when Reel mode is on — press
+🎬 9:16 **before** ⏺ for a true 1080×1920 vertical video). The progress bar is
+hidden while recording. At ×1 speed the film is ~100 s; the browser freezes the
+animation in a hidden tab, so leave the tab visible. Where `MediaRecorder` is
+missing (older Safari) the button is disabled and the note points at Reel mode +
+an external screen recorder.
 
 **The story:** arrive in daylight and pick a spot → sunset, mats and warm clothes
 come out (car headlights switch off) → **light rules: red flashlight only**

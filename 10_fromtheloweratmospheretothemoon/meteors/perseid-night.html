@@ -32,6 +32,10 @@
     cursor:pointer; transition:opacity .2s; }
   button.ghostbtn{ background:transparent; color:var(--accent); }
   button:hover{ opacity:.88; }
+  button.recbtn{ border-color:#c0392b; background:#c0392b; color:#fff; }
+  button.recbtn.on{ animation:pulse 1.2s infinite; }
+  button:disabled{ opacity:.45; cursor:default; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
 
   .cw{ width:100%; }
   /* No touch-action:none — neither canvas has a pointer/touch listener (the stage is
@@ -45,10 +49,14 @@
   #reelStage{ display:none; }
   body.reel #reelStage{ display:flex; position:fixed; inset:0; background:#000;
     z-index:50; align-items:center; justify-content:center; }
+  /* object-fit:contain — on a viewport taller than 16:9 the max-width clamp would
+     otherwise squeeze the 9:16 bitmap sideways (the recording itself is unaffected,
+     it comes from the 1080×1920 backing store) */
   body.reel #reelStage #reelCanvas{ width:auto; height:100vh; max-width:100vw;
-    border:none; border-radius:0; }
+    object-fit:contain; border:none; border-radius:0; }
   #reelBar{ position:fixed; top:12px; inset-inline-start:12px; display:none;
-    gap:.5rem; z-index:60; transition:opacity .4s; }
+    gap:.5rem; z-index:60; transition:opacity .4s;
+    flex-wrap:wrap; max-width:calc(100vw - 24px); }
   body.reel #reelBar{ display:flex; }
   #reelBar.dim{ opacity:.08; }
 
@@ -105,8 +113,10 @@
     </div>
     <button id="fsBtn" class="ghostbtn" onclick="goFullscreen()">⛶</button>
     <button id="reelBtn" class="ghostbtn" onclick="enterReel()">🎬 9:16</button>
+    <button id="recBtn" class="recbtn" onclick="toggleRec()"></button>
   </div>
   <div class="cap" id="stageCap"></div>
+  <div class="cap" id="recNote"></div>
 
   <div class="panel explain">
     <h2 id="exH"></h2>
@@ -128,6 +138,7 @@
 <div id="reelBar">
   <button id="playBtn2" onclick="togglePlay()">⏸</button>
   <button onclick="restart()">↻</button>
+  <button id="recBtn2" class="recbtn" onclick="toggleRec()"></button>
   <button onclick="exitReel()">✕ Esc</button>
 </div>
 
@@ -182,6 +193,9 @@ const T_={
     title:'ליל הפרסאידים — לילה שלם של מטאורים',
     sub:'פתיח קצר — מה מצפה לנו הלילה, מה ההבדל בין מטאורואיד למטאור ולמה דווקא 12 באוגוסט — ואז ליל התצפית המושלם, מההגעה בשעות האור ועד עלות השחר. עשר שעות בכדקה וחצי, מוכן להקלטה ולהקרנה.',
     spdLbl:'מהירות', play:'▶', pause:'⏸',
+    recStart:'⏺ הקלטה לווידאו', recStop:'⏹ עצירת הקלטה',
+    recNote:'⏺ מריץ את הסרט מההתחלה ומקליט את הקנבס לקובץ WebM. ההקלטה נעצרת לבד בסוף הלילה והקובץ יורד אוטומטית. מקליטים את הקנבס הפעיל — לחצו 🎬 9:16 לפני ⏺ כדי לקבל וידאו אנכי 1080×1920 ל-Reels/Shorts. סרגל ההתקדמות מוסתר בזמן ההקלטה, ובמהירות ×1 הסרט נמשך כ-100 שניות. השאירו את הלשונית גלויה — הדפדפן מקפיא את האנימציה בלשונית מוסתרת.',
+    recNoSup:'הדפדפן הזה לא תומך בהקלטת קנבס (MediaRecorder) — השתמשו ב-🎬 9:16 והקליטו מסך חיצונית.',
     cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. אחרי פתיח קצר על מטאורים, הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, ⛶ למסך מלא, או 🎬 9:16 — קנבס אנכי 1080×1920 (רזולוציית Reels/Shorts) להקלטת מסך חיצונית; Esc ליציאה.',
     chipRad:'גובה הרדיאנט: ', chipRate:'קצב משוער: ', chipRateU:' בשעה', chipCount:'מטאורים: ',
     chipWait:'עוד אין מטאורים', dirN:'צפון', dirNE:'צפון-מזרח', dirE:'מזרח',
@@ -230,6 +244,9 @@ const T_={
     title:'A Perseid Night — a Whole Night of Meteors',
     sub:'A short intro — what to expect tonight, meteoroid vs. meteor, and why August 12 of all dates — then the perfect observing night, from arrival in daylight to dawn. Ten hours in about a minute and a half, ready to record and screen.',
     spdLbl:'Speed', play:'▶', pause:'⏸',
+    recStart:'⏺ Record video', recStop:'⏹ Stop recording',
+    recNote:'⏺ runs the film from the start and records the canvas to a WebM file. Recording stops by itself at the end of the night and the file downloads automatically. It records the active canvas — press 🎬 9:16 before ⏺ for a vertical 1080×1920 video for Reels/Shorts. The progress bar is hidden while recording, and at ×1 speed the film runs about 100 seconds. Keep the tab visible — browsers freeze the animation in a hidden tab.',
+    recNoSup:'This browser cannot record a canvas (no MediaRecorder) — use 🎬 9:16 and record the screen externally.',
     cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. After a short meteor intro, time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, ⛶ for fullscreen, or 🎬 9:16 — a vertical 1080×1920 canvas (Reels/Shorts resolution) for external screen recording; Esc to exit.',
     chipRad:'Radiant altitude: ', chipRate:'Est. rate: ', chipRateU:'/hr', chipCount:'Meteors: ',
     chipWait:'no meteors yet', dirN:'N', dirNE:'NE', dirE:'E',
@@ -278,6 +295,7 @@ const T_={
 
 /* ============ state ============ */
 let lang='he', tSec=0, paused=false, speed=1, lastTS=null, count=0;
+let rec=null, recChunks=[], recording=false;     // canvas → WebM recorder (see toggleRec)
 const byId=id=>document.getElementById(id);
 const hasSD=typeof SD!=='undefined';
 
@@ -658,7 +676,7 @@ function render(t){
   if(t<INTRO){                                   // ---- intro: meteors in general ----
     renderIntro(ctx,t,W,H,port,bf,lf,k,tl);
     drawCaps(ctx,tl.introCaps,t,W,H,port,bf,k);
-    if(!port){
+    if(!port && !recording){
       const pb=H-6*k;
       ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
       ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
@@ -878,8 +896,8 @@ function render(t){
   /* ---- captions (video-sized, bottom, over the ground) ---- */
   drawCaps(ctx,tl.caps,tm,W,H,port,bf,k);
 
-  /* ---- progress bar (hidden in reel — keeps the recording clean) ---- */
-  if(!port){
+  /* ---- progress bar (hidden in reel and while recording — keeps the video clean) ---- */
+  if(!port && !recording){
     const pb=H-6*k;
     ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
     ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
@@ -890,7 +908,9 @@ function render(t){
 function loop(ts){
   if(lastTS!==null && !paused){
     tSec+=(ts-lastTS)/1000*speed;
-    if(tSec>=TOTAL){ tSec=TOTAL; paused=true; updatePlay(); }
+    if(tSec>=TOTAL){ tSec=TOTAL; paused=true; updatePlay();
+      if(recording){ render(tSec); stopRec(); }   // draw the final frame before finalising
+    }
     byId('scrub').value=tSec/TOTAL*1000;
   }
   lastTS=ts;
@@ -910,13 +930,60 @@ function stepStage(d){
 }
 function goFullscreen(){ (cv.requestFullscreen||cv.webkitRequestFullscreen).call(cv); }
 
+/* ---- recording: the active canvas → a WebM file ----
+   Records whichever canvas is live, so 🎬 9:16 first gives a 1080×1920 Reels/Shorts
+   video; the landscape stage gives 1080×620 (×dpr). Runs the film from t=0 and stops
+   itself at TOTAL. */
+function bestMime(){
+  for(const m of ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+function toggleRec(){ recording?stopRec():startRec(); }
+function startRec(){
+  if(!window.MediaRecorder) return;
+  restart();
+  // fixed at start: onstop fires async, by which time reelMode may already be back off
+  const name='perseid-night-2026-08-12'+(reelMode?'-9x16':'')+'.webm';
+  const stream=activeCanvas().captureStream(30);
+  rec=new MediaRecorder(stream,{mimeType:bestMime(),videoBitsPerSecond:12e6});
+  recChunks=[];
+  rec.ondataavailable=e=>{ if(e.data.size) recChunks.push(e.data); };
+  rec.onstop=()=>{
+    const blob=new Blob(recChunks,{type:'video/webm'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  };
+  rec.start();
+  recording=true; syncRecBtn();
+}
+function stopRec(){
+  if(rec&&rec.state!=='inactive') rec.stop();
+  recording=false; syncRecBtn();
+}
+function syncRecBtn(){
+  const t=T_[lang], s=recording?t.recStop:t.recStart;
+  const b1=byId('recBtn'), b2=byId('recBtn2');
+  b1.textContent=s;
+  b2.textContent=recording?'⏹':'⏺';   // icon only — the reel bar must fit a 360px phone
+  b2.title=s;
+  [b1,b2].forEach(b=>b.classList.toggle('on',recording));
+}
+
 /* ---- Reel mode: fixed 1080×1920 canvas for external screen recording ---- */
 let reelMode=false, barTO=null;
 const reelCv=byId('reelCanvas');
 reelCv.dataset.lw=1080; reelCv.dataset.lh=1920;   // fixed backing store — never fitCanvasDPR'd
 function activeCanvas(){ return reelMode?reelCv:cv; }
-function enterReel(){ reelMode=true; document.body.classList.add('reel'); showBar(); }
-function exitReel(){ reelMode=false; document.body.classList.remove('reel'); clearTimeout(barTO); }
+/* switching canvases mid-recording would leave the recorder on a canvas nobody draws
+   to any more — finalise the file first */
+function enterReel(){ if(recording) stopRec();
+  reelMode=true; document.body.classList.add('reel'); showBar(); }
+function exitReel(){ if(recording) stopRec();
+  reelMode=false; document.body.classList.remove('reel'); clearTimeout(barTO); }
 function showBar(){ const b=byId('reelBar'); b.classList.remove('dim');
   clearTimeout(barTO); barTO=setTimeout(()=>b.classList.add('dim'),2500); }
 ['mousemove','pointerdown','touchstart'].forEach(ev=>
@@ -925,7 +992,7 @@ function showBar(){ const b=byId('reelBar'); b.classList.remove('dim');
 document.addEventListener('keydown',e=>{
   if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
   else if(e.key==='r'||e.key==='R') restart();
-  else if(e.key==='Escape') exitReel();
+  else if(e.key==='Escape'){ if(reelMode) exitReel(); }   // not a "stop recording" key
   else if(e.key==='ArrowRight') stepStage(document.documentElement.dir==='rtl'?-1:1);
   else if(e.key==='ArrowLeft')  stepStage(document.documentElement.dir==='rtl'?1:-1);
 });
@@ -945,6 +1012,8 @@ function applyLang(l){
   byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
   byId('spdLbl').textContent=t.spdLbl;
   byId('stageCap').innerHTML=t.cap;
+  byId('recNote').textContent=window.MediaRecorder?t.recNote:t.recNoSup;
+  syncRecBtn();
   byId('exH').textContent=t.exH;
   ['ex1H','ex1P','ex2H','ex2P','ex3H','ex3P','ex4H','ex4P','ex5H','ex5P'].forEach(id=>byId(id).innerHTML=t[id]);
   const ul=byId('ex1L'); ul.innerHTML='';
@@ -957,6 +1026,7 @@ function applyLang(l){
 /* ============ init ============ */
 window.addEventListener('resize',()=>{ fitCanvasDPR(cv); });
 fitCanvasDPR(cv);
+if(!window.MediaRecorder){ byId('recBtn').disabled=true; byId('recBtn2').disabled=true; }
 applyLang('he');
 requestAnimationFrame(loop);
 </script>
