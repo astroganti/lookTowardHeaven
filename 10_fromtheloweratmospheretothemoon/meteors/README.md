@@ -6,10 +6,19 @@
 
 A continuous **staged presentation of a whole observing night** — the night of the
 Perseid peak, **August 12→13, 2026**, looking northeast from a dark site in Israel.
-A ~24-second general intro and then ten hours compressed into ~75 seconds, built to
-be screen-recorded and narrated (oversized on-canvas bilingual captions, on-canvas
-clock/date and chips, a ⛶ fullscreen button for a clean capture, and a ⏺ button
-that records the film straight to a video file).
+A 5-second opening screen, a ~24-second general intro and then ten hours compressed
+into ~75 seconds, built to be screen-recorded and narrated (oversized on-canvas
+bilingual captions, on-canvas clock/date and chips, a ⛶ fullscreen button for a
+clean capture, and a ⏺ button that records the film straight to a video file).
+
+**The opening screen (t &lt; 5 s) — also the thumbnail.** A title card with the name
+of the film, the subtitle and the date line set large in the middle of the frame,
+over a sky of ~38 meteors radiating from a radiant near the top-right corner. The
+streaks are on a permanent phase-spread loop, so the **very first frame** is already
+full of meteors and nothing fades in — that frame is what Facebook/YouTube pick up
+as the video thumbnail. The text fades out over the last 0.7 s and hands over to the
+intro. Works in both the landscape stage and the 9:16 reel canvas (bigger type,
+frame-diagonal-scaled streak lengths).
 
 **The intro (3 stages, before the night):** ① *what to expect* — a dark sky raining
 deterministic meteors ("dozens per hour, naked eye only"); ② *meteoroid vs. meteor* —
@@ -19,8 +28,8 @@ August 12* — a top-down orrery: Sun, Earth's orbit with a direction arrow, the
 Swift–Tuttle dust stream as a curved particle band crossing the orbit at a gold
 "August 12" marker; Earth rides the orbit into the stream and meteors flare on
 contact. All intro animation is a pure function of t (scrub-safe); the ⏮/⏭ stage
-buttons include the three intro stages. The old opening title card became a
-transition card ("And now — the night itself, hour by hour").
+buttons include the opening screen and the three intro stages. The night itself
+opens on a transition card ("And now — the night itself, hour by hour").
 
 **🎬 9:16 Reel mode** for external recording: a fixed **1080×1920** vertical
 canvas (Facebook Reels / YouTube Shorts resolution and ratio) with a
@@ -35,7 +44,7 @@ the **active** canvas to a WebM file (VP9 when available, 12 Mbps) via
 of the night and the file downloads automatically
 (`perseid-night-2026-08-12.webm`, or `…-9x16.webm` when Reel mode is on — press
 🎬 9:16 **before** ⏺ for a true 1080×1920 vertical video). The progress bar is
-hidden while recording. At ×1 speed the film is ~100 s; the browser freezes the
+hidden while recording. At ×1 speed the film is ~105 s; the browser freezes the
 animation in a hidden tab, so leave the tab visible. Where `MediaRecorder` is
 missing (older Safari) the button is disabled and the note points at Reel mode +
 an external screen recorder.

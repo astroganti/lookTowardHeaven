@@ -177,8 +177,11 @@ const smooth=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*
 /* ============ timeline: real seconds → clock hours ============ */
 const SEG=[ [0,3,18.7,18.7],[3,11,18.7,19.2],[11,19,19.2,19.95],[19,30,19.95,21.0],
             [30,42,21.0,23.3],[42,54,23.3,26.0],[54,66,26.0,28.3],[66,73,28.3,29.0],[73,76,29.0,29.0] ];
-const MAIN_T=76, INTRO=24, TOTAL=INTRO+MAIN_T;   // 24 s general-meteors intro, then the night
-const STAGES=[0,8,16].concat([0,3,11,19,30,42,54,66].map(s=>s+INTRO));
+/* OPEN = the opening title card (thumbnail frame), then the 24 s general-meteors
+   intro, then the night itself. Everything downstream is offset by OPEN+INTRO. */
+const MAIN_T=76, INTRO=24, OPEN=5, TOTAL=OPEN+INTRO+MAIN_T;
+const STAGES=[0].concat([0,8,16].map(s=>s+OPEN))
+                .concat([0,3,11,19,30,42,54,66].map(s=>s+OPEN+INTRO));
 function clockAt(t){
   t=Math.max(0,Math.min(MAIN_T,t));
   for(const [a,b,c0,c1] of SEG) if(t<=b) return c0+(c1-c0)*(b>a?(t-a)/(b-a):0);
@@ -194,7 +197,7 @@ const T_={
     sub:'פתיח קצר — מה מצפה לנו הלילה, מה ההבדל בין מטאוריד למטאור ולמה דווקא 12 באוגוסט — ואז ליל התצפית המושלם, מההגעה בשעות האור ועד עלות השחר. עשר שעות בכדקה וחצי, מוכן להקלטה ולהקרנה.',
     spdLbl:'מהירות', play:'▶', pause:'⏸',
     recStart:'⏺ הקלטה לווידאו', recStop:'⏹ עצירת הקלטה',
-    recNote:'⏺ מריץ את הסרט מההתחלה ומקליט את הקנבס לקובץ WebM. ההקלטה נעצרת לבד בסוף הלילה והקובץ יורד אוטומטית. מקליטים את הקנבס הפעיל — לחצו 🎬 9:16 לפני ⏺ כדי לקבל וידאו אנכי 1080×1920 ל-Reels/Shorts. סרגל ההתקדמות מוסתר בזמן ההקלטה, ובמהירות ×1 הסרט נמשך כ-100 שניות. השאירו את הלשונית גלויה — הדפדפן מקפיא את האנימציה בלשונית מוסתרת.',
+    recNote:'⏺ מריץ את הסרט מההתחלה ומקליט את הקנבס לקובץ WebM. ההקלטה נעצרת לבד בסוף הלילה והקובץ יורד אוטומטית. מקליטים את הקנבס הפעיל — לחצו 🎬 9:16 לפני ⏺ כדי לקבל וידאו אנכי 1080×1920 ל-Reels/Shorts. סרגל ההתקדמות מוסתר בזמן ההקלטה, ובמהירות ×1 הסרט נמשך כ-105 שניות. הפריים הראשון הוא מסך הפתיחה — הוא נועד לשמש תמונה ממוזערת (thumbnail) ליוטיוב ולפייסבוק. השאירו את הלשונית גלויה — הדפדפן מקפיא את האנימציה בלשונית מוסתרת.',
     recNoSup:'הדפדפן הזה לא תומך בהקלטת קנבס (MediaRecorder) — השתמשו ב-🎬 9:16 והקליטו מסך חיצונית.',
     cap:'<b>הלילה של 12–13 באוגוסט 2026, מבט לצפון-מזרח מאתר חשוך בישראל.</b> השמיים אמיתיים: הכוכבים, שביל החלב ונקודת הרדיאנט מחושבים לתאריך ולשעה שבפינה. אחרי פתיח קצר על מטאורים, הזמן דחוס — עשר שעות בכדקה; במציאות, בשיא רואים מטאור בערך כל דקה. גררו את הסרגל, דלגו בין השלבים, ⛶ למסך מלא, או 🎬 9:16 — קנבס אנכי 1080×1920 (רזולוציית Reels/Shorts) להקלטת מסך חיצונית; Esc ליציאה.',
     chipRad:'גובה הרדיאנט: ', chipRate:'קצב משוער: ', chipRateU:' בשעה', chipCount:'מטאורים: ',
@@ -214,8 +217,10 @@ const T_={
       [62,68.4,'בשנת 2026 שיא המטר במולד הירח','לילה שלם ללא ירח — שנת פרסאידים מושלמת'],
       [69,76,'אור ראשון עולה במזרח','סיימנו לילה שלא שוכחים. נתראה באוגוסט הבא!'],
     ],
+    openTitle:'ליל הפרסאידים', openSub:'המדריך ללילה של "כוכבים נופלים"',
+    openDate:'12–13 באוגוסט 2026 · שיא המטר, ללא ירח',
     introCaps:[
-      [0,3.6,'ליל הפרסאידים','המדריך ללילה של "כוכבים נופלים"'],
+      [0,3.6,'לילה אחד בשנה השמיים מתמלאים בפסי אור','מטר הפרסאידים — המפורסם והנוח שבמטרי המטאורים'],
       [4,7.6,'מה מצפה לנו? עשרות מטאורים בשעה','בעין בלבד — בלי טלסקופ ובלי משקפת'],
       [8,11.6,'מטאוריד: גרגר אבק או סלע קטן במרחבי החלל','רובם בגודל גרגר חול'],
       [12,15.6,'מטאור: פס האור שנוצר כשהגרגר נשרף באטמוספרה','נדלק בגובה כ־100 ק"מ, במהירות עצומה'],
@@ -245,7 +250,7 @@ const T_={
     sub:'A short intro — what to expect tonight, meteoroid vs. meteor, and why August 12 of all dates — then the perfect observing night, from arrival in daylight to dawn. Ten hours in about a minute and a half, ready to record and screen.',
     spdLbl:'Speed', play:'▶', pause:'⏸',
     recStart:'⏺ Record video', recStop:'⏹ Stop recording',
-    recNote:'⏺ runs the film from the start and records the canvas to a WebM file. Recording stops by itself at the end of the night and the file downloads automatically. It records the active canvas — press 🎬 9:16 before ⏺ for a vertical 1080×1920 video for Reels/Shorts. The progress bar is hidden while recording, and at ×1 speed the film runs about 100 seconds. Keep the tab visible — browsers freeze the animation in a hidden tab.',
+    recNote:'⏺ runs the film from the start and records the canvas to a WebM file. Recording stops by itself at the end of the night and the file downloads automatically. It records the active canvas — press 🎬 9:16 before ⏺ for a vertical 1080×1920 video for Reels/Shorts. The progress bar is hidden while recording, and at ×1 speed the film runs about 105 seconds. The very first frame is the opening screen — it is built to serve as the YouTube/Facebook thumbnail. Keep the tab visible — browsers freeze the animation in a hidden tab.',
     recNoSup:'This browser cannot record a canvas (no MediaRecorder) — use 🎬 9:16 and record the screen externally.',
     cap:'<b>The night of August 12–13, 2026, looking northeast from a dark site in Israel.</b> The sky is real: stars, Milky Way and radiant are computed for the date and the clock in the corner. After a short meteor intro, time is compressed — ten hours in about a minute; in reality, at the peak you see a meteor roughly every minute. Drag the bar, jump between stages, ⛶ for fullscreen, or 🎬 9:16 — a vertical 1080×1920 canvas (Reels/Shorts resolution) for external screen recording; Esc to exit.',
     chipRad:'Radiant altitude: ', chipRate:'Est. rate: ', chipRateU:'/hr', chipCount:'Meteors: ',
@@ -265,8 +270,10 @@ const T_={
       [62,68.4,'2026: the peak lands exactly on new moon','A whole night with zero Moon — a perfect Perseid year'],
       [69,76,'First light in the east','A night to remember. See you in August!'],
     ],
+    openTitle:'A Perseid Night', openSub:'A guide to a night of "shooting stars"',
+    openDate:'August 12–13, 2026 · peak night, no Moon',
     introCaps:[
-      [0,3.6,'A Perseid Night','A guide to a night of "shooting stars"'],
+      [0,3.6,'One night a year the sky fills with streaks of light','The Perseids — the most famous meteor shower of all'],
       [4,7.6,'What to expect? Dozens of meteors per hour','Naked eye only — no telescope, no binoculars'],
       [8,11.6,'Meteoroid: a grain of dust or a small rock in space','Most are the size of a sand grain'],
       [12,15.6,'Meteor: the streak of light as the grain burns up','Ignites ~100 km up, at tremendous speed'],
@@ -471,8 +478,10 @@ function m32(a){ return function(){ a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1
   x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; }; }
 const ISTARS=(()=>{ const r=m32(11), o=[]; for(let i=0;i<160;i++)
   o.push({x:r(),y:r(),rr:0.5+r()*1.1,a:0.2+r()*0.55,ph:r()*7}); return o; })();
-const IMET=(()=>{ const r=m32(77), o=[]; for(let i=0;i<22;i++)
-  o.push({t0:0.3+i*0.34, ang:r()*Math.PI*2, d0:30+r()*70, len:110+r()*150, dur:0.9}); return o; })();
+/* 32 @ 0.24 s apart ≈ 4–5 on screen at once: the opening card hands over a packed
+   sky, and a 2-streak scene A right after it read as the film stalling */
+const IMET=(()=>{ const r=m32(77), o=[]; for(let i=0;i<32;i++)
+  o.push({t0:0.15+i*0.24, ang:r()*Math.PI*2, d0:30+r()*70, len:110+r()*150, dur:0.9}); return o; })();
 const ISTREAM=(()=>{ const r=m32(5), o=[]; for(let i=0;i<240;i++)
   o.push({s:(r()*2-1)*1.15, w:r()*2-1, rr:0.6+r()*1.3, a:0.2+r()*0.5}); return o; })();
 
@@ -625,19 +634,91 @@ function introC(ctx,t,W,H,k,F,tl,port){
 /* keep a centred label inside the canvas (measured, so a font bump cannot re-break it) */
 function clampX(ctx,txt,x,W){ const hw=ctx.measureText(txt).width/2;
   return Math.min(Math.max(x,hw+3), W-hw-3); }
+/* word-wrap to a pixel width. Long captions used to be shrunk to fit one line, down
+   to 11px — well under the repo's 15px canvas floor. Wrap and keep the font size. */
+function wrapAt(ctx,txt,maxW,font){
+  ctx.font=font;
+  if(ctx.measureText(txt).width<=maxW) return [txt];
+  const words=txt.split(' '), out=[]; let cur='';
+  for(const w of words){ const t=cur?cur+' '+w:w;
+    if(cur && ctx.measureText(t).width>maxW){ out.push(cur); cur=w; } else cur=t; }
+  if(cur) out.push(cur);
+  return out;
+}
+
+/* ============ opening title card (t<OPEN) — also the video thumbnail ============
+   34 meteors on a permanent loop, phase-spread so that the VERY FIRST FRAME (t=0)
+   is already full of streaks: that frame is what YouTube/Facebook grab as the
+   thumbnail, so nothing here may fade in. Deterministic f(t) — scrub-safe. */
+const TMET=(()=>{ const r=m32(2026), o=[];
+  for(let i=0;i<38;i++){
+    const fire=r()<0.15;
+    /* ang 0.30π→1.05π (54°→189°) is the wedge that actually crosses the frame from a
+       radiant near the top-right corner; d0 spread out to ~620 so streaks land in the
+       far bottom-left too, instead of bunching around the radiant */
+    o.push({ ang:(0.30+r()*0.75)*Math.PI,
+             ph:r(), per:2.4+r()*2.6,
+             d0:20+r()*600, len:(fire?300:200)+r()*330,
+             w:fire?3.4:(1.4+r()*1.3),
+             col:r()<0.10?'255,235,190':'210,255,225' });
+  }
+  return o; })();
+function renderTitleCard(ctx,t,W,H,port,k,tl){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#04060e'); g.addColorStop(0.6,'#070d1c'); g.addColorStop(1,'#0b1426');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ISTARS.forEach(s=>{
+    ctx.fillStyle='rgba(225,232,250,'+(s.a*(0.75+0.25*Math.sin(t*1.7+s.ph))).toFixed(2)+')';
+    ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.rr*k,0,7); ctx.fill(); });
+  /* radiant high on the right; distances scale with the frame diagonal so the 9:16
+     reel gets proportionally longer streaks instead of a bare top strip */
+  const rx=W*(port?0.76:0.79), ry=H*(port?0.09:0.06), ds=Math.hypot(W,H)/1240;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  TMET.forEach(m=>{
+    const age=(m.ph+t/m.per)%1;
+    const A=Math.min(1,age*8,(1-age)*5)*0.95;
+    if(A<=0.03) return;
+    const headD=(m.d0+m.len*age)*ds;
+    const tailD=Math.max(m.d0*ds, headD-m.len*ds*Math.min(1,age*1.6));
+    streak(ctx, rx+Math.cos(m.ang)*tailD, ry+Math.sin(m.ang)*tailD,
+                rx+Math.cos(m.ang)*headD, ry+Math.sin(m.ang)*headD, m.w*k, A, m.col);
+  });
+  ctx.restore();
+  /* text block, centred — a radial scrim keeps the streaks off the letters while the
+     corners stay busy */
+  const cy=H*(port?0.46:0.47);
+  const sc=ctx.createRadialGradient(W/2,cy,0,W/2,cy,Math.max(W*0.60,H*0.42));
+  sc.addColorStop(0,'rgba(2,4,9,0.78)'); sc.addColorStop(0.5,'rgba(2,4,9,0.5)');
+  sc.addColorStop(1,'rgba(2,4,9,0)');
+  ctx.fillStyle=sc; ctx.fillRect(0,0,W,H);
+  const fade=1-smooth(OPEN-0.7,OPEN,t);          // hands over to the intro; no fade IN
+  const f1=Math.max(30,(port?92:74)*k), f2=Math.max(17,(port?40:31)*k),
+        f3=Math.max(15,(port?32:25)*k);
+  const maxW=W*0.9;
+  const L1=wrapAt(ctx,tl.openTitle,maxW,'800 '+f1+'px sans-serif');
+  const L2=wrapAt(ctx,tl.openSub,maxW,f2+'px sans-serif');
+  const L3=wrapAt(ctx,tl.openDate,maxW,'600 '+f3+'px sans-serif');   // wraps on a phone
+  ctx.save(); ctx.globalAlpha=fade; ctx.textAlign='center';
+  let y=cy-(L1.length-1)*f1*1.1/2;
+  ctx.font='800 '+f1+'px sans-serif';
+  ctx.shadowColor='rgba(0,0,0,0.85)'; ctx.shadowBlur=18*k;
+  ctx.fillStyle='#f4f8ff';
+  L1.forEach((ln,i)=>ctx.fillText(ln, W/2, y+i*f1*1.1));
+  y+=(L1.length-1)*f1*1.1;
+  ctx.shadowBlur=10*k;
+  ctx.font=f2+'px sans-serif'; ctx.fillStyle='rgba(214,228,252,0.95)';
+  L2.forEach((ln,i)=>ctx.fillText(ln, W/2, y+f1*0.42+f2*(1+i*1.25)));
+  y+=f1*0.42+f2*(1+(L2.length-1)*1.25);
+  ctx.shadowBlur=0;
+  const uw=Math.min(W*0.42,260*k);               // gold rule between subtitle and date
+  ctx.strokeStyle='rgba(255,215,120,0.55)'; ctx.lineWidth=Math.max(1,1.6*k);
+  ctx.beginPath(); ctx.moveTo(W/2-uw/2,y+f2*0.95); ctx.lineTo(W/2+uw/2,y+f2*0.95); ctx.stroke();
+  ctx.font='600 '+f3+'px sans-serif'; ctx.fillStyle='rgba(255,222,150,0.95)';
+  L3.forEach((ln,i)=>ctx.fillText(ln, W/2, y+f2*0.95+f3*(1.5+i*1.3)));
+  ctx.restore();
+}
 /* caption drawing shared by the intro and the main presentation */
 function drawCaps(ctx,caps,tt,W,H,port,bf,k){
-  // Long captions used to be shrunk to fit one line, down to 11px — well under the
-  // repo's 15px canvas floor. Wrap them instead and keep the font size.
-  const wrapAt=(txt,maxW,font)=>{
-    ctx.font=font;
-    if(ctx.measureText(txt).width<=maxW) return [txt];
-    const words=txt.split(' '), out=[]; let cur='';
-    for(const w of words){ const t=cur?cur+' '+w:w;
-      if(cur && ctx.measureText(t).width>maxW){ out.push(cur); cur=w; } else cur=t; }
-    if(cur) out.push(cur);
-    return out;
-  };
   for(const [a,b,l1,l2] of caps){
     if(tt<a||tt>b) continue;
     const al=Math.min(1,(tt-a)/0.5,(b-tt)/0.5);
@@ -650,7 +731,7 @@ function drawCaps(ctx,caps,tt,W,H,port,bf,k){
     const gap=Math.max(6,4*k*bf), pad=Math.max(7,10*k*bf);
     const maxW=W*0.94, lh1=f1*1.15, lh2=f2*1.25;
     const F1='800 '+f1+'px sans-serif', F2=f2+'px sans-serif';
-    const L1=wrapAt(l1,maxW,F1), L2=l2?wrapAt(l2,maxW,F2):[];
+    const L1=wrapAt(ctx,l1,maxW,F1), L2=l2?wrapAt(ctx,l2,maxW,F2):[];
     // The single-line layout is the reference: extra title lines stack upward from
     // the original title baseline, extra subtitle lines downward from its own.
     let yT=y1-6*k*bf, yS=yT+f2+gap;
@@ -679,17 +760,22 @@ function render(t){
   const port=V.port, bf=port?2.0:1;              // reel: bigger captions/chips, safe-zone offsets
   const lf=port?1.6:1;                           // reel: bigger sky labels too
   const topOff=port?H*0.105:0;                   // clear of the top ~10% platform UI
-  if(t<INTRO){                                   // ---- intro: meteors in general ----
-    renderIntro(ctx,t,W,H,port,bf,lf,k,tl);
-    drawCaps(ctx,tl.introCaps,t,W,H,port,bf,k);
-    if(!port && !recording){
-      const pb=H-6*k;
-      ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
-      ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
-    }
+  const progress=()=>{ if(port||recording) return;
+    const pb=H-6*k;
+    ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
+    ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k); };
+  if(t<OPEN){                                    // ---- opening title card / thumbnail ----
+    renderTitleCard(ctx,t,W,H,port,k,tl);
+    progress();
     return;
   }
-  const tm=t-INTRO;                              // main-presentation seconds
+  if(t<OPEN+INTRO){                              // ---- intro: meteors in general ----
+    renderIntro(ctx,t-OPEN,W,H,port,bf,lf,k,tl);
+    drawCaps(ctx,tl.introCaps,t-OPEN,W,H,port,bf,k);
+    progress();
+    return;
+  }
+  const tm=t-OPEN-INTRO;                         // main-presentation seconds
   const clock=clockAt(tm);
   const sunH=eq2hor(SUN.ra,SUN.dec,clock);
   const sunAlt=sunH.alt;
@@ -903,11 +989,7 @@ function render(t){
   drawCaps(ctx,tl.caps,tm,W,H,port,bf,k);
 
   /* ---- progress bar (hidden in reel and while recording — keeps the video clean) ---- */
-  if(!port && !recording){
-    const pb=H-6*k;
-    ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(0,pb,W,3*k);
-    ctx.fillStyle='rgba(255,215,120,0.8)'; ctx.fillRect(0,pb,W*(t/TOTAL),3*k);
-  }
+  progress();
 }
 
 /* ============ loop & controls ============ */
