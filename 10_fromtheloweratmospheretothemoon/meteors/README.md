@@ -13,7 +13,7 @@ that records the film straight to a video file).
 
 **The intro (3 stages, before the night):** ① *what to expect* — a dark sky raining
 deterministic meteors ("dozens per hour, naked eye only"); ② *meteoroid vs. meteor* —
-a grain falls from space (labelled מטאורואיד), crosses the dashed "edge of the
+a grain falls from space (labelled מטאוריד), crosses the dashed "edge of the
 atmosphere ~100 km" line and ignites into a labelled streak (מטאור!), twice; ③ *why
 August 12* — a top-down orrery: Sun, Earth's orbit with a direction arrow, the
 Swift–Tuttle dust stream as a curved particle band crossing the orbit at a gold
@@ -153,7 +153,7 @@ Side-by-side animation contrasting **sporadic** meteors (random directions, left
 
 ---
 
-## מטאורואיד → מטאור → מטאוריט / Terminology
+## מטאוריד → מטאור → מטאוריט / Terminology
 
 **File:** `terminology.html`
 
