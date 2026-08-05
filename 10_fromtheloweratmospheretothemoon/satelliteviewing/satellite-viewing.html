@@ -422,27 +422,32 @@ function drawShadow(){
     c.strokeStyle=inSh?'rgba(90,100,130,0.45)':'rgba(255,225,150,0.85)';
     c.beginPath(); c.arc(cx,cy,rO,a0,a1); c.stroke();
   }
-  /* observer: rotates with depression — at sunset he sits on the terminator (top: x=0),
-     m minutes later he has rotated dep into the night side */
+  /* observer: rotates with depression — at sunset he sits on the terminator, at the
+     BOTTOM of the disc (x=0), and m minutes later has rotated dep into the night side.
+     Screen y is flipped (cy − sin): this is the view from the north celestial pole,
+     where Earth turns counterclockwise, so the evening terminator is the bottom point
+     and the observer moves from there toward the shadow on the right. With +sin the
+     globe spun the other way — a south-pole view. */
   const oa=-Math.PI/2+dep;                          // angle from +x axis (shadow side)
-  const ox=cx+Math.cos(oa)*rE, oy=cy+Math.sin(oa)*rE;
+  const ox=cx+Math.cos(oa)*rE, oy=cy-Math.sin(oa)*rE;
   c.fillStyle='#ffd977';
   c.beginPath(); c.arc(ox,oy,5*k,0,7); c.fill();
   c.font='600 '+Math.max(15,15.5*k)+'px sans-serif';
   c.fillStyle='rgba(255,225,150,0.95)';
-  c.fillText(t.obsLbl, ox-Math.cos(oa)*30*k, oy-Math.sin(oa)*30*k+5*k);   // inward, on Earth
+  c.fillText(t.obsLbl, ox-Math.cos(oa)*30*k, oy+Math.sin(oa)*30*k+5*k);   // inward, on Earth
   /* observer zenith line up to the orbit — is the sky overhead sunlit? */
-  const zx=cx+Math.cos(oa)*rO, zy=cy+Math.sin(oa)*rO;
+  const zx=cx+Math.cos(oa)*rO, zy=cy-Math.sin(oa)*rO;
   c.strokeStyle='rgba(235,242,255,0.5)'; c.setLineDash([3*k,4*k]); c.lineWidth=1.4*k;
   c.beginPath(); c.moveTo(ox,oy); c.lineTo(zx,zy); c.stroke(); c.setLineDash([]);
   const zenShadow=(Math.cos(oa)*rO>0)&&(Math.abs(Math.sin(oa)*rO)<rE);
   c.fillStyle=zenShadow?'rgba(160,170,200,0.9)':'rgba(255,225,150,0.95)';
   c.fillText(zenShadow?t.darkLbl:t.litLbl,
-             zx+Math.cos(oa)*26*k, zy+Math.sin(oa)*26*k+5*k);             // outward, past the orbit
+             zx+Math.cos(oa)*26*k, zy-Math.sin(oa)*26*k+5*k);             // outward, past the orbit
   /* orbit label */
   c.fillStyle='rgba(200,215,245,0.8)';
   c.font=Math.max(15,15*k)+'px sans-serif';
-  c.fillText(t.orbitLbl, cx, cy+rO+16*k>H-6*k?H-8*k:cy+rO+16*k);
+  // above the ring: the observer and his zenith label now sit at the bottom
+  c.fillText(t.orbitLbl, cx, Math.max(16*k, cy-rO-9*k));
 }
 
 /* ============ section ②: the pass on an all-sky dome ============ */

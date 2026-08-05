@@ -612,7 +612,9 @@ function lighten(hex, amt) {
    on the old shared centre-line they ran into each other and the outermost was
    clipped by the canvas edge. Skipped while that orbit's planet passes under it. */
 function drawAuLabel(ctx, cx, cy, r, txt, k, planetAngle) {
-    let d = (planetAngle + Math.PI / 2) % (Math.PI * 2);
+    /* screen y is flipped (orbits run counterclockwise, as seen from ecliptic
+       north), so 12 o'clock is angle +π/2 */
+    let d = (planetAngle - Math.PI / 2) % (Math.PI * 2);
     if (d < 0) d += Math.PI * 2;
     if (d < 0.42 || d > Math.PI * 2 - 0.42) return;   // planet is at the label
     ctx.font = '16px Segoe UI';
@@ -637,7 +639,7 @@ function drawPlanet(ctx, x, y, pl, angle, name, k) {
     ctx.font = "bold 17px 'Segoe UI', sans-serif";
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = pal().label;
-    ctx.fillText(name, x + Math.cos(angle)*off, y + Math.sin(angle)*off);
+    ctx.fillText(name, x + Math.cos(angle)*off, y - Math.sin(angle)*off);
 }
 
 /* ════════════════════════════════════════════════
@@ -672,7 +674,9 @@ function drawPlanet(ctx, x, y, pl, angle, name, k) {
         drawSun(ctx, CX, CY, 22*k);
         INNER.forEach((pl, i) => {
             const r = pl.au * SCALE;
-            drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY + r*Math.sin(angles[i]),
+            /* y flipped: canvas y grows downward, so −sin makes the planets run
+               counterclockwise — the view from ecliptic north */
+            drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY - r*Math.sin(angles[i]),
                        pl, angles[i], T[currentLang].planets.inner[i], k);
         });
 
@@ -737,7 +741,7 @@ function drawPlanet(ctx, x, y, pl, angle, name, k) {
         drawSun(ctx, CX, CY, 14*k);
         OUTER.forEach((pl, i) => {
             const r = orbitR(pl.au);
-            drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY + r*Math.sin(angles[i]),
+            drawPlanet(ctx, CX + r*Math.cos(angles[i]), CY - r*Math.sin(angles[i]),
                        pl, angles[i], T[currentLang].planets.outer[i], k);
         });
 

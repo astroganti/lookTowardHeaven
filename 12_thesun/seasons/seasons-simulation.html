@@ -740,8 +740,12 @@
             ];
 
             phases.forEach(phase => {
+                // y is flipped (canvas y grows downward) so the four dates run
+                // counterclockwise — Mar (bottom) → Jun (right) → Sep (top) →
+                // Dec (left) — the direction Earth actually travels as seen from
+                // ecliptic north. With +sin the year read clockwise.
                 const ex = cx + Math.cos(phase.angle) * orbitRX;
-                const ey = cy + Math.sin(phase.angle) * orbitRY;
+                const ey = cy - Math.sin(phase.angle) * orbitRY;
 
                 // ── Earth body ──
                 ctx.fillStyle = '#4facfe';
@@ -848,6 +852,9 @@
                 let lbx = ex, lby = ey;
                 if (phase.angle === 0)             { lbx = ex + R + 58; lby = ey; }
                 else if (phase.angle === Math.PI)  { lbx = ex - R - 58; lby = ey; }
+                // equinox Earths: label on the far side from the Sun, so the
+                // three lines never sit on top of the observer's dashed sun-ray
+                else if (ey > cy)                  { lbx = ex;           lby = ey + R + 20; }
                 else                               { lbx = ex;           lby = ey - R - 30; }
 
                 ctx.textAlign = 'center';

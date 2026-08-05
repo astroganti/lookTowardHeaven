@@ -349,6 +349,9 @@ function drawOrbit() {
 
     const R    = Math.min(W*0.36, H*0.72);   // orbit radius
     const Ry   = R * Math.sin(INCL);          // vertical semi-axis (inclined view)
+    // Screen y is flipped (cy − Ry·sin): the Moon runs counterclockwise, as seen
+    // from ecliptic north, and it climbs ABOVE the ecliptic line right after the
+    // ascending node. With +sin it circled the wrong way and dipped south there.
 
     octx.clearRect(0,0,W,H);
     octx.fillStyle = dk ? '#060a18' : '#eef2f8';
@@ -392,7 +395,7 @@ function drawOrbit() {
         for (let i = 0; i <= steps; i++) {
             const a = (nodeAngle - ZONE_DEG + 2*ZONE_DEG * i/steps) * DEG;
             const x = cx + R * Math.cos(a);
-            const y = cy + Ry * Math.sin(a);
+            const y = cy - Ry * Math.sin(a);
             i === 0 ? octx.moveTo(x,y) : octx.lineTo(x,y);
         }
         octx.strokeStyle = col;
@@ -411,7 +414,7 @@ function drawOrbit() {
 
     // ── Orbit back half (dashed) ───────────────────────────────────────────
     octx.beginPath();
-    octx.ellipse(cx, cy, R, Ry, 0, 0, Math.PI, false); // bottom arc = back
+    octx.ellipse(cx, cy, R, Ry, 0, Math.PI, 2*Math.PI, false); // top arc = back
     octx.strokeStyle = dk ? 'rgba(200,180,140,0.25)' : 'rgba(140,110,60,0.22)';
     octx.lineWidth = 1.5; octx.setLineDash([4,6]); octx.stroke(); octx.setLineDash([]);
 
@@ -420,7 +423,7 @@ function drawOrbit() {
     const nodeR = Math.max(5, W*0.010);
     [[0, L.c_node_asc,'top'], [180, L.c_node_desc,'bottom']].forEach(([lon, lbl, side]) => {
         const nx = cx + R * Math.cos(lon*DEG);
-        const ny = cy + Ry * Math.sin(lon*DEG);
+        const ny = cy - Ry * Math.sin(lon*DEG);
         octx.beginPath(); octx.arc(nx, ny, nodeR, 0, 2*Math.PI);
         octx.fillStyle = dk ? 'rgba(60,220,100,0.85)' : 'rgba(20,160,60,0.85)'; octx.fill();
         octx.fillStyle = dk ? 'rgba(60,220,100,0.65)' : 'rgba(20,140,50,0.60)';
@@ -450,7 +453,7 @@ function drawOrbit() {
     // Moon's position on the inclined orbit (parameterized by draconic angle)
     const moonAngle = drac * DEG;
     const moonX = cx + R * Math.cos(moonAngle);
-    const moonY = cy + Ry * Math.sin(moonAngle);
+    const moonY = cy - Ry * Math.sin(moonAngle);
     const depth = Math.sin(moonAngle); // >0=back, <0=front
 
     // Size: larger at perigee
@@ -485,7 +488,7 @@ function drawOrbit() {
 
     // ── Orbit front half (solid, drawn over Moon if Moon is behind) ────────
     octx.beginPath();
-    octx.ellipse(cx, cy, R, Ry, 0, Math.PI, 2*Math.PI, false); // top arc = front
+    octx.ellipse(cx, cy, R, Ry, 0, 0, Math.PI, false); // bottom arc = front
     octx.strokeStyle = dk ? 'rgba(220,200,150,0.55)' : 'rgba(140,110,60,0.45)';
     octx.lineWidth = 1.5; octx.stroke();
 

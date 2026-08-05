@@ -318,8 +318,9 @@ window.addEventListener('resize', resize);
 resize();
 
 // ── side-view projection ─────────────────────────────────────────────────────
-// The ecliptic is viewed from the side, tilted TILT degrees above edge-on.
-// This makes the circle appear as a flat ellipse.
+// The ecliptic is viewed from the side, tilted TILT degrees above edge-on —
+// from ECLIPTIC NORTH, so longitude runs counterclockwise, the way the Sun and
+// Moon really travel. This makes the circle appear as a flat ellipse.
 // lon=0 → right; lon=90 → back (top of ellipse); lon=270 → front (bottom of ellipse).
 const TILT = 18 * Math.PI / 180;   // elevation above edge-on
 const TILT_SIN = Math.sin(TILT);    // ≈ 0.309 — vertical compression
@@ -327,7 +328,7 @@ const TILT_SIN = Math.sin(TILT);    // ≈ 0.309 — vertical compression
 function lonToSideXY(lon, R, cx, cy) {
     const a  = lon * DEG;
     const x  = cx + R * Math.cos(a);
-    const y  = cy + R * TILT_SIN * Math.sin(a); // positive lon-sin → back → down on screen
+    const y  = cy - R * TILT_SIN * Math.sin(a); // positive lon-sin → back → up on screen
     const depth = Math.sin(a);  // >0 = back half, <0 = front half
     return { x, y, depth };
 }
@@ -398,21 +399,17 @@ function drawSide() {
         sctx.fill();
     }
 
-    // ── Back half of ecliptic ellipse (dashed, above center line) ──────────
-    // Back = lon 0→180, where sin(lon)>0 → y > cy → drawn above in our canvas...
-    // Wait: y = cy + R*TILT_SIN*sin(lon). sin(90°)=1 → y = cy + Ry → BELOW center.
-    // So "back" (far from viewer) appears at the BOTTOM.
-    // "Front" (near viewer) appears at the TOP of the ellipse.
-    // Draw back half first (bottom arc) dashed, then front half solid on top.
-
-    // Back arc: lon 0° → 180° (goes through bottom of ellipse at lon=90°)
+    // ── Back half of ecliptic ellipse (dashed, above centre line) ──────────
+    // y = cy − Ry·sin(lon): lon=90° → y = cy − Ry → ABOVE centre. Looking down on
+    // the plane from ecliptic north, the far half is the one drawn higher, so
+    // "back" is the TOP of the ellipse and "front" (near viewer) the BOTTOM.
+    // Draw the back half first (dashed), then the front half solid over it.
+    //
+    // ctx.ellipse angle 0 = right, sweeping clockwise on screen (canvas y-down):
+    // angle=0 → (cx+R, cy), angle=π/2 → (cx, cy+Ry) [bottom], angle=π → (cx-R, cy).
+    // So back half (lon 0→180, top of screen) = canvas angles π → 2π.
     sctx.beginPath();
-    sctx.ellipse(cx, cy, R, Ry, 0, 0, Math.PI, false);  // top arc (front half) — NO
-    // ctx.ellipse angle 0 = right, going clockwise in canvas (y-down).
-    // angle=0 → (cx+R, cy), angle=π → (cx-R, cy), angle=π/2 → (cx, cy+Ry) [bottom]
-    // In our projection: lon=0 → right, lon=90 → bottom (back), lon=180 → left, lon=270 → top (front)
-    // So the BACK half (lon 0→180) corresponds to the BOTTOM half of the ellipse (angles 0 → π).
-    // And the FRONT half (lon 180→360) corresponds to the TOP half (angles π → 2π).
+    sctx.ellipse(cx, cy, R, Ry, 0, Math.PI, 2*Math.PI, false);  // top arc = back half
     sctx.strokeStyle = dk ? 'rgba(100,140,220,0.28)' : 'rgba(60,100,180,0.22)';
     sctx.lineWidth = 1.2; sctx.setLineDash([4, 6]); sctx.stroke(); sctx.setLineDash([]);
 
@@ -452,7 +449,7 @@ function drawSide() {
 
     // ── Front arc (solid, drawn over trails and back half) ──────────────────
     sctx.beginPath();
-    sctx.ellipse(cx, cy, R, Ry, 0, Math.PI, 2*Math.PI, false);  // top arc = front half
+    sctx.ellipse(cx, cy, R, Ry, 0, 0, Math.PI, false);  // bottom arc = front half
     sctx.strokeStyle = dk ? 'rgba(120,160,240,0.55)' : 'rgba(60,100,180,0.50)';
     sctx.lineWidth = 1.6; sctx.stroke();
 
@@ -469,7 +466,8 @@ function drawSide() {
         // lon 0 sits at the right edge (x=cx+R), lon 180 at the left — anchor each
         // label so it grows *inward* (was inverted, clipping both off the canvas edge).
         sctx.textAlign = lon < 90 || lon > 270 ? 'right' : lon === 180 ? 'left' : 'center';
-        sctx.textBaseline = lon === 90 ? 'top' : lon === 270 ? 'bottom' : 'middle';
+        // lon 90 sits at the TOP of the ellipse (back half), lon 270 at the bottom
+        sctx.textBaseline = lon === 90 ? 'bottom' : lon === 270 ? 'top' : 'middle';
         sctx.fillText(name, p.x, p.y);
     });
 

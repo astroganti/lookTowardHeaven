@@ -562,18 +562,24 @@ function introC(ctx,t,W,H,k,F,tl,port){
   ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
   ctx.fillStyle='rgba(170,195,235,0.8)';
   ctx.fillText(tl.iOrbit, cx, cy+R+26*k);
+  /* Orbit geometry is mirrored in x (OX below): with canvas y growing downward,
+     −cos·R puts increasing angle on a COUNTERCLOCKWISE path, which is how Earth
+     orbits the Sun seen from ecliptic north. Mirroring x rather than y keeps the
+     whole composition — Earth enters from the side, the crossing point and the
+     stream label stay in the upper half, clear of the orbit caption below. */
+  const OX = a => cx - Math.cos(a)*R, OY = a => cy + Math.sin(a)*R;
   /* direction-of-motion arrowhead on the orbit */
-  const aA=-2.1, ax=cx+Math.cos(aA)*R, ay=cy+Math.sin(aA)*R,
-        tx2=-Math.sin(aA), ty2=Math.cos(aA);
+  const aA=-2.1, ax=OX(aA), ay=OY(aA),
+        tx2=Math.sin(aA), ty2=Math.cos(aA);      // tangent, direction of travel
   ctx.fillStyle='rgba(170,195,235,0.8)';
   ctx.beginPath();
   ctx.moveTo(ax+tx2*14*k, ay+ty2*14*k);
-  ctx.lineTo(ax-tx2*2*k+Math.cos(aA)*6*k, ay-ty2*2*k+Math.sin(aA)*6*k);
-  ctx.lineTo(ax-tx2*2*k-Math.cos(aA)*6*k, ay-ty2*2*k-Math.sin(aA)*6*k);
+  ctx.lineTo(ax-tx2*2*k-Math.cos(aA)*6*k, ay-ty2*2*k+Math.sin(aA)*6*k);
+  ctx.lineTo(ax-tx2*2*k+Math.cos(aA)*6*k, ay-ty2*2*k-Math.sin(aA)*6*k);
   ctx.closePath(); ctx.fill();
   /* the dust stream: a curved band of particles crossing the orbit at P */
-  const aP=-0.95, Px=cx+Math.cos(aP)*R, Py=cy+Math.sin(aP)*R;
-  const dA=aP+2.05, ux=Math.cos(dA), uy=Math.sin(dA), nx=-uy, ny=ux;
+  const aP=-0.95, Px=OX(aP), Py=OY(aP);
+  const dA=aP+2.05, ux=-Math.cos(dA), uy=Math.sin(dA), nx=-uy, ny=ux;
   const L=Math.min(W,H)*0.5;
   ctx.fillStyle='rgba(205,192,160,1)';
   ISTREAM.forEach(d=>{
@@ -598,7 +604,7 @@ function introC(ctx,t,W,H,k,F,tl,port){
   ctx.fillText(tl.iAug, Px+(Px>cx?54*k:-54*k), Py-18*k);
   /* Earth rides the orbit into the stream */
   const a0=aP-2.4, ea=a0+Math.min(1,t/7.6)*2.9;
-  const exx=cx+Math.cos(ea)*R, eyy=cy+Math.sin(ea)*R;
+  const exx=OX(ea), eyy=OY(ea);
   const eg=ctx.createRadialGradient(exx,eyy,0,exx,eyy,13*k);
   eg.addColorStop(0,'rgba(140,190,255,0.8)'); eg.addColorStop(1,'rgba(140,190,255,0)');
   ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(exx,eyy,13*k,0,7); ctx.fill();
@@ -610,8 +616,8 @@ function introC(ctx,t,W,H,k,F,tl,port){
     for(let i=0;i<3;i++){
       const fA=0.4+0.6*Math.abs(Math.sin(t*9+i*2.1));
       const fa2=dA+Math.PI+(i-1)*0.5;
-      streak(ctx, exx+Math.cos(fa2)*30*k, eyy+Math.sin(fa2)*30*k,
-             exx+Math.cos(fa2)*8*k,  eyy+Math.sin(fa2)*8*k, 1.6*k, 0.8*fA, '210,255,225');
+      streak(ctx, exx-Math.cos(fa2)*30*k, eyy+Math.sin(fa2)*30*k,
+             exx-Math.cos(fa2)*8*k,  eyy+Math.sin(fa2)*8*k, 1.6*k, 0.8*fA, '210,255,225');
     }
     ctx.restore();
   }
