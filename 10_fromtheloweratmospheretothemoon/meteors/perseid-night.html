@@ -246,7 +246,7 @@ const T_={
     ex5P:'עשר שעות נדחסו כאן לכדקה, ולכן המטאורים מופיעים ברצף. במציאות, גם בשיא, עוברות דקה–שתיים בין מטאור למטאור — וזה בדיוק הקסם: השמיים שקטים, ופתאום — פס אור.',
   },
   en:{ dir:'ltr', lang:'en',
-    title:'A Perseid Night — a Whole Night of Meteors',
+    title:'The Night of the Perseids — a Whole Night of Meteors',
     sub:'A short intro — what to expect tonight, meteoroid vs. meteor, and why August 12 of all dates — then the perfect observing night, from arrival in daylight to dawn. Ten hours in about a minute and a half, ready to record and screen.',
     spdLbl:'Speed', play:'▶', pause:'⏸',
     recStart:'⏺ Record video', recStop:'⏹ Stop recording',
@@ -270,7 +270,7 @@ const T_={
       [62,68.4,'2026: the peak lands exactly on new moon','A whole night with zero Moon — a perfect Perseid year'],
       [69,76,'First light in the east','A night to remember. See you in August!'],
     ],
-    openTitle:'A Perseid Night', openSub:'A guide to a night of "shooting stars"',
+    openTitle:'The Night of the Perseids', openSub:'A guide to a night of "shooting stars"',
     openDate:'August 12–13, 2026 · peak night, no Moon',
     introCaps:[
       [0,3.6,'One night a year the sky fills with streaks of light','The Perseids — the most famous meteor shower of all'],
@@ -286,15 +286,15 @@ const T_={
     attr:'Look Toward Heaven — Gadi Eidelheit',
     themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode', langBtn:'🌐 עברית',
     exH:'The complete meteor-night guide',
-    ex1H:'The plan of the evening',
+    ex1H:'The plan for the evening',
     ex1P:'Arrive in daylight: choose an open, dark spot far from lights, with a clear northeastern horizon. Switch the car lights off at once. Then — patience: meteors come to those who stay.',
     ex1L:['A mat or sleeping bag — you lie on your back, not stand','Warm clothes (yes, in August — 3 a.m. is cold)','Hot drink and snacks','A red flashlight — and only red','No phone! One screen erases half an hour of adaptation'],
     ex2H:'Light rules',
-    ex2P:'The eye adapts to darkness gradually: ~20–30 minutes to full sensitivity (about ×10,000!). Red light barely harms the adaptation — white light resets it in seconds. So: red flashlight only, phone screens off or in red night mode. More on the <a href="../../07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html">night-vision page</a>.',
+    ex2P:'The eye adapts to darkness gradually: ~20–30 minutes to full sensitivity (about ×10,000!). Red light barely harms dark adaptation — white light resets it in seconds. So: red flashlight only, phone screens off or in red night mode. More on the <a href="../../07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html">night-vision page</a>.',
     ex3H:'The radiant — and why after midnight',
-    ex3P:'All shower meteors travel on parallel paths, but perspective makes them appear to fly out of one point — <span class="k">the radiant</span> — in Perseus (hence the name). The higher the radiant, the more meteors you see: in the evening it is low and meteors are few (but long and spectacular — "earthgrazers"); after midnight we are on Earth\'s leading side, the radiant climbs, and the rate soars. Don\'t stare at the radiant itself: meteors there are short; the long ones appear 40–60° away. More: <a href="meteors.html">the radiant point</a> · <a href="sporadic.html">sporadic meteors</a>.',
+    ex3P:'All shower meteors travel on parallel paths, but perspective makes them appear to fly out of one point — <span class="k">the radiant</span> — in Perseus (hence the name). The higher the radiant, the more meteors you see: in the evening it is low and meteors are few (but long and spectacular — "Earthgrazers"); after midnight we are on Earth\'s leading side, the radiant climbs, and the rate soars. Don\'t stare at the radiant itself: meteors there are short; the long ones appear 40–60° away. More: <a href="meteors.html">the radiant point</a> · <a href="sporadic.html">sporadic meteors</a>.',
     ex4H:'The Perseids',
-    ex4P:'Dust shed by comet <span class="k">109P/Swift–Tuttle</span> (orbiting the Sun once in 133 years). Earth crosses the stream every August, nearly head-on — <span class="k">59 km/s</span>: fast, bright, greenish meteors with trains lingering for seconds (<a href="shower-speeds.html">why showers are fast or slow</a>). At the peak under a truly dark sky: 60–100 per hour. <b>In 2026 the peak (night of Aug 12–13) lands exactly on new moon — zero Moon all night.</b> That very day a total solar eclipse crosses Iceland and Spain — but for the Perseids, Israel is a great place to be. Full terminology — <a href="terminology.html">meteoroid, meteor, meteorite</a>.',
+    ex4P:'Dust shed by comet <span class="k">109P/Swift–Tuttle</span> (orbiting the Sun once every 133 years). Earth crosses the stream every August, nearly head-on — <span class="k">59 km/s</span>: fast, bright, greenish meteors with trains lingering for seconds (<a href="shower-speeds.html">why showers are fast or slow</a>). At the peak under a truly dark sky: 60–100 per hour. <b>In 2026 the peak (night of Aug 12–13) lands exactly on new moon — zero Moon all night.</b> That very day a total solar eclipse crosses Iceland and Spain — but for the Perseids, Israel is a great place to be. Full terminology — <a href="terminology.html">meteoroid, meteor, meteorite</a>.',
     ex5H:'About time in this simulation',
     ex5P:'Ten hours are squeezed into about a minute, so meteors appear back-to-back. In reality, even at the peak, a minute or two passes between meteors — and that is exactly the magic: a quiet sky, and suddenly — a streak of light.',
   },
@@ -645,6 +645,19 @@ function wrapAt(ctx,txt,maxW,font){
   if(cur) out.push(cur);
   return out;
 }
+/* Same wrap, but with the lines evened out: greedy filling breaks the title card as
+   "The Night of the / Perseids". Binary-search the narrowest width that still fits in
+   the same number of lines and you get "The Night of / the Perseids". */
+function wrapBalanced(ctx,txt,maxW,font){
+  const n=wrapAt(ctx,txt,maxW,font).length;
+  if(n<2) return [txt];
+  let lo=Math.ceil(ctx.measureText(txt).width/n), hi=Math.round(maxW), best=null;
+  while(lo<=hi){
+    const mid=(lo+hi)>>1, cand=wrapAt(ctx,txt,mid,font);
+    if(cand.length<=n){ best=cand; hi=mid-1; } else lo=mid+1;
+  }
+  return best||wrapAt(ctx,txt,maxW,font);
+}
 
 /* ============ opening title card (t<OPEN) — also the video thumbnail ============
    34 meteors on a permanent loop, phase-spread so that the VERY FIRST FRAME (t=0)
@@ -695,9 +708,9 @@ function renderTitleCard(ctx,t,W,H,port,k,tl){
   const f1=Math.max(30,(port?92:74)*k), f2=Math.max(17,(port?40:31)*k),
         f3=Math.max(15,(port?32:25)*k);
   const maxW=W*0.9;
-  const L1=wrapAt(ctx,tl.openTitle,maxW,'800 '+f1+'px sans-serif');
-  const L2=wrapAt(ctx,tl.openSub,maxW,f2+'px sans-serif');
-  const L3=wrapAt(ctx,tl.openDate,maxW,'600 '+f3+'px sans-serif');   // wraps on a phone
+  const L1=wrapBalanced(ctx,tl.openTitle,maxW,'800 '+f1+'px sans-serif');
+  const L2=wrapBalanced(ctx,tl.openSub,maxW,f2+'px sans-serif');
+  const L3=wrapBalanced(ctx,tl.openDate,maxW,'600 '+f3+'px sans-serif');   // wraps on a phone
   ctx.save(); ctx.globalAlpha=fade; ctx.textAlign='center';
   let y=cy-(L1.length-1)*f1*1.1/2;
   ctx.font='800 '+f1+'px sans-serif';

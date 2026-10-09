@@ -1,6 +1,6 @@
 # Meteors — מטאורים
 
-## ליל הפרסאידים / A Perseid Night
+## ליל הפרסאידים / The Night of the Perseids
 
 **Files:** `perseid-night.html` + `perseid-stars.js` (star data)
 
