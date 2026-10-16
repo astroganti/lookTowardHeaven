@@ -94,10 +94,16 @@ html.compact .lthc-dock .btn{padding:8px 14px;}
 html.compact .lthc-dock .swrap{margin:0 !important;}
 html.compact .lthc-dock .swrap input[type=range]{width:auto;flex:1 1 60px;}
 html.compact #side-lbl{display:none;}
+/* phone sideways: a square wheel and a very wide strip do not share a row well — keep them stacked */
+@media (orientation:landscape) and (max-height:500px){
+    /* `body` in the selector: compact.css is linked after this block and would otherwise win */
+    html.compact body .lthc-stage{flex-direction:column;}
+    html.compact body .lthc-stage > *{flex:0 0 auto;}
+}
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=5">
+<link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <header>
     <h1 id="ttl">תנועת הירח במהלך החודש</h1>
     <p class="subtitle" id="sub">הירח עובר את כל מזלות גלגל המזלות בחודש אחד — בדיוק כפי שהשמש עושה בשנה שלמה</p>
@@ -179,7 +185,7 @@ html.compact #side-lbl{display:none;}
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=5"></script>
+<script src="../../shared/compact.js?v=6"></script>
 <script>
 'use strict';
 

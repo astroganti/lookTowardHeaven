@@ -9,6 +9,29 @@ One screen, no scrolling: title bar · [section tabs] · stage · readout · doc
 Everything else on the page stays reachable behind **ℹ️** (the rest of the page, in a
 full-screen sheet) and **⋯** (secondary controls, language, theme, back to full layout).
 
+## Sideways (landscape) layout
+A phone held sideways (`orientation: landscape` and height ≤ 500px) gets a second arrangement
+from the same markup: the stage takes the start of the row at full height, and bar, tabs,
+readout and dock stack in a ~300px column beside it. Several stage blocks sit side by side
+instead of stacked. Nothing is needed per page for this to *work*; to make it *good*:
+
+- **`<body … data-c-landscape>`** marks a page whose picture is wide, or that has two pictures
+  which fit better side by side. It adds a ⛶ button to the title bar: fullscreen + orientation
+  lock to landscape (the browser bars otherwise eat a third of a sideways screen). Where the
+  browser refuses either (iPhone), turning the phone by hand still gives the layout.
+- **Pages with a `refitTall` narrow-screen aspect** must apply it whenever compact is active, not
+  only under 620px: `if (innerWidth < 620 || document.documentElement.classList.contains('compact'))`.
+  A sideways phone is 780px wide but its stage is nearly square, so the wide design aspect leaves
+  half the stage empty (beyond-the-sun went from 491×153 to 491×305).
+- The side column is narrow: tune it in the page's `<style>` inside
+  `@media (orientation:landscape) and (max-height:500px) { html.compact … }` — one-column control
+  grids, tighter line-height, 40px preset buttons, `white-space:normal` on one-line readouts.
+- `compact.css` is linked **after** the page `<style>`, so a page rule that overrides a shell rule of
+  equal specificity loses — add `body` to the selector (`html.compact body .lthc-stage { … }`).
+  moon-monthly-motion uses this to keep its square wheel and wide strip stacked when sideways.
+- The harness checks 780×360 (fullscreen) strictly; at 780×300 (browser bars showing) the side
+  column is allowed to scroll.
+
 ## Files
 - `shared/compact.css` — every rule scoped under `html.compact` (only the 📱 entry button is not)
 - `shared/compact.js` — activation, shell, tabs, sheets, stage sizing

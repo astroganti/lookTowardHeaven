@@ -84,10 +84,18 @@
   html.compact .lthc-dock .ctrlrow{ flex:1 1 100%; gap:.4rem .7rem; }
   html.compact .lthc-dock .ctrl{ flex:1 1 150px !important; }
   html.compact .lthc-dock .presets{ justify-content:center; }
+  @media (orientation:landscape) and (max-height:500px){
+    html.compact .lthc-readout .big{ font-size:1.4rem; }
+    html.compact .lthc-readout .hl, html.compact .lthc-readout .big2{ font-size:1.05rem; line-height:1.3; }
+    html.compact .lthc-dock .presets{ gap:.25rem; margin-top:.2rem; }
+    html.compact .lthc-dock .presets button{ min-height:40px; padding:.2rem .32rem; }
+    html.compact .lthc-dock .ctrl label{ margin:0; font-size:1.05rem; line-height:1.25; }
+    html.compact .lthc-tab{ font-size:1.05rem; }
+  }
 </style>
-<link rel="stylesheet" href="../shared/compact.css?v=5">
+<link rel="stylesheet" href="../shared/compact.css?v=6">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <div class="wrap">
   <header>
     <div>
@@ -156,7 +164,7 @@
   </footer>
 </div>
 
-<script src="../shared/compact.js?v=5"></script>
+<script src="../shared/compact.js?v=6"></script>
 <script>
 /* ===================== constants ===================== */
 const C_KMS=299792.458, AU_KM=149597870.7, LY_KM=9.4607304725808e12;
@@ -313,7 +321,8 @@ function refitTall(id,aspect){
 }
 function fitAll(){
   ['journeyCanvas','scaleCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  if(window.innerWidth<620){ refitTall('journeyCanvas',0.62); refitTall('scaleCanvas',0.84); }
+  // also in compact mode: a phone held sideways is wider than 620px, but its stage is nearly square
+  if(window.innerWidth<620 || document.documentElement.classList.contains('compact')){ refitTall('journeyCanvas',0.62); refitTall('scaleCanvas',0.84); }
 }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 function P(){ return { text:cssVar('--text'), accent:cssVar('--accent'), accent2:cssVar('--accent2'),

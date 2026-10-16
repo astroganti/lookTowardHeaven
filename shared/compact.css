@@ -37,6 +37,13 @@ html.compact .lthc-shell {
 }
 html.compact .lthc-shell *, html.compact .lthc-sheet { box-sizing: border-box; }
 
+html.compact .lthc-side { display: contents; }
+html.compact .lthc-bar { order: 1; }
+html.compact .lthc-tabs { order: 2; }
+html.compact .lthc-stage { order: 3; }
+html.compact .lthc-readout { order: 4; }
+html.compact .lthc-dock { order: 5; }
+
 html.compact .lthc-bar {
   flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-height: 46px;
   border-bottom: 1px solid var(--lthc-bdr);
@@ -54,6 +61,8 @@ html.compact .lthc-ib {
   box-shadow: none; transform: none;
 }
 html.compact .lthc-ib:active { border-color: var(--accent); }
+html.compact .lthc-wide { color: var(--accent); border-color: var(--lthc-bdr); font-size: 24px; }
+html.compact .lthc-wide.lthc-on { background: var(--accent); color: var(--btn-txt, #fff); }
 
 html.compact .lthc-tabs { flex: 0 0 auto; display: flex; gap: 6px; }
 html.compact .lthc-tabs[hidden] { display: none; }
@@ -131,4 +140,27 @@ html.compact .lthc-sys > * { margin: 0 !important; }
 html.compact .lthc-full {
   min-height: 44px; padding: 8px 16px; font-size: 18px; font-weight: 600; border-radius: 22px;
   background: transparent; color: var(--text); border: 1px solid var(--lthc-bdr); cursor: pointer;
+}
+
+/* ── phone held sideways ────────────────────────────────────────────────────
+   The stage gets the full height at the start of the row; bar, tabs, readout
+   and dock stack in a column beside it. Several stage blocks sit side by side
+   instead of on top of each other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.compact .lthc-shell {
+    flex-direction: row; gap: 8px;
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  }
+  html.compact .lthc-side {
+    display: flex; flex-direction: column; gap: 6px; order: 2;
+    flex: 0 0 clamp(230px, 38vw, 300px); min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  }
+  html.compact .lthc-stage { order: 1; flex-direction: row; align-items: center; }
+  html.compact .lthc-stage > * { flex: 1 1 0; min-width: 0; }
+  html.compact .lthc-bar { min-height: 40px; }
+  html.compact .lthc-ib { width: 40px; height: 40px; }
+  html.compact .lthc-tabs { gap: 4px; }
+  html.compact .lthc-tab { min-height: 40px; padding: 2px 3px; }
+  html.compact .lthc-dock { margin-top: auto; padding: 6px; }
+  html.compact .lthc-more { max-height: 90vh; max-height: 90dvh; inset-inline-start: auto; left: auto; right: 0; width: min(100%, 420px); }
 }

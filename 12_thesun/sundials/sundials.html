@@ -84,8 +84,14 @@
   html.compact .lthc-dock .sctl { flex:1 1 120px; min-width:0; max-width:none; }
   html.compact .lthc-more .sctl { max-width:none; }
   html.compact .readouts { gap:2px 10px; }
+  @media (orientation:landscape) and (max-height:500px){   /* phone sideways */
+    html.compact .lthc-dock .tab { padding:6px 4px; }
+    html.compact .lthc-dock { gap:4px 8px; }
+    html.compact .readouts { gap:0 8px; line-height:1.25; }
+    html.compact #roType { display:none; }   /* the highlighted tab already says which dial */
+  }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=5">
+<link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
 <body class="dark">
 
@@ -148,7 +154,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=5"></script>
+<script src="../../shared/compact.js?v=6"></script>
 <script>
 'use strict';
 const D2R=Math.PI/180, R2D=180/Math.PI;

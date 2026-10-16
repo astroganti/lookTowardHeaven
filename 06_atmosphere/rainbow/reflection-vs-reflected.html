@@ -239,10 +239,21 @@
         html.compact .lthc-dock .toggle-group { display:flex; flex-direction:row; align-items:center; gap:8px; }
         html.compact .lthc-dock .toggle-group .control-label { margin:0; }
         html.compact .lthc-readout .legend { margin:0; padding:0; gap:2px 12px; justify-content:center; }
+        @media (orientation:landscape) and (max-height:500px) {   /* phone sideways: one narrow column */
+            html.compact .lthc-dock .controls-panel { grid-template-columns:1fr; gap:2px; }
+            html.compact .lthc-dock .control-group { gap:0; position:relative; }
+            html.compact .lthc-dock .value-display { position:absolute; inset-block-start:0; inset-inline-end:0; }
+            html.compact .lthc-dock .control-group:not(.toggle-group) .control-label { padding-inline-end:3.2em; }
+            html.compact .lthc-readout .legend { border:0; gap:0 10px; }
+            html.compact .lthc-readout .legend-item { font-size:1.05rem; line-height:1.2; }
+            html.compact .lthc-dock .control-label { font-size:1.05rem; line-height:1.25; }
+            html.compact .lthc-dock .controls-panel { gap:0; }
+            html.compact .lthc-dock input[type=range] { min-height:30px; }
+        }
     </style>
-    <link rel="stylesheet" href="../../shared/compact.css?v=5">
+    <link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 
 <header>
     <h1 id="mainTitle"></h1>
@@ -296,7 +307,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=5"></script>
+<script src="../../shared/compact.js?v=6"></script>
 <script>
 'use strict';
 

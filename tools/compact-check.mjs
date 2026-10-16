@@ -27,7 +27,7 @@ if (si >= 0) { shots = path.resolve(args[si + 1]); args.splice(si, 2); fs.mkdirS
 const pages = args.length ? args.map(a => path.relative(ROOT, path.resolve(a)))
   : execSync('git grep -l \'data-c="stage"\' -- "*.html"', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
 
-const VIEWPORTS = [[360, 640], [360, 780], [390, 750]];
+const VIEWPORTS = [[360, 640], [360, 780], [390, 750], [780, 360], [780, 300]];   // last two: phone sideways, fullscreen / with browser bars
 const MIN_CANVAS = 150;      // px — a stage canvas smaller than this is not usable
 const MIN_TOUCH = 40;        // px — dock control height
 
@@ -52,6 +52,11 @@ function probe([minCanvas, minTouch]) {
     if (vis(box) && getComputedStyle(box).overflowX !== 'auto' && (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1))
       out.push(`clipped content in .${box.className.split(' ')[0]} (${box.scrollWidth}x${box.scrollHeight} in ${box.clientWidth}x${box.clientHeight})`);
   }
+  const sideCol = shell.querySelector('.lthc-side');
+  // sideways the side column may scroll a little when the browser bars are showing (short
+  // viewport); in fullscreen (the ⛶ button, ≥ 340px tall) everything has to fit
+  if (getComputedStyle(sideCol).display !== 'contents' && H >= 340 && sideCol.scrollHeight > sideCol.clientHeight + 1)
+    out.push(`side column scrolls (${sideCol.scrollHeight} in ${sideCol.clientHeight})`);
   const cvs = [...shell.querySelectorAll('.lthc-stage canvas')].filter(vis);
   if (!cvs.length) out.push('no visible canvas on the stage');
   for (const c of cvs) {
@@ -111,7 +116,7 @@ for (const pg of pages) {
     };
     await eachState('');
     // sheets
-    const [infoBtn, moreBtn] = await page.$$('.lthc-bar .lthc-ib');
+    const [infoBtn, moreBtn] = await page.$$('.lthc-bar .lthc-ib:not(.lthc-wide)');
     await infoBtn.click(); await page.waitForTimeout(250);
     if (!await page.$('.lthc-info.lthc-open')) problems.push(`[${tag}] ℹ️ sheet did not open`);
     const zero = await page.evaluate(() => [...document.querySelectorAll('.lthc-info canvas')].filter(c => c.offsetParent !== null && c.getBoundingClientRect().width < 2).map(c => c.id));

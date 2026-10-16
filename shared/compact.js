@@ -3,6 +3,9 @@
    https://github.com/gadieid/lookTowardHeaven · CC BY-NC 4.0
 
    One screen, no scrolling: title bar · [tabs] · stage · readout · dock.
+   Held sideways, the stage takes the left of the screen at full height and
+   everything else becomes a column beside it; pages whose picture is wide
+   (<body data-c-landscape>) get a ⛶ button that goes fullscreen + landscape.
    Everything else on the page stays reachable behind ℹ️ (explanations) and
    ⋯ (secondary controls, language, theme, back to the full layout).
 
@@ -37,15 +40,19 @@
   var q = /[?&]compact=([01])/.exec(location.search);
   if (q) stored(q[1] === '1' ? 'on' : 'off');
   var pref = q ? (q[1] === '1' ? 'on' : 'off') : (stored() || DEFAULT);
-  var narrow = window.innerWidth <= NARROW;
+  /* a phone held sideways is wider than NARROW but very short; no desktop window is */
+  var sideways = window.innerHeight <= 500 && window.innerWidth <= 1000;
+  var narrow = window.innerWidth <= NARROW || sideways;
   var tagged = !!doc.querySelector('[data-c="stage"]');
   var active = tagged && (pref === 'on' || (pref === 'auto' && narrow));
 
   var STR = {
     he: { info: 'הסבר ומידע נוסף', more: 'בקרות נוספות', full: '🖥 תצוגה מתקדמת',
-          compact: '📱 תצוגה פשוטה', close: 'סגירה', infoBtn: 'הסבר', moreBtn: 'עוד' },
+          compact: '📱 תצוגה פשוטה', close: 'סגירה', infoBtn: 'הסבר', moreBtn: 'עוד',
+          wide: 'מסך מלא לרוחב' },
     en: { info: 'Explanation & more', more: 'More controls', full: '🖥 Advanced view',
-          compact: '📱 Simple view', close: 'Close', infoBtn: 'Explanation', moreBtn: 'More' }
+          compact: '📱 Simple view', close: 'Close', infoBtn: 'Explanation', moreBtn: 'More',
+          wide: 'Fullscreen, landscape' }
   };
   function lang() { return root.lang === 'en' ? 'en' : 'he'; }
 
@@ -86,12 +93,23 @@
   var infoBtn = el('button', 'lthc-ib', 'ℹ️');
   var moreBtn = el('button', 'lthc-ib', '⋯');
   infoBtn.type = moreBtn.type = 'button';
-  bar.appendChild(title); bar.appendChild(infoBtn); bar.appendChild(moreBtn);
+  var wideBtn = null;
+  bar.appendChild(title);
+  if (doc.body.hasAttribute('data-c-landscape')) {
+    wideBtn = el('button', 'lthc-ib lthc-wide', '⛶');
+    wideBtn.type = 'button';
+    bar.appendChild(wideBtn);
+  }
+  bar.appendChild(infoBtn); bar.appendChild(moreBtn);
   var tabStrip = el('div', 'lthc-tabs');
   var stage = el('div', 'lthc-stage');
   var readout = el('div', 'lthc-readout');
   var dock = el('div', 'lthc-dock');
-  [bar, tabStrip, stage, readout, dock].forEach(function (n) { shell.appendChild(n); });
+  /* .lthc-side is display:contents upright (its rows interleave with the stage by
+     `order`) and a real column beside the stage when the phone is sideways */
+  var side = el('div', 'lthc-side');
+  [bar, tabStrip, readout, dock].forEach(function (n) { side.appendChild(n); });
+  shell.appendChild(stage); shell.appendChild(side);
 
   function sheet(cls) {
     var s = el('div', 'lthc-sheet ' + cls);
@@ -214,6 +232,7 @@
     more.cap.textContent = s.more;
     fullBtn.textContent = s.full;
     infoBtn.setAttribute('aria-label', s.infoBtn);
+    if (wideBtn) wideBtn.setAttribute('aria-label', s.wide);
     moreBtn.setAttribute('aria-label', s.moreBtn);
     info.x.setAttribute('aria-label', s.close);
     more.x.setAttribute('aria-label', s.close);
@@ -238,12 +257,20 @@
   }
   function shown(n) { return n.offsetParent !== null; }
   function stageCanvases() { return [].filter.call(stage.querySelectorAll('canvas'), shown); }
-  function contentHeight() {
-    var kids = [].filter.call(stage.children, shown), h = 0;
-    kids.forEach(function (k) { h += k.getBoundingClientRect().height; });
-    var cs = getComputedStyle(stage);
-    return h + (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1) +
-           parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  /* height the stage's content needs, and how much of it is canvas. Projecting the
+     canvases on the vertical axis makes this work for any arrangement: stacked
+     canvases add up, canvases side by side count once. */
+  function measure(cvs) {
+    var kids = [].filter.call(stage.children, shown), top = Infinity, bottom = -Infinity;
+    kids.forEach(function (k) { var r = k.getBoundingClientRect(); top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); });
+    var spans = cvs.map(function (c) { var r = c.getBoundingClientRect(); return [r.top, r.bottom]; })
+                   .sort(function (p, q) { return p[0] - q[0]; });
+    var canv = 0, end = -Infinity;
+    spans.forEach(function (sp) {
+      if (sp[0] >= end) { canv += sp[1] - sp[0]; end = sp[1]; }
+      else if (sp[1] > end) { canv += sp[1] - end; end = sp[1]; }
+    });
+    return { need: kids.length ? bottom - top : 0, canv: canv };
   }
   function fit() {
     queued = false;
@@ -252,16 +279,20 @@
     var cvs = stageCanvases();
     cvs.forEach(function (c) { c.parentElement.style.maxWidth = ''; });
     fire();
-    for (var pass = 0; pass < 4; pass++) {
+    var cs = getComputedStyle(stage);
+    var room = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    for (var pass = 0; pass < 5; pass++) {
       cvs = stageCanvases();
-      var sum = 0;
-      cvs.forEach(function (c) { sum += c.getBoundingClientRect().height; });
-      var avail = stage.clientHeight - (contentHeight() - sum);
-      if (!cvs.length || sum <= avail + 1 || avail < 60) break;
-      var f = avail / sum;
+      var m = measure(cvs), avail = room - (m.need - m.canv);
+      if (!cvs.length || m.need <= room + 0.5 || avail < 60) break;
+      var f = avail / m.canv;
       cvs.forEach(function (c) {
-        var p = c.parentElement, extra = p.getBoundingClientRect().width - c.getBoundingClientRect().width;
-        p.style.maxWidth = Math.floor(c.getBoundingClientRect().width * f + extra) + 'px';
+        /* extra = the holder's own padding and border; NOT the slack beside a canvas
+           that is narrower than its holder because of its design-width cap */
+        var p = c.parentElement, w = c.getBoundingClientRect().width, ps = getComputedStyle(p);
+        var extra = parseFloat(ps.paddingLeft) + parseFloat(ps.paddingRight) +
+                    parseFloat(ps.borderLeftWidth) + parseFloat(ps.borderRightWidth);
+        p.style.maxWidth = Math.floor(w * f + extra) + 'px';
         p.style.marginInline = 'auto';
       });
       fire();
@@ -277,6 +308,28 @@
   if (window.ResizeObserver) new ResizeObserver(queueFit).observe(stage);
   window.addEventListener('load', queueFit);
   doc.addEventListener('DOMContentLoaded', queueFit);
+
+  /* ── ⛶ fullscreen + landscape, for pages whose picture is wide ───────────
+     Fullscreen removes the browser bars (a third of a sideways phone screen);
+     the orientation lock only works once fullscreen. Where either is refused
+     (iPhone), turning the phone by hand still gets the sideways layout. */
+  if (wideBtn) {
+    wideBtn.onclick = function () {
+      if (doc.fullscreenElement) {
+        try { screen.orientation.unlock(); } catch (e) {}
+        doc.exitFullscreen();
+        return;
+      }
+      var go = root.requestFullscreen ? root.requestFullscreen() : null;
+      if (go && go.then) go.then(function () {
+        try { var l = screen.orientation.lock('landscape'); if (l && l.catch) l.catch(function () {}); } catch (e) {}
+      }).catch(function () {});
+    };
+    doc.addEventListener('fullscreenchange', function () {
+      wideBtn.classList.toggle('lthc-on', !!doc.fullscreenElement);
+      queueFit();
+    });
+  }
 
   texts();
   if (tabs.length) showTab(current); else markEmpty();
