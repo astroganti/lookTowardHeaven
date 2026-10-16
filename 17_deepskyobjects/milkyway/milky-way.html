@@ -70,7 +70,24 @@
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  html.compact body.dark .lthc-tab.lthc-on, html.compact body.dark .lthc-dock .presets button.on{ color:#0b1220; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-readout .bortleName, html.compact .lthc-readout #roLim{ display:none; }
+  /* one line each, whatever the wording, so the sky above never jumps */
+  html.compact .lthc-readout .ro{ margin:0; font-size:1rem; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .ctrls{ display:flex; flex-direction:column; gap:4px; }
+  /* label and slider on one line */
+  html.compact .lthc-dock .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; }
+  html.compact .lthc-dock .ctrl label{ margin:0; font-size:1rem; white-space:nowrap; }
+  html.compact .lthc-dock .ctrl input[type=range]{ display:block; flex:1 1 0; min-width:0; min-height:34px; }
+  html.compact .lthc-dock #bortlePresets{ display:none; }
+  html.compact .lthc-dock #timePresets{ flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; margin-top:2px; scrollbar-width:none; }
+  html.compact .lthc-dock #timePresets button{ flex:0 0 auto; white-space:nowrap; min-height:42px; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -85,9 +102,9 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="ctrls">
-      <div class="ctrl">
+      <div class="ctrl" data-c="more">
         <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-55" max="70" step="1" value="32" oninput="onLat(this.value)">
         <div class="presets" id="latPresets"></div>
@@ -107,13 +124,13 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
-      <div class="cw"><canvas id="whyCanvas" width="540" height="330"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="why" data-label-he="למה פס?" data-label-en="Why a band?"><canvas id="whyCanvas" width="540" height="330"></canvas></div>
       <div class="cap" id="whyCap"></div>
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="bortleName" id="roBortle"></div>
         <div class="ro" id="roLim"></div>
         <div class="ro" id="roGC"></div>
@@ -136,6 +153,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 /* ===================== constants & astronomy ===================== */
 const D2R=Math.PI/180, R2D=180/Math.PI;
@@ -194,6 +212,7 @@ const T_={
     title:'שביל החלב — למה פס, ומתי רואים אותו',
     sub:'אנחנו בתוך דיסקת הגלקסיה השטוחה, ולכן רואים אותה כפס על פני השמיים. שחקו עם קו הרוחב, סיבוב השמיים וזיהום האור (סולם בורטל) וראו מתי וכמה נראה שביל החלב — ובמיוחד מרכז הגלקסיה הבוהק.',
     latLbl:'קו רוחב:', timeLbl:'סיבוב השמיים:', bortleLbl:'זיהום אור (סולם בורטל):',
+    timeLblS:'סיבוב:', bortleLblS:'זיהום אור:',   // phone dock: label + slider on one line
     latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה \u2066\u221224°N\u2069',-24],['לפלנד 68°',68]],
     timePresets:[['מרכז הגלקסיה במרום',266],['אנטי-מרכז במרום',86],['▶︎ סיבוב',null]],
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — מרכז עיר',9]],
@@ -215,6 +234,7 @@ const T_={
     title:'The Milky Way — why a band, and when to see it',
     sub:'We sit inside the flat disk of our galaxy, so we see it as a band across the sky. Play with latitude, the sky’s rotation and light pollution (the Bortle scale) to see when and how much of the Milky Way — especially the bright galactic centre — is visible.',
     latLbl:'Latitude:', timeLbl:'Sky rotation:', bortleLbl:'Light pollution (Bortle):',
+    timeLblS:'Rotation:', bortleLblS:'Light pollution:',   // phone dock: label + slider on one line
     latPresets:[['Israel 32°',32],['Equator 0°',0],['Atacama −24°',-24],['Lapland 68°',68]],
     timePresets:[['Galactic centre high',266],['Anticentre high',86],['▶︎ Rotate',null]],
     bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city core',9]],
@@ -223,6 +243,9 @@ const T_={
     roLimTpl:'Faintest naked-eye star: ~magnitude <b>{m}</b>',
     roGCUp:'Galactic centre is <b>above the horizon</b> — altitude {a}°',
     roGCDown:'Galactic centre is <b>below the horizon</b> (altitude {a}°)',
+    // phone readout: one line each
+    roGCUpS:'Galactic centre <b>up</b> — altitude {a}°', roGCDownS:'Galactic centre <b>below the horizon</b> ({a}°)',
+    roMWS:['Milky Way essentially invisible','Only the galactic core shows','Milky Way clearly visible','Milky Way spectacular — dust lanes'],
     roMW:['Milky Way essentially invisible','Only the galactic core shows','Milky Way clearly visible','Milky Way spectacular — structure & dust lanes'],
     exH:'The Milky Way — a band of light',
     exP1:'<span class="k">Why a band?</span> The solar system lies inside a flat disk of hundreds of billions of stars. Looking along the plane of the disk we see the combined light of countless distant stars — a milky band; looking out of the plane (toward the galactic poles) we see few stars and a dark sky.',
@@ -241,8 +264,9 @@ function applyLang(l){
   document.getElementById('ttl').textContent=t.title;
   document.getElementById('subttl').textContent=t.sub;
   document.getElementById('latLbl').firstChild.textContent=t.latLbl+' ';
-  document.getElementById('timeLbl').firstChild.textContent=t.timeLbl+' ';
-  document.getElementById('bortleLbl').firstChild.textContent=t.bortleLbl+' ';
+  const cpt=document.documentElement.classList.contains('compact');
+  document.getElementById('timeLbl').firstChild.textContent=(cpt?t.timeLblS:t.timeLbl)+' ';
+  document.getElementById('bortleLbl').firstChild.textContent=(cpt?t.bortleLblS:t.bortleLbl)+' ';
   document.getElementById('skyCap').innerHTML=t.skyCap;
   document.getElementById('whyCap').innerHTML=t.whyCap;
   document.getElementById('exH').textContent=t.exH;
@@ -439,15 +463,17 @@ function refresh(){
   const t=T_[lang];
   // "24° S" reordered to "S24°" under RTL; the whole token needs one isolate
   document.getElementById('latVal').textContent='\u2066'+Math.abs(lat)+'°'+(lat<0?' S':' N')+'\u2069';
-  document.getElementById('timeVal').textContent='\u2066'+(lst/15).toFixed(1)+'h\u2069 '+t.sidH;
+  document.getElementById('timeVal').textContent='\u2066'+(lst/15).toFixed(1)+'h\u2069'
+    +(document.documentElement.classList.contains('compact')?'':' '+t.sidH);
   document.getElementById('bortleVal').textContent=bortle;
   document.getElementById('roBortle').textContent='Bortle '+bortle+' — '+t.bnames[bortle];
   document.getElementById('roLim').innerHTML=t.roLimTpl.replace('{m}',LIM_MAG[bortle].toFixed(1));
   const gc=gal2eq(0,0), gh=eq2hor(gc.ra,gc.dec,lat,lst);
   // a bare minus lands to the RIGHT of its digits in RTL ("-46°" rendered "46°-")
-  document.getElementById('roGC').innerHTML=(gh.alt>0?t.roGCUp:t.roGCDown)
+  const cpt=document.documentElement.classList.contains('compact');
+  document.getElementById('roGC').innerHTML=(gh.alt>0?(cpt&&t.roGCUpS||t.roGCUp):(cpt&&t.roGCDownS||t.roGCDown))
     .replace('{a}°','\u2066'+(gh.alt<0?'\u2212':'')+Math.abs(gh.alt).toFixed(0)+'°\u2069');
-  const mw=t.roMW[ bortle<=2?3 : bortle<=4?2 : bortle<=6?1 : 0 ];
+  const mw=(cpt&&t.roMWS||t.roMW)[ bortle<=2?3 : bortle<=4?2 : bortle<=6?1 : 0 ];
   document.getElementById('roMW').textContent='🌌 '+mw;
 }
 

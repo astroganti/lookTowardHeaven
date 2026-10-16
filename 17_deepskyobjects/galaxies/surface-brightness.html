@@ -80,7 +80,29 @@
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  html.compact body .lthc-tab.lthc-on{ color:var(--btn-on-txt); }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-readout .panel > :not(.objName):not(.verdict){ display:none; }
+  /* one line each, whatever the galaxy, so the picture above never jumps */
+  html.compact .lthc-readout .objName, html.compact .lthc-readout .verdict{ margin:0; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.compact .lthc-readout .objName{ font-size:1.1rem; }
+  html.compact .lthc-readout .verdict{ font-size:1.02rem; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .ctrl{ margin:0 !important; }
+  html.compact .lthc-dock #objLbl{ display:none; }
+  html.compact .lthc-dock .objrow, html.compact .lthc-dock #sizePresets{ flex-wrap:nowrap; overflow-x:auto; gap:6px; scrollbar-width:none; }
+  html.compact .lthc-dock .objrow button, html.compact .lthc-dock #sizePresets button{ flex:0 0 auto; min-height:42px; white-space:nowrap; }
+  html.compact .lthc-dock .ctrls{ display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+  /* label and slider on one line */
+  html.compact .lthc-dock .ctrls .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; }
+  html.compact .lthc-dock .ctrls .ctrl label{ margin:0; font-size:1rem; white-space:nowrap; }
+  html.compact .lthc-dock .ctrls .ctrl input[type=range]{ display:block; flex:1 1 0; min-height:34px; }
+  html.compact .lthc-dock #sizePresets{ flex:1 1 100%; margin-top:2px; }
+  html.compact .lthc-dock #bortlePresets{ display:none; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -95,7 +117,7 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="ctrl" style="margin-bottom:.9rem;">
       <label id="objLbl"></label>
       <div class="objrow" id="objRow"></div>
@@ -116,11 +138,11 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="demoCanvas" width="580" height="440"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="demo" data-label-he="ההדגמה" data-label-en="Demo"><canvas id="demoCanvas" width="580" height="440"></canvas></div>
       <div class="cap" id="demoCap"></div>
     </div>
     <div class="sidecol">
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="objName" id="roName"></div>
         <div class="ro" id="roDist"></div>
         <div class="ro" id="roMag"></div>
@@ -139,7 +161,7 @@
 
   <div class="panel">
     <h2 id="chartH" style="font-size:clamp(1.2rem,3vw,1.5rem); margin-bottom:.4rem;"></h2>
-    <div class="cw"><canvas id="chartCanvas" width="1080" height="360"></canvas></div>
+    <div class="cw" data-c="stage" data-c-tab="chart" data-label-he="השוואה" data-label-en="Comparison"><canvas id="chartCanvas" width="1080" height="360"></canvas></div>
     <div class="cap" id="chartCap"></div>
   </div>
 
@@ -158,6 +180,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script src="m31-img.js"></script>
 <script>
 /* ===================== constants ===================== */
@@ -199,6 +222,7 @@ const T_={
     sub:'אנדרומדה בהירה ממגניטודה 3.4 — בהירה מרוב הכוכבים שאתם מכירים בשם. אז למה כמעט אף אחד לא ראה אותה? כי כל האור הזה מרוח על פני שטח ענק בשמיים. מה שקובע אם רואים גלקסיה זו לא הבהירות הכוללת אלא בהירות-השטח: כמה אור לכל יחידת שטח. גררו את הגודל וראו את האור מתפזר ונעלם.',
     objLbl:'בחרו גלקסיה:',
     sizeLbl:'גודל זוויתי מוצג:', bortleLbl:'זיהום אור (סולם בורטל):',
+    sizeLblS:'גודל:', bortleLblS:'זיהום אור:',   // phone dock: label + slider on one line
     sizePresets:[['גודל אמיתי',null],['רכזו לנקודה',0.03],['▶︎ הדגמה',-1]],
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — מרכז עיר',9]],
     demoCap:'<b>אותה כמות אור — פרוסה אחרת.</b> הכתם הוא הגלקסיה בגודלה הזוויתי הנוכחי; המעגל המקווקו הוא הירח (½°) לקנה מידה; מימין למטה — אותו סך-אור בדיוק כ<b>נקודה</b> (ככה נראה כוכב באותה מגניטודה). רכזו את האור → כוכב בוהק. פזרו אותו → נבלע ברקע. הגרעין הקטן שורד גם כשההילה נעלמת — וזה מה שבאמת רואים בטלסקופ.',
@@ -226,6 +250,7 @@ const T_={
     sub:'Andromeda shines at magnitude 3.4 — brighter than most stars you could name. So why has almost nobody seen it? Because all that light is smeared over a huge patch of sky. What decides whether you see a galaxy is not its total brightness but its surface brightness: how much light per unit area. Drag the size and watch the light spread out and vanish.',
     objLbl:'Choose a galaxy:',
     sizeLbl:'Displayed angular size:', bortleLbl:'Light pollution (Bortle):',
+    sizeLblS:'Size:', bortleLblS:'Light pollution:',   // phone dock: label + slider on one line
     sizePresets:[['Real size',null],['Concentrate to a point',0.03],['▶︎ Animate',-1]],
     bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city core',9]],
     demoCap:'<b>The same amount of light — spread differently.</b> The glow is the galaxy at its current angular size; the dashed circle is the Moon (½°) for scale; lower-right is that exact same total light as a <b>point</b> (how a star of the same magnitude looks). Concentrate the light → a brilliant star. Spread it out → it drowns in the background. The tiny core survives even when the halo is gone — and that is what you actually see in a telescope.',
@@ -302,7 +327,9 @@ function refitTall(id, aspect){
 }
 function fitAll(){
   ['demoCanvas','chartCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  if(window.innerWidth<620) refitTall('chartCanvas',0.62);
+  // compact (phone) mode too: a sideways phone is wider than 620 but its stage is nearly square
+  const cpt=document.documentElement.classList.contains('compact');
+  if(window.innerWidth<620 || cpt) refitTall('chartCanvas', cpt?0.85:0.62);   // the phone stage has room: spread the crowded labels
 }
 
 /* ===================== demo canvas ===================== */
@@ -442,7 +469,13 @@ function drawChart(){
   const cv=document.getElementById('chartCanvas'), c=cv.getContext('2d');
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
   const t=T_[lang];
-  const padT=34, padB=26, padX=Math.max(46, W*0.16);
+  const padT=34, padB=26;
+  // in English the "M31  3.4" labels sit OUTSIDE the axes: the side margin must hold the
+  // widest of them (16% of a phone-width canvas is ~55px and cut "LMC 0.9" to "IC 0.9")
+  let lblW=0;
+  if(lang!=='he'){ c.font='bold 15px sans-serif';
+    GAL.forEach(g=>{ lblW=Math.max(lblW, c.measureText(g.short+'  '+Math.max(g.mag,g.sb).toFixed(1)).width); }); }
+  const padX=Math.max(46, W*0.16, lblW ? lblW+18 : 0);
   const xL=padX, xR=W-padX, yTop=padT, yBot=H-padB;
   const magTop=0, magBot=9.2;         // left axis (bright top)
   const sbTop=11, sbBot=22.3;         // right axis (bright top)
@@ -597,8 +630,9 @@ function applyLang(l){
   document.getElementById('ttl').textContent=t.title;
   document.getElementById('subttl').textContent=t.sub;
   document.getElementById('objLbl').textContent=t.objLbl;
-  document.getElementById('sizeLbl').firstChild.textContent=t.sizeLbl+' ';
-  document.getElementById('bortleLbl').firstChild.textContent=t.bortleLbl+' ';
+  const cpt=document.documentElement.classList.contains('compact');
+  document.getElementById('sizeLbl').firstChild.textContent=(cpt?t.sizeLblS:t.sizeLbl)+' ';
+  document.getElementById('bortleLbl').firstChild.textContent=(cpt?t.bortleLblS:t.bortleLbl)+' ';
   document.getElementById('demoCap').innerHTML=t.demoCap;
   document.getElementById('chartH').textContent=t.chartH;
   document.getElementById('chartCap').innerHTML=t.chartCap;

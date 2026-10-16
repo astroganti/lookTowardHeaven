@@ -60,7 +60,26 @@
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  html.compact body .lthc-tab.lthc-on{ color:var(--btn-on-txt); }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-readout #roSeason, html.compact .lthc-readout #roLP{ display:none; }
+  /* one line each, whatever the wording, so the sky above never jumps */
+  html.compact .lthc-readout .verdict, html.compact .lthc-readout .ro{ margin:0; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.compact .lthc-readout .verdict{ font-size:1.1rem; }
+  html.compact .lthc-readout .ro{ font-size:1rem; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .ctrls{ display:flex; flex-direction:column; gap:4px; }
+  /* label and slider on one line */
+  html.compact .lthc-dock .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; }
+  html.compact .lthc-dock .ctrl label{ margin:0; font-size:1rem; white-space:nowrap; }
+  html.compact .lthc-dock .ctrl input[type=range]{ display:block; flex:1 1 0; min-width:0; min-height:34px; }
+  html.compact .lthc-dock #datePresets, html.compact .lthc-dock #bortlePresets, html.compact .lthc-dock #whenLbl{ display:none; }
+  html.compact .lthc-dock #whenPresets{ flex:1 1 100%; margin:0; flex-wrap:nowrap; }
+  html.compact .lthc-dock #whenPresets button{ flex:1 1 0; min-height:42px; white-space:nowrap; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -75,9 +94,9 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="ctrls">
-      <div class="ctrl">
+      <div class="ctrl" data-c="more">
         <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-55" max="70" step="1" value="32" oninput="onLat(this.value)">
         <div class="presets" id="latPresets"></div>
@@ -101,13 +120,13 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
-      <div class="cw"><canvas id="whyCanvas" width="540" height="360"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="why" data-label-he="מתי נראה?" data-label-en="When visible?"><canvas id="whyCanvas" width="540" height="360"></canvas></div>
       <div class="cap" id="whyCap"></div>
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="verdict" id="roVerdict"></div>
         <div class="ro" id="roAngle"></div>
         <div class="ro" id="roSeason"></div>
@@ -130,6 +149,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 /* ===================== constants & astronomy ===================== */
 const D2R=Math.PI/180, R2D=180/Math.PI, EPS=23.44*D2R;
@@ -216,6 +236,7 @@ const T_={
     title:'אור הזודיאק — קונוס לאורך המלקה',
     sub:'אור הזודיאק הוא אור שמש המתפזר מאבק בין-פלנטרי בתוך מישור מערכת השמש — ולכן הוא מופיע כקונוס חיוור לאורך המלקה, ולא לאורך שביל החלב. השוו את מקומו ובהירותו לשביל החלב (הבהיר בהרבה), וגלו מתי הוא נראה היטב.',
     latLbl:'קו רוחב:', dateLbl:'תאריך:', whenLbl:'שעת הצפייה:', bortleLbl:'זיהום אור (סולם בורטל):',
+    bortleLblS:'זיהום אור:', whenPresetsS:[['🌆 ערב',true],['🌅 בוקר',false]], roVNoNightS:'אין חשכה אסטרונומית',   // phone
     latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24°−',-24],['סקוטלנד 57°',57]],
     datePresets:[['שוויון אביב',79],['היפוך קיץ',172],['שוויון סתיו',265],['היפוך חורף',355]],
     whenPresets:[['🌆 ערב (אחרי שקיעה)',true],['🌅 בוקר (לפני זריחה)',false]],
@@ -240,6 +261,7 @@ const T_={
     title:'Zodiacal Light — a cone along the ecliptic',
     sub:'The zodiacal light is sunlight scattered by interplanetary dust lying in the plane of the solar system — so it appears as a faint cone along the ecliptic, not along the Milky Way. Compare its place and brightness with the (far brighter) Milky Way, and find when it shows well.',
     latLbl:'Latitude:', dateLbl:'Date:', whenLbl:'Time of viewing:', bortleLbl:'Light pollution (Bortle):',
+    bortleLblS:'Light pollution:', whenPresetsS:[['🌆 Evening',true],['🌅 Morning',false]], roVNoNightS:'no astronomical night',   // phone
     latPresets:[['Israel 32°',32],['Equator 0°',0],['Atacama −24°',-24],['Scotland 57°',57]],
     datePresets:[['Vernal eq',79],['Summer sol',172],['Autumn eq',265],['Winter sol',355]],
     whenPresets:[['🌆 Evening (after dusk)',true],['🌅 Morning (before dawn)',false]],
@@ -272,7 +294,8 @@ function applyLang(l){
   document.getElementById('latLbl').firstChild.textContent=t.latLbl+' ';
   document.getElementById('dateLbl').firstChild.textContent=t.dateLbl+' ';
   document.getElementById('whenLbl').textContent=t.whenLbl;
-  document.getElementById('bortleLbl').firstChild.textContent=t.bortleLbl+' ';
+  const cpt=document.documentElement.classList.contains('compact');
+  document.getElementById('bortleLbl').firstChild.textContent=(cpt?t.bortleLblS:t.bortleLbl)+' ';
   document.getElementById('skyCap').innerHTML=t.skyCap;
   document.getElementById('whyCap').innerHTML=t.whyCap;
   document.getElementById('exH').textContent=t.exH;
@@ -297,7 +320,9 @@ function buildPresets(){
       if(act&&act(val)) b.classList.add('active'); b.onclick=()=>fn(val); host.appendChild(b); }); };
   mk(document.getElementById('latPresets'), t.latPresets, v=>{ document.getElementById('latSlider').value=v; onLat(v); });
   mk(document.getElementById('datePresets'), t.datePresets, v=>{ document.getElementById('dateSlider').value=v; onDate(v); });
-  mk(document.getElementById('whenPresets'), t.whenPresets, v=>{ evening=v; refresh(); }, v=>v===evening);
+  // rebuilt on click — the highlight used to stay on the first choice
+  mk(document.getElementById('whenPresets'), document.documentElement.classList.contains('compact')?t.whenPresetsS:t.whenPresets,
+     v=>{ evening=v; buildPresets(); refresh(); }, v=>v===evening);
   mk(document.getElementById('bortlePresets'), t.bortlePresets, v=>{ document.getElementById('bortleSlider').value=v; onBortle(v); });
 }
 function onLat(v){ lat=+v; refresh(); }
@@ -575,7 +600,7 @@ function refresh(){
   document.getElementById('bortleVal').textContent=bortle;
   // verdict
   let v;
-  if(g.noNight) v=t.roVNoNight;   // Sun never reaches −18°: no true astronomical darkness
+  if(g.noNight) v=document.documentElement.classList.contains('compact')?t.roVNoNightS:t.roVNoNight;   // Sun never reaches −18°: no true astronomical darkness
   else if(!ca) v=t.roVNo;
   else if(bortle>=6) v=t.roVNeed;
   else if(ca.angle>=55) v=t.roVGood;
