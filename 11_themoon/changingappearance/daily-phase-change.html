@@ -82,6 +82,11 @@ footer a{color:var(--accent)}
   body{padding:.75rem}
   .skycol,.sidecol{width:100%; max-width:100%; min-width:0}
 }
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
 </style>
 </head>
 <body class="dark">
@@ -104,9 +109,11 @@ footer a{color:var(--accent)}
       <div class="skycol">
         <div class="cw"><canvas id="cvMoon" class="interactive-canvas" width="620" height="620"></canvas></div>
         <div class="ctl">
-          <button id="playBtn" onclick="togglePlay()"></button>
-          <button id="prevBtn"></button>
-          <button id="nextBtn"></button>
+          <span class="tx-ltr">
+            <button id="prevBtn"></button>
+            <button id="playBtn" onclick="togglePlay()"></button>
+            <button id="nextBtn"></button>
+          </span>
           <button id="ghostBtn" class="on" onclick="toggleGhost()"></button>
         </div>
         <div class="ctl">

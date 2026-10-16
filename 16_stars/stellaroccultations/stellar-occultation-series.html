@@ -61,6 +61,11 @@
     .ctrls { gap:.5rem; }
     button { font-size:18px; padding:.4rem .7rem; }
   }
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
 </style>
 </head>
 <body class="dark">
@@ -83,9 +88,11 @@
   <div class="cw"><canvas id="cvBand" width="940" height="390"></canvas></div>
 
   <div class="ctrls panel">
-    <button id="playBtn" onclick="togglePlay()"></button>
-    <button onclick="stepT(-1)">−1</button>
-    <button onclick="stepT(1)">+1</button>
+    <span class="tx-ltr">
+      <button onclick="stepT(-1)">−1</button>
+      <button id="playBtn" onclick="togglePlay()"></button>
+      <button onclick="stepT(1)">+1</button>
+    </span>
     <button id="todayBtn" onclick="goToday()"></button>
     <label id="spdLbl" for="spd"></label>
     <input type="range" id="spd" min="0" max="100" value="55">

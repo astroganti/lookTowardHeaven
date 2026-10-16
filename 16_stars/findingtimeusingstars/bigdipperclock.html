@@ -115,6 +115,10 @@ footer a:hover{text-decoration:underline;}
   .controls-section{width:100%;}
   .input-row{grid-template-columns:1fr;}
 }
+
+/* back · forward stay left → right in both languages (media-player order) */
+.button-group:has(#stepBackward){direction:ltr;}
+.button-group:has(#stepBackward) > *{unicode-bidi:plaintext;}
 </style>
 </head>
 <body class="dark">
@@ -189,8 +193,8 @@ footer a:hover{text-decoration:underline;}
           </div>
         </div>
         <div class="button-group">
-          <button id="stepBackward">← 30 דק׳ עם השעון</button>
-          <button id="stepForward">נגד השעון 30 דק׳ →</button>
+          <button id="stepBackward">30 דק׳ עם השעון ←</button>
+          <button id="stepForward">→ נגד השעון 30 דק׳</button>
         </div>
         <p class="tip" id="tip"><strong id="tipLbl">טיפ:</strong> גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.</p>
       </div>
@@ -624,7 +628,7 @@ he:{ dir:'rtl', lang:'he',
   h3anim:'הנפשה', play:'נגן', pause:'השהה', reset:'אפס',
   speed:'מהירות (זמן לסיבוב יממה מלא)', tick0:'2 דק׳', tick1:'1 דק׳', tick2:'30 שנ׳', tick3:'15 שנ׳',
   uMin:'דק׳', uSec:'שנ׳',
-  stepBack:'← 30 דק׳ עם השעון', stepFwd:'נגד השעון 30 דק׳ →',
+  stepBack:'30 דק׳ עם השעון ←', stepFwd:'→ נגד השעון 30 דק׳',
   tipLbl:'טיפ:', tip:'גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.',
   h3disp:'אפשרויות תצוגה', bd:'הצג את העגלה הגדולה', cas:'הצג את קאסיופיאה', below:'הצג כוכבים מתחת לאופק',
   legTitle:'מקרא', legBD:'העגלה הגדולה (הדובה הגדולה)', legCas:'קאסיופיאה', legPol:'פולאריס (כוכב הצפון)',

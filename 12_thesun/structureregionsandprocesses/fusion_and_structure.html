@@ -321,7 +321,11 @@
         body.dark-mode .legend-color {
             border-color: #e0e0e0;
         }
-    </style>
+    
+/* back · forward stay left → right in both languages (media-player order) */
+.panel-controls{direction:ltr;}
+.panel-controls > *{unicode-bidi:plaintext;}
+</style>
 </head>
 <body class="dark-mode">
     <div class="container">
@@ -377,9 +381,9 @@
                     </div>
                     <div class="description" id="fusionDesc"></div>
                     <div class="panel-controls">
-                        <button id="prevBtn">← הקודם</button>
+                        <button id="prevBtn">הקודם ←</button>
                         <button id="playBtn">▶ הפעל</button>
-                        <button id="nextBtn">הבא →</button>
+                        <button id="nextBtn">→ הבא</button>
                     </div>
                     <div class="energy-info">
                         <div class="energy-item">
@@ -430,8 +434,8 @@
             he: {
                 fusionTitle: 'תהליך ההיתוך | Fusion Process',
                 structureTitle: 'מבנה השמש | Solar Structure',
-                prevBtn: '← הקודם',
-                nextBtn: 'הבא →',
+                prevBtn: 'הקודם ←',
+                nextBtn: '→ הבא',
                 playBtn: '▶ הפעל',
                 pauseBtn: '⏸ עצור',
                 journeyBtn: '🔆 מסע הפוטון | Photon Journey',

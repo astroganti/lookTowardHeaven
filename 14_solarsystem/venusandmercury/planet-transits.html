@@ -73,6 +73,11 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
   .grid2{ flex-direction:column; }
   .skycol,.sidecol{ width:100%; max-width:100%; min-width:0; }
 }
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
 </style>
 </head>
 <body class="dark">
@@ -99,9 +104,11 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
 <section class="panel" id="sec1">
   <h2 id="s1Title"></h2>
   <div class="row">
-    <button id="prevBtn" onclick="stepTransit(-1)">‹</button>
-    <select id="trSel" onchange="selTransit(this.value)"></select>
-    <button id="nextBtn" onclick="stepTransit(1)">›</button>
+    <span class="tx-ltr">
+      <button id="prevBtn" onclick="stepTransit(-1)">‹</button>
+      <select id="trSel" onchange="selTransit(this.value)"></select>
+      <button id="nextBtn" onclick="stepTransit(1)">›</button>
+    </span>
     <button id="playBtn1" onclick="togglePlay1()">▶</button>
     <label id="spd1Lbl"></label>
     <input type="range" id="spd1" min="0" max="100" value="35">

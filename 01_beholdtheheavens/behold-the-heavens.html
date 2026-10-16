@@ -83,6 +83,11 @@
   #reelBar.dim{ opacity:0; pointer-events:none; }
   #reelBar button{ font-size:16px; padding:.4rem .7rem; }
   #recDot{ color:#ff5a5a; font-weight:700; font-size:15px; white-space:nowrap; }
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
 </style>
 </head>
 <body class="dark">
@@ -102,10 +107,12 @@
 
   <div class="panel">
     <div class="ctrlrow">
-      <button id="playBtn" onclick="togglePlay()"></button>
+      <span class="tx-ltr">
+        <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
+        <button id="playBtn" onclick="togglePlay()"></button>
+        <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)">⏭</button>
+      </span>
       <button id="restartBtn" class="ghostbtn" onclick="restart()"></button>
-      <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
-      <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)">⏭</button>
       <div class="grow">
         <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
       </div>

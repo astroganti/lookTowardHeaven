@@ -353,7 +353,11 @@
             margin-right: auto;
         }
         footer a { color: var(--accent); }
-    </style>
+    
+/* back · forward stay left → right in both languages (media-player order) */
+.nav-group{direction:ltr;}
+.nav-group > *{unicode-bidi:plaintext;}
+</style>
 </head>
 <body class="dark">
 
@@ -522,8 +526,8 @@ const T = {
     presetDay:  '▷ יום איטי',
     presetYr:   '▷▷ שנה ב־30 שנ׳',
     presetFast: '⚡ שנה לשנייה',
-    prevOneSun:    '◀ שמש אחת קודמת',
-    nextOneSun:    'שמש אחת הבאה ▶',
+    prevOneSun:    'שמש אחת קודמת ◀',
+    nextOneSun:    '▶ שמש אחת הבאה',
     oneSunLabel:   'ניווט — שמש אחת בשמיים',
     jumpNightfall: '🌑 קפוץ לפני חשכה',
     resetNow:  '⌖ חזרה לזמן נוכחי',

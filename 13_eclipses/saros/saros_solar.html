@@ -154,6 +154,11 @@ html.compact .lthc-dock input[type=range]{ width:auto; flex:1 1 80px; }
 html.compact .lthc-dock .swrap{ flex:1 1 150px; min-width:0; }
 html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
 
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
 </style>
 <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -221,9 +226,11 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
 
   <!-- Controls -->
   <div id="controls" data-c="dock">
-    <button class="btn step-btn sec" onclick="step(-1)">◀</button>
-    <button class="btn" id="playBtn" onclick="togglePlay()">▶ הפעל</button>
-    <button class="btn step-btn sec" onclick="step(1)">▶</button>
+    <span class="tx-ltr">
+      <button class="btn step-btn sec" onclick="step(-1)">◀</button>
+      <button class="btn" id="playBtn" onclick="togglePlay()">▶ הפעל</button>
+      <button class="btn step-btn sec" onclick="step(1)">▶</button>
+    </span>
     <button class="btn sec" id="resetBtn" onclick="resetSim()">↺</button>
     <div class="swrap">
       <span id="spd-lbl">מהירות:</span>

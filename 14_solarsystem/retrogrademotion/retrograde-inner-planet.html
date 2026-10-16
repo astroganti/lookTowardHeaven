@@ -117,6 +117,13 @@
     .ratetab td.desc { display:none; }   /* keep the three rates + verdict; drop helper text on narrow screens */
     #expl { padding:16px 16px; }
   }
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
+/* a phone: back · play · forward on one line, or the trio stacks and loses its order */
+@media (max-width:420px){ .tx-ltr{gap:6px;flex-wrap:nowrap;} .tx-ltr .ctrl-btn{padding-inline:11px;white-space:nowrap;} }
 </style>
 </head>
 <body class="dark">
@@ -172,9 +179,11 @@
   </div>
 
   <div id="controls">
-    <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
-    <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()"></button>
-    <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()"></button>
+    <span class="tx-ltr">
+      <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()"></button>
+      <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
+      <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()"></button>
+    </span>
     <button class="ctrl-btn sec" id="jumpBtn" onclick="jumpToRetro()"></button>
     <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()"></button>
     <div class="speed-wrap">
@@ -233,7 +242,7 @@ const T = {
     planetMerc:'☿ כוכב חמה', planetVenus:'♀ נוגה',   // shows CURRENT planet; click to switch
     switchTo:p=>`↔ ${p}`,
     play:'⏸ עצור', pause:'▶ הפעל',
-    stepBack:'◄◄ צעד', stepFwd:'צעד ►►',
+    stepBack:'צעד ◄◄', stepFwd:'►► צעד',
     jump:'⏩ אל הרטרוגרד הבא', reset:'↺ אתחול',
     speedLbl:'מהירות:',
     // status

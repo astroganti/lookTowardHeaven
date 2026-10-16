@@ -136,7 +136,14 @@
         @media (max-width: 660px) {
             #compare-row { grid-template-columns: 1fr; }
         }
-    </style>
+    
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
+/* a phone: back · play · forward on one line, or the trio stacks and loses its order */
+@media (max-width:420px){ .tx-ltr{gap:6px;flex-wrap:nowrap;} .tx-ltr .ctrl-btn{padding-inline:11px;white-space:nowrap;} }
+</style>
 </head>
 <body class="dark">
 <header>
@@ -170,9 +177,11 @@
     <canvas id="skyCanvas" width="1100" height="275"></canvas>
 
     <div id="controls">
-        <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
-        <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()">◄◄ צעד אחורה</button>
-        <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()">צעד קדימה ►►</button>
+        <span class="tx-ltr">
+          <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()">צעד ◄◄</button>
+          <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
+          <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()">►► צעד</button>
+        </span>
         <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
@@ -232,8 +241,8 @@ const T = {
         sec2_title:   'המסלול הנראה של מאדים על רקע הכוכבים',
         btn_pause:    '⏸ עצור',
         btn_play:     '▶ הפעל',
-        btn_stepback: '◄◄ צעד אחורה',
-        btn_stepfwd:  'צעד קדימה ►►',
+        btn_stepback: 'צעד ◄◄',
+        btn_stepfwd:  '►► צעד',
         btn_reset:    '↺ אתחול',
         speed_lbl:    'מהירות:',
         expl_title:   'כיצד נוצרת התנועה האחורית?',
@@ -277,8 +286,8 @@ const T = {
         sec2_title:   'Apparent path of Mars against background stars',
         btn_pause:    '⏸ Pause',
         btn_play:     '▶ Play',
-        btn_stepback: '◄◄ Step back',
-        btn_stepfwd:  'Step fwd ►►',
+        btn_stepback: '◄◄ Step',
+        btn_stepfwd:  'Step ►►',
         btn_reset:    '↺ Reset',
         speed_lbl:    'Speed:',
         expl_title:   'How does retrograde motion arise?',

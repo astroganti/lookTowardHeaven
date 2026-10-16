@@ -144,6 +144,11 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     html.compact body .lthc-stage{ flex-direction:column; }
     html.compact body .lthc-stage > *{ flex:0 0 auto; }
 }
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
 </style>
 <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -190,9 +195,11 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
 
     <!-- Controls -->
     <div id="controls" data-c="dock">
-        <button class="btn step-btn sec" id="prevBtn" onclick="stepSyzygy(-1)">◀</button>
-        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
-        <button class="btn step-btn sec" id="nextBtn" onclick="stepSyzygy(1)">▶</button>
+        <span class="tx-ltr">
+          <button class="btn step-btn sec" id="prevBtn" onclick="stepSyzygy(-1)">◀</button>
+          <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
+          <button class="btn step-btn sec" id="nextBtn" onclick="stepSyzygy(1)">▶</button>
+        </span>
         <button class="btn sec" id="nextEclBtn" onclick="nextEclipse()">⏭ הליקוי הבא</button>
         <button class="btn sec" id="resetBtn" data-c="more" onclick="resetSim()">↺ אתחול</button>
         <div class="swrap" id="spdWrap" data-c="more">
