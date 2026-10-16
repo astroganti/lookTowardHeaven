@@ -325,7 +325,18 @@
 /* back · forward stay left → right in both languages (media-player order) */
 .panel-controls{direction:ltr;}
 .panel-controls > *{unicode-bidi:plaintext;}
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ── */
+html.compact body.dark-mode { --bg:#1a1a1a; --text:#e0e0e0; --accent:#64B5F6; --btn-txt:#0b1220;
+  --sec-bg:#2a2a2a; --sec-bdr:#444; }
+html.compact body.light-mode { --bg:#f5f5f5; --text:#333; --accent:#1565c0; --btn-txt:#ffffff;
+  --sec-bg:#ffffff; --sec-bdr:#ddd; }
+html.compact .lthc-readout .step-indicator { flex:1 1 100%; min-width:0; padding:4px 8px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.compact .lthc-dock .panel-controls { flex:1 1 100%; min-width:0; flex-wrap:nowrap; gap:6px; }
+html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-space:nowrap; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark-mode">
     <div class="container">
@@ -335,13 +346,13 @@
         </div>
 
         <div class="controls">
-            <button id="languageBtn">🌐 English</button>
+            <button id="languageBtn" data-c="sys">🌐 English</button>
             <button id="modeBtn">☀️ תצוגת הדפסה</button>
         </div>
 
         <div class="panels">
             <!-- Panel 1: Fusion Process -->
-            <div class="panel">
+            <div class="panel" data-c-tab="fusion" data-label-he="ההיתוך" data-label-en="Fusion">
                 <h2 id="fusionTitle">תהליך ההיתוך | Fusion Process</h2>
                 <div class="panel-content">
                     <div class="legend" id="fusionLegend">
@@ -375,12 +386,12 @@
                             <span id="legendPhoton">Photon (γ)</span>
                         </div>
                     </div>
-                    <canvas id="fusionCanvas" width="400" height="400"></canvas>
-                    <div class="step-indicator">
+                    <canvas id="fusionCanvas" width="400" height="400" data-c="stage"></canvas>
+                    <div class="step-indicator" data-c="readout">
                         <span id="stepText">שלב 1 | Step 1</span>
                     </div>
                     <div class="description" id="fusionDesc"></div>
-                    <div class="panel-controls">
+                    <div class="panel-controls" data-c="dock">
                         <button id="prevBtn">הקודם ←</button>
                         <button id="playBtn">▶ הפעל</button>
                         <button id="nextBtn">→ הבא</button>
@@ -397,12 +408,12 @@
             </div>
 
             <!-- Panel 2: Solar Structure -->
-            <div class="panel">
+            <div class="panel" data-c-tab="structure" data-label-he="מבנה השמש" data-label-en="Structure">
                 <h2 id="structureTitle">מבנה השמש | Solar Structure</h2>
                 <div class="panel-content">
-                    <canvas id="structureCanvas" width="400" height="500"></canvas>
+                    <canvas id="structureCanvas" width="400" height="500" data-c="stage"></canvas>
                     <div class="description" id="structureDesc"></div>
-                    <div class="panel-controls">
+                    <div class="panel-controls" data-c="dock">
                         <button id="journeyBtn">🔆 מסע הפוטון | Photon Journey</button>
                     </div>
                     <div class="info-box" id="photonInfo"></div>
@@ -416,6 +427,7 @@
         </div>
     </div>
 
+    <script src="../../shared/compact.js?v=7"></script>
     <script>
         // Language and Theme Management
         const langBtn = document.getElementById('languageBtn');
@@ -503,8 +515,13 @@
             }
         };
 
+        // compact (phone) mode shows one language: "שלב 1 | Step 1: …" → "שלב 1: …",
+        // "🔆 מסע הפוטון | Photon Journey" → "🔆 מסע הפוטון"
+        const COMPACT_ONE_LANG = new Set(['step1', 'step2', 'step3', 'journeyBtn']);
         function getText(key) {
-            return texts[isHebrew ? 'he' : 'en'][key];
+            const v = texts[isHebrew ? 'he' : 'en'][key];
+            return document.documentElement.classList.contains('compact') && COMPACT_ONE_LANG.has(key)
+                ? v.replace(/ \| [^:]+/, '') : v;
         }
 
         langBtn.addEventListener('click', () => {
@@ -544,6 +561,14 @@
             document.getElementById('legendPositron').textContent = getText('legendPositron');
             document.getElementById('legendNeutrino').textContent = getText('legendNeutrino');
             document.getElementById('legendPhoton').textContent = getText('legendPhoton');
+            const jb = document.getElementById('journeyBtn');
+            if (jb) jb.textContent = getText('journeyBtn');
+            if (!isPlaying) playBtn.textContent = getText('playBtn');
+            prevBtn.textContent = getText('prevBtn');
+            nextBtn.textContent = getText('nextBtn');
+            // compact: the title bar carries one language
+            if (document.documentElement.classList.contains('compact'))
+                document.querySelector('h1').textContent = isHebrew ? 'תהליך ההיתוך בשמש' : "The Sun's fusion process";
         }
 
         // Fusion Process Animation
@@ -1136,7 +1161,7 @@
         fitCanvasDPR(fusionCanvas);
         fitCanvasDPR(structureCanvas);
         drawFusion(currentStep);
-        updateFusionDesc();
+        updateUI();          // the HTML defaults were English in places (legend) on the Hebrew page
         drawStructure();
         updatePhotonInfo();
         window.addEventListener('resize', () => {

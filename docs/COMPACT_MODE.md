@@ -134,3 +134,7 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   children's full min-content width: give the row `min-width:0` or it pushes past the dock (sky-rotation).
 - Long readout lines are measured sideways too — the side column is ~290px, narrower than a portrait
   phone; short compact strings (`xxxS`) have to fit there, not only at 360px.
+- A page with two language buttons (`.lang-btn` EN / עברית) tags their wrapper `data-c="sys"` and hides
+  the active one in compact, so the ⋯ sheet shows a single toggle (rainbow-geometry).
+- Pages whose strings are "עברית | English" pairs (fusion_and_structure) strip them to one language in
+  compact inside the page's `getText` — tabs, title bar and readout have no room for both.
