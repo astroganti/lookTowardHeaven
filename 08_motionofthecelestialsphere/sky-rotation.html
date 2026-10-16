@@ -263,17 +263,37 @@
         margin-right: auto;
     }
     footer a { color: var(--accent); }
+    .lat-presets { display: contents; }
+
+    /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+    html.compact .lthc-dock .controls { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 8px; }
+    html.compact .lthc-dock .speed-wrap { flex: 1 1 0; min-width: 0; padding: 4px 12px; }
+    html.compact .lthc-dock .speed-wrap label { display: none; }
+    html.compact .lthc-dock #speedSlider { display: block; flex: 1 1 0; width: auto; min-width: 0; min-height: 34px; }
+    html.compact .lthc-dock #speedDisplay { min-width: 0; white-space: nowrap; }
+    html.compact .lthc-dock .lat-bar { flex: 1 1 100%; min-width: 0; margin: 0; padding: 4px 10px; gap: 4px 10px; flex-wrap: wrap; }
+    html.compact .lthc-dock #latSlider { display: block; flex: 1 1 0; width: auto; min-width: 0; min-height: 34px; }
+    html.compact .lthc-dock #latValue { min-width: 0; }
+    html.compact .lthc-dock .lat-presets { display: flex; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto;
+        scrollbar-width: none; gap: 6px; }
+    html.compact .lthc-dock .lat-presets .preset-btn { flex: 0 0 auto; min-height: 42px; }
+    html.compact .lthc-readout .info-strip { flex: 1 1 100%; flex-direction: column; align-items: stretch;
+        gap: 0; padding: 3px 10px; border-radius: 8px; font-size: 1.02rem; line-height: 1.35; }
+    html.compact .lthc-readout .info-item { overflow: hidden; text-overflow: ellipsis; }
+    html.compact .lthc-more .panel-head span { display: flex; flex-direction: column; gap: 8px; }
+    html.compact .lthc-more .preset-btn { min-height: 44px; }
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
 <header>
     <h1 id="mainTitle"></h1>
     <p class="subtitle" id="mainSubtitle"></p>
-    <div class="controls">
+    <div class="controls" data-c="dock">
         <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
         <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
-        <button class="ctrl-btn" id="trailsBtn" onclick="toggleTrails()"></button>
+        <button class="ctrl-btn" id="trailsBtn" onclick="toggleTrails()" data-c="more"></button>
         <div class="speed-wrap">
             <label id="speedLabel" for="speedSlider"></label>
             <input type="range" id="speedSlider" min="0" max="100" value="33" oninput="onSpeed()">
@@ -283,42 +303,44 @@
     </div>
 </header>
 
-<div class="lat-bar">
+<div class="lat-bar" data-c="dock">
     <label id="latLabel" for="latSlider"></label>
     <input type="range" id="latSlider" min="-90" max="90" value="32" step="1" oninput="onLat()">
     <span id="latValue">32°</span>
+    <span class="lat-presets">
     <button class="preset-btn" id="pPole"  onclick="setLat(90)"></button>
     <button class="preset-btn active" id="pIsrael" onclick="setLat(32)"></button>
     <button class="preset-btn" id="pEquator" onclick="setLat(0)"></button>
     <button class="preset-btn" id="pSouth" onclick="setLat(-32)"></button>
+    </span>
 </div>
 
 <div id="wrap">
 
     <div class="panels">
-        <section class="panel">
+        <section class="panel" data-c-tab="sky" data-label-he="כיפת השמיים" data-label-en="The sky">
             <div class="panel-head">
                 <h2 id="skyTitle"></h2>
-                <span>
+                <span data-c="more">
                     <button class="preset-btn" id="orientBtn" onclick="toggleOrient()"></button>
                     <button class="preset-btn" id="panoBtn" onclick="togglePano()"></button>
                     <button class="preset-btn" id="horizonBtn" onclick="cycleHorizon()"></button>
                 </span>
             </div>
-            <div class="cw"><canvas id="skyCanvas" width="700" height="700"></canvas></div>
+            <div class="cw" data-c="stage"><canvas id="skyCanvas" width="700" height="700"></canvas></div>
             <div class="legend" id="skyLegend"></div>
         </section>
 
-        <section class="panel">
+        <section class="panel" data-c-tab="side" data-label-he="מהצד" data-label-en="From the side">
             <div class="panel-head">
                 <h2 id="sideTitle"></h2>
             </div>
-            <div class="cw"><canvas id="sideCanvas" width="700" height="560"></canvas></div>
+            <div class="cw" data-c="stage"><canvas id="sideCanvas" width="700" height="560"></canvas></div>
             <div class="legend" id="sideLegend"></div>
         </section>
     </div>
 
-    <div class="info-strip">
+    <div class="info-strip" data-c="readout">
         <span class="info-item" id="clockItem"></span>
         <span class="info-item" id="poleItem"></span>
         <span class="info-item" id="circItem"></span>
@@ -340,6 +362,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 
@@ -362,6 +385,7 @@ const T = {
     latLabel: 'קו רוחב:',
     pPole: 'הקוטב הצפוני 90°', pIsrael: 'ישראל 32°',
     pEquator: 'קו המשווה 0°',  pSouth: 'חצי הכדור הדרומי 32°−',
+    pPoleS: 'קוטב 90°', pEquatorS: 'משווה 0°', pSouthS: 'דרום \u206632°\u2212\u2069',
     skyTitle:  'מבט לשמיים — כל כיפת השמיים בבת אחת',
     sideTitle: 'הכדור השמיימי מהצד',
     orientEast:  '🧭 כיוון: מזרח למטה',
@@ -416,6 +440,7 @@ const T = {
     latLabel: 'Latitude:',
     pPole: 'North Pole 90°', pIsrael: 'Israel 32°',
     pEquator: 'Equator 0°',  pSouth: 'Southern hemisphere −32°',
+    pPoleS: 'Pole 90°', pEquatorS: 'Equator 0°', pSouthS: 'South −32°',
     skyTitle:  'All-sky view — the whole dome at once',
     sideTitle: 'The celestial sphere from the side',
     orientEast:  '🧭 Chart: east at bottom',
@@ -431,6 +456,10 @@ const T = {
     pole0: 'Both poles sit on the horizon',
     circN: d => `Circumpolar: stars with declination above ${d}°`,
     circS: d => `Circumpolar: stars with declination below \u2212${d}°`,
+    poleNS: a => `Polaris altitude: ${a}° (= latitude)`,
+    poleSS: a => `South pole altitude: ${a}°`,
+    circNS: d => `Circumpolar: declination above ${d}°`,
+    circSS: d => `Circumpolar: declination below \u2212${d}°`,
     circNone: 'At the equator no star is circumpolar',
     circAll: 'At the pole every visible star is circumpolar',
     north: 'North', south: 'South', east: 'East', west: 'West',
@@ -836,6 +865,20 @@ function drawSky() {
     ctx.globalAlpha = 1;
   }
 
+  /* Polaris label box (drawn last) — a constellation name that would land on it
+     goes under its anchor star instead (on a narrow phone canvas the Big Dipper's
+     name sat right on "Polaris") */
+  let polBox = null;
+  if (latDeg > 0 || full) {
+    const p = altAz(POLARIS[0], POLARIS[1], lst, lat);
+    const pt = (p.alt >= 0 || full) ? skyXY(p.alt, p.az, cx, cy, R) : null;
+    if (pt) {
+      ctx.font = '15px "Segoe UI", sans-serif';
+      const w = ctx.measureText(t.polaris).width;
+      polBox = { x0: pt.x - w / 2 - 4, x1: pt.x + w / 2 + 4, y0: pt.y + 6, y1: pt.y + 28 };
+    }
+  }
+
   /* Constellation stick figures */
   ctx.lineWidth = 1.3;
   for (const grp of Object.keys(CATALOG)) {
@@ -863,8 +906,11 @@ function drawSky() {
       ctx.font = '15px "Segoe UI", sans-serif';
       ctx.fillStyle = dark ? 'rgba(180,210,240,0.75)' : 'rgba(40,70,110,0.7)';
       ctx.globalAlpha = (a.alt >= 0 ? 1 : bAlpha) * panoFade(a.alt / D2R);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(t.conNames[grp], a.pt.x, a.pt.y - 8);
+      const w = ctx.measureText(t.conNames[grp]).width;
+      const hit = polBox && a.pt.x - w / 2 < polBox.x1 && a.pt.x + w / 2 > polBox.x0
+        && a.pt.y - 26 < polBox.y1 && a.pt.y - 8 > polBox.y0;
+      ctx.textAlign = 'center'; ctx.textBaseline = hit ? 'top' : 'bottom';
+      ctx.fillText(t.conNames[grp], a.pt.x, hit ? a.pt.y + 8 : a.pt.y - 8);
       ctx.globalAlpha = 1;
     }
   }
@@ -1072,10 +1118,16 @@ function drawSide() {
   ctx.fillText(t.south, cx - R - 8, cy);
 
   /* pole label */
+  /* side labels kept inside the canvas — on a narrow phone canvas the pole label
+     ran off the right edge */
+  const inX = (txt, x, align) => {
+    const w = ctx.measureText(txt).width;
+    return align === 'left' ? Math.min(x, W - 4 - w) : Math.max(x, 4 + w);
+  };
   ctx.fillStyle = COL.pole;
   ctx.textAlign = pp.x >= cx ? 'left' : 'right';
   ctx.textBaseline = pp.y <= cy ? 'bottom' : 'top';
-  ctx.fillText(t.poleLbl, pp.x + (pp.x >= cx ? 8 : -8), pp.y + (pp.y <= cy ? -6 : 6));
+  ctx.fillText(t.poleLbl, inX(t.poleLbl, pp.x + (pp.x >= cx ? 8 : -8), ctx.textAlign), pp.y + (pp.y <= cy ? -6 : 6));
 
   /* equator label — at the upper end of the equator line */
   const eqEnd = E.y <= 0 ? E : { x: -E.x, y: -E.y };
@@ -1083,7 +1135,7 @@ function drawSide() {
   ctx.fillStyle = dark ? 'rgba(120,220,170,0.95)' : 'rgba(20,140,90,0.95)';
   ctx.textAlign = ep.x >= cx ? 'left' : 'right';
   ctx.textBaseline = 'bottom';
-  ctx.fillText(t.equatorLbl, ep.x, ep.y);
+  ctx.fillText(t.equatorLbl, inX(t.equatorLbl, ep.x, ctx.textAlign), ep.y);
 }
 
 /* ════════════════════════════════════════════════
@@ -1096,19 +1148,21 @@ function fmtClock(h) {
 
 function updateInfo() {
   const t = T[currentLang];
+  /* compact (phone): shorter English readout lines where the string table has them */
+  const cS = k => document.documentElement.classList.contains('compact') && t[k + 'S'] ? t[k + 'S'] : t[k];
   document.getElementById('clockItem').textContent = t.clock(fmtClock(simHours));
 
   const a = Math.abs(latDeg);
   const poleEl = document.getElementById('poleItem');
-  if (latDeg > 0)      poleEl.textContent = t.poleN(latDeg);
-  else if (latDeg < 0) poleEl.textContent = t.poleS(a);
+  if (latDeg > 0)      poleEl.textContent = cS('poleN')(latDeg);
+  else if (latDeg < 0) poleEl.textContent = cS('poleS')(a);
   else                 poleEl.textContent = t.pole0;
 
   const circEl = document.getElementById('circItem');
   if (a === 0)        circEl.textContent = t.circNone;
   else if (a === 90)  circEl.textContent = t.circAll;
   // southern latitudes circle the SOUTH pole — starClass() marks dec < −(90−|φ|)
-  else                circEl.textContent = (latDeg > 0 ? t.circN : t.circS)(90 - a);
+  else                circEl.textContent = cS(latDeg > 0 ? 'circN' : 'circS')(90 - a);
 }
 
 /* ════════════════════════════════════════════════
@@ -1231,10 +1285,12 @@ function applyLang(lang) {
   document.getElementById('speedLabel').textContent = t.speedLabel;
   document.getElementById('latLabel').textContent   = t.latLabel;
 
-  document.getElementById('pPole').textContent    = t.pPole;
+  /* compact (phone): shorter preset names so the strip shows all four */
+  const cS = document.documentElement.classList.contains('compact') ? 'S' : '';
+  document.getElementById('pPole').textContent    = t['pPole' + cS];
   document.getElementById('pIsrael').textContent  = t.pIsrael;
-  document.getElementById('pEquator').textContent = t.pEquator;
-  document.getElementById('pSouth').textContent   = t.pSouth;
+  document.getElementById('pEquator').textContent = t['pEquator' + cS];
+  document.getElementById('pSouth').textContent   = t['pSouth' + cS];
 
   for (const k of ['c1', 'c2', 'c3', 'c4']) {
     document.getElementById(k + 't').textContent = t[k + 't'];

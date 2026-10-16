@@ -127,3 +127,10 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   `html.compact body.dark .lthc-tab.lthc-on{ color:#0b1220 }` (or the page's `--btn-on-txt`).
 - A row of choice cards built by script (gallery, presets, routes): one scrolling line, names only,
   and `scrollIntoView({block:'nearest', inline:'nearest'})` on the active one when it changes.
+- A play button that drives one slider (seasonal-asterisms: "play the year" → date, "play the night" →
+  time) can sit at the end of that slider's row as a bare ▶/⏸: the page script moves it there once
+  at init when compact (`slider.after(btn)`), which saves the separate button row.
+- A flex row whose items have scrolling children (a preset strip inside a `.lat-bar`) still reports the
+  children's full min-content width: give the row `min-width:0` or it pushes past the dock (sky-rotation).
+- Long readout lines are measured sideways too — the side column is ~290px, narrower than a portrait
+  phone; short compact strings (`xxxS`) have to fit there, not only at 360px.

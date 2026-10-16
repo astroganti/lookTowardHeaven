@@ -75,7 +75,23 @@
   .explain a{ color:var(--accent); }
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+  html.compact body.dark .lthc-tab.lthc-on{ color:var(--btn-on-txt); }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; background:none; border:0; padding:0; }
+  html.compact .lthc-dock .ctrls{ display:flex; flex-direction:column; gap:6px; }
+  html.compact .lthc-dock .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-width:0; }
+  html.compact .lthc-dock .ctrl label{ margin:0; white-space:nowrap; }
+  html.compact .lthc-dock .ctrl input[type=range]{ display:block; flex:1 1 0; width:auto; min-width:0; min-height:34px; }
+  html.compact .lthc-dock .btnrow{ order:-1; margin:0 !important; }
+  html.compact .lthc-dock .presets{ flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0; }
+  html.compact .lthc-dock .presets button{ flex:0 0 auto; min-height:42px; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:4px 10px; }
+  html.compact .lthc-readout #roDate, html.compact .lthc-readout #roSign, html.compact .lthc-readout #roGap{ display:none; }
+  html.compact .lthc-readout .verdict{ font-size:1.05rem; line-height:1.3; height:2.6em; overflow:hidden; margin:0; }
+  html.compact .lthc-readout #roReal{ font-size:1.02rem; margin:2px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -90,17 +106,17 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="ctrls">
       <div class="ctrl">
         <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="0" max="364" step="1" value="0" oninput="onDateSlider(this.value)">
         <div class="btnrow" style="margin-top:.45rem">
           <button id="playBtn" onclick="togglePlay()">▶ הפעל</button>
-          <button id="todayBtn" class="ghostbtn" onclick="goToday()">📅 היום</button>
+          <button id="todayBtn" class="ghostbtn" onclick="goToday()" data-c="more">📅 היום</button>
         </div>
       </div>
-      <div class="ctrl">
+      <div class="ctrl" data-c="more">
         <label id="speedLbl">מהירות: <span class="val" id="speedVal"></span></label>
         <input type="range" id="speedSlider" min="0" max="100" step="1" value="50" oninput="onSpeed(this.value)">
       </div>
@@ -113,12 +129,12 @@
   </div>
 
   <div class="grid2">
-    <div class="skycol">
-      <div class="cw"><canvas id="wheelCanvas" width="680" height="680"></canvas></div>
+    <div class="skycol" data-c-tab="wheel" data-label-he="גלגל המלקה" data-label-en="The wheel">
+      <div class="cw" data-c="stage"><canvas id="wheelCanvas" width="680" height="680"></canvas></div>
       <div class="cap" id="wheelCap"></div>
     </div>
     <div class="sidecol">
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="verdict" id="roVerdict"></div>
         <div class="ro" id="roDate"></div>
         <div class="ro" id="roReal"></div>
@@ -131,8 +147,8 @@
     </div>
   </div>
 
-  <div class="panel">
-    <div class="cw"><canvas id="stripCanvas" width="1120" height="250"></canvas></div>
+  <div class="panel" data-c-tab="strip" data-label-he="השנה כרצועה" data-label-en="The year">
+    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1120" height="250" data-c-strip></canvas></div>
     <div class="cap" id="stripCap"></div>
   </div>
 
@@ -158,6 +174,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 /* ================= data ================= */
@@ -194,6 +211,11 @@ const T = {
     dateLbl:'תאריך: ', play:'▶ הפעל', pause:'⏸ השהה', today:'📅 היום',
     speedLbl:'מהירות: ', speedFmt:v=>v.toFixed(0)+' ימים/שנ׳',
     epochLbl:'שנת הצפייה (נקיפה): ',
+    dateLblS:'', epochLblS:'שנת צפייה: ',
+    epochPresetsS:['130 לפנה״ס','היום','4500'],
+    roRealS:(nm,d0,d1,nd)=>`בפועל: <b>${nm}</b> · ${d0}–${d1} (<b>${nd} ימים</b>)`,
+    roRealOphS:(nm,d0,d1,nd)=>`בפועל: <span class="oph">${nm}</span> · ${d0}–${d1} (<b>${nd} ימים</b>)`,
+    verdictOphS:'☝️ השמש בנושא הנחש — הקבוצה ה־13, שאין לה מזל!',
     epochFmt:y=> y<0 ? Math.abs(y)+' לפנה״ס' : y.toString(),
     epochPresets:[ {y:-130, lbl:'קיבוע המזלות (~130 לפנה״ס)'}, {y:2026, lbl:'היום'}, {y:4500, lbl:'שנת 4500'} ],
     wheelCap:'<b>גלגל המלקה</b> (מבט מכדור הארץ): הטבעת החיצונית — 13 קבוצות הכוכבים האמיתיות בגבולות ה־IAU (רוחבים שונים!); הטבעת הפנימית — 12 המזלות האסטרולוגיים, 30° שווים כל אחד, צמודים לנקודת האביב ♈. גררו את השמש.',
@@ -239,6 +261,11 @@ const T = {
     dateLbl:'Date: ', play:'▶ Play', pause:'⏸ Pause', today:'📅 Today',
     speedLbl:'Speed: ', speedFmt:v=>v.toFixed(0)+' days/s',
     epochLbl:'Observation year (precession): ',
+    dateLblS:'', epochLblS:'Year: ',
+    epochPresetsS:['130 BCE','Today','4500'],
+    roRealS:(nm,d0,d1,nd)=>`Really: <b>${nm}</b> · ${d0}–${d1} (<b>${nd} days</b>)`,
+    roRealOphS:(nm,d0,d1,nd)=>`Really: <span class="oph">${nm}</span> · ${d0}–${d1} (<b>${nd} days</b>)`,
+    verdictOphS:'☝️ The Sun is in Ophiuchus — the 13th constellation, with no sign!',
     epochFmt:y=> y<0 ? Math.abs(y)+' BCE' : y.toString(),
     epochPresets:[ {y:-130, lbl:'Signs fixed (~130 BCE)'}, {y:2026, lbl:'Today'}, {y:4500, lbl:'Year 4500'} ],
     wheelCap:'<b>The ecliptic wheel</b> (view from Earth): outer ring — the 13 real IAU constellations (unequal widths!); inner ring — the 12 astrological signs, exactly 30° each, anchored to the vernal equinox ♈. Drag the Sun.',
@@ -265,6 +292,7 @@ const T = {
     dateFmt:(d,m)=>`${['January','February','March','April','May','June','July','August','September','October','November','December'][m]} ${d}`,
     dateShort:(d,m)=>`${m+1}/${d}`,
     solsticeLbls:['Mar 21','Jun 21','Sep 23','Dec 21'],
+    solsticeLblsS:['3/21','6/21','9/23','12/21'],            // narrow wheel: "Sep 23" is wider than the side margin
     exH:'What is going on here?',
     exH1:'13 constellations, not 12',
     exP1:'The ecliptic — the Sun\'s apparent yearly path against the stars — crosses the official boundaries of <span class="k">13 constellations</span> (IAU, 1930). They are far from equal: the Sun spends ~45 days in Virgo but only about a week in Scorpius. The Babylonian "zodiac wheel", by contrast, is a bookkeeping device: 12 equal 30° slices — convenient for arithmetic, far from the real sky.',
@@ -434,8 +462,15 @@ function drawWheel(){
   /* outer ring: 13 IAU constellations (shifted by precession) */
   let insideLane = 0;
   const laneR = narrow ? [RO1 + 0.28*(RO2-RO1), RO1 + 0.74*(RO2-RO1)] : [(RO1+RO2)/2];
-  const laneEnd = laneR.map(() => -1e9);                  // unwrapped angle (deg) already used per lane
-  let midU = null;                                        // unwrapped mid-angle tracker
+  /* narrow: boxes of the names already drawn — two names in different lanes can
+     still collide on screen near 45° (Gemini and Cancer ran together at 295px) */
+  const placed = [];
+  const clash = (x, y, w) => placed.some(r => Math.abs(r.x - x) < (r.w + w)/2 + 5 && Math.abs(r.y - y) < (r.glyph ? 15 : 17));
+  /* the sign glyphs count as placed too — long English names in the inner lane
+     ran over them */
+  if (narrow) for (let k = 0; k < 12; k++)
+    placed.push({ x: px((RI1+RI2)/2, k*30+15), y: py((RI1+RI2)/2, k*30+15), w: 8, glyph: true });
+  let ophMid = null;                                      // narrow: Ophiuchus found no room in the ring
   for (let i = 0; i < 13; i++){
     const l0 = norm360(CONSTS[i].lon + sh), l1 = norm360(CONSTS[(i+1)%13].lon + sh);
     const span = norm360(l1 - l0);
@@ -444,7 +479,6 @@ function drawWheel(){
         i===OPH ? acc2 : css('--sec-bdr'), i===OPH ? 2.5 : 1);
     if (cur) arc(RO1, RO2, l0, l0+span, null, acc, 3);
     const mid = norm360(l0 + span/2);
-    midU = midU === null ? mid : midU + norm360(mid - norm360(midU));
     const name = CONSTS[i][currentLang === 'he' ? 'he' : 'en'];
     ctx.font = (i===OPH ? 'bold ' : '') + '15px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -452,19 +486,19 @@ function drawWheel(){
     ctx.fillStyle = i===OPH ? acc2 : txt;
     if (narrow){
       /* two staggered lanes; skip a name rather than overlap (strip + table carry all names) */
-      let placed = false;
-      for (const l of [i%2, 1-(i%2)]){
-        const half = (w/2 + 7) / laneR[l] / D2R;
-        if (midU - half > laneEnd[l] && span*D2R*laneR[l] > w*0.45){
-          ctx.fillText(name, px(laneR[l],mid), py(laneR[l],mid));
-          laneEnd[l] = midU + half; placed = true; break;
+      let done = false;
+      const tries = currentLang === 'en' ? [name, CONSTS[i].abbr] : [name];
+      for (const nm of tries){
+        const wn = ctx.measureText(nm).width;
+        for (const l of [i%2, 1-(i%2)]){
+          const x = px(laneR[l],mid), y = py(laneR[l],mid);
+          if (!clash(x, y, wn) && span*D2R*laneR[l] > wn*0.45){
+            ctx.fillText(nm, x, y); placed.push({ x, y, w: wn }); done = true; break;
+          }
         }
+        if (done) break;
       }
-      if (!placed && i===OPH){                            // Ophiuchus always labelled: leader to centre
-        ctx.strokeStyle = acc2; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(px(RO1-2,mid), py(RO1-2,mid)); ctx.lineTo(px(0.20*R+11,mid), py(0.20*R+11,mid)); ctx.stroke();
-        ctx.fillText(name, px(0.14*R,mid), py(0.14*R,mid));
-      }
+      if (!done && i===OPH) ophMid = mid;
     } else {
       const rmid = laneR[0], arcPx = span*D2R*rmid;
       if (arcPx > w + 10){
@@ -477,6 +511,17 @@ function drawWheel(){
         ctx.fillText(name, px(rLbl,mid), py(rLbl,mid));
       }
     }
+  }
+  /* narrow: Ophiuchus is always labelled — below the wheel, left of the December
+     tick, with a leader from its segment (it used to sit at the centre, where the
+     Sun covered it for half the year) */
+  if (ophMid !== null){
+    const name = CONSTS[OPH][currentLang === 'he' ? 'he' : 'en'];
+    const ly = cy + R + 26, lx = cx - 26;
+    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = acc2; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px(RO2+1,ophMid), py(RO2+1,ophMid)); ctx.lineTo(lx - 6, ly - 9); ctx.stroke();
+    ctx.fillStyle = acc2; ctx.fillText(name, lx, ly);
   }
   /* inner ring: 12 equal signs, fixed to equinox */
   for (let i = 0; i < 12; i++){
@@ -501,7 +546,10 @@ function drawWheel(){
     ctx.strokeStyle = noteC; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(px(R+2,l), py(R+2,l)); ctx.lineTo(px(R+10,l), py(R+10,l)); ctx.stroke();
     ctx.font = '15px sans-serif'; ctx.fillStyle = noteC;
-    ctx.fillText(t.solsticeLbls[q], px(R+26,l), py(R+26,l) + (q===0 ? 11 : 0));
+    /* kept inside the canvas — "Sep 23" / "Mar 21" ran off the sides on a phone */
+    const sl = (narrow && t.solsticeLblsS || t.solsticeLbls)[q];
+    const hw = ctx.measureText(sl).width / 2 + 3;
+    ctx.fillText(sl, Math.min(lw - hw, Math.max(hw, px(R+26,l))), py(R+26,l) + (q===0 ? 11 : 0));
   }
   /* Sun ray + Sun */
   ctx.strokeStyle = acc2; ctx.lineWidth = 1.6; ctx.setLineDash([2,3]);
@@ -533,12 +581,14 @@ function drawStrip(){
 
   /* month grid + labels */
   ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  /* month names that don't all fit (phone width) → month numbers for every month */
+  const mShort = Math.max(...t.months.map(s => ctx.measureText(s).width)) + 4 > w * 28 / yearDays;
   for (let m = 0; m < 12; m++){
     const xs = dayX(monthStartDay(m));
     ctx.strokeStyle = css('--grid'); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(xs, bar1[0]-6); ctx.lineTo(xs, axisY); ctx.stroke();
     const xe = m<11 ? dayX(monthStartDay(m+1)) : x1;
-    if (xe - xs > 26){ ctx.fillStyle = noteC; ctx.fillText(t.months[m], (xs+xe)/2, axisY + 17); }
+    ctx.fillStyle = noteC; ctx.fillText(mShort ? String(m + 1) : t.months[m], (xs+xe)/2, axisY + 17);
   }
   /* row titles — always at the left edge (Jan–Jun side), away from the Nov–Dec leader labels */
   ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = txt;
@@ -647,8 +697,10 @@ function renderTable(){
 }
 
 /* ================= readout ================= */
+const isCompact = () => document.documentElement.classList.contains('compact');
 function updateReadout(){
   const t = T[currentLang];
+  const cpt = isCompact();
   const lam = sunLon(simDay);
   const ci = constAt(lam), si = signAt(lam);
   const cName = currentLang==='he' ? CONSTS[ci].he : CONSTS[ci].en;
@@ -661,8 +713,9 @@ function updateReadout(){
   if (seg){
     const f0 = dayToDate(seg.t0), f1 = dayToDate(seg.t1);
     const nd = Math.round(seg.t1 - seg.t0);
-    const fn = ci===OPH ? t.roRealOph : t.roReal;
-    byId('roReal').innerHTML = fn(cName, t.dateFmt(f0.d,f0.m), t.dateFmt(f1.d,f1.m), nd);
+    const fn = ci===OPH ? (cpt ? t.roRealOphS : t.roRealOph) : (cpt ? t.roRealS : t.roReal);
+    const df = cpt ? t.dateShort : t.dateFmt;      // compact: one line, short dates
+    byId('roReal').innerHTML = fn(cName, df(f0.d,f0.m), df(f1.d,f1.m), nd);
   }
   const sseg = segAt(signSegs, simDay);
   if (sseg){
@@ -673,7 +726,7 @@ function updateReadout(){
   byId('roGap').innerHTML = gap < 2 ? t.roGapAligned(t.epochFmt(epochYear)) : t.roGap(gap, t.epochFmt(epochYear));
 
   let v;
-  if (ci === OPH) v = t.verdictOph;
+  if (ci === OPH) v = cpt ? t.verdictOphS : t.verdictOph;
   else if (CONSTS[ci].sign === si) v = t.verdictMatch(cName);
   else v = t.verdictMismatch(sName, cName);
   byId('roVerdict').textContent = v;
@@ -742,12 +795,12 @@ function markEpochPreset(){
 function buildEpochPresets(){
   const t = T[currentLang], box = byId('epochPresets');
   box.innerHTML = '';
-  for (const p of t.epochPresets){
+  t.epochPresets.forEach((p, k) => {
     const b = document.createElement('button');
-    b.textContent = p.lbl; b.dataset.y = p.y;
+    b.textContent = isCompact() ? t.epochPresetsS[k] : p.lbl; b.dataset.y = p.y;
     b.onclick = () => { byId('epochSlider').value = p.y; onEpoch(p.y); };
     box.appendChild(b);
-  }
+  });
   markEpochPreset();
 }
 
@@ -768,9 +821,9 @@ function applyLang(lang){
   byId('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
   byId('playBtn').textContent = paused ? t.play : t.pause;
   byId('todayBtn').textContent = t.today;
-  byId('dateLbl').childNodes[0].textContent = t.dateLbl;
+  byId('dateLbl').childNodes[0].textContent = isCompact() ? t.dateLblS : t.dateLbl;
   byId('speedLbl').childNodes[0].textContent = t.speedLbl;
-  byId('epochLbl').childNodes[0].textContent = t.epochLbl;
+  byId('epochLbl').childNodes[0].textContent = isCompact() ? t.epochLblS : t.epochLbl;
   byId('speedVal').textContent = t.speedFmt(speedDPS);
   byId('epochVal').textContent = t.epochFmt(epochYear);
   byId('wheelCap').innerHTML = t.wheelCap;
