@@ -91,9 +91,10 @@ function signature() {
 
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 let failed = 0;
+const BASE_REF = process.env.BASE_REF || 'main';   // e.g. BASE_REF=HEAD: compare with the last commit instead
 const mainDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lth-main-'));
 let haveMain = true;
-try { execSync(`git archive main | tar -x -C "${mainDir}"`, { cwd: ROOT, stdio: 'pipe' }); } catch { haveMain = false; }
+try { execSync(`git archive ${BASE_REF} | tar -x -C "${mainDir}"`, { cwd: ROOT, stdio: 'pipe' }); } catch { haveMain = false; }
 
 for (const pg of pages) {
   const problems = [], infos = [];

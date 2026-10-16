@@ -143,9 +143,29 @@
 .tx-ltr > *{unicode-bidi:plaintext;}
 /* a phone: back · play · forward on one line, or the trio stacks and loses its order */
 @media (max-width:420px){ .tx-ltr{gap:6px;flex-wrap:nowrap;} .tx-ltr .ctrl-btn{padding-inline:11px;white-space:nowrap;} }
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ── */
+html.compact body{ --sec-bg:var(--card-bg); --sec-bdr:var(--card-bdr); }
+html.compact .lthc-readout #phase-banner{ flex:1 1 100%; margin:0; padding:3px 8px; }
+/* one line each, whatever the phase — a wrap would change the height and jolt the pictures */
+html.compact #phase-label{ font-size:1.12rem; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.compact #time-info{ font-size:1.02rem; line-height:1.3; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.compact #skyCanvas{ aspect-ratio:2.4/1; margin-bottom:0; }
+html.compact .lthc-dock #controls{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; gap:6px 10px; }
+html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120px; }
+@media (orientation:landscape) and (max-height:500px){
+    /* the square model above the wide sky strip, not beside it */
+    html.compact body .lthc-stage{ flex-direction:column; }
+    html.compact body .lthc-stage > *{ flex:0 0 auto; }
+    html.compact #skyCanvas{ aspect-ratio:4/1; }
+    html.compact #time-info{ font-size:.95rem; }
+    html.compact .lthc-dock .tx-ltr{ gap:4px; flex-wrap:nowrap; }
+    html.compact .lthc-dock .tx-ltr .ctrl-btn{ padding-inline:7px; white-space:nowrap; }
+}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <header>
     <h1 id="main-title">תנועה אחורית — מאדים</h1>
     <p class="subtitle" id="subtitle">כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור</p>
@@ -156,33 +176,33 @@
 
 <div id="wrap">
 
-    <div id="phase-banner">
+    <div id="phase-banner" data-c="readout">
         <div id="phase-label" class="pro">⟶ תנועה קדימה (פרוגרד)</div>
         <div id="time-info">זמן: 0.00 שנים</div>
     </div>
 
     <h2 class="sec-title" id="sec1-title">מודל הליוצנטרי מול גאוצנטרי — שני הסברים לאותה תנועה</h2>
     <div id="compare-row">
-        <div class="compare-panel">
+        <div class="compare-panel" data-c-tab="helio" data-label-he="השמש במרכז" data-label-en="Sun at centre">
             <div class="panel-lbl" id="panel-helio-lbl">מודל הליוצנטרי — השמש במרכז (קופרניקוס)</div>
-            <canvas id="orbitalCanvas" width="640" height="640"></canvas>
+            <canvas id="orbitalCanvas" width="640" height="640" data-c="stage"></canvas>
         </div>
-        <div class="compare-panel">
+        <div class="compare-panel" data-c-tab="geo" data-label-he="כדור הארץ במרכז" data-label-en="Earth at centre">
             <div class="panel-lbl" id="panel-geo-lbl">מודל גאוצנטרי — כדור הארץ במרכז עם דפרנט ואפיציקל (תלמי)</div>
-            <canvas id="geoCanvas" width="640" height="640"></canvas>
+            <canvas id="geoCanvas" width="640" height="640" data-c="stage"></canvas>
         </div>
     </div>
 
     <h2 class="sec-title" id="sec2-title">המסלול הנראה של מאדים על רקע הכוכבים</h2>
-    <canvas id="skyCanvas" width="1100" height="275"></canvas>
+    <canvas id="skyCanvas" width="1100" height="275" data-c="stage" data-c-strip></canvas>
 
-    <div id="controls">
+    <div id="controls" data-c="dock">
         <span class="tx-ltr">
           <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()">צעד ◄◄</button>
           <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
           <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()">►► צעד</button>
         </span>
-        <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
+        <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more">↺ אתחול</button>
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
             <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()">
@@ -223,6 +243,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 // ─── Translations ─────────────────────────────────────────────────────────────
 const T = {
@@ -234,6 +255,7 @@ const T = {
         lang_btn:     'English',
         phase_retro:  '⟵ תנועה אחורית (רטרוגרד)  —  האטה אוטומטית',
         phase_pro:    '⟶ תנועה קדימה (פרוגרד)',
+        phase_retro_short: '⟵ תנועה אחורית (רטרוגרד)',
         time_fmt:     (t, pct) => `זמן: ${t} שנים  |  מיקום במחזור: ${pct}%`,
         sec1_title:   'מודל הליוצנטרי מול גאוצנטרי — שני הסברים לאותה תנועה',
         panel_helio:  'מודל הליוצנטרי — השמש במרכז (קופרניקוס)',
@@ -279,6 +301,7 @@ const T = {
         lang_btn:     'עברית',
         phase_retro:  '⟵ Retrograde motion — auto-slowing',
         phase_pro:    '⟶ Prograde motion',
+        phase_retro_short: '⟵ Retrograde motion',
         time_fmt:     (t, pct) => `Time: ${t} yr  |  Cycle: ${pct}%`,
         sec1_title:   'Heliocentric vs. Geocentric — two explanations for the same motion',
         panel_helio:  'Heliocentric — Sun at center (Copernicus)',
@@ -373,6 +396,14 @@ function fitCanvasDPR(canvas) {
 }
 function resizeCanvases() {
     [oc, gc, sc].forEach(fitCanvasDPR);
+    // compact mode gives the sky strip a taller CSS aspect on a phone: take the
+    // bitmap height from the box it is shown in, or the strip is stretched
+    if (document.documentElement.classList.contains('compact') && sc.clientWidth) {
+        const dpr = window.devicePixelRatio || 1;
+        const lh = Math.round(+sc.dataset.lw * sc.clientHeight / sc.clientWidth);
+        sc.dataset.lh = lh; sc.height = lh * dpr;
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
 }
 window.addEventListener('resize', () => { resizeCanvases(); drawOrbital(); drawGeo(); drawSky(); });
 resizeCanvases();
@@ -541,16 +572,20 @@ function drawOrbital() {
     const g=octx.createRadialGradient(cx,cy,4*k,cx,cy,22*k);
     g.addColorStop(0, dk?'rgba(255,210,0,0.35)':'rgba(230,126,34,0.3)'); g.addColorStop(1,'rgba(0,0,0,0)');
     octx.beginPath(); octx.arc(cx,cy,22*k,0,Math.PI*2); octx.fillStyle=g; octx.fill();
-    octx.beginPath(); octx.arc(cx,cy,9*k,0,Math.PI*2); octx.fillStyle=sunC; octx.fill();
+    octx.beginPath(); octx.arc(cx,cy,Math.max(5,9*k),0,Math.PI*2); octx.fillStyle=sunC; octx.fill();
 
-    octx.beginPath(); octx.arc(ex,ey,7*k,0,Math.PI*2); octx.fillStyle=earthC; octx.fill();
-    octx.beginPath(); octx.arc(mx,my,6*k,0,Math.PI*2); octx.fillStyle=marsC; octx.fill();
+    octx.beginPath(); octx.arc(ex,ey,Math.max(4,7*k),0,Math.PI*2); octx.fillStyle=earthC; octx.fill();
+    octx.beginPath(); octx.arc(mx,my,Math.max(4,6*k),0,Math.PI*2); octx.fillStyle=marsC; octx.fill();
 
     octx.font=`bold 17px 'Segoe UI', sans-serif`;
-    octx.fillStyle=sunC; octx.textAlign='center'; octx.fillText(L.c_sun, cx, cy+26*k);
+    octx.fillStyle=sunC; octx.textAlign='center'; octx.fillText(L.c_sun, cx, cy+Math.max(22,26*k));   // floors: a phone-size canvas
     function lbl(text,px,py,c) {
-        octx.fillStyle=c; octx.textAlign=px>cx?'left':'right';
-        octx.fillText(text, px+(px>cx?16*k:-16*k), py+(py>cy?16*k:-10*k));
+        // outside the dot, away from the Sun — unless that runs off the canvas edge
+        let right = px > cx;
+        const w = octx.measureText(text).width + 16*k + 4;
+        if (right && px + w > W) right = false; else if (!right && px - w < 0) right = true;
+        octx.fillStyle=c; octx.textAlign=right?'left':'right';
+        octx.fillText(text, px+(right?16*k:-16*k), py+(py>cy?16*k:-10*k));
     }
     lbl(L.c_earth, ex, ey, earthC);
     lbl(L.c_mars,  mx, my, marsC);
@@ -638,18 +673,21 @@ function drawGeo() {
     const eg = gctx.createRadialGradient(cx,cy,3*k,cx,cy,16*k);
     eg.addColorStop(0, dk?'rgba(80,200,255,0.3)':'rgba(40,130,200,0.25)'); eg.addColorStop(1,'rgba(0,0,0,0)');
     gctx.beginPath(); gctx.arc(cx,cy,16*k,0,Math.PI*2); gctx.fillStyle=eg; gctx.fill();
-    gctx.beginPath(); gctx.arc(cx, cy, 9*k, 0, Math.PI*2); gctx.fillStyle=earthC; gctx.fill();
+    gctx.beginPath(); gctx.arc(cx, cy, Math.max(5,9*k), 0, Math.PI*2); gctx.fillStyle=earthC; gctx.fill();
 
     gctx.beginPath(); gctx.arc(epicX, epicY, 3.5*k, 0, Math.PI*2);
     gctx.fillStyle=dk?'rgba(160,195,255,0.7)':'rgba(75,115,185,0.65)'; gctx.fill();
 
-    gctx.beginPath(); gctx.arc(marsX, marsY, 6.5*k, 0, Math.PI*2); gctx.fillStyle=marsC; gctx.fill();
+    gctx.beginPath(); gctx.arc(marsX, marsY, Math.max(4,6.5*k), 0, Math.PI*2); gctx.fillStyle=marsC; gctx.fill();
 
     gctx.font=`bold 15px 'Segoe UI', sans-serif`;
-    gctx.fillStyle=lblC; gctx.textAlign='center'; gctx.fillText(L.c_earth, cx, cy+24*k);
+    gctx.fillStyle=lblC; gctx.textAlign='center'; gctx.fillText(L.c_earth, cx, cy+Math.max(22,24*k));
     gctx.fillStyle=marsC;
-    gctx.textAlign = marsX>cx ? 'left' : 'right';
-    gctx.fillText(L.c_mars, marsX+(marsX>cx?14*k:-14*k), marsY+(marsY>cy?16*k:-10*k));
+    let mRight = marsX > cx;
+    const mw = gctx.measureText(L.c_mars).width + 14*k + 4;
+    if (mRight && marsX + mw > W) mRight = false; else if (!mRight && marsX - mw < 0) mRight = true;
+    gctx.textAlign = mRight ? 'left' : 'right';
+    gctx.fillText(L.c_mars, marsX+(mRight?14*k:-14*k), marsY+(marsY>cy?16*k:-10*k));
 
     phasePill(gctx, W, H, dk);
 }
@@ -715,21 +753,22 @@ function drawSky() {
 
     const lp = trail[trail.length-1];
     const marsX=lonToX(latest), marsY=lonToY(lp.yNorm??0);
-    sctx.beginPath(); sctx.arc(marsX,marsY,8*k,0,Math.PI*2); sctx.fillStyle=marsC; sctx.fill();
+    sctx.beginPath(); sctx.arc(marsX,marsY,Math.max(5,8*k),0,Math.PI*2); sctx.fillStyle=marsC; sctx.fill();
 
     if (trail.length>40) {
         const prev=trail[Math.max(0,trail.length-40)];
         const dx=marsX-lonToX(prev.lon), dy=marsY-lonToY(prev.yNorm??0);
         const dl=Math.hypot(dx,dy);
         if (dl>0.5) {
-            const ux=dx/dl, uy=dy/dl, ax=marsX+ux*28*k, ay=marsY+uy*28*k;
+            const ka=Math.max(k,0.6);   // arrow stays visible on a narrow strip
+            const ux=dx/dl, uy=dy/dl, ax=marsX+ux*28*ka, ay=marsY+uy*28*ka;
             const arrC=isRetro?(dk?'#ff5555':'#c0392b'):(dk?'#4fc3f7':'#2980b9');
             sctx.beginPath(); sctx.moveTo(marsX,marsY); sctx.lineTo(ax,ay);
             sctx.strokeStyle=arrC; sctx.lineWidth=2.5; sctx.stroke();
             const px=-uy, py=ux;
             sctx.beginPath(); sctx.moveTo(ax,ay);
-            sctx.lineTo(ax-ux*9*k+px*6*k, ay-uy*9*k+py*6*k);
-            sctx.lineTo(ax-ux*9*k-px*6*k, ay-uy*9*k-py*6*k);
+            sctx.lineTo(ax-ux*9*ka+px*6*ka, ay-uy*9*ka+py*6*ka);
+            sctx.lineTo(ax-ux*9*ka-px*6*ka, ay-uy*9*ka-py*6*ka);
             sctx.closePath(); sctx.fillStyle=arrC; sctx.fill();
         }
     }
@@ -737,7 +776,7 @@ function drawSky() {
     /* Mars rides up and down with yNorm, so pin its label inside the canvas. */
     sctx.fillStyle=marsC; sctx.font='bold 15px sans-serif';
     sctx.textAlign='center';
-    sctx.fillText(L.c_mars, marsX, Math.min(marsY+22*k, H-8));
+    sctx.fillText(L.c_mars, marsX, Math.min(marsY+Math.max(22*k, 20), H-8));
 
     if (isRetro) {
         sctx.fillStyle=dk?'rgba(255,100,100,0.92)':'rgba(155,15,15,0.88)';
@@ -778,7 +817,8 @@ function updatePhaseUI() {
     const lbl  = document.getElementById('phase-label');
     const info = document.getElementById('time-info');
     if (isRetro) {
-        lbl.textContent = L.phase_retro;
+        // the phone banner has one line: the slow-down note does not fit there
+        lbl.textContent = document.documentElement.classList.contains('compact') ? L.phase_retro_short : L.phase_retro;
         lbl.className   = 'retro';
     } else {
         lbl.textContent = L.phase_pro;

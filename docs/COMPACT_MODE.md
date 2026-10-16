@@ -74,6 +74,8 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
    360×780, 390×750: no scrolling, nothing outside the viewport, no clipped rows, every
    stage canvas visible and undistorted, touch targets ≥ 40px, sheets open, language and
    theme switch, no console errors, and the **full layout geometry identical to `main`**.
+   The full-layout baseline is `main`; `BASE_REF=<commit>` compares with another commit instead
+   (e.g. the one before the current batch, once `main` lags behind deliberate page changes).
 
 ## Requirements on the page
 - A `resize` listener that re-fits every canvas with the adaptive `fitCanvasDPR` and redraws
@@ -112,3 +114,11 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   strip gains no height; saros_solar's map shrank to 91px wide chasing it).
 - Custom-styled sliders (`-webkit-appearance:none` with a thin track) need the shell's
   `min-height` reset or they render as a thick slab.
+- A two-column control row (`#controls`) with a header button tagged `dock` next to it: the header
+  button lands outside the row and can never share a line with it — `#controls{display:contents}`
+  in compact flattens both into the dock (retrograde-inner-planet's planet switch + "next retrograde").
+- Back · play · forward that live in different blocks (bigdipperclock): make the step group
+  `display:contents` and set `order` per direction (`html[dir=rtl].compact …` reverses back/forward).
+- A readout line whose text length changes (dates, phase names, distances crossing 100) must not
+  wrap into a second line on some values only — the height change jolts the stage. Give each item
+  its own line, `nowrap`, or a fixed `height` in `em` (mars-earth-distance, the retrograde pages).

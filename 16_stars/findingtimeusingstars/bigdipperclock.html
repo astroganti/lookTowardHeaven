@@ -119,7 +119,26 @@ footer a:hover{text-decoration:underline;}
 /* back · forward stay left → right in both languages (media-player order) */
 .button-group:has(#stepBackward){direction:ltr;}
 .button-group:has(#stepBackward) > *{unicode-bidi:plaintext;}
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ── */
+html.compact body{ --sec-bg:var(--panel); --sec-bdr:var(--panel-bdr); }
+html.compact .lthc-stage #skyCanvas{ border-radius:8px; }
+html.compact .lthc-readout .info-display{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; }
+html.compact .lthc-readout .info-row{ justify-content:center; }
+/* date + time side by side, no captions (the inputs say what they are) */
+html.compact .lthc-dock .input-row{ order:0; flex:1 1 100%; grid-template-columns:1fr 1fr; gap:8px; margin:0 !important; }
+html.compact .lthc-dock .input-row label{ display:none; }
+html.compact .lthc-dock .input-row{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+html.compact .lthc-dock .input-row input{ min-height:44px; padding:6px 8px; min-width:0; }
+/* back · play · forward on one row, left to right in both languages */
+html.compact .lthc-dock .button-group:has(#stepBackward){ display:contents; }
+html.compact .lthc-dock #playPauseButton, html.compact .lthc-dock #stepBackward, html.compact .lthc-dock #stepForward{ flex:1 1 0; min-width:0; padding-inline:6px; white-space:nowrap; }
+html.compact .lthc-dock #stepBackward{ order:1; } html.compact .lthc-dock #playPauseButton{ order:2; } html.compact .lthc-dock #stepForward{ order:3; }
+html[dir=rtl].compact .lthc-dock #stepBackward{ order:3; } html[dir=rtl].compact .lthc-dock #stepForward{ order:1; }
+html.compact .lthc-more .control-group{ margin:0; padding:0; border:0; }
+html.compact .lthc-more .slider-container{ margin:0; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="container">
@@ -135,13 +154,13 @@ footer a:hover{text-decoration:underline;}
 
   <div class="main-content">
     <div class="canvas-section">
-      <div class="cw"><canvas id="skyCanvas" width="800" height="800"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="800" height="800"></canvas></div>
     </div>
 
     <div class="controls-section">
       <div class="control-group">
         <h3 id="h3time">תאריך ושעה</h3>
-        <div class="input-row">
+        <div class="input-row" data-c="dock">
           <div>
             <label for="dateInput" id="lblDate">תאריך</label>
             <input type="date" id="dateInput">
@@ -152,7 +171,7 @@ footer a:hover{text-decoration:underline;}
           </div>
         </div>
         <p id="tzNote" style="font-size:1.05rem;opacity:.75;margin:6px 2px 0;line-height:1.4;"></p>
-        <div class="info-display">
+        <div class="info-display" data-c="readout">
           <div class="info-row">
             <span class="info-label" id="lblLst">זמן כוכבי מקומי:</span>
             <span class="info-value" id="lstDisplay">00:00:00</span>
@@ -160,7 +179,7 @@ footer a:hover{text-decoration:underline;}
         </div>
       </div>
 
-      <div class="control-group">
+      <div class="control-group" data-c="more">
         <h3 id="h3loc">מיקום הצופה</h3>
         <div style="margin-bottom:10px;">
           <label for="locationInput" id="lblCoord">קואורדינטות (קו רוחב, קו אורך)</label>
@@ -178,10 +197,10 @@ footer a:hover{text-decoration:underline;}
       <div class="control-group">
         <h3 id="h3anim">הנפשה</h3>
         <div class="button-group" style="margin-bottom:15px;">
-          <button id="playPauseButton" class="button-primary">נגן</button>
-          <button id="resetButton">אפס</button>
+          <button id="playPauseButton" class="button-primary" data-c="dock">נגן</button>
+          <button id="resetButton" data-c="more">אפס</button>
         </div>
-        <div class="slider-container">
+        <div class="slider-container" data-c="more">
           <div class="slider-header">
             <label for="speedSlider" id="lblSpeed">מהירות (זמן לסיבוב יממה מלא)</label>
             <span class="speed-value" id="speedDisplay">2880x</span>
@@ -192,14 +211,14 @@ footer a:hover{text-decoration:underline;}
             <span id="tick2">30 שנ׳</span><span id="tick3">15 שנ׳</span>
           </div>
         </div>
-        <div class="button-group">
+        <div class="button-group" data-c="dock">
           <button id="stepBackward">30 דק׳ עם השעון ←</button>
           <button id="stepForward">→ נגד השעון 30 דק׳</button>
         </div>
         <p class="tip" id="tip"><strong id="tipLbl">טיפ:</strong> גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.</p>
       </div>
 
-      <div class="control-group">
+      <div class="control-group" data-c="more">
         <h3 id="h3disp">אפשרויות תצוגה</h3>
         <div class="checkbox-group">
           <div class="checkbox-item">
@@ -239,6 +258,7 @@ footer a:hover{text-decoration:underline;}
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 /* ===== inline data (was data/stars.json + constellations.json) ===== */
 const STARS = [
@@ -359,7 +379,9 @@ function drawHorizon(poleAlt,poleAz){
   ctx.textAlign='center'; ctx.textBaseline='top'; ctx.direction='ltr';
   [['dirNW',315],['dirN',0],['dirNE',45]].forEach(([k,az])=>{
     const p=skyToCanvas(0,az,poleAlt,poleAz);
-    ctx.fillText(L[k], p.x, horizonY+10);
+    // held inside the canvas: on a phone-width canvas NE/NW fall on the very edge
+    const hw=ctx.measureText(L[k]).width/2+4;
+    ctx.fillText(L[k], Math.min(Math.max(p.x, hw), w-hw), horizonY+10);
   });
   ctx.textBaseline='bottom'; ctx.font='bold '+fpx(15)+'px sans-serif';
   ctx.textAlign='left';   ctx.fillText(L.faceW, 10,    22);
@@ -629,6 +651,7 @@ he:{ dir:'rtl', lang:'he',
   speed:'מהירות (זמן לסיבוב יממה מלא)', tick0:'2 דק׳', tick1:'1 דק׳', tick2:'30 שנ׳', tick3:'15 שנ׳',
   uMin:'דק׳', uSec:'שנ׳',
   stepBack:'30 דק׳ עם השעון ←', stepFwd:'→ נגד השעון 30 דק׳',
+  stepBackS:'30 דק׳ ◄', stepFwdS:'► 30 דק׳',   // phone: one row with play
   tipLbl:'טיפ:', tip:'גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.',
   h3disp:'אפשרויות תצוגה', bd:'הצג את העגלה הגדולה', cas:'הצג את קאסיופיאה', below:'הצג כוכבים מתחת לאופק',
   legTitle:'מקרא', legBD:'העגלה הגדולה (הדובה הגדולה)', legCas:'קאסיופיאה', legPol:'פולאריס (כוכב הצפון)',
@@ -655,6 +678,7 @@ en:{ dir:'ltr', lang:'en',
   speed:'Speed (full day rotation time)', tick0:'2 min', tick1:'1 min', tick2:'30 sec', tick3:'15 sec',
   uMin:'min', uSec:'sec',
   stepBack:'← 30m CW', stepFwd:'30m CCW →',
+  stepBackS:'◄ 30 min', stepFwdS:'30 min ►',
   tipLbl:'Tip:', tip:'Drag on the canvas to rotate the stars and match your night-sky view.',
   h3disp:'Display Options', bd:'Show Big Dipper', cas:'Show Cassiopeia', below:'Show stars below horizon',
   legTitle:'Legend', legBD:'Big Dipper (Ursa Major)', legCas:'Cassiopeia', legPol:'Polaris (North Star)',
@@ -686,7 +710,8 @@ function applyLang(lang){
   onSpeedChange();
   byId('tick0').textContent=L.tick0; byId('tick1').textContent=L.tick1;
   byId('tick2').textContent=L.tick2; byId('tick3').textContent=L.tick3;
-  byId('stepBackward').textContent=L.stepBack; byId('stepForward').textContent=L.stepFwd;
+  const cpt=document.documentElement.classList.contains('compact');
+  byId('stepBackward').textContent=cpt?L.stepBackS:L.stepBack; byId('stepForward').textContent=cpt?L.stepFwdS:L.stepFwd;
   byId('tipLbl').textContent=L.tipLbl;
   byId('tip').innerHTML='<strong id="tipLbl">'+L.tipLbl+'</strong> '+L.tip;
   byId('h3disp').textContent=L.h3disp; byId('lblBD').textContent=L.bd;

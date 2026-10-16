@@ -124,15 +124,51 @@
 .tx-ltr > *{unicode-bidi:plaintext;}
 /* a phone: back · play · forward on one line, or the trio stacks and loses its order */
 @media (max-width:420px){ .tx-ltr{gap:6px;flex-wrap:nowrap;} .tx-ltr .ctrl-btn{padding-inline:11px;white-space:nowrap;} }
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ── */
+.c-pname{ display:none; }
+html.compact body{ --sec-bg:var(--card-bg); --sec-bdr:var(--card-bdr); }
+html.compact .lthc-readout .status{ flex:1 1 100%; flex-direction:column; gap:0; margin:0; }
+html.compact .lthc-readout .status-card{ flex:0 0 auto; border:0; background:none; padding:0; }
+html.compact .lthc-readout .status-card .lbl,
+html.compact .lthc-readout #sunRelVal,
+html.compact .lthc-readout .status-card .sub:has(#eventTag){ display:none; }
+/* planet · direction on one line, elongation on (at most) two — fixed heights, so
+   the pictures above never jump when the text changes */
+html.compact .lthc-readout .status-card:has(#starRelVal){ order:-1; display:flex; justify-content:center; align-items:baseline; gap:.4rem; white-space:nowrap; }
+html.compact .c-pname{ display:inline; font-size:1.12rem; font-weight:bold; color:var(--heading); }
+html.compact .lthc-readout #starRelVal{ font-size:1.12rem; line-height:1.35; }
+html.compact .lthc-readout #sunRelSub{ font-size:1rem; line-height:1.3; margin:0; height:1.3em;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+html[lang=en].compact .lthc-readout #sunRelSub{ height:2.6em; }   /* the English line takes two */
+html.compact #tlCanvas{ aspect-ratio:3/1; }
+/* the row's own box goes, so the planet switch (from the header) can share a row with "next retrograde" */
+html.compact .lthc-dock #controls{ display:contents; }
+html.compact .lthc-dock .tx-ltr{ order:1; flex:1 1 100%; }
+html.compact .lthc-dock #planetBtn{ order:2; padding-inline:12px; }
+html.compact .lthc-dock #jumpBtn{ order:3; padding-inline:12px; }
+html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%; max-width:240px; }
+@media (orientation:landscape) and (max-height:500px){
+  /* the main picture above the timeline strip, not beside it */
+  html.compact body .lthc-stage{ flex-direction:column; }
+  html.compact body .lthc-stage > *{ flex:0 0 auto; }
+  html.compact #tlCanvas{ aspect-ratio:4/1; }
+  html.compact .lthc-dock .tx-ltr{ gap:4px; flex-wrap:nowrap; }
+  html.compact .lthc-dock .tx-ltr .ctrl-btn{ padding-inline:7px; }
+  html.compact .lthc-dock .ctrl-btn{ padding-inline:10px; }
+  html.compact .c-pname, html.compact .lthc-readout #starRelVal{ font-size:1rem; }
+  html.compact .lthc-readout #sunRelSub{ height:2.6em; }
+}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 
 <header>
   <h1 id="mainTitle"></h1>
   <p class="subtitle" id="subtitle"></p>
   <div class="btn-row">
-    <button class="ctrl-btn" id="planetBtn" onclick="togglePlanet()"></button>
+    <button class="ctrl-btn" id="planetBtn" onclick="togglePlanet()" data-c="dock"></button>
     <button class="ctrl-btn sec" id="themeBtn" onclick="toggleTheme()"></button>
     <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()"></button>
   </div>
@@ -140,7 +176,7 @@
 
 <div id="wrap">
 
-  <div class="status">
+  <div class="status" data-c="readout">
     <div class="status-card">
       <div class="lbl" id="sunRelLbl"></div>
       <div class="val" id="sunRelVal"></div>
@@ -148,19 +184,20 @@
     </div>
     <div class="status-card">
       <div class="lbl" id="starRelLbl"></div>
+      <span class="c-pname" id="cPname"></span>
       <div class="val" id="starRelVal"></div>
       <div class="sub"><span class="event-tag" id="eventTag"></span></div>
     </div>
   </div>
 
   <div class="grid2">
-    <div class="col orr">
+    <div class="col orr" data-c-tab="orr" data-label-he="מבט־על" data-label-en="Top view">
       <div class="panel-lbl" id="orrLbl"></div>
-      <div class="cw"><canvas id="orrCanvas" width="560" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="orrCanvas" width="560" height="560"></canvas></div>
     </div>
-    <div class="col sky">
+    <div class="col sky" data-c-tab="sky" data-label-he="על רקע הכוכבים" data-label-en="Against the stars">
       <div class="panel-lbl" id="skyLbl"></div>
-      <div class="cw"><canvas id="skyCanvas" width="640" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="640" height="560"></canvas></div>
     </div>
   </div>
 
@@ -175,18 +212,18 @@
 
   <div class="tlwrap">
     <div class="panel-lbl" id="tlLbl"></div>
-    <div class="cw tl"><canvas id="tlCanvas" width="900" height="210"></canvas></div>
+    <div class="cw tl" data-c="stage"><canvas id="tlCanvas" width="900" height="210" data-c-strip></canvas></div>
   </div>
 
-  <div id="controls">
+  <div id="controls" data-c="dock">
     <span class="tx-ltr">
       <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()"></button>
       <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
       <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()"></button>
     </span>
     <button class="ctrl-btn sec" id="jumpBtn" onclick="jumpToRetro()"></button>
-    <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()"></button>
-    <div class="speed-wrap">
+    <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more"></button>
+    <div class="speed-wrap" data-c="more">
       <span id="speedLblText"></span>
       <input type="range" id="speedSlider" min="0" max="100" value="45" oninput="onSpeed()">
       <span id="speedLbl"></span>
@@ -205,6 +242,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 
@@ -243,7 +281,7 @@ const T = {
     switchTo:p=>`↔ ${p}`,
     play:'⏸ עצור', pause:'▶ הפעל',
     stepBack:'צעד ◄◄', stepFwd:'►► צעד',
-    jump:'⏩ אל הרטרוגרד הבא', reset:'↺ אתחול',
+    jump:'⏩ אל הרטרוגרד הבא', jumpShort:'⏩ לרטרוגרד הבא', reset:'↺ אתחול',
     speedLbl:'מהירות:',
     // status
     sunRelLbl:'ביחס לשמש',
@@ -314,7 +352,7 @@ const T = {
     switchTo:p=>`↔ ${p}`,
     play:'⏸ Pause', pause:'▶ Play',
     stepBack:'◄◄ Step', stepFwd:'Step ►►',
-    jump:'⏩ To next retrograde', reset:'↺ Reset',
+    jump:'⏩ To next retrograde', jumpShort:'⏩ Next retrograde', reset:'↺ Reset',
     speedLbl:'Speed:',
     sunRelLbl:'Relative to the Sun',
     starRelLbl:'Relative to the stars',
@@ -336,7 +374,7 @@ const T = {
     skyLbl:'Apparent path against the stars (the Sun drifts steadily east)',
     tlLbl:'One synodic cycle — where the direction reverses',
     c_sun:'Sun', c_earth:'Earth', c_stars:'Distant stars',
-    c_east:'East ◄', c_west:'► West', c_ecliptic:'Ecliptic',
+    c_east:'◄ East', c_west:'West ►', c_ecliptic:'Ecliptic',
     c_sunMark:'☀ Sun', c_retro:'⟵ retrograde', c_toSun:'to the Sun',
     tl_evening:'evening ▸', tl_morning:'◂ morning',
     tl_gtE:'E max elong.', tl_gtW:'W max elong.', tl_ic:'Inferior conj.', tl_sc:'Superior conj.',
@@ -513,7 +551,15 @@ function fitCanvasDPR(canvas){
   canvas.style.maxWidth='min(100%, '+aw+'px)';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
-function fitAll(){ CANVASES.forEach(fitCanvasDPR); }
+function fitAll(){
+  CANVASES.forEach(fitCanvasDPR);
+  // compact mode gives the timeline a taller CSS aspect: take its bitmap height from
+  // the box it is shown in, or the strip is stretched
+  if(document.documentElement.classList.contains('compact') && tl.clientWidth){
+    const dpr=window.devicePixelRatio||1, lh=Math.round(+tl.dataset.lw*tl.clientHeight/tl.clientWidth);
+    tl.dataset.lh=lh; tl.height=lh*dpr; tl.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+}
 window.addEventListener('resize',()=>{ fitAll(); drawAll(); });
 
 function isDark(){ return document.body.classList.contains('dark'); }
@@ -597,19 +643,24 @@ function drawOrrery(){
   const g=ctx.createRadialGradient(cx,cy,3*k,cx,cy,20*k);
   g.addColorStop(0,dk?'rgba(255,210,0,.4)':'rgba(230,126,34,.32)'); g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.beginPath(); ctx.arc(cx,cy,20*k,0,7); ctx.fillStyle=g; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx,cy,9*k,0,7); ctx.fillStyle=sunC; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,Math.max(5,9*k),0,7); ctx.fillStyle=sunC; ctx.fill();   // floors: a phone-size canvas
 
   // Earth & planet
-  ctx.beginPath(); ctx.arc(ex,ey,7*k,0,7); ctx.fillStyle=earthC; ctx.fill();
-  ctx.beginPath(); ctx.arc(px,py,6*k,0,7); ctx.fillStyle=pColor; ctx.fill();
+  ctx.beginPath(); ctx.arc(ex,ey,Math.max(4,7*k),0,7); ctx.fillStyle=earthC; ctx.fill();
+  ctx.beginPath(); ctx.arc(px,py,Math.max(4,6*k),0,7); ctx.fillStyle=pColor; ctx.fill();
 
   // labels
   ctx.font=`bold ${16}px 'Segoe UI',sans-serif`; ctx.textAlign='center';
-  ctx.fillStyle=sunC; ctx.fillText(L.c_sun, cx, cy+24*k);
-  ctx.fillStyle=earthC; ctx.textAlign=ex>cx?'left':'right';
-  ctx.fillText(L.c_earth, ex+(ex>cx?15*k:-15*k), ey+(ey>cy?18*k:-10*k));
-  ctx.fillStyle=pColor; ctx.textAlign=px>cx?'left':'right';
-  ctx.fillText(currentPlanetName(), px+(px>cx?14*k:-14*k), py+(py>cy?16*k:-10*k));
+  ctx.fillStyle=sunC; ctx.fillText(L.c_sun, cx, cy+Math.max(22,24*k));
+  // outside the dot, away from the Sun — unless that runs off the canvas edge
+  function lbl(text,x,y,gap,dyDown,col){
+    let right=x>cx; const w=ctx.measureText(text).width+gap+4;
+    if(right && x+w>W) right=false; else if(!right && x-w<0) right=true;
+    ctx.fillStyle=col; ctx.textAlign=right?'left':'right';
+    ctx.fillText(text, x+(right?gap:-gap), y+(y>cy?dyDown:-10*k));
+  }
+  lbl(L.c_earth, ex, ey, 15*k, 18*k, earthC);
+  lbl(currentPlanetName(), px, py, 14*k, 16*k, pColor);
   ctx.fillStyle=starC; ctx.font='15px sans-serif'; ctx.textAlign='center';
   ctx.fillText(L.c_stars, cx, cy-bgR+16*k);
 }
@@ -671,33 +722,39 @@ function drawSky(){
     const gg=ctx.createRadialGradient(sunX,midY,2,sunX,midY,20*k);
     gg.addColorStop(0,hexA(sunC,.5)); gg.addColorStop(1,'rgba(0,0,0,0)');
     ctx.beginPath(); ctx.arc(sunX,midY,20*k,0,7); ctx.fillStyle=gg; ctx.fill();
-    ctx.beginPath(); ctx.arc(sunX,midY,8*k,0,7); ctx.fillStyle=sunC; ctx.fill();
+  }
+  // planet position first: near the Sun the two labels go to opposite sides
+  const pColor=P.color, pdX=lonToX(last.lon), pdY=toY(last.beta);
+  const near = Math.abs(pdX-sunX) < 80, lblUp = near && pdY < midY;   // planet label above the planet
+  const ay = Math.max(16*k, 12);                                       // the Sun's arrow, under the Sun
+  if(sunX>=-20&&sunX<=W+20){
+    ctx.beginPath(); ctx.arc(sunX,midY,Math.max(5,8*k),0,7); ctx.fillStyle=sunC; ctx.fill();
     ctx.fillStyle=sunC; ctx.font=`bold 15px 'Segoe UI',sans-serif`; ctx.textAlign='center';
-    ctx.fillText(L.c_sunMark, sunX, midY-16*k);
-    // small east arrow on the Sun
+    ctx.fillText(L.c_sunMark, sunX, lblUp ? midY+ay+20 : midY-Math.max(16*k, 13));
+    // small arrow under the Sun: it drifts EAST — to the left, like everything here
     ctx.strokeStyle=sunC; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(sunX-24*k,midY+16*k); ctx.lineTo(sunX-6*k,midY+16*k); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sunX-6*k,midY+16*k); ctx.lineTo(sunX-12*k,midY+12*k);
-    ctx.lineTo(sunX-12*k,midY+20*k); ctx.closePath(); ctx.fillStyle=sunC; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(sunX+24*k,midY+ay); ctx.lineTo(sunX+6*k,midY+ay); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sunX+6*k,midY+ay); ctx.lineTo(sunX+12*k,midY+ay-4*k);
+    ctx.lineTo(sunX+12*k,midY+ay+4*k); ctx.closePath(); ctx.fillStyle=sunC; ctx.fill();
   }
 
   // planet dot
-  const pColor=P.color, pdX=lonToX(last.lon), pdY=toY(last.beta);
-  ctx.beginPath(); ctx.arc(pdX,pdY,8*k,0,7); ctx.fillStyle=pColor; ctx.fill();
+  ctx.beginPath(); ctx.arc(pdX,pdY,Math.max(5,8*k),0,7); ctx.fillStyle=pColor; ctx.fill();
   ctx.fillStyle=pColor; ctx.font=`bold 15px 'Segoe UI',sans-serif`; ctx.textAlign='center';
-  ctx.fillText(currentPlanetName(), pdX, pdY+22*k);
+  const plY = lblUp ? pdY-Math.max(14,16*k) : pdY+Math.max(22,22*k);
+  ctx.fillText(currentPlanetName(), pdX, plY);
 
   if(isRetro){
     ctx.fillStyle=retroC; ctx.font=`bold ${Math.max(15,Math.round(H*0.06))}px 'Segoe UI',sans-serif`;
-    ctx.textAlign='center'; ctx.fillText(L.c_retro, pdX, pdY-18*k);
+    ctx.textAlign='center'; ctx.fillText(L.c_retro, pdX, lblUp ? plY-20 : pdY-Math.max(16,18*k));
   }
 
-  // E/W labels + ecliptic
+  // E/W labels + ecliptic — east on the LEFT (lonToX), as in a sky seen facing south
   ctx.fillStyle=lblC; ctx.font='15px sans-serif';
-  ctx.textAlign='right'; ctx.fillText(L.c_east, W-10*k, H-10*k);
-  ctx.textAlign='left';  ctx.fillText(L.c_west, 10*k, H-10*k);
-  ctx.fillStyle=axisC; ctx.font='15px sans-serif'; ctx.textAlign='left';
-  ctx.fillText(L.c_ecliptic, 8*k, midY-6*k);
+  ctx.textAlign='left';  ctx.fillText(L.c_east, 10*k, H-10*k);
+  ctx.textAlign='right'; ctx.fillText(L.c_west, W-10*k, H-10*k);
+  ctx.fillStyle=axisC; ctx.font='15px sans-serif'; ctx.textAlign='right';
+  ctx.fillText(L.c_ecliptic, W-8*k, midY-6*k);   // the planet and the Sun drift left, toward east
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -727,7 +784,7 @@ function drawTimeline(){
   // top legend (explains colours & the stationary points)
   // NB: use absolute 'left'/'right' — 'start'/'end' follow the inherited RTL direction on Hebrew pages
   ctx.font=`${fs}px 'Segoe UI',sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
-  const legY=16*k, sqr=11*k; let lx=x0;
+  const legY=Math.max(16*k, fs/2+6), sqr=Math.max(11*k, 8); let lx=x0;   // floors: a phone-width strip
   ctx.fillStyle=hexA(proC,.85); ctx.fillRect(lx,legY-sqr/2,sqr,sqr); lx+=sqr+4*k;
   const legText=narrow?L.tl_legend_s:L.tl_legend;
   ctx.fillStyle=noteC; ctx.fillText(legText, lx, legY);
@@ -812,6 +869,7 @@ function updateStatus(){
   const starV=document.getElementById('starRelVal');
   starV.textContent = retroNow?L.retro:L.pro;
   starV.className = 'val '+(retroNow?'retro':'pro');
+  document.getElementById('cPname').textContent = pname+':';
 
   // event tag (near an event within a small window)
   document.getElementById('eventTag').textContent = nearestEvent(r);
@@ -890,7 +948,8 @@ function applyLang(lang){
   set('langBtn',L.langBtn);
   set('playBtn', playing?L.play:L.pause);
   set('stepBackBtn',L.stepBack); set('stepFwdBtn',L.stepFwd);
-  set('jumpBtn',L.jump); set('resetBtn',L.reset);
+  set('jumpBtn', document.documentElement.classList.contains('compact')?L.jumpShort:L.jump);   // phone: shares a row with the planet switch
+  set('resetBtn',L.reset);
   set('speedLblText',L.speedLbl);
   set('sunRelLbl',L.sunRelLbl); set('starRelLbl',L.starRelLbl);
   set('orrLbl',L.orrLbl); set('skyLbl',L.skyLbl); set('tlLbl',L.tlLbl);
