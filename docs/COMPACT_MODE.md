@@ -35,6 +35,7 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
 | `data-c="dock"` | primary controls, always visible (aim for ≤ 3 rows) |
 | `data-c="more"` | secondary controls → ⋯ sheet |
 | `data-c="sys"` | joins language / theme at the bottom of the ⋯ sheet |
+| `data-c="keep"` | a top-level overlay (e.g. a 9:16 reel stage) that must stay a child of `<body>` instead of going into the ℹ️ sheet; hide the shell while it is up (`html.compact body.reel .lthc-shell, … .lthc-sheet { display:none }`) |
 | *(untagged)* | stays in the page → ℹ️ sheet |
 | `data-c-tab="id" data-label-he="…" data-label-en="…"` | a section that becomes a tab; tagged blocks inside it show only while that tab is active, untagged content shows in ℹ️ for that tab only |
 
@@ -64,6 +65,9 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   palette with `body.dark`, so at `html` level the light values win (white dock in dark mode).
 - A block with a row-direction `flex: 1 1 210px` dropped into the ⋯ sheet (a column flexbox)
   turns that basis into a 210px **height**; the sheet forces `flex: 0 0 auto` on its children.
+- Tagged blocks outside every tab are shown on all tabs — librations keeps the Moon, the meters and
+  the dock global and makes only the two geometry diagrams tabs. A page with its own mode switch
+  listens for the `lthc:tab` event (beyond-the-sun).
 - English labels are longer: a button row that fits in Hebrew overflows in English — let it wrap.
 - A page with hardcoded colours (double-stars) must define the shell's variables itself:
   `html.compact body { --bg; --text; --accent; --btn-txt; --sec-bg; --sec-bdr }` plus the other theme.

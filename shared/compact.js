@@ -8,6 +8,7 @@
 
    A page opts in with markup only (see docs/COMPACT_MODE.md):
      data-c="stage|readout|dock|more|sys"   where a block goes
+     data-c="keep"                          a top-level overlay that must stay in <body>
      data-c-tab="id" data-label-he data-label-en   a section that becomes a tab
    and loads this file with a plain blocking <script src> placed after the
    page markup and BEFORE the page's own <script>, so the shell already exists
@@ -120,7 +121,7 @@
   /* the whole original page becomes the body of the ℹ️ sheet — ancestor-based
      page CSS keeps matching for everything that is not pulled out below */
   [].slice.call(body.childNodes).forEach(function (n) {
-    if (n.nodeType === 1 && n.tagName === 'SCRIPT') return;
+    if (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.getAttribute('data-c') === 'keep')) return;
     info.body.appendChild(n);
   });
 
@@ -128,6 +129,7 @@
   parts.forEach(function (p) {
     var slot = SLOT[p.getAttribute('data-c')];
     if (!slot) return;
+    var t = p.closest('[data-c-tab]');          // before any wrapping: the canvas may itself be the tab
     if (slot === stage && p.tagName === 'CANVAS') {
       /* a bare canvas gets a holder: fit() sizes a canvas through its parent */
       var w = el('div', 'lthc-cw');
@@ -137,7 +139,6 @@
       p.removeAttribute('data-c');
       p = w;
     }
-    var t = p.closest('[data-c-tab]');
     if (t) p.setAttribute('data-lthc-tab', t.getAttribute('data-c-tab'));
     slot.appendChild(p);
   });

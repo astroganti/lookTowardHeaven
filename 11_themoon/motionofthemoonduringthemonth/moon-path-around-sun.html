@@ -91,7 +91,17 @@ footer a{color:var(--accent);}
   #mainCol,#insetCol{flex:1 1 100%;width:100%;max-width:100%;}
   input[type=range]{max-width:60vw;}
 }
+/* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+html.compact body{--sec-bg:var(--card);--sec-bdr:var(--bdr);--btn-txt:var(--btntxt);}
+html.compact .lthc-dock #presets{flex:1 1 100%;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0;gap:6px;padding-bottom:2px;}
+html.compact .lthc-dock #presets .btn{flex:0 0 auto;white-space:nowrap;}
+html.compact .lthc-dock .btn{padding:8px 13px;}
+html.compact .lthc-dock .swrap{flex:1 1 100%;}
+html.compact .lthc-dock .swrap input[type=range]{flex:1 1 0;width:auto;max-width:none;}
+html.compact .lthc-more .swrap{justify-content:center;}
+html.compact .lthc-readout .rrow{gap:10px;font-size:1.1rem;}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=5">
 </head>
 <body class="dark">
 <header>
@@ -103,7 +113,7 @@ footer a{color:var(--accent);}
 </header>
 
 <div id="wrap">
-  <div id="presets">
+  <div id="presets" data-c="dock">
     <button class="btn sec" id="pReal"  onclick="preset('real')">×1 — המרחק האמיתי</button>
     <button class="btn sec on" id="pWave" onclick="preset('wave')">גל נראה לעין</button>
     <button class="btn sec" id="pLoop" onclick="preset('loop')">מה שמדמיינים — לולאות</button>
@@ -112,24 +122,24 @@ footer a{color:var(--accent);}
   <div id="stage">
     <div id="mainCol">
       <div class="canv-lbl" id="mainLbl">מבט-על על מערכת השמש — מסלול הירח לאורך שנה</div>
-      <div class="cw"><canvas id="main" width="560" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="main" width="560" height="560"></canvas></div>
     </div>
     <div id="insetCol">
       <div class="canv-lbl" id="insetLbl">תקריב — צורת הגל ליד כדור-הארץ</div>
-      <div class="cw"><canvas id="inset" width="360" height="250"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="inset" width="360" height="250"></canvas></div>
     </div>
   </div>
 
   <div id="controls">
-    <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
-    <button class="btn sec" id="resetBtn" onclick="resetTime()">↺ אתחל</button>
-    <div class="swrap"><span id="lblSpeed">מהירות</span>
+    <button class="btn" id="playBtn" data-c="dock" onclick="togglePlay()">⏸ השהה</button>
+    <button class="btn sec" id="resetBtn" data-c="dock" onclick="resetTime()">↺ אתחל</button>
+    <div class="swrap" data-c="more"><span id="lblSpeed">מהירות</span>
       <input type="range" id="speed" min="0" max="100" value="55"><b id="speedV"></b></div>
-    <div class="swrap"><span id="lblExag">הגדלת מסלול הירח</span>
+    <div class="swrap" data-c="dock"><span id="lblExag">הגדלת מסלול הירח</span>
       <input type="range" id="exag" min="1" max="50" value="20"><b id="exagV">×20</b></div>
   </div>
 
-  <div class="toggles">
+  <div class="toggles" data-c="more">
     <button class="btn sec on" id="tVec"  onclick="toggleVec()">↗ וקטורי מהירות</button>
     <button class="btn sec on" id="tEarth" onclick="toggleEarth()">🌍 מסלול כדור-הארץ</button>
     <button class="btn sec on" id="tPhase" onclick="togglePhase()">● מולד / ירח מלא</button>
@@ -152,7 +162,7 @@ footer a{color:var(--accent);}
     </div>
     <div class="rc">
       <div class="rt" id="rcShape">צורת המסלול</div>
-      <div class="rrow"><span id="lblVerdict">המסקנה</span><span class="rval" id="verdict">גל עדין</span></div>
+      <div class="rrow" data-c="readout"><span id="lblVerdict">המסקנה</span><span class="rval" id="verdict">גל עדין</span></div>
       <div class="rrow"><span id="lblFwd">מהירות הירח במסגרת השמש</span><span class="rval" id="vFwd">—</span></div>
       <div class="rrow"><span id="lblThresh">לולאות מתחילות ב-</span><span class="rval">×29</span></div>
     </div>
@@ -171,6 +181,7 @@ footer a{color:var(--accent);}
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=5"></script>
 <script>
 /* ---------- constants / physics ---------- */
 const T_YEAR = 365.256;          // sidereal year (days)

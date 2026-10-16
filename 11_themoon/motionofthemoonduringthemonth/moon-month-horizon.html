@@ -83,7 +83,14 @@
   #reelBar.dim{ opacity:0; pointer-events:none; }
   #reelBar button{ font-size:16px; padding:.4rem .7rem; }
   #recDot{ color:#ff5a5a; font-weight:700; font-size:15px; white-space:nowrap; }
+  /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+  html.compact .lthc-dock .ctrlrow{ flex:1 1 100%; margin:0; gap:.4rem .5rem; justify-content:center; }
+  html.compact .lthc-dock .ctrlrow button{ padding:.45rem .7rem; }
+  html.compact .lthc-dock .grow{ flex:1 1 100%; }
+  html.compact .lthc-more .ctrlrow{ margin:0; justify-content:center; }
+  html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:none !important; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=5">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -98,10 +105,10 @@
     </div>
   </header>
 
-  <div class="cw"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
 
   <div class="panel">
-    <div class="ctrlrow">
+    <div class="ctrlrow" data-c="dock">
       <button id="playBtn" onclick="togglePlay()"></button>
       <button id="restartBtn" class="ghostbtn" onclick="restart()"></button>
       <button id="prevBtn" class="ghostbtn" onclick="stepDay(-1)">⏮</button>
@@ -110,7 +117,7 @@
         <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
       </div>
     </div>
-    <div class="ctrlrow">
+    <div class="ctrlrow" data-c="more">
       <span class="lbl" id="speedLbl"></span>
       <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)">
       <button id="trailBtn" class="ghostbtn" onclick="toggleTrail()"></button>
@@ -136,10 +143,10 @@
 </div>
 
 <!-- Reel (vertical 9:16) stage -->
-<div id="reelStage">
+<div id="reelStage" data-c="keep">
   <canvas id="reelCanvas" width="1080" height="1920"></canvas>
 </div>
-<div id="reelBar" class="hidden">
+<div id="reelBar" class="hidden" data-c="keep">
   <button id="rPlay" onclick="togglePlay()"></button>
   <button id="rRestart" class="ghostbtn" onclick="restart()"></button>
   <button id="rRecord" onclick="toggleRecord()"></button>
@@ -149,6 +156,7 @@
 
 <!-- Public-domain NASA LRO Moon photo as a data URI (see 01_beholdtheheavens/img/CREDITS.md) -->
 <script src="moon-img.js"></script>
+<script src="../../shared/compact.js?v=5"></script>
 <script>
 /* ============================================================
    הירח מליל לליל — The Moon from Night to Night

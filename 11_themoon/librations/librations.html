@@ -73,7 +73,18 @@ footer a{color:var(--accent);}
     #geo-row{grid-template-columns:1fr;}
     .mlbl{min-width:70px;}
 }
+/* compact (smartphone) mode — see docs/COMPACT_MODE.md.
+   The Moon stays on screen; the two geometry diagrams are the tabs under it. */
+html.compact body{--sec-bg:var(--card);--sec-bdr:var(--bdr);--btn-txt:var(--btntxt);}
+html.compact #lib-meters{flex:1 1 100%;max-width:none;margin:0;gap:3px;}
+html.compact .mlbl{min-width:0;}
+html.compact #controls{display:contents;}
+html.compact .lthc-dock .btn{padding:8px 14px;}
+html.compact .lthc-dock .swrap{flex:1 1 120px;}
+html.compact .lthc-dock .swrap input[type=range]{width:auto;flex:1 1 0;min-width:0;}
+html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:none;}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=5">
 </head>
 <body class="dark">
 <header>
@@ -87,8 +98,8 @@ footer a{color:var(--accent);}
 <div id="wrap">
     <div id="moon-wrap">
         <div class="glbl" id="moon-lbl">ירח כפי שנראה מכדור הארץ — שים לב לנדנוד</div>
-        <canvas id="moonCanvas" width="360" height="360"></canvas>
-        <div id="lib-meters">
+        <canvas id="moonCanvas" width="360" height="360" data-c="stage"></canvas>
+        <div id="lib-meters" data-c="readout">
             <div class="mrow">
                 <span class="mlbl" id="lon-lbl">ליברציה מזרח–מערב</span>
                 <div class="mtrack"><div class="mfill lon" id="lon-fill"></div></div>
@@ -104,17 +115,17 @@ footer a{color:var(--accent);}
 
     <h2 class="sec-title" id="geo-ttl">הסברת הגאומטריה</h2>
     <div id="geo-row">
-        <div class="gpanel">
+        <div class="gpanel" data-c-tab="lon" data-label-he="מזרח–מערב: מסלול אליפטי" data-label-en="East–west: elliptical orbit">
             <div class="glbl" id="lon-panel-lbl">ליברציה אורכית — מסלול אליפטי (מבט מלמעלה)</div>
-            <canvas id="lonCanvas" class="gcanvas" width="480" height="320"></canvas>
+            <canvas id="lonCanvas" class="gcanvas" width="480" height="320" data-c="stage"></canvas>
         </div>
-        <div class="gpanel">
+        <div class="gpanel" data-c-tab="lat" data-label-he="צפון–דרום: מסלול נטוי" data-label-en="North–south: tilted orbit">
             <div class="glbl" id="lat-panel-lbl">ליברציה רוחבית — מסלול נטוי (מבט מהצד)</div>
-            <canvas id="latCanvas" class="gcanvas" width="480" height="320"></canvas>
+            <canvas id="latCanvas" class="gcanvas" width="480" height="320" data-c="stage"></canvas>
         </div>
     </div>
 
-    <div id="controls">
+    <div id="controls" data-c="dock">
         <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
         <div class="swrap">
@@ -140,6 +151,7 @@ footer a{color:var(--accent);}
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=5"></script>
 <script>
 'use strict';
 
