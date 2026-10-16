@@ -299,11 +299,14 @@
     html.compact .lthc-readout .dist-display{ display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
       gap:0 .5rem; padding:0; margin:0; border:0; }
     html.compact .lthc-readout .dist-number{ font-size:1.9rem; line-height:1.1; }
-    html.compact .lthc-readout .dist-label{ margin:0; }
+    html.compact .lthc-readout .dist-label{ margin:0; flex:1 1 100%; }   /* own line — else 99.9 vs 100.0 flips the wrap */
+    html.compact .lthc-readout .dist-number, html.compact .lthc-readout .dist-unit{ white-space:nowrap; }
     html.compact .lthc-readout .dist-display > div[style]{ flex:1 1 100%; margin-top:2px !important; }
     html.compact .lthc-readout .dist-range, html.compact .lthc-readout #badgeArea{ display:none; }
-    html.compact .lthc-readout .info-rows{ margin:2px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:0 .8rem; }
-    html.compact .lthc-readout .info-row{ padding:0; border:0; font-size:1.05rem; flex-wrap:wrap; gap:0 .4rem; }
+    /* one fixed line each for date and light time — a wrap that depends on the month's length
+       would change the readout's height and jolt the orrery above it */
+    html.compact .lthc-readout .info-rows{ margin:2px 0 0; display:flex; flex-direction:column; align-items:center; gap:0; }
+    html.compact .lthc-readout .info-row{ padding:0; border:0; font-size:1.05rem; flex-wrap:nowrap; gap:0 .4rem; white-space:nowrap; max-width:100%; }
     html.compact .lthc-readout .info-row:nth-child(n+3){ display:none; }
     html.compact .lthc-dock .canv-ctrl{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; flex-wrap:wrap; justify-content:center; gap:6px 12px; }
     html.compact .lthc-dock .pause-btn{ min-height:44px; min-width:44px; }
