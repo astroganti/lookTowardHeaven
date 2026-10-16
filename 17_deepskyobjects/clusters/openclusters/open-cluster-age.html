@@ -29,6 +29,7 @@
   button.ghostbtn{ background:transparent; color:var(--accent); }
   button.preset{ background:transparent; color:var(--accent); font-size:1.0rem; padding:.4rem .7rem; }
   button.preset.active{ background:var(--accent); color:var(--btn-txt); }
+  body.dark button.preset.active{ color:#0b1220; }   /* #eaf2ff on the light-blue accent was ~2.3:1 */
   button:hover{ opacity:.88; }
 
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
@@ -61,7 +62,26 @@
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:0 1rem; }
+  /* one line each: side by side they wrapped or not depending on the age's wording */
+  html.compact .lthc-readout .ro{ margin:0; flex:1 1 100%; justify-content:center; flex-wrap:nowrap; white-space:nowrap; line-height:1.35; }
+  html.compact .lthc-readout .ro .k{ min-width:0; }
+  html.compact body.dark .lthc-tab.lthc-on{ color:#0b1220; }   /* light text on the light-blue accent read 2:1 */
+  html.compact .lthc-readout .ro:has(#roAge), html.compact .lthc-readout .ro:has(#roTurn), html.compact .lthc-readout .ro:has(#roBluest),
+  html.compact .lthc-readout .ro:has(#roGiants), html.compact .lthc-readout .status{ display:none; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .ctl{ flex:1 1 100%; gap:0; }
+  html.compact .lthc-dock input[type=range]{ display:block; min-height:34px; }
+  /* the five real clusters on one scrolling line */
+  html.compact .lthc-dock .presets{ margin-top:4px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  html.compact .lthc-dock .presets .plab{ display:none; }
+  html.compact .lthc-dock #presetBtns{ display:flex; gap:6px; }
+  html.compact .lthc-dock button.preset{ flex:0 0 auto; white-space:nowrap; min-height:44px; }
 </style>
+<link rel="stylesheet" href="../../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -76,7 +96,7 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="row">
       <div class="ctl">
         <div class="lab"><span id="ageLab"></span><span class="val" id="ageVal"></span></div>
@@ -90,14 +110,14 @@
   </div>
 
   <h2 class="sec" id="h2ap"></h2>
-  <div class="cw"><canvas id="apCanvas" width="1040" height="430"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="ap" data-label-he="הצביר" data-label-en="The cluster"><canvas id="apCanvas" width="1040" height="430"></canvas></div>
   <div class="cap" id="apCap"></div>
 
   <h2 class="sec" id="h2hr"></h2>
-  <div class="cw"><canvas id="hrCanvas" width="1040" height="600"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="hr" data-label-he="תרשים H-R" data-label-en="H-R diagram"><canvas id="hrCanvas" width="1040" height="600"></canvas></div>
   <div class="cap" id="hrCap"></div>
 
-  <div class="panel">
+  <div class="panel" data-c="readout">
     <div class="ro"><span class="k" id="kAge"></span><span class="big" id="roAge"></span></div>
     <div class="ro"><span class="k" id="kTurn"></span><span id="roTurn"></span> <span class="sw" id="swTurn"></span></div>
     <div class="ro"><span class="k" id="kBluest"></span><span id="roBluest"></span></div>
@@ -120,6 +140,7 @@
   </footer>
 </div>
 
+<script src="../../../shared/compact.js?v=7"></script>
 <script>
 /* ===================== state ===================== */
 let lang='he';
@@ -320,7 +341,10 @@ function refitTall(id,aspect){
 }
 function fitAll(){
   ['apCanvas','hrCanvas'].forEach(id=>fitCanvasDPR(document.getElementById(id)));
-  if(window.innerWidth<620) refitTall('hrCanvas',0.95);   // 22 mag in a 126px plot otherwise
+  // compact (phone) mode too: a sideways phone is wider than 620 but its stage is nearly square
+  const cpt=document.documentElement.classList.contains('compact');
+  if(window.innerWidth<620 || cpt) refitTall('hrCanvas',0.95);   // 22 mag in a 126px plot otherwise
+  if(cpt) refitTall('apCanvas',0.85);   // the cluster is round: a 2.4:1 strip leaves it tiny
 }
 
 /* ===================== controls ===================== */
@@ -343,7 +367,8 @@ function buildPresets(){
   const box=document.getElementById('presetBtns'); box.innerHTML='';
   PRESETS.forEach((p,i)=>{
     const b=document.createElement('button'); b.className='preset'; b.dataset.i=i;
-    b.textContent=`${p[0]} · ${fmtAge(p[1])}`;
+    // the Latin name as its own LTR run — in Hebrew it came out "מ״ש Pleiades · M45 · 100"
+    b.textContent=`\u2066${p[0]}\u2069 · ${fmtAge(p[1])}`;
     b.onclick=()=>setAge(p[1]);
     box.appendChild(b);
   });
@@ -354,6 +379,9 @@ function markActivePreset(){
     const a=PRESETS[+b.dataset.i][1];
     b.classList.toggle('active', Math.abs(Math.log(a)-Math.log(ageGyr))<0.04);
   });
+  // phone: the clusters are one scrolling strip — keep the chosen one in view
+  const on=document.querySelector('#presetBtns .preset.active');
+  if(on && document.documentElement.classList.contains('compact')) on.scrollIntoView({block:'nearest', inline:'nearest'});
 }
 
 /* ===================== draw: cluster appearance ===================== */

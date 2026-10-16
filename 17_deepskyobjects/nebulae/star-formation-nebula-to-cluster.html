@@ -100,7 +100,31 @@
     .sctl { max-width:100%; }
     #timeSlider { width:100%; }
   }
+
+  /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+  html.compact body{ --sec-bg:var(--card-bg); --sec-bdr:var(--card-bdr); }
+  html.compact .lthc-readout .stage-row{ flex:1 1 100%; margin:0; }
+  html.compact .lthc-readout #stateBadge{ display:none; }   /* the gas bar under it says the same */
+  /* two lines kept for the stage name, whichever stage — the field above never jumps */
+  html.compact .lthc-readout #stageLabel{ font-size:1.05rem; line-height:1.3; height:2.6em; overflow:hidden;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+  html.compact .lthc-readout .gasbar-wrap{ flex:1 1 100%; margin:0; font-size:1rem; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .timeline-ctrl{ flex-wrap:nowrap; gap:8px; }
+  html.compact .lthc-dock .timeline-ctrl label{ flex:1 1 0; min-width:0; flex-wrap:nowrap !important; }
+  html.compact .lthc-dock #timeCtrlLbl{ display:none; }
+  html.compact .lthc-dock #timeSlider{ display:block; width:auto; flex:1 1 0; min-width:0; }
+  html.compact .lthc-dock #timeVal{ white-space:nowrap; font-size:1rem; }
+  html.compact .lthc-dock #playBtn{ min-height:44px; }
+  /* the four real nebulae, names only, on one scrolling line */
+  html.compact .lthc-dock .gallery{ flex:1 1 100%; min-width:0; display:flex; gap:6px; margin:0; overflow-x:auto; scrollbar-width:none; }
+  html.compact .lthc-dock .gcard{ flex:0 0 auto; min-height:44px; padding:6px 12px; display:flex; align-items:center; }
+  html.compact .lthc-dock .gcard:hover{ transform:none; }
+  html.compact .lthc-dock .gcard .gname{ font-size:1rem; white-space:nowrap; }
+  html.compact .lthc-dock .gcard .gstage, html.compact .lthc-dock .gcard .gdesc{ display:none; }
+  html.compact .lthc-more .sctl{ max-width:none; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -117,7 +141,7 @@
 
   <div class="qbanner" id="qbanner"></div>
 
-  <div class="stage-row">
+  <div class="stage-row" data-c="readout">
     <span id="stageLabel"></span>
     <span id="stateBadge"></span>
   </div>
@@ -129,25 +153,25 @@
     <span class="ro" id="roMatch"></span>
   </div>
 
-  <div class="cw"><canvas id="field" width="760" height="520"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="field" width="760" height="520"></canvas></div>
 
-  <div class="gasbar-wrap">
+  <div class="gasbar-wrap" data-c="readout">
     <span id="gasLbl"></span>
     <div class="gasbar"><div class="fill" id="gasFill"></div></div>
     <span id="gasPct" style="color:var(--heading);font-weight:bold;min-width:3.2em;text-align:end"></span>
   </div>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="timeline-ctrl">
       <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
-      <button class="ctrl-btn sec" id="resetBtn" onclick="resetTime()"></button>
+      <button class="ctrl-btn sec" id="resetBtn" onclick="resetTime()" data-c="more"></button>
       <label style="display:flex;align-items:center;gap:8px;color:var(--note);font-size:1.02rem;flex-wrap:wrap;">
         <span id="timeCtrlLbl"></span>
         <input type="range" id="timeSlider" min="0" max="800" value="0" oninput="onTime()">
         <span class="val" id="timeVal" style="color:var(--accent);font-weight:bold;"></span>
       </label>
     </div>
-    <div class="slider-row">
+    <div class="slider-row" data-c="more">
       <div class="sctl">
         <label><span id="mmLbl"></span> <span class="val" id="mmVal"></span></label>
         <input type="range" id="mmSlider" min="1" max="8" value="3" oninput="onParam()">
@@ -164,7 +188,7 @@
   </div>
 
   <div class="gal-title" id="galTitle"></div>
-  <div class="gallery" id="gallery"></div>
+  <div class="gallery" id="gallery" data-c="dock"></div>
 
   <div id="expl">
     <h2 id="explTitle"></h2>
@@ -178,6 +202,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 
@@ -530,8 +555,13 @@ function updateUI(){
   document.getElementById('timeVal').textContent=L.timeVal(simT);
   // gallery active highlight
   [...document.querySelectorAll('.gcard')].forEach((c,i)=>c.classList.toggle('active', i===st.idx));
+  // phone: the nebulae are one scrolling strip — keep the current one in view
+  if(st.idx!==lastGalIdx){ lastGalIdx=st.idx;
+    const on=document.querySelector('.gcard.active');
+    if(on && document.documentElement.classList.contains('compact')) on.scrollIntoView({block:'nearest', inline:'nearest'}); }
 }
 
+let lastGalIdx=-1;
 function frame(){ evolve(simT); draw(); updateUI(); }
 
 /* ══════════════════════════════════════════════════════════════════
