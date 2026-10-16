@@ -1,0 +1,74 @@
+# Compact (smartphone) mode
+
+**Status: contract frozen after the pilot (2026-10-09); roll-out in batches of three.**
+Progress is tracked in the untracked `_mobile_compact/PLAN.md`. Compact is **off by default**.
+
+One screen, no scrolling: title bar · [section tabs] · stage · readout · dock.
+Everything else on the page stays reachable behind **ℹ️** (the rest of the page, in a
+full-screen sheet) and **⋯** (secondary controls, language, theme, back to full layout).
+
+## Files
+- `shared/compact.css` — every rule scoped under `html.compact` (only the 📱 entry button is not)
+- `shared/compact.js` — activation, shell, tabs, sheets, stage sizing
+- `tools/compact-check.mjs` — the check harness
+
+## Turning it on
+`?compact=1` / `?compact=0` in the URL (remembered in `localStorage['lth-compact']`), the
+📱 button the full layout shows on a narrow viewport, or "full layout" in the ⋯ sheet.
+`DEFAULT` at the top of `compact.js`: `'off'` now; `'auto'` = compact whenever the
+viewport is ≤ 720px wide.
+
+## Converting a page
+1. In `<head>`, after the page `<style>`: `<link rel="stylesheet" href="../../shared/compact.css?v=1">`
+2. After all page markup and **immediately before the page's own `<script>`**:
+   `<script src="../../shared/compact.js?v=1"></script>` (plain blocking script — the shell
+   must exist before the page first measures its canvases). Paths are relative; adjust the
+   `../` depth. Bump `?v=` on every page when a shared file changes.
+3. Tag the markup:
+
+| Attribute | Where it goes |
+|---|---|
+| `data-c="stage"` | the main view. Several stage blocks stack and share the height |
+| `data-c="readout"` | live values, directly under the stage |
+| `data-c="dock"` | primary controls, always visible (aim for ≤ 3 rows) |
+| `data-c="more"` | secondary controls → ⋯ sheet |
+| `data-c="sys"` | joins language / theme at the bottom of the ⋯ sheet |
+| *(untagged)* | stays in the page → ℹ️ sheet |
+| `data-c-tab="id" data-label-he="…" data-label-en="…"` | a section that becomes a tab; tagged blocks inside it show only while that tab is active, untagged content shows in ℹ️ for that tab only |
+
+   `h1` moves to the title bar; `#langBtn` and `#themeBtn` (or `#modeBtn`) move to the ⋯ sheet.
+   A `<canvas>` may be tagged `stage` directly — compact.js wraps it in a `.lthc-cw` holder
+   (the page's own `.cw canvas` rule no longer reaches it; the shell gives it `width:100%`).
+   A short explanation that fits may be tagged `readout` so the screen is not half empty
+   (sporadic); if the harness then reports a squeezed stage, leave it for the ℹ️ sheet.
+4. Page-specific polish goes in the page's own `<style>` under `html.compact …`
+   (tagged blocks are **moved** into `.lthc-stage / .lthc-readout / .lthc-dock / .lthc-more`,
+   so ancestor-based selectors stop matching them — class and id selectors keep working).
+5. `node tools/compact-check.mjs --shots <dir>` — runs every tagged page at 360×640,
+   360×780, 390×750: no scrolling, nothing outside the viewport, no clipped rows, every
+   stage canvas visible and undistorted, touch targets ≥ 40px, sheets open, language and
+   theme switch, no console errors, and the **full layout geometry identical to `main`**.
+
+## Requirements on the page
+- A `resize` listener that re-fits every canvas with the adaptive `fitCanvasDPR` and redraws
+  (compact.js sizes the stage by capping the width of each canvas's **parent** and
+  dispatching `resize`).
+- Draw and hit-test code parametric on `dataset.lw/lh`.
+- Theme variables switched by a class on `<body>` (`--bg`, `--text`, `--accent`, and either
+  `--sec-bg/--sec-bdr` or `--card-bg/--card-bdr`).
+
+## Gotchas hit in the pilot
+- Shell colour variables must be declared on `body`, not `html` — pages set their dark
+  palette with `body.dark`, so at `html` level the light values win (white dock in dark mode).
+- A block with a row-direction `flex: 1 1 210px` dropped into the ⋯ sheet (a column flexbox)
+  turns that basis into a 210px **height**; the sheet forces `flex: 0 0 auto` on its children.
+- English labels are longer: a button row that fits in Hebrew overflows in English — let it wrap.
+- A page with hardcoded colours (double-stars) must define the shell's variables itself:
+  `html.compact body { --bg; --text; --accent; --btn-txt; --sec-bg; --sec-bdr }` plus the other theme.
+- Visibility the page toggles on a wrapper (`#orbitWrap.style.display`) no longer reaches blocks
+  that were moved out of it: mirror it as a class on `<body>`, hide with `html.compact body.x …`,
+  and call `LTHCompact.fit()` afterwards.
+- A long row of choice chips: one line with `overflow-x:auto` (the harness skips scrollers)
+  costs 44px; wrapping it costs two or three rows of stage.
+- Custom-styled sliders (`-webkit-appearance:none` with a thin track) need the shell's
+  `min-height` reset or they render as a thick slab.

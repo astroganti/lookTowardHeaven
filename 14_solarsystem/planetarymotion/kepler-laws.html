@@ -82,7 +82,20 @@
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+  /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+  html.compact .lawnav{ display:none; }
+  html.compact .lthc-readout .k2big, html.compact .lthc-readout .verify{ flex:1 1 100%; font-size:1.2rem; }
+  html.compact .lthc-readout .readout{ gap:.2rem 1rem; justify-content:center; }
+  html.compact .lthc-readout .ro{ font-size:1.3rem; }
+  html.compact .lthc-dock .row{ flex:1 1 100%; gap:.4rem .7rem; }
+  html.compact .lthc-dock .ctrl{ flex:1 1 150px; }
+  html.compact .lthc-dock .presets{ flex:1 1 100%; justify-content:center; }
+  html.compact .lthc-dock .presets button{ padding:.3rem .5rem; }
+  html.compact #k1sum{ white-space:nowrap; font-size:1.12rem; }
+  html.compact .lthc-dock #aLbl{ display:none; }   /* the slider under the chart explains itself */
+  html.compact .lthc-more .seg{ justify-content:center; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=2">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -104,65 +117,65 @@
   </div>
 
   <!-- ===================== FIRST LAW — ellipse ===================== -->
-  <details class="law" id="law1" open>
+  <details class="law" id="law1" open data-c-tab="law1" data-label-he="① אליפסה" data-label-en="① Ellipse">
     <summary id="l1Head"></summary>
     <div class="law-body">
       <p id="l1Intro" class="lawintro"></p>
-      <div class="k2big" id="k1sum"></div>
-      <div class="row">
+      <div class="k2big" id="k1sum" data-c="readout"></div>
+      <div class="row" data-c="dock">
         <div class="ctrl">
           <label><span id="k1eccTxt"></span>: <span class="val" id="k1eccVal" style="color:var(--accent2)"></span></label>
           <input type="range" id="k1ecc" min="0" max="78" step="1" value="55" oninput="onEcc1(this.value)">
         </div>
       </div>
-      <div class="cw"><canvas id="firstCanvas" width="1100" height="520"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="firstCanvas" width="1100" height="520"></canvas></div>
       <div class="cap" id="l1cap"></div>
     </div>
   </details>
 
   <!-- ===================== SECOND LAW — equal areas ===================== -->
-  <details class="law" id="law2" open>
+  <details class="law" id="law2" open data-c-tab="law2" data-label-he="② שטחים" data-label-en="② Areas">
     <summary id="k2Head"></summary>
     <div class="law-body">
       <p id="k2Intro" class="lawintro"></p>
-      <div class="k2big" id="k2area"></div>
+      <div class="k2big" id="k2area" data-c="readout"></div>
       <div id="k2sub" style="font-size:1.1rem;color:var(--note);margin-bottom:.7rem"></div>
-      <div class="row">
+      <div class="row" data-c="dock">
         <button id="k2play" onclick="togglePlay2()"></button>
         <div class="ctrl">
           <label><span id="k2eccTxt"></span>: <span class="val" id="k2eccVal" style="color:var(--accent2)"></span></label>
           <input type="range" id="k2ecc" min="10" max="78" step="1" value="60" oninput="onEcc2(this.value)">
         </div>
       </div>
-      <div class="cw"><canvas id="areaCanvas" width="1100" height="520"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="areaCanvas" width="1100" height="520"></canvas></div>
       <div class="cap" id="k2cap"></div>
     </div>
   </details>
 
   <!-- ===================== THIRD LAW — T² = a³ ===================== -->
-  <details class="law" id="law3" open>
+  <details class="law" id="law3" open data-c-tab="law3" data-label-he="③ T² = a³" data-label-en="③ T² = a³">
     <summary id="l3Head"></summary>
     <div class="law-body">
-      <div class="readout">
+      <div class="readout" data-c="readout">
         <div class="ro a" id="roA"></div>
         <div class="ro t" id="roT"></div>
       </div>
-      <div class="verify" id="roVerify"></div>
+      <div class="verify" id="roVerify" data-c="readout"></div>
       <div class="row">
-        <div class="seg" id="modeSeg">
+        <div class="seg" id="modeSeg" data-c="more">
           <button id="segLog" class="on" onclick="setMode('log')"></button>
           <button id="segLin" onclick="setMode('lin')"></button>
         </div>
-        <div class="ctrl">
+        <div class="ctrl" data-c="dock">
           <label id="aLbl"></label>
           <input type="range" id="aSlider" min="0" max="100" step="0.1" value="54" oninput="onSlider(this.value)">
         </div>
       </div>
       <div class="row">
         <span id="snapLbl" style="font-size:1.02rem;color:var(--note);font-weight:600"></span>
-        <div class="presets" id="planetPresets"></div>
+        <div class="presets" id="planetPresets" data-c="dock"></div>
       </div>
-      <div class="cw"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
       <div class="cap" id="cap"></div>
     </div>
   </details>
@@ -181,6 +194,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=2"></script>
 <script>
 /* ===================== data ===================== */
 // a in AU, T in years (real values; satisfy T^2 = a^3 to ~0.1%)
@@ -213,7 +227,7 @@ const T_={
     l1Head:'חוק קפלר הראשון — מסלול אליפטי (השמש במוקד)',
     l1Intro:'כל כוכב לכת נע במסלול אליפטי, כשהשמש נמצאת באחד משני המוקדים — המוקד השני ריק. תכונת היסוד של האליפסה: סכום המרחקים מכל נקודה על המסלול אל שני המוקדים קבוע ושווה ל־2a. גררו את כוכב הלכת ובדקו.',
     k1eccLbl:'מתיחות המסלול (אקסצנטריות)',
-    k1sumTpl:'📏 r₁ + r₂ = {r1} + {r2} = {sum} × a — קבוע! (= 2a)',
+    k1sumTpl:'<span dir="ltr">r₁ + r₂ = {r1}a + {r2}a = 2a</span> ✓ קבוע',
     l1cap:'<b>גררו את כוכב הלכת</b> סביב המסלול: המרחק לשמש (r₁) ולמוקד הריק (r₂) משתנים, אך סכומם תמיד 2a. הגדילו את האקסצנטריות — האליפסה מתארכת והמוקדים מתרחקים; באקסצנטריות 0 מתקבל מעגל ושני המוקדים מתלכדים במרכז.',
     k1center:'מרכז', k1focus2:'מוקד ריק',
     l3Head:'חוק קפלר השלישי — T² = a³',
@@ -245,7 +259,7 @@ const T_={
     l1Head:'Kepler’s First Law — elliptical orbit (Sun at a focus)',
     l1Intro:'Every planet moves on an ellipse with the Sun at one of the two foci — the other focus is empty. The defining property of an ellipse: the sum of the distances from any point on the orbit to the two foci is constant, equal to 2a. Drag the planet and check.',
     k1eccLbl:'Orbit eccentricity',
-    k1sumTpl:'📏 r₁ + r₂ = {r1} + {r2} = {sum} × a — constant! (= 2a)',
+    k1sumTpl:'<span dir="ltr">r₁ + r₂ = {r1}a + {r2}a = 2a</span> ✓ constant',
     l1cap:'<b>Drag the planet</b> around the orbit: the distance to the Sun (r₁) and to the empty focus (r₂) both change, but their sum is always 2a. Raise the eccentricity — the ellipse stretches and the foci separate; at eccentricity 0 you get a circle and the two foci merge at the centre.',
     k1center:'centre', k1focus2:'empty focus',
     l3Head:'Kepler’s Third Law — T² = a³',
@@ -510,6 +524,18 @@ function drawFirst(){
   // ellipse + major axis
   c.strokeStyle=note; c.lineWidth=1.8; c.beginPath(); c.ellipse(G.cxc,G.cyc,G.aPx,G.bPx,0,0,2*Math.PI); c.stroke();
   c.strokeStyle=grid; c.setLineDash([4,4]); c.beginPath(); c.moveTo(G.cxc-G.aPx,G.cyc); c.lineTo(G.cxc+G.aPx,G.cyc); c.stroke(); c.setLineDash([]);
+  // the major axis as a dimension line under the ellipse, labelled 2a — the readout
+  // says r1 + r2 = 2a, so "a" has to be something the reader can see in the picture
+  { const y=G.cyc+G.bPx+Math.min(14,(G.H/2-G.bPx)*0.5), x0=G.cxc-G.aPx, x1=G.cxc+G.aPx, h=5;
+    c.strokeStyle=text; c.fillStyle=text; c.lineWidth=1.4;
+    c.beginPath(); c.moveTo(x0,y); c.lineTo(x1,y);
+    c.moveTo(x0,y-h); c.lineTo(x0,y+h); c.moveTo(x1,y-h); c.lineTo(x1,y+h);
+    c.moveTo(x0+h+2,y-h+1); c.lineTo(x0,y); c.lineTo(x0+h+2,y+h-1);
+    c.moveTo(x1-h-2,y-h+1); c.lineTo(x1,y); c.lineTo(x1-h-2,y+h-1); c.stroke();
+    c.font='bold '+G.F+'px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    const w=c.measureText('2a').width+10;
+    c.fillStyle=canv; c.fillRect(G.cxc-w/2,y-G.F/2-1,w,G.F+2);   // the label breaks the line
+    c.fillStyle=text; c.fillText('2a',G.cxc,y); }
   // planet position + the two radius lines
   const P=posPix2(E1,G);
   c.lineWidth=2.4;
@@ -545,8 +571,9 @@ function refresh1(){
   drawFirst();
   const e=ecc1, r1=1-e*Math.cos(E1), r2=1+e*Math.cos(E1), t=T_[lang];
   document.getElementById('k1eccVal').textContent=e.toFixed(2);
-  document.getElementById('k1sum').textContent=
-    t.k1sumTpl.replace('{r1}',r1.toFixed(2)).replace('{r2}',r2.toFixed(2)).replace('{sum}',(r1+r2).toFixed(2));
+  // the formula is an LTR island — bare, the bidi algorithm scrambles it on the Hebrew page
+  document.getElementById('k1sum').innerHTML=
+    t.k1sumTpl.replace('{r1}',r1.toFixed(2)).replace('{r2}',r2.toFixed(2));
 }
 function initDrag1(){
   const cv=document.getElementById('firstCanvas'); let dragging=false;

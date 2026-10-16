@@ -1,0 +1,134 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Look Toward Heaven — compact (smartphone) mode · shell styles
+   https://github.com/gadieid/lookTowardHeaven · CC BY-NC 4.0
+
+   Every rule but the .lthc-fab entry button is scoped under html.compact, a
+   class only shared/compact.js sets — the full layout cannot be affected.
+   Colours come from each page's own theme variables (both naming families:
+   --sec-bg/--sec-bdr and --card-bg/--card-bdr).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* the way in — shown by compact.js in the full layout on a narrow viewport */
+.lthc-fab {
+  position: fixed; inset-block-end: 10px; inset-inline-start: 10px; z-index: 50;
+  font: 600 16px/1 system-ui, 'Segoe UI', Tahoma, sans-serif;
+  padding: 10px 14px; border-radius: 22px; cursor: pointer;
+  background: var(--bg, #111); color: var(--text, #eee);
+  border: 1px solid var(--accent, #888); opacity: .92;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+}
+
+html.compact, html.compact body { height: 100%; overflow: hidden; }
+html.compact body { margin: 0 !important; padding: 0 !important; }
+/* on body, not html: pages switch their theme variables with a class on <body> */
+html.compact body {
+  --lthc-card: var(--sec-bg, var(--card-bg, var(--bg)));
+  --lthc-bdr: var(--sec-bdr, var(--card-bdr, rgba(128, 128, 128, .4)));
+}
+html.compact .lthc-off { display: none !important; }
+html.compact .lthc-empty { display: none !important; }
+
+/* ── the one screen ─────────────────────────────────────────────────────── */
+html.compact .lthc-shell {
+  position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 0 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg); color: var(--text); box-sizing: border-box; z-index: 10;
+}
+html.compact .lthc-shell *, html.compact .lthc-sheet { box-sizing: border-box; }
+
+html.compact .lthc-bar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-height: 46px;
+  border-bottom: 1px solid var(--lthc-bdr);
+}
+html.compact .lthc-title { flex: 1 1 0; min-width: 0; }
+html.compact .lthc-title h1 {
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  font-size: 1.2rem !important; line-height: 1.3 !important; text-align: start !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.compact .lthc-ib {
+  flex: 0 0 auto; width: 44px; height: 44px; padding: 0; margin: 0;
+  font-size: 22px; line-height: 1; border-radius: 10px; cursor: pointer;
+  background: transparent; color: var(--text); border: 1px solid transparent;
+  box-shadow: none; transform: none;
+}
+html.compact .lthc-ib:active { border-color: var(--accent); }
+
+html.compact .lthc-tabs { flex: 0 0 auto; display: flex; gap: 6px; }
+html.compact .lthc-tabs[hidden] { display: none; }
+html.compact .lthc-tab {
+  flex: 1 1 0; min-width: 0; min-height: 42px; padding: 4px 6px; margin: 0;
+  font-size: 1.05rem; font-weight: 700; line-height: 1.2; border-radius: 10px; cursor: pointer;
+  background: transparent; color: var(--text); border: 1px solid var(--lthc-bdr);
+  box-shadow: none; transform: none;
+}
+html.compact .lthc-tab.lthc-on { background: var(--accent); color: var(--btn-txt, #fff); border-color: var(--accent); }
+
+/* stage: takes every pixel the other rows leave */
+html.compact .lthc-stage {
+  flex: 1 1 0; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+}
+html.compact .lthc-stage > * { flex: 0 0 auto; margin-block: 0 !important; min-width: 0; }
+html.compact .lthc-stage canvas { flex-shrink: 0; }
+/* holder compact.js puts around a canvas tagged directly — the page's own
+   ".cw canvas" sizing rule no longer reaches it */
+html.compact .lthc-cw { width: 100%; }
+html.compact .lthc-cw > canvas { width: 100%; height: auto; display: block; }
+
+html.compact .lthc-readout {
+  flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
+  gap: 2px 12px; text-align: center; line-height: 1.3;
+}
+html.compact .lthc-readout > * { margin: 0 !important; }
+
+html.compact .lthc-dock {
+  flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 6px 10px; padding: 8px; border-radius: 12px;
+  background: var(--lthc-card); border: 1px solid var(--lthc-bdr);
+}
+html.compact .lthc-dock > * { margin: 0 !important; }
+html.compact .lthc-dock button, html.compact .lthc-more button { min-height: 44px; }
+html.compact .lthc-dock input[type=range], html.compact .lthc-more input[type=range] {
+  min-height: 34px; min-width: 0;
+}
+
+/* ── sheets ─────────────────────────────────────────────────────────────── */
+html.compact .lthc-sheet {
+  display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg); color: var(--text);
+}
+html.compact .lthc-sheet.lthc-open { display: block; }
+html.compact .lthc-sheet-head {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px;
+  min-height: 46px; padding: 0 8px 0 12px; padding-inline: 12px 8px;
+  background: var(--bg); border-bottom: 1px solid var(--lthc-bdr);
+}
+html.compact .lthc-sheet-cap { flex: 1 1 0; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+html.compact .lthc-sheet-body { padding: 12px; }
+
+/* ℹ️ — the rest of the page, full screen, scrolls inside */
+html.compact .lthc-info { top: 0; height: 100vh; height: 100dvh; }
+
+/* ⋯ — short bottom sheet, the stage stays visible above it */
+html.compact .lthc-more {
+  max-height: 72vh; max-height: 72dvh; border-top: 2px solid var(--accent);
+  border-radius: 16px 16px 0 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .45);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html.compact .lthc-more .lthc-sheet-head { border-radius: 16px 16px 0 0; }
+html.compact .lthc-more .lthc-sheet-body { display: flex; flex-direction: column; gap: 12px; }
+/* flex:0 0 auto — a page's row-direction flex-basis (e.g. 1 1 210px) would become a HEIGHT here */
+html.compact .lthc-more .lthc-sheet-body > * { margin: 0 !important; max-width: none !important; flex: 0 0 auto !important; }
+html.compact .lthc-more .lthc-sheet-body.lthc-empty { display: none !important; }
+html.compact .lthc-sys {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  padding: 12px; border-top: 1px solid var(--lthc-bdr);
+}
+html.compact .lthc-sys > * { margin: 0 !important; }
+html.compact .lthc-full {
+  min-height: 44px; padding: 8px 16px; font-size: 18px; font-weight: 600; border-radius: 22px;
+  background: transparent; color: var(--text); border: 1px solid var(--lthc-bdr); cursor: pointer;
+}
