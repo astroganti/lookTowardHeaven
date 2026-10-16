@@ -239,7 +239,16 @@
             margin-right: auto;
         }
         footer a { color: var(--accent); }
-    </style>
+    
+        /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+        html.compact #presBtn { display: none; }           /* projector mode: desktop only */
+        html.compact .lthc-dock .canv-ctrl { flex: 1 1 100%; background: none; border: 0; padding: 0; margin: 0;
+            justify-content: center; gap: 4px 12px; flex-wrap: wrap; }
+        html.compact .lthc-dock .pause-btn { min-height: 44px; min-width: 88px; font-size: 18px; }
+        html.compact .lthc-dock .time-lbl { font-size: 1.1rem; }
+        html.compact .lthc-more #syncBtn { align-self: center; min-height: 44px; }
+</style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -249,21 +258,21 @@
     <div class="controls">
         <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
         <button class="ctrl-btn" id="presBtn"   onclick="togglePres()"></button>
-        <button class="ctrl-btn" id="syncBtn"   onclick="toggleSync()"></button>
+        <button class="ctrl-btn" id="syncBtn" data-c="more" onclick="toggleSync()"></button>
         <button class="ctrl-btn" id="langBtn"   onclick="toggleLang()"></button>
     </div>
 </header>
 
 <div id="sectionsWrap">
 
-    <section class="planet-section" id="innerSection">
+    <section class="planet-section" id="innerSection" data-c-tab="inner" data-label-he="כוכבי לכת פנימיים" data-label-en="Inner planets">
         <h2 id="innerTitle"></h2>
         <div class="section-body">
             <div class="canvas-col">
-                <div class="cw">
+                <div class="cw" data-c="stage">
                     <canvas class="orrery" id="innerCanvas" width="700" height="700"></canvas>
                 </div>
-                <div class="canv-ctrl">
+                <div class="canv-ctrl" data-c="dock">
                     <button class="pause-btn" id="innerPauseBtn" onclick="togglePause('inner')"></button>
                     <span class="time-lbl" id="innerTimeLbl"></span>
                 </div>
@@ -282,14 +291,14 @@
         </div>
     </section>
 
-    <section class="planet-section" id="outerSection">
+    <section class="planet-section" id="outerSection" data-c-tab="outer" data-label-he="כוכבי לכת חיצוניים" data-label-en="Outer planets">
         <h2 id="outerTitle"></h2>
         <div class="section-body">
             <div class="canvas-col">
-                <div class="cw">
+                <div class="cw" data-c="stage">
                     <canvas class="orrery" id="outerCanvas" width="700" height="700"></canvas>
                 </div>
-                <div class="canv-ctrl">
+                <div class="canv-ctrl" data-c="dock">
                     <button class="pause-btn" id="outerPauseBtn" onclick="togglePause('outer')"></button>
                     <span class="time-lbl" id="outerTimeLbl"></span>
                 </div>
@@ -316,6 +325,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 
@@ -619,7 +629,8 @@ function drawAuLabel(ctx, cx, cy, r, txt, k, planetAngle) {
     if (d < 0.42 || d > Math.PI * 2 - 0.42) return;   // planet is at the label
     ctx.font = '16px Segoe UI';
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText(txt, cx, Math.max(17, cy - r - 4 * k));
+    // '30.1 AU' as one left-to-right run — in a Hebrew page it rendered 'AU 30.1'
+    ctx.fillText('\u2066' + txt + '\u2069', cx, Math.max(17, cy - r - 4 * k));
 }
 
 function drawPlanet(ctx, x, y, pl, angle, name, k) {

@@ -292,7 +292,26 @@
       font-size: 1.04rem;
     }
     footer a { color: var(--accent2); }
-  </style>
+  
+    /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+    html.compact .lthc-stage #tlWrap{ background:transparent; }
+    html.compact .lthc-readout #infoPanel{ flex:1 1 100%; margin:0; padding:4px 10px; }
+    html.compact .lthc-readout .dist-display{ display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
+      gap:0 .5rem; padding:0; margin:0; border:0; }
+    html.compact .lthc-readout .dist-number{ font-size:1.9rem; line-height:1.1; }
+    html.compact .lthc-readout .dist-label{ margin:0; }
+    html.compact .lthc-readout .dist-display > div[style]{ flex:1 1 100%; margin-top:2px !important; }
+    html.compact .lthc-readout .dist-range, html.compact .lthc-readout #badgeArea{ display:none; }
+    html.compact .lthc-readout .info-rows{ margin:2px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:0 .8rem; }
+    html.compact .lthc-readout .info-row{ padding:0; border:0; font-size:1.05rem; flex-wrap:wrap; gap:0 .4rem; }
+    html.compact .lthc-readout .info-row:nth-child(n+3){ display:none; }
+    html.compact .lthc-dock .canv-ctrl{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; flex-wrap:wrap; justify-content:center; gap:6px 12px; }
+    html.compact .lthc-dock .pause-btn{ min-height:44px; min-width:44px; }
+    html.compact .lthc-dock .speed-wrap{ order:3; flex:1 1 100%; min-width:0; }
+    html.compact .lthc-dock .speed-wrap label{ font-size:1.05rem; }
+    html.compact .lthc-dock #speedDisp{ font-size:1.05rem !important; min-width:0 !important; white-space:nowrap; }
+</style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -308,10 +327,10 @@
 <div id="mainWrap">
   <!-- Orrery -->
   <div id="orreryCol">
-    <div class="cw">
+    <div class="cw" data-c="stage">
       <canvas id="orrery" width="500" height="500"></canvas>
     </div>
-    <div class="canv-ctrl">
+    <div class="canv-ctrl" data-c="dock">
       <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
       <div class="speed-wrap">
         <label id="speedLabel">מהירות:</label>
@@ -324,7 +343,7 @@
 
   <!-- Info panel -->
   <div id="infoCol">
-    <div id="infoPanel">
+    <div id="infoPanel" data-c="readout">
       <div class="dist-display">
         <div class="dist-label" id="distLabel">מרחק כדור הארץ–מאדים</div>
         <div class="dist-number" id="distNum">—</div>
@@ -371,8 +390,8 @@
 <!-- Timeline -->
 <div id="timelineSection">
   <h2 id="tlTitle">ניגודי מאדים 1950–2070 — לחץ על ניגוד לדילוג לתאריך</h2>
-  <div class="cw" style="background:transparent;border-radius:0">
-    <canvas id="timelineCanvas"></canvas>
+  <div class="cw" id="tlWrap" data-c="stage" style="background:transparent;border-radius:0">
+    <canvas id="timelineCanvas" data-c-strip></canvas>
   </div>
   <div class="tl-legend">
     <span><span class="leg-dot" style="background:#27ae60"></span><span id="leg1">קרוב מאוד (מתחת ל-60 מיל׳ ק״מ)</span></span>
@@ -420,6 +439,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT
@@ -1042,6 +1062,11 @@ function drawTimeline() {
   tlctx.textAlign = 'center';
   tlctx.textBaseline = 'top';
   tlctx.fillStyle = textClr;
+  // a label every decade when there is room, every 20 or 30 years on a phone
+  // (13 four-digit years at 15px need ~520px; below that they ran together)
+  const decadePx = (yearToX(TL_YEAR_START + 10, lw, pad) - yearToX(TL_YEAR_START, lw, pad));
+  const yrLbl = tlctx.measureText('2000').width + 8;
+  const lblEvery = decadePx >= yrLbl ? 10 : decadePx * 2 >= yrLbl ? 20 : 30;
   for (let y = TL_YEAR_START; y <= TL_YEAR_END; y += 10) {
     const x = yearToX(y, lw, pad);
     tlctx.beginPath();
@@ -1050,8 +1075,9 @@ function drawTimeline() {
     tlctx.strokeStyle = lineClr;
     tlctx.lineWidth = 1.5;
     tlctx.stroke();
-    tlctx.fillText(y, x, midY + 10);
+    if ((y - TL_YEAR_START) % lblEvery === 0) tlctx.fillText(y, x, midY + 10);
   }
+  const placedLbl = [];      // distance labels already drawn: skip one that would overlap
 
   // Opposition dots
   OPPOSITIONS.forEach(opp => {
@@ -1078,7 +1104,9 @@ function drawTimeline() {
     tlctx.shadowBlur = 0;
 
     // Distance label for notable ones
-    if (opp.distMkm < 58 || opp.distMkm > 100) {
+    if ((opp.distMkm < 58 || opp.distMkm > 100) &&
+        !placedLbl.some(px => Math.abs(px - x) < 40)) {
+      placedLbl.push(x);
       tlctx.font = 'bold 15px sans-serif';
       tlctx.textAlign = 'center';
       tlctx.textBaseline = 'bottom';

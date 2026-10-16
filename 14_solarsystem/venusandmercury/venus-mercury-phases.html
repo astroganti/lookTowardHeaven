@@ -72,22 +72,40 @@
     footer { text-align:center; margin-top:20px; padding-top:10px; border-top:1px solid var(--sec-bdr);
              font-size:1.04rem; color:var(--note); max-width:1180px; margin-left:auto; margin-right:auto; }
     footer a { color:var(--accent); }
-  </style>
+  
+    /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+    html.compact .lthc-readout .planet-stats{ flex:1 1 100%; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    html.compact .lthc-readout .pstat{ min-width:0; padding:3px 6px; line-height:1.3; }
+    html.compact .lthc-readout .pstat-name{ font-size:1.1rem; }
+    html.compact .lthc-readout .pstat-row{ font-size:1.05rem; margin:0; }
+    /* elongation and % lit are drawn in the phase picture — keep name + morning/evening star */
+    html.compact .lthc-readout .pstat{ display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 .5rem; }
+    html.compact .lthc-readout .pstat-row{ display:none; }
+    html.compact .lthc-readout .pstat-row:has(#mercVis), html.compact .lthc-readout .pstat-row:has(#venVis){ display:block; }
+    html.compact .lthc-readout .info-strip{ flex:1 1 100%; padding:2px 8px; font-size:1.05rem; border:0; background:none; }
+    html.compact .lthc-dock #pauseBtn{ min-height:44px; }
+    html.compact .lthc-dock .speed-wrap{ flex:1 1 180px; min-width:0; border:0; background:none; padding:0; }
+    html.compact .lthc-dock #speedSlider{ flex:1 1 90px; width:auto; min-width:0; }
+    html.compact .lthc-dock #speedDisplay{ font-size:1.05rem; min-width:0; white-space:nowrap; }
+    html.compact .lthc-more .speed-presets{ justify-content:center; gap:10px; }
+    html.compact .lthc-more .preset-btn{ min-height:44px; font-size:1.05rem; padding:4px 16px; }
+</style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 
 <header>
   <h1 id="mainTitle"></h1>
   <p class="subtitle" id="mainSub"></p>
   <div class="controls">
     <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
-    <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
-    <div class="speed-wrap">
+    <button class="ctrl-btn" id="pauseBtn" data-c="dock" onclick="togglePause()"></button>
+    <div class="speed-wrap" data-c="dock">
       <label id="speedLabel" for="speedSlider"></label>
       <input type="range" id="speedSlider" min="0" max="100" value="33" oninput="updateSpeed()">
       <span id="speedDisplay"></span>
     </div>
-    <div class="speed-presets">
+    <div class="speed-presets" data-c="more">
       <button class="preset-btn" id="pSlowBtn"  onclick="setPreset(0.5)"></button>
       <button class="preset-btn" id="pFastBtn"  onclick="setPreset(60)"></button>
     </div>
@@ -98,23 +116,23 @@
 <div id="wrap">
   <div class="panels">
 
-    <section class="panel" id="orrPanel">
+    <section class="panel" id="orrPanel" data-c-tab="orr" data-label-he="מבט מלמעלה" data-label-en="Top view">
       <h2 id="orrTitle"></h2>
-      <div class="cw">
+      <div class="cw" data-c="stage">
         <canvas id="orrCanvas" width="520" height="520"></canvas>
       </div>
     </section>
 
-    <section class="panel" id="phasePanel">
+    <section class="panel" id="phasePanel" data-c-tab="phase" data-label-he="המופעים" data-label-en="The phases">
       <h2 id="phaseTitle"></h2>
-      <div class="cw">
+      <div class="cw" data-c="stage">
         <canvas id="phaseCanvas" width="520" height="520"></canvas>
       </div>
     </section>
 
   </div>
 
-  <div class="planet-stats">
+  <div class="planet-stats" data-c="readout">
     <div class="pstat" id="mercStat">
       <div class="pstat-name" id="mercName"></div>
       <div class="pstat-row"><span id="mercElong"></span></div>
@@ -131,7 +149,7 @@
     </div>
   </div>
 
-  <div class="info-strip">
+  <div class="info-strip" data-c="readout">
     <span class="info-item" id="simTimeLbl"></span>
   </div>
 
@@ -148,6 +166,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 
@@ -706,8 +725,13 @@ function drawPhasePanel(pos) {
      (at 360px the two entries are wider than the canvas at the 15px floor) ── */
   ctx.font = `${fBase}px "Segoe UI",sans-serif`; ctx.textBaseline = 'top';
   const legY  = meY + fBase + 10;
-  const legM  = `● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`;
-  const legV  = `${lang.maxElong(VEN_MAX_ELONG.toFixed(0))}  ${lang.venus} ●`;
+  let legM  = `● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`;
+  let legV  = `${lang.maxElong(VEN_MAX_ELONG.toFixed(0))}  ${lang.venus} ●`;
+  // a small canvas (phone): even stacked, the long form ran past both edges
+  if (Math.max(ctx.measureText(legM).width, ctx.measureText(legV).width) > W - 8) {
+    legM = `● ${lang.mercury} ≤ ⁦${MERC_MAX_ELONG.toFixed(0)}°⁩`;
+    legV = `● ${lang.venus} ≤ ⁦${VEN_MAX_ELONG.toFixed(0)}°⁩`;
+  }
   const stack = ctx.measureText(legM).width + ctx.measureText(legV).width + 20 > barW;
   if (stack) {
     ctx.textAlign = 'center';
