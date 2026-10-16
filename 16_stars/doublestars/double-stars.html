@@ -129,7 +129,22 @@
     @media (max-width: 600px) {
       .info-card { margin: 0 0.5rem 1rem; }
     }
+    /* compact (smartphone) mode — see docs/COMPACT_MODE.md.
+       This page hardcodes its colours, so the shell's theme variables are set here. */
+    html.compact body { --bg:#080818; --text:#dde0f0; --accent:#4059cc; --btn-txt:#fff; --sec-bg:#0c0c20; --sec-bdr:#2a2a4a; min-height:0; }
+    html.compact body.light { --bg:#f0f0f8; --text:#1a1a2e; --sec-bg:#fff; --sec-bdr:#c0c0d8; }
+    html.compact .lthc-title h1 { color:#6688ff; }
+    html.compact body.light .lthc-title h1 { color:#3344cc; }
+    html.compact body.no-orbit .lthc-cw:has(#orbC), html.compact body.no-orbit .year-ctrl { display:none; }
+    html.compact .lthc-dock .star-tabs { flex:1 1 100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; padding:0 0 2px; }
+    html.compact .lthc-dock .tab-btn { flex:0 0 auto; padding:0.3rem 0.8rem; white-space:nowrap; }
+    html.compact .lthc-dock .year-ctrl { flex-direction:row; flex-wrap:wrap; gap:0.3rem 0.6rem; }
+    /* the page's slider is a custom 6px track — the shell's min-height would turn it into a slab */
+    html.compact .lthc-dock .year-ctrl input[type=range] { flex:1 1 100%; order:3; min-height:0; height:6px; margin:14px 0 12px; }
+    html.compact .lthc-dock .year-ctrl > div { margin-top:0 !important; margin-inline-start:auto; }
+    html.compact .lthc-dock select { min-height:40px; font-size:1.1rem; }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=2">
 </head>
 <body>
   <header>
@@ -142,7 +157,7 @@
     <button id="modeBtn">☀️ תצוגת הדפסה</button>
   </div>
 
-  <div class="star-tabs">
+  <div class="star-tabs" data-c="dock">
     <button class="tab-btn active" data-star="mizar"    id="tab-mizar">מיזאר ואלקור</button>
     <button class="tab-btn"        data-star="albireo"  id="tab-albireo">אלבירו (β ברבור)</button>
     <button class="tab-btn"        data-star="castor"   id="tab-castor">קסטור (α תאומים)</button>
@@ -154,8 +169,8 @@
     <div class="eyepiece-wrap">
       <h2 id="eye-ttl">עינית טלסקופ</h2>
       <p class="panel-desc" id="eye-desc"></p>
-      <canvas id="eyeC" width="360" height="360"></canvas>
-      <div class="eyepiece-ctrl">
+      <canvas id="eyeC" width="360" height="360" data-c="stage"></canvas>
+      <div class="eyepiece-ctrl" data-c="readout">
         <label id="zoomLbl">הגדלה:
           <select id="zoomSel">
             <option value="1">1×</option>
@@ -172,8 +187,8 @@
     <div class="orbit-wrap" id="orbitWrap">
       <h2 id="orb-ttl">מסלול הכוכב המשני</h2>
       <p class="panel-desc" id="orb-desc"></p>
-      <canvas id="orbC" width="320" height="300"></canvas>
-      <div class="year-ctrl">
+      <canvas id="orbC" width="320" height="300" data-c="stage"></canvas>
+      <div class="year-ctrl" data-c="dock">
         <label id="yearLbl">שנה: <span class="year-readout" id="yearVal">2024</span></label>
         <input type="range" id="yearSlider" min="1800" max="2200" value="2024" step="1">
         <div style="display:flex;gap:0.5rem;margin-top:0.2rem">
@@ -200,6 +215,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
+<script src="../../shared/compact.js?v=2"></script>
 <script>
 // ── UTILITIES ────────────────────────────────────────────────────────────────
 function hexAlpha(hex, a) {
@@ -665,6 +681,9 @@ function selectStar(key, resetZoom = true) {
 
   // Orbit panel visibility
   document.getElementById('orbitWrap').style.display = cfg.hasOrbit ? '' : 'none';
+  // compact mode moves the orbit canvas and its controls out of #orbitWrap
+  document.body.classList.toggle('no-orbit', !cfg.hasOrbit);
+  if (window.LTHCompact) LTHCompact.fit();
 
   // Eye title/desc
   document.getElementById('eye-ttl').textContent = lang==='he' ? cfg.eyeTtlHe : cfg.eyeTtlEn;

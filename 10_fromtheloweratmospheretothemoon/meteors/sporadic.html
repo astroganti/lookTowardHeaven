@@ -80,7 +80,10 @@
       border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.04rem;
     }
     footer a { color:var(--accent2); }
+    /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+    html.compact .lthc-cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=2">
 </head>
 <body class="dark">
 
@@ -95,9 +98,9 @@
 
 <div id="wrap">
   <div class="cw">
-    <canvas id="sporadicCanvas" width="700" height="300"></canvas>
+    <canvas id="sporadicCanvas" width="700" height="300" data-c="stage"></canvas>
   </div>
-  <div class="explain-card">
+  <div class="explain-card" data-c="readout">
     <h3 class="exp-title" id="explTitle"></h3>
     <p id="explBody"></p>
   </div>
@@ -109,6 +112,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=2"></script>
 <script>
 const T = {
   he: {

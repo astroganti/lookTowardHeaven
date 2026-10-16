@@ -99,7 +99,14 @@
       border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.04rem;
     }
     footer a { color:var(--accent2); }
+    /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+    html.compact .canv-ctrl { display:contents; }
+    html.compact .lthc-cw { background:var(--canv-bg); border-radius:12px; overflow:hidden; }
+    html.compact .lthc-dock .sim-btn { padding:6px 12px; font-size:18px; }
+    html.compact .lthc-dock .speed-wrap { flex:1 1 130px; }
+    html.compact .lthc-dock .speed-wrap label { font-size:1.05rem; }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=2">
 </head>
 <body class="dark">
 
@@ -114,8 +121,8 @@
 
 <div id="wrap">
   <div class="cw">
-    <canvas id="skyCanvas" width="793" height="427"></canvas>
-    <div class="canv-ctrl">
+    <canvas id="skyCanvas" width="793" height="427" data-c="stage"></canvas>
+    <div class="canv-ctrl" data-c="dock">
       <button class="sim-btn" id="addBtn" onclick="addMeteor()"></button>
       <button class="sim-btn sec" id="autoBtn" onclick="toggleAuto()"></button>
       <button class="sim-btn sec" id="clearBtn" onclick="clearAll()"></button>
@@ -138,6 +145,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=2"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT
