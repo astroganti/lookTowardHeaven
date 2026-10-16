@@ -62,7 +62,9 @@ function probe([minCanvas, minTouch]) {
   for (const c of cvs) {
     const r = c.getBoundingClientRect();
     if (r.width < minCanvas || r.height < minCanvas * 0.6) out.push(`canvas #${c.id} too small: ${Math.round(r.width)}x${Math.round(r.height)}`);
-    if (Math.abs(c.width / c.height - r.width / r.height) > 0.03) out.push(`canvas #${c.id} distorted (bitmap ${c.width}x${c.height}, shown ${Math.round(r.width)}x${Math.round(r.height)})`);
+    // content box (no border): a 1px border skews a 3:1 strip's outer aspect by ~1.5%
+    const shown = c.clientWidth / c.clientHeight, bmp = c.width / c.height;
+    if (Math.abs(bmp / shown - 1) > 0.025) out.push(`canvas #${c.id} distorted (bitmap ${c.width}x${c.height}, shown ${Math.round(r.width)}x${Math.round(r.height)})`);
   }
   for (const b of shell.querySelectorAll('.lthc-dock button, .lthc-dock select, .lthc-tabs button, .lthc-bar button')) {
     if (!vis(b)) continue;

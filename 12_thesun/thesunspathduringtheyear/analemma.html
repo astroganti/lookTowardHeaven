@@ -78,9 +78,30 @@
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+  html.compact .lthc-info .panel:has(.ctrls):not(:has(.ctrl)){ display:none; }
+  html.compact .lthc-stage canvas{ border-radius:.5rem; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; margin:0; padding:.3rem .7rem;
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 1rem; }
+  html.compact .lthc-readout #roPlace, html.compact .lthc-readout #roDate,
+  html.compact .lthc-readout #roDecl{ display:none; }
+  html.compact .lthc-readout .ro{ margin:0; font-size:1.05rem; }
+  html.compact .lthc-readout .verdict{ flex:1 1 100%; margin:0; text-align:center; font-size:1.05rem; line-height:1.3; }
+  html.compact .lthc-dock .ctrl{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; }
+  html.compact .lthc-dock .ctrl label{ flex:0 0 auto; margin:0; font-size:1.05rem; }
+  html.compact .lthc-dock .ctrl input[type=range]{ flex:1 1 110px; width:auto; display:block; }
+  html.compact .lthc-dock .btnrow{ flex:1 1 100%; justify-content:center; margin:0; }
+  html.compact .lthc-dock #playBtn{ min-width:4.5rem; }
+  html.compact .lthc-more .ctrl input[type=range]{ display:block; }
+  html.compact .lthc-more .presets button{ min-height:44px; font-size:1.05rem; }
+  @media (orientation:landscape) and (max-height:500px){
+    html.compact .lthc-readout .verdict{ font-size:1.05rem; }
+  }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <div class="wrap">
   <header>
     <div>
@@ -95,16 +116,16 @@
 
   <div class="panel">
     <div class="ctrls">
-      <div class="ctrl">
+      <div class="ctrl" data-c="more">
         <label id="placeLbl">מקום: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-85" max="85" step="0.5" value="31.8" oninput="onLat(+this.value)">
         <div class="presets" id="placeRow"></div>
       </div>
-      <div class="ctrl">
+      <div class="ctrl" data-c="dock">
         <label id="hourLbl">שעה: <span class="val" id="hourVal"></span></label>
         <input type="range" id="hourSlider" min="5" max="19" step="0.5" value="12" oninput="onHour(+this.value)">
       </div>
-      <div class="ctrl">
+      <div class="ctrl" data-c="dock">
         <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="0" max="364" step="1" value="0" oninput="onDate(+this.value)">
         <div class="btnrow">
@@ -117,11 +138,11 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="skyCanvas" width="660" height="600"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="660" height="600"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="roBig" id="roPlace"></div>
         <div class="ro" id="roDate"></div>
         <div class="ro" id="roDecl"></div>
@@ -152,6 +173,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=6"></script>
 <script>
 'use strict';
 /* ===================== astronomy ===================== */

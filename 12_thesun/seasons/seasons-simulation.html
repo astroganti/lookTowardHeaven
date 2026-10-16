@@ -331,21 +331,56 @@
             }
 
         }
+
+        /* ── compact (phone) mode — shared/compact.css builds the shell ──
+           this page names its theme variables differently: map them onto the shell's */
+        html.compact body {
+            --bg: var(--bg-color); --text: var(--text-color); --accent: var(--accent-color);
+            --sec-bg: var(--canvas-bg); --sec-bdr: var(--border-color); --btn-txt: #fff;
+        }
+        html.compact .orbital-section,
+        html.compact .right-column > .simulation-box:not(:has(.control-group)) { display: none; }
+        /* ⋯ footer: one button, to the other language (the active one is redundant there) */
+        html.compact .lthc-sys .language-toggle button.active { display: none; }
+        html.compact .lthc-readout .info-panel {
+            flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8rem;
+            padding: .3rem .6rem; line-height: 1.35;
+        }
+        html.compact .lthc-readout .info-row { margin: 0; padding: 0; border: 0; gap: .4rem; align-items: baseline; }
+        html.compact .lthc-readout .info-row:nth-child(2),
+        html.compact .lthc-readout .info-row:nth-child(n+6) { display: none; }
+        html.compact .lthc-readout .info-label { min-width: 0; white-space: nowrap; }
+        html.compact .lthc-readout .info-value { text-align: start; font-weight: 700; color: var(--accent-color); }
+        html.compact .lthc-dock .control-group {
+            flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .2rem .6rem;
+        }
+        html.compact .lthc-dock .control-group label { flex: 0 0 auto; font-size: 1.05rem; }
+        html.compact .lthc-dock .control-group input[type=range] { flex: 1 1 110px; min-width: 0; }
+        html.compact .lthc-dock input[type=date] { flex: 1 1 140px; min-height: 44px; padding: .3rem .5rem; }
+        html.compact .lthc-dock .buttons-group { flex: 1 1 100%; justify-content: center; }
+        html.compact .lthc-dock .buttons-group button { min-height: 44px; }
+        html.compact .lthc-more select { min-height: 44px; }
+        /* sideways: the two pictures stay stacked — side by side each would be ~227px wide */
+        @media (orientation: landscape) and (max-height: 500px) {
+            html.compact body .lthc-stage { flex-direction: column; }
+            html.compact body .lthc-stage > * { flex: 0 0 auto; }
+            html.compact .lthc-readout .info-panel { grid-template-columns: 1fr; }
+        }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
 <body class="he dark-mode">
     <div class="container">
         <header>
             <div>
-                <h1 class="en">Seasons Simulation</h1>
-                <h1 class="he">סימולציית עונות השנה</h1>
+                <h1><span class="en">Seasons Simulation</span><span class="he">סימולציית עונות השנה</span></h1>
             </div>
             <div class="controls-top">
-                <div class="language-toggle">
+                <div class="language-toggle" data-c="sys">
                     <button class="en-btn" onclick="setLanguage('en')">English</button>
                     <button class="active he-btn" onclick="setLanguage('he')">עברית</button>
                 </div>
-                <button class="secondary" id="darkModeBtn" onclick="toggleDarkMode()">☀️</button>
+                <button class="secondary" id="darkModeBtn" data-c="sys" onclick="toggleDarkMode()">☀️ תצוגת הדפסה</button>
             </div>
         </header>
 
@@ -354,7 +389,7 @@
             <div class="simulation-box">
                 <div class="simulation-title en">Orbital View (from above)</div>
                 <div class="simulation-title he">תצפית מסלולית (מלמעלה)</div>
-                <canvas id="orbitalCanvasTopDown" width="900" height="420"></canvas>
+                <canvas id="orbitalCanvasTopDown" data-c="stage" width="900" height="420"></canvas>
             </div>
         </div>
 
@@ -366,7 +401,7 @@
                 <div class="simulation-title he">מסלול השמש לצופה</div>
                 <p class="observer-desc en">View from the observer's position on Earth's surface: the horizon runs across the bottom, and the arcs show the Sun's daily path across the sky for three key dates. The Sun is highest in summer (yellow) and lowest in winter (blue).</p>
                 <p class="observer-desc he">תצפית מנקודת מבטו של הצופה על פני האדמה: האופק בתחתית, והקשתות מציגות את מסלול השמש היומי בשמים לשלושה תאריכים מרכזיים. השמש גבוהה בקיץ (צהוב) ונמוכה בחורף (כחול).</p>
-                <canvas id="observerCanvas" width="600" height="370"></canvas>
+                <canvas id="observerCanvas" data-c="stage" width="600" height="370"></canvas>
             </div>
 
             <!-- Right Column: Controls -->
@@ -376,32 +411,32 @@
                     <div class="simulation-title he">בקרים</div>
 
                     <div class="controls">
-                        <div class="control-group">
+                        <div class="control-group" data-c="dock">
                             <label class="en" for="dateInput">Select Date:</label>
                             <label class="he" for="dateInput">בחר תאריך:</label>
                             <input type="date" id="dateInput">
                         </div>
 
-                        <div class="control-group">
+                        <div class="control-group" data-c="more">
                             <label class="en">Animation Speed:</label>
                             <label class="he">מהירות אנימציה:</label>
                             <input type="range" id="speedSlider" min="0" max="2" step="0.1" value="0.5">
                         </div>
 
-                        <div class="buttons-group">
+                        <div class="buttons-group" data-c="dock">
                             <button class="en" id="playBtn" onclick="togglePlayPause()">▶ Play</button>
                             <button class="he" id="playBtnHe" onclick="togglePlayPause()">▶ הפעל</button>
                             <button class="en secondary" onclick="resetAnimation()">Reset</button>
                             <button class="he secondary" onclick="resetAnimation()">אפס</button>
                         </div>
 
-                        <div class="control-group">
+                        <div class="control-group" data-c="dock">
                             <label class="en" for="latitudeSlider">Observer Latitude:</label>
                             <label class="he" for="latitudeSlider">קו רוחב של הצופה:</label>
                             <input type="range" id="latitudeSlider" min="-90" max="90" step="5" value="32">
                         </div>
 
-                        <div class="control-group">
+                        <div class="control-group" data-c="more">
                             <label class="en" for="locationSelect">Preset Locations:</label>
                             <label class="he" for="locationSelect">מיקומים מוגדרים מראש:</label>
                             <select id="locationSelect" onchange="setLocation(this.value)">
@@ -411,13 +446,13 @@
                                 <option value="51">🇬🇧 London (51°N)</option>
                                 <option value="78">🏔️ Longyearbyen (78°N)</option>
                                 <option value="0">🌍 Equator (0°)</option>
-                                <option value="-33">🇦🇺 Sydney (-33°S)</option>
+                                <option value="-33">🇦🇺 Sydney (33°S)</option>
                             </select>
                         </div>
                     </div>
                 </div>
 
-                <div class="info-panel">
+                <div class="info-panel" data-c="readout">
                     <div class="info-row">
                         <span class="info-label en">Date:</span>
                         <span class="info-label he">תאריך:</span>
@@ -514,6 +549,7 @@
         </div>
     </div>
 
+    <script src="../../shared/compact.js?v=6"></script>
     <script>
         const ECLIPTIC_TILT = 23.44; // degrees
         let isPlaying = false;
@@ -531,12 +567,13 @@
 
         // Initialize
         function init() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const startOfYear = new Date(year, 0, 1);
-            currentDayOfYear = Math.floor((today - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const startOfYear = new Date(today.getFullYear(), 0, 1);
+            // round, not floor: across a daylight-saving change the span is a day ± 1 hour
+            currentDayOfYear = Math.round((today - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
 
-            document.getElementById('dateInput').valueAsDate = today;
+            updateDateInput();
             fitAllCanvases();
             updateSimulation();
             animationLoop();
@@ -556,24 +593,45 @@
             } else {
                 document.querySelector('.he-btn').classList.add('active');
             }
+            updateThemeBtn();
+            const LOC_HE = { '': '-- בחרו מיקום --', '32': '🇮🇱 תל אביב (32°N)', '40': '🇺🇸 ניו יורק (40°N)',
+                             '51': '🇬🇧 לונדון (51°N)', '78': '🏔️ לונגיירביין (78°N)', '0': '🌍 קו המשווה (0°)',
+                             '-33': '🇦🇺 סידני (33°S)' };
+            document.querySelectorAll('#locationSelect option').forEach(o => {
+                if (!o.dataset.en) o.dataset.en = o.textContent;
+                o.textContent = lang === 'he' ? LOC_HE[o.value] : o.dataset.en;
+            });
             updateSimulation();   // canvas labels are drawn in the current language
+        }
+
+        // standard theme-button text (CLAUDE.md) — it used to be a bare ☀️ / 🌙
+        function updateThemeBtn() {
+            const he = document.body.classList.contains('he');
+            const dark = document.body.classList.contains('dark-mode');
+            document.getElementById('darkModeBtn').textContent = dark
+                ? (he ? '☀️ תצוגת הדפסה' : '☀️ Light mode')
+                : (he ? '🌙 תצוגת מסך' : '🌙 Dark mode');
         }
 
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
-            const btn = document.getElementById('darkModeBtn');
-            btn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            updateThemeBtn();
             updateSimulation();   // canvas background/colors are drawn from the current theme
         }
 
         function togglePlayPause() {
             isPlaying = !isPlaying;
-            const btn = document.getElementById('playBtn') || document.getElementById('playBtnHe');
-            btn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+            updatePlayBtns();
+        }
+        // both language copies (the Hebrew one used to stay "▶ הפעל" while playing)
+        function updatePlayBtns() {
+            document.getElementById('playBtn').textContent   = isPlaying ? '⏸ Pause' : '▶ Play';
+            document.getElementById('playBtnHe').textContent = isPlaying ? '⏸ עצור' : '▶ הפעל';
         }
 
         function resetAnimation() {
             isPlaying = false;
+            updatePlayBtns();
             currentDayOfYear = 79;
             updateDateInput();
             updateSimulation();
@@ -588,26 +646,31 @@
         }
 
         document.getElementById('dateInput')?.addEventListener('change', (e) => {
-            const date = new Date(e.target.value);
+            // parse as a LOCAL date: new Date('YYYY-MM-DD') is UTC midnight, a day early west of Greenwich
+            const [y, m, d] = e.target.value.split('-').map(Number);
+            if (!y) return;
+            const date = new Date(y, m - 1, d);
             const startOfYear = new Date(date.getFullYear(), 0, 1);
-            currentDayOfYear = Math.floor((date - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
+            currentDayOfYear = Math.round((date - startOfYear) / (1000 * 60 * 60 * 24)) + 1;   // round: DST
             updateSimulation();
         });
 
         document.getElementById('speedSlider')?.addEventListener('input', (e) => {
-            animationSpeed = parseFloat(e.value);
+            animationSpeed = parseFloat(e.target.value);   // was e.value -> NaN, which froze the year
         });
 
         document.getElementById('latitudeSlider')?.addEventListener('input', (e) => {
-            currentLatitude = parseInt(e.value);
+            currentLatitude = parseInt(e.target.value);   // was e.value -> NaN observer latitude
             updateSimulation();
         });
 
         function updateDateInput() {
             const year = new Date().getFullYear();
             const date = new Date(year, 0, 1);
-            date.setDate(date.getDate() + currentDayOfYear - 1);
-            document.getElementById('dateInput').valueAsDate = date;
+            date.setDate(date.getDate() + Math.floor(currentDayOfYear) - 1);
+            // the LOCAL date as text: valueAsDate goes through UTC and showed the day before east of Greenwich
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('dateInput').value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
         }
 
         // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
@@ -624,8 +687,16 @@
             canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         function fitAllCanvases() {
-            fitCanvasDPR(document.getElementById('orbitalCanvasTopDown'));
+            const orb = document.getElementById('orbitalCanvasTopDown');
+            fitCanvasDPR(orb);
             fitCanvasDPR(document.getElementById('observerCanvas'));
+            // a phone-width orbit gets a taller aspect (0.47 -> 0.6): at 0.47 the equinox
+            // Earths' labels were cut off at the top and bottom edges
+            if (+orb.dataset.lw < 620) {
+                const dpr = window.devicePixelRatio || 1, lh = Math.round(+orb.dataset.lw * 0.6);
+                orb.dataset.lh = lh; orb.height = lh * dpr;
+                orb.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
         }
         window.addEventListener('resize', () => { fitAllCanvases(); updateSimulation(); });
 
@@ -686,7 +757,11 @@
             // Layout constants
             const cx = W / 2, cy = H * 0.50;
             const orbitRX = W * 0.37, orbitRY = H * 0.28;
-            const R = 20;   // Earth radius (px)
+            // phone width: the 3-line labels (name, date, noon altitude) and 20px Earths were
+            // laid out for 900x420 and collided below ~600px — draw smaller Earths and
+            // one-line labels there (date and noon altitude are in the readout beside it)
+            const narrow = W < 620;
+            const R = narrow ? 14 : 20;   // Earth radius (px)
 
             // Earth's axis always points the same direction in space (toward Polaris)
             // AXIS_TILT: angle from "up" (−y), tilted upper-left ≈ −23.44°
@@ -747,7 +822,8 @@
                 const ex = cx + Math.cos(phase.angle) * orbitRX;
                 const ey = cy - Math.sin(phase.angle) * orbitRY;
 
-                // ── Earth body ──
+                // ── Earth body ── (dimmed: these four are references; today's Earth is drawn bright below)
+                ctx.globalAlpha = 0.45;
                 ctx.fillStyle = '#4facfe';
                 ctx.beginPath(); ctx.arc(ex, ey, R, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = isDark ? '#3a9fd9' : '#0077cc';
@@ -794,6 +870,7 @@
                 ctx.font = 'bold 12px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('N', nLabel.x, nLabel.y);
+                ctx.globalAlpha = 1;
 
                 // ── Observer position ──
                 // latA = local (-latRx, latCenterY) = left end of chord in rotated frame
@@ -849,6 +926,21 @@
                 const decl = phase.dec !== undefined ? phase.dec : calculateSolarDeclination(phase.day);
                 const alt  = calculateNoonAltitude(currentLatitude, decl);
 
+                if (narrow) {
+                    // one line: above the top/side Earths, below the bottom one
+                    const below = ey > cy + 1;
+                    ctx.font = 'bold 15px sans-serif';
+                    ctx.textAlign = 'center';
+                    const half = ctx.measureText(mainLabel).width / 2 + 3;
+                    const lx = Math.max(half, Math.min(W - half, ex));
+                    const ly = below ? ey + R + 17 : ey - R - 9;
+                    ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+                    ctx.strokeText(mainLabel, lx, ly);
+                    ctx.fillStyle = phase.color;
+                    ctx.fillText(mainLabel, lx, ly);
+                    return;
+                }
+
                 let lbx = ex, lby = ey;
                 if (phase.angle === 0)             { lbx = ex + R + 58; lby = ey; }
                 else if (phase.angle === Math.PI)  { lbx = ex - R - 58; lby = ey; }
@@ -877,7 +969,41 @@
                 ctx.fillText(altLabel, clampX(altLabel), lby + 27);
             });
 
+            // ── Today's Earth ── it used to be missing: the orbit was static and playing the
+            // year changed nothing here. Summer solstice (day 172) sits at angle 0 (right);
+            // the angle grows counterclockwise, y flipped as for the four points above.
+            {
+                const a = (currentDayOfYear - 172) / 365.25 * Math.PI * 2;
+                const ex = cx + Math.cos(a) * orbitRX, ey = cy - Math.sin(a) * orbitRY;
+                ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 3]);
+                ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
+                ctx.beginPath(); ctx.arc(ex, ey, R + 5, 0, Math.PI * 2);
+                ctx.strokeStyle = isDark ? '#ffffff' : '#111111'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#4facfe';
+                ctx.beginPath(); ctx.arc(ex, ey, R, 0, Math.PI * 2); ctx.fill();
+                // day/night: the half facing away from the Sun in shadow
+                const toSun = Math.atan2(cy - ey, cx - ex);
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.beginPath(); ctx.arc(ex, ey, R, toSun + Math.PI / 2, toSun + 3 * Math.PI / 2); ctx.fill();
+                const axN = earthToScreen(ex, ey, 0, -(R + 8), AXIS_TILT), axS = earthToScreen(ex, ey, 0, R + 8, AXIS_TILT);
+                ctx.strokeStyle = isDark ? '#ddd' : '#333'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(axS.x, axS.y); ctx.lineTo(axN.x, axN.y); ctx.stroke();
+                // "today" tag on the outer side, away from the Sun
+                const len = Math.hypot(ex - cx, ey - cy) || 1;
+                const tx = ex + (ex - cx) / len * (R + 26), ty = ey + (ey - cy) / len * (R + 20) + 5;
+                const isHe = document.body.classList.contains('he');
+                ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+                const tag = isHe ? 'היום' : 'Today';
+                const half = ctx.measureText(tag).width / 2 + 4;
+                const tX = Math.max(half, Math.min(W - half, tx)), tY = Math.max(16, Math.min(H - 22, ty));
+                ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+                ctx.strokeText(tag, tX, tY);
+                ctx.fillStyle = isDark ? '#ffffff' : '#111111';
+                ctx.fillText(tag, tX, tY);
+            }
+
             // ── Footer ─────────────────────────────────────────────────────
+            if (narrow) return;   // no room on a phone; the latitude is in the readout
             const latSym = currentLatitude >= 0 ? '°N' : '°S';
             const footer = document.body.classList.contains('he')
                 ? `צופה ב־${Math.abs(currentLatitude)}${latSym} — ציר כדור הארץ תמיד מצביע לאותו כיוון`
@@ -1071,9 +1197,25 @@
                 }
             });
 
-            // ── Current date noon sun marker ──
+            // ── Today's path ── (the three reference arcs never change; this one follows the date)
             const curDecl = calculateSolarDeclination(currentDayOfYear);
             const curNoonAlt = calculateNoonAltitude(currentLatitude, curDecl);
+            if (curNoonAlt > 0) {
+                ctx.strokeStyle = isDark ? '#ffffff' : '#111111';
+                ctx.lineWidth = 3; ctx.setLineDash([2, 5]);
+                ctx.beginPath();
+                let pen = false;
+                for (let hour = 0; hour <= 24; hour += 0.08) {
+                    const { altitude, azimuth } = calculateSunPosition(currentLatitude, hour, curDecl);
+                    if (altitude > 0 && Math.abs(azOff(azimuth)) <= azRange) {
+                        const x = toX(azimuth), y = toY(altitude);
+                        if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
+                    } else pen = false;
+                }
+                ctx.stroke(); ctx.setLineDash([]);
+            }
+
+            // ── Current date noon sun marker ──
             if (curNoonAlt > 0) {
                 const sx = toX(transitAz), sy = toY(curNoonAlt);
                 const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 11);
@@ -1141,9 +1283,10 @@
             const date = new Date();
             date.setDate(date.getDate() + currentDayOfYear - Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 1).getTime()) / (1000 * 60 * 60 * 24)));
 
+            const isHe = document.body.classList.contains('he');
             document.getElementById('displayDate').textContent =
-                new Date(new Date().getFullYear(), 0, 1 + currentDayOfYear - 1).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            document.getElementById('dayOfYear').textContent = currentDayOfYear;
+                new Date(new Date().getFullYear(), 0, Math.floor(currentDayOfYear)).toLocaleDateString(isHe ? 'he-IL' : 'en-US', { month: isHe ? 'long' : 'short', day: 'numeric' });
+            document.getElementById('dayOfYear').textContent = Math.floor(currentDayOfYear);
 
             // Determine season
             let seasonName = 'Spring';

@@ -71,9 +71,29 @@
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+  html.compact .lthc-info .panel:has(.ctrls):not(:has(.ctrl)){ display:none; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; margin:0; padding:.3rem .7rem; text-align:center; }
+  html.compact .lthc-readout .roBig{ font-size:1.3rem; margin:0; }
+  html.compact .lthc-readout .ro{ margin:0; font-size:1.05rem; line-height:1.35; }
+  html.compact .lthc-readout #roDays, html.compact .lthc-readout #roHidden,
+  html.compact .lthc-readout .fact{ display:none; }
+  html.compact .lthc-dock .ctrl{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; }
+  html.compact .lthc-dock .ctrl label{ flex:0 0 auto; margin:0; font-size:1.05rem; }
+  html.compact .lthc-dock .ctrl input[type=range]{ flex:1 1 110px; width:auto; display:block; }
+  html.compact .lthc-dock .btnrow{ flex:1 1 100%; justify-content:center; margin:0; }
+  html.compact .lthc-dock #playBtn{ min-width:4.5rem; }
+  html.compact .lthc-more .ctrl input[type=range]{ display:block; }
+  /* sideways: the two wide pictures stay stacked (side by side each would be ~230px) */
+  @media (orientation:landscape) and (max-height:500px){
+    html.compact body .lthc-stage{ flex-direction:column; }
+    html.compact body .lthc-stage > *{ flex:0 0 auto; }
+  }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <div class="wrap">
   <header>
     <div>
@@ -88,7 +108,7 @@
 
   <div class="panel">
     <div class="ctrls">
-      <div class="ctrl">
+      <div class="ctrl" data-c="dock">
         <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="0" max="364.9" step="0.1" value="0" oninput="onDate(+this.value)">
         <div class="btnrow">
@@ -96,11 +116,11 @@
           <button id="todayBtn" class="ghostbtn" onclick="goToday()"></button>
         </div>
       </div>
-      <div class="ctrl">
+      <div class="ctrl" data-c="more">
         <label id="speedLbl">מהירות: <span class="val" id="speedVal"></span></label>
         <input type="range" id="speedSlider" min="5" max="90" step="1" value="25" oninput="onSpeed(+this.value)">
       </div>
-      <div class="ctrl">
+      <div class="ctrl" data-c="more">
         <label id="veilLbl">חשיפת הכוכבים: <span class="val" id="veilVal"></span></label>
         <input type="range" id="veilSlider" min="0" max="100" step="1" value="60" oninput="onVeil(+this.value)">
       </div>
@@ -109,11 +129,11 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="skyCanvas" width="1080" height="620"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1080" height="620"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="roBig"><span id="roConst"></span><span class="badge" id="roBadge" style="display:none;"></span></div>
         <div class="ro" id="roRange"></div>
         <div class="ro" id="roDays"></div>
@@ -125,7 +145,7 @@
   </div>
 
   <div class="panel">
-    <div class="cw"><canvas id="stripCanvas" width="1080" height="150"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1080" height="150"></canvas></div>
     <div class="cap" id="stripCap" style="margin-bottom:0;"></div>
   </div>
 
@@ -145,6 +165,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=6"></script>
 <script src="zodiac-data.js"></script>
 <script>
 'use strict';
@@ -721,6 +742,14 @@ const CANVASES=['skyCanvas','stripCanvas'];
    taller aspect — CSS `height:auto` follows the bitmap, so nothing else changes. */
 function refitAll(){
   CANVASES.forEach(id=>fitCanvasDPR(byId(id)));
+  /* compact mode on an upright phone has height to spare: a taller sky shows more of
+     each constellation above and below the ecliptic (drawSky works in px per degree
+     from the width and centres on H/2, so only the visible latitude range changes) */
+  if(document.documentElement.classList.contains('compact') && innerHeight>innerWidth){
+    const cv=byId('skyCanvas'), dpr=window.devicePixelRatio||1, lh=Math.round(+cv.dataset.lw*0.75);
+    cv.dataset.lh=lh; cv.height=lh*dpr;
+    cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
   const cv=byId('stripCanvas'), lw=+cv.dataset.lw;
   if(lw<620){
     const dpr=window.devicePixelRatio||1, lh=Math.round(lw*0.30);
