@@ -116,9 +116,41 @@ input[type=range]{width:85px;cursor:pointer;accent-color:var(--accent);}
 footer{text-align:center;margin-top:24px;padding-top:12px;
   border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
 footer a{color:var(--accent);}
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ──
+   two tabs: the world map of all 77 points, and NASA's map of the current eclipse
+   (an <img>, fitted to the free height with object-fit); the gamma strip is on both */
+html.compact body{ --sec-bg:var(--card); --sec-bdr:var(--bdr); --btn-txt:var(--btntxt); }
+html.compact body .lthc-stage > #nasa-section{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; width:auto; }
+html.compact .lthc-stage #nasa-lbl{ display:none; }
+html.compact .lthc-stage #nasa-frame{ flex:1 1 0; min-height:0; }
+html.compact .lthc-stage #nasa-img{ flex:1 1 0; min-height:0; width:100%; height:100%; max-height:none; object-fit:contain; }
+html.compact .lthc-stage .panel-lbl{ display:none; }   /* the tab names say what each picture is */
+html.compact .lthc-stage #gammaCanvas{ height:90px; }
+html.compact .lthc-readout #legend{ flex:1 1 100%; margin:0; font-size:1.05rem; gap:0 12px; line-height:1.35; }
+html.compact .lthc-readout #info-card{
+  flex:1 1 100%; margin:0; padding:4px 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:0 14px;
+}
+html.compact .lthc-readout .info-item{ display:flex; gap:.35rem; align-items:baseline; }
+html.compact .lthc-readout .info-item .lbl{ margin:0; font-size:1.05rem; }
+html.compact .lthc-readout .info-item .val{ font-size:1.1rem; }
+html.compact .lthc-readout .info-item:has(#val-n), html.compact .lthc-readout .info-item:has(#val-mag),
+html.compact .lthc-readout .info-item:has(#val-gam), html.compact .lthc-readout .info-item:has(#val-exel){ display:none; }
+html.compact .lthc-dock #controls{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; gap:6px 8px; }
+html.compact .lthc-dock .btn{ min-height:44px; }
+html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
+html.compact .lthc-dock input[type=range]{ width:auto; flex:1 1 80px; }
+html.compact .lthc-dock .swrap{ flex:1 1 150px; min-width:0; }
+html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
+@media (orientation:landscape) and (max-height:500px){
+  html.compact body .lthc-stage{ flex-direction:column; }
+  html.compact body .lthc-stage > *{ flex:0 0 auto; }
+  html.compact body .lthc-stage > #nasa-section{ flex:1 1 0; }
+}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <header>
   <h1 id="ttl">סארוס 145 — מסע ליקויי החמה</h1>
   <p class="subtitle" id="sub">77 ליקויי חמה פרוסים על פני 370 שנה (1639–3009): כיצד הנתיב זוחל על פני כדור הארץ</p>
@@ -137,11 +169,11 @@ footer a{color:var(--accent);}
 <div id="wrap">
   <!-- World map + NASA GIF side by side -->
   <div id="map-row">
-    <div id="map-section">
+    <div id="map-section" data-c="stage" data-c-tab="map" data-label-he="מפת העולם" data-label-en="World map">
       <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים</div>
       <canvas id="mapCanvas" width="710" height="355"></canvas>
     </div>
-    <div id="nasa-section">
+    <div id="nasa-section" data-c="stage" data-c-tab="nasa" data-label-he="מפת NASA" data-label-en="NASA map">
       <div class="panel-lbl" id="nasa-lbl">מפת הליקוי — NASA</div>
       <div id="nasa-frame">
         <img id="nasa-img" class="loading" alt="" />
@@ -155,13 +187,13 @@ footer a{color:var(--accent);}
   </div>
 
   <!-- Gamma evolution chart -->
-  <div id="gamma-section">
+  <div id="gamma-section" data-c="stage">
     <div class="panel-lbl" id="gamma-lbl">ערך גמה לאורך הסדרה — מדידת מרכזיות הליקוי</div>
-    <canvas id="gammaCanvas" width="980" height="90"></canvas>
+    <canvas id="gammaCanvas" data-c-strip width="980" height="90"></canvas>
   </div>
 
   <!-- Legend -->
-  <div id="legend">
+  <div id="legend" data-c="readout">
     <div class="leg-item"><div class="leg-dot leg-partial"></div><span id="leg-p">חלקי</span></div>
     <div class="leg-item"><div class="leg-dot leg-annular"></div><span id="leg-a">טבעתי</span></div>
     <div class="leg-item"><div class="leg-dot leg-hybrid"></div><span id="leg-h">היברידי</span></div>
@@ -169,7 +201,7 @@ footer a{color:var(--accent);}
   </div>
 
   <!-- Info card -->
-  <div id="info-card">
+  <div id="info-card" data-c="readout">
     <div class="info-item"><div class="lbl" id="lbl-n">ליקוי מס׳</div><div class="val" id="val-n">—</div></div>
     <div class="info-item"><div class="lbl" id="lbl-date">תאריך</div><div class="val" id="val-date">—</div></div>
     <div class="info-item"><div class="lbl" id="lbl-type">סוג</div><div class="val" id="val-type">—</div></div>
@@ -181,7 +213,7 @@ footer a{color:var(--accent);}
   </div>
 
   <!-- Controls -->
-  <div id="controls">
+  <div id="controls" data-c="dock">
     <button class="btn step-btn sec" onclick="step(-1)">◀</button>
     <button class="btn" id="playBtn" onclick="togglePlay()">▶ הפעל</button>
     <button class="btn step-btn sec" onclick="step(1)">▶</button>
@@ -217,6 +249,7 @@ footer a{color:var(--accent);}
   <span id="foot-src">נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל</span>
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 

@@ -257,6 +257,9 @@
   }
   function shown(n) { return n.offsetParent !== null; }
   function stageCanvases() { return [].filter.call(stage.querySelectorAll('canvas'), shown); }
+  /* the canvases fit() may scale: a strip chart whose CSS pins its height
+     (data-c-strip) keeps that height at any width, so narrowing it gains nothing */
+  function scalable() { return stageCanvases().filter(function (c) { return !c.hasAttribute('data-c-strip'); }); }
   /* height the stage's content needs, and how much of it is canvas. Projecting the
      canvases on the vertical axis makes this work for any arrangement: stacked
      canvases add up, canvases side by side count once. */
@@ -276,13 +279,13 @@
     queued = false;
     if (busy) return;
     busy = true;
-    var cvs = stageCanvases();
+    var cvs = scalable();
     cvs.forEach(function (c) { c.parentElement.style.maxWidth = ''; });
     fire();
     var cs = getComputedStyle(stage);
     var room = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     for (var pass = 0; pass < 5; pass++) {
-      cvs = stageCanvases();
+      cvs = scalable();
       var m = measure(cvs), avail = room - (m.need - m.canv);
       if (!cvs.length || m.need <= room + 0.5 || avail < 60) break;
       var f = avail / m.canv;

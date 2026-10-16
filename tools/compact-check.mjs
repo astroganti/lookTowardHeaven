@@ -61,7 +61,9 @@ function probe([minCanvas, minTouch]) {
   if (!cvs.length) out.push('no visible canvas on the stage');
   for (const c of cvs) {
     const r = c.getBoundingClientRect();
-    if (r.width < minCanvas || r.height < minCanvas * 0.6) out.push(`canvas #${c.id} too small: ${Math.round(r.width)}x${Math.round(r.height)}`);
+    // a canvas marked data-c-small is one of a row of small gauges (saros dials): 90px is enough
+    const min = c.hasAttribute('data-c-small') ? 90 : minCanvas;
+    if (r.width < min || r.height < min * 0.6) out.push(`canvas #${c.id} too small: ${Math.round(r.width)}x${Math.round(r.height)}`);
     // content box (no border): a 1px border skews a 3:1 strip's outer aspect by ~1.5%
     const shown = c.clientWidth / c.clientHeight, bmp = c.width / c.height;
     if (Math.abs(bmp / shown - 1) > 0.025) out.push(`canvas #${c.id} distorted (bitmap ${c.width}x${c.height}, shown ${Math.round(r.width)}x${Math.round(r.height)})`);

@@ -83,9 +83,32 @@ footer a{color:var(--accent);}
 @media(max-width:560px){
     #dials-row{grid-template-columns:1fr 1fr 1fr;}
 }
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ── */
+html.compact body{ --sec-bg:var(--card); --sec-bdr:var(--bdr); --btn-txt:var(--btntxt); }
+html.compact .lthc-stage #dials-row{ gap:6px; }
+html.compact .lthc-stage .dial-title{ font-size:1.05rem; margin-bottom:2px; }
+html.compact .lthc-stage .dial-title br, html.compact .lthc-stage .dial-title span{ display:none; }
+html.compact .lthc-stage .dial-wrap{ justify-content:flex-end; }
+html.compact .lthc-stage .dial-title{ line-height:1.2; }
+/* the two newest eclipses; the full log is the same list scrolled */
+html.compact .lthc-readout #eclipse-log{ flex:1 1 100%; margin:0; padding:4px 10px; }
+html.compact .lthc-readout .log-title, html.compact .lthc-readout #saros-counter{ display:none; }
+html.compact .lthc-readout #eclipse-list{ max-height:3.4em; line-height:1.4; }
+html.compact .lthc-dock #controls{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; gap:6px 10px; }
+html.compact .lthc-dock .btn{ min-height:44px; }
+html.compact .lthc-dock input[type=range]{ width:auto; flex:1 1 90px; }
+html.compact .lthc-dock .swrap{ flex:1 1 150px; min-width:0; }
+html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; margin:0 !important; }
+html.compact .lthc-dock #day-disp{ min-width:4.5em; }
+@media (orientation:landscape) and (max-height:500px){
+    html.compact body .lthc-stage{ flex-direction:column; }
+    html.compact body .lthc-stage > *{ flex:0 0 auto; }
+}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <header>
     <h1 id="ttl">מחזור הסארוס</h1>
     <p class="subtitle" id="sub">שלושה מחזורי ירח שמצטלבים כל 18 שנה — ומנבאים ליקויים</p>
@@ -103,34 +126,34 @@ footer a{color:var(--accent);}
     <!-- Orbit geometry -->
     <div id="orbit-wrap">
         <div class="panel-lbl" id="orbit-lbl">גאומטריית ליקויים — הירח, כדור הארץ, קשרים והמלקה</div>
-        <canvas id="orbitCanvas" width="960" height="480"></canvas>
+        <canvas id="orbitCanvas" data-c="stage" width="960" height="480"></canvas>
     </div>
 
     <!-- Three cycle dials -->
-    <div id="dials-row">
+    <div id="dials-row" data-c="stage">
         <div class="dial-wrap">
             <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.92rem;font-weight:400;">29.53 ימים</span></div>
-            <canvas id="dialSyn" class="dial-canvas" width="313" height="313"></canvas>
+            <canvas id="dialSyn" class="dial-canvas" data-c-small width="313" height="313"></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.92rem;font-weight:400;">27.21 ימים</span></div>
-            <canvas id="dialDrac" class="dial-canvas" width="313" height="313"></canvas>
+            <canvas id="dialDrac" class="dial-canvas" data-c-small width="313" height="313"></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.92rem;font-weight:400;">27.55 ימים</span></div>
-            <canvas id="dialAnom" class="dial-canvas" width="313" height="313"></canvas>
+            <canvas id="dialAnom" class="dial-canvas" data-c-small width="313" height="313"></canvas>
         </div>
     </div>
 
     <!-- Eclipse log -->
-    <div id="eclipse-log">
+    <div id="eclipse-log" data-c="readout">
         <div class="log-title" id="log-title">יומן ליקויים</div>
         <div id="eclipse-list"><div style="color:var(--note);font-size:1.04rem;" id="no-eclipse-yet">הסימולציה מתחילה — ממתין לליקוי ראשון…</div></div>
         <div id="saros-counter"></div>
     </div>
 
     <!-- Controls -->
-    <div id="controls">
+    <div id="controls" data-c="dock">
         <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
         <div class="swrap">
@@ -168,6 +191,7 @@ footer a{color:var(--accent);}
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 

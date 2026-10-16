@@ -102,7 +102,38 @@ input[type=range]{width:85px;cursor:pointer;accent-color:var(--accent);}
 footer{text-align:center;margin-top:24px;padding-top:12px;
   border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
 footer a{color:var(--accent);}
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ──
+   the main view is NASA's map, an <img>: the shell sizes canvases only, so the map
+   takes the free height itself (object-fit) and the magnitude strip sits under it */
+html.compact body{ --sec-bg:var(--card); --sec-bdr:var(--bdr); --btn-txt:var(--btntxt); }
+html.compact body .lthc-stage > #nasa-section{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; }
+html.compact .lthc-stage #nasa-lbl{ display:none; }
+html.compact .lthc-stage #nasa-frame{ flex:1 1 0; min-height:0; }
+html.compact .lthc-stage #nasa-img{ width:100%; height:100%; object-fit:contain; }
+html.compact .lthc-stage .panel-lbl{ margin-bottom:2px; }
+html.compact .lthc-stage #magCanvas{ height:90px; }
+html.compact .lthc-readout #legend{ flex:1 1 100%; margin:0; font-size:1.05rem; gap:2px 14px; }
+html.compact .lthc-readout #info-card{
+  flex:1 1 100%; margin:0; padding:4px 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:0 14px;
+}
+html.compact .lthc-readout .info-item{ display:flex; gap:.35rem; align-items:baseline; }
+html.compact .lthc-readout .info-item .lbl{ margin:0; font-size:1.05rem; }
+html.compact .lthc-readout .info-item .val{ font-size:1.1rem; }
+html.compact .lthc-readout .info-item:has(#val-n), html.compact .lthc-readout .info-item:has(#val-gam){ display:none; }
+html.compact .lthc-dock #controls{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; gap:6px 8px; }
+html.compact .lthc-dock .btn{ min-height:44px; }
+html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
+html.compact .lthc-dock input[type=range]{ width:auto; flex:1 1 80px; }
+html.compact .lthc-dock .swrap{ flex:1 1 150px; min-width:0; }
+html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
+@media (orientation:landscape) and (max-height:500px){
+  html.compact body .lthc-stage{ flex-direction:column; }
+  html.compact body .lthc-stage > *{ flex:0 0 auto; }
+  html.compact body .lthc-stage > #nasa-section{ flex:1 1 0; }
+}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <header>
@@ -123,7 +154,7 @@ footer a{color:var(--accent);}
 <div id="wrap">
   <div id="main-row">
     <!-- NASA eclipse GIF panel -->
-    <div id="nasa-section">
+    <div id="nasa-section" data-c="stage">
       <div class="panel-lbl" id="nasa-lbl">מפת ליקוי הירח — NASA</div>
       <div id="nasa-frame">
         <img id="nasa-img" alt="NASA eclipse map">
@@ -138,20 +169,20 @@ footer a{color:var(--accent);}
   </div>
 
   <!-- Magnitude evolution chart -->
-  <div id="mag-section">
+  <div id="mag-section" data-c="stage">
     <div class="panel-lbl" id="mag-lbl">מגניטודת הצל (U) וגמה לאורך הסדרה</div>
-    <canvas id="magCanvas" width="980" height="90"></canvas>
+    <canvas id="magCanvas" data-c-strip width="980" height="90"></canvas>
   </div>
 
   <!-- Legend -->
-  <div id="legend">
+  <div id="legend" data-c="readout">
     <div class="leg-item"><div class="leg-dot leg-penumbral"></div><span id="leg-pen">חצי צל</span></div>
     <div class="leg-item"><div class="leg-dot leg-partial"></div><span id="leg-par">חלקי</span></div>
     <div class="leg-item"><div class="leg-dot leg-total"></div><span id="leg-tot">מלא</span></div>
   </div>
 
   <!-- Info card -->
-  <div id="info-card">
+  <div id="info-card" data-c="readout">
     <div class="info-item"><div class="lbl" id="lbl-n">ליקוי מס׳</div><div class="val" id="val-n">—</div></div>
     <div class="info-item"><div class="lbl" id="lbl-date">תאריך</div><div class="val" id="val-date">—</div></div>
     <div class="info-item"><div class="lbl" id="lbl-type">סוג</div><div class="val" id="val-type">—</div></div>
@@ -160,7 +191,7 @@ footer a{color:var(--accent);}
   </div>
 
   <!-- Controls -->
-  <div id="controls">
+  <div id="controls" data-c="dock">
     <button class="btn step-btn sec" onclick="step(-1)">◀</button>
     <button class="btn" id="playBtn" onclick="togglePlay()">▶ הפעל</button>
     <button class="btn step-btn sec" onclick="step(1)">▶</button>
@@ -196,6 +227,7 @@ footer a{color:var(--accent);}
   <span id="foot-src">נתונים: NASA Eclipse (Fred Espenak)</span>
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 

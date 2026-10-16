@@ -105,5 +105,10 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
 - A page with its own theme-variable names (`--bg-color`, `--border-color`…) maps them onto the
   shell's on `html.compact body` (crater_size_sim).
 - A range input is inline-block: in a dock row it adds a line-box gap under itself — `display:block`.
+- A row of small gauges that only make sense side by side (saros's three cycle dials) marks each
+  canvas `data-c-small`: the harness then accepts 90px instead of 150px.
+- A strip chart whose CSS pins its height (`height:90px`, width fluid) is marked `data-c-strip`: the
+  stage fit leaves it at full width and scales only the other canvases (narrowing a fixed-height
+  strip gains no height; saros_solar's map shrank to 91px wide chasing it).
 - Custom-styled sliders (`-webkit-appearance:none` with a thin track) need the shell's
   `min-height` reset or they render as a thick slab.
