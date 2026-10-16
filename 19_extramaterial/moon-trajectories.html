@@ -81,7 +81,27 @@
     .clock{ flex:1 1 100%; font-size:1.1rem; }
     .pc div{ flex:1 1 100%; }
   }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  html.compact body .lthc-tab.lthc-on{ color:var(--btn-on-txt); }   /* this page's text-on-accent colour */
+  html.compact .lthc-readout .clock{ flex:1 1 100%; font-size:1.02rem; line-height:1.3; }
+  html.compact .lthc-readout .mdata{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-readout .mdata > :not(#mdFuel){ display:none; }
+  /* two lines kept for the fuel note whatever its length, so the picture never jumps */
+  html.compact .lthc-readout #mdFuel{ margin:0; font-size:1rem; line-height:1.3; height:2.6em; overflow:hidden;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+  html.compact .lthc-dock > .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  /* five routes on one scrolling line — wrapping them would cost three rows of picture */
+  html.compact .lthc-dock .trajsel{ flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:0; padding-bottom:2px; scrollbar-width:none; }
+  html.compact .lthc-dock .trajsel button{ flex:0 0 auto; min-height:44px; justify-content:center; white-space:nowrap; padding:.3rem .7rem; }
+  html.compact .lthc-dock .trajsel button .bd{ display:none; }
+  html.compact .lthc-dock .playrow{ margin-top:6px; gap:6px 10px; flex-wrap:nowrap; }
+  html.compact .lthc-dock #playBtn{ flex:0 0 auto; min-height:44px; }
+  html.compact .lthc-dock .playrow .spd{ flex:1 1 0; min-width:0; }
+  html.compact .lthc-dock .playrow .spd label{ font-size:1rem; margin:0; }
+  html.compact .lthc-dock .playrow input[type=range]{ display:block; }
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -96,26 +116,26 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="trajsel" id="trajSel"></div>
     <div class="playrow">
       <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
-      <button id="restartBtn" class="ghostbtn" onclick="restart()">↻ התחל מחדש</button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחל מחדש</button>
       <div class="spd">
         <label id="spdLbl">מהירות הנפשה</label>
         <input type="range" id="spdSlider" min="0" max="100" step="1" value="42" oninput="onSpeed(this.value)">
       </div>
-      <div class="clock" id="clock"></div>
+      <div class="clock" id="clock" data-c="readout"></div>
     </div>
   </div>
 
   <div class="grid2">
-    <div class="skycol">
-      <div class="cw"><canvas id="mapCanvas" width="760" height="600"></canvas></div>
+    <div class="skycol" data-c-tab="map" data-label-he="המסלול" data-label-en="The route">
+      <div class="cw" data-c="stage"><canvas id="mapCanvas" width="760" height="600"></canvas></div>
       <div class="cap" id="mapCap"></div>
     </div>
     <div class="sidecol">
-      <div class="panel mdata">
+      <div class="panel mdata" data-c="readout">
         <h3 id="mdName"></h3>
         <div class="row" id="mdMission"></div>
         <div class="row" id="mdDur"></div>
@@ -125,7 +145,7 @@
           <div><div class="h" id="consH"></div><ul id="consList"></ul></div>
         </div>
       </div>
-      <div class="cw"><canvas id="tradeCanvas" width="540" height="380"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="trade" data-label-he="זמן מול דלק" data-label-en="Time vs fuel"><canvas id="tradeCanvas" width="540" height="380"></canvas></div>
       <div class="cap" id="tradeCap"></div>
     </div>
   </div>
@@ -145,6 +165,7 @@
   </footer>
 </div>
 
+<script src="../shared/compact.js?v=7"></script>
 <script>
 /* ============================ constants ============================ */
 const MU = 398600;           // km^3/s^2  (Earth)
@@ -678,6 +699,9 @@ function buildSelector(){
     b.onclick=()=>selectTraj(k);
     host.appendChild(b);
   });
+  // phone: the routes are one scrolling strip — keep the chosen one in view
+  const on=host.querySelector('.active');
+  if(on && document.documentElement.classList.contains('compact')) on.scrollIntoView({block:'nearest', inline:'nearest'});
 }
 function applyLang(l){
   lang=l; const t=T_[l];

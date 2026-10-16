@@ -74,7 +74,26 @@
     .playrow .spd{ flex:1 1 100%; min-width:0; }
     .clock{ flex:1 1 100%; }
   }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  .c-phase{ display:none; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:2px 4px; background:none; border:0; }
+  html.compact .lthc-readout .data{ display:none; }
+  /* fixed heights: the status text changes length every few seconds */
+  html.compact .lthc-readout .status{ font-size:1.05rem; line-height:1.3; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.compact .c-phase{ display:block; font-size:1.02rem; line-height:1.3; white-space:nowrap; color:var(--note); }
+  html.compact .c-phase b{ color:var(--accent2); }
+  html.compact .lthc-readout .clock{ order:2; flex:1 1 100%; font-size:1rem; line-height:1.3; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .targsel{ margin:0; gap:6px; }
+  html.compact .lthc-dock .targsel button{ flex:1 1 0; min-height:44px; }
+  html.compact .lthc-dock .playrow{ margin-top:6px; gap:6px 10px; flex-wrap:nowrap; }
+  html.compact .lthc-dock #playBtn{ flex:0 0 auto; min-height:44px; }
+  html.compact .lthc-dock .playrow .spd{ flex:1 1 0; min-width:0; }
+  html.compact .lthc-dock .playrow .spd label{ font-size:1rem; margin:0; }
+  html.compact .lthc-dock .playrow input[type=range]{ display:block; }
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -89,27 +108,28 @@
     </div>
   </header>
 
-  <div class="panel">
+  <div class="panel" data-c="dock">
     <div class="targsel" id="targSel"></div>
     <div class="playrow">
       <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
-      <button id="restartBtn" class="ghostbtn" onclick="restart()">↻ התחל מחדש</button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחל מחדש</button>
       <div class="spd">
         <label id="spdLbl">מהירות הנפשה</label>
         <input type="range" id="spdSlider" min="0" max="100" step="1" value="45" oninput="onSpeed(this.value)">
       </div>
-      <div class="clock" id="clock"></div>
+      <div class="clock" id="clock" data-c="readout"></div>
     </div>
   </div>
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="mapCanvas" width="720" height="640"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="mapCanvas" width="720" height="640"></canvas></div>
       <div class="cap" id="mapCap"></div>
     </div>
     <div class="sidecol">
-      <div class="panel">
+      <div class="panel" data-c="readout">
         <div class="status" id="statusLine"></div>
+        <div class="c-phase" id="cPhase"></div>
         <div class="data">
           <div class="row"><span class="k" id="kDist"></span><span class="v" id="vDist"></span></div>
           <div class="row"><span class="k" id="kTrans"></span><span class="v" id="vTrans"></span></div>
@@ -137,6 +157,7 @@
   </footer>
 </div>
 
+<script src="../shared/compact.js?v=7"></script>
 <script>
 /* ============================ constants ============================ */
 const AU = 1.495979e8;            // km
@@ -313,10 +334,19 @@ function drawMap(){
   });
 
   // ---- labels ----
-  c.font = labelFont(V); c.textAlign='center'; c.textBaseline='middle';
-  c.fillStyle = P.earthLbl; c.fillText(t.earth, ex + Math.cos(eAng)*18, ey - Math.sin(eAng)*18);
-  c.fillStyle = PC;         c.fillText(t['name_'+target], px + Math.cos(pAng)*20, py - Math.sin(pAng)*20);
-  c.fillStyle = P.sunLbl;   c.fillText(t.sun, V.cx, V.cy - sr - 10);
+  c.font = labelFont(V); c.textBaseline='middle';
+  // radially outward from the Sun, the text anchored at its near end — a centred
+  // "כדור הארץ" 18px out still covered the dot
+  const radial = (txt, x, y, ang, gap) => {
+    const cs = Math.cos(ang);
+    c.textAlign = cs > 0.35 ? 'left' : cs < -0.35 ? 'right' : 'center';
+    c.fillText(txt, x + cs*gap, y - Math.sin(ang)*(gap + 4));
+  };
+  c.fillStyle = P.earthLbl; radial(t.earth, ex, ey, eAng, 14);
+  c.fillStyle = PC;         radial(t['name_'+target], px, py, pAng, 16);
+  // the Sun's name on the side away from the phase-angle number
+  c.textAlign='center'; c.fillStyle = P.sunLbl;
+  c.fillText(t.sun, V.cx, V.cy + (Math.sin(midA) > 0 ? sr + 14 : -(sr + 10)));
 }
 function labelFont(V){ return Math.max(15, Math.round(V.W*0.026)) + 'px sans-serif'; }
 
@@ -337,6 +367,7 @@ function updateReadout(){
   document.getElementById('vWindow').textContent = fmtDays(tr.S) + ' ' + t.days + ' (' + (tr.S*12).toFixed(0) + ' ' + t.months + ')';
   document.getElementById('vDv').textContent    = '+' + tr.dvInject.toFixed(1) + ' ' + t.kmps;
   document.getElementById('vNow').textContent   = lead.toFixed(0) + '°';
+  document.getElementById('cPhase').innerHTML = t.cPhase(lead.toFixed(0), (tr.alpha*180/Math.PI).toFixed(0));
   document.getElementById('clock').textContent  = t.elapsed + ' ' + simT.toFixed(2) + ' ' + t.yr + '  ·  ' + launches + ' ' + t.launchedShort;
 }
 
@@ -371,6 +402,7 @@ const T_ = {
     st_wait:'⏳ ממתינים לחלון השיגור — בעוד {d} ימים',
     st_enroute:'🚀 {n} בדרך · החלון הבא בעוד {d} ימים',
     windowOpen:'חלון שיגור — המראה!',
+    cPhase:(n,a)=>`הקדמה כעת <b>${n}°</b> · בשיגור ${a}°`,
     mapCap:'<b>מבט-על</b> על מערכת השמש. הטריז הכתום הוא <b>זווית הפאזה</b> — בכמה היעד מקדים את כדור הארץ. בכל פעם שהזווית חוזרת לערך הדרוש משוגרת חללית (הטריז מהבהב בירוק), והיא מטפסת באליפסה ופוגשת את כוכב הלכת בנקודה הרחוקה.',
     exH:'מדוע כוכב הלכת "במקרה" נמצא שם?',
     exP1:'<span class="k">מסלול הוהמן</span> הוא הדרך החסכונית ביותר: הצתה אחת מאיצה את החללית לאליפסה סביב השמש שנקודתה הקרובה (פריהליון) על מסלול כדור הארץ ונקודתה הרחוקה (אפהליון) נושקת בדיוק למסלול כוכב הלכת.',
@@ -390,6 +422,7 @@ const T_ = {
     st_wait:'⏳ Waiting for the launch window — in {d} days',
     st_enroute:'🚀 {n} en route · next window in {d} days',
     windowOpen:'Launch window — liftoff!',
+    cPhase:(n,a)=>`Lead now <b>${n}°</b> · launch at ${a}°`,
     mapCap:'<b>Top-down</b> view of the Solar System. The orange wedge is the <b>phase angle</b> — how far the target leads Earth. A spacecraft launches each time that angle returns to the required value (the wedge flashes green); it then climbs the ellipse and meets the planet at the far point.',
     exH:'Why does the planet "happen" to be there?',
     exP1:'A <span class="k">Hohmann transfer</span> is the cheapest route: one burn accelerates the spacecraft onto an ellipse around the Sun whose near point (perihelion) sits on Earth\'s orbit and whose far point (aphelion) just touches the target planet\'s orbit.',
