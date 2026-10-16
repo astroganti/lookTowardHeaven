@@ -125,9 +125,8 @@ for (const pg of pages) {
     await shot('-more');
     // language + theme from inside the ⋯ sheet
     const before = await page.evaluate(() => [document.documentElement.lang, document.body.className]);
-    if (await page.$('.lthc-sys #langBtn')) { await page.click('.lthc-sys #langBtn'); await page.waitForTimeout(250); }
-    const themeSel = '.lthc-sys #themeBtn, .lthc-sys #modeBtn';
-    if (await page.$(themeSel)) { await page.click(themeSel); await page.waitForTimeout(250); }
+    // every page button in the ⋯ footer (ids vary: langBtn/themeBtn/modeBtn/darkBtn, or class-only)
+    for (const b of await page.$$('.lthc-sys > :not(.lthc-full)')) { await b.click(); await page.waitForTimeout(250); }
     const after = await page.evaluate(() => [document.documentElement.lang, document.body.className]);
     if (before[0] === after[0]) problems.push(`[${tag}] language did not switch`);
     if (before[1] === after[1]) problems.push(`[${tag}] theme did not switch`);

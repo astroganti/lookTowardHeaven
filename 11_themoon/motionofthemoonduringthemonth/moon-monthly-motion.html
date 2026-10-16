@@ -87,7 +87,15 @@ footer a{color:var(--accent);}
 @media(max-width:540px){
     #info-row{grid-template-columns:1fr;}
 }
+/* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+html.compact body{--sec-bg:var(--card);--sec-bdr:var(--bdr);--btn-txt:var(--btntxt);}
+html.compact #controls{display:contents;}
+html.compact .lthc-dock .btn{padding:8px 14px;}
+html.compact .lthc-dock .swrap{margin:0 !important;}
+html.compact .lthc-dock .swrap input[type=range]{width:auto;flex:1 1 60px;}
+html.compact #side-lbl{display:none;}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=3">
 </head>
 <body class="dark">
 <header>
@@ -100,12 +108,12 @@ footer a{color:var(--accent);}
 
 <div id="wrap">
     <div id="wheel-wrap">
-        <canvas id="wheelCanvas" width="520" height="520"></canvas>
+        <canvas id="wheelCanvas" width="520" height="520" data-c="stage"></canvas>
     </div>
 
     <div id="side-wrap">
         <div id="side-lbl">מבט מהצד — המלקה כטבעת בחלל</div>
-        <canvas id="sideCanvas" width="900" height="338"></canvas>
+        <canvas id="sideCanvas" width="900" height="338" data-c="stage"></canvas>
     </div>
 
     <div id="info-row">
@@ -140,7 +148,7 @@ footer a{color:var(--accent);}
         </div>
     </div>
 
-    <div id="controls">
+    <div id="controls" data-c="dock">
         <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
         <div class="swrap">
@@ -171,6 +179,7 @@ footer a{color:var(--accent);}
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=3"></script>
 <script>
 'use strict';
 

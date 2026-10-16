@@ -113,6 +113,7 @@
             border: 1px solid #ddd;
             border-radius: 0.5rem;
             background: white;
+            width: 100%;
             max-width: 100%;
             height: auto;
         }
@@ -324,24 +325,34 @@
         .hidden {
             display: none;
         }
+        /* compact (smartphone) mode — see docs/COMPACT_MODE.md.
+           This page hardcodes its colours, so the shell's theme variables are set here. */
+        html.compact body { --bg:#f0f0f0; --text:#333; --accent:#0066cc; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#ccc; min-height:0; }
+        html.compact body.dark-mode { --bg:#1f1f1f; --text:#e0e0e0; --accent:#0066cc; --sec-bg:#2a2a2a; --sec-bdr:#444; }
+        html.compact .lthc-readout .data-item { flex:1 1 100%; margin:0; gap:8px; justify-content:center; font-size:1.08rem; }
+        html.compact .lthc-dock .control-group { flex:1 1 100%; margin:0; gap:0.5rem; justify-content:center; }
+        html.compact .lthc-dock .slider-group { min-width:0; flex:1 1 120px; }
+        html.compact .lthc-dock .slider-group input { flex:1 1 0; min-width:0; }
+        html.compact .lthc-more .control-group { margin:0; justify-content:center; }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=3">
 </head>
 <body class="dark-mode">
     <div class="container">
         <div class="header">
             <h1 id="title">גודל הירח</h1>
             <div class="header-controls">
-                <button class="lang-toggle" onclick="toggleLanguage()">English</button>
-                <button class="theme-toggle" onclick="toggleTheme()">☀ Light Mode</button>
+                <button class="lang-toggle" data-c="sys" onclick="toggleLanguage()">English</button>
+                <button class="theme-toggle" data-c="sys" onclick="toggleTheme()">☀ Light Mode</button>
             </div>
         </div>
 
         <div class="simulation-container">
             <div class="panel">
                 <h2 id="panel1-title">מסלול אליפטי של הירח</h2>
-                <canvas id="orbitCanvas" width="400" height="400"></canvas>
+                <canvas id="orbitCanvas" width="400" height="400" data-c="stage"></canvas>
                 <div class="data-display">
-                    <div class="data-item">
+                    <div class="data-item" data-c="readout">
                         <span class="label" id="label-distance">Distance from Earth:</span>
                         <span class="value" id="distance">384,400 km</span>
                     </div>
@@ -354,13 +365,13 @@
 
             <div class="panel">
                 <h2 id="panel2-title">Apparent Size of the Moon</h2>
-                <canvas id="moonCanvas" width="400" height="400"></canvas>
+                <canvas id="moonCanvas" width="400" height="400" data-c="stage"></canvas>
                 <div class="data-display">
-                    <div class="data-item">
+                    <div class="data-item" data-c="readout">
                         <span class="label" id="label-angular">Angular Size:</span>
                         <span class="value" id="angularSize">31.8′</span>
                     </div>
-                    <div class="data-item">
+                    <div class="data-item" data-c="readout">
                         <span class="label" id="label-ratio">Size Ratio:</span>
                         <span class="value" id="sizeRatio">1.00×</span>
                     </div>
@@ -370,11 +381,11 @@
 
         <div class="controls">
             <h3 id="controls-title">Animation Controls</h3>
-            <div class="control-group">
+            <div class="control-group" data-c="dock">
                 <button onclick="toggleAnimation()" id="playBtn">▶ Play</button>
                 <button onclick="resetAnimation()" id="resetBtn">↻ Reset</button>
             </div>
-            <div class="control-group">
+            <div class="control-group" data-c="dock">
                 <span class="slider-label" id="slider-label">Orbital Position:</span>
                 <div class="slider-group">
                     <input type="range" id="positionSlider" min="0" max="360" value="0" step="1"
@@ -382,7 +393,7 @@
                     <span id="sliderValue">0°</span>
                 </div>
             </div>
-            <div class="control-group">
+            <div class="control-group" data-c="more">
                 <label>
                     <input type="checkbox" id="speedCtrl" onchange="updateAnimationSpeed()">
                     <span style="font-size: 1.12rem;" id="speed-label">2× Speed</span>
@@ -406,6 +417,7 @@
         </div>
     </div>
 
+    <script src="../../shared/compact.js?v=3"></script>
     <script>
         // Translations
         const translations = {
@@ -549,24 +561,24 @@
             lightImg.src = '../surfacefeatures/Moon_nearside_LRO_light.jpg';
         }
 
-        function resizeCanvases() {
-            const container = document.querySelector('.simulation-container');
-            if (!container) return;
-
-            const width = Math.min(400, container.offsetWidth / 2 - 30);
-            const height = width;
-
-            const orbitCanvas = document.getElementById('orbitCanvas');
-            const moonCanvas = document.getElementById('moonCanvas');
-
-            // render at devicePixelRatio for sharpness; draw code reads the logical
-            // size from dataset.lw/lh (canvas.width is now device pixels)
+        // adaptive HiDPI fit — logical size tracks the displayed CSS width, capped at the
+        // design width. (The old sizing took half the container width minus 30, which on a
+        // phone's single-column layout drew each canvas at under half the screen.)
+        function fitCanvasDPR(canvas) {
             const dpr = window.devicePixelRatio || 1;
-            [orbitCanvas, moonCanvas].forEach(c => {
-                c.dataset.lw = width; c.dataset.lh = height;
-                c.width = width * dpr; c.height = height * dpr;
-                c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-            });
+            if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+            const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+            const lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+            const lH = Math.round(lW * ah / aw);
+            canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+            canvas.width = lW * dpr; canvas.height = lH * dpr;
+            canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+            canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function resizeCanvases() {
+            fitCanvasDPR(document.getElementById('orbitCanvas'));
+            fitCanvasDPR(document.getElementById('moonCanvas'));
+            draw();
         }
 
         function getEllipticalPosition(angle) {

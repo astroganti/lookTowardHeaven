@@ -172,7 +172,19 @@
             margin-top: 0.5rem;
         }
         footer a { color: var(--accent); text-decoration: none; }
+        /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+        html.compact body { --sec-bg:var(--ctrl); --sec-bdr:var(--border); --btn-txt:#fff; }
+        html.compact .lthc-readout .info-grid { flex:1 1 100%; grid-template-columns:1fr 1fr; gap:0 12px; margin:0; }
+        html.compact .lthc-readout .info-box { display:flex; justify-content:space-between; align-items:baseline; gap:6px;
+            padding:0; border:0; background:none; }
+        html.compact .lthc-readout .info-lbl { margin:0; }
+        html.compact .lthc-readout .info-val { font-size:1.15rem; }
+        html.compact .lthc-dock .slider-row { flex:1 1 100%; margin:0; gap:0.5rem; }
+        html.compact .lthc-dock .slabel { min-width:0; }
+        html.compact .lthc-dock .btns-row { justify-content:center; }
+        html.compact .lthc-more .slider-row, html.compact .lthc-more label { margin:0; justify-content:center; }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=3">
 </head>
 <body class="he dark-mode">
 <div class="container">
@@ -188,7 +200,7 @@
     </div>
     <div class="header-btns">
         <button id="langBtn" onclick="toggleLang()">English</button>
-        <button id="darkBtn" onclick="toggleDark()">☀️</button>
+        <button id="darkBtn" data-c="sys" onclick="toggleDark()">☀️</button>
     </div>
 </header>
 
@@ -199,7 +211,7 @@
             <span class="en">Moon Rising (60 min)</span>
             <span class="he">ירח עולה (60 דקות)</span>
         </div>
-        <canvas id="skyCanvas" width="520" height="400"></canvas>
+        <canvas id="skyCanvas" width="520" height="400" data-c="stage"></canvas>
     </div>
     <!-- Atmosphere panel -->
     <div class="panel-box">
@@ -207,24 +219,24 @@
             <span class="en">Atmospheric Path Length</span>
             <span class="he">מסלול דרך האטמוספרה</span>
         </div>
-        <canvas id="atmoCanvas" width="520" height="400"></canvas>
+        <canvas id="atmoCanvas" width="520" height="400" data-c="stage"></canvas>
     </div>
 </div>
 
 <div class="controls-bar">
-    <div class="slider-row">
+    <div class="slider-row" data-c="dock">
         <span class="slabel en">Time:</span>
         <span class="slabel he">זמן:</span>
         <input type="range" id="timeSlider" min="0" max="120" step="0.4" value="0">
         <span class="sval" id="timeDisplay">0:00</span>
     </div>
-    <div class="slider-row">
+    <div class="slider-row" data-c="more">
         <span class="slabel en">Speed:</span>
         <span class="slabel he">מהירות:</span>
         <input type="range" id="speedSlider" min="0.5" max="6" step="0.5" value="2">
         <span class="sval" id="speedDisplay">2×</span>
     </div>
-    <div class="btns-row">
+    <div class="btns-row" data-c="dock">
         <button class="btn-primary" id="playBtn" onclick="togglePlay()">
             <span class="en">▶ Play</span>
             <span class="he">▶ הפעל</span>
@@ -233,7 +245,7 @@
             <span class="en">↺ Reset</span>
             <span class="he">↺ אפס</span>
         </button>
-        <label style="display:flex;align-items:center;gap:0.4rem;font-size:1.09rem;cursor:pointer;color:var(--text);">
+        <label data-c="more" style="display:flex;align-items:center;gap:0.4rem;font-size:1.09rem;cursor:pointer;color:var(--text);">
             <input type="checkbox" id="zenithCheck" onchange="render()" style="accent-color:var(--accent);width:15px;height:15px;cursor:pointer;">
             <span class="en">Show zenith line</span>
             <span class="he">הצג קו זניט</span>
@@ -241,7 +253,7 @@
     </div>
 </div>
 
-<div class="info-grid">
+<div class="info-grid" data-c="readout">
     <div class="info-box">
         <div class="info-lbl en">Time after rise</div>
         <div class="info-lbl he">זמן מהזריחה</div>
@@ -289,6 +301,7 @@
 
 </div><!-- /container -->
 
+<script src="../../shared/compact.js?v=3"></script>
 <script>
 // ═══════════════════════════════════════════════════
 //  STATE
