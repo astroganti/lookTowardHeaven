@@ -232,7 +232,15 @@
             .info-grid { grid-template-columns: 1fr; }
             .controls-panel { grid-template-columns: 1fr; }
         }
+        /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+        html.compact .lthc-dock .controls-panel { flex:1 1 100%; display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; padding:0; margin:0; border:0; background:none; }
+        html.compact .lthc-dock .control-group { margin:0; min-width:0; }
+        html.compact .lthc-dock input[type=range] { width:100%; }
+        html.compact .lthc-dock .toggle-group { display:flex; flex-direction:row; align-items:center; gap:8px; }
+        html.compact .lthc-dock .toggle-group .control-label { margin:0; }
+        html.compact .lthc-readout .legend { margin:0; padding:0; gap:2px 12px; justify-content:center; }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=3">
 </head>
 <body class="dark">
 
@@ -249,11 +257,11 @@
 
     <section class="section">
         <div class="canvas-wrap">
-            <div class="canvas-container">
+            <div class="canvas-container" data-c="stage">
                 <canvas id="rainbowCanvas" width="900" height="600"></canvas>
             </div>
 
-            <div class="controls-panel">
+            <div class="controls-panel" data-c="dock">
                 <div class="control-group">
                     <label class="control-label" id="lblSunAlt"></label>
                     <input type="range" id="sunAltSlider" min="5" max="65" value="35">
@@ -274,7 +282,7 @@
                 </div>
             </div>
 
-            <div class="legend" id="legend"></div>
+            <div class="legend" id="legend" data-c="readout"></div>
         </div>
 
         <div class="info-grid" id="infoGrid"></div>
@@ -288,6 +296,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=3"></script>
 <script>
 'use strict';
 

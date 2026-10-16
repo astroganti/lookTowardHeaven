@@ -77,7 +77,15 @@
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
   .hidden{ display:none !important; }
+  /* compact (smartphone) mode — see docs/COMPACT_MODE.md. The page's two modes are the tabs. */
+  html.compact .tabs{ display:none; }
+  html.compact .lthc-readout .big{ flex:1 1 100%; font-size:1.7rem; }
+  html.compact .lthc-readout .big2, html.compact .lthc-readout .hl{ flex:1 1 100%; font-size:1.12rem; }
+  html.compact .lthc-dock .ctrlrow{ flex:1 1 100%; gap:.4rem .7rem; }
+  html.compact .lthc-dock .ctrl{ flex:1 1 150px !important; }
+  html.compact .lthc-dock .presets{ justify-content:center; }
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=3">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -98,12 +106,12 @@
   </div>
 
   <!-- ===================== MODE 1: light journey ===================== -->
-  <section id="mode1">
+  <section id="mode1" data-c-tab="m1" data-label-he="① מסע האור" data-label-en="① Light journey">
     <div class="panel">
       <div id="m1cspeed" style="font-size:1.12rem;color:var(--note);font-weight:600;margin-bottom:.5rem"></div>
-      <div class="big" id="m1clock"></div>
-      <div class="big2" id="m1dist"></div>
-      <div class="ctrlrow">
+      <div class="big" id="m1clock" data-c="readout"></div>
+      <div class="big2" id="m1dist" data-c="readout"></div>
+      <div class="ctrlrow" data-c="dock">
         <button id="m1play" onclick="togglePlay1()"></button>
         <button id="m1reset" class="ghostbtn" onclick="reset1()"></button>
         <div class="ctrl" style="flex:1 1 240px">
@@ -112,14 +120,14 @@
         </div>
       </div>
     </div>
-    <div class="cw"><canvas id="journeyCanvas" width="1100" height="340"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="journeyCanvas" width="1100" height="340"></canvas></div>
     <div class="cap" id="m1cap"></div>
   </section>
 
   <!-- ===================== MODE 2: scale model ===================== -->
-  <section id="mode2" class="hidden">
+  <section id="mode2" class="hidden" data-c-tab="m2" data-label-he="② מודל בקנה מידה" data-label-en="② Scale model">
     <div class="panel">
-      <div class="ctrlrow">
+      <div class="ctrlrow" data-c="dock">
         <div class="ctrl">
           <label id="m2sunLbl">קוטר השמש במודל: <span class="val" id="m2sunVal"></span></label>
           <input type="range" id="m2sun" min="0" max="100" step="1" value="26" oninput="onSun(this.value)">
@@ -127,10 +135,10 @@
         </div>
       </div>
     </div>
-    <div class="cw"><canvas id="scaleCanvas" width="1100" height="340"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="scaleCanvas" width="1100" height="340"></canvas></div>
     <div class="cap" id="m2cap"></div>
     <div class="panel">
-      <div class="hl" id="m2hl"></div>
+      <div class="hl" id="m2hl" data-c="readout"></div>
       <table class="readout"><tbody id="m2body"></tbody></table>
     </div>
   </section>
@@ -148,6 +156,7 @@
   </footer>
 </div>
 
+<script src="../shared/compact.js?v=3"></script>
 <script>
 /* ===================== constants ===================== */
 const C_KMS=299792.458, AU_KM=149597870.7, LY_KM=9.4607304725808e12;
@@ -509,7 +518,8 @@ function drawScale(){
     c.fillStyle=p.accent; c.font=Fs+'px sans-serif';
     c.fillText(val, clamp(X,c.measureText(val).width), up?ry-7:ry+2*F+6); });
   c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
-  c.fillText((lang==='he'?'מרחקים במודל (ציר לוגריתמי)':'model distances (log axis)'), W*0.027, ry+H*0.17);
+  c.fillText((lang==='he'?'מרחקים במודל (ציר לוגריתמי)':'model distances (log axis)'),
+    W*0.027, Math.min(H-4, Math.max(ry+H*0.17, ry+3*F+10)));   // below the lower value row — on a phone 0.17H landed on top of it
 }
 
 /* ===================== mode switching & loop ===================== */
@@ -560,6 +570,8 @@ function init(){
   requestAnimationFrame(loop);
 }
 window.addEventListener('resize', ()=>{ fitAll(); refreshAll(); });
+// compact mode shows the two modes as its own tabs
+document.addEventListener('lthc:tab', e=>{ const m=e.detail==='m2'?2:1; if(m!==mode) showMode(m); });
 init();
 </script>
 </body>

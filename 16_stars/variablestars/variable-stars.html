@@ -167,11 +167,22 @@
     body.light footer { color: #5a5a86; }
     footer a { color: #6688ff; text-decoration: none; }
     body.light footer a { color: #3344cc; }
+    /* compact (smartphone) mode — see docs/COMPACT_MODE.md.
+       This page hardcodes its colours, so the shell's theme variables are set here. */
+    html.compact body { --bg:#080818; --text:#dde0f0; --accent:#4059cc; --btn-txt:#fff; --sec-bg:#0c0c20; --sec-bdr:#2a2a4a; min-height:0; }
+    html.compact body.light { --bg:#f0f0f8; --text:#1a1a2e; --sec-bg:#fff; --sec-bdr:#c0c0d8; }
+    html.compact .lthc-title h1 { color:#6688ff; }
+    html.compact body.light .lthc-title h1 { color:#3344cc; }
+    html.compact .lthc-dock .star-tabs { flex:1 1 100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; padding:0 0 2px; }
+    html.compact .lthc-dock .tab-btn { flex:0 0 auto; white-space:nowrap; }
+    html.compact .lthc-dock .ctrl-bar { flex:1 1 100%; padding:0; margin:0; border:0; background:none; gap:0.4rem 0.7rem; justify-content:center; }
+    html.compact .lthc-dock select { min-height:40px; }
     @media (max-width: 600px) {
       .v-panel { padding: 0.6rem; }
       .info-card { margin: 0 0.5rem 1rem; }
     }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=3">
 </head>
 <body>
   <header>
@@ -184,7 +195,7 @@
     <button id="modeBtn">☀️ תצוגת הדפסה</button>
   </div>
 
-  <div class="star-tabs">
+  <div class="star-tabs" data-c="dock">
     <button class="tab-btn active" data-star="algol"    id="tab-algol">אלגול (β פרסאוס)</button>
     <button class="tab-btn"        data-star="deltacep" id="tab-dcep">דלתא קפיאוס</button>
     <button class="tab-btn"        data-star="mira"     id="tab-mira">מירה (ο לווייתן)</button>
@@ -194,16 +205,16 @@
     <div class="v-panel">
       <h2 id="vis-ttl">מערכת הכוכב</h2>
       <p class="panel-desc" id="vis-desc"></p>
-      <canvas id="starC" width="370" height="270"></canvas>
+      <canvas id="starC" width="370" height="270" data-c="stage"></canvas>
     </div>
     <div class="v-panel">
       <h2 id="curve-ttl">עקומת האור</h2>
       <p class="panel-desc" id="curve-desc">הגרף מראה את שינוי הבהירות לאורך מחזור אחד. נקודה בהירה מסמנת את המיקום הנוכחי; עקבת הנקודות מראה את המסלול שעברנו.</p>
-      <canvas id="curveC" width="420" height="270"></canvas>
+      <canvas id="curveC" width="420" height="270" data-c="stage"></canvas>
     </div>
   </div>
 
-  <div class="ctrl-bar">
+  <div class="ctrl-bar" data-c="dock">
     <button id="playBtn">▶ הפעל</button>
     <label id="spdLbl">מהירות:
       <select id="spdSel">
@@ -234,6 +245,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
+<script src="../../shared/compact.js?v=3"></script>
 <script>
 // ── UTILITIES ────────────────────────────────────────────────────────────────
 function hexAlpha(hex, a) {

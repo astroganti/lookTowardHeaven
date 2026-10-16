@@ -173,6 +173,8 @@
     [].forEach.call(shell.querySelectorAll('[data-lthc-tab]'), offIfOtherTab);
     [].forEach.call(more.body.querySelectorAll('[data-lthc-tab]'), offIfOtherTab);
     markEmpty();
+    /* a page with its own mode switch keeps it in step by listening for this */
+    doc.dispatchEvent(new CustomEvent('lthc:tab', { detail: id }));
     queueFit();
   }
   function offIfOtherTab(n) {
