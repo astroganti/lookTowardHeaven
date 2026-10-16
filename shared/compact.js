@@ -16,9 +16,10 @@
 (function () {
   'use strict';
 
-  /* 'off'  — compact only when asked for (📱 button / ?compact=1)   ← trial
-     'auto' — compact whenever the viewport is phone-narrow                  */
-  var DEFAULT = 'off';
+  /* 'auto' — compact whenever the viewport is phone-narrow; the full ("advanced")
+              layout is one tap away in the ⋯ sheet and the choice is remembered
+     'off'  — compact only when asked for (📱 button / ?compact=1)            */
+  var DEFAULT = 'auto';
   var NARROW = 720;              // same width as the repo's mobile breakpoint
   var KEY = 'lth-compact';
 
@@ -40,10 +41,10 @@
   var active = tagged && (pref === 'on' || (pref === 'auto' && narrow));
 
   var STR = {
-    he: { info: 'הסבר ומידע נוסף', more: 'בקרות נוספות', full: '🖥 תצוגה מלאה',
-          compact: '📱 תצוגה מצומצמת', close: 'סגירה', infoBtn: 'הסבר', moreBtn: 'עוד' },
-    en: { info: 'Explanation & more', more: 'More controls', full: '🖥 Full layout',
-          compact: '📱 Compact view', close: 'Close', infoBtn: 'Explanation', moreBtn: 'More' }
+    he: { info: 'הסבר ומידע נוסף', more: 'בקרות נוספות', full: '🖥 תצוגה מתקדמת',
+          compact: '📱 תצוגה פשוטה', close: 'סגירה', infoBtn: 'הסבר', moreBtn: 'עוד' },
+    en: { info: 'Explanation & more', more: 'More controls', full: '🖥 Advanced view',
+          compact: '📱 Simple view', close: 'Close', infoBtn: 'Explanation', moreBtn: 'More' }
   };
   function lang() { return root.lang === 'en' ? 'en' : 'he'; }
 

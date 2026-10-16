@@ -1,7 +1,9 @@
 # Compact (smartphone) mode
 
 **Status: contract frozen after the pilot (2026-10-09); roll-out in batches of three.**
-Progress is tracked in the untracked `_mobile_compact/PLAN.md`. Compact is **off by default**.
+Progress is tracked in the untracked `_mobile_compact/PLAN.md`. Since 2026-10-11 compact is the
+**default on phones** (viewport ≤ 720px) for every converted page; the full layout is offered as
+"תצוגה מתקדמת / Advanced view" in the ⋯ sheet, and a 📱 "תצוגה פשוטה / Simple view" button leads back.
 
 One screen, no scrolling: title bar · [section tabs] · stage · readout · dock.
 Everything else on the page stays reachable behind **ℹ️** (the rest of the page, in a
@@ -15,8 +17,8 @@ full-screen sheet) and **⋯** (secondary controls, language, theme, back to ful
 ## Turning it on
 `?compact=1` / `?compact=0` in the URL (remembered in `localStorage['lth-compact']`), the
 📱 button the full layout shows on a narrow viewport, or "full layout" in the ⋯ sheet.
-`DEFAULT` at the top of `compact.js`: `'off'` now; `'auto'` = compact whenever the
-viewport is ≤ 720px wide.
+`DEFAULT` at the top of `compact.js` is `'auto'` (compact whenever the viewport is ≤ 720px
+wide; a stored choice wins); `'off'` would make it opt-in again.
 
 ## Converting a page
 1. In `<head>`, after the page `<style>`: `<link rel="stylesheet" href="../../shared/compact.css?v=1">`

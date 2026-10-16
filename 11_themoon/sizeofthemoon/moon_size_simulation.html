@@ -335,7 +335,7 @@
         html.compact .lthc-dock .slider-group input { flex:1 1 0; min-width:0; }
         html.compact .lthc-more .control-group { margin:0; justify-content:center; }
     </style>
-    <link rel="stylesheet" href="../../shared/compact.css?v=3">
+    <link rel="stylesheet" href="../../shared/compact.css?v=4">
 </head>
 <body class="dark-mode">
     <div class="container">
@@ -417,7 +417,7 @@
         </div>
     </div>
 
-    <script src="../../shared/compact.js?v=3"></script>
+    <script src="../../shared/compact.js?v=4"></script>
     <script>
         // Translations
         const translations = {
@@ -459,8 +459,8 @@
                 speedLabel: "2× מהירות",
                 infoTitle: "על סימולציה זו",
                 infoP1: "<strong>המסלול האליפטי:</strong> הירח מסתובב סביב כדור הארץ במסלול אליפטי אמיתי עם אקסצנטריות של כ-0.0549. לוח המסלול מציג אותו עם צירים צבועים: הקו האדום האופקי מציג את הציר הגדול (384,400 ק״מ), והקו התכלת האנכי מציג את הציר הקטן (383,800 ק״מ). אף שערכים אלה שונים, האקסצנטריות כל כך קטנה שהמסלול האמיתי נראה כמעט מעגלי לעין – הציר הקטן הוא 99.85% מהציר הגדול. <strong>לאור ראייה חינוכית, צורת המסלול בסימולציה זו מוגדלת, אך כל חישובי המרחק והגודל משתמשים בפרמטרים המסלול האמיתיים.</strong>",
-                infoP2: "<strong>שינוי המרחק:</strong> מרחק הירח מכדור הארץ משתנה בין כ-356,500 ק״מ בפריגיאום (הנקודה הקרובה) לכ-406,700 ק״מ באפוגיאום (הנקודה הרחוקה) – הפרש של כ-50,200 ק״מ או 14%.",
-                infoP3: "<strong>שינוי הגודל הנראה:</strong> בגלל שינוי המרחק, גודל הירח כפי שנראה מכדור הארץ משתנה בצורה ניכרת. בפריגיאום, הירח נראה כ-14% גדול יותר מאשר באפוגיאום. הגודל הזוויתי נע בין כ-29.4 דקות קשת באפוגיאום ל-34.1 דקות קשת בפריגיאום, עם ממוצע של כ-31.8 דקות קשת. לוח הירח מציג אותו תוך שימוש בתמונות ירח אמיתיות, בעלות קנה מידה המשקף את גודלו הנראה בכל מיקום במסלול.",
+                infoP2: "<strong>שינוי המרחק:</strong> מרחק הירח מכדור הארץ משתנה בין כ-356,500 ק״מ בפריגיאה (הנקודה הקרובה) לכ-406,700 ק״מ באפוגיאה (הנקודה הרחוקה) – הפרש של כ-50,200 ק״מ או 14%.",
+                infoP3: "<strong>שינוי הגודל הנראה:</strong> בגלל שינוי המרחק, גודל הירח כפי שנראה מכדור הארץ משתנה בצורה ניכרת. בפריגיאה, הירח נראה כ-14% גדול יותר מאשר באפוגיאה. הגודל הזוויתי נע בין כ-29.4 דקות קשת באפוגיאה ל-34.1 דקות קשת בפריגיאה, עם ממוצע של כ-31.8 דקות קשת. לוח הירח מציג אותו תוך שימוש בתמונות ירח אמיתיות, בעלות קנה מידה המשקף את גודלו הנראה בכל מיקום במסלול.",
                 warningText: "<strong>⚠ הערה חשובה:</strong> שינויים בגודל הירח אלה קשים מאד לגילוי בעין בחשיפה חד פעמית! וריאציית הגודל של 14% עדינה וקלה להסתרה על ידי תנאים אטמוספריים, גורמים פסיכולוגיים ובהירות הירח. סימולציה זו מגבירה את הפרשי הגודל למטרות חינוכיות. במציאות, נדרשות מדידות זהירות כדי להעריך את טווח הקוטר הנראה של הירח.",
                 credit: "קרדיט תמונת הירח: NASA/GSFC/Arizona State University",
                 linkText: "הבט נא השמיימה — מדריך לאסטרונומיה תצפיתית"
@@ -754,7 +754,7 @@
             ctx.font = lblFont(14);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            const perigeeLabel = currentLanguage === 'he' ? 'פריגיאום' : 'Perigee';
+            const perigeeLabel = currentLanguage === 'he' ? 'פריגיאה' : 'Perigee';
             ctx.fillText(perigeeLabel, clampX(perigeeLabel)(perigeeX), perigeeY + 12);
             ctx.font = lblFont(12);
             const perigeeXTxt = PERIGEE_LABEL_KM.toLocaleString('en-US') + (currentLanguage === 'he' ? ' ק״מ' : ' km');
@@ -775,7 +775,7 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             ctx.font = lblFont(14);
-            const apogeeLabel = currentLanguage === 'he' ? 'אפוגיאום' : 'Apogee';
+            const apogeeLabel = currentLanguage === 'he' ? 'אפוגיאה' : 'Apogee';
             const apoDy = compact ? -34 : 12;
             ctx.fillText(apogeeLabel, clampX(apogeeLabel)(apogeeX), apogeeY + apoDy);
             ctx.font = lblFont(12);

@@ -135,6 +135,14 @@ for (const pg of pages) {
     errs.forEach(e => problems.push(`[${tag}] console: ${e}`));
     await ctx.close();
   }
+  // default (no ?compact, nothing stored): compact on a phone, full layout on a desktop
+  for (const [w, want] of [[360, true], [1280, false]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 780 } });
+    const page = await ctx.newPage();
+    await page.goto(url, { waitUntil: 'load' });
+    if (!!(await page.$('html.compact')) !== want) problems.push(`[default ${w}px] compact is ${want ? 'off' : 'on'}, expected ${want ? 'on' : 'off'}`);
+    await ctx.close();
+  }
   // full layout must match main
   if (haveMain && fs.existsSync(path.join(mainDir, pg))) {
     for (const w of [360, 1280]) {
