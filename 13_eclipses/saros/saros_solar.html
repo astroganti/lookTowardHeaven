@@ -70,7 +70,7 @@ h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.24rem);margin:0 0 6px;}
 
 /* Gamma chart */
 #gamma-section{margin-bottom:8px;}
-#gammaCanvas{width:100%;height:120px;display:block;border-radius:8px;border:1px solid var(--bdr);}
+#gammaCanvas{width:100%;height:120px;display:block;border-radius:8px;border:1px solid var(--bdr);cursor:pointer;touch-action:none;}
 
 /* Info card */
 #info-card{
@@ -118,10 +118,21 @@ footer{text-align:center;margin-top:24px;padding-top:12px;
 footer a{color:var(--accent);}
 
 /* ── compact (phone) mode — shared/compact.css builds the shell ──
-   two tabs: the world map of all 77 points, and NASA's map of the current eclipse
-   (an <img>, fitted to the free height with object-fit); the gamma strip is on both */
+   NASA's map of the current eclipse is the main picture (an <img>, fitted with
+   object-fit); a small locator world map shows where it falls; the gamma strip
+   below picks eclipses. Short screens and sideways: NASA map and locator side by
+   side; tall screens: the locator under the NASA map. */
 html.compact body{ --sec-bg:var(--card); --sec-bdr:var(--bdr); --btn-txt:var(--btntxt); }
-html.compact body .lthc-stage > #nasa-section{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; width:auto; }
+html.compact body .lthc-stage{ display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); grid-template-rows:minmax(0,1fr) auto; gap:6px; }
+html.compact body .lthc-stage > #nasa-section{ grid-column:1; grid-row:1; min-height:0; display:flex; flex-direction:column; width:auto; }
+html.compact body .lthc-stage > #map-section{ grid-column:2; grid-row:1; align-self:center; }
+html.compact body .lthc-stage > #gamma-section{ grid-column:1 / span 2; grid-row:2; }
+@media (orientation:portrait) and (min-height:700px){
+  html.compact body .lthc-stage{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; }
+  html.compact body .lthc-stage > #map-section{ grid-column:1; grid-row:2; width:55%; justify-self:center; }
+  html.compact body .lthc-stage > #gamma-section{ grid-column:1; grid-row:3; }
+}
+html.compact .lthc-stage #mapCanvas{ cursor:default; }
 html.compact .lthc-stage #nasa-lbl{ display:none; }
 html.compact .lthc-stage #nasa-frame{ flex:1 1 0; min-height:0; }
 html.compact .lthc-stage #nasa-img{ flex:1 1 0; min-height:0; width:100%; height:100%; max-height:none; object-fit:contain; }
@@ -142,11 +153,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
 html.compact .lthc-dock input[type=range]{ width:auto; flex:1 1 80px; }
 html.compact .lthc-dock .swrap{ flex:1 1 150px; min-width:0; }
 html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
-@media (orientation:landscape) and (max-height:500px){
-  html.compact body .lthc-stage{ flex-direction:column; }
-  html.compact body .lthc-stage > *{ flex:0 0 auto; }
-  html.compact body .lthc-stage > #nasa-section{ flex:1 1 0; }
-}
+
 </style>
 <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -169,11 +176,11 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
 <div id="wrap">
   <!-- World map + NASA GIF side by side -->
   <div id="map-row">
-    <div id="map-section" data-c="stage" data-c-tab="map" data-label-he="מפת העולם" data-label-en="World map">
+    <div id="map-section" data-c="stage">
       <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים</div>
-      <canvas id="mapCanvas" width="710" height="355"></canvas>
+      <canvas id="mapCanvas" data-c-small width="710" height="355"></canvas>
     </div>
-    <div id="nasa-section" data-c="stage" data-c-tab="nasa" data-label-he="מפת NASA" data-label-en="NASA map">
+    <div id="nasa-section" data-c="stage">
       <div class="panel-lbl" id="nasa-lbl">מפת הליקוי — NASA</div>
       <div id="nasa-frame">
         <img id="nasa-img" class="loading" alt="" />
@@ -488,6 +495,9 @@ function eclRadius(ec, W) {
 function drawMap() {
   const W = +mapC.dataset.lw, H = +mapC.dataset.lh;
   const dk = isDark();
+  // phone (compact mode): a small locator map — only the current eclipse, no labels;
+  // NASA's map of that eclipse is the main picture beside it
+  const mini = document.documentElement.classList.contains('compact');
   mctx.clearRect(0,0,W,H);
 
   // ── World map image background ────────────────────────────────────────
@@ -527,6 +537,7 @@ function drawMap() {
   mctx.strokeStyle = dk?'rgba(80,160,255,0.30)':'rgba(40,100,200,0.25)';
   mctx.lineWidth=0.8; mctx.stroke();
 
+  if (!mini) {
   // Grid labels
   mctx.font = `${Math.max(15,Math.round(W*0.018))}px sans-serif`;
   mctx.fillStyle = dk?'rgba(160,180,210,0.50)':'rgba(60,80,120,0.45)';
@@ -535,6 +546,9 @@ function drawMap() {
     mctx.fillText(lbl, 3, latToY([60,30,0,-30,-60][i],H)+2);
   });
 
+  }
+
+  if (!mini) {
   // ── Draw Exeligmos chains ──────────────────────────────────────────────
   // One saros later the shadow lands ~120° WEST; only after THREE saroses
   // (the exeligmos, ~54 yr) does it come back to the same longitude. So the
@@ -579,6 +593,8 @@ function drawMap() {
     mctx.lineWidth=1.5; mctx.stroke();
   });
 
+  }
+
   // ── Selected eclipse (current) ──────────────────────────────────────
   const ec = S145[curIdx];
   const [,,, lat,lon, type] = ec;
@@ -593,6 +609,7 @@ function drawMap() {
   mctx.fillStyle = eclColor(ec,1,true);
   mctx.fill();
 
+  if (!mini) {
   // Year label near selected dot
   const yr = ec[0];
   mctx.font = `bold ${Math.max(16,Math.round(W*0.024))}px sans-serif`;
@@ -610,7 +627,9 @@ function drawMap() {
     mctx.beginPath(); mctx.moveTo(x,y); mctx.lineTo(nx,ny);
     mctx.strokeStyle = dk?'rgba(180,200,255,0.22)':'rgba(60,60,120,0.18)';
     mctx.lineWidth=1; mctx.setLineDash([3,5]); mctx.stroke(); mctx.setLineDash([]);
-  }
+  }  }
+
+
 }
 
 // ── Draw gamma evolution chart ────────────────────────────────────────────────
@@ -800,6 +819,7 @@ function onSpeed() {
 
 // ── Map click ────────────────────────────────────────────────────────────────
 mapC.addEventListener('click', e => {
+  if (document.documentElement.classList.contains('compact')) return;   // locator only on a phone
   const rect = mapC.getBoundingClientRect();
   const lw = +mapC.dataset.lw, lh = +mapC.dataset.lh;
   const mx = (e.clientX - rect.left) * (lw / rect.width);
@@ -813,6 +833,25 @@ mapC.addEventListener('click', e => {
   });
   if (best >= 0) { curIdx=best; if(playing) togglePlay(); draw(); }
 });
+
+// ── Tap or drag along the chart to pick an eclipse (the phone layout has no timeline
+//    list on screen; this works on desktop too) ──────────────────────────────────
+function chartPick(e) {
+  const rect = gammaC.getBoundingClientRect(), padL = 4, padR = 4;
+  const lw = +gammaC.dataset.lw, cW = lw - padL - padR, N = S145.length;
+  const x = (e.clientX - rect.left) * (lw / rect.width);
+  const idx = Math.max(0, Math.min(N - 1, Math.round((x - padL) / cW * (N - 1))));
+  if (idx !== curIdx) { curIdx = idx; draw(); }
+}
+let chartDrag = false;
+gammaC.addEventListener('pointerdown', e => {
+  chartDrag = true; gammaC.setPointerCapture(e.pointerId);
+  if (playing) togglePlay();
+  chartPick(e);
+});
+gammaC.addEventListener('pointermove', e => { if (chartDrag) chartPick(e); });
+gammaC.addEventListener('pointerup', () => chartDrag = false);
+gammaC.addEventListener('pointercancel', () => chartDrag = false);
 
 // ── Theme & language ─────────────────────────────────────────────────────────
 function toggleTheme() {

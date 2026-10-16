@@ -59,7 +59,7 @@ h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.24rem);margin:0 0 6px;}
 
 /* Magnitude chart */
 #mag-section{margin-bottom:8px;}
-#magCanvas{width:100%;height:120px;display:block;border-radius:8px;border:1px solid var(--bdr);}
+#magCanvas{width:100%;height:120px;display:block;border-radius:8px;border:1px solid var(--bdr);cursor:pointer;touch-action:none;}
 
 /* Info card */
 #info-card{
@@ -692,6 +692,25 @@ timelineC.addEventListener('click', e => {
     draw();
   }
 });
+
+// ── Tap or drag along the chart to pick an eclipse (the phone layout has no timeline
+//    list on screen; this works on desktop too) ──────────────────────────────────
+function chartPick(e) {
+  const rect = magC.getBoundingClientRect(), padL = 4, padR = 4;
+  const lw = +magC.dataset.lw, cW = lw - padL - padR, N = S122.length;
+  const x = (e.clientX - rect.left) * (lw / rect.width);
+  const idx = Math.max(0, Math.min(N - 1, Math.round((x - padL) / cW * (N - 1))));
+  if (idx !== curIdx) { curIdx = idx; draw(); }
+}
+let chartDrag = false;
+magC.addEventListener('pointerdown', e => {
+  chartDrag = true; magC.setPointerCapture(e.pointerId);
+  if (playing) togglePlay();
+  chartPick(e);
+});
+magC.addEventListener('pointermove', e => { if (chartDrag) chartPick(e); });
+magC.addEventListener('pointerup', () => chartDrag = false);
+magC.addEventListener('pointercancel', () => chartDrag = false);
 
 // ── Theme & language ─────────────────────────────────────────────────────────
 function toggleTheme() {
