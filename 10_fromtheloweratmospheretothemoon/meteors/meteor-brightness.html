@@ -158,9 +158,37 @@
       border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.04rem;
     }
     footer a { color:var(--accent2); }
+
+    /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+    html.compact .canv-ctrl { display:none; }
+    html.compact .lthc-readout .card { flex:1 1 100%; margin:0; padding:6px 12px 4px; }
+    html.compact .lthc-readout .mag-wrap { display:flex; justify-content:center; align-items:baseline; gap:12px; padding:0; }
+    html.compact .lthc-readout .mag-label { display:none; }
+    html.compact .lthc-readout .mag-number { font-size:2rem; }
+    html.compact .lthc-readout .mag-class { font-size:1.15rem; margin:0; }
+    html.compact .lthc-readout .mag-bar-wrap { margin:4px 4px 0; height:10px; }
+    html.compact .lthc-readout .mag-marker { top:-4px; height:18px; }
+    html.compact .lthc-readout .mag-range { display:none; }
+    html.compact .lthc-readout .info-row { margin-top:4px !important; padding:2px 0; justify-content:center; border:0; }
+    html.compact .lthc-readout .info-row + .info-row { display:none; }
+    html.compact .lthc-dock .card { display:contents; }
+    html.compact .lthc-dock .card h3, html.compact #matLabel,
+    html.compact .lthc-dock .sub-note { display:none; }
+    html.compact .lthc-dock .slider-row { flex:1 1 100%; margin:0; }
+    html.compact .lthc-dock .slider-row label { margin:0; font-size:1.08rem; }
+    html.compact .lthc-dock .slider-row input[type=range] { display:block; margin:0; }
+    html.compact .lthc-dock .slider-row:has(select) { flex:1 1 0; min-width:0; }
+    html.compact .lthc-dock select { min-height:44px; padding:4px 8px; font-size:1.08rem; }
+    html.compact .lthc-dock #launchBtn { order:2; min-height:44px; padding:6px 14px; }
+    html.compact .lthc-more .auto-wrap { justify-content:center; min-height:44px; font-size:1.1rem; }
+    html.compact .lthc-more .auto-wrap input { width:24px; height:24px; }
+    @media (orientation:landscape) and (max-height:500px) {
+      html.compact .lthc-readout .mag-number { font-size:1.7rem; }
+    }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 
 <header>
   <h1 id="mainTitle">מה קובע את בהירות המטאור?</h1>
@@ -174,12 +202,12 @@
 <div id="mainWrap">
   <!-- Sky canvas -->
   <div id="skyCol">
-    <div class="cw">
+    <div class="cw" data-c="stage">
       <canvas id="sky" width="600" height="420"></canvas>
     </div>
     <div class="canv-ctrl">
-      <button class="launch-btn" id="launchBtn" onclick="launchOne()">☄️ שגר מטאור</button>
-      <label class="auto-wrap">
+      <button class="launch-btn" id="launchBtn" data-c="dock" onclick="launchOne()">☄️ שגר מטאור</button>
+      <label class="auto-wrap" data-c="more">
         <input type="checkbox" id="autoChk" checked onchange="toggleAuto()">
         <span id="autoLabel">שיגור אוטומטי</span>
       </label>
@@ -188,7 +216,7 @@
 
   <!-- Controls + readout -->
   <div id="ctrlCol">
-    <div class="card">
+    <div class="card" data-c="dock">
       <h3 id="ctrlTitle">גורמים עיקריים</h3>
 
       <div class="slider-row">
@@ -209,7 +237,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-c="readout">
       <div class="mag-wrap">
         <div class="mag-label" id="magLabel">בהירות נראית (מגניטודה)</div>
         <div class="mag-number" id="magNum">0.0</div>
@@ -259,6 +287,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=6"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  MATERIALS — emission color from ablating elements

@@ -161,7 +161,38 @@
       border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.04rem;
     }
     footer a { color:var(--accent2); }
+
+    /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+    html.compact .lthc-readout #infoPanel {
+      flex:1 1 100%; display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
+      gap:0 10px; padding:6px 12px; margin:0;
+    }
+    html.compact .lthc-readout .shower-name { font-size:1.35rem; margin:0; }
+    html.compact .lthc-readout .shower-source,
+    html.compact .lthc-readout .gauge-label,
+    html.compact .lthc-readout .gauge-range { display:none; }
+    html.compact .lthc-readout .gauge-wrap { display:contents; }
+    html.compact .lthc-readout .gauge-number { font-size:1.9rem; }
+    html.compact .lthc-readout .speed-tier { margin:0; padding:0; }
+    html.compact .lthc-readout .gauge-bar-wrap { order:5; flex:1 1 100%; margin:2px 4px 4px; height:10px; }
+    html.compact .lthc-readout .info-rows { order:6; flex:1 1 100%; margin:0; }
+    html.compact .lthc-readout .info-row { display:none; justify-content:center; padding:0; border:0; }
+    html.compact .lthc-readout .info-row:has(#dirVal) { display:flex; }
+    html.compact .lthc-dock #presetRow {
+      flex:1 1 100%; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; margin:0; gap:6px; padding-bottom:2px;
+    }
+    html.compact .lthc-dock .preset-btn { flex:0 0 auto; min-height:44px; padding:4px 12px; white-space:nowrap; }
+    html.compact .lthc-dock .canv-ctrl { flex:1 1 100%; background:none; border:0; padding:0; flex-wrap:nowrap; }
+    html.compact .lthc-dock .pause-btn { flex:0 0 auto; min-height:44px; font-size:18px; }
+    html.compact .lthc-dock .speed-wrap { flex:1 1 0; }
+    html.compact .lthc-dock #speedDisp { min-width:0 !important; }
+    html.compact .lthc-dock .speed-wrap label, html.compact .lthc-dock #speedDisp { font-size:1.05rem !important; }
+    @media (orientation:landscape) and (max-height:500px) {
+      html.compact .lthc-dock .canv-ctrl { flex-wrap:wrap; justify-content:center; }
+      html.compact .lthc-dock .speed-wrap { flex:1 1 100%; }
+    }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
 <body class="dark">
 
@@ -175,7 +206,7 @@
 </header>
 
 <!-- Preset shower buttons -->
-<div id="presetRow">
+<div id="presetRow" data-c="dock">
   <button class="preset-btn active" onclick="selectShower(0)" id="pb0"></button>
   <button class="preset-btn"        onclick="selectShower(1)" id="pb1"></button>
   <button class="preset-btn"        onclick="selectShower(2)" id="pb2"></button>
@@ -186,10 +217,10 @@
 <div id="mainWrap">
   <!-- Orrery -->
   <div id="orreryCol">
-    <div class="cw">
+    <div class="cw" data-c="stage">
       <canvas id="orrery" width="500" height="500"></canvas>
     </div>
-    <div class="canv-ctrl">
+    <div class="canv-ctrl" data-c="dock">
       <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
       <div class="speed-wrap">
         <label id="speedLabel">מהירות:</label>
@@ -201,7 +232,7 @@
 
   <!-- Info panel -->
   <div id="infoCol">
-    <div id="infoPanel">
+    <div id="infoPanel" data-c="readout">
       <div class="shower-name" id="showerName">ליאונידים</div>
       <div class="shower-source" id="showerSource">שביט 55P/Tempel-Tuttle</div>
       <div class="gauge-wrap">
@@ -269,6 +300,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=6"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT
@@ -456,6 +488,7 @@ function applyLang() {
   document.getElementById('kRelV').textContent        = t.kRelV;
   document.getElementById('kMonth').textContent       = t.kMonth;
   document.getElementById('speedLabel').textContent   = t.speedLabel;
+  document.getElementById('pauseBtn').textContent     = paused ? t.pausePlay : t.pausePause;
   document.getElementById('attrText').textContent     = t.attrText;
   document.title = t.title;
   // preset buttons follow the UI language (they used to stay English forever)

@@ -245,24 +245,76 @@
         .lang-he { display: none; }
         [lang="he"] .lang-en { display: none; }
         [lang="he"] .lang-he { display: block; }
+
+        /* ── compact (phone) mode — shared/compact.css builds the shell ──
+           this page names its theme variables differently: map them onto the shell's */
+        .c-title { display: none; }
+        html.compact .c-title { display: block; }
+        html.compact body {
+            --bg: var(--bg-color); --text: var(--text-color); --accent: var(--accent-color);
+            --sec-bg: var(--sidebar-bg); --sec-bdr: var(--border-color); --btn-txt: #fff;
+        }
+        html.compact .top-nav, html.compact .app-wrapper { display: none; }
+        html.compact .lthc-stage .canvas-container { padding: 0; min-height: 0; }
+        html.compact .lthc-stage canvas { max-width: 100%; }
+        html.compact .lthc-readout .legend {
+            position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px;
+            padding: 0; background: none; border: 0; font-size: 1.05rem;
+        }
+        html.compact .lthc-readout .legend-item { margin: 0; gap: 6px; }
+        html.compact .lthc-readout .results-card {
+            flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 14px; padding: 4px 10px; margin: 0;
+        }
+        html.compact .lthc-readout .results-card h3 { display: none; }
+        /* final rim is written on the canvas and transient is the drawn bowl — keep the
+           two numbers the drawing does not show */
+        html.compact .lthc-readout .results-card { justify-content: center; }
+        html.compact .lthc-readout .result-row {
+            flex: 0 1 auto; margin: 0; gap: 6px; font-size: 1.05rem; align-items: baseline;
+            white-space: nowrap; border: 0 !important; padding: 0 !important;
+        }
+        html.compact .lthc-readout .result-row:nth-of-type(-n+2) { display: none; }
+        html.compact .lthc-readout .result-value { font-size: 1.08rem; }
+        html.compact .lthc-dock .view-toggle { flex: 1 1 auto; justify-content: center; }
+        html.compact .lthc-dock .view-btn { flex: 1 1 0; min-height: 44px; font-size: 18px; padding: 4px 8px; }
+        html.compact .lthc-dock .control-group {
+            flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 8px;
+        }
+        html.compact .lthc-dock .control-group:has(select) { flex: 1 1 150px; min-width: 0; }
+        html.compact .lthc-dock #ui_presets { display: none; }
+        html.compact .lthc-dock select { flex: 1 1 0; min-width: 0; min-height: 44px; }
+        html.compact .lthc-dock .control-group label { flex: 0 0 auto; font-size: 1.05rem; }
+        html.compact .lthc-dock .control-group input[type=range] { flex: 1 1 120px; width: auto; margin: 0; }
+        html.compact .lthc-more .control-group label { font-size: 1.1rem; }
+        html.compact .lthc-more select { min-height: 44px; }
+        html.compact .lthc-more .export-btn { min-height: 44px; margin: 0; }
+        html.compact .lthc-dock .view-btn { white-space: nowrap; }
+        @media (orientation: landscape) and (max-height: 500px) {
+            html.compact .lthc-dock .view-btn { font-size: 16px; padding: 2px 4px; }
+            html.compact .lthc-readout .legend { gap: 0 10px; line-height: 1.25; }
+            html.compact .lthc-dock .control-group input[type=range] { flex-basis: 80px; }
+        }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=6">
 </head>
-<body lang="he" dir="rtl" class="dark">
+<body lang="he" dir="rtl" class="dark" data-c-landscape>
+
+    <h1 id="page_title" class="c-title">סימולטור מכתשים — ירח וכדור הארץ</h1>
 
     <div class="top-nav">
-        <div class="view-toggle">
+        <div class="view-toggle" data-c="dock">
             <button id="btnViewTop" class="view-btn active">🔴 Top-Down</button>
             <button id="btnViewSide" class="view-btn">🔽 Cross-Section</button>
         </div>
-        <button id="btnTheme" class="icon-btn"></button>
-        <button id="btnLang" class="icon-btn"></button>
+        <button id="btnTheme" class="icon-btn" data-c="sys"></button>
+        <button id="btnLang" class="icon-btn" data-c="sys"></button>
     </div>
 
     <div class="app-wrapper">
         <div class="sidebar">
             <h2 id="ui_title">Impact Parameters</h2>
             
-            <div class="control-group">
+            <div class="control-group" data-c="dock">
                 <label id="ui_presets">Famous Impacts</label>
                 <select id="inpPresets">
                     <option value="custom" id="opt_custom">-- Custom Impact --</option>
@@ -273,7 +325,7 @@
                 </select>
             </div>
 
-            <div class="control-group" style="display:flex; flex-direction:row; gap:10px;">
+            <div class="control-group" data-c="more" style="display:flex; flex-direction:row; gap:10px;">
                 <div style="flex:1;">
                     <label id="ui_body">Target Body</label>
                     <select id="inpBody" style="width:100%;">
@@ -291,22 +343,22 @@
                 </div>
             </div>
 
-            <div class="control-group">
+            <div class="control-group" data-c="dock">
                 <label><span id="ui_diameter">Diameter:</span> <span id="valDiameter" class="value-display">8.5 km</span></label>
-                <input type="range" id="inpDiameter" min="0.05" max="100" step="0.05" value="8.5">
+                <input type="range" id="inpDiameter" min="0" max="1000" step="1" value="600">
             </div>
 
-            <div class="control-group">
+            <div class="control-group" data-c="dock">
                 <label><span id="ui_velocity">Velocity:</span> <span id="valVelocity" class="value-display">18.0 km/s</span></label>
                 <input type="range" id="inpVelocity" min="10" max="50" step="0.5" value="18">
             </div>
 
-            <div class="control-group">
+            <div class="control-group" data-c="more">
                 <label><span id="ui_angle">Angle:</span> <span id="valAngle" class="value-display">45°</span></label>
                 <input type="range" id="inpAngle" min="10" max="90" step="1" value="45">
             </div>
 
-            <div class="results-card">
+            <div class="results-card" data-c="readout">
                 <h3 id="ui_results_title">Calculated Dimensions</h3>
                 <div class="result-row">
                     <span id="ui_res_transient">Transient Crater:</span>
@@ -326,15 +378,17 @@
                 </div>
             </div>
 
-            <button id="btnExport" class="export-btn">Export Canvas as PNG</button>
+            <button id="btnExport" class="export-btn" data-c="more">Export Canvas as PNG</button>
         </div>
 
-        <div class="canvas-container">
+        <div class="canvas-container" data-c="stage">
             <canvas id="simCanvas" width="1000" height="1000"></canvas>
-            <div class="legend">
+            <div class="legend" data-c="readout">
                 <div class="legend-item"><div class="legend-color" style="background: var(--impactor-color);"></div> <span id="leg_impactor">Impactor</span></div>
                 <div class="legend-item"><div class="legend-color" style="background: var(--transient-bg); border: 1px solid var(--transient-border);"></div> <span id="leg_transient">Transient Crater</span></div>
                 <div class="legend-item"><div class="legend-color" style="border: 2px dashed var(--final-border);"></div> <span id="leg_final">Final Crater</span></div>
+                <div class="legend-item" id="legReal" style="display:none;"><div class="legend-color" style="border: 2px solid var(--accent-color);"></div> <span id="leg_real">Real crater</span></div>
+                <div class="legend-item" id="legPrev" style="display:none;"><div class="legend-color" style="border: 2px dotted var(--transient-border);"></div> <span id="leg_prev">Before the change</span></div>
             </div>
         </div>
     </div>
@@ -407,6 +461,7 @@
         &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>
     </footer>
 
+    <script src="../../shared/compact.js?v=6"></script>
     <script>
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
@@ -487,6 +542,38 @@
         }
         const JOULES_PER_MEGATON = 4.184e15;
 
+        /* Diameter slider is logarithmic, 50 m … 100 km: on the old linear 0.05–100 km
+           slider a 1 km impactor sat at 1% of the travel and Barringer on the first step. */
+        const D_MIN = 0.05, D_MAX = 100;
+        const sliderToKm = s => +(D_MIN * Math.pow(D_MAX / D_MIN, s / 1000)).toPrecision(3);
+        const kmToSlider = d => Math.round(1000 * Math.log(d / D_MIN) / Math.log(D_MAX / D_MIN));
+        let diamKm = 8.5;
+        function setDiameter(d) { diamKm = d; inpDiameter.value = kmToSlider(d); }
+        function fmtKm(km) {
+            if (km < 1) return Math.round(km * 1000) + ' m';
+            return km.toFixed(km < 10 ? 2 : 1) + ' km';
+        }
+
+        /* Drawing scale. It used to be re-fitted on every change so that the final rim
+           always filled the canvas — a faster impactor then made a BIGGER crater that was
+           drawn with a SMALLER impactor and bowl, and read as a smaller crater. The scale
+           now holds still and only changes in 1-2-5 steps (with a short animated zoom and
+           a km scale bar) when the crater leaves the frame or shrinks below ~35% of it. */
+        const NICE = [1, 2, 5];
+        function niceAtLeast(x) {
+            let p = Math.pow(10, Math.floor(Math.log10(x)));
+            for (;;) { for (const m of NICE) if (m * p >= x * 0.9999) return m * p; p *= 10; }
+        }
+        function niceAtMost(x) {
+            let p = Math.pow(10, Math.ceil(Math.log10(x)));
+            for (;;) { for (let i = NICE.length - 1; i >= 0; i--) if (NICE[i] * p <= x * 1.0001) return NICE[i] * p; p /= 10; }
+        }
+        let spanKm = null;      // km across the drawable circle, as shown now (animates)
+        let targetSpan = null;  // km across it, as it should be
+        let spanAnim = 0;
+        let last = null;        // last computed crater, for redraws during the zoom animation
+        let ghostKm = null;     // final diameter before the current change
+
         // Presets Logic
         // `real` = the measured rim diameter of the actual crater, so the model
         // can be compared against the thing it is named after.
@@ -512,7 +599,8 @@
                 ui_res_real: 'Measured crater:',
                 btnExport: 'Export Canvas as PNG', leg_impactor: 'Impactor',
                 leg_transient: 'Transient Crater', leg_final: 'Final Crater',
-                scale_text: 'Scale', final_rim_text: 'Final Rim',
+                ratio_text: 'Crater ÷ impactor', final_rim_text: 'Final Rim',
+                leg_real: 'Real crater', leg_prev: 'Before the change',
                 view_top: '🔴 Top-Down', view_side: '🔽 Cross-Section',
                 theme_dark: '🌙 Dark mode', theme_light: '☀️ Light mode',
                 lang_btn: '🌐 עברית', page_title: 'Lunar & Earth Crater Simulator',
@@ -532,7 +620,8 @@
                 ui_res_real: 'המכתש במציאות:',
                 btnExport: 'ייצא תמונה כ-PNG', leg_impactor: 'פוגע',
                 leg_transient: 'מכתש זמני', leg_final: 'שפת מכתש',
-                scale_text: 'קנה מידה', final_rim_text: 'שפה סופית',
+                ratio_text: 'מכתש ÷ פוגע', final_rim_text: 'שפה סופית',
+                leg_real: 'המכתש במציאות', leg_prev: 'לפני השינוי',
                 view_top: '🔴 מבט על', view_side: '🔽 חתך צד',
                 theme_dark: '🌙 תצוגת מסך', theme_light: '☀️ תצוגת הדפסה',
                 lang_btn: '🌐 English', page_title: 'סימולטור מכתשים — ירח וכדור הארץ',
@@ -581,17 +670,18 @@
 
         applyLangText(); // render in the default language (Hebrew) on load
 
-        btnViewTop.addEventListener('click', () => { viewMode = 'top'; btnViewTop.classList.add('active'); btnViewSide.classList.remove('active'); calculateCrater(); });
-        btnViewSide.addEventListener('click', () => { viewMode = 'side'; btnViewSide.classList.add('active'); btnViewTop.classList.remove('active'); calculateCrater(); });
+        btnViewTop.addEventListener('click', () => { viewMode = 'top'; btnViewTop.classList.add('active'); btnViewSide.classList.remove('active'); render(); });
+        btnViewSide.addEventListener('click', () => { viewMode = 'side'; btnViewSide.classList.add('active'); btnViewTop.classList.remove('active'); render(); });
 
         // Preset Handler
         inpPresets.addEventListener('change', (e) => {
             const key = e.target.value;
+            ghostKm = null;
             if (IMPACT_PRESETS[key]) {
                 const p = IMPACT_PRESETS[key];
                 inpBody.value = p.body;
                 inpMaterial.value = p.mat;
-                inpDiameter.value = p.d;
+                setDiameter(p.d);
                 inpVelocity.value = p.v;
                 inpAngle.value = p.a;
             }
@@ -602,12 +692,21 @@
         const setCustom = () => { inpPresets.value = 'custom'; calculateCrater(); };
         inpBody.addEventListener('change', setCustom);
         inpMaterial.addEventListener('change', setCustom);
-        inpDiameter.addEventListener('input', setCustom);
+        inpDiameter.addEventListener('input', () => { diamKm = sliderToKm(+inpDiameter.value); setCustom(); });
+
+        /* "before the change" ring: remember the crater as it was when a drag (or a
+           keyboard nudge, or a menu change) starts, and draw it while the new one differs */
+        const markBefore = () => { if (last) ghostKm = last.final; };
+        [inpDiameter, inpVelocity, inpAngle].forEach(el => {
+            el.addEventListener('pointerdown', markBefore);
+            el.addEventListener('keydown', e => { if (!e.repeat) markBefore(); });
+        });
+        [inpBody, inpMaterial].forEach(el => el.addEventListener('focus', markBefore));
         inpVelocity.addEventListener('input', setCustom);
         inpAngle.addEventListener('input', setCustom);
 
         function calculateCrater() {
-            const d_km = parseFloat(inpDiameter.value);
+            const d_km = diamKm;
             const v_km_s = parseFloat(inpVelocity.value);
             const angle_deg = parseFloat(inpAngle.value);
             const rho_impactor = parseFloat(inpMaterial.value);
@@ -617,7 +716,7 @@
             const rho_target = targetBody.rho;
 
             // UI Labels
-            valDiameter.textContent = d_km.toFixed(2) + " km";
+            valDiameter.textContent = fmtKm(d_km);
             valVelocity.textContent = v_km_s.toFixed(1) + " km/s";
             valAngle.textContent = angle_deg + "°";
 
@@ -658,11 +757,80 @@
                 rowReal.style.display = 'none';
             }
 
-            if (viewMode === 'top') {
-                drawTopDown(d_km, d_tc_km, d_final_km);
-            } else {
-                drawCrossSection(d_km, d_tc_km, d_final_km);
+            const real = preset && preset.real ? preset.real : null;
+            if (ghostKm !== null && Math.abs(ghostKm - d_final_km) < 0.01 * d_final_km) ghostKm = null;
+            last = { d: d_km, tc: d_tc_km, final: d_final_km, real };
+
+            // the rim and the real crater must fit; the ring from before does not hold the
+            // zoom (shrinking 8.5 km -> 50 m would leave a dot inside a 200 km frame)
+            const need = Math.max(d_final_km, real || 0);
+            if (targetSpan === null || need > targetSpan || need < 0.35 * targetSpan) targetSpan = niceAtLeast(need);
+            if (spanKm === null) spanKm = targetSpan;
+            render();
+        }
+
+        function render() {
+            if (!last) return;
+            if (viewMode === 'top') drawTopDown(last.d, last.tc, last.final);
+            else drawCrossSection(last.d, last.tc, last.final);
+            document.getElementById('legReal').style.display = last.real ? '' : 'none';
+            document.getElementById('legPrev').style.display = ghostKm !== null && ghostKm <= 1.5 * spanKm ? '' : 'none';
+            // ease the zoom toward its new step (geometric, ~0.3 s)
+            if (spanKm !== targetSpan && !spanAnim) {
+                spanAnim = requestAnimationFrame(() => {
+                    spanAnim = 0;
+                    const r = targetSpan / spanKm;
+                    spanKm = Math.abs(Math.log(r)) < 0.01 ? targetSpan : spanKm * Math.pow(r, 0.25);
+                    render();
+                });
             }
+        }
+
+        /* px per km and the circle's radius on the canvas. The two 19px text lines take
+           the bottom ~65px; on a phone-sized canvas leave more margin for them. */
+        function drawScale() {
+            const lw = +canvas.dataset.lw;
+            const margin = lw < 600 ? 72 : 50;
+            const R = lw / 2 - margin;
+            return { R, ppk: (2 * R) / spanKm };
+        }
+
+        /* reference rings: the real crater (presets) and the crater before the change */
+        function drawRefRings(cx, cy, ppk, c) {
+            if (last.real) {
+                ctx.beginPath(); ctx.arc(cx, cy, last.real / 2 * ppk, 0, 2 * Math.PI);
+                ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.stroke();
+            }
+            if (ghostKm !== null && ghostKm <= 1.5 * spanKm) {
+                ctx.beginPath(); ctx.arc(cx, cy, ghostKm / 2 * ppk, 0, 2 * Math.PI);
+                ctx.strokeStyle = c.transientBorder; ctx.setLineDash([3, 6]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+            }
+        }
+        /* same two references in the cross-section: ticks on the surface line */
+        function drawRefTicks(cx, sy, ppk, c) {
+            const tick = (r, color, dash) => {
+                ctx.beginPath();
+                [-1, 1].forEach(k => { ctx.moveTo(cx + k * r, sy - 16); ctx.lineTo(cx + k * r, sy + 16); });
+                ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+            };
+            if (last.real) tick(last.real / 2 * ppk, c.accent, []);
+            if (ghostKm !== null && ghostKm <= 1.5 * spanKm) tick(ghostKm / 2 * ppk, c.transientBorder, [3, 4]);
+        }
+
+        /* km scale bar, top corner: a 1-2-5 length about a quarter of the drawn circle */
+        function drawScaleBar(ppk, color) {
+            const lw = +canvas.dataset.lw;
+            const L = niceAtMost(spanKm / 4);
+            const px = L * ppk;
+            const x0 = currentLang === 'he' ? lw - 20 - px : 20, y = 40;
+            ctx.beginPath();
+            ctx.moveTo(x0, y - 7); ctx.lineTo(x0, y); ctx.lineTo(x0 + px, y); ctx.lineTo(x0 + px, y - 7);
+            ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.fillStyle = color; ctx.font = '17px monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.direction = 'ltr';
+            ctx.fillText(L < 1 ? Math.round(L * 1000) + ' m' : L + ' km', x0 + px / 2, y - 9);
+            ctx.direction = 'inherit'; ctx.textBaseline = 'alphabetic';
         }
 
         function getThemeColors() {
@@ -675,7 +843,8 @@
                 impactorColor: style.getPropertyValue('--impactor-color').trim(),
                 crosshairColor: style.getPropertyValue('--crosshair').trim(),
                 textColor: style.getPropertyValue('--text-color').trim(),
-                surfaceColor: style.getPropertyValue('--surface-color').trim()
+                surfaceColor: style.getPropertyValue('--surface-color').trim(),
+                accent: style.getPropertyValue('--accent-color').trim()
             };
         }
 
@@ -685,7 +854,7 @@
             ctx.fillRect(0, 0, (+canvas.dataset.lw), (+canvas.dataset.lh));
             
             const centerX = (+canvas.dataset.lw) / 2; const centerY = (+canvas.dataset.lh) / 2;
-            const pixelsPerKm = ((+canvas.dataset.lw) / 2 - 50) / (final_km / 2); 
+            const pixelsPerKm = drawScale().ppk;
 
             const r_impactor = Math.max((impactor_km / 2) * pixelsPerKm, 2);
             const r_transient = (transient_km / 2) * pixelsPerKm;
@@ -707,7 +876,9 @@
             ctx.beginPath(); ctx.moveTo(centerX - 15, centerY); ctx.lineTo(centerX + 15, centerY);
             ctx.moveTo(centerX, centerY - 15); ctx.lineTo(centerX, centerY + 15);
             ctx.strokeStyle = c.crosshairColor; ctx.lineWidth = 1; ctx.stroke();
-            
+
+            drawRefRings(centerX, centerY, pixelsPerKm, c);
+            drawScaleBar(pixelsPerKm, c.textColor);
             drawScaleText(final_km, impactor_km, c.textColor);
         }
 
@@ -718,7 +889,7 @@
 
             const centerX = (+canvas.dataset.lw) / 2; 
             const surfaceY = (+canvas.dataset.lh) / 2.5; // Offset surface slightly up
-            const pixelsPerKm = ((+canvas.dataset.lw) / 2 - 50) / (final_km / 2);
+            const pixelsPerKm = drawScale().ppk;
 
             const r_impactor = Math.max((impactor_km / 2) * pixelsPerKm, 2);
             const r_transient = (transient_km / 2) * pixelsPerKm;
@@ -763,6 +934,8 @@
             ctx.moveTo(centerX, surfaceY - r_impactor - 60); ctx.lineTo(centerX, surfaceY - r_impactor - 35);
             ctx.strokeStyle = c.impactorColor; ctx.lineWidth = 2; ctx.stroke();
 
+            drawRefTicks(centerX, surfaceY, pixelsPerKm, c);
+            drawScaleBar(pixelsPerKm, c.textColor);
             drawScaleText(final_km, impactor_km, c.textColor);
         }
 
@@ -774,8 +947,8 @@
             const alignX = currentLang === 'he' ? 20 : (+canvas.dataset.lw) - 20;
             ctx.textAlign = currentLang === 'he' ? 'left' : 'right';
             
-            ctx.fillText(`${t.scale_text}: 1 : ${(final_km / impactor_km).toFixed(1)}`, alignX, (+canvas.dataset.lh) - 45);
-            ctx.fillText(`${t.final_rim_text}: ${final_km.toFixed(1)} km`, alignX, (+canvas.dataset.lh) - 20);
+            ctx.fillText(`${t.ratio_text}: \u2066×${(final_km / impactor_km).toFixed(1)}\u2069`, alignX, (+canvas.dataset.lh) - 45);
+            ctx.fillText(`${t.final_rim_text}: \u2066${final_km.toFixed(1)} km\u2069`, alignX, (+canvas.dataset.lh) - 20);
         }
 
         // Export Functionality

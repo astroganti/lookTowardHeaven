@@ -99,5 +99,11 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   and call `LTHCompact.fit()` afterwards.
 - A long row of choice chips: one line with `overflow-x:auto` (the harness skips scrollers)
   costs 44px; wrapping it costs two or three rows of stage.
+- A page whose language/theme buttons have other ids (crater_size_sim: `#btnLang`, `#btnTheme`) tags
+  them `data-c="sys"`. A page with no `h1` gets a compact-only one: `<h1 class="c-title">` with
+  `.c-title{display:none} html.compact .c-title{display:block}`.
+- A page with its own theme-variable names (`--bg-color`, `--border-color`…) maps them onto the
+  shell's on `html.compact body` (crater_size_sim).
+- A range input is inline-block: in a dock row it adds a line-box gap under itself — `display:block`.
 - Custom-styled sliders (`-webkit-appearance:none` with a thin track) need the shell's
   `min-height` reset or they render as a thick slab.
