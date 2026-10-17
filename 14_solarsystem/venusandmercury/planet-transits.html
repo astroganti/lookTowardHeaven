@@ -78,7 +78,27 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
    left to right; each label keeps its own text direction */
 .tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
 .tx-ltr > *{unicode-bidi:plaintext;}
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   Six tabs: the transit / orbits / near misses / pairs / timeline / measuring. */
+.spd-grp, .tabwrap{ display:contents; }
+html.compact .tabwrap{ display:block; }
+html.compact .lthc-dock .row{ flex:1 1 100%; margin:0; gap:.4rem .6rem; justify-content:center; flex-wrap:wrap; }
+html.compact .lthc-dock .row input[type=range]{ flex:1 1 120px; min-width:0; max-width:none !important; display:block; }
+html.compact .lthc-dock #dragHint{ display:none; }
+html.compact .lthc-dock #trSel{ min-height:44px; max-width:11em; }
+@media (orientation:landscape) and (max-height:500px){
+  html.compact .lthc-dock #timeLbl{ display:none; }
+  html.compact .lthc-dock .row button{ padding:.3rem .6rem; }
+  html.compact body .lthc-tab{ padding:0 2px; }
+}
+html.compact .lthc-more .spd-grp{ display:flex; gap:.6rem; align-items:center; justify-content:center; }
+html.compact .lthc-readout .card{ flex:1 1 100%; margin:0; padding:.25rem .5rem; font-size:15px; line-height:1.35;
+  height:4.2em; overflow-y:auto; text-align:start; }
+html.compact body .lthc-tabs{ flex-wrap:wrap; }
+html.compact body .lthc-tab{ flex:1 1 30%; }
+@media (orientation:landscape) and (max-height:500px){ html.compact .lthc-readout .card{ height:2.8em; } }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -101,29 +121,29 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
 <p class="note" id="introTxt"></p>
 
 <!-- ① The transit itself -->
-<section class="panel" id="sec1">
+<section class="panel" id="sec1" data-c-tab="transit" data-label-he="המעבר" data-label-en="The transit">
   <h2 id="s1Title"></h2>
-  <div class="row">
+  <div class="row" data-c="dock">
     <span class="tx-ltr">
       <button id="prevBtn" onclick="stepTransit(-1)">‹</button>
       <select id="trSel" onchange="selTransit(this.value)"></select>
       <button id="nextBtn" onclick="stepTransit(1)">›</button>
     </span>
     <button id="playBtn1" onclick="togglePlay1()">▶</button>
-    <label id="spd1Lbl"></label>
-    <input type="range" id="spd1" min="0" max="100" value="35">
+    <span class="spd-grp" data-c="more"><label id="spd1Lbl"></label>
+    <input type="range" id="spd1" min="0" max="100" value="35"></span>
   </div>
-  <div class="row">
+  <div class="row" data-c="dock">
     <label id="timeLbl"></label>
     <input type="range" id="timeSl" min="0" max="1000" value="0" style="max-width:520px; flex:1 1 260px;">
   </div>
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas"></canvas></div>
       <p class="note" id="discNote"></p>
     </div>
     <div class="sidecol">
-      <div class="card" id="trCard"></div>
+      <div class="card" id="trCard" data-c="readout"></div>
       <div class="card" id="ctCard"></div>
       <div class="card" id="noteCard" style="display:none"></div>
       <div class="card" id="nextCard"></div>
@@ -135,48 +155,52 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
 <section class="panel" id="sec2">
   <h2 id="s2Title"></h2>
   <p id="s2Intro"></p>
-  <div class="row">
+  <div class="tabwrap" data-c-tab="orbits" data-label-he="המסלולים" data-label-en="Orbits">
+  <div class="row" data-c="dock">
     <button id="pVen" class="on" onclick="setModelPlanet('venus')"></button>
     <button id="pMer" onclick="setModelPlanet('mercury')"></button>
     <button id="playBtn2" onclick="togglePlay2()">▶</button>
     <button id="nextICBtn" onclick="jumpNextIC()"></button>
-    <label id="spd2Lbl"></label>
-    <input type="range" id="spd2" min="0" max="100" value="55">
+    <span class="spd-grp" data-c="more"><label id="spd2Lbl"></label>
+    <input type="range" id="spd2" min="0" max="100" value="55"></span>
   </div>
-  <div class="cw"><canvas id="cvOrr" width="900" height="470"></canvas></div>
-  <div class="card" id="icStatus"></div>
+  <div class="cw" data-c="stage"><canvas id="cvOrr" width="900" height="470"></canvas></div>
+  <div class="card" id="icStatus" data-c="readout"></div>
+  </div>
+  <div class="tabwrap" data-c-tab="miss" data-label-he="החטאות" data-label-en="Near misses">
   <h3 id="missTitle"></h3>
   <p class="note" id="missIntro"></p>
-  <div class="cw"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas"></canvas></div>
-  <div class="grid2" style="margin-top:.8rem">
+  <div class="cw" data-c="stage"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas"></canvas></div>
+  </div>
+  <div class="grid2" style="margin-top:.8rem" data-c-tab="pairs" data-label-he="זוגות" data-label-en="Pairs">
     <div class="skycol">
-      <div class="cw"><canvas id="cvPair" width="560" height="420"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="cvPair" width="560" height="420"></canvas></div>
     </div>
     <div class="sidecol">
-      <div class="card" id="pairCard"></div>
+      <div class="card" id="pairCard" data-c="readout"></div>
     </div>
   </div>
 </section>
 
 <!-- ③ Timeline -->
-<section class="panel" id="sec3">
+<section class="panel" id="sec3" data-c-tab="time" data-label-he="ציר הזמן" data-label-en="Timeline">
   <h2 id="s3Title"></h2>
   <p class="note" id="s3Intro"></p>
-  <div class="cw"><canvas id="cvTime" width="960" height="300" class="interactive-canvas"></canvas></div>
-  <div class="card" id="s3Hook"></div>
+  <div class="cw" data-c="stage"><canvas id="cvTime" width="960" height="300" class="interactive-canvas"></canvas></div>
+  <div class="card" id="s3Hook" data-c="readout"></div>
 </section>
 
 <!-- ④ Measuring the solar system -->
-<section class="panel" id="sec4">
+<section class="panel" id="sec4" data-c-tab="measure" data-label-he="מדידה" data-label-en="Measuring">
   <h2 id="s4Title"></h2>
   <p id="s4Intro"></p>
-  <div class="row">
+  <div class="row" data-c="dock">
     <button id="cookBtn" onclick="halPreset(70,-17.5)"></button>
     <button id="poleBtn" onclick="halPreset(65,0)"></button>
     <label class="note" id="dragHint"></label>
   </div>
-  <div class="cw"><canvas id="cvHal" width="960" height="540" class="interactive-canvas"></canvas></div>
-  <div class="card" id="halCard"></div>
+  <div class="cw" data-c="stage"><canvas id="cvHal" width="960" height="540" class="interactive-canvas"></canvas></div>
+  <div class="card" id="halCard" data-c="readout"></div>
   <div class="cards" id="histCards"></div>
 </section>
 
@@ -187,6 +211,7 @@ footer{ text-align:center; color:var(--note); font-size:1.05rem; margin:1.4rem 0
 </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 /* ============================== REAL DATA ==================================
@@ -675,7 +700,8 @@ function drawDisc(){
   else label(ctx,clk+' UT',cx,H-Math.max(20,24*k),fs(19),P.accent);
   const ph=phaseOf(dC,sunSD,plSD);
   ctx.direction=currentLang==='he'?'rtl':'ltr';
-  if(narrow) lbTry(ctx,ph,10,Math.max(fs(15)*0.7,14),fs(15),P.ink,'left',W,H,[[0,0],[0,fs(15)*1.2]]);
+  // narrow: bottom-right, beside the clock — top-left ran into the magnifier inset's own caption
+  if(narrow) lbTry(ctx,ph,W-10,H-14,fs(15),P.ink,'right',W,H,[[0,0],[0,-fs(15)*1.2]]);
   else lbFixed(ctx,ph,cx,Math.max(22,26*k),fs(17),P.ink);
   drawMagnifier(ctx,W,H,k,P,{px,py,pp,pr,cx,cy,R,s,sunSD,plSD,dC,outside,inside});
 }
@@ -1069,6 +1095,7 @@ function drawHal(){
   vLabel=[vxy[0],vxy[1]+Math.max(16,16*k)];        // placed after the observer labels
   // observers (draggable) — reserved BEFORE the Venus callout, which moves out of the way
   lbReset(); ctx.direction='ltr';
+  let prevLy=null;
   for(const [x,y,col,name,lat] of [[axp,ayp,P.gold,t().obsA,latA],[bxp,byp,P.cyan,t().obsB,latB]]){
     ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,7*k,0,7); ctx.fill();
     ctx.strokeStyle=P.ink; ctx.lineWidth=1; ctx.stroke();
@@ -1076,8 +1103,12 @@ function drawHal(){
     const oTxt=name+' '+LRM+Math.round(lat)+'°';
     ctx.font=fs(15)+'px "Segoe UI", Arial, sans-serif';
     const ow=ctx.measureText(oTxt).width;                 // flip inside rather than clip
-    if(x+14*k+ow<=W-4) lbFixed(ctx,oTxt,x+14*k,y-2,fs(15),col,'left');
-    else               lbFixed(ctx,oTxt,x-14*k,y-2,fs(15),col,'right');
+    // on a small Earth the two observers sit a few px apart — keep their labels a line apart
+    let ly=y-2;
+    if(prevLy!==null && Math.abs(ly-prevLy)<fs(15)+3) ly=prevLy+(ly>=prevLy?1:-1)*(fs(15)+3);
+    prevLy=ly;
+    if(x+14*k+ow<=W-4) lbFixed(ctx,oTxt,x+14*k,ly,fs(15),col,'left');
+    else               lbFixed(ctx,oTxt,x-14*k,ly,fs(15),col,'right');
     ctx.direction='ltr';
   }
   ctx.direction=currentLang==='he'?'rtl':'ltr';
