@@ -230,6 +230,7 @@
     }
 
     .slider-value {
+      unicode-bidi: plaintext;            /* "12.0 דק׳" reads number-first in both languages */
       font-family: var(--font-mono);
       font-weight: 600;
       color: var(--accent);
@@ -445,15 +446,36 @@
         width: 100%;
       }
     }
+
+    /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+       Tabs: sky / retina / adaptation curve / red light; time + flashes shared. */
+    html.compact body { --bg:#ececec; --text:var(--text-primary); --btn-txt:#fff;
+      --sec-bg:var(--bg-surface); --sec-bdr:var(--border-color); }
+    html.compact body.dark { --bg:#202020; --btn-txt:#1a1a1a; }
+    .c-read { display:none; }
+    html.compact .lthc-readout .c-read { display:block; flex:1 1 100%; font-size:15px; line-height:1.35; text-align:center;
+      height:2.7em; overflow:hidden; }
+    html.compact .c-read b { color:var(--accent); }
+    html.compact .lthc-dock .slider-group { flex:1 1 100%; margin:0; display:flex; flex-direction:row; align-items:center; gap:8px; min-width:0; }
+    html.compact body .lthc-dock .slider-group input[type=range] { flex:1 1 auto; min-width:40px; width:auto; min-height:0; height:7px; display:block; margin:0 10px; }
+    html.compact .lthc-dock .slider-label, html.compact .lthc-dock .slider-value { flex:0 0 auto; min-width:0; white-space:nowrap; font-size:1rem; }
+    html.compact .lthc-dock #startButton { flex:0 0 auto !important; padding:6px 10px; }
+    html.compact .lthc-dock .control-group { flex:1 1 100%; margin:0; }
+    html.compact .lthc-dock #flashLevelLabel { margin:0 0 4px !important; font-size:15px; font-weight:600; text-align:center; }
+    html.compact .lthc-dock .flash-row { gap:5px !important; flex-wrap:nowrap !important; }
+    html.compact .lthc-dock .flash-row { width:100%; }
+    @media (orientation:landscape) and (max-height:500px){ html.compact .lthc-dock .slider-label{ display:none; } }
+    html.compact .lthc-dock .flash-row button { min-width:0 !important; padding:6px 2px; flex:1 1 0 !important; }
   </style>
+  <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body>
   <header>
     <div class="header-content">
       <h1 id="pageTitle">Night Vision / ראיה בחושך</h1>
       <div class="controls">
-        <button id="themeToggle" title="Toggle dark mode">🌙 Dark Mode</button>
-        <button id="langToggle" title="Toggle language">EN / עברית</button>
+        <button id="themeToggle" data-c="sys" title="Toggle dark mode">🌙 Dark Mode</button>
+        <button id="langToggle" data-c="sys" title="Toggle language">EN / עברית</button>
       </div>
     </div>
   </header>
@@ -462,27 +484,27 @@
     <!-- Panels Grid -->
     <div class="panels-grid">
       <!-- Panel 1: Night Sky -->
-      <div class="panel">
+      <div class="panel" data-c-tab="sky" data-label-he="השמיים" data-label-en="Sky">
         <h2 id="skyPanelTitle">Night Sky</h2>
-        <canvas id="skyCanvas" width="400" height="400"></canvas>
+        <canvas data-c="stage" id="skyCanvas" width="400" height="400"></canvas>
       </div>
 
       <!-- Panel 2: Retina Cross-section -->
-      <div class="panel">
+      <div class="panel" data-c-tab="retina" data-label-he="הרשתית" data-label-en="Retina">
         <h2 id="retinaPanelTitle">Your Retina</h2>
-        <canvas id="retinaCanvas" width="400" height="300"></canvas>
+        <canvas data-c="stage" id="retinaCanvas" width="400" height="300"></canvas>
       </div>
 
       <!-- Panel 3: Dark Adaptation Curve -->
-      <div class="panel">
+      <div class="panel" data-c-tab="curve" data-label-he="העקומה" data-label-en="Curve">
         <h2 id="curvePanelTitle">Dark Adaptation Curve</h2>
-        <canvas id="curveCanvas" width="400" height="280"></canvas>
+        <canvas data-c="stage" id="curveCanvas" width="400" height="280"></canvas>
       </div>
 
       <!-- Panel 4: Red vs White Light -->
-      <div class="panel">
+      <div class="panel" data-c-tab="light" data-label-he="אור אדום" data-label-en="Red light">
         <h2 id="lightPanelTitle">Red vs White Light</h2>
-        <canvas id="lightCanvas" width="400" height="280"></canvas>
+        <canvas data-c="stage" id="lightCanvas" width="400" height="280"></canvas>
       </div>
     </div>
 
@@ -490,15 +512,17 @@
     <div class="controls-section">
       <h3 id="controlsTitle">Controls</h3>
 
-      <div class="slider-group">
+      <div class="c-read" id="cRead" data-c="readout"></div>
+
+      <div class="slider-group" data-c="dock">
         <label class="slider-label" id="timeLabel">Time in Dark:</label>
         <input type="range" id="timeSlider" min="0" max="30" value="0" step="0.1">
         <span class="slider-value" id="timeValue">0 min</span>
       </div>
 
-      <div class="control-group">
+      <div class="control-group" data-c="dock">
         <label style="font-weight: 600; margin-bottom: 1rem; display: block;" id="flashLevelLabel">Simulation & Light Exposure:</label>
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
+        <div class="flash-row" style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
           <button id="startButton" title="Start the dark adaptation simulation" style="flex: 0.8; min-width: 70px;">Start</button>
           <button id="flash20Button" class="flash-button" title="Lose 20% of adaptation" style="flex: 1;">20%</button>
           <button id="flash40Button" class="flash-button" title="Lose 40% of adaptation" style="flex: 1;">40%</button>
@@ -528,6 +552,7 @@
     · CC BY-NC 4.0 · Gadi Eidelheit
   </footer>
 
+  <script src="../../shared/compact.js?v=7"></script>
   <script>
     // Translations
     const translations = {
@@ -794,7 +819,10 @@
       ctx.font = 'bold 17px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
       const labelX = currentLang === 'he' ? W - 10 : 10;
-      const text = currentLang === 'he' ? `כוכבים גלויים: ${Math.round(visibleCount)}` : `Visible stars: ${Math.round(visibleCount)}`;
+      // same definition as the stats panel (every star brighter than the limit) — the smoothed
+      // fade-in count gave 3 here while the panel said 22 for the same sky
+      const nVisible = stars.filter(s => s.magnitude <= limitingMag).length;
+      const text = currentLang === 'he' ? `כוכבים גלויים: ${nVisible}` : `Visible stars: ${nVisible}`;
       ctx.fillText(text, labelX, H - 10);
     }
 
@@ -963,11 +991,28 @@
         </div>
       `;
       document.getElementById('statsContainer').innerHTML = statsHTML;
+      // compact readout: one line of the same stats (visible stars are on the sky picture)
+      const tt = translations[currentLang];
+      document.getElementById('cRead').innerHTML =
+        `${tt.statRhodopsin} <b><bdi>${rhodopsin}%</bdi></b> · ${tt.statSensitivity} <b><bdi>${sensitivity.toFixed(0)}×</bdi></b> · ${tt.statPhase} <b>${phase}</b>`;
+    }
+
+    // repo-standard button wording: the theme button names the mode it switches to,
+    // the language button the language it switches to
+    function setThemeLangLabels() {
+      const he = currentLang === 'he';
+      document.getElementById('themeToggle').textContent = isDarkMode
+        ? (he ? '☀️ תצוגת הדפסה' : '☀️ Light mode') : (he ? '🌙 תצוגת מסך' : '🌙 Dark mode');
+      document.getElementById('langToggle').textContent = he ? '🌐 English' : '🌐 עברית';
     }
 
     function updateLanguage() {
       const t = translations[currentLang];
-      document.getElementById('pageTitle').textContent = t.pageTitle;
+      setThemeLangLabels();
+      document.getElementById('timeValue').textContent = `${state.timeInDark.toFixed(1)} ${currentLang === 'he' ? 'דק׳' : 'min'}`;
+      // compact (phone) title bar: one language
+      document.getElementById('pageTitle').textContent = document.documentElement.classList.contains('compact')
+        ? (currentLang === 'he' ? 'ראייה בחושך' : 'Night Vision') : t.pageTitle;
       document.getElementById('skyPanelTitle').textContent = t.skyPanelTitle;
       document.getElementById('retinaPanelTitle').textContent = t.retinaPanelTitle;
       document.getElementById('curvePanelTitle').textContent = t.curvePanelTitle;
@@ -999,13 +1044,9 @@
     }
 
     function updateTheme() {
-      if (isDarkMode) {
-        document.body.classList.add('dark');
-        document.getElementById('themeToggle').textContent = '☀️ Light Mode';
-      } else {
-        document.body.classList.remove('dark');
-        document.getElementById('themeToggle').textContent = '🌙 Dark Mode';
-      }
+      if (isDarkMode) document.body.classList.add('dark');
+      else document.body.classList.remove('dark');
+      setThemeLangLabels();
       localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
       drawSkyCanvas();
       drawRetinaCanvas();
@@ -1310,7 +1351,7 @@
       const time = parseFloat(document.getElementById('timeSlider').value);
       state.timeInDark = time;
       state.rhodopsinLevel = getRhodopsinLevel(time);
-      document.getElementById('timeValue').textContent = `${time.toFixed(1)} min`;
+      document.getElementById('timeValue').textContent = `${time.toFixed(1)} ${currentLang === 'he' ? 'דק׳' : 'min'}`;
       updateInfo();
       drawSkyCanvas();
       drawRetinaCanvas();
@@ -1339,7 +1380,7 @@
           // Update rhodopsin and UI
           state.rhodopsinLevel = getRhodopsinLevel(state.timeInDark);
           document.getElementById('timeSlider').value = state.timeInDark.toFixed(1);
-          document.getElementById('timeValue').textContent = `${state.timeInDark.toFixed(1)} min`;
+          document.getElementById('timeValue').textContent = `${state.timeInDark.toFixed(1)} ${currentLang === 'he' ? 'דק׳' : 'min'}`;
           updateInfo();
         }
 
@@ -1451,6 +1492,11 @@
       animate();
     }
 
+    if (document.documentElement.classList.contains('compact')) {
+      document.getElementById('timeValue').after(document.getElementById('startButton'));
+      // five flash buttons share one phone row: bare numbers (the label above says "% lost")
+      document.querySelectorAll('.flash-row .flash-button').forEach(b => { b.textContent = b.textContent.replace('%', ''); });
+    }
     init();
   </script>
 </body>

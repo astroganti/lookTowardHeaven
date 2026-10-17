@@ -91,7 +91,8 @@
             /* An 800-unit SVG squeezed into a 328px phone renders its 12-unit labels at
                ~5px. Let the diagram keep a legible size and pan inside its own box
                instead — the canvases are exempt, their labels are fixed-px already. */
-            .dw { overflow-x: auto; overflow-y: hidden; }
+            /* (.card .dw: the base .dw{overflow:hidden} comes later in this sheet and used to win) */
+            .card .dw { overflow-x: auto; overflow-y: hidden; }
             svg.diag { min-width: 560px; }
         }
 
@@ -247,9 +248,25 @@
             opacity: .7;
         }
         footer a { color: var(--accent); }
+    
+        /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+           One tab per phenomenon: the diagram, with its explanation scrolling under it.
+           The projector layout switch has no meaning on a phone. */
+        html.compact #layoutBtn { display: none; }
+        html.compact .lthc-stage .dw { margin: 0; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; }
+        html.compact .lthc-readout .card-txt { flex: 1 1 100%; font-size: 1.05rem; line-height: 1.5;
+            text-align: start; height: 11.5em; overflow-y: auto; }
+        @media (orientation: landscape) and (max-height: 500px) {
+            html.compact .lthc-readout .card-txt { height: auto; max-height: 11em; }
+            html.compact body .lthc-stage .dw { flex: 1 1 0; min-width: 0; max-height: 100%; }
+        }
+        /* five tabs: two rows rather than squeezed English labels */
+        html.compact body .lthc-tabs { flex-wrap: wrap; }
+        html.compact body .lthc-tab { flex: 1 1 30%; }
     </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 
 <header>
     <h1 id="pageTitle">אופטיקה של שמיים: תופעות גליות באטמוספירה ובחלל</h1>
@@ -265,10 +282,10 @@
 <!-- ═══════════════════════════════════════════════════════
      1. REFLECTION  –  static SVG
 ════════════════════════════════════════════════════════ -->
-<div class="card">
+<div class="card" data-c-tab="reflect" data-label-he="החזרה" data-label-en="Reflection">
     <h2 id="s1Title">1. החזרה (Reflection)</h2>
-    <p id="s1Body">החזרה מתרחשת כאשר אור פוגע במשטח וחוזר ממנו. רוב העצמים בחלל אינם פולטים אור בעצמם, ואנו רואים אותם רק בזכות האור שהם מחזירים. כאשר אור השמש פוגע בפני הירח, משום שפני השטח שלו מחוספסים, נוצרת "החזרה מפוזרת" (Diffuse reflection) בה האור מתפזר לכיוונים רבים. רק חלק קטן מאור השמש מוחזר לכיוון כדור הארץ, וזהו אור הירח שאנו רואים בלילה.</p>
-    <div class="dw">
+    <p id="s1Body" class="card-txt" data-c="readout">החזרה מתרחשת כאשר אור פוגע במשטח וחוזר ממנו. רוב העצמים בחלל אינם פולטים אור בעצמם, ואנו רואים אותם רק בזכות האור שהם מחזירים. כאשר אור השמש פוגע בפני הירח, משום שפני השטח שלו מחוספסים, נוצרת "החזרה מפוזרת" (Diffuse reflection) בה האור מתפזר לכיוונים רבים. רק חלק קטן מאור השמש מוחזר לכיוון כדור הארץ, וזהו אור הירח שאנו רואים בלילה.</p>
+    <div class="dw" data-c="stage" data-c-panel>
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -352,10 +369,10 @@
 <!-- ═══════════════════════════════════════════════════════
      2. REFRACTION  –  static SVG
 ════════════════════════════════════════════════════════ -->
-<div class="card">
+<div class="card" data-c-tab="refract" data-label-he="שבירה" data-label-en="Refraction">
     <h2 id="s2Title">2. שבירה (Refraction)</h2>
-    <p id="s2Body">שבירה היא שינוי כיוון קרן האור בעת מעבר בין חומרים בעלי צפיפות שונה, המשנים את מהירות האור. באטמוספירה של כדור הארץ, שינויי טמפרטורה וגובה יוצרים שכבות אוויר עם מקדמי שבירה שונים. קרני אור המגיעות מכוכבים נשברות ומתעקמות כשהן חודרות לאטמוספירה, מה שגורם לכוכבים להיראות במיקום מעט שונה ממיקומם האמיתי.</p>
-    <div class="dw">
+    <p id="s2Body" class="card-txt" data-c="readout">שבירה היא שינוי כיוון קרן האור בעת מעבר בין חומרים בעלי צפיפות שונה, המשנים את מהירות האור. באטמוספירה של כדור הארץ, שינויי טמפרטורה וגובה יוצרים שכבות אוויר עם מקדמי שבירה שונים. קרני אור המגיעות מכוכבים נשברות ומתעקמות כשהן חודרות לאטמוספירה, מה שגורם לכוכבים להיראות במיקום מעט שונה ממיקומם האמיתי.</p>
+    <div class="dw" data-c="stage" data-c-panel>
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -436,10 +453,10 @@
 <!-- ═══════════════════════════════════════════════════════
      3. DISPERSION  –  static SVG
 ════════════════════════════════════════════════════════ -->
-<div class="card">
+<div class="card" data-c-tab="disperse" data-label-he="נפיצה" data-label-en="Dispersion">
     <h2 id="s3Title">3. נפיצה (Dispersion)</h2>
-    <p id="s3Body">נפיצה היא פירוק של אור לבן (כמו אור השמש) לספקטרום המלא של הצבעים המרכיבים אותו. הדבר נובע מכך שמקדם השבירה משתנה כתלות באורך הגל; אור כחול (אורך גל קצר) נשבר בזווית חדה יותר מאור אדום. קשת בענן נוצרת כאשר אור שמש חודר לטיפות מים כדוריות, נשבר, משתקף ויוצא כשהוא מופרד לצבעיו.</p>
-    <div class="dw">
+    <p id="s3Body" class="card-txt" data-c="readout">נפיצה היא פירוק של אור לבן (כמו אור השמש) לספקטרום המלא של הצבעים המרכיבים אותו. הדבר נובע מכך שמקדם השבירה משתנה כתלות באורך הגל; אור כחול (אורך גל קצר) נשבר בזווית חדה יותר מאור אדום. קשת בענן נוצרת כאשר אור שמש חודר לטיפות מים כדוריות, נשבר, משתקף ויוצא כשהוא מופרד לצבעיו.</p>
+    <div class="dw" data-c="stage" data-c-panel>
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -500,10 +517,10 @@
 <!-- ═══════════════════════════════════════════════════════
      4. DIFFRACTION  –  animated canvas
 ════════════════════════════════════════════════════════ -->
-<div class="card">
+<div class="card" data-c-tab="diffract" data-label-he="עקיפה" data-label-en="Diffraction">
     <h2 id="s4Title">4. עקיפה (Diffraction)</h2>
-    <p id="s4Body">עקיפה מתרחשת כאשר גלי אור סוטים מתנועה בקו ישר ומתפשטים במרחב בעת מעבר דרך פתחים צרים או סביב מכשולים שגודלם דומה לאורך הגל של האור. באטמוספירה, עקיפת אור השמש או הירח סביב טיפות מים זעירות או גבישי קרח יוצרת הילות (Coronas) ועטרות מעגליות מסביב למקור האור.</p>
-    <div class="dw">
+    <p id="s4Body" class="card-txt" data-c="readout">עקיפה מתרחשת כאשר גלי אור סוטים מתנועה בקו ישר ומתפשטים במרחב בעת מעבר דרך פתחים צרים או סביב מכשולים שגודלם דומה לאורך הגל של האור. באטמוספירה, עקיפת אור השמש או הירח סביב טיפות מים זעירות או גבישי קרח יוצרת הילות (Coronas) ועטרות מעגליות מסביב למקור האור.</p>
+    <div class="dw" data-c="stage">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -516,10 +533,10 @@
 <!-- ═══════════════════════════════════════════════════════
      5. INTERFERENCE  –  animated canvas
 ════════════════════════════════════════════════════════ -->
-<div class="card">
+<div class="card" data-c-tab="interf" data-label-he="התאבכות" data-label-en="Interference">
     <h2 id="s5Title">5. התאבכות (Interference)</h2>
-    <p id="s5Body">כאשר שני גלי אור או יותר חופפים במרחב, הם מתחברים ויוצרים תבנית חדשה. מפגש של שיאי גלים יוצר "התאבכות בונה" המגבירה את עוצמת האור, ומפגש של שיא ושפל יוצר "התאבכות הורסת" המבטלת אותו. תופעה זו יוצרת עננים זוהרים (Iridescent clouds): צבעי פסטל מרהיבים הנוצרים בעננים דקים.</p>
-    <div class="dw">
+    <p id="s5Body" class="card-txt" data-c="readout">כאשר שני גלי אור או יותר חופפים במרחב, הם מתחברים ויוצרים תבנית חדשה. מפגש של שיאי גלים יוצר "התאבכות בונה" המגבירה את עוצמת האור, ומפגש של שיא ושפל יוצר "התאבכות הורסת" המבטלת אותו. תופעה זו יוצרת עננים זוהרים (Iridescent clouds): צבעי פסטל מרהיבים הנוצרים בעננים דקים.</p>
+    <div class="dw" data-c="stage">
         <button class="xpnd" onclick="goFS(this)" title="הגדל">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
@@ -540,6 +557,7 @@
 <!-- ═══════════════════════════════════════════════════════
      JAVASCRIPT
 ════════════════════════════════════════════════════════ -->
+<script src="../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 

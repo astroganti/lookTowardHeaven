@@ -78,7 +78,32 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
   .sub{ max-width:none; }
   section{ padding:.7rem .7rem; }
 }
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   One tab per section: twilight window / the pass / what is it / altitude. */
+html.compact .lthc-dock .ctrl{ flex:1 1 100%; margin:0; gap:.4rem .6rem; justify-content:center; }
+html.compact .lthc-dock .ctrl .grow{ flex:1 1 100%; flex-wrap:wrap; justify-content:center; gap:2px .6rem; }
+html.compact .lthc-dock .ctrl .grow input[type=range]{ order:3; flex:1 1 100%; }
+html.compact .lthc-dock .ctrl #scrubGrow{ flex-wrap:nowrap; }
+html.compact .lthc-more .grow{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.3rem .6rem; }
+html.compact .lthc-more .grow input[type=range]{ flex:1 1 100%; max-width:none; }
+html.compact .lthc-dock .ctrl label{ white-space:nowrap; font-size:1rem; }
+html.compact .lthc-dock .ctrl input[type=range]{ display:block; max-width:none; }
+html.compact .lthc-dock .ctrl .ro{ font-size:1rem; white-space:nowrap; }
+html.compact .lthc-dock .ctrl #scrubGrow{ flex:1 1 120px; }
+html.compact .lthc-readout .chip{ font-size:15px; padding:.2rem .6rem; }
+html.compact .lthc-readout .readouts{ margin:0; gap:4px 6px; justify-content:center; flex:1 1 100%; }
+html.compact .lthc-readout .readouts .chip{ padding:.1rem .45rem; }
+html.compact .lthc-dock .cards{ display:flex; flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; gap:6px; scrollbar-width:none; }
+html.compact .lthc-dock .card{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:.3rem .6rem; min-height:44px; }
+html.compact .lthc-dock .card .ic{ font-size:1.2rem; }
+html.compact .lthc-dock .card h3{ margin:0; white-space:nowrap; font-size:1.05rem; }
+html.compact .lthc-dock .card p{ display:none; }
+html.compact .lthc-dock .presets{ flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; margin:0; scrollbar-width:none; }
+html.compact .lthc-dock .presets button{ flex:0 0 auto; white-space:nowrap; }
+/* sideways the altitude tab's readouts fill the side column: its presets go (the slider stays) */
+@media (orientation:landscape) and (max-height:500px){ html.compact .lthc-dock #altPresets{ display:none; } }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -100,60 +125,60 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
     <a href="#secAlt" id="nav4"></a>
   </nav>
 
-  <section id="secWhy">
+  <section id="secWhy" data-c-tab="why" data-label-he="הדמדומים" data-label-en="Twilight">
     <h2 id="h2Why"></h2>
     <p class="note" id="whyIntro"></p>
-    <div class="ctrl">
+    <div class="ctrl" data-c="dock">
       <div class="grow">
         <label id="mLbl1"></label>
         <input type="range" id="mR1" min="0" max="180" value="89" oninput="setM(+this.value)">
         <span class="ro" id="mRO1"></span>
       </div>
     </div>
-    <div class="chip" id="whyVerdict"></div>
-    <div class="cw"><canvas id="cvShadow" width="960" height="430"></canvas></div>
+    <div class="chip" id="whyVerdict" data-c="readout"></div>
+    <div class="cw" data-c="stage"><canvas id="cvShadow" width="960" height="430"></canvas></div>
   </section>
 
-  <section id="secPass">
+  <section id="secPass" data-c-tab="pass" data-label-he="המעבר" data-label-en="The pass">
     <h2 id="h2Pass"></h2>
     <div class="passinfo" id="passInfo"></div>
-    <div class="ctrl">
+    <div class="ctrl" data-c="dock">
       <button id="playBtn" onclick="togglePlay()">⏸</button>
       <button class="ghostbtn" onclick="restartPass()">↻</button>
-      <div class="grow">
+      <div class="grow" id="scrubGrow">
         <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)">
       </div>
-      <div class="grow" style="flex:0 1 260px;">
+      <div class="grow" style="flex:0 1 260px;" data-c="more">
         <label id="mLbl2"></label>
         <input type="range" id="mR2" min="0" max="180" value="89" oninput="setM(+this.value)">
         <span class="ro" id="mRO2"></span>
       </div>
-      <button class="ghostbtn" id="realBtn" onclick="setM(89)"></button>
+      <button class="ghostbtn" id="realBtn" onclick="setM(89)" data-c="more"></button>
     </div>
-    <div class="cw"><canvas id="cvPass" width="960" height="560"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvPass" width="960" height="560"></canvas></div>
     <p class="note" id="passNote"></p>
   </section>
 
-  <section id="secWhat">
+  <section id="secWhat" data-c-tab="what" data-label-he="מה זה?" data-label-en="What is it?">
     <h2 id="h2What"></h2>
     <p class="note" id="whatIntro"></p>
-    <div class="cards" id="typeCards"></div>
-    <div class="cw"><canvas id="cvTypes" width="960" height="330"></canvas></div>
+    <div class="cards" id="typeCards" data-c="dock"></div>
+    <div class="cw" data-c="stage"><canvas id="cvTypes" width="960" height="330"></canvas></div>
   </section>
 
-  <section id="secAlt">
+  <section id="secAlt" data-c-tab="alt" data-label-he="גובה" data-label-en="Altitude">
     <h2 id="h2Alt"></h2>
     <p class="note" id="altIntro"></p>
-    <div class="presets" id="altPresets"></div>
-    <div class="ctrl">
+    <div class="presets" id="altPresets" data-c="dock"></div>
+    <div class="ctrl" data-c="dock">
       <div class="grow">
         <label id="hLbl"></label>
         <input type="range" id="hR" min="0" max="100" value="8" oninput="setH(+this.value)">
         <span class="ro" id="hRO"></span>
       </div>
     </div>
-    <div class="readouts" id="altReadouts"></div>
-    <div class="cw"><canvas id="cvAlt" width="960" height="300"></canvas></div>
+    <div class="readouts" id="altReadouts" data-c="readout"></div>
+    <div class="cw" data-c="stage"><canvas id="cvAlt" width="960" height="300"></canvas></div>
     <p class="note" id="altNote"></p>
   </section>
 
@@ -170,6 +195,7 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -303,8 +329,9 @@ function refitTall(cv,thresh,ratio){                 // narrow screens: keep the
 function fitAll(){
   refitTall(byId('cvShadow'),560,0.8);
   refitTall(byId('cvPass'),560,1.05);
-  fitCanvasDPR(byId('cvTypes'));
-  fitCanvasDPR(byId('cvAlt'));
+  const cmp=document.documentElement.classList.contains('compact');
+  if(cmp){ refitTall(byId('cvTypes'),560,0.8); refitTall(byId('cvAlt'),560,0.8); }
+  else { fitCanvasDPR(byId('cvTypes')); fitCanvasDPR(byId('cvAlt')); }
 }
 window.addEventListener('resize',fitAll);
 const cssVar=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
@@ -403,7 +430,17 @@ function drawShadow(){
   c.beginPath(); c.moveTo(cx,cy-rE); c.lineTo(W,cy-rE);
   c.moveTo(cx,cy+rE); c.lineTo(W,cy+rE); c.stroke(); c.setLineDash([]);
   c.fillStyle='rgba(150,170,210,0.75)';
-  c.fillText(t.shadowLbl,(cx+W)/2, cy-rE-10*k);
+  { // narrow canvas: the shadow label ran into the orbit label above Earth — drop it inside the shadow
+    const sW=c.measureText(t.shadowLbl).width, oW=c.measureText(t.orbitLbl).width;
+    const sX=Math.min((cx+W)/2, W-sW/2-4), oY=Math.max(16*k, cy-rO-9*k);
+    let sY=cy-rE-10*k;
+    if(Math.abs(sY-oY)<22 && sX-sW/2 < cx+oW/2+6){
+      // inside the shadow band right of Earth; two lines when the band is narrower than the label
+      const bx=(cx+rE+W)/2, fsz=Math.max(15,16*k), words=t.shadowLbl.split(' ');
+      if(W-(cx+rE)-8 < sW && words.length>1){
+        c.fillText(words[0], bx, cy-rE+24); c.fillText(words.slice(1).join(' '), bx, cy-rE+24+fsz*1.15);
+      } else c.fillText(t.shadowLbl, Math.max(sX, cx+rE+sW/2+4), cy-rE+24);
+    } else c.fillText(t.shadowLbl, sX, sY); }
   /* Earth */
   const eg=c.createLinearGradient(cx-rE,cy,cx+rE,cy);
   eg.addColorStop(0,'#3d6ea5'); eg.addColorStop(0.5,'#274b74'); eg.addColorStop(1,'#0c1830');
@@ -674,7 +711,8 @@ function drawTypes(ts){
 }
 function selType(i){
   typeSel=i; typeT0=null;
-  document.querySelectorAll('#typeCards .card').forEach((el,j)=>el.classList.toggle('active',j===i));
+  document.querySelectorAll('#typeCards .card').forEach((el,j)=>{ el.classList.toggle('active',j===i);
+    if(j===i && el.closest('.lthc-dock')) el.scrollIntoView({block:'nearest',inline:'nearest'}); });
 }
 
 /* ============ section ④: altitude → appearance ============ */
