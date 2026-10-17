@@ -156,3 +156,8 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   clipped tiles. A Leaflet page calls `map.invalidateSize()` in its resize listener.
 - A picker tab (a list of passes) can hand over to the view tab with `LTHCompact.showTab(id)` when an item is
   chosen, and the page can open on the view tab the same way at init.
+- A readout table that is too tall for the phone (twilight, sunrise-sunset-eot) gets a compact-only twin —
+  `<div class="c-read" data-c="readout">` hidden in the full layout and filled in the same function that fills
+  the table — with the two or three values that matter, in fixed-height lines.
+- Wide charts that get a tab of their own can take more of the stage's height on an upright phone
+  (`fillStage(id, maxAspect)` after `refitTall`) when their drawing is parametric on `lh`.
