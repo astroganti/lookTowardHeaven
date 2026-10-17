@@ -93,7 +93,28 @@ footer a{color:var(--accent)}
   body{padding:.75rem}
   .skycol,.sidecol{width:100%; max-width:100%; min-width:0}
 }
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   Tabs: the sky / why 22°. Sky dock: crystal populations (names), Sun altitude, wobble;
+   pause, labels and the phenomenon filter in ⋯; the tapped phenomenon's story as readout. */
+html.compact .lthc-dock .ctl{ flex:1 1 100%; margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 .6rem; align-items:center; }
+html.compact .lthc-dock .ctl label{ font-size:1rem; white-space:nowrap; }
+html.compact .lthc-dock .ctl .val{ text-align:end; font-size:1rem; }
+html.compact .lthc-dock .ctl input[type=range]{ grid-column:1/-1; order:3; display:block; width:100%; max-width:none; }
+html.compact .lthc-dock .ctl #sigHint{ display:none; }
+html.compact .lthc-dock .ctl.btns{ display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; }
+html.compact .lthc-dock .popcard{ flex:1 1 auto; margin:0; padding:.3rem .5rem; min-height:44px; justify-content:center; }
+html.compact .lthc-dock .popcard canvas, html.compact .lthc-dock .popcard .pdesc{ display:none; }
+html.compact .lthc-dock .popcard .pname{ font-size:1rem; white-space:nowrap; }
+html.compact .lthc-readout .facts{ flex:1 1 100%; margin:0; font-size:15px; line-height:1.35; height:4.1em; min-height:0; overflow-y:auto; padding:.2rem .5rem; }
+html.compact .lthc-readout .readouts{ margin:0; font-size:15px; gap:2px 10px; justify-content:center; flex:1 1 100%; }
+html.compact .lthc-more .ctl, html.compact .lthc-more .chips{ justify-content:center; margin:0; }
+html.compact .lthc-dock .ctl.btns button{ padding:.35rem .7rem; }
+@media (orientation:landscape) and (max-height:500px){
+  html.compact .lthc-readout .facts{ height:2.8em; }
+  html.compact .lthc-dock .popcard{ padding:.2rem .4rem; min-height:40px; }
+}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -106,63 +127,63 @@ footer a{color:var(--accent)}
   <div class="warn" id="warnBox"></div>
 
   <!-- ═══════════ ① Sky display ═══════════ -->
-  <section class="card">
+  <section class="card" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky">
     <h2 id="s1h"></h2>
     <p id="s1intro" style="font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw"><canvas id="skyCv" class="interactive-canvas" width="760" height="760"></canvas></div>
-        <div class="ctl">
+        <div class="cw" data-c="stage"><canvas id="skyCv" class="interactive-canvas" width="760" height="760"></canvas></div>
+        <div class="ctl" data-c="dock">
           <label id="lblAlt"></label>
           <input type="range" id="altSl" min="0" max="70" step="0.5" value="25">
           <span class="val" id="altVal"></span>
         </div>
-        <div class="ctl">
+        <div class="ctl" data-c="dock">
           <label id="lblSig"></label>
           <input type="range" id="sigSl" min="0.3" max="10" step="0.1" value="1.2">
           <span class="val" id="sigVal"></span>
           <span id="sigHint" style="font-size:1.05rem; color:var(--note)"></span>
         </div>
-        <div class="ctl">
+        <div class="ctl" data-c="more">
           <button id="pauseBtn" onclick="togglePause()"></button>
           <button id="labelsBtn" class="on" onclick="toggleLabels()"></button>
         </div>
       </div>
       <div class="sidecol">
-        <div id="popPlate" class="popcard" onclick="togglePop('plate')">
+        <div id="popPlate" class="popcard" data-c="dock" onclick="togglePop('plate')">
           <canvas width="64" height="48" id="icoPlate"></canvas>
           <div><div class="pname" id="npPlate"></div><div class="pdesc" id="dpPlate"></div></div>
         </div>
-        <div id="popColumn" class="popcard" onclick="togglePop('column')">
+        <div id="popColumn" class="popcard" data-c="dock" onclick="togglePop('column')">
           <canvas width="64" height="48" id="icoColumn"></canvas>
           <div><div class="pname" id="npColumn"></div><div class="pdesc" id="dpColumn"></div></div>
         </div>
-        <div id="popRandom" class="popcard" onclick="togglePop('random')">
+        <div id="popRandom" class="popcard" data-c="dock" onclick="togglePop('random')">
           <canvas width="64" height="48" id="icoRandom"></canvas>
           <div><div class="pname" id="npRandom"></div><div class="pdesc" id="dpRandom"></div></div>
         </div>
-        <div class="chips" id="chipRow"></div>
-        <div class="facts" id="factsBox"></div>
+        <div class="chips" id="chipRow" data-c="more"></div>
+        <div class="facts" id="factsBox" data-c="readout"></div>
       </div>
     </div>
   </section>
 
   <!-- ═══════════ ② Why 22°? ═══════════ -->
-  <section class="card">
+  <section class="card" data-c-tab="prism" data-label-he="למה 22°?" data-label-en="Why 22°?">
     <h2 id="s2h"></h2>
     <p id="s2intro" style="font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem"></p>
-    <div class="ctl">
+    <div class="ctl btns" data-c="dock">
       <button id="pr60Btn" class="on" onclick="setPrism(60)"></button>
       <button id="pr90Btn" onclick="setPrism(90)"></button>
       <button id="sprayBtn" onclick="toggleSpray()"></button>
     </div>
-    <div class="cw"><canvas id="prCv" class="interactive-canvas" width="960" height="470"></canvas></div>
-    <div class="ctl">
+    <div class="cw" data-c="stage"><canvas id="prCv" class="interactive-canvas" width="960" height="470"></canvas></div>
+    <div class="ctl" data-c="dock">
       <label id="lblInc"></label>
       <input type="range" id="incSl" min="1" max="89" step="0.5" value="41">
       <span class="val" id="incVal"></span>
     </div>
-    <div class="readouts" id="prReads"></div>
+    <div class="readouts" id="prReads" data-c="readout"></div>
     <p id="s2note" style="font-size:1.08rem; margin:.5rem 0 0"></p>
   </section>
 
@@ -187,6 +208,7 @@ footer a{color:var(--accent)}
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 const TAU = Math.PI*2, D2R = Math.PI/180, R2D = 180/Math.PI;
@@ -237,6 +259,7 @@ he: {
   s2h:'② למה דווקא 22°? — מסע במנסרת קרח',
   s2intro:'גביש קרח משושה הוא מנסרה: בין שתי פאות צדדיות לסירוגין כלואה זווית של 60°, ובין פאה צדדית לבסיס — 90°. גררו את זווית הפגיעה וצפו בסטייה; לחצו "ריסוס קרניים" כדי לראות למה האור נערם דווקא בזווית אחת.',
   pr60:'מנסרת 60° → הילת 22°', pr90:'מנסרת 90° → הילת 46°',
+  pr60S:'מנסרת 60°', pr90S:'מנסרת 90°', npPlateS:'לוחיות', npRandomS:'אקראיים',
   spray:['🎲 ריסוס קרניים','⏹ עצירת הריסוס'],
   lblInc:'זווית הפגיעה של הקרן',
   reads:{inc:'זווית פגיעה', dev:'זווית הסטייה', min:'הסטייה המזערית', tir:'החזרה פנימית מלאה — אין קרן יוצאת'},
@@ -303,6 +326,7 @@ en: {
   s2h:'② Why exactly 22°? — a journey through an ice prism',
   s2intro:'A hexagonal ice crystal is a prism: alternate side faces enclose a 60° angle, and a side face with a base encloses 90°. Drag the incidence angle and watch the deviation; press "spray rays" to see why the light piles up at one particular angle.',
   pr60:'60° prism → 22° halo', pr90:'90° prism → 46° halo',
+  pr60S:'60° prism', pr90S:'90° prism', npRandomS:'Random',
   spray:['🎲 Spray rays','⏹ Stop spraying'],
   lblInc:'Ray incidence angle',
   reads:{inc:'Incidence', dev:'Deviation', min:'Minimum deviation', tir:'Total internal reflection — no ray exits'},
@@ -1334,13 +1358,15 @@ function applyLang(lang){
   byId('sigHint').textContent = tiltSig < 3 ? tt.sigHint[0] : tt.sigHint[1];
   byId('pauseBtn').textContent = tt.pause[paused ? 1 : 0];
   byId('labelsBtn').textContent = tt.labels;
-  byId('npPlate').textContent = tt.npPlate; byId('dpPlate').textContent = tt.dpPlate;
-  byId('npColumn').textContent = tt.npColumn; byId('dpColumn').textContent = tt.dpColumn;
-  byId('npRandom').textContent = tt.npRandom; byId('dpRandom').textContent = tt.dpRandom;
+  // compact (phone): short names where the dock has no room for the full ones
+  const cS = k => document.documentElement.classList.contains('compact') && tt[k + 'S'] ? tt[k + 'S'] : tt[k];
+  byId('npPlate').textContent = cS('npPlate'); byId('dpPlate').textContent = tt.dpPlate;
+  byId('npColumn').textContent = cS('npColumn'); byId('dpColumn').textContent = tt.dpColumn;
+  byId('npRandom').textContent = cS('npRandom'); byId('dpRandom').textContent = tt.dpRandom;
   byId('s2h').textContent = tt.s2h;
   byId('s2intro').textContent = tt.s2intro;
-  byId('pr60Btn').textContent = tt.pr60;
-  byId('pr90Btn').textContent = tt.pr90;
+  byId('pr60Btn').textContent = cS('pr60');
+  byId('pr90Btn').textContent = cS('pr90');
   byId('sprayBtn').textContent = tt.spray[spray ? 1 : 0];
   byId('lblInc').textContent = tt.lblInc;
   byId('s2note').innerHTML = tt.s2note;
@@ -1369,7 +1395,16 @@ const CANVAS_IDS = ['skyCv', 'prCv'];
 function refit(){
   CANVAS_IDS.forEach(id => fitCanvasDPR(byId(id)));
   // narrow screens: give the prism canvas a taller (vertical) layout
-  if (+prCv.dataset.lw < 560){
+  // compact: the prism has a tab of its own — take the stage's height (prLayout switches
+  // between the wide and the stacked layout by aspect)
+  const st = prCv.closest('.lthc-stage');
+  if (document.documentElement.classList.contains('compact') && st && prCv.clientWidth){
+    const cs = getComputedStyle(st), dpr = window.devicePixelRatio || 1, lw = +prCv.dataset.lw;
+    const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+    const lh = Math.round(Math.max(lw*0.49, Math.min(lw*1.35, room)));
+    prCv.dataset.lh = lh; prCv.height = lh * dpr;
+    prCv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  } else if (+prCv.dataset.lw < 560){
     const dpr = window.devicePixelRatio || 1;
     const lh = Math.round(+prCv.dataset.lw * 1.35);
     prCv.dataset.lh = lh;

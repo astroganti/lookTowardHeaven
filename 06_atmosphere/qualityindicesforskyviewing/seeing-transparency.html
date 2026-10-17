@@ -110,7 +110,22 @@ footer a{ color:var(--accent); }
   .ctrlbar .ro{ flex:0 0 auto; white-space:nowrap; }
   .ctrlbar .chip{ margin:.15rem 0 0; padding:.25rem .55rem; line-height:1.35; }
 }
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   Tabs: the eyepieces / what happens in the air; sliders + preset nights shared. */
+html.compact .lthc-dock .ctrlbar{ display:contents; }
+html.compact .lthc-dock .row{ flex:1 1 100%; display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 .6rem; align-items:center; }
+html.compact .lthc-dock .row label{ font-size:1rem; white-space:nowrap; }
+html.compact .lthc-dock .row .ro{ font-size:15px; text-align:end; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.compact .lthc-dock .row input[type=range]{ grid-column:1/-1; order:3; display:block; width:100%; }
+html.compact .lthc-readout .chip{ font-size:15px; padding:.25rem .6rem; margin:0; }
+@media (orientation:landscape) and (max-height:500px){ html.compact .lthc-readout .chip{ max-height:2.9em; overflow-y:auto; } }
+html.compact .lthc-dock .cards{ display:flex; flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; gap:6px; scrollbar-width:none; margin:0; }
+html.compact .lthc-dock .card{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:.3rem .6rem; min-height:44px; }
+html.compact .lthc-dock .card .ic{ font-size:1.2rem; }
+html.compact .lthc-dock .card h3{ margin:0; white-space:nowrap; font-size:1.02rem; }
+html.compact .lthc-dock .card p, html.compact .lthc-dock .card .rate, html.compact .lthc-dock .card .obs{ display:none; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -129,7 +144,7 @@ footer a{ color:var(--accent); }
   <a href="#secScales" id="nav4"></a>
 </nav>
 
-<div class="ctrlbar">
+<div class="ctrlbar" data-c="dock">
   <div class="row">
     <label id="seeLbl1"></label>
     <input type="range" id="seeR1" min="0" max="100" value="82">
@@ -140,20 +155,20 @@ footer a{ color:var(--accent); }
     <input type="range" id="trR1" min="0" max="100" value="6">
     <span class="ro" id="trRO1"></span>
   </div>
-  <div class="chip" id="nightVerdict"></div>
+  <div class="chip" id="nightVerdict" data-c="readout"></div>
 </div>
 
 <section id="secEye">
   <h2 id="h2Eye"></h2>
   <p class="note" id="nightsIntro"></p>
-  <div class="cards" id="cards"></div>
-  <div class="cw"><canvas id="cvEye" width="960" height="430"></canvas></div>
+  <div class="cards" id="cards" data-c="dock"></div>
+  <div class="cw" data-c="stage" data-c-tab="eye" data-label-he="בעיניות" data-label-en="Eyepieces"><canvas id="cvEye" width="960" height="430"></canvas></div>
   <p class="note" id="eyeNote"></p>
 </section>
 
 <section id="secWhy">
   <h2 id="h2Why"></h2>
-  <div class="cw"><canvas id="cvWhy" width="960" height="450"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="why" data-label-he="מה קורה באוויר" data-label-en="In the air"><canvas id="cvWhy" width="960" height="450"></canvas></div>
   <div class="explain">
     <p id="turbNote"></p>
     <p id="aeroNote"></p>
@@ -179,6 +194,7 @@ footer a{ color:var(--accent); }
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -357,7 +373,24 @@ function refitTall(cv, thresh, ratio){
   }
 }
 const cvEye = byId('cvEye'), cvWhy = byId('cvWhy');
-function fitAll(){ refitTall(cvEye, 560, 2.5); refitTall(cvWhy, 560, 2.1); }
+// compact: each picture has a tab — give it exactly the stage's height (the cell layout
+// switches between a row and a stack by the frame's shape, so any aspect works)
+function fillStage(cv, lo, hi, maxPx){
+  if (!document.documentElement.classList.contains('compact') || !cv.clientWidth) return false;
+  fitCanvasDPR(cv);
+  const st = cv.closest('.lthc-stage'), cs = getComputedStyle(st);
+  const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+  const lw = +cv.dataset.lw, lh = Math.round(Math.max(lw*lo, Math.min(lw*hi, room, maxPx ? maxPx(lw) : Infinity)));
+  const dpr = window.devicePixelRatio || 1;
+  cv.dataset.lh = lh; cv.height = lh * dpr;
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  return true;
+}
+function fitAll(){
+  // compact: keep the row of three (bigger discs), no taller than the discs + captions need
+  if (!fillStage(cvEye, 0.45, 0.98, lw => lw/3*0.9 + 112)) refitTall(cvEye, 560, 2.5);
+  if (!fillStage(cvWhy, 0.5, 2.1)) refitTall(cvWhy, 560, 2.1);
+}
 window.addEventListener('resize', () => { fitAll(); updateControls(); });
 const cssVar = v => getComputedStyle(document.body).getPropertyValue(v).trim();
 const isDark = () => document.body.classList.contains('dark');
@@ -397,21 +430,46 @@ function eyeCells(){
   else      { const ch = H/3; for (let i=0;i<3;i++) cells.push({x:0, y:i*ch, w:W, h:ch}); }
   return { cells, port };
 }
+// a narrow cell (three in a row on a phone) wraps its two captions onto two lines each
+const capRoom = cell => cell.w < 200 ? 92 : 52;
 function circleOf(cell){
-  const cx = cell.x + cell.w/2, cy = cell.y + (cell.h - 52)/2;
-  const r = Math.min(cell.w*0.44, (cell.h-60)*0.44);
+  const cap = capRoom(cell);
+  const cx = cell.x + cell.w/2, cy = cell.y + (cell.h - cap)/2;
+  const r = Math.min(cell.w*0.44, (cell.h-cap-8)*0.44);
   return { cx, cy, r };
+}
+function wrap2(c, txt, maxW){              // at most two lines: the most balanced split at a space
+  if (c.measureText(txt).width <= maxW) return [txt];
+  const w = txt.split(' '); let best = [txt], bw = Infinity;
+  for (let i = 1; i < w.length; i++){
+    const a = w.slice(0, i).join(' '), b = w.slice(i).join(' ');
+    const m = Math.max(c.measureText(a).width, c.measureText(b).width);
+    if (m < bw){ bw = m; best = [a, b]; }
+  }
+  return best;
 }
 function vColor(i, n){    // verdict colour: 0 = best … n-1 = worst
   const good = isDark()?'#5fd08a':'#1c6b3c', mid = isDark()?'#e8c35a':'#8a6a10', bad = isDark()?'#e07a6a':'#b8452e';
   return i === 0 ? good : (i >= n-1 ? bad : mid);
 }
 function eyeLabels(c, cell, name, verdict, vcol){
-  c.font = 'bold 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = cssVar('--text');
-  c.fillText(name, cell.x+cell.w/2, cell.y+cell.h-32);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const x = cell.x+cell.w/2, maxW = cell.w - 8;
+  if (capRoom(cell) === 52){
+    c.font = 'bold 16px system-ui'; c.fillStyle = cssVar('--text');
+    c.fillText(name, x, cell.y+cell.h-32);
+    c.font = '15px system-ui'; c.fillStyle = vcol;
+    c.fillText(verdict, x, cell.y+cell.h-11);
+    return;
+  }
+  c.font = '15px system-ui'; const vl = wrap2(c, verdict, maxW);
+  c.font = 'bold 16px system-ui'; const nl = wrap2(c, name, maxW);
+  let y = cell.y + cell.h - 8 - (vl.length - 1)*17;
   c.font = '15px system-ui'; c.fillStyle = vcol;
-  c.fillText(verdict, cell.x+cell.w/2, cell.y+cell.h-11);
+  vl.forEach((l, i) => c.fillText(l, x, y + i*17));
+  y -= 21 + (nl.length - 1)*18;
+  c.font = 'bold 16px system-ui'; c.fillStyle = cssVar('--text');
+  nl.forEach((l, i) => c.fillText(l, x, y + i*18));
 }
 function ringOf(c, cx, cy, r){
   c.strokeStyle = cssVar('--sec-bdr'); c.lineWidth = 2;
