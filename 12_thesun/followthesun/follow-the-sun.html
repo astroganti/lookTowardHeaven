@@ -67,6 +67,7 @@
   footer{margin-top:1.6rem;font-size:1.05rem;color:var(--note);border-top:1px solid var(--sec-bdr);padding-top:.7rem}
   footer a{color:var(--accent)}
   .leaflet-container{font-size:1rem}
+  body.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
   @media (max-width:720px){
     body{padding:.7rem;font-size:1.22rem}
     #map{height:360px}
@@ -74,7 +75,19 @@
     .grid2 .col{width:100%;max-width:100%}
     input[type=range]{max-width:100%}
   }
+  /* compact (smartphone) mode — see docs/COMPACT_MODE.md
+     Tabs: map / compass / path shape; the time bar, readout and answer are shared. */
+  html.compact .lthc-stage #map{flex:1 1 auto;height:auto;min-height:0;align-self:stretch}
+  html.compact .lthc-dock .timebar{flex:1 1 100%;margin:0;flex-wrap:nowrap;gap:.6rem}
+  html.compact .lthc-dock .timebar>input[type=range]{flex:1 1 auto;min-width:0;display:block}
+  html.compact .lthc-dock #playBtn{white-space:nowrap}
+  html.compact .lthc-readout .read{flex:1 1 100%;gap:2px 12px;justify-content:center;font-size:1rem}
+  html.compact .lthc-readout .answer{flex:1 1 100%;margin:0;padding:.3rem .6rem;font-size:15px;line-height:1.35;
+    height:4.2em;overflow-y:auto}
+  html.compact .lthc-more .panel{margin:0;padding:.6rem}
+  html.compact .lthc-more .ctl input[type=range]{max-width:none}
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="sub">
@@ -86,7 +99,7 @@
   <div class="riddle" id="riddle"></div>
 
   <!-- CONTROLS -->
-  <div class="panel">
+  <div class="panel" data-c="more">
     <h2 id="hCtl">בחר תנאים</h2>
     <div class="ctlrow">
       <div class="ctl">
@@ -121,28 +134,28 @@
   <!-- MAP -->
   <h2 id="hMap">המסלול על המפה</h2>
   <p class="note" id="mapNote"></p>
-  <div id="map"></div>
-  <div class="timebar">
+  <div id="map" data-c="stage" data-c-tab="map" data-label-he="המפה" data-label-en="Map"></div>
+  <div class="timebar" data-c="dock">
     <button id="playBtn" onclick="togglePlay()">▶︎ הרץ את היום</button>
     <input type="range" id="timeIn" min="0" max="1000" value="0" oninput="onScrub()">
-    <div class="ctl" style="min-width:9rem">
+    <div class="ctl" style="min-width:9rem" data-c="more">
       <label id="lSpeed">מהירות ×<span id="spdVal">1</span></label>
       <input type="range" id="spdIn" min="0" max="3" step="1" value="1" oninput="onSpeed()">
     </div>
   </div>
-  <div class="read" id="readout"></div>
-  <div class="answer" id="answer"></div>
+  <div class="read" id="readout" data-c="readout"></div>
+  <div class="answer" id="answer" data-c="readout"></div>
 
   <!-- DIAGRAMS -->
   <div class="grid2">
     <div class="col panel">
       <h3 id="hCompass">כיוון השמש = כיוון ההליכה</h3>
-      <div class="cw"><canvas id="compass" width="440" height="440"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="compass" data-label-he="מצפן" data-label-en="Compass"><canvas id="compass" width="440" height="440"></canvas></div>
       <p class="note" id="compassNote"></p>
     </div>
     <div class="col panel">
       <h3 id="hShape">צורת המסלול (מזרח־צפון)</h3>
-      <div class="cw"><canvas id="shape" width="440" height="440"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="shape" data-label-he="המסלול" data-label-en="Path shape"><canvas id="shape" width="440" height="440"></canvas></div>
       <p class="note" id="shapeNote"></p>
     </div>
   </div>
@@ -165,6 +178,7 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 /* ============================ i18n ============================ */
 const T = {
@@ -185,7 +199,7 @@ const T = {
     tryTitle:'נסה בעצמך — מצבים מפתיעים',
     attr:'הבט נא השמיימה — פרק 12: השמש',
     footLink:'קוד ותרשימים ב־GitHub',
-    mapCredit:'מפות: © OpenStreetMap · © CARTO',
+    mapCredit:'מפות: © OpenStreetMap',
     noMap:'🗺️ המפה דורשת חיבור לרשת (Leaflet לא נטען) — שאר העמוד עובד כרגיל.',
     // readout builders
     rTime:'שעון שמש', rAz:'אזימוט השמש', rAlt:'גובה השמש', rWalk:'הלכת', rDay:'אורך היום',
@@ -220,7 +234,7 @@ const T = {
     tryTitle:'Try it yourself — surprising cases',
     attr:'Look Toward Heaven — Ch. 12: The Sun',
     footLink:'Code & diagrams on GitHub',
-    mapCredit:'Maps: © OpenStreetMap · © CARTO',
+    mapCredit:'Maps: © OpenStreetMap',
     noMap:'🗺️ The map needs a network connection (Leaflet did not load) — the rest of the page works.',
     rTime:'Solar time', rAz:'Sun azimuth', rAlt:'Sun altitude', rWalk:'Walked', rDay:'Day length',
     km:' km', h:' h',
@@ -320,15 +334,16 @@ function computePath(){
 /* ============================ Leaflet map ============================ */
 let map=null, tiles=null, doneLine=null, netLine=null;
 let mkStart=null, mkWalker=null, mkEnd=null, sunRay=null;
+// OpenStreetMap's own tiles: the CARTO basemaps used before started answering every
+// request with an "API KEY REQUIRED" image (2026-10). Dark mode darkens them with a CSS
+// filter on the tile pane (body.dark .leaflet-tile-pane) instead of a second tile style.
 function tileURL(){
-  return isDark()
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 }
 function initMap(){
   if(typeof L==='undefined'){ return; }   // offline: applyLang fills #map with t.noMap
   map=L.map('map',{zoomControl:true}).setView([lat,lon],11);
-  tiles=L.tileLayer(tileURL(),{maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+  tiles=L.tileLayer(tileURL(),{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}).addTo(map);
   map.on('click',e=>{
     lat=+e.latlng.lat.toFixed(4); lon=+e.latlng.lng.toFixed(4);
     byId('latIn').value=lat; byId('lonIn').value=lon;
@@ -720,7 +735,8 @@ en:`<table><tr><th>Try</th><th>What you’ll see</th></tr>
 
 /* ============================ boot ============================ */
 function byId(id){return document.getElementById(id);}
-window.addEventListener('resize',()=>{ CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id))); drawCompass(); drawShape(); });
+window.addEventListener('resize',()=>{ CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id))); drawCompass(); drawShape();
+  if(map) map.invalidateSize(); });   // the map's box changes with compact tabs / rotation
 window.addEventListener('load',()=>{
   CANVAS_IDS.forEach(id=>fitCanvasDPR(byId(id)));
   initMap();

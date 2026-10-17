@@ -149,3 +149,10 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   readout in compact and swap it for a line of fixed height (`:has(#searchStatus[style*=inline])`).
 - A back · play · forward trio that only fits upright can still break sideways (≈290px column): let its two
   side labels wrap inside their buttons there (`max-width` + `white-space:normal`) rather than lose the order.
+- A stage block that is not a canvas — a Leaflet map (follow-the-sun) or a scrolling table (real-pass-simulator's
+  pass list, marked `data-c-panel`) — needs `flex:1 1 auto; min-height:0; max-height:100%; align-self:stretch`
+  (sideways the stage is a row with `align-items:center`, which collapses a `height:auto` map to 2px). The
+  harness accepts `.leaflet-container` and `[data-c-panel]` in place of a canvas and ignores Leaflet's own
+  clipped tiles. A Leaflet page calls `map.invalidateSize()` in its resize listener.
+- A picker tab (a list of passes) can hand over to the view tab with `LTHCompact.showTab(id)` when an item is
+  chosen, and the page can open on the view tab the same way at init.

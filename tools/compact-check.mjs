@@ -41,7 +41,8 @@ function probe([minCanvas, minTouch]) {
   const shell = document.querySelector('.lthc-shell');
   const inView = (r) => r.left >= -1 && r.top >= -1 && r.right <= W + 1 && r.bottom <= H + 1;
   // a deliberately scrollable strip (overflow-x:auto) may hold items that are off-screen
-  const inScroller = e => { for (let p = e.parentElement; p && p !== shell; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
+  // (a Leaflet map clips its own tile and overlay panes the same way)
+  const inScroller = e => { for (let p = e.parentElement; p && p !== shell; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || p.classList.contains('leaflet-container')) return true; } return false; };
   for (const e of shell.querySelectorAll('*')) {
     if (!vis(e) || inScroller(e)) continue;
     const r = e.getBoundingClientRect();
@@ -58,7 +59,10 @@ function probe([minCanvas, minTouch]) {
   if (getComputedStyle(sideCol).display !== 'contents' && H >= 340 && sideCol.scrollHeight > sideCol.clientHeight + 1)
     out.push(`side column scrolls (${sideCol.scrollHeight} in ${sideCol.clientHeight})`);
   const cvs = [...shell.querySelectorAll('.lthc-stage canvas')].filter(vis);
-  if (!cvs.length) out.push('no visible canvas on the stage');
+  // a stage may instead show a map (Leaflet) or a block marked data-c-panel (a scrolling table)
+  const panels = [...shell.querySelectorAll('.lthc-stage .leaflet-container, .lthc-stage [data-c-panel]')].filter(vis);
+  for (const pn of panels) { const r = pn.getBoundingClientRect(); if (r.width < minCanvas || r.height < minCanvas * 0.6) out.push(`stage panel too small: ${Math.round(r.width)}x${Math.round(r.height)}`); }
+  if (!cvs.length && !panels.length) out.push('no visible canvas on the stage');
   for (const c of cvs) {
     const r = c.getBoundingClientRect();
     // a canvas marked data-c-small is one of a row of small gauges (saros dials): 90px is enough

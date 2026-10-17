@@ -68,7 +68,18 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
   .sub{ max-width:none; }
   section{ padding:.7rem .7rem; }
 }
+/* compact (smartphone) mode — see docs/COMPACT_MODE.md
+   Tabs: pick a pass (the table scrolls inside the stage) / the simulation. */
+.ctrl-more{ display:contents; }
+html.compact .lthc-stage .tblwrap{ flex:1 1 auto; min-height:0; max-height:100%; overflow:auto; margin:0; }
+html.compact .lthc-stage .tblwrap th{ position:sticky; top:0; }
+html.compact .lthc-dock .satTabs{ margin:0; flex:1 1 100%; justify-content:center; }
+html.compact .lthc-dock .satTabs button{ padding:.4rem .7rem; white-space:nowrap; }
+html.compact .lthc-dock .ctrl{ margin:0; flex:1 1 100%; flex-wrap:nowrap; gap:.5rem; }
+html.compact .lthc-dock .ctrl .grow input{ display:block; }
+html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:center; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -83,29 +94,30 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
     </div>
   </header>
 
-  <section>
+  <section data-c-tab="pick" data-label-he="בחירת מעבר" data-label-en="Pick a pass">
     <h2 id="h2Pick"></h2>
     <div class="src" id="srcLine"></div>
-    <div class="satTabs">
+    <div class="satTabs" data-c="dock">
       <button id="tabISS" onclick="selSat('iss')">🛰️ ISS</button>
       <button id="tabTG" class="off" onclick="selSat('tg')"></button>
     </div>
-    <div class="tblwrap"><table id="passTbl"></table></div>
+    <div class="tblwrap" data-c="stage" data-c-panel><table id="passTbl"></table></div>
     <p class="note" id="pickNote"></p>
   </section>
 
-  <section>
+  <section data-c-tab="sim" data-label-he="המעבר בשמיים" data-label-en="The pass">
     <h2 id="h2Sim"></h2>
-    <div class="satTabs">
+    <div class="satTabs" data-c="dock">
       <button id="vwPano" onclick="setView('pano')"></button>
       <button id="vwFollow" class="off" onclick="setView('follow')"></button>
     </div>
-    <div class="ctrl">
+    <div class="ctrl" data-c="dock">
       <button id="playBtn" onclick="togglePlay()">⏸</button>
       <button class="ghostbtn" onclick="restartPass()">↻</button>
       <div class="grow">
         <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)">
       </div>
+      <span class="ctrl-more" data-c="more">
       <label id="spdLbl"></label>
       <select id="spdSel" onchange="speed=+this.value">
         <option value="1">×1</option>
@@ -114,8 +126,9 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
         <option value="10">×10</option>
       </select>
       <button id="recBtn" class="recbtn" onclick="toggleRec()"></button>
+      </span>
     </div>
-    <div class="cw"><canvas id="cv" width="1080" height="608"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cv" width="1080" height="608"></canvas></div>
     <p class="note" id="recNote"></p>
     <p class="note" id="simNote"></p>
   </section>
@@ -128,6 +141,7 @@ footer{ margin-top:1.3rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -349,7 +363,8 @@ function selSat(k){
   loadPass();
   renderTable();
 }
-function selPass(i){ passIdx=i; loadPass(); renderTable(); }
+function selPass(i){ passIdx=i; loadPass(); renderTable();
+  if(window.LTHCompact && document.documentElement.classList.contains('compact')) LTHCompact.showTab('sim'); }
 function loadPass(){
   P=buildPass(satKey, CAT[satKey].list[passIdx]);
   simT=P.t0; paused=false; byId('playBtn').textContent='⏸';
@@ -418,7 +433,7 @@ function draw(){
   const t=T[lang];
   const sun=sunAltAz(P.date,simT);
   const darkF=smooth(3,11,-sun.alt);
-  const horY=H*0.86, topPad=Math.max(64,74*k);
+  const horY=H*0.86, topPad=Math.max(64,74*k)+(W<560?24:0);   // narrow: the HUD has a third line
   const X=azU=>W*(azU-P.azLo)/(P.azHi-P.azLo);      // panorama: azimuth increases to the RIGHT
                                                     // (turning right = increasing az, any language)
   const Y=alt=>horY-clamp(alt,0,P.altTop)/P.altTop*(horY-topPad);
@@ -477,7 +492,9 @@ function draw(){
     c.fillText(t.satShort[satKey], x, y-16*k);
     c.font=Math.max(15,14.5*k)+'px sans-serif';
     c.fillStyle='rgba(180,200,235,'+(0.8*lit)+')';
-    c.fillText(t.magLbl+' ‎'+mag.toFixed(1)+' · '+t.altLbl+' '+Math.max(0,Math.round(stNow.alt))+'°', x, y+24*k);
+    const live=t.magLbl+' ‎'+mag.toFixed(1)+' · '+t.altLbl+' '+Math.max(0,Math.round(stNow.alt))+'°';
+    const lw2=c.measureText(live).width/2;                 // kept inside the frame near the edges
+    c.fillText(live, clamp(x, lw2+4, W-lw2-4), y+24*k);
   }
   /* ---- captions for the key moments ---- */
   const cap=(txt,col)=>{
@@ -525,21 +542,36 @@ function drawHUD(c,W,H,k,t){
   const [Yr,Mo,Dd]=P.date.split('-').map(Number);
   const dow=t.dow[new Date(Date.UTC(Yr,Mo-1,Dd)).getUTCDay()];
   const localT=simT+TZOFF*3600;
+  // satellite name and magnitude flank the clock; on a narrow canvas they ran into it
+  // ("תחנת החלל הבינלאומית" over the time at 360px) — then they take a third line
+  const clockF='700 '+Math.max(20,27*k)+'px ui-monospace,Consolas,monospace';
+  const sideF='600 '+Math.max(15,16*k)+'px sans-serif';
+  const name=t.satNames[satKey], magTxt=t.magLbl+' \u200e'+P.mag.toFixed(1);
+  c.font=clockF; const clockW=c.measureText(fmtHMS(localT)).width;
+  c.font=sideF;
+  const room=W/2-clockW/2-12*k-10;
+  const narrow=c.measureText(name).width>room || c.measureText(magTxt).width>room;
+  const hudH=Math.max(58,66*k)+(narrow?24:0);
   c.fillStyle='rgba(4,6,10,0.62)';
-  c.fillRect(0,0,W,Math.max(58,66*k));
+  c.fillRect(0,0,W,hudH);
   c.textAlign='center';
-  c.font='700 '+Math.max(20,27*k)+'px ui-monospace,Consolas,monospace';
+  c.font=clockF;
   c.fillStyle='rgba(240,246,255,0.97)';
   c.fillText(fmtHMS(localT), W/2, Math.max(26,30*k));
   c.font='600 '+Math.max(15,16.5*k)+'px sans-serif';
   c.fillStyle='rgba(200,214,240,0.92)';
   c.fillText(dow+' · '+Dd+'.'+Mo+'.'+Yr+' · '+t.telAviv, W/2, Math.max(48,54*k));
-  c.font='600 '+Math.max(15,16*k)+'px sans-serif';
-  c.textAlign=(lang==='he')?'right':'left';
+  c.font=sideF;
   c.fillStyle='rgba(215,228,250,0.9)';
-  c.fillText(t.satNames[satKey], (lang==='he')?W-12*k:12*k, Math.max(26,30*k));
-  c.textAlign=(lang==='he')?'left':'right';
-  c.fillText(t.magLbl+' ‎'+P.mag.toFixed(1), (lang==='he')?12*k:W-12*k, Math.max(26,30*k));
+  if(narrow){
+    c.textAlign='center';
+    c.fillText(name+' · '+magTxt, W/2, Math.max(48,54*k)+22);
+  } else {
+    c.textAlign=(lang==='he')?'right':'left';
+    c.fillText(name, (lang==='he')?W-12*k:12*k, Math.max(26,30*k));
+    c.textAlign=(lang==='he')?'left':'right';
+    c.fillText(magTxt, (lang==='he')?12*k:W-12*k, Math.max(26,30*k));
+  }
   if(!recording){
     const pb=H-5*k;
     c.fillStyle='rgba(255,255,255,0.15)'; c.fillRect(0,pb,W,3*k);
@@ -776,6 +808,8 @@ function toggleTheme(){
 fitAll();
 loadPass();
 applyLang('he');
+// compact: open on the simulation (a pass is already loaded); the table is one tap away
+if(window.LTHCompact && document.documentElement.classList.contains('compact')) LTHCompact.showTab('sim');
 if(!window.MediaRecorder) byId('recBtn').disabled=true;
 requestAnimationFrame(loop);
 </script>

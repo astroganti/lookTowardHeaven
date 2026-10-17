@@ -84,13 +84,25 @@
     .sub{ max-width:none; }
   }
 
+/* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+html.compact .lthc-dock .ctrlbar{ flex:1 1 100%; margin:0; gap:.4rem .5rem; justify-content:center; }
+html.compact .lthc-dock .ctrlbar button{ padding:.45rem .7rem; }
+html.compact .lthc-dock .grow{ flex:1 1 100%; }
+html.compact .lthc-dock input[type=range]{ display:block; }
+html.compact .lthc-more .ctrlbar{ margin:0; justify-content:center; }
+html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; align-items:center; }
+html.compact .lthc-more .grow{ flex:1 1 100%; }
+html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:none !important; }
+
 /* transport buttons keep media-player order in both languages — back · play · forward,
    left to right; each label keeps its own text direction */
 .tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
 .tx-ltr > *{unicode-bidi:plaintext;}
+.ctrl-more{ display:contents; }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <div class="wrap">
   <header>
     <div>
@@ -103,8 +115,8 @@
     </div>
   </header>
 
-  <div class="cw"><canvas id="stage" width="1080" height="620"></canvas></div>
-  <div class="ctrlbar">
+  <div class="cw" data-c="stage"><canvas id="stage" width="1080" height="620"></canvas></div>
+  <div class="ctrlbar" data-c="dock">
     <span class="tx-ltr">
       <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
       <button id="playBtn" onclick="togglePlay()">⏸</button>
@@ -114,6 +126,7 @@
     <div class="grow">
       <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(+this.value)">
     </div>
+    <div class="ctrl-more" data-c="more">
     <div class="grow" style="flex:0 1 200px;">
       <label id="spdLbl">מהירות</label>
       <input type="range" id="speedSlider" min="0.4" max="3" step="0.1" value="1" oninput="speed=+this.value">
@@ -121,6 +134,7 @@
     <button id="fsBtn" class="ghostbtn" onclick="goFullscreen()">⛶</button>
     <button id="reelBtn" class="ghostbtn" onclick="enterReel()">🎬 9:16</button>
     <button id="recBtn" class="recbtn" onclick="toggleRec()"></button>
+    </div>
   </div>
   <div class="cap" id="stageCap"></div>
   <div class="cap" id="recNote"></div>
@@ -141,8 +155,8 @@
   </footer>
 </div>
 
-<div id="reelStage"><canvas id="reelCanvas" width="1080" height="1920"></canvas></div>
-<div id="reelBar">
+<div id="reelStage" data-c="keep"><canvas id="reelCanvas" width="1080" height="1920"></canvas></div>
+<div id="reelBar" data-c="keep">
   <button id="playBtn2" onclick="togglePlay()">⏸</button>
   <button onclick="restart()">↻</button>
   <button id="recBtn2" class="recbtn" onclick="toggleRec()"></button>
@@ -150,6 +164,7 @@
 </div>
 
 <script src="perseid-stars.js"></script>
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 /* ============ astronomy (Israel, night of Aug 12→13, 2026) ============ */
@@ -1132,8 +1147,20 @@ function applyLang(l){
 }
 
 /* ============ init ============ */
-window.addEventListener('resize',()=>{ fitCanvasDPR(cv); });
-fitCanvasDPR(cv);
+// compact mode on an upright phone: the renderer is parametric (the reel is 9:16), so the
+// stage canvas takes the stage's height (square … 9:16) and draws the portrait layout
+function fitStage(){
+  fitCanvasDPR(cv);
+  if(!document.documentElement.classList.contains('compact') || innerHeight<=innerWidth || !cv.clientWidth) return;
+  const st=cv.closest('.lthc-stage'), cs=getComputedStyle(st);
+  const room=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
+  const lw=+cv.dataset.lw, dpr=window.devicePixelRatio||1;
+  const lh=Math.round(Math.max(lw, Math.min(lw*1.78, room)));
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',fitStage);
+fitStage();
 if(!window.MediaRecorder){ byId('recBtn').disabled=true; byId('recBtn2').disabled=true; }
 applyLang('he');
 requestAnimationFrame(loop);
