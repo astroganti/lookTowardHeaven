@@ -232,6 +232,7 @@
         }
 
         .score-display {
+            direction: ltr; unicode-bidi: isolate;   /* "1 / 10" — in Hebrew it read "10 / 1" */
             font-size: 1.42rem;
             font-weight: 700;
             margin: 0.5rem 0;
@@ -353,7 +354,25 @@
         .hidden {
             display: none;
         }
+        /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+           The quiz fills the screen; the deck filter is in ⋯; score / progress / streak in one row. */
+        html.compact body { --bg:var(--bg-primary); --text:var(--text-primary); --btn-txt:#fff;
+            --sec-bg:var(--bg-secondary); --sec-bdr:var(--border-color); }
+        html.compact .lthc-stage .quiz-area { flex:1 1 auto; min-height:0; max-height:100%; overflow-y:auto; margin:0; padding:.6rem; }
+        html.compact .lthc-stage .constellation-image { max-height:30dvh; width:auto; max-width:100%; }
+        html.compact .lthc-stage .image-container { margin-bottom:.4rem; }
+        html.compact .lthc-stage .question { margin:.3rem 0; font-size:1.1rem; }
+        html.compact .lthc-stage .options { grid-template-columns:1fr 1fr; gap:.4rem; margin-bottom:.5rem; }
+        html.compact .lthc-stage .option-btn { padding:.55rem .4rem; font-size:1.05rem; min-height:44px; }
+        html.compact .lthc-stage #feedbackMessage { padding:.35rem .5rem; margin:.3rem 0; font-size:1rem; }
+        html.compact .lthc-readout .sidebar { display:flex; flex-direction:row; gap:6px; flex:1 1 100%; margin:0; }
+        html.compact .lthc-readout .info-box { flex:1 1 0; margin:0; padding:.2rem .3rem; }
+        html.compact .lthc-readout .info-box h3 { font-size:14px; margin:0; }
+        html.compact .lthc-readout .info-box .score-display { font-size:1.1rem; margin:0; }
+        html.compact .lthc-readout .info-box .score-label { display:none; }
+        html.compact .lthc-more .filters { margin:0; }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body>
     <div class="container">
@@ -361,13 +380,13 @@
         <div class="header">
             <h1 class="title" data-en="Constellation Quiz" data-he="חידון קבוצות כוכבים">Constellation Quiz</h1>
             <div class="controls">
-                <button class="btn" id="langToggle" data-en="עברית" data-he="English">עברית</button>
-                <button class="btn" id="themeToggle" data-en="☀️ Light mode" data-he="☀️ תצוגת הדפסה">☀️ Light mode</button>
+                <button class="btn" id="langToggle" data-c="sys" data-en="עברית" data-he="English">עברית</button>
+                <button class="btn" id="themeToggle" data-c="sys" data-en="☀️ Light mode" data-he="☀️ תצוגת הדפסה">☀️ Light mode</button>
             </div>
         </div>
 
         <!-- Filters -->
-        <div class="filters">
+        <div class="filters" data-c="more">
             <h3 data-en="Select Constellations" data-he="בחר קבוצות כוכבים">Select Constellations</h3>
             <div class="filter-options">
                 <button class="filter-btn active" data-filter="all" data-en="All (89)" data-he="הכל (89)">All (89)</button>
@@ -385,7 +404,7 @@
         <!-- Main Content -->
         <div class="main-content">
             <!-- Quiz Area -->
-            <div class="quiz-area" id="quizArea">
+            <div class="quiz-area" id="quizArea" data-c="stage" data-c-panel>
                 <!-- Start Screen -->
                 <div id="startScreen" class="start-screen">
                     <h2 data-en="Ready to Test Your Knowledge?" data-he="מוכנים לבחון את הידע שלכם?">Ready to Test Your Knowledge?</h2>
@@ -414,7 +433,7 @@
             </div>
 
             <!-- Sidebar -->
-            <div class="sidebar">
+            <div class="sidebar" data-c="readout">
                 <!-- Score Box -->
                 <div class="info-box">
                     <h3 data-en="Score" data-he="ניקוד">Score</h3>
@@ -451,6 +470,7 @@
         </p>
     </div>
 
+    <script src="../../shared/compact.js?v=7"></script>
     <script>
         // Constellation Data (embedded to avoid CORS issues with file:// protocol)
         // Hebrew names must stay in sync with ../constellations-heb.csv (the project's
