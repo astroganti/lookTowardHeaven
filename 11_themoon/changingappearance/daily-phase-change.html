@@ -87,7 +87,22 @@ footer a{color:var(--accent)}
    left to right; each label keeps its own text direction */
 .tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
 .tx-ltr > *{unicode-bidi:plaintext;}
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   Tabs: night to night / why uneven / the exact half / the exact full. */
+.c-read{ display:none; }
+html.compact .lthc-readout .c-read{ display:block; flex:1 1 100%; font-size:15px; line-height:1.35; text-align:center; height:2.7em; overflow:hidden; }
+html.compact .c-read b{ color:var(--accent); }
+html.compact .lthc-readout .verdict{ flex:1 1 100%; margin:0; font-size:15px; line-height:1.35; padding:.25rem .5rem; height:4.2em; overflow-y:auto; }
+html.compact .lthc-readout .qline{ margin:0; font-size:1rem; flex:1 1 100%; }
+html.compact .lthc-dock .ctl{ flex:1 1 100%; margin:0; gap:.4rem .6rem; justify-content:center; }
+html.compact .lthc-dock .ctl.sl{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 .6rem; }
+html.compact .lthc-dock .ctl.sl input[type=range]{ grid-column:1/-1; order:3; width:100%; max-width:none; display:block; }
+html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
+@media (orientation:landscape) and (max-height:500px){ html.compact .lthc-readout .verdict{ height:2.8em; }
+  html.compact .lthc-readout .c-read{ height:1.35em; }
+  html.compact .lthc-dock .ctl button{ padding:.3rem .55rem; min-height:40px; } html.compact .lthc-dock{ gap:4px 8px; } }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -102,13 +117,13 @@ footer a{color:var(--accent)}
   </div>
 
   <!-- ═══════════ ① How much changed since yesterday ═══════════ -->
-  <section class="card" id="s1">
+  <section class="card" id="s1" data-c-tab="night" data-label-he="ליל אחר ליל" data-label-en="Night to night">
     <h2 id="s1h"></h2>
     <p class="intro" id="s1intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw"><canvas id="cvMoon" class="interactive-canvas" width="620" height="620"></canvas></div>
-        <div class="ctl">
+        <div class="cw" data-c="stage"><canvas id="cvMoon" class="interactive-canvas" width="620" height="620"></canvas></div>
+        <div class="ctl" data-c="dock">
           <span class="tx-ltr">
             <button id="prevBtn"></button>
             <button id="playBtn" onclick="togglePlay()"></button>
@@ -116,7 +131,7 @@ footer a{color:var(--accent)}
           </span>
           <button id="ghostBtn" class="on" onclick="toggleGhost()"></button>
         </div>
-        <div class="ctl">
+        <div class="ctl sl" data-c="dock">
           <label id="lblDay"></label>
           <input type="range" id="daySl" min="0" max="29.53" step="0.01" value="5">
           <span class="val" id="dayVal"></span>
@@ -132,7 +147,8 @@ footer a{color:var(--accent)}
           <div class="gauge"><div id="gaugeFill"></div></div>
           <div class="glbl"><span>0</span><span>‎10.6%</span></div>
         </div>
-        <div class="verdict" id="vTxt"></div>
+        <div class="c-read" id="cRead1" data-c="readout"></div>
+        <div class="verdict" id="vTxt" data-c="readout"></div>
         <p class="note" id="s1note"></p>
       </div>
     </div>
@@ -140,10 +156,10 @@ footer a{color:var(--accent)}
   </section>
 
   <!-- ═══════════ ② Why the rate is uneven ═══════════ -->
-  <section class="card" id="s2">
+  <section class="card" id="s2" data-c-tab="why" data-label-he="למה לא אחיד" data-label-en="Why uneven">
     <h2 id="s2h"></h2>
     <p class="intro" id="s2intro"></p>
-    <div class="cw"><canvas id="cvWhy" width="960" height="470"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvWhy" width="960" height="470"></canvas></div>
     <div class="explain">
       <div class="card2"><h3 id="w1h"></h3><div id="w1t"></div></div>
       <div class="card2"><h3 id="w2h"></h3><div id="w2t"></div></div>
@@ -151,22 +167,22 @@ footer a{color:var(--accent)}
   </section>
 
   <!-- ═══════════ ③ Finding the exact half ═══════════ -->
-  <section class="card" id="s3">
+  <section class="card" id="s3" data-c-tab="half" data-label-he="חצי מדויק" data-label-en="Exact half">
     <h2 id="s3h"></h2>
     <p class="intro" id="s3intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw"><canvas id="cvJudge" class="interactive-canvas" width="620" height="620"></canvas></div>
-        <div class="ctl">
+        <div class="cw" data-c="stage"><canvas id="cvJudge" class="interactive-canvas" width="620" height="620"></canvas></div>
+        <div class="ctl sl" data-c="dock">
           <label id="lblK"></label>
           <input type="range" id="kSl" min="30" max="70" step="0.2" value="57">
           <span class="val" id="kVal"></span>
         </div>
-        <div class="ctl">
+        <div class="ctl" data-c="dock">
           <button id="modeBtn" onclick="toggleJudgeMode()"></button>
           <button id="guideBtn" onclick="toggleGuide()"></button>
         </div>
-        <div class="verdict" id="jTxt"></div>
+        <div class="verdict" id="jTxt" data-c="readout"></div>
       </div>
       <div class="sidecol">
         <div class="qline" id="trioQ"></div>
@@ -184,12 +200,12 @@ footer a{color:var(--accent)}
   </section>
 
   <!-- ═══════════ ④ Finding the exact full ═══════════ -->
-  <section class="card" id="s4">
+  <section class="card" id="s4" data-c-tab="full" data-label-he="מלא מדויק" data-label-en="Exact full">
     <h2 id="s4h"></h2>
     <p class="intro" id="s4intro"></p>
-    <div class="qline" id="fullQ"></div>
-    <div class="cw"><canvas id="cvFull" class="interactive-canvas" width="960" height="360"></canvas></div>
-    <div class="ctl">
+    <div class="qline" id="fullQ" data-c="readout"></div>
+    <div class="cw" data-c="stage"><canvas id="cvFull" class="interactive-canvas" width="960" height="360"></canvas></div>
+    <div class="ctl" data-c="dock">
       <button id="fullBtn" onclick="revealFull()"></button>
       <span class="val" id="fullTxt"></span>
     </div>
@@ -207,6 +223,7 @@ footer a{color:var(--accent)}
 </div>
 
 <script src="moon-img.js"></script>
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -740,6 +757,7 @@ function updateSide(){
     v = tt.vFast.replace('{R}', R);
   } else v = tt.vMid.replace('{R}', R);
   byId('vTxt').innerHTML = v;
+  byId('cRead1').innerHTML = `${tt.phases[phaseIdx(day)]} · <b><bdi>${kNow.toFixed(1)}%</bdi></b> · ${tt.rdDelta} <b><bdi>${fmtPts(dk)}</bdi></b>`;
   byId('dayVal').textContent = '‎' + day.toFixed(1);
   byId('daySl').value = day;
 }
@@ -1120,6 +1138,15 @@ function refit(){
   refitTall(byId('cvStrip'), 560, 0.62);
   refitTall(byId('cvWhy'), 620, 1.9);
   refitTall(byId('cvFull'), 560, 2.2);
+  // compact: the full-moon trio has a tab to itself — fill the stage (the trio layout follows the aspect)
+  const cf = byId('cvFull'), st = cf.closest('.lthc-stage');
+  if(document.documentElement.classList.contains('compact') && st && cf.clientWidth){
+    fitCanvasDPR(cf);
+    const cs = getComputedStyle(st), lw = +cf.dataset.lw, dpr = window.devicePixelRatio || 1;
+    const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+    const lh = Math.round(Math.max(lw*0.4, Math.min(lw*2.2, room)));
+    cf.dataset.lh = lh; cf.height = lh*dpr; cf.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
   drawMoon(); drawStrip(); drawWhy(); drawJudge(); drawTrio(); drawFull();
 }
 window.addEventListener('resize', refit);

@@ -105,7 +105,29 @@
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
     color:var(--note); font-size:1.02rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+     Tabs: the orbit / the month / rivers. Day slider, phases and play are shared. */
+  html.compact .lthc-dock .ctrls{ display:flex; flex-direction:column; gap:4px; flex:1 1 100%; min-width:0; }
+  html.compact .lthc-dock .ctrl{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
+  html.compact .lthc-dock .ctrl label{ margin:0; font-size:1rem; white-space:nowrap; }
+  html.compact .lthc-dock #playLbl, html.compact .lthc-dock #playCap{ display:none; }
+  html.compact .lthc-dock .ctrl input[type=range]{ flex:1 1 100%; display:block; }
+  html.compact .lthc-dock .presets{ margin:0; flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; }
+  html.compact .lthc-dock .presets button{ flex:0 0 auto; white-space:nowrap; min-height:40px; }
+  html.compact .lthc-dock .presets #playBtn{ min-height:44px; }
+  html.compact .lthc-dock .chips{ flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; margin:0; scrollbar-width:none; }
+  html.compact .lthc-dock .chips .chip{ flex:0 0 auto; white-space:nowrap; }
+  html.compact .lthc-readout .verdict{ font-size:1.05rem; margin:0; }
+  html.compact .lthc-readout .ro{ font-size:1rem; margin:0; }
+  html.compact canvas#curveCv{ height:300px; }
+  html.compact canvas#thamesCv{ height:170px; }
+  @media (orientation:landscape) and (max-height:500px){ html.compact canvas#curveCv{ height:280px; }
+    html.compact .lthc-dock #phasePresets{ display:none; } }
+  /* short phones: the Thames profile would squeeze the river scene to a stamp — ℹ️ has it */
+  @media (max-height:700px){ html.compact .lthc-stage #thamesCv{ display:none; } }
 </style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -121,7 +143,7 @@
   </header>
 
   <div class="panel">
-    <div class="ctrls">
+    <div class="ctrls" data-c="dock">
       <div class="ctrl">
         <label id="dayLbl">יום במחזור: <span class="val" id="dayVal"></span></label>
         <input type="range" id="daySlider" min="0" max="29.5" step="0.02" value="0" oninput="onDay(this.value)">
@@ -140,15 +162,15 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="orrCv" class="interactive-canvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="orbit" data-label-he="הירח והגאות" data-label-en="Moon &amp; tide"><canvas id="orrCv" class="interactive-canvas" width="680" height="680"></canvas></div>
       <div class="cap" id="orrCap"></div>
     </div>
     <div class="sidecol">
       <div class="panel">
-        <div class="verdict" id="roTide"></div>
+        <div class="verdict" id="roTide" data-c="readout"></div>
         <div class="ro"><span class="phaseBig" id="roPhaseIcon"></span> <b id="roPhaseName"></b></div>
         <div class="ro" id="roDay"></div>
-        <div class="ro" id="roLevel"></div>
+        <div class="ro" id="roLevel" data-c="readout"></div>
         <div class="ro" id="roNext"></div>
       </div>
       <div class="panel">
@@ -158,12 +180,13 @@
     </div>
   </div>
 
-  <div class="cw"><canvas id="curveCv" class="interactive-canvas" width="1100" height="250"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="month" data-label-he="החודש" data-label-en="The month"><canvas data-c-strip id="curveCv" class="interactive-canvas" width="1100" height="250"></canvas></div>
   <div class="cap" id="curveCap"></div>
 
+    <div class="riv-sec" data-c-tab="rivers" data-label-he="נהרות" data-label-en="Rivers">
   <h2 class="secH" id="rivH"></h2>
   <div class="simnote" id="simNote"></div>
-  <div class="chips" id="rivChips"></div>
+  <div class="chips" id="rivChips" data-c="dock"></div>
   <div class="panel">
     <div class="ctrl">
       <label id="dayLbl2">יום במחזור: <span class="val" id="dayVal2"></span></label>
@@ -176,7 +199,7 @@
   </div>
   <div class="grid2">
     <div class="skycol">
-      <div class="cw"><canvas id="sceneCv" width="620" height="400"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="sceneCv" width="620" height="400"></canvas></div>
       <div class="cap" id="sceneCap"></div>
     </div>
     <div class="sidecol">
@@ -189,9 +212,10 @@
   </div>
 
   <div id="thamesWrap">
-    <div class="cw"><canvas id="thamesCv" width="1100" height="290"></canvas></div>
+    <div class="cw" data-c="stage"><canvas data-c-strip id="thamesCv" width="1100" height="290"></canvas></div>
     <div class="cap" id="thamesCap"></div>
   </div>
+  </div><!-- /riv-sec -->
 
   <div class="panel">
     <h2 class="secH" id="barsH" style="margin-top:0"></h2>
@@ -217,6 +241,7 @@
   </footer>
 </div>
 
+<script src="../../shared/compact.js?v=7"></script>
 <script>
 /* ===================== model ===================== */
 const D2R=Math.PI/180, R2D=180/Math.PI;
@@ -596,7 +621,8 @@ function drawCurve(){
   const cv=byId('curveCv'), c=cv.getContext('2d');
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
   const rv=RIVERS[river], {Am,As}=rAmp(rv), A=Am+As;
-  const mL=52, mR=14, mT=26, mB=30;
+  // narrow canvas: the river title gets its own line above the phase icons (they overlapped)
+  const mL=52, mR=14, mT=W<700?46:26, mB=30;
   const x0=mL, x1=W-mR, y0=mT, y1=H-mB, ym=(y0+y1)/2;
   const txf=tt=>x0+tt/SYN*(x1-x0);
   const yf=h=>ym-(h/A)*(y1-y0)/2*0.92;
