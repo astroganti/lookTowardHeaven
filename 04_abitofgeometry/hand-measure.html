@@ -152,7 +152,38 @@
       font-size:1.05rem; color:var(--note);
     }
     footer a { color:var(--accent2); }
+
+    /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+       Tabs: measure the sky / why it works (the geometry figure). */
+    .gest-list { display:contents; }
+    html.compact .lthc-dock .scene-row, html.compact .lthc-dock .gest-list {
+      display:flex; flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; gap:6px; min-width:0;
+      scrollbar-width:none; margin:0; }
+    html.compact .lthc-dock .scene-btn, html.compact .lthc-dock .gest-btn {
+      flex:0 0 auto; width:auto; margin:0; white-space:nowrap; padding:6px 12px; }
+    html.compact .lthc-dock .canv-ctrl { flex:1 1 100%; background:none; border:0; padding:0;
+      justify-content:center; gap:6px 10px; flex-wrap:nowrap; min-width:0; }
+    html.compact .lthc-dock .canv-ctrl .hint { display:none; }
+    html.compact .lthc-dock .small-btn { padding:5px 8px; white-space:nowrap; }
+    html.compact .lthc-dock #rotWrap { min-width:0; flex:1 1 80px; }
+    html.compact .lthc-dock #rotSlider { width:100% !important; flex:1 1 auto; min-width:40px; display:block; }
+    html.compact .lthc-dock #rotVal { min-width:2.6em !important; }
+    html.compact .lthc-readout .caption { margin:0; padding:2px 4px; background:none; border:0; flex:1 1 100%;
+      font-size:15px; line-height:1.35; height:6.75em; overflow:hidden; }
+    html.compact .lthc-readout #altReadout { display:block; }
+    @media (orientation:landscape) and (max-height:500px){
+      html.compact .lthc-readout .caption { height:4.05em; overflow-y:auto; }
+      html.compact .lthc-dock .canv-ctrl { gap:4px 6px; }
+      html.compact .lthc-dock .small-btn { padding:5px 7px; }
+      html.compact .lthc-dock #rotWrap { flex:1 1 56px; gap:3px; }
+      html.compact .lthc-dock #rotVal { display:none; }
+    }
+    html.compact .lthc-readout .angle-big { font-size:1.6rem; margin:0; }
+    html.compact .lthc-dock .preset-row { margin:0; flex:1 1 100%; justify-content:center; }
+    html.compact .lthc-dock .slider-row { margin:0; flex:1 1 100%; }
+    html.compact .lthc-dock .slider-row input[type=range] { display:block; }
   </style>
+  <link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -165,16 +196,16 @@
   </div>
 </header>
 
-<div id="mainWrap">
+<div id="mainWrap" data-c-tab="sky" data-label-he="מדידה בשמיים" data-label-en="Measure the sky">
   <div id="skyCol">
-    <div class="scene-row" id="sceneRow">
+    <div class="scene-row" id="sceneRow" data-c="dock">
       <button class="scene-btn" data-scene="dipper" onclick="setScene('dipper')"></button>
       <button class="scene-btn" data-scene="orion"  onclick="setScene('orion')"></button>
       <button class="scene-btn" data-scene="moon"   onclick="setScene('moon')"></button>
       <button class="scene-btn" data-scene="alt"    onclick="setScene('alt')"></button>
     </div>
-    <div class="cw"><canvas id="sky" width="760" height="560"></canvas></div>
-    <div class="canv-ctrl">
+    <div class="cw" data-c="stage"><canvas id="sky" width="760" height="560"></canvas></div>
+    <div class="canv-ctrl" data-c="dock">
       <button class="small-btn" id="stampBtn" onclick="addStamp()"></button>
       <button class="small-btn secondary" id="clearBtn" onclick="clearStamps()"></button>
       <label class="auto-wrap" id="rotWrap">
@@ -188,17 +219,19 @@
       </label>
       <span class="hint" id="dragHint"></span>
     </div>
-    <div class="caption"><span id="caption"></span> <span id="altReadout"></span></div>
+    <div class="caption" data-c="readout"><span id="caption"></span> <span id="altReadout"></span></div>
   </div>
 
   <div id="ctrlCol">
     <div class="card">
       <h3 id="gestTitle"></h3>
+      <div class="gest-list" data-c="dock">
       <button class="gest-btn" data-g="pinky"  onclick="setGesture('pinky')"></button>
       <button class="gest-btn" data-g="three"  onclick="setGesture('three')"></button>
       <button class="gest-btn" data-g="fist"   onclick="setGesture('fist')"></button>
       <button class="gest-btn" data-g="spread" onclick="setGesture('spread')"></button>
       <button class="gest-btn" data-g="span"   onclick="setGesture('span')"></button>
+      </div>
       <div class="gest-note" id="gestNote"></div>
     </div>
     <div class="card">
@@ -209,27 +242,27 @@
 </div>
 
 <section>
-  <div class="card">
+  <div class="card" data-c-tab="geo" data-label-he="למה זה עובד" data-label-en="Why it works">
     <h2 id="geoTitle"></h2>
     <p id="geoIntro" style="font-size:1.12rem; color:var(--note); margin-top:0"></p>
     <div class="geo-grid">
       <div class="geo-canvas-wrap">
-        <div class="cw" style="border-radius:12px"><canvas id="geo" width="760" height="320"></canvas></div>
+        <div class="cw" style="border-radius:12px" data-c="stage"><canvas id="geo" width="760" height="320"></canvas></div>
       </div>
       <div class="geo-ctrl">
-        <div class="preset-row">
+        <div class="preset-row" data-c="dock">
           <button class="small-btn secondary" id="presetChild" onclick="setBody(43,7.5)"></button>
           <button class="small-btn secondary" id="presetAdult" onclick="setBody(57,10)"></button>
         </div>
-        <div class="slider-row">
+        <div class="slider-row" data-c="dock">
           <label><span id="armLbl"></span><b><span id="armVal"></span></b></label>
           <input type="range" id="armSlider" min="40" max="80" step="1" value="57" oninput="onGeoInput()">
         </div>
-        <div class="slider-row">
+        <div class="slider-row" data-c="dock">
           <label><span id="handLbl"></span><b><span id="handVal"></span></b></label>
           <input type="range" id="handSlider" min="6" max="13" step="0.5" value="10" oninput="onGeoInput()">
         </div>
-        <div class="angle-big" id="angleBig"></div>
+        <div class="angle-big" id="angleBig" data-c="readout"></div>
         <div class="angle-sub" id="angleSub"></div>
       </div>
     </div>
@@ -260,6 +293,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 const D2R = Math.PI / 180;
@@ -275,6 +309,7 @@ const T = {
     gestTitle:'בחרו מחווה (ביד מושטת)',
     gest:{ pinky:'זרת — 1°', three:'שלוש אצבעות — 5°', fist:'אגרוף — 10°',
            spread:'מניפה: מורה עד זרת — 15°', span:'יד פרושה: אגודל עד זרת — 20°' },
+    gestS:{ pinky:'זרת 1°', three:'3 אצבעות 5°', fist:'אגרוף 10°', spread:'מניפה 15°', span:'יד פרושה 20°' },
     gestNote:{
       pinky:'הזרת מכסה שני ירחים מלאים זה לצד זה.',
       three:'בדיוק המרחק בין שני "המצביעים" בדובה הגדולה.',
@@ -283,6 +318,7 @@ const T = {
       span:'כמעט המרחק מבטלגז עד ריגל באוריון.' },
     stamp:'📌 הטבעת עותק', clearStamps:'🧹 ניקוי', gridLbl:'קווי גובה',
     rotLbl:'🔄 סיבוב',
+    stampS:'📌 הטבעה', clearStampsS:'🧹 נקה', rotLblS:'🔄',
     dragHint:'גררו את היד; סובבו אותה כדי ליישר לפי שני כוכבים. "הטבעת עותק" משאירה עותק מקווקו במקום — שימושי לערימת אגרופים מהאופק כלפי מעלה.',
     caption:{
       dipper:'הדובה הגדולה: אורכה המלא כ־25° — יד פרושה ועוד אגרוף קטן. המרחק בין שני "המצביעים" שבקצה הקערה — 5.4°: שלוש אצבעות.',
@@ -325,6 +361,7 @@ const T = {
     gestTitle:'Pick a gesture (at arm’s length)',
     gest:{ pinky:'Pinky — 1°', three:'Three fingers — 5°', fist:'Fist — 10°',
            spread:'Index to pinky — 15°', span:'Full hand span: thumb to pinky — 20°' },
+    gestS:{ pinky:'Pinky 1°', three:'3 fingers 5°', fist:'Fist 10°', spread:'Index–pinky 15°', span:'Hand span 20°' },
     gestNote:{
       pinky:'A pinky covers two full Moons side by side.',
       three:'Exactly the gap between the Big Dipper’s Pointer stars.',
@@ -333,6 +370,7 @@ const T = {
       span:'Nearly the distance from Betelgeuse to Rigel in Orion.' },
     stamp:'📌 Stamp a copy', clearStamps:'🧹 Clear', gridLbl:'Altitude lines',
     rotLbl:'🔄 Rotate',
+    stampS:'📌 Stamp', clearStampsS:'🧹 Clear', rotLblS:'🔄',
     dragHint:'Drag the hand; rotate it to line up with two stars. “Stamp a copy” leaves a dashed copy in place — handy for stacking fists up from the horizon.',
     caption:{
       dipper:'The Big Dipper: its full length is about 25° — a hand span plus a small fist. The gap between the two Pointer stars at the bowl’s edge is 5.4°: three fingers.',
@@ -553,7 +591,16 @@ function refitGeoTall() {
   gcv.height = lh * dpr;
   gcv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function fitAll() { fitCanvasDPR(cv); fitCanvasDPR(gcv); refitGeoTall(); }
+function refitSkyTall() {
+  if (!document.documentElement.classList.contains('compact') || innerHeight <= innerWidth || !cv.clientWidth) return;
+  const st = cv.closest('.lthc-stage'), cs = getComputedStyle(st);
+  const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+  const lw = +cv.dataset.lw, dpr = window.devicePixelRatio || 1;
+  const lh = Math.round(Math.max(lw * 560 / 760, Math.min(lw * 1.25, room)));
+  cv.dataset.lh = lh; cv.height = lh * dpr;
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fitAll() { fitCanvasDPR(cv); fitCanvasDPR(gcv); refitGeoTall(); refitSkyTall(); }
 fitAll();
 window.addEventListener('resize', () => {
   fitAll();
@@ -882,8 +929,9 @@ function resetHand() {
     const Wpx = gestPx(gesture, L);
     hand.x = L.W * 0.5; hand.y = L.horizonY - Wpx/2;
   } else {
+    // y relative to the centre in design proportions — the phone's taller frame only adds sky
     const p = SCENES[scene].defPos;
-    hand.x = L.W * p[0]; hand.y = L.H * p[1];
+    hand.x = L.W * p[0]; hand.y = L.H / 2 + (p[1] - 0.5) * L.W * 560 / 760;
   }
 }
 function setScene(s) {
@@ -1010,11 +1058,13 @@ function refreshButtons() {
     const key = b.dataset.scene;
     b.textContent = { dipper:t.sceneDipper, orion:t.sceneOrion, moon:t.sceneMoon, alt:t.sceneAlt }[key];
     b.classList.toggle('active', key === scene);
+    if (key === scene && b.closest('.lthc-dock')) b.scrollIntoView({ block:'nearest', inline:'nearest' });
   });
   document.querySelectorAll('.gest-btn').forEach(b => {
     const key = b.dataset.g;
-    b.textContent = t.gest[key];
+    b.textContent = (document.documentElement.classList.contains('compact') ? t.gestS : t.gest)[key];
     b.classList.toggle('active', key === gesture);
+    if (key === gesture && b.closest('.lthc-dock')) b.scrollIntoView({ block:'nearest', inline:'nearest' });
   });
   document.getElementById('gestNote').textContent = t.gestNote[gesture];
   document.getElementById('caption').textContent = t.caption[scene];
@@ -1031,10 +1081,11 @@ function applyLang(lang) {
   document.getElementById('langBtn').textContent  = t.langBtn;
   document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
   document.getElementById('gestTitle').textContent = t.gestTitle;
-  document.getElementById('stampBtn').textContent  = t.stamp;
-  document.getElementById('clearBtn').textContent  = t.clearStamps;
+  const cS = k => document.documentElement.classList.contains('compact') && t[k + 'S'] !== undefined ? t[k + 'S'] : t[k];
+  document.getElementById('stampBtn').textContent  = cS('stamp');
+  document.getElementById('clearBtn').textContent  = cS('clearStamps');
   document.getElementById('gridLbl').textContent   = t.gridLbl;
-  document.getElementById('rotLbl').textContent    = t.rotLbl;
+  document.getElementById('rotLbl').textContent    = cS('rotLbl');
   document.getElementById('dragHint').textContent  = t.dragHint;
   document.getElementById('howTitle').textContent  = t.howTitle;
   document.getElementById('howBody').innerHTML     = t.howBody;

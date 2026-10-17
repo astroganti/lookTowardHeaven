@@ -83,14 +83,22 @@
   #reelBar.dim{ opacity:0; pointer-events:none; }
   #reelBar button{ font-size:16px; padding:.4rem .7rem; }
   #recDot{ color:#ff5a5a; font-weight:700; font-size:15px; white-space:nowrap; }
+  /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+  html.compact .lthc-dock .ctrlrow{ flex:1 1 100%; margin:0; gap:.4rem .5rem; justify-content:center; }
+  html.compact .lthc-dock .ctrlrow button{ padding:.45rem .7rem; }
+  html.compact .lthc-dock .grow{ flex:1 1 100%; }
+  html.compact .lthc-dock input[type=range]{ display:block; }
+  html.compact .lthc-more .ctrlrow{ margin:0; justify-content:center; }
+  html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:none !important; }
 
 /* transport buttons keep media-player order in both languages — back · play · forward,
    left to right; each label keeps its own text direction */
 .tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
 .tx-ltr > *{unicode-bidi:plaintext;}
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
-<body class="dark">
+<body class="dark" data-c-landscape>
 <div class="wrap">
   <header>
     <div>
@@ -103,10 +111,10 @@
     </div>
   </header>
 
-  <div class="cw"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
 
   <div class="panel">
-    <div class="ctrlrow">
+    <div class="ctrlrow" data-c="dock">
       <span class="tx-ltr">
         <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
         <button id="playBtn" onclick="togglePlay()"></button>
@@ -117,7 +125,7 @@
         <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
       </div>
     </div>
-    <div class="ctrlrow">
+    <div class="ctrlrow" data-c="more">
       <span class="lbl" id="speedLbl"></span>
       <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)">
       <button id="reelBtn" onclick="enterReel()"></button>
@@ -140,10 +148,10 @@
 </div>
 
 <!-- Reel (vertical 9:16) stage -->
-<div id="reelStage">
+<div id="reelStage" data-c="keep">
   <canvas id="reelCanvas" width="1080" height="1920"></canvas>
 </div>
-<div id="reelBar" class="hidden">
+<div id="reelBar" class="hidden" data-c="keep">
   <button id="rPlay" onclick="togglePlay()"></button>
   <button id="rRestart" class="ghostbtn" onclick="restart()"></button>
   <button id="rRecord" onclick="toggleRecord()"></button>
@@ -153,6 +161,7 @@
 
 <!-- Public-domain NASA/Hubble imagery embedded as data URIs (see img/CREDITS.md) -->
 <script src="images.js"></script>
+<script src="../shared/compact.js?v=7"></script>
 <script>
 /* ============================================================
    הבט נא השמיימה — Behold the Heavens
@@ -1003,10 +1012,25 @@ function fitCanvasDPR(canvas){
   canvas.style.maxWidth='min(100%, '+aw+'px)';
   canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
 }
+// compact mode on an upright phone: the scenes are parametric (the reel draws them at 9:16),
+// so the stage canvas takes a tall frame instead of a thin 16:9 strip
+function fitStage(){
+  const sc=byId('stageCanvas');
+  fitCanvasDPR(sc);
+  if(document.documentElement.classList.contains('compact') && innerHeight>innerWidth && sc.clientWidth){
+    // fill the stage's height (between square and 9:16)
+    const st=sc.closest('.lthc-stage'), cs=st&&getComputedStyle(st);
+    const room=st? st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4 : 0;
+    const lw=+sc.dataset.lw, dpr=window.devicePixelRatio||1;
+    const lh=Math.round(Math.max(lw, Math.min(lw*1.78, room||lw*1.5)));
+    sc.dataset.lh=lh; sc.height=lh*dpr;
+    sc.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+}
 function initEvents(){
   const sc=byId('stageCanvas');
   sc.addEventListener('click', ()=>togglePlay());
-  window.addEventListener('resize', ()=>{ fitCanvasDPR(sc); });
+  window.addEventListener('resize', fitStage);
   window.addEventListener('keydown', e=>{
     if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
     else if(e.key==='r'||e.key==='R'){ restart(); }
@@ -1018,7 +1042,7 @@ function initEvents(){
   reelStage.addEventListener('click', ()=>{ if(byId('reelBar').classList.contains('dim')) showBar(); });
 }
 window.addEventListener('load', ()=>{
-  fitCanvasDPR(byId('stageCanvas'));
+  fitStage();
   initEvents();
   applyLang('he');
   updatePlay(); syncScrub();

@@ -357,7 +357,34 @@
 /* back · forward stay left → right in both languages (media-player order) */
 .nav-group{direction:ltr;}
 .nav-group > *{unicode-bidi:plaintext;}
+
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   Tabs: the orbits / the sky graph (stacked, the graph was too small to read);
+   dock = back · pause · forward (one-sun moments), nightfall, now. */
+html.compact .lthc-readout .canv-ctrl{ background:none; padding:0; justify-content:center; gap:4px 14px; flex:1 1 100%; }
+html.compact .lthc-readout .info-strip{ background:none; border:0; padding:0; gap:2px 12px; flex:1 1 100%;
+  font-size:1rem; height:2.6em; align-content:center; overflow:hidden; }
+html.compact .info-strip #searchStatus{ display:none; }
+html.compact .info-strip:has(#searchStatus[style*="inline"]) #nightfallLbl{ display:none; }
+html.compact .info-strip:has(#searchStatus[style*="inline"]) #searchStatus{ display:inline !important; margin:0; }
+html.compact .lthc-dock{ direction:ltr; }
+html.compact .lthc-dock > *{ unicode-bidi:plaintext; }
+html.compact .lthc-dock .nav-bar, html.compact .lthc-dock .nav-group{ display:contents; }
+html.compact .lthc-dock .nav-label{ display:none; }
+html.compact .lthc-dock{ gap:6px; }
+html.compact .lthc-dock .nav-btn, html.compact .lthc-dock #pauseBtn{ padding:6px 10px; font-size:18px; unicode-bidi:plaintext; }
+html.compact #prevOneSunBtn{ order:1; } html.compact #pauseBtn{ order:2; min-width:52px; }
+html.compact #nextOneSunBtn{ order:3; } html.compact #jumpNightfallBtn{ order:4; } html.compact #resetNowBtn{ order:5; }
+html.compact .lthc-more .canv-ctrl{ background:none; justify-content:center; }
+@media (orientation:landscape) and (max-height:500px){
+  html.compact .lthc-dock .nav-btn, html.compact .lthc-dock #pauseBtn{ padding:5px 7px; font-weight:600; }
+  html.compact .lthc-dock{ gap:6px 5px; }
+  html.compact #prevOneSunBtn, html.compact #nextOneSunBtn{ max-width:96px; white-space:normal; line-height:1.15; }
+  html.compact .lthc-readout .info-strip{ height:auto; }
+}
+html.compact .lthc-more .speed-wrap, html.compact .lthc-more .speed-presets{ justify-content:center; }
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -366,14 +393,14 @@
     <p class="subtitle" id="mainSubtitle"></p>
     <div class="controls">
         <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
-        <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
-        <div class="speed-wrap">
+        <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()" data-c="dock"></button>
+        <div class="speed-wrap" data-c="more">
             <label id="speedLabel" for="speedSlider"></label>
             <input type="range" id="speedSlider" min="0" max="100" value="33"
                    oninput="updateSpeed()">
             <span id="speedDisplay"></span>
         </div>
-        <div class="speed-presets">
+        <div class="speed-presets" data-c="more">
             <button class="preset-btn" id="presetDayBtn"  onclick="setPreset(0.1)"></button>
             <button class="preset-btn" id="presetYrBtn"   onclick="setPreset(16)"></button>
             <button class="preset-btn" id="presetFastBtn" onclick="setPreset(480)"></button>
@@ -389,10 +416,10 @@
         <!-- Orrery panel -->
         <section class="panel" id="orreryPanel">
             <h2 id="orreryTitle"></h2>
-            <div class="cw">
+            <div class="cw" data-c="stage" data-c-tab="system" data-label-he="מערכת לאגאש" data-label-en="The system">
                 <canvas id="orreryCanvas" width="700" height="700"></canvas>
             </div>
-            <div class="canv-ctrl">
+            <div class="canv-ctrl" data-c="more">
                 <span class="time-lbl" id="simTimeLbl"></span>
                 <div class="zoom-btns">
                     <button class="zoom-btn active" id="z0" onclick="setZoom(0)"></button>
@@ -406,10 +433,10 @@
         <!-- Sky panel -->
         <section class="panel" id="skyPanel">
             <h2 id="skyTitle"></h2>
-            <div class="cw">
+            <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="שמי לאגאש" data-label-en="The sky">
                 <canvas id="skyCanvas" width="700" height="420"></canvas>
             </div>
-            <div class="canv-ctrl">
+            <div class="canv-ctrl" data-c="readout">
                 <span class="time-lbl" id="localTimeLbl"></span>
                 <span class="time-lbl" id="sunsAboveLbl"></span>
             </div>
@@ -419,7 +446,7 @@
     </div>
 
     <!-- Navigation bar -->
-    <div class="nav-bar">
+    <div class="nav-bar" data-c="dock">
         <div class="nav-group">
             <button class="nav-btn" id="prevOneSunBtn" onclick="jumpToOneSun(-1)"></button>
             <span class="nav-label" id="oneSunLabel"></span>
@@ -431,7 +458,7 @@
     </div>
 
     <!-- Info strip -->
-    <div class="info-strip">
+    <div class="info-strip" data-c="readout">
         <span class="info-item" id="nightfallLbl"></span>
         <span id="nightfallWarn"></span>
     </div>
@@ -459,6 +486,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../shared/compact.js?v=7"></script>
 <script>
 'use strict';
 
@@ -530,6 +558,7 @@ const T = {
     nextOneSun:    '▶ שמש אחת הבאה',
     oneSunLabel:   'ניווט — שמש אחת בשמיים',
     jumpNightfall: '🌑 קפוץ לפני חשכה',
+    pauseS: '⏸', resumeS: '▶', prevOneSunS: 'שמש אחת ◀', nextOneSunS: '▶ שמש אחת', resetNowS: '⌖ עכשיו', jumpNightfallS: '🌑 לפני חשכה',
     resetNow:  '⌖ חזרה לזמן נוכחי',
     notFound: 'לא נמצא בטווח',
     foundAt:  t => `נמצא: שנת לאגאש ${(t/480).toFixed(1)}`,
@@ -609,6 +638,7 @@ const T = {
     nextOneSun:    'Next 1-sun ▶',
     oneSunLabel:   'Navigate — one sun in sky',
     jumpNightfall: '🌑 Jump to darkness',
+    pauseS: '⏸', resumeS: '▶', prevOneSunS: '◀ 1 sun', nextOneSunS: '1 sun ▶', resetNowS: '⌖ Now', jumpNightfallS: '🌑 To darkness',
     resetNow:  '⌖ Reset to now',
     notFound: 'Not found in range',
     foundAt:  t => `Found: Lagash year ${(t/480).toFixed(1)}`,
@@ -917,6 +947,14 @@ function drawOrrery() {
   /* Stars — Onos drawn separately with larger radius */
   const lang = T[currentLang];
   const DRAW_SIZES = { ...SUN_SIZES, onos: 17 };
+  /* Name labels avoid each other: the close pairs (Trey–Patru, Sitha–Tano) used to
+     print on top of one another. Try beside the star, then above/below, then the left. */
+  const placed = [];
+  const lgX = toX(pos.lagash.x), lgY = toY(pos.lagash.y);
+  ctx.font = `15px "Segoe UI", sans-serif`;
+  placed.push({ x: lgX + 12, y: lgY - 11, w: ctx.measureText(lang.lagash).width, h: 18 });
+  const hits = b => b.x < 2 || b.x + b.w > W - 2 || b.y < 2 || b.y + b.h > H - 2 ||
+    placed.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
   for (const key of SUN_KEYS) {
     const p = pos[key];
     const px = toX(p.x), py = toY(p.y);
@@ -925,10 +963,22 @@ function drawOrrery() {
     const r = DRAW_SIZES[key];
     drawGlowStar(ctx, px, py, r, SUN_COLORS[key]);
     ctx.font = `bold 15px "Segoe UI", sans-serif`;
+    const name = lang.sunNames[key], tw = ctx.measureText(name).width;
+    let box = null;
+    for (const side of [1, -1]) {
+      for (const dy of [0, -17, 17, -34, 34]) {
+        const bx = side > 0 ? px + r * 3 + 4 : px - r * 3 - 4 - tw;
+        const b = { x: bx, y: py - 2 + dy - 9, w: tw, h: 18 };
+        if (!hits(b)) { box = b; break; }
+      }
+      if (box) break;
+    }
+    if (!box) box = { x: px + r * 3 + 4, y: py - 11, w: tw, h: 18 };
+    placed.push(box);
     ctx.fillStyle = sunTextColor(key);
-    ctx.textAlign = 'start';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(lang.sunNames[key], px + r * 3 + 4, py - 2);
+    ctx.fillText(name, box.x, box.y + 9);
   }
 
   /* Lagash planet */
@@ -1075,7 +1125,10 @@ function drawSkyChart() {
     altCache[i] = row;
   }
 
-  /* Draw altitude curves using cached values */
+  /* Draw altitude curves using cached values — clipped to the plot, or the
+     part below −20° runs over the hour axis and its caption */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(mL, mT - 2, cW, cH + 4); ctx.clip();
   for (const key of SUN_KEYS) {
     ctx.strokeStyle = SUN_COLORS[key];
     ctx.lineWidth = 2;
@@ -1088,6 +1141,7 @@ function drawSkyChart() {
     }
     ctx.stroke();
   }
+  ctx.restore();
 
   /* Current time marker */
   const xNow = hourToX(local_hour);
@@ -1286,7 +1340,7 @@ function jumpToOneSun(dir) {
   setPreset(0.1);   // slow-day speed, so resuming plays the window's end gently
   paused = true;
   lastTS = null;
-  document.getElementById('pauseBtn').textContent = T[currentLang].resume;
+  document.getElementById('pauseBtn').textContent = tx('resume');
   showStatus(T[currentLang].foundAt(t));
 }
 
@@ -1296,7 +1350,7 @@ function resetToNow() {
   setPreset(10);
   paused = false;
   lastTS = null;
-  document.getElementById('pauseBtn').textContent = T[currentLang].pause;
+  document.getElementById('pauseBtn').textContent = tx('pause');
 }
 
 /* Re-align the moon's orbital phase so it transits Dovim at sim time `t`.
@@ -1358,7 +1412,7 @@ function jumpToNightfall() {
   setPreset(2);   // 5-day approach ≈ 2.5 s, then the loop pauses at darkness
   paused = false;
   lastTS = null;
-  document.getElementById('pauseBtn').textContent = T[currentLang].pause;
+  document.getElementById('pauseBtn').textContent = tx('pause');
   showStatus(T[currentLang].foundAt(simTime));
 }
 
@@ -1395,7 +1449,7 @@ function loop(ts) {
       simTime = nightfallStopT;
       nightfallStopT = null;
       paused = true;
-      document.getElementById('pauseBtn').textContent = T[currentLang].resume;
+      document.getElementById('pauseBtn').textContent = tx('resume');
     }
   }
   lastTS = ts;
@@ -1433,11 +1487,17 @@ function toggleTheme() {
   applyLang(currentLang);
 }
 
+// compact (phone) mode uses the short xxxS strings where they exist
+function tx(k) {
+  const t = T[currentLang];
+  return document.documentElement.classList.contains('compact') && t[k + 'S'] !== undefined ? t[k + 'S'] : t[k];
+}
+
 function togglePause() {
   paused = !paused;
   if (!paused) lastTS = null;
   document.getElementById('pauseBtn').textContent =
-    paused ? T[currentLang].resume : T[currentLang].pause;
+    paused ? tx('resume') : tx('pause');
 }
 
 function toggleLang() {
@@ -1488,7 +1548,7 @@ function applyLang(lang) {
 
   const dark = isDark();
   document.getElementById('themeBtn').textContent  = dark ? t.themeLight : t.themeDark;
-  document.getElementById('pauseBtn').textContent  = paused ? t.resume : t.pause;
+  document.getElementById('pauseBtn').textContent  = paused ? tx('resume') : tx('pause');
   document.getElementById('langBtn').textContent   = t.langBtn;
   document.getElementById('speedLabel').textContent = t.speedLabel;
 
@@ -1500,11 +1560,11 @@ function applyLang(lang) {
   document.getElementById('presetYrBtn').textContent   = t.presetYr;
   document.getElementById('presetFastBtn').textContent = t.presetFast;
 
-  document.getElementById('prevOneSunBtn').textContent  = t.prevOneSun;
-  document.getElementById('nextOneSunBtn').textContent  = t.nextOneSun;
+  document.getElementById('prevOneSunBtn').textContent  = tx('prevOneSun');
+  document.getElementById('nextOneSunBtn').textContent  = tx('nextOneSun');
   document.getElementById('oneSunLabel').textContent    = t.oneSunLabel;
-  document.getElementById('jumpNightfallBtn').textContent = t.jumpNightfall;
-  document.getElementById('resetNowBtn').textContent      = t.resetNow;
+  document.getElementById('jumpNightfallBtn').textContent = tx('jumpNightfall');
+  document.getElementById('resetNowBtn').textContent      = tx('resetNow');
 
   /* Legends */
   buildLegend('orrLegend', lang, t);
@@ -1577,6 +1637,21 @@ function buildInfoTable(t) {
 /* ════════════════════════════════════════════════
    INIT
 ════════════════════════════════════════════════ */
+// compact, upright phone: the sky graph has a tab to itself — give it the stage's height
+// (between 0.6 and 1.3 of its width) instead of the 5:3 design strip
+function refitSkyTall() {
+  const cv = document.getElementById('skyCanvas');
+  if (!document.documentElement.classList.contains('compact') || innerHeight <= innerWidth || !cv.clientWidth) return;
+  const st = cv.closest('.lthc-stage'), cs = getComputedStyle(st);
+  const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+  const lw = +cv.dataset.logicalW, dpr = window.devicePixelRatio || 1;
+  const lh = Math.round(Math.max(lw * 0.6, Math.min(lw * 1.3, room)));
+  cv.dataset.logicalH = lh; cv.height = lh * dpr;
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+// compact: the transient search status joins the readout (in the dock it would change the dock's height)
+if (document.documentElement.classList.contains('compact'))
+  document.querySelector('.info-strip').appendChild(document.getElementById('searchStatus'));
 fitCanvasDPR(document.getElementById('orreryCanvas'));
 fitCanvasDPR(document.getElementById('skyCanvas'));
 alignMoonPhaseAt(LAST_NIGHTFALL);  // anchor moon-Dovim alignment to last canonical eclipse
@@ -1587,6 +1662,7 @@ requestAnimationFrame(loop);
 window.addEventListener('resize', () => {
   fitCanvasDPR(document.getElementById('orreryCanvas'));
   fitCanvasDPR(document.getElementById('skyCanvas'));
+  refitSkyTall();
   _starfield = null;   // regenerate for the new logical size (it is seeded, so it is stable)
 });
 </script>

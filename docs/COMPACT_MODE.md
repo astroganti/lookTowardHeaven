@@ -138,3 +138,14 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   the active one in compact, so the ⋯ sheet shows a single toggle (rainbow-geometry).
 - Pages whose strings are "עברית | English" pairs (fusion_and_structure) strip them to one language in
   compact inside the page's `getText` — tabs, title bar and readout have no room for both.
+- A page whose scenes are drawn parametrically (behold-the-heavens: the reel renders them at 9:16) can give its
+  stage canvas the stage's own height on an upright phone instead of the wide design strip: after `fitCanvasDPR`,
+  set `lh = clamp(stage height, lw, 1.78·lw)` when `html.compact` and `innerHeight > innerWidth`. Layouts that
+  place things by fractions of the height (a default hand position) should anchor to the centre in design
+  proportions so the extra height only adds sky (hand-measure).
+- `data-c-tab` can sit on a tagged stage block itself (nightfall's two `.cw`), which keeps the readout and the
+  ⋯ controls global instead of splitting them per tab.
+- A transient status message (`showStatus` for 5 s) inside the dock changes the dock's height: move it into the
+  readout in compact and swap it for a line of fixed height (`:has(#searchStatus[style*=inline])`).
+- A back · play · forward trio that only fits upright can still break sideways (≈290px column): let its two
+  side labels wrap inside their buttons there (`max-width` + `white-space:normal`) rather than lose the order.
