@@ -379,14 +379,14 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                         </div>
                         <div class="legend-item">
                             <div class="legend-color" style="background-color: #95E1D3;"></div>
-                            <span id="legendNeutrino">Antineutrino (ν)</span>
+                            <span id="legendNeutrino">Neutrino (ν)</span>
                         </div>
                         <div class="legend-item">
                             <div class="legend-color" style="background-color: #FFD700;"></div>
                             <span id="legendPhoton">Photon (γ)</span>
                         </div>
                     </div>
-                    <canvas id="fusionCanvas" width="400" height="400" data-c="stage"></canvas>
+                    <canvas id="fusionCanvas" width="400" height="520" data-c="stage"></canvas>
                     <div class="step-indicator" data-c="readout">
                         <span id="stepText">שלב 1 | Step 1</span>
                     </div>
@@ -398,10 +398,10 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                     </div>
                     <div class="energy-info">
                         <div class="energy-item">
-                            <strong id="tempLabel">טמפרטורה</strong>: 15 MK
+                            <strong id="tempLabel">טמפרטורה</strong>: <bdi>15 MK</bdi>
                         </div>
                         <div class="energy-item">
-                            <strong id="pressureLabel">לחץ</strong>: 250 Gbar
+                            <strong id="pressureLabel">לחץ</strong>: <bdi>250 Gbar</bdi>
                         </div>
                     </div>
                 </div>
@@ -461,14 +461,16 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 legendHe3: 'הליום-3 (³He) | Helium-3',
                 legendHe4: 'הליום-4 (⁴He) | Helium-4',
                 legendPositron: 'פוזיטרון (e⁺) | Positron',
-                legendNeutrino: 'אנטי-נוטרינו (ν) | Antineutrino',
+                legendNeutrino: 'נוטרינו (ν) | Neutrino',
                 legendPhoton: 'פוטון (γ) | Photon',
                 step1: 'שלב 1 | Step 1: פרוטון + פרוטון',
-                step1Desc: 'שני פרוטונים מתקרבים בטמפרטורה גבוהה ובלחץ עצום בליבת השמש. הם מתמזגים ויוצרים דויטרון (גרעין הידרוגן כבד), פוזיטרון, ונוטרינו.',
+                step1Desc: 'שני פרוטונים מתקרבים זה לזה בטמפרטורה ובלחץ העצומים של ליבת השמש ומתמזגים. אחד מהם הופך לנייטרון, וכך נוצר דויטרון (גרעין של מימן כבד). בתהליך נפלטים פוזיטרון ונוטרינו. הפוזיטרון פוגש מיד אלקטרון, ושניהם הופכים לקרינת גמא. האנרגיה בשלב זה, כולל השמדת הפוזיטרון: כ-\u20661.44 MeV\u2069. בכל שרשרת שלב זה קורה פעמיים.',
                 step2: 'שלב 2 | Step 2: דויטרון + פרוטון',
-                step2Desc: 'הדויטרון שנוצר בשלב הראשון מתמזג עם פרוטון נוסף, יוצר גרעין הליום-3 ופוטון. הפוטון יישא אנרגיה שתעבור דרך שכבות השמש.',
+                step2Desc: 'הדויטרון שנוצר בשלב 1 מתמזג עם פרוטון נוסף ויוצר גרעין הליום-3, ונפלט פוטון גמא. האנרגיה: כ-\u20665.49 MeV\u2069. האנרגיה הזאת תעשה את דרכה החוצה דרך שכבות השמש. גם שלב זה קורה פעמיים בכל שרשרת.',
                 step3: 'שלב 3 | Step 3: שני הליום-3',
-                step3Desc: 'שני גרעיני הליום-3 מתמזגים ויוצרים הליום-4 (גרעין יציב) ושני פרוטונים. זה משחרר כ-12.9 MeV — שלב זה הוא החלק האחרון בשרשרת שהאנרגיה הכוללת שלה (כולל שלבים 1-2, שמתרחשים פעמיים) מגיעה ל-26.7 MeV!',
+                step3Desc: 'שני גרעיני הליום-3 (אחד מכל ענף) מתמזגים ויוצרים גרעין הליום-4 יציב, ושני פרוטונים משתחררים וחוזרים למשחק. האנרגיה: כ-\u206612.86 MeV\u2069.',
+                step4: 'סיכום | Summary: מ-6 פרוטונים להליום-4',
+                step4Desc: 'כדי ליצור גרעין הליום-4 אחד צריך שני גרעיני הליום-3, ולכן שלבים 1 ו-2 קורים פעמיים. בסך הכול נכנסים 6 פרוטונים: ארבעה בשלב 1 (שני זוגות) ושניים בשלב 2. בשלב 3 נוצר הליום-4, ושני פרוטונים חוזרים למשחק. כלומר, בפועל 4 פרוטונים הפכו לגרעין הליום אחד, ושניים מהם הפכו בדרך לנייטרונים. מסת גרעין ההליום קטנה בכ-0.7% ממסת ארבעת הפרוטונים, וההפרש הופך לאנרגיה: כ-\u206626.7 MeV\u2069 בכל שרשרת (\u20662 × 1.44 + 2 × 5.49 + 12.86\u2069). חלק קטן ממנה, כ-\u20660.5 MeV\u2069, נישא בידי הנוטרינו ובורח מהשמש.',
                 structureDesc: 'השמש מורכבת משכבות שונות. בליבה, בטמפרטורה של 15 מיליון קלווין, מתרחש תהליך ההיתוך. האנרגיה הנוצרת עוברת כקרינה דרך האזור הרדיאטיבי, ואז דרך אזור הקונווקציה כזרימת חומר חם. בפוטוספירה (הפנים הנראים של השמש) הפוטון נפלט אל החלל, ומשם הוא מגיע לכדור הארץ בתוך כ-8 דקות!',
                 photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים דרך קרינה → 2 שבועות בקונווקציה → יוצא מהפוטוספירה → 8 דקות לארץ',
                 core: 'ליבה',
@@ -496,14 +498,16 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 legendHe3: 'Helium-3 (³He) | הליום-3',
                 legendHe4: 'Helium-4 (⁴He) | הליום-4',
                 legendPositron: 'Positron (e⁺) | פוזיטרון',
-                legendNeutrino: 'Antineutrino (ν) | אנטי-נוטרינו',
+                legendNeutrino: 'Neutrino (ν) | נוטרינו',
                 legendPhoton: 'Photon (γ) | פוטון',
                 step1: 'Step 1 | שלב 1: Proton + Proton',
-                step1Desc: 'Two protons approach each other at extreme temperature and pressure in the Sun\'s core. They fuse to create a deuteron (heavy hydrogen nucleus), a positron, and an antineutrino.',
+                step1Desc: 'Two protons approach each other at the extreme temperature and pressure of the Sun\'s core and fuse. One of them turns into a neutron, forming a deuteron (a heavy-hydrogen nucleus), and a positron and a neutrino are emitted. The positron soon meets an electron and both turn into gamma rays. Energy released, including the positron annihilation: about 1.44 MeV. This step happens twice in every chain.',
                 step2: 'Step 2 | שלב 2: Deuteron + Proton',
-                step2Desc: 'The deuteron from step 1 fuses with another proton, creating a Helium-3 nucleus and releasing a photon. This photon will carry energy through the Sun\'s layers.',
+                step2Desc: 'The deuteron from step 1 fuses with another proton to form a helium-3 nucleus, and a gamma-ray photon is emitted. Energy released: about 5.49 MeV. This energy will work its way out through the Sun\'s layers. This step also happens twice in every chain.',
                 step3: 'Step 3 | שלב 3: Two Helium-3',
-                step3Desc: 'Two Helium-3 nuclei fuse to form Helium-4 (stable nucleus) and release two protons. This releases about 12.9 MeV — this step is the final part of the chain, whose total energy (including steps 1-2, which each occur twice) reaches 26.7 MeV!',
+                step3Desc: 'Two helium-3 nuclei (one from each branch) fuse into a stable helium-4 nucleus, and two protons are set free and go back into play. Energy released: about 12.86 MeV.',
+                step4: 'Summary | סיכום: from 6 protons to helium-4',
+                step4Desc: 'Making one helium-4 nucleus takes two helium-3 nuclei, so steps 1 and 2 each happen twice. In all, 6 protons go in: four in step 1 (two pairs) and two in step 2. Step 3 makes helium-4 and sets two protons free to go back into play. So in the end 4 protons became one helium nucleus, two of them turning into neutrons along the way. The helium nucleus is about 0.7% lighter than the four protons, and that missing mass becomes energy: about 26.7 MeV per chain (2 × 1.44 + 2 × 5.49 + 12.86). A small part, about 0.5 MeV, is carried off by the neutrinos, which escape the Sun.',
                 structureDesc: 'The Sun consists of different layers. In the core, at 15 million Kelvin, fusion occurs. The energy produced travels as radiation through the radiative zone, then through the convection zone as hot matter flows. At the photosphere (visible surface), photons escape to space. From space, a photon reaches Earth in about 8 minutes!',
                 photonJourney: 'Photon leaves core → travels 170,000 years through radiation → 2 weeks in convection → escapes photosphere → 8 minutes to Earth',
                 core: 'Core',
@@ -517,7 +521,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 
         // compact (phone) mode shows one language: "שלב 1 | Step 1: …" → "שלב 1: …",
         // "🔆 מסע הפוטון | Photon Journey" → "🔆 מסע הפוטון"
-        const COMPACT_ONE_LANG = new Set(['step1', 'step2', 'step3', 'journeyBtn']);
+        const COMPACT_ONE_LANG = new Set(['step1', 'step2', 'step3', 'step4', 'journeyBtn']);
         function getText(key) {
             const v = texts[isHebrew ? 'he' : 'en'][key];
             return document.documentElement.classList.contains('compact') && COMPACT_ONE_LANG.has(key)
@@ -545,11 +549,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         });
 
         function updateUI() {
-            document.getElementById('stepText').textContent =
-                currentStep === 0 ? getText('step1') :
-                currentStep === 1 ? getText('step2') :
-                getText('step3');
-            updateFusionDesc();
+            updateStepUI();
             document.getElementById('structureDesc').textContent = getText('structureDesc');
             document.getElementById('tempLabel').textContent = getText('tempLabel');
             document.getElementById('pressureLabel').textContent = getText('pressureLabel');
@@ -574,8 +574,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         // Fusion Process Animation
         let currentStep = 0;
         let isPlaying = false;
-        let animationFrame = 0;
-        let animationPhase = 0; // 0: approaching, 1: merging, 2: final
+        let animT = 0, animLastTS = null;   // seconds into the current step's animation (time-based, any refresh rate)
         // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width,
         // capped at the design width, so labels stay legible on phones.
         function fitCanvasDPR(canvas) {
@@ -598,206 +597,215 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         const nextBtn = document.getElementById('nextBtn');
         const playBtn = document.getElementById('playBtn');
 
+        // Particle catalogue (colours match the legend) and the three reactions of the pp-I chain.
+        // Energies include the positron annihilation in step 1; 2×1.44 + 2×5.49 + 12.86 = 26.7 MeV.
+        const PT = {
+            p:   {c: '#FF6B6B', r: 11, s: 'p',   he: 'פרוטון',    en: 'proton'},
+            d:   {c: '#4ECDC4', r: 15, s: 'd',   he: 'דויטרון',   en: 'deuteron'},
+            he3: {c: '#FFA502', r: 17, s: '³He', he: 'הליום-3',   en: 'helium-3'},
+            he4: {c: '#45B7D1', r: 19, s: '⁴He', he: 'הליום-4',   en: 'helium-4'},
+            ep:  {c: '#FFE66D', r: 9,  s: 'e⁺',  he: 'פוזיטרון',  en: 'positron'},
+            nu:  {c: '#95E1D3', r: 8,  s: 'ν',   he: 'נוטרינו',   en: 'neutrino'},
+            g:   {c: '#FFD700', r: 8,  s: 'γ',   he: 'פוטון גמא', en: 'gamma ray'}
+        };
+        const REACTIONS = [
+            {inp: ['p', 'p'],     out: ['d', 'ep', 'nu'], eq: 'p + p → d + e⁺ + ν',   mev: '1.44',  twice: true},
+            {inp: ['d', 'p'],     out: ['he3', 'g'],      eq: 'd + p → ³He + γ',      mev: '5.49',  twice: true},
+            {inp: ['he3', 'he3'], out: ['he4', 'p', 'p'], eq: '³He + ³He → ⁴He + 2p', mev: '12.86', twice: false}
+        ];
+        const NSTEPS = 4;   // three reactions + the chain summary
+        const FT = {
+            he: {inp: 'מגיבים', out: 'תוצרים', twice: 'קורה פעמיים בכל שרשרת', once: 'קורה פעם אחת בכל שרשרת',
+                 sumHead: 'שרשרת אחת שלמה', stage: 'שלב', back: '2 פרוטונים חוזרים למשחק',
+                 net: 'בפועל 4 פרוטונים הפכו להליום'},
+            en: {inp: 'Reactants', out: 'Products', twice: 'happens twice per chain', once: 'happens once per chain',
+                 sumHead: 'One complete chain', stage: 'Step', back: '2 protons go back into play',
+                 net: 'Net: 4 protons became helium'}
+        };
+        const CYCLE_S = 4;     // seconds per reaction step while playing
+        const SUM_S = 4.5;     // seconds for the summary to build up
+        const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+
+        function fusionTheme() {
+            return isDarkMode
+                ? {bg: '#1a1a1a', fg: '#e0e0e0', dim: '#8a8a8a', accent: '#64B5F6', gold: '#FFD700', back: '#66BB6A'}
+                : {bg: '#fafafa', fg: '#333',    dim: '#9a9a9a', accent: '#2196F3', gold: '#A0760A', back: '#2E7D32'};
+        }
+        // canvas text with an explicit direction: formulas are always LTR
+        function fText(str, x, y, font, color, ltr) {
+            fusionCtx.font = font;
+            fusionCtx.fillStyle = color;
+            fusionCtx.textAlign = 'center';
+            fusionCtx.textBaseline = 'alphabetic';
+            fusionCtx.direction = ltr || !isHebrew ? 'ltr' : 'rtl';
+            fusionCtx.fillText(str, x, y);
+        }
+        function ghostRing(x, y, r, color) {
+            fusionCtx.save();
+            fusionCtx.setLineDash([4, 4]);
+            fusionCtx.strokeStyle = color;
+            fusionCtx.lineWidth = 1.5;
+            fusionCtx.beginPath();
+            fusionCtx.arc(x, y, r, 0, Math.PI * 2);
+            fusionCtx.stroke();
+            fusionCtx.restore();
+        }
+        // a reactant / product column: particles stacked around cy, each with its name below
+        function columnSlots(list, x, cy, k) {
+            const NAME = 24;
+            const hs = list.map(id => 2 * PT[id].r * k + NAME);
+            let y = cy - hs.reduce((a, b) => a + b, 0) / 2;
+            return list.map((id, i) => { const slot = {id, x, y: y + PT[id].r * k}; y += hs[i]; return slot; });
+        }
+        function arrow(x1, y1, x2, y2, color, ctx) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            drawArrowhead(x2, y2, Math.atan2(y2 - y1, x2 - x1), color, ctx);
+        }
+
         function drawFusion(step) {
             const w = +fusionCanvas.dataset.lw, h = +fusionCanvas.dataset.lh;
             const k = designK(fusionCanvas);   // scale for design-space px constants
-            const theme = isDarkMode ? {bg: '#1a1a1a', fg: '#e0e0e0', accent: '#64B5F6'} :
-                          {bg: '#fafafa', fg: '#333', accent: '#2196F3'};
-
-            fusionCtx.fillStyle = theme.bg;
+            const K = k * 1.45;                // particle scale in the reaction views
+            const th = fusionTheme();
+            fusionCtx.fillStyle = th.bg;
             fusionCtx.fillRect(0, 0, w, h);
+            if (step === 3) { drawChainSummary(w, h, k, th); return; }
 
-            // Animation progress (0-1), loops continuously
-            const progress = (animationFrame % 120) / 120;
+            const R = REACTIONS[step], L = FT[isHebrew ? 'he' : 'en'], lang = isHebrew ? 'he' : 'en';
+            // Equations read left to right in both languages: reactants left, products right.
+            const xL = 0.18 * w, xR = 0.82 * w, cx = 0.5 * w, cy = 0.45 * h;
+            fText(L.inp, xL, 30, 'bold 16px Arial', th.fg);
+            fText(L.out, xR, 30, 'bold 16px Arial', th.fg);
+            const ins = columnSlots(R.inp, xL, cy, K), outs = columnSlots(R.out, xR, cy, K);
 
-            // Divide animation into phases:
-            // 0-0.4: approach
-            // 0.4-0.8: merging (hold)
-            // 0.8-1.0: show products
-            let phaseProgress = 0;
-            let phase = 0; // 0=approach, 1=merge, 2=products
+            // At rest the whole reaction is shown; while playing: approach, flash, products fly out.
+            const t = isPlaying ? animT / CYCLE_S : 1;
+            const inMove = ease(t / 0.25), outMove = ease((t - 0.35) / 0.25);
+            const settled = t >= 0.6;
 
-            if (progress < 0.4) {
-                phase = 0;
-                phaseProgress = progress / 0.4;
-            } else if (progress < 0.7) {
-                phase = 1;
-                phaseProgress = (progress - 0.4) / 0.3;
-            } else {
-                phase = 2;
-                phaseProgress = (progress - 0.7) / 0.3;
+            arrow(0.34 * w, cy, 0.66 * w, cy, th.accent, fusionCtx);
+            // energy above the arrow when it fits between the columns, else above the equation
+            const mevTxt = '+' + R.mev + ' MeV';
+            fusionCtx.font = 'bold 16px Arial';
+            const mevNear = fusionCtx.measureText(mevTxt).width <= 0.34 * w;
+            if (settled) fText(mevTxt, cx, mevNear ? cy - 10 : h - 72, 'bold 16px Arial', th.gold, true);
+
+            // reactants: ghost slots while they travel, solid again once the reaction has settled
+            ins.forEach((sl, i) => {
+                const r = PT[sl.id].r * K;
+                if (settled) { drawParticle(sl.x, sl.y, r, PT[sl.id].c, PT[sl.id].s, fusionCtx); return; }
+                ghostRing(sl.x, sl.y, r, th.dim);
+                if (t < 0.25) {
+                    const tx = cx + (i === 0 ? -1 : 1) * r * 0.7;
+                    drawParticle(sl.x + (tx - sl.x) * inMove, sl.y + (cy - sl.y) * inMove, r, PT[sl.id].c, PT[sl.id].s, fusionCtx);
+                }
+            });
+            // the fusion flash
+            if (t >= 0.2 && t < 0.4) {
+                const f = Math.sin((t - 0.2) / 0.2 * Math.PI);
+                const g = fusionCtx.createRadialGradient(cx, cy, 0, cx, cy, 34 * k);
+                g.addColorStop(0, `rgba(255,240,180,${0.95 * f})`);
+                g.addColorStop(1, 'rgba(255,200,80,0)');
+                fusionCtx.fillStyle = g;
+                fusionCtx.beginPath();
+                fusionCtx.arc(cx, cy, 34 * k, 0, Math.PI * 2);
+                fusionCtx.fill();
             }
+            // products
+            outs.forEach(sl => {
+                const r = PT[sl.id].r * K;
+                if (t < 0.35) { ghostRing(sl.x, sl.y, r, th.dim); return; }
+                drawParticle(cx + (sl.x - cx) * outMove, cy + (sl.y - cy) * outMove, r, PT[sl.id].c, PT[sl.id].s, fusionCtx);
+            });
+            // names under every slot stay readable throughout — the input and output lists
+            [...ins, ...outs].forEach(sl => fText(PT[sl.id][lang], sl.x, sl.y + PT[sl.id].r * K + 18, '16px Arial', th.fg));
 
-            // Draw labels and headers
-            fusionCtx.fillStyle = theme.fg;
-            fusionCtx.font = `bold 14px Arial`;
-            fusionCtx.textAlign = 'center';
-            const reactantsLabel = isHebrew ? 'מגיבים →' : '← Reactants';
-            const productsLabel = isHebrew ? 'תוצרים →' : '← Products';
-            fusionCtx.fillText(reactantsLabel, w/3, 30);
-            fusionCtx.fillText(productsLabel, 2*w/3, 30);
-
-            // Draw step-specific visualization
-            if (step === 0) {
-                // Step 1: Proton + Proton → Deuteron + Positron + Antineutrino
-                const p1StartX = w/3 - 60*k, p1StartY = h/2 - 15*k;
-                const p1EndX = w/3 - 25*k, p1EndY = h/2 - 10*k;
-                const p2StartX = w/3 + 60*k, p2StartY = h/2 + 15*k;
-                const p2EndX = w/3 + 25*k, p2EndY = h/2 + 10*k;
-
-                // Approach phase
-                const approach = phase === 0 ? phaseProgress : (phase === 1 ? 1 : 1);
-                const p1X = p1StartX + (p1EndX - p1StartX) * approach;
-                const p1Y = p1StartY + (p1EndY - p1StartY) * approach;
-                const p2X = p2StartX + (p2EndX - p2StartX) * approach;
-                const p2Y = p2StartY + (p2EndY - p2StartY) * approach;
-
-                // Draw reactants
-                drawParticle(p1X, p1Y, 11*k, '#FF6B6B', 'p', fusionCtx);
-                drawParticle(p2X, p2Y, 11*k, '#FF6B6B', 'p', fusionCtx);
-                if (phase < 2) drawApproachArrows(p1X, p1Y, p2X, p2Y, theme.accent, fusionCtx);
-
-                // Main arrow
-                fusionCtx.strokeStyle = theme.accent;
-                fusionCtx.lineWidth = 2;
-                fusionCtx.beginPath();
-                fusionCtx.moveTo(w/3 + 85*k, h/2);
-                fusionCtx.lineTo(2*w/3 - 40*k, h/2);
-                fusionCtx.stroke();
-                drawArrowhead(2*w/3 - 40*k, h/2, 0, theme.accent, fusionCtx);
-
-                // Reactant labels
-                fusionCtx.fillStyle = theme.fg;
-                fusionCtx.font = `bold 15px Arial`;
-                fusionCtx.fillText('p + p', w/3, h - 25);
-
-                // Products (appear and stay visible)
-                const productAlpha = phase >= 1 ? 1 : 0;
-                fusionCtx.globalAlpha = productAlpha;
-                drawParticle(2*w/3 - 15*k, h/2 - 20*k, 16*k, '#4ECDC4', 'd', fusionCtx);
-                drawParticle(2*w/3 + 30*k, h/2 + 25*k, 8*k, '#FFE66D', 'e⁺', fusionCtx);
-                drawParticle(2*w/3 - 45*k, h/2 + 25*k, 6*k, '#95E1D3', 'ν', fusionCtx);
-                fusionCtx.globalAlpha = 1;
-
-                // Product labels
-                if (productAlpha > 0) {
-                    fusionCtx.fillStyle = theme.fg;
-                    fusionCtx.font = `bold 15px Arial`;
-                    fusionCtx.fillText('d + e⁺ + ν', 2*w/3, h - 25);
-                }
-            } else if (step === 1) {
-                // Step 2: Deuteron + Proton → Helium-3 + Photon
-                const dStartX = w/3 - 50*k, dStartY = h/2 - 15*k;
-                const dEndX = w/3 - 25*k, dEndY = h/2 - 10*k;
-                const pStartX = w/3 + 50*k, pStartY = h/2 + 15*k;
-                const pEndX = w/3 + 25*k, pEndY = h/2 + 10*k;
-
-                const approach = phase === 0 ? phaseProgress : (phase === 1 ? 1 : 1);
-                const dX = dStartX + (dEndX - dStartX) * approach;
-                const dY = dStartY + (dEndY - dStartY) * approach;
-                const pX = pStartX + (pEndX - pStartX) * approach;
-                const pY = pStartY + (pEndY - pStartY) * approach;
-
-                drawParticle(dX, dY, 16*k, '#4ECDC4', 'd', fusionCtx);
-                drawParticle(pX, pY, 11*k, '#FF6B6B', 'p', fusionCtx);
-                if (phase < 2) drawApproachArrows(dX, dY, pX, pY, theme.accent, fusionCtx);
-
-                // Main arrow
-                fusionCtx.strokeStyle = theme.accent;
-                fusionCtx.lineWidth = 2;
-                fusionCtx.beginPath();
-                fusionCtx.moveTo(w/3 + 85*k, h/2);
-                fusionCtx.lineTo(2*w/3 - 40*k, h/2);
-                fusionCtx.stroke();
-                drawArrowhead(2*w/3 - 40*k, h/2, 0, theme.accent, fusionCtx);
-
-                // Reactant labels
-                fusionCtx.fillStyle = theme.fg;
-                fusionCtx.font = `bold 15px Arial`;
-                fusionCtx.fillText('d + p', w/3, h - 25);
-
-                // Products
-                const productAlpha = phase >= 1 ? 1 : 0;
-                fusionCtx.globalAlpha = productAlpha;
-                drawParticle(2*w/3, h/2 - 5*k, 18*k, '#FFA502', '³He', fusionCtx);
-                drawParticle(2*w/3 + 55*k, h/2 - 50*k, 4*k, '#FFD700', 'γ', fusionCtx);
-                fusionCtx.globalAlpha = 1;
-
-                if (productAlpha > 0) {
-                    fusionCtx.fillStyle = theme.fg;
-                    fusionCtx.font = `bold 15px Arial`;
-                    fusionCtx.fillText('³He + γ', 2*w/3, h - 25);
-                }
-            } else {
-                // Step 3: Helium-3 + Helium-3 → Helium-4 + 2 Protons
-                const he3_1StartX = w/3 - 60*k, he3_1StartY = h/2 - 15*k;
-                const he3_1EndX = w/3 - 25*k, he3_1EndY = h/2 - 10*k;
-                const he3_2StartX = w/3 + 60*k, he3_2StartY = h/2 + 15*k;
-                const he3_2EndX = w/3 + 25*k, he3_2EndY = h/2 + 10*k;
-
-                const approach = phase === 0 ? phaseProgress : (phase === 1 ? 1 : 1);
-                const he3_1X = he3_1StartX + (he3_1EndX - he3_1StartX) * approach;
-                const he3_1Y = he3_1StartY + (he3_1EndY - he3_1StartY) * approach;
-                const he3_2X = he3_2StartX + (he3_2EndX - he3_2StartX) * approach;
-                const he3_2Y = he3_2StartY + (he3_2EndY - he3_2StartY) * approach;
-
-                drawParticle(he3_1X, he3_1Y, 18*k, '#FFA502', '³He', fusionCtx);
-                drawParticle(he3_2X, he3_2Y, 18*k, '#FFA502', '³He', fusionCtx);
-                if (phase < 2) drawApproachArrows(he3_1X, he3_1Y, he3_2X, he3_2Y, theme.accent, fusionCtx);
-
-                // Main arrow
-                fusionCtx.strokeStyle = theme.accent;
-                fusionCtx.lineWidth = 2;
-                fusionCtx.beginPath();
-                fusionCtx.moveTo(w/3 + 85*k, h/2);
-                fusionCtx.lineTo(2*w/3 - 40*k, h/2);
-                fusionCtx.stroke();
-                drawArrowhead(2*w/3 - 40*k, h/2, 0, theme.accent, fusionCtx);
-
-                // Reactant labels
-                fusionCtx.fillStyle = theme.fg;
-                fusionCtx.font = `bold 15px Arial`;
-                fusionCtx.fillText('³He + ³He', w/3, h - 25);
-
-                // Products
-                const productAlpha = phase >= 1 ? 1 : 0;
-                fusionCtx.globalAlpha = productAlpha;
-                drawParticle(2*w/3, h/2, 20*k, '#45B7D1', '⁴He', fusionCtx);
-                drawParticle(2*w/3 + 55*k, h/2 - 30*k, 11*k, '#FF6B6B', 'p', fusionCtx);
-                drawParticle(2*w/3 + 55*k, h/2 + 30*k, 11*k, '#FF6B6B', 'p', fusionCtx);
-                fusionCtx.globalAlpha = 1;
-
-                if (productAlpha > 0) {
-                    fusionCtx.fillStyle = theme.fg;
-                    fusionCtx.font = `bold 15px Arial`;
-                    fusionCtx.fillText('⁴He + 2p', 2*w/3, h - 25);
-
-                    // Energy burst
-                    fusionCtx.fillStyle = '#FFD700';
-                    fusionCtx.font = `bold 17px Arial`;
-                    fusionCtx.fillText('+ 12.9 MeV', 2*w/3, h - 5);
-                }
-            }
+            fText(R.eq, cx, h - 44, 'bold 18px Arial', th.fg, true);
+            fText(R.twice ? L.twice : L.once, cx, h - 18, '15px Arial', th.accent);
         }
 
-        function drawApproachArrows(x1, y1, x2, y2, color, ctx) {
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 5]);
+        // Step 4: the whole chain as a tree — 6 protons in, one helium-4 out, 2 protons back into play
+        function drawChainSummary(w, h, k, th) {
+            const L = FT[isHebrew ? 'he' : 'en'], lang = isHebrew ? 'he' : 'en';
+            const shown = isPlaying ? animT / SUM_S * 5 : 5;   // build-up stage 0…5
+            const rad = id => PT[id].r * k * 1.15;
+            // bottom text block, built upwards; the net line wraps on a narrow canvas
+            const fitsW = (str, font) => { fusionCtx.font = font; return fusionCtx.measureText(str).width <= w - 10; };
+            const MEV = isHebrew ? '\u206626.7 MeV\u2069' : '26.7 MeV';
+            const foot = [];
+            let yb = h - 12;
+            if (fitsW(L.net + ' · ' + MEV, '15px Arial')) { foot.push([L.net + ' · ' + MEV, yb]); yb -= 26; }
+            else { foot.push([MEV, yb]); yb -= 20; foot.push([L.net, yb]); yb -= 26; }
+            const yEq = yb; yb -= 28;
+            const yBack = yb; yb -= 23;
+            const yHeName = yb;
+            const yA = 22 + 27 + rad('p'), yD = yHeName - 18 - rad('he4');
+            const gap = (yD - yA) / 3, yB = yA + gap, yC = yA + 2 * gap;
+            const N = (id, x, y, extra) => Object.assign({id, x: x * w, y, r: rad(id)}, extra);
+            const side = (m, sgn, n1, n2, n3) => {   // one branch; m maps a left-branch x to this side
+                const pa = N('p', m(0.12), yA, {num: n1}), pb = N('p', m(0.30), yA, {num: n2});
+                const d = N('d', m(0.21), yB), px = N('p', m(0.40), yB, {num: n3}), he3 = N('he3', m(0.30), yC);
+                return {pa, pb, d, px, he3, sgn};
+            };
+            const left = side(x => x, -1, 1, 2, 5), right = side(x => 1 - x, 1, 4, 3, 6);
+            const he4 = N('he4', 0.5, yD);
+            const backs = [N('p', 0.27, yD), N('p', 0.73, yD)];
 
-            // Arrow from left particle to center
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x1 + (x2 - x1) * 0.3, y1 + (y2 - y1) * 0.3);
-            ctx.stroke();
+            fText(L.sumHead, w / 2, 26, 'bold 16px Arial', th.fg);
+            const link = (a, b) => {
+                fusionCtx.strokeStyle = th.dim;
+                fusionCtx.lineWidth = 2;
+                fusionCtx.beginPath();
+                fusionCtx.moveTo(a.x, a.y);
+                fusionCtx.lineTo(b.x, b.y);
+                fusionCtx.stroke();
+            };
+            const node = n => {
+                drawParticle(n.x, n.y, n.r, PT[n.id].c, PT[n.id].s, fusionCtx);
+                if (n.num) fText(String(n.num), n.x, n.y - n.r - 6, 'bold 15px Arial', th.dim, true);
+            };
+            // side emissions written beside a node, on the outer side of its branch
+            const emit = (n, sgn, str) => {
+                fusionCtx.font = '15px Arial';
+                fusionCtx.fillStyle = th.fg;
+                fusionCtx.textBaseline = 'middle';
+                fusionCtx.direction = 'ltr';
+                fusionCtx.textAlign = sgn < 0 ? 'right' : 'left';
+                fusionCtx.fillText(str, n.x + sgn * (n.r + 5), n.y);
+            };
 
-            // Arrow from right particle to center
-            ctx.beginPath();
-            ctx.moveTo(x2, y2);
-            ctx.lineTo(x2 - (x2 - x1) * 0.3, y2 - (y2 - y1) * 0.3);
-            ctx.stroke();
-
-            ctx.setLineDash([]);
+            [left, right].forEach(b => {
+                if (shown >= 1) { link(b.pa, b.d); link(b.pb, b.d); }
+                if (shown >= 2) { link(b.d, b.he3); link(b.px, b.he3); }
+                if (shown >= 3) link(b.he3, he4);
+            });
+            [left, right].forEach(b => {
+                node(b.pa); node(b.pb);
+                if (shown >= 1) { node(b.d); node(b.px); emit(b.d, b.sgn, b.sgn < 0 ? 'ν  e⁺' : 'e⁺  ν'); }
+                if (shown >= 2) { node(b.he3); emit(b.he3, b.sgn, 'γ'); }
+            });
+            // step labels down the free middle of the tree
+            // (dropped when the rows are too close — the labels would run into the proton numbers)
+            if (gap >= 60) [[1, (yA + yB) / 2], [2, (yB + yC) / 2], [3, (yC + yD) / 2 - 4]].forEach(([n, y]) => {
+                if (shown >= n) fText(L.stage + ' ' + n, w / 2, y + 5, '15px Arial', th.accent);
+            });
+            if (shown >= 3) {
+                backs.forEach(b => arrow(he4.x + Math.sign(b.x - he4.x) * (he4.r + 3), yD,
+                                         b.x - Math.sign(b.x - he4.x) * (b.r + 6), yD, th.back, fusionCtx));
+                node(he4);
+                backs.forEach(b => { node(b); ghostRing(b.x, b.y, b.r + 5, th.back); });
+                fText(PT.he4[lang], he4.x, yHeName, '15px Arial', th.fg);
+                fText(L.back, w / 2, yBack, 'bold 15px Arial', th.back);
+            }
+            if (shown >= 4) {
+                fText('6p → ⁴He + 2p', w / 2, yEq, 'bold 18px Arial', th.fg, true);
+                foot.forEach(([str, y]) => fText(str, w / 2, y, '15px Arial', th.gold));
+            }
         }
 
         function drawArrowhead(x, y, angle, color, ctx) {
@@ -832,54 +840,49 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             ctx.fillText(label, x, y);
         }
 
+        const STEP_KEYS = ['step1', 'step2', 'step3', 'step4'];
         function updateFusionDesc() {
-            const desc = currentStep === 0 ? getText('step1Desc') :
-                         currentStep === 1 ? getText('step2Desc') :
-                         getText('step3Desc');
-            document.getElementById('fusionDesc').textContent = desc;
+            document.getElementById('fusionDesc').textContent = getText(STEP_KEYS[currentStep] + 'Desc');
+        }
+        function updateStepUI() {
+            document.getElementById('stepText').textContent = getText(STEP_KEYS[currentStep]);
+            updateFusionDesc();
         }
 
-        prevBtn.addEventListener('click', () => {
+        function goStep(delta) {
             isPlaying = false;
             playBtn.textContent = getText('playBtn');
-            currentStep = (currentStep - 1 + 3) % 3;
-            animationFrame = 0;
+            currentStep = (currentStep + delta + NSTEPS) % NSTEPS;
+            animT = 0;
             drawFusion(currentStep);
-            updateFusionDesc();
-            document.getElementById('stepText').textContent =
-                currentStep === 0 ? getText('step1') :
-                currentStep === 1 ? getText('step2') :
-                getText('step3');
-        });
+            updateStepUI();
+        }
+        prevBtn.addEventListener('click', () => goStep(-1));
+        nextBtn.addEventListener('click', () => goStep(1));
 
-        nextBtn.addEventListener('click', () => {
-            isPlaying = false;
-            playBtn.textContent = getText('playBtn');
-            currentStep = (currentStep + 1) % 3;
-            animationFrame = 0;
-            drawFusion(currentStep);
-            updateFusionDesc();
-            document.getElementById('stepText').textContent =
-                currentStep === 0 ? getText('step1') :
-                currentStep === 1 ? getText('step2') :
-                getText('step3');
-        });
-
-        function animateFusion() {
-            if (isPlaying) {
-                animationFrame++;
-            } else {
-                // Reset to show full animation when paused
-                animationFrame = animationFrame % 120;
+        // Play runs through the steps in order and stops on the summary.
+        function animateFusion(ts) {
+            if (isPlaying && animLastTS !== null) {
+                animT += Math.min(0.1, (ts - animLastTS) / 1000);
+                if (currentStep < 3 && animT >= CYCLE_S) {
+                    currentStep++;
+                    animT = 0;
+                    updateStepUI();
+                } else if (currentStep === 3 && animT >= SUM_S) {
+                    isPlaying = false;
+                    playBtn.textContent = getText('playBtn');
+                }
             }
+            animLastTS = ts;
             drawFusion(currentStep);
             requestAnimationFrame(animateFusion);
         }
 
         playBtn.addEventListener('click', () => {
+            if (!isPlaying && currentStep === 3) { currentStep = 0; updateStepUI(); }
             isPlaying = !isPlaying;
             playBtn.textContent = isPlaying ? getText('pauseBtn') : getText('playBtn');
-            animationFrame = 0;
+            animT = 0;
         });
 
         // Solar Structure Visualization
@@ -1172,7 +1175,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         });
 
         // Start animation loop
-        animateFusion();
+        requestAnimationFrame(animateFusion);
     </script>
 </body>
 </html>
