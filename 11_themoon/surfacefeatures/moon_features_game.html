@@ -520,7 +520,13 @@
         .c-title { display:none; }
         html.compact .c-title { display:block; }
         html.compact body { --sec-bg:var(--panel, #1e1e1e); --sec-bdr:var(--border); }
-        html.compact .lthc-stage .canvas-container { aspect-ratio:auto; flex:1 1 auto; min-height:0; width:100%; }
+        html.compact .lthc-stage .canvas-container { aspect-ratio:auto; flex:1 1 auto; min-height:0; max-height:100%; width:100%; align-self:stretch; }
+        @media (orientation:landscape) and (max-height:500px){
+            html.compact .lthc-dock .question-text { margin:0 0 .2rem; }
+            html.compact .lthc-dock #choicesContainer > * { min-height:40px; padding:.3rem .4rem; }
+            html.compact .lthc-readout .c-score { display:none; }
+            html.compact .lthc-dock .question-panel > div:first-child { display:none !important; }
+        }
         html.compact .lthc-readout .c-score { margin:0 !important; }
         html.compact .lthc-readout .score-display { font-size:1rem; margin:0; }
         html.compact .lthc-dock .question-panel { flex:1 1 100%; margin:0; padding:.4rem .6rem; }
@@ -536,7 +542,7 @@
     </style>
     <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body>
+<body data-c-start="#modeMultipleOption, #difficultyEasyOption">
     <!-- Mode Selection Screen -->
     <div class="mode-selection-screen show" id="modeSelectionScreen" data-c="keep">
         <div class="mode-selection-content">
@@ -601,7 +607,7 @@
                 <div class="canvas-container" id="canvasContainer" data-c="stage" data-c-panel>
                     <canvas id="gameCanvas"></canvas>
                     <div class="detail-view-wrapper">
-                        <canvas id="detailCanvas"></canvas>
+                        <canvas id="detailCanvas" data-c-small></canvas>
                     </div>
                 </div>
                 <div class="canvas-controls" data-c="more">

@@ -111,6 +111,10 @@ for (const pg of pages) {
     page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await page.goto(url + '?compact=1', { waitUntil: 'load' });
     await page.waitForTimeout(500);
+    // a game page whose start screen covers everything names the clicks that start a game
+    // (<body data-c-start="#modeA, #levelB">); the checks then run on the game screen
+    const start = await page.evaluate(() => document.body.getAttribute('data-c-start'));
+    if (start) { for (const sel of start.split(',')) { await page.click(sel.trim()); await page.waitForTimeout(300); } await page.waitForTimeout(1200); }
     const tag = `${w}x${h}`;
     const note = (where, r) => { if (Array.isArray(r)) r = { problems: r, info: '' }; r.problems.forEach(p => problems.push(`[${tag}${where}] ${p}`)); infos.push(`[${tag}${where}] ${r.info}`); };
     const shot = async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `${path.basename(pg, '.html')}-${tag}${name}.png`) }); };

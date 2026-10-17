@@ -168,3 +168,5 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   (greek_letters_games' answer cards) can still differ between two loads of the same file.
 - The harness's theme check looks at `<body>`'s class; a page that themes `<html>` (constellationsquiz)
   reports "theme did not switch" although it does.
+- A game whose start screen covers everything declares the clicks that start a game on `<body>`:
+  `data-c-start="#modeMultipleOption, #difficultyEasyOption"`; the harness runs them before checking.
