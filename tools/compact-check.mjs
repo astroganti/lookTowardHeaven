@@ -166,6 +166,8 @@ for (const pg of pages) {
         const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: w < 500 ? 3 : 1, isMobile: w < 500 });
         const page = await ctx.newPage();
         await page.goto('file://' + path.join(base, pg) + '?compact=0', { waitUntil: 'load' });
+        // entrance animations (translate/scale) would make the comparison depend on timing
+        await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
         await page.waitForTimeout(400);
         sig.push(await page.evaluate(signature));
         await ctx.close();

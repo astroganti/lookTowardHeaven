@@ -514,11 +514,31 @@
                 display: none;
             }
         }
+        /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+           The Moon map fills the stage, the question panel is the dock; zoom/circle in ⋯.
+           The mode / difficulty / game-over screens stay full-screen overlays. */
+        .c-title { display:none; }
+        html.compact .c-title { display:block; }
+        html.compact body { --sec-bg:var(--panel, #1e1e1e); --sec-bdr:var(--border); }
+        html.compact .lthc-stage .canvas-container { aspect-ratio:auto; flex:1 1 auto; min-height:0; width:100%; }
+        html.compact .lthc-readout .c-score { margin:0 !important; }
+        html.compact .lthc-readout .score-display { font-size:1rem; margin:0; }
+        html.compact .lthc-dock .question-panel { flex:1 1 100%; margin:0; padding:.4rem .6rem; }
+        html.compact .lthc-dock .question-panel > div:first-child { margin-bottom:.2rem !important; }
+        html.compact .lthc-dock .question-text { font-size:1.05rem; margin:.1rem 0 .3rem; }
+        html.compact .lthc-dock .input-group label { display:none; }
+        html.compact .lthc-dock .input-group { margin-bottom:.3rem; }
+        html.compact .lthc-dock #choicesContainer { display:grid !important; grid-template-columns:1fr 1fr; gap:.4rem !important; }
+        html.compact .lthc-dock #choicesContainer > * { padding:.45rem .4rem; min-height:44px; }
+        html.compact .lthc-dock .feedback { margin:.2rem 0; font-size:.95rem; }
+        html.compact .lthc-dock .buttons-group { margin:0; }
+        html.compact .lthc-more .canvas-controls { justify-content:center; flex-wrap:wrap; }
     </style>
+    <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
 <body>
     <!-- Mode Selection Screen -->
-    <div class="mode-selection-screen show" id="modeSelectionScreen">
+    <div class="mode-selection-screen show" id="modeSelectionScreen" data-c="keep">
         <div class="mode-selection-content">
             <div class="mode-selection-title" id="modeTitle">Select Game Mode</div>
             <div class="mode-options">
@@ -536,7 +556,7 @@
     </div>
 
     <!-- Difficulty Selection Screen -->
-    <div class="mode-selection-screen" id="difficultySelectionScreen">
+    <div class="mode-selection-screen" id="difficultySelectionScreen" data-c="keep">
         <div class="mode-selection-content">
             <div class="mode-selection-title" id="difficultyTitle">Select Difficulty</div>
             <div class="mode-options">
@@ -559,15 +579,16 @@
     <div class="container" style="display: none;" id="mainContainer">
         <!-- Header -->
         <div class="header">
+            <h1 class="c-title" id="cTitle"></h1>
             <div class="header-title" data-lang="en" id="mainTitle">Moon Surface Features</div>
             <div class="controls-group">
-                <button class="btn btn-small" id="langToggle">עברית</button>
-                <button class="btn btn-small" id="themeToggle">🌙</button>
+                <button class="btn btn-small" id="langToggle" data-c="sys">עברית</button>
+                <button class="btn btn-small" id="themeToggle" data-c="sys">🌙</button>
             </div>
         </div>
 
         <!-- Score -->
-        <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div class="c-score" style="text-align: center; margin-bottom: 1.5rem;" data-c="readout">
             <div class="score-display">
                 <span id="scoreLabel">Score:</span> <span id="score">0</span> / 10
             </div>
@@ -577,13 +598,13 @@
         <div class="game-container">
             <!-- Canvas Area -->
             <div class="canvas-wrapper">
-                <div class="canvas-container" id="canvasContainer">
+                <div class="canvas-container" id="canvasContainer" data-c="stage" data-c-panel>
                     <canvas id="gameCanvas"></canvas>
                     <div class="detail-view-wrapper">
                         <canvas id="detailCanvas"></canvas>
                     </div>
                 </div>
-                <div class="canvas-controls">
+                <div class="canvas-controls" data-c="more">
                     <div class="control-group">
                         <button class="btn btn-small" id="zoomOutBtn">−</button>
                         <button class="btn btn-small" id="zoomInBtn">+</button>
@@ -598,7 +619,7 @@
             </div>
 
             <!-- Question Panel -->
-            <div class="question-panel">
+            <div class="question-panel" data-c="dock">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <div class="question-count">
                         <span id="questionLabel">Question</span> <span id="currentQuestion">1</span> / 10
@@ -640,7 +661,7 @@
     </div>
 
     <!-- Game Over Screen -->
-    <div class="game-over-screen" id="gameOverScreen">
+    <div class="game-over-screen" id="gameOverScreen" data-c="keep">
         <div class="game-over-content">
             <div class="game-over-title" id="gameOverTitle">Game Over!</div>
             <div class="game-over-score" id="finalScore">0/10</div>
@@ -649,6 +670,7 @@
         </div>
     </div>
 
+    <script src="../../shared/compact.js?v=7"></script>
     <script>
         // ========== TRANSLATIONS ==========
         const translations = {
@@ -1458,6 +1480,7 @@
             // Main game screen
             if (document.getElementById('mainTitle')) {
                 document.getElementById('mainTitle').textContent = t.title;
+                document.getElementById('cTitle').textContent = t.title;
                 document.getElementById('mainTitle').setAttribute('data-lang', currentLang);
                 document.getElementById('scoreLabel').textContent = t.label_score;
                 document.getElementById('questionLabel').textContent = t.label_question;
@@ -1557,7 +1580,8 @@
         });
 
         // ========== START ==========
-        window.addEventListener('resize', resizeCanvas);
+        // resizing clears the canvas — redraw right after (a resize used to leave it blank)
+        window.addEventListener('resize', () => { resizeCanvas(); redraw(); });
         init();
     </script>
 </body>

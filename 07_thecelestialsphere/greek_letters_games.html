@@ -363,7 +363,21 @@
     .memory-card { min-height: 56px; font-size: clamp(1.05rem, 5.2vw, 1.6rem); padding: 2px; }
     .memory-card .nm { font-size: 0.56em; }
   }
+
+/* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+   The current game fills the screen (scrolling inside if it must); the game switcher is the dock. */
+html.compact body { --sec-bg:var(--surface); --sec-bdr:var(--border); }
+html.compact .lthc-stage main { flex:1 1 auto; min-height:0; max-height:100%; overflow-y:auto; margin:0; }
+html.compact .lthc-stage .stats { gap:6px; margin-bottom:.5rem; flex-wrap:nowrap; }
+html.compact .lthc-stage .stat-box { padding:.25rem .3rem; flex:1 1 0; min-width:0; }
+html.compact .lthc-stage #fc-options, html.compact .lthc-stage #q-options { grid-template-columns:1fr 1fr !important; }
+html.compact .lthc-stage #fc-letter { margin:6px 0 !important; }
+html.compact .lthc-dock nav { display:grid; grid-template-columns:1fr 1fr; gap:6px; flex:1 1 100%; margin:0; }
+html.compact .lthc-dock nav .nav-btn { margin:0; padding:.35rem .4rem; min-height:44px; font-size:1rem; }
+html.compact .lang-toggle .lang-btn.active { display:none; }
+html.compact #subtitle { display:none; }
 </style>
+<link rel="stylesheet" href="../shared/compact.css?v=7">
 </head>
 <body class="dark">
 
@@ -374,14 +388,14 @@
   </header>
 
   <div class="top-controls">
-    <div class="lang-toggle">
+    <div class="lang-toggle" data-c="sys">
       <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">English</button>
       <button class="lang-btn active" data-lang="he" onclick="setLanguage('he')">עברית</button>
     </div>
     <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
   </div>
 
-  <nav>
+  <nav data-c="dock">
     <button class="nav-btn active" onclick="switchGame('flashcard')" id="nav-flashcard" data-i18n="flashcardTitle">
       📇 Flashcards
     </button>
@@ -396,7 +410,7 @@
     </button>
   </nav>
 
-  <main>
+  <main data-c="stage" data-c-panel>
     <!-- Flashcard Game -->
     <section class="game-section active" id="flashcard-game">
       <div class="stats">
@@ -500,6 +514,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script src="../shared/compact.js?v=7"></script>
 <script>
   // Greek Alphabet Data — Hebrew name (he) + English name (en) of each Greek letter
   const greekAlphabet = [

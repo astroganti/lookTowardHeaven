@@ -161,3 +161,10 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   the table — with the two or three values that matter, in fixed-height lines.
 - Wide charts that get a tab of their own can take more of the stage's height on an upright phone
   (`fillStage(id, maxAspect)` after `refitTall`) when their drawing is parametric on `lh`.
+- Full-screen overlays a page shows before play (mode / difficulty / game-over screens, moon_features_game)
+  are tagged `keep`; they cover the shell while up.
+- The harness turns CSS animations off before comparing the full layout with the baseline (entrance
+  animations made the comparison depend on timing). A page that shuffles its content on load
+  (greek_letters_games' answer cards) can still differ between two loads of the same file.
+- The harness's theme check looks at `<body>`'s class; a page that themes `<html>` (constellationsquiz)
+  reports "theme did not switch" although it does.
