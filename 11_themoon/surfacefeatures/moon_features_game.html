@@ -766,7 +766,6 @@
         let panX = 0, panY = 0;
         let isDragging = false;
         let dragStartX, dragStartY;
-        let detailZoom = 4; // Zoom level for detail view
 
         // ========== FUZZY MATCHING ==========
         function soundex(str) {
@@ -1270,6 +1269,13 @@
             }
         }
 
+        // The slider is in px of the 743px desktop map; scale it with the map's shorter
+        // side so the ring keeps the same size relative to the Moon on a phone.
+        function ringRadius() {
+            const mapFrac = Math.min(1, Math.min(+canvas.dataset.lw, +canvas.dataset.lh) / 743);
+            return parseInt(document.getElementById('circleRadiusSlider').value) * mapFrac;
+        }
+
         function redraw() {
             if (!ctx || !moonImage) return;
 
@@ -1286,10 +1292,7 @@
             // Draw feature circle
             if (currentQuestionIndex < gameQuestions.length) {
                 const feature = gameQuestions[currentQuestionIndex];
-                // The slider is in px of the 743px desktop map; scale it with the map's
-                // shorter side so the ring keeps the same size relative to the Moon on a phone.
-                const mapFrac = Math.min(1, Math.min(+canvas.dataset.lw, +canvas.dataset.lh) / 743);
-                const circleRadius = parseInt(document.getElementById('circleRadiusSlider').value) * mapFrac;
+                const circleRadius = ringRadius();
 
                 const screenX = panX + feature.x * zoomLevel;
                 const screenY = panY + feature.y * zoomLevel;
@@ -1332,10 +1335,11 @@
             detailCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg');
             detailCtx.fillRect(0, 0, detailWidth, detailHeight);
 
-            // Calculate the region to show: centered on feature, sized to show context
-            const regionSize = detailWidth / detailZoom;
-            const regionX = feature.x - regionSize / 2;
-            const regionY = feature.y - regionSize / 2;
+            // Show what the map ring encloses (its diameter fills the inset), but always at
+            // least 1.5x the map's own magnification so the inset adds detail; capped at 2x
+            // the photo's native pixels, beyond which it is only blur.
+            const ringImg = 2 * ringRadius() / zoomLevel;
+            const detailZoom = Math.min(2, Math.max(detailWidth / ringImg, 1.5 * zoomLevel));
 
             // Draw the zoomed moon segment
             detailCtx.save();
