@@ -1286,7 +1286,10 @@
             // Draw feature circle
             if (currentQuestionIndex < gameQuestions.length) {
                 const feature = gameQuestions[currentQuestionIndex];
-                const circleRadius = parseInt(document.getElementById('circleRadiusSlider').value);
+                // The slider is in px of the 743px desktop map; scale it with the map's
+                // shorter side so the ring keeps the same size relative to the Moon on a phone.
+                const mapFrac = Math.min(1, Math.min(+canvas.dataset.lw, +canvas.dataset.lh) / 743);
+                const circleRadius = parseInt(document.getElementById('circleRadiusSlider').value) * mapFrac;
 
                 const screenX = panX + feature.x * zoomLevel;
                 const screenY = panY + feature.y * zoomLevel;
