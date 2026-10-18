@@ -1,4 +1,4 @@
-# Constellation Identification Quiz / קוויז זיהוי קבוצות כוכבים
+# Constellation Identification Quiz / חידון זיהוי קבוצות כוכבים
 
 An interactive web-based quiz game to test and improve constellation identification skills. Identify star patterns and learn about constellations visible from different latitudes.
 
