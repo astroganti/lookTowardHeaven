@@ -154,9 +154,10 @@ function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dar
 function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
 
 window.addEventListener('message', e => {
+  if (e.source !== window.parent || window.parent === window) return;   // only the tab container (index.html) may restyle us
   if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); }
   if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
-  if (typeof e.data === 'string' && e.data.startsWith('lang:')) { lang = e.data.split(':')[1]; applyLang(); }
+  if (typeof e.data === 'string' && e.data.startsWith('lang:')) { const l = e.data.slice(5); if (!Object.hasOwn(T, l)) return; lang = l; applyLang(); }
 });
 
 function applyLang() {
