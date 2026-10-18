@@ -70,7 +70,7 @@ site, 1.5–3″ typical, 5″ stormy); transparency via the naked-eye limiting 
 and atmospheric extinction (הכחדה אטמוספרית) in mag/airmass. Extras: the naked-eye
 **twinkling test** (strong twinkle = bad seeing; planets don't twinkle — tiny disc
 averages the flicker), and the **third, separate index — sky darkness** (light
-pollution / Bortle), cross-linked to the ch17 Milky Way and surface-brightness
+pollution / Bortle), cross-linked to the ch14 Milky Way and surface-brightness
 simulations.
 
 **Numbers verified:** extinction k=0.12 → 90% of light at zenith / 80% at airmass 2;

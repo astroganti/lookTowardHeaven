@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>צבירים כדוריים — איפה מרכז הגלקסיה?</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a2521a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#080d18; --grid:#22304a;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem;
+    transition:background .3s,color .3s; }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:64ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem; border:1px solid var(--accent);
+    background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .row{ display:flex; gap:1rem 1.3rem; align-items:center; flex-wrap:wrap; }
+  .row label{ display:flex; gap:.45rem; align-items:center; font-size:1.06rem; font-weight:500; cursor:pointer; }
+  .row input[type=checkbox]{ width:1.15em; height:1.15em; accent-color:var(--accent); }
+
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  /* mobile / portrait phone: canvases are already full-width stacked blocks;
+     just tighten padding (legibility comes from the adaptive-canvas sizing) */
+  @media (max-width:720px){ body{ padding:.75rem; } .sub{ max-width:none; } }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1.1rem; }
+  .cap b{ color:var(--text); }
+  h2.sec{ font-size:clamp(1.25rem,3vw,1.55rem); margin:.2rem 0 .5rem; }
+  .ro{ font-size:1.12rem; margin:.3rem 0; } .ro b{ color:var(--accent); } .ro .big{ color:var(--accent2); font-weight:800; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
+  html.compact body.dark .lthc-tab.lthc-on{ color:#0b1220; }   /* light text on the light-blue accent read 2:1 */
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
+  /* the clue before the reveal, the answer after it; two lines kept for either */
+  html.compact .lthc-readout .ro{ margin:0; font-size:1.02rem; line-height:1.3; height:2.6em; overflow:hidden; }
+  html.compact .lthc-readout #roN, html.compact .lthc-readout #roCentre,
+  html.compact body.c-revealed .lthc-readout #roFrac{ display:none; }
+  html.compact body.c-revealed .lthc-readout #roCentre{ display:block; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; margin:0; padding:0; background:none; border:0; }
+  html.compact .lthc-dock .row{ justify-content:center; }
+  html.compact .lthc-dock #revealBtn{ min-height:44px; min-width:60%; }
+</style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">צבירים כדוריים — איפה מרכז הגלקסיה?</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <h2 class="sec" id="h2sky"></h2>
+  <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="בשמיים" data-label-en="On the sky"><canvas id="skyCanvas" width="1040" height="500"></canvas></div>
+  <div class="cap" id="skyCap"></div>
+
+  <h2 class="sec" id="h2top"></h2>
+  <div class="panel" data-c="dock">
+    <div class="row">
+      <button id="revealBtn" onclick="toggleReveal()"></button>
+      <label data-c="more"><input type="checkbox" id="wandChk" onchange="redraw()"><span id="wandTxt"></span></label>
+    </div>
+  </div>
+  <div class="cw" data-c="stage" data-c-tab="top" data-label-he="מבט-על" data-label-en="From above"><canvas id="topCanvas" width="1040" height="560"></canvas></div>
+  <div class="cap" id="topCap"></div>
+
+  <div class="sidehead" id="sideHead" style="font-size:1.12rem;font-weight:700;margin:.4rem .1rem .5rem;color:var(--accent)"></div>
+  <div class="cw" data-c="stage" data-c-tab="side" data-label-he="מהצד" data-label-en="Edge-on"><canvas id="sideCanvas" width="1040" height="440"></canvas></div>
+  <div class="cap" id="sideCap"></div>
+
+  <div class="panel" data-c="readout">
+    <div class="ro" id="roN"></div>
+    <div class="ro" id="roFrac"></div>
+    <div class="ro" id="roCentre"></div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/astroganti/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script src="../../shared/compact.js?v=7"></script>
+<script>
+/* ===================== data: globular clusters (Harris catalogue) ===================== */
+/* [name, l(deg), b(deg), d_sun(kpc), label(0/1), wanderer(0/1)] */
+const GC=[
+['M2',53.37,-35.77,11.5,0,0],['M3',42.22,78.71,10.2,0,0],['M4',350.97,15.97,2.2,0,0],['M5',3.86,46.80,7.5,1,0],
+['M9',5.54,10.71,7.9,0,0],['M10',15.14,23.08,4.4,0,0],['M12',15.72,26.31,4.8,0,0],['M13',59.01,40.91,7.1,1,0],
+['M14',21.32,14.81,9.3,0,0],['M15',65.01,-27.31,10.4,1,0],['M19',356.87,9.38,8.8,0,0],['M22',9.89,-7.55,3.2,1,0],
+['M28',7.80,-5.58,5.5,0,0],['M30',27.18,-46.84,8.1,0,0],['M53',332.96,79.76,17.9,0,0],['M54',5.61,-14.09,26.5,1,0],
+['M55',8.79,-23.27,5.4,0,0],['M56',62.66,8.34,10.4,0,0],['M62',353.57,7.32,6.8,0,0],['M68',299.63,36.05,10.3,0,0],
+['M69',1.72,-10.27,8.8,0,0],['M70',2.85,-12.51,9.3,0,0],['M71',56.74,-4.56,4.0,0,0],['M72',35.16,-32.68,16.7,0,0],
+['M75',20.30,-25.75,20.9,0,0],['M79',227.23,-29.35,12.9,1,0],['M80',352.67,19.46,10.0,0,0],['M92',68.34,34.86,8.3,0,0],
+['M107',3.37,23.01,6.4,0,0],['47 Tuc',305.90,-44.89,4.5,1,0],['NGC288',152.30,-89.38,8.9,0,0],['NGC362',301.53,-46.25,8.6,0,0],
+['NGC1851',244.51,-35.04,12.1,0,0],['NGC2808',282.19,-11.25,9.6,0,0],['NGC3201',277.23,8.64,4.9,0,0],['ω Cen',309.10,14.97,5.2,1,0],
+['NGC5897',342.95,30.29,12.5,0,0],['NGC6388',345.56,-6.74,9.9,0,0],['NGC6397',338.17,-11.96,2.3,0,0],['NGC6541',349.29,-11.18,7.5,0,0],
+['NGC6544',5.84,-2.20,3.0,0,0],['NGC6752',336.49,-25.63,4.0,0,0],['NGC1261',270.54,-52.12,16.3,0,0],['NGC5466',42.15,73.59,16.0,0,0],
+['NGC6535',27.18,10.44,6.8,0,0],['NGC6760',36.11,-3.92,7.4,0,0],['NGC6584',342.14,-16.41,13.5,0,0],
+['NGC6440',7.73,3.80,8.5,0,0],['NGC6441',353.53,-5.01,11.6,0,0],['NGC6522',1.02,-3.93,7.7,0,0],['NGC6528',1.14,-4.17,7.9,0,0],
+['NGC6553',5.26,-3.03,6.0,0,0],['NGC6558',0.20,-6.02,7.4,0,0],['NGC6624',2.79,-7.91,7.9,0,0],['NGC6638',7.90,-7.15,9.4,0,0],
+['NGC6642',9.81,-6.44,8.1,0,0],['NGC6712',25.35,-4.32,6.9,0,0],['NGC6256',347.79,3.31,10.3,0,0],['NGC6293',357.62,7.83,9.5,0,0],
+['NGC6304',355.83,5.38,5.9,0,0],['NGC6316',357.18,5.76,10.4,0,0],['NGC6342',4.90,9.72,8.5,0,0],['NGC6356',6.72,10.22,15.1,0,0],
+['NGC6401',3.45,3.98,10.6,0,0],['NGC6517',19.23,6.76,10.6,0,0],['Terzan 5',3.84,1.69,6.9,0,0],['NGC6539',20.80,6.78,7.8,0,0],
+/* inner-bulge clusters (concentrated near the galactic centre) */
+['NGC6325',0.97,5.78,7.8,0,0],['NGC6355',359.58,5.43,9.2,0,0],['NGC6380',350.18,-3.42,10.9,0,0],['NGC6453',355.72,-3.87,11.6,0,0],
+['NGC6496',348.03,-10.01,11.3,0,0],['NGC6540',3.29,-3.31,5.3,0,0],['NGC6652',1.53,-11.38,10.0,0,0],['NGC6717',12.88,-10.90,7.1,0,0],
+['NGC6749',36.20,-2.21,7.9,0,0],['Terzan 1',357.57,1.00,6.7,0,0],['Terzan 2',356.32,2.30,7.5,0,0],['Terzan 4',356.02,1.31,7.2,0,0],
+['Terzan 6',358.57,-2.16,6.8,0,0],['Terzan 9',3.61,-1.99,7.1,0,0],['Terzan 10',4.42,-1.86,5.8,0,0],['Liller 1',354.84,-0.16,8.1,0,0],
+['Djorg 2',2.77,-2.50,6.3,0,0],['HP 1',357.42,2.12,7.0,0,0],['NGC6284',358.35,9.94,15.3,0,0],['NGC6287',0.13,11.02,9.4,0,0],
+['NGC6569',0.48,-6.68,10.9,0,0],
+['NGC2419',180.37,25.24,82.6,1,1],['Pal 3',240.14,41.86,92.5,0,1],['Pal 4',202.31,71.80,108.7,0,1]
+];
+const D2R=Math.PI/180;
+function xyz(g){ const l=g[1]*D2R,b=g[2]*D2R,d=g[3]; return [d*Math.cos(b)*Math.cos(l), d*Math.cos(b)*Math.sin(l), d*Math.sin(b)]; }
+// centroid over the main population (exclude rare outer-halo wanderers)
+function centroid(){ let sx=0,sy=0,sz=0,n=0; for(const g of GC){ if(g[5]) continue; const p=xyz(g); sx+=p[0];sy+=p[1];sz+=p[2];n++; }
+  return { x:sx/n, y:sy/n, z:sz/n, n, dist:Math.hypot(sx/n,sy/n,sz/n), l:Math.atan2(sy/n,sx/n)/D2R }; }
+
+let lang='he', revealed=false;
+
+/* ===================== language ===================== */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'צבירים כדוריים — איפה מרכז הגלקסיה?',
+    sub:'הצבירים הכדוריים אינם מפוזרים באופן אחיד: רובם מצטופפים בחצי שמיים אחד, לכיוון קבוצת קשת. הארלו שייפלי (1918) הבין מכך שמרכזם — ולכן מרכז הגלקסיה — רחוק מאיתנו, והשמש אינה במרכז.',
+    h2sky:'① איפה הם בשמיים — והרמז',
+    skyCap:'<b>מפת כל השמיים</b> בקואורדינטות גלקטיות (אורך גלקטי l, רוחב גלקטי b). מרכז הגלקסיה (קבוצת קשת) במרכז המפה. כמעט כל הצבירים מצטופפים סביבו — רמז שמשהו מיוחד נמצא שם. צבע: כחול=קרוב, כתום=רחוק.',
+    h2top:'② מבט-על — והגילוי',
+    revealOn:'🔭 מצא את המרכז', revealOff:'↺ הסתר',
+    wandTxt:'הצג נדודי-הילה רחוקים (NGC 2419, Pal 3/4)',
+    topCap:'<b>מבט-על על הגלקסיה</b> — מיקומם התלת-ממדי של הצבירים (לפי מרחקם), במבט מלמעלה על מישור הגלקסיה. הענן מרוכז סביב מרכז הגלקסיה, והשמש (צהובה) יושבת הרחק מהמרכז, בשוליו. לחצו «מצא את המרכז» כדי לסמן את מרכזו ולמדוד את המרחק.',
+    sideHead:'מבט מהצד — הגלקסיה מקצה',
+    sideCap:'<b>מבט מהצד</b> (קצה הגלקסיה): הדיסקה הדקה והזרועות משתרעות לצדדים, עם גרעין עבה במרכז — שם בוהק שביל החלב. השמש שוכנת בתוך מישור הדיסקה, הרחק מהמרכז. לעומת זאת הצבירים הכדוריים פזורים הרבה מעל ומתחת לדיסקה — הם יוצרים הילה כדורית העוטפת את כל הגלקסיה. כחול=קרוב, כתום=רחוק.',
+    sCore:'גרעין', sDisk:'דיסקה / זרועות', sHalo:'הילה כדורית (צבירים)',
+    roN:'מספר הצבירים במדגם: <b>{n}</b>',
+    roFrac:'<b>{p}%</b> מהם נמצאים בחצי-הכדור של מרכז הגלקסיה <span dir="ltr">(|l|&lt;90°)</span>',
+    roCentreS:'מרכז הצבירים: <span class="big" dir="ltr">~{d} kpc</span> בכיוון קשת (≈ {kly} אלף שנות אור)',
+    roCentre:'מרכז מערכת הצבירים: <span class="big" dir="ltr">~{d} kpc</span> בכיוון קשת (≈ {kly} אלף שנות אור) — מרכז הגלקסיה. השמש רחוקה ממנו.',
+    exH:'הגילוי של שייפלי — השמש אינה במרכז',
+    exP1:'<span class="k">צביר כדורי</span> הוא כדור צפוף של מאות אלפי כוכבים זקנים, הנע בהילה סביב הגלקסיה. עד 1918 רבים סברו שהשמש קרובה למרכז «היקום» (הגלקסיה).',
+    exP2:'<span class="k">הארלו שייפלי</span> מדד את מרחקי הצבירים הכדוריים (בעזרת כוכבים משתנים מסוג RR Lyrae) ומצא שהם יוצרים הילה כדורית שמרכזה אינו השמש אלא נקודה רחוקה בכיוון קשת. מכאן הסיק שזהו מרכז הגלקסיה ושהשמש שוכנת הרחק בפריפריה — «הורדה קופרניקנית» נוספת.',
+    exP3:'<span class="k">הערה:</span> אבק בין-כוכבי גרם לשייפלי להעריך מרחק גדול מדי (~15 kpc). הערך המודרני למרחק מרכז הגלקסיה הוא R₀ ≈ 8 kpc (≈ 26 אלף שנות אור). המדגם כאן, של צבירים בהירים, נוטה למרחק מעט קצר יותר — אך הכיוון והעיקרון ברורים.',
+    attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+    gcDir:'← מרכז הגלקסיה (קשת)', sun:'השמש', centre:'מרכז מערכת הצבירים', off:'{d} kpc', near:'קרוב',far:'רחוק',
+    lAxis:'אורך גלקטי l', bAxis:'רוחב גלקטי b' },
+  en:{ dir:'ltr', lang:'en',
+    title:'Globular Clusters — where is the galactic centre?',
+    sub:'Globular clusters are not spread evenly: most crowd into one half of the sky, toward Sagittarius. From this, Harlow Shapley (1918) realised their centre — and so the centre of the Galaxy — lies far from us, and the Sun is not at the centre.',
+    h2sky:'① Where they are on the sky — the clue',
+    skyCap:'<b>All-sky map</b> in galactic coordinates (galactic longitude l, latitude b). The galactic centre (Sagittarius) is at the middle. Almost every cluster crowds around it — a hint that something special lies there. Colour: blue = near, orange = far.',
+    h2top:'② Bird’s-eye view — the reveal',
+    revealOn:'🔭 Find the centre', revealOff:'↺ Hide',
+    wandTxt:'Show distant halo wanderers (NGC 2419, Pal 3/4)',
+    topCap:'<b>Bird’s-eye view of the Galaxy</b> — the clusters’ 3-D positions (from their distances), looking down on the galactic plane. The cloud is concentrated around the galactic centre, and the Sun (yellow) sits far out at its edge. Press “Find the centre” to mark the centre and measure the distance.',
+    sideHead:'Side view — the Galaxy edge-on',
+    sideCap:'<b>Side view</b> (the Galaxy edge-on): the thin disk and spiral arms stretch out to the sides, with a thick bulge at the centre — where the Milky Way glows brightest. The Sun lies within the disk plane, far from the centre. The globular clusters, by contrast, are scattered well above and below the disk — they form a spherical halo wrapping the whole Galaxy. Blue = near, orange = far.',
+    sCore:'bulge', sDisk:'disk / arms', sHalo:'spherical halo (clusters)',
+    roN:'Clusters in the sample: <b>{n}</b>',
+    roFrac:'<b>{p}%</b> lie in the galactic-centre hemisphere <span dir="ltr">(|l|&lt;90°)</span>',
+    roCentreS:'Cluster-system centre: <span class="big" dir="ltr">~{d} kpc</span> toward Sagittarius (≈ {kly} thousand ly)',
+    roCentre:'Centre of the cluster system: <span class="big" dir="ltr">~{d} kpc</span> toward Sagittarius (≈ {kly} thousand light-years) — the galactic centre. The Sun is far from it.',
+    exH:'Shapley’s discovery — the Sun is not at the centre',
+    exP1:'<span class="k">A globular cluster</span> is a dense ball of hundreds of thousands of old stars, orbiting the Galaxy in its halo. Until 1918 many believed the Sun lay near the centre of the “Universe” (the Galaxy).',
+    exP2:'<span class="k">Harlow Shapley</span> measured the distances of the globular clusters (using RR Lyrae variable stars) and found they form a spherical halo centred not on the Sun but on a distant point toward Sagittarius. He concluded that this is the centre of the Galaxy and that the Sun sits far out in the suburbs — another Copernican demotion.',
+    exP3:'<span class="k">Note:</span> interstellar dust led Shapley to overestimate the distance (~15 kpc). The modern value for the galactic-centre distance is R₀ ≈ 8 kpc (≈ 26 thousand light-years). This bright-cluster sample gives a slightly shorter figure — but the direction and the principle are clear.',
+    attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+    gcDir:'galactic centre (Sagittarius) →', sun:'Sun', centre:'centre of cluster system', off:'{d} kpc', near:'near',far:'far',
+    lAxis:'galactic longitude l', bAxis:'galactic latitude b' },
+};
+
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.getElementById('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  document.getElementById('ttl').textContent=t.title;
+  document.getElementById('subttl').textContent=t.sub;
+  document.getElementById('h2sky').textContent=t.h2sky;
+  document.getElementById('skyCap').innerHTML=t.skyCap;
+  document.getElementById('h2top').textContent=t.h2top;
+  document.getElementById('wandTxt').textContent=t.wandTxt;
+  document.getElementById('topCap').innerHTML=t.topCap;
+  document.getElementById('sideHead').textContent=t.sideHead;
+  document.getElementById('sideCap').innerHTML=t.sideCap;
+  document.getElementById('exH').textContent=t.exH;
+  document.getElementById('exP1').innerHTML=t.exP1;
+  document.getElementById('exP2').innerHTML=t.exP2;
+  document.getElementById('exP3').innerHTML=t.exP3;
+  document.getElementById('attrText').textContent=t.attr;
+  document.getElementById('footLink').textContent='github.com/astroganti/lookTowardHeaven';
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  document.title=t.title;
+  updateRevealBtn(); redraw();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  redraw();
+}
+function toggleReveal(){ revealed=!revealed; updateRevealBtn(); redraw(); }
+function updateRevealBtn(){ document.getElementById('revealBtn').textContent=revealed?T_[lang].revealOff:T_[lang].revealOn;
+  document.body.classList.toggle('c-revealed', revealed); }   // compact readout: the answer replaces the clue
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  // Adaptive logical size: track the displayed CSS width (never upscaling past the
+  // design width) so fixed-px canvas labels stay legible on phones; desktop keeps the
+  // original design width. All draw code is parametric on dataset.lw/lh.
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);   // CSS keeps it responsive
+}
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+/* wide maps leave very little height on a phone (the all-sky map drops to 0.86
+   px per degree of galactic longitude); re-fit them taller below the breakpoint */
+function refitTall(id,aspect){
+  const cv=document.getElementById(id), dpr=window.devicePixelRatio||1;
+  if(!cv.clientWidth) return;
+  const lh=Math.round((+cv.dataset.lw)*aspect);
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+const CANVASES=['skyCanvas','topCanvas','sideCanvas'];
+function fitAll(){
+  CANVASES.forEach(id=>fitCanvasDPR(document.getElementById(id)));
+  // compact (phone) mode too: a sideways phone is wider than 620 but its stage is nearly square
+  if(window.innerWidth<620 || document.documentElement.classList.contains('compact')){ refitTall('skyCanvas',0.68); refitTall('topCanvas', document.documentElement.classList.contains('compact')?1:0.78); refitTall('sideCanvas',0.66); }
+}
+/* shared label placer: skips a label that would land on one already drawn */
+function labelPlacer(c){
+  const taken=[];
+  return (txt,x,y,align,plate)=>{
+    const w=c.measureText(txt).width, fs=parseFloat(c.font)||12;
+    const x0=align==='right'?x-w:align==='center'?x-w/2:x;
+    const box=[x0-3,y-fs/2-2,x0+w+3,y+fs/2+2];
+    if(taken.some(q=>box[0]<q[2]&&q[0]<box[2]&&box[1]<q[3]&&q[1]<box[3])) return false;
+    taken.push(box);
+    if(plate){ const fill=c.fillStyle; c.fillStyle=plate; c.globalAlpha=.78;
+      c.fillRect(box[0],box[1],box[2]-box[0],box[3]-box[1]); c.globalAlpha=1; c.fillStyle=fill; }
+    c.textAlign=align; c.fillText(txt,x,y); return true;
+  };
+}
+function distColor(d){ const t=Math.max(0,Math.min(1,(d-2)/16));   // 2..18 kpc
+  const r=Math.round(90+165*t), g=Math.round(170-40*t), b=Math.round(255-150*t); return `rgb(${r},${g},${b})`; }
+
+/* ===================== all-sky galactic map ===================== */
+function drawSky(){
+  const cv=document.getElementById('skyCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
+  const pad=42, x0=pad, y0=24, w=W-pad-14, h=H-y0-34;
+  const note=cssVar('--note'), grid=cssVar('--grid'), text=cssVar('--text');
+  // frame
+  c.fillStyle=document.body.classList.contains('dark')?'#0a1018':'#f0f3f8'; c.fillRect(x0,y0,w,h);
+  c.strokeStyle=note; c.lineWidth=1.3; c.strokeRect(x0,y0,w,h);
+  const X=l=>{ let lc=((l+180)%360)-180; return x0 + w*(0.5 - lc/360); };   // l=0 centre, l increases left
+  const Y=b=> y0 + h*(0.5 - b/180);
+  // grid
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='15px sans-serif';
+  for(let l=-180;l<=180;l+=60){ const x=X(l); c.beginPath(); c.moveTo(x,y0); c.lineTo(x,y0+h); c.stroke();
+    c.textAlign='center'; c.textBaseline='top'; c.fillText((((l)%360)+360)%360+'°', x, y0+h+5); }
+  for(let b=-60;b<=60;b+=30){ const y=Y(b); c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
+    c.textAlign='right'; c.textBaseline='middle'; c.fillText(b+'°', x0-5, y); }
+  // galactic-centre crosshair
+  const gx=X(0), gy=Y(0);
+  c.strokeStyle='#ff9a3c'; c.lineWidth=1.4; c.beginPath(); c.arc(gx,gy,11,0,2*Math.PI); c.stroke();
+  c.beginPath(); c.moveTo(gx-15,gy); c.lineTo(gx+15,gy); c.moveTo(gx,gy-15); c.lineTo(gx,gy+15); c.stroke();
+  // clusters — dots first, then names through a collision-aware placer (at 390px
+  // the map is 0.86 px/deg and M5, M13 and omega Cen all landed on the GC header)
+  const wandOn=document.getElementById('wandChk').checked;
+  for(const g of GC){ if(g[5] && !wandOn) continue;
+    const x=X(g[1]), y=Y(g[2]);
+    c.fillStyle=distColor(g[3]); c.globalAlpha=.9;
+    c.beginPath(); c.arc(x,y,g[4]?5:4,0,2*Math.PI); c.fill(); c.globalAlpha=1; }
+  const place=labelPlacer(c);
+  c.textBaseline='middle';
+  c.fillStyle='#ff9a3c'; c.font='bold 15px sans-serif';            // GC header wins
+  place(lang==='he'?'מרכז הגלקסיה · קשת':'Galactic centre · Sagittarius', gx, gy-22, 'center');
+  c.fillStyle=text; c.font='15px sans-serif';
+  for(const g of GC){ if(!g[4] || (g[5] && !wandOn)) continue;
+    place(g[0], X(g[1])+6, Y(g[2]), 'left'); }
+  // axis titles
+  const t=T_[lang]; c.fillStyle=note; c.font='15px sans-serif';
+  c.textAlign='center'; c.textBaseline='top'; c.fillText(t.lAxis, x0+w/2, y0+h+19);
+  c.save(); c.translate(13, y0+h/2); c.rotate(-Math.PI/2);
+  c.textBaseline='alphabetic'; c.fillText(t.bAxis, 0, 0); c.restore();
+}
+
+/* ===================== bird's-eye (top-down) view — centred on the galactic centre ===================== */
+function drawTop(){
+  const cv=document.getElementById('topCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
+  const note=cssVar('--note'), grid=cssVar('--grid'), text=cssVar('--text'), accent=cssVar('--accent'), accent2=cssVar('--accent2');
+  const canvBG=cssVar('--canv-bg');
+  const cen=centroid();
+  const cxC=W*0.58, cyC=H*0.52, kpc=(H*0.40)/16;     // view centred on the cluster centroid
+  const SX=x=> cxC + (x-cen.x)*kpc, SY=y=> cyC - (y-cen.y)*kpc;
+  const wand=document.getElementById('wandChk').checked;
+  const sunPx=[SX(0),SY(0)];
+  // galactocentric range rings (centred on the cluster centre)
+  c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
+  for(let r=5;r<=25;r+=5){ c.beginPath(); c.arc(cxC,cyC,r*kpc,0,2*Math.PI); c.stroke(); if(r%10===0) c.fillText(r+' kpc',cxC,cyC-r*kpc+13); }
+  // density glow — overlapping clusters near the centre light up (additive)
+  c.globalCompositeOperation='lighter';
+  for(const g of GC){ if(g[5]) continue; const p=xyz(g), x=SX(p[0]), y=SY(p[1]);
+    const rad=2.6*kpc, rg=c.createRadialGradient(x,y,0,x,y,rad);
+    rg.addColorStop(0,'rgba(255,196,120,0.11)'); rg.addColorStop(1,'rgba(255,196,120,0)');
+    c.fillStyle=rg; c.beginPath(); c.arc(x,y,rad,0,2*Math.PI); c.fill(); }
+  c.globalCompositeOperation='source-over';
+  // reveal: halo + Sun→centre offset
+  if(revealed){
+    c.strokeStyle='rgba(255,154,60,.45)'; c.setLineDash([6,5]); c.lineWidth=1.5;
+    c.beginPath(); c.arc(cxC,cyC,14*kpc,0,2*Math.PI); c.stroke(); c.setLineDash([]);
+    c.strokeStyle=accent2; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(sunPx[0],sunPx[1]); c.lineTo(cxC,cyC); c.stroke(); c.setLineDash([]);
+  }
+  // clusters — dots first, names afterwards through a collision-aware placer
+  const edge=[];
+  for(const g of GC){ if(g[5] && !wand) continue;
+    const p=xyz(g), x=SX(p[0]), y=SY(p[1]);
+    if(x<10||x>W-10||y<10||y>H-10){
+      if(g[5]){ const ex=Math.max(14,Math.min(W-14,x)), ey=Math.max(14,Math.min(H-14,y));
+        c.strokeStyle=distColor(g[3]); c.lineWidth=2; c.beginPath(); c.arc(ex,ey,5,0,2*Math.PI); c.stroke();
+        edge.push([g,ex,ey]); }
+      continue;
+    }
+    c.fillStyle=distColor(g[3]); c.beginPath(); c.arc(x,y,g[4]?5:3.6,0,2*Math.PI); c.fill(); }
+  const placeT=labelPlacer(c); c.textBaseline='middle';
+  // galactic-centre marker (on reveal — the cloud is centred here)
+  if(revealed){
+    c.fillStyle='#ff7b2c'; c.shadowColor='#ff7b2c'; c.shadowBlur=15; star(c,cxC,cyC,11); c.shadowBlur=0;
+  }
+  // Sun (drawn last, on top)
+  c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=12; c.beginPath(); c.arc(sunPx[0],sunPx[1],7,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  // --- labels, most important first ---
+  c.fillStyle=text; c.font='bold 15px sans-serif';
+  placeT(T_[lang].sun, sunPx[0]-11, sunPx[1], 'right', canvBG);
+  c.fillStyle=accent2; c.font='bold 15px sans-serif';
+  if(revealed){
+    placeT('~'+cen.dist.toFixed(1)+' kpc', (sunPx[0]+cxC)/2, Math.max(sunPx[1],cyC)+16, 'center', canvBG);
+    placeT(T_[lang].centre, cxC, cyC-26, 'center', canvBG);
+  } else placeT(lang==='he'?'(כיוון מרכז הגלקסיה — קשת)':'(toward the galactic centre — Sagittarius)', cxC, 16, 'center', canvBG);
+  c.fillStyle=note; c.font='15px sans-serif';
+  for(const [g,ex,ey] of edge) placeT(g[0]+' ('+g[3]+' kpc)', ex+(ex<W/2?9:-9), ey, ex<W/2?'left':'right');
+  c.fillStyle=text; c.font='15px sans-serif';
+  for(const g of GC){ if(!g[4] || (g[5] && !wand)) continue;
+    const p=xyz(g), x=SX(p[0]), y=SY(p[1]);
+    if(x<10||x>W-10||y<10||y>H-10) continue;
+    placeT(g[0], x+6, y, 'left'); }
+}
+function star(c,x,y,r){ c.save(); c.translate(x,y); c.beginPath();
+  for(let i=0;i<10;i++){ const a=Math.PI/2+i*Math.PI/5, rr=i%2?r*0.42:r; c.lineTo(Math.cos(a)*rr,-Math.sin(a)*rr); }
+  c.closePath(); c.fill(); c.restore(); }
+
+/* ===================== side view (edge-on) ===================== */
+function drawSide(){
+  const cv=document.getElementById('sideCanvas'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw,H=+cv.dataset.lh; c.clearRect(0,0,W,H); c.direction='ltr';
+  const note=cssVar('--note'), text=cssVar('--text'), accent2=cssVar('--accent2');
+  const cen=centroid(), cxC=W/2, cyC=H*0.5, kpc=(H*0.42)/15;       // ~±15 kpc vertical, true aspect
+  const SX=x=> cxC+(x-cen.x)*kpc, SZ=z=> cyC - z*kpc;
+  const wand=document.getElementById('wandChk').checked;
+  // spherical-halo hint
+  c.fillStyle='rgba(120,140,200,.05)'; c.beginPath(); c.arc(cxC,cyC,14*kpc,0,2*Math.PI); c.fill();
+  // disk + arms (thin lens, fading at the edges)
+  const diskR=15*kpc, dg=c.createLinearGradient(cxC-diskR,0,cxC+diskR,0);
+  dg.addColorStop(0,'rgba(150,180,255,0)'); dg.addColorStop(.5,'rgba(175,200,255,.55)'); dg.addColorStop(1,'rgba(150,180,255,0)');
+  c.fillStyle=dg; c.beginPath(); c.ellipse(cxC,cyC,diskR,0.5*kpc,0,0,2*Math.PI); c.fill();
+  // central bulge / core
+  c.save(); c.translate(cxC,cyC); c.scale(1,0.6);
+  const bg=c.createRadialGradient(0,0,0,0,0,3.4*kpc);
+  bg.addColorStop(0,'rgba(255,234,185,.92)'); bg.addColorStop(.55,'rgba(255,221,150,.45)'); bg.addColorStop(1,'rgba(255,221,150,0)');
+  c.fillStyle=bg; c.beginPath(); c.arc(0,0,3.4*kpc,0,2*Math.PI); c.fill(); c.restore();
+  // clusters (above & below the disk) — dots first, names through the placer
+  const edge=[];
+  for(const g of GC){ if(g[5] && !wand) continue;
+    const p=xyz(g), x=SX(p[0]), z=SZ(p[2]);
+    if(x<10||x>W-10||z<10||z>H-10){
+      if(g[5]){ const ex=Math.max(14,Math.min(W-14,x)), ez=Math.max(14,Math.min(H-14,z));
+        c.strokeStyle=distColor(g[3]); c.lineWidth=2; c.beginPath(); c.arc(ex,ez,5,0,2*Math.PI); c.stroke();
+        edge.push([g,ex,ez]); }
+      continue;
+    }
+    c.fillStyle=distColor(g[3]); c.beginPath(); c.arc(x,z,g[4]?5:3.6,0,2*Math.PI); c.fill(); }
+  // Sun in the disk plane
+  const t=T_[lang], sx=SX(0), sz=SZ(0);
+  c.fillStyle='#ffd24d'; c.shadowColor='#ffd24d'; c.shadowBlur=12; c.beginPath(); c.arc(sx,sz,7,0,2*Math.PI); c.fill(); c.shadowBlur=0;
+  // --- labels, most important first ---
+  const placeS=labelPlacer(c); c.textBaseline='middle';
+  c.fillStyle=text; c.font='bold 15px sans-serif';
+  placeS(t.sun, sx-9, sz-12, 'right');
+  c.fillStyle=note; c.font='15px sans-serif';
+  placeS(t.sHalo, cxC, 16, 'center');
+  placeS(t.sDisk, Math.min(SX(cen.x)+11*kpc, W-4), cyC-0.5*kpc-9, 'left');
+  c.fillStyle=accent2; c.font='bold 15px sans-serif';
+  placeS(t.sCore, cxC, SZ(0)+3.0*kpc+12, 'center');
+  c.fillStyle=note; c.font='15px sans-serif';
+  for(const [g,ex,ez] of edge) placeS(g[0], ex+(ex<W/2?9:-9), ez, ex<W/2?'left':'right');
+  c.fillStyle=text; c.font='15px sans-serif';
+  for(const g of GC){ if(!g[4] || (g[5] && !wand)) continue;
+    const p=xyz(g), x=SX(p[0]), z=SZ(p[2]);
+    if(x<10||x>W-10||z<10||z>H-10) continue;
+    placeS(g[0], x+6, z, 'left'); }
+}
+
+/* ===================== readout ===================== */
+function redraw(){
+  drawSky(); drawTop(); drawSide();
+  const t=T_[lang], cen=centroid();
+  const all=GC.filter(g=>!g[5]);
+  const toward=all.filter(g=>Math.abs(((g[1]+180)%360)-180)<90).length;
+  document.getElementById('roN').innerHTML=t.roN.replace('{n}',all.length);
+  document.getElementById('roFrac').innerHTML=t.roFrac.replace('{p}',Math.round(100*toward/all.length));
+  // the phone readout has two lines: the short form of the answer
+  const rc=document.documentElement.classList.contains('compact')?t.roCentreS:t.roCentre;
+  document.getElementById('roCentre').innerHTML=rc.replace('{d}',cen.dist.toFixed(1)).replace('{kly}',Math.round(cen.dist*3.262));
+}
+
+/* ===================== init ===================== */
+function init(){
+  fitAll();
+  applyLang('he');
+}
+window.addEventListener('resize', ()=>{ fitAll(); redraw(); });
+init();
+</script>
+</body>
+</html>

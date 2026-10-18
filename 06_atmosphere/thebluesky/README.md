@@ -27,7 +27,7 @@ would shift how every band reads.
   at 2.89:1. Worst case now 4.60:1 across 16–64 segments — all above WCAG AA.
 - **The QR code comes from a CDN** (`qrcode` on jsdelivr) — this and
   `06_atmosphere/rainbow/rainbow-geometry.html` (Google Fonts) are the repo's external
-  dependencies besides ch12 follow-the-sun's Leaflet. Offline the library never
+  dependencies besides ch10 follow-the-sun's Leaflet. Offline the library never
   arrives; the space it would have filled now carries the repo URL as text, rather
   than exporting a finished-looking A4 with a blank hole in it.
 - **Canvas text inherits the document's direction.** On the RTL page `"github.com/"`

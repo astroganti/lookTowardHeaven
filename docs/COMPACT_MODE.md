@@ -123,7 +123,7 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
   wrap into a second line on some values only — the height change jolts the stage. Give each item
   its own line, `nowrap`, or a fixed `height` in `em` (mars-earth-distance, the retrograde pages).
 - The active tab is painted `--accent` with `--btn-txt` text. Pages whose dark `--btn-txt` is light
-  and whose accent is a light blue (the ch17/ch19 family: `#eaf2ff` on `#54a8ff`, ~2:1) need
+  and whose accent is a light blue (the ch14/extra-material family: `#eaf2ff` on `#54a8ff`, ~2:1) need
   `html.compact body.dark .lthc-tab.lthc-on{ color:#0b1220 }` (or the page's `--btn-on-txt`).
 - A row of choice cards built by script (gallery, presets, routes): one scrolling line, names only,
   and `scrollIntoView({block:'nearest', inline:'nearest'})` on the active one when it changes.

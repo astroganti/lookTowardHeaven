@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משולש הקיץ ומשושה החורף — תבניות כוכבים עונתיות</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a; --accent2-ink:#9a4a10;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e; --accent2-ink:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#070b14; --glow:rgba(84,168,255,.25);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.25rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:66ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+
+  .seasonbtns{ display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:1rem; }
+  .seasonbtns button{ font-size:19px; padding:.55rem 1.1rem; background:transparent;
+    color:var(--text); border:2px solid var(--sec-bdr); }
+  .seasonbtns button.active{ background:var(--btn-bg); color:var(--btn-txt);
+    border-color:var(--accent); font-weight:700; }
+
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); gap:1rem 1.4rem; }
+  .ctrl label{ display:block; font-size:1.06rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; min-width:0; accent-color:var(--accent); }
+  .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
+  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+    color:var(--accent); border:1px solid var(--sec-bdr); }
+  .playrow{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.6rem; }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 440px; max-width:620px; min-width:0; }
+  .sidecol{ flex:1 1 320px; min-width:0; }
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+  }
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  canvas#stripCv{ height:260px; }
+  .interactive-canvas{ touch-action:none; }
+  .cap{ font-size:1.05rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .ro{ font-size:1.12rem; margin:.3rem 0; }
+  .ro b{ color:var(--accent); }
+  .verdict{ font-size:1.22rem; font-weight:800; color:var(--accent2-ink); margin-bottom:.35rem; }
+
+  .chips{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.6rem 0 .8rem; }
+  .chip{ display:flex; align-items:center; gap:.4rem; font-size:1.05rem;
+    padding:.3rem .65rem; border-radius:1.2rem; border:1.5px solid var(--sec-bdr);
+    background:transparent; color:var(--text); cursor:pointer; }
+  .chip .dot{ width:.85rem; height:.85rem; border-radius:50%; flex-shrink:0; }
+  .chip.active{ border-color:var(--accent); background:var(--glow); font-weight:700; }
+
+  .factbox h3{ font-size:1.35rem; margin-bottom:.3rem; }
+  .factbox h3 .fdot{ display:inline-block; width:1rem; height:1rem; border-radius:50%;
+    margin-inline-start:.4rem; vertical-align:baseline; }
+  .factrow{ display:flex; justify-content:space-between; gap:.8rem;
+    font-size:1.08rem; padding:.22rem 0; border-bottom:1px dashed var(--sec-bdr); }
+  .factrow .fk{ color:var(--note); flex-shrink:0; }
+  .factrow .fv{ font-weight:600; text-align:end; }
+  .funfact{ font-size:1.06rem; color:var(--note); margin-top:.55rem; line-height:1.5; }
+  .funfact b{ color:var(--accent2-ink); }
+
+  .explain h2{ font-size:clamp(1.35rem,3vw,1.65rem); margin:.9rem 0 .5rem; }
+  .explain h2:first-child{ margin-top:0; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+  html.compact body.dark .lthc-tab.lthc-on{ color:#0b1220; }
+  html.compact .lthc-dock .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0;
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
+  html.compact .lthc-dock .seasonbtns{ order:0; flex:1 1 100%; justify-content:center; margin:0; gap:6px; flex-wrap:nowrap; }
+  html.compact .lthc-dock .ctrls{ display:contents; }
+  html.compact .lthc-dock .ctrl{ display:flex; flex-wrap:nowrap; align-items:center; gap:8px; flex:1 1 100%; min-width:0; }
+  html.compact .lthc-dock .ctrl:nth-child(1){ order:2; }
+  html.compact .lthc-dock .ctrl:nth-child(2){ order:3; }
+  html.compact .lthc-dock .ctrl:nth-child(3){ display:none; }
+  html.compact .lthc-dock .ctrl label{ margin:0; white-space:nowrap; }
+  html.compact .lthc-dock .ctrl input[type=range]{ display:block; flex:1 1 0; width:auto; min-width:0; min-height:34px; }
+  html.compact .lthc-dock .presets, html.compact .lthc-dock #playLbl, html.compact .lthc-dock #playCap{ display:none; }
+  html.compact .lthc-dock .playrow{ margin:0; gap:6px; flex-wrap:nowrap; }
+  html.compact .lthc-dock .seasonbtns button{ padding:.4rem .6rem; font-size:18px; white-space:nowrap; }
+  html.compact .lthc-dock .ctrl button{ flex:0 0 auto; min-width:48px; padding:.4rem .7rem; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:4px 10px; }
+  html.compact .lthc-readout .verdict{ font-size:1.08rem; margin:0; }
+  html.compact .lthc-readout .verdict, html.compact .lthc-readout .ro{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.compact .lthc-readout .ro{ font-size:1.02rem; margin:2px 0 0; }
+  html.compact .lthc-readout #roUp{ display:none; }
+</style>
+<link rel="stylesheet" href="../../../shared/compact.css?v=7">
+</head>
+<body class="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel" data-c="dock">
+    <div class="seasonbtns">
+      <button id="btnSummer" onclick="setSeason('summer')"></button>
+      <button id="btnWinter" onclick="setSeason('winter')"></button>
+    </div>
+    <div class="ctrls">
+      <div class="ctrl">
+        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <input type="range" id="dateSlider" min="1" max="365" step="1" value="196" oninput="onDate(this.value)">
+        <div class="presets" id="datePresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="timeLbl">שעה: <span class="val" id="timeVal"></span></label>
+        <input type="range" id="timeSlider" min="12" max="35.75" step="0.25" value="22" oninput="onTime(this.value)">
+        <div class="presets" id="timePresets"></div>
+      </div>
+      <div class="ctrl">
+        <label id="playLbl"></label>
+        <div class="playrow">
+          <button id="playNightBtn" onclick="togglePlayNight()"></button>
+          <button id="playYearBtn" onclick="togglePlayYear()"></button>
+        </div>
+        <div class="cap" id="playCap" style="margin-bottom:0"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky">
+      <div class="cw" data-c="stage"><canvas id="skyCv" class="interactive-canvas" width="680" height="680"></canvas></div>
+      <div class="cap" id="skyCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel" data-c="readout">
+        <div class="verdict" id="roVerdict"></div>
+        <div class="ro" id="roSun"></div>
+        <div class="ro" id="roUp"></div>
+      </div>
+      <div class="panel factbox">
+        <div class="chips" id="chips"></div>
+        <h3 id="fName"></h3>
+        <div id="fRows"></div>
+        <div class="funfact" id="fFact"></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-c-tab="strip" data-label-he="גובה במשך הלילה" data-label-en="Altitudes">
+  <div class="cw" data-c="stage"><canvas id="stripCv" class="interactive-canvas" width="1100" height="260" data-c-strip></canvas></div>
+  <div class="cap" id="stripCap"></div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH1"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <h2 id="exH2"></h2>
+    <p id="exP3"></p>
+    <p id="exP4"></p>
+    <h2 id="exH3"></h2>
+    <p id="exP5"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/astroganti/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script src="../../../shared/compact.js?v=7"></script>
+<script>
+/* ===================== constants & astronomy ===================== */
+const D2R=Math.PI/180, R2D=180/Math.PI, EPS=23.4393*D2R;
+const LAT=32.0, LON=35.0;                 // Israel
+const aNGP=192.85948, dNGP=27.12825, lNCP=122.93192;   // for the Milky Way backdrop
+
+function eq2hor(raDeg,decDeg,latDeg,lstDeg){
+  const H=(lstDeg-raDeg)*D2R, d=decDeg*D2R, phi=latDeg*D2R;
+  const sa=Math.sin(phi)*Math.sin(d)+Math.cos(phi)*Math.cos(d)*Math.cos(H);
+  const alt=Math.asin(Math.max(-1,Math.min(1,sa)));
+  const xh=Math.cos(phi)*Math.sin(d)-Math.sin(phi)*Math.cos(d)*Math.cos(H);
+  const yh=-Math.cos(d)*Math.sin(H);
+  return { alt:alt*R2D, az:((Math.atan2(yh,xh)*R2D)%360+360)%360 };
+}
+function ecl2eq(lamDeg,betDeg){
+  const l=lamDeg*D2R, b=betDeg*D2R;
+  const dec=Math.asin(Math.sin(b)*Math.cos(EPS)+Math.cos(b)*Math.sin(EPS)*Math.sin(l));
+  const ra=Math.atan2(Math.cos(b)*Math.sin(l)*Math.cos(EPS)-Math.sin(b)*Math.sin(EPS), Math.cos(b)*Math.cos(l));
+  return { ra:((ra*R2D)%360+360)%360, dec:dec*R2D };
+}
+function gal2eq(l,b){
+  const lr=l*D2R, br=b*D2R, dN=dNGP*D2R, lN=lNCP*D2R, aN=aNGP*D2R;
+  const dec=Math.asin(Math.sin(br)*Math.sin(dN)+Math.cos(br)*Math.cos(dN)*Math.cos(lN-lr));
+  const ra=aN+Math.atan2(Math.cos(br)*Math.sin(lN-lr), Math.sin(br)*Math.cos(dN)-Math.cos(br)*Math.sin(dN)*Math.cos(lN-lr));
+  return { ra:((ra*R2D)%360+360)%360, dec:dec*R2D };
+}
+function mwBright(l){
+  let dl=Math.abs(((l+180)%360)-180);
+  const bulge=0.95*Math.exp(-(dl*dl)/(2*32*32));
+  let d80=Math.abs(((l-80+180)%360)-180);  const cyg=0.28*Math.exp(-(d80*d80)/(2*20*20));
+  let d290=Math.abs(((l-290+180)%360)-180); const car=0.30*Math.exp(-(d290*d290)/(2*22*22));
+  return 0.42+bulge+cyg+car;
+}
+
+/* Israel DST (approx): early April .. late October -> UTC+3, else UTC+2 */
+function tzOf(doy){ return (doy>=87 && doy<=298) ? 3 : 2; }
+/* days since J2000.0 for 2026 day-of-year at local hour tl */
+function daysJ2000(doy,tl){
+  const ut=tl-tzOf(doy);
+  return Date.UTC(2026,0,Math.floor(doy))/86400000 - 10957.5 + ut/24;
+}
+function lstDeg(n){ return (((280.46061837 + 360.98564736629*n + LON)%360)+360)%360; }
+function sunEq(n){
+  const L=280.460+0.9856474*n, g=(357.528+0.9856003*n)*D2R;
+  const lam=L + 1.915*Math.sin(g) + 0.020*Math.sin(2*g);
+  return ecl2eq(((lam%360)+360)%360, 0);
+}
+/* alt/az of an equatorial position at (doy, local time tl) */
+function horAt(ra,dec,doy,tl){
+  const n=daysJ2000(doy,tl);
+  return eq2hor(ra,dec,LAT,lstDeg(n));
+}
+function sunAltAt(doy,tl){
+  const n=daysJ2000(doy,tl), s=sunEq(n);
+  return eq2hor(s.ra,s.dec,LAT,lstDeg(n));
+}
+
+/* ===================== star data ===================== */
+/* Hebrew constellation names from 07_thecelestialsphere/constellations/constellations-heb.csv */
+const STAR={
+  vega:      {ra:279.234, dec: 38.784, mag:0.03,  col:'#ccdaff', he:'וֶגָה',        en:'Vega',
+              conHe:'נבל',      conEn:'Lyra',        dist:25,   spec:'A0V',        temp:9600,  lum:'40',      rad:'2.4'},
+  deneb:     {ra:310.358, dec: 45.280, mag:1.25,  col:'#d6e2ff', he:'דֶנֶבּ',        en:'Deneb',
+              conHe:'ברבור',    conEn:'Cygnus',      dist:2600, spec:'A2Ia',       temp:8500,  lum:'~200,000',rad:'~200'},
+  altair:    {ra:297.696, dec:  8.868, mag:0.76,  col:'#eef0ff', he:'אַלְטָאיר',     en:'Altair',
+              conHe:'נשר',      conEn:'Aquila',      dist:16.7, spec:'A7V',        temp:7700,  lum:'11',      rad:'1.8'},
+  sirius:    {ra:101.287, dec:-16.716, mag:-1.46, col:'#cadfff', he:'סיריוס',      en:'Sirius',
+              conHe:'כלב גדול', conEn:'Canis Major', dist:8.6,  spec:'A1V',        temp:9900,  lum:'25',      rad:'1.7'},
+  procyon:   {ra:114.826, dec:  5.225, mag:0.34,  col:'#fff3dd', he:'פְּרוֹקִיוֹן',    en:'Procyon',
+              conHe:'כלב קטן',  conEn:'Canis Minor', dist:11.5, spec:'F5IV–V',     temp:6550,  lum:'7',       rad:'2.0'},
+  pollux:    {ra:116.329, dec: 28.026, mag:1.14,  col:'#ffcf8f', he:'פּוֹלוּקְס',     en:'Pollux',
+              conHe:'תאומים',   conEn:'Gemini',      dist:34,   spec:'K0III',      temp:4670,  lum:'33',      rad:'8.8'},
+  capella:   {ra: 79.172, dec: 45.998, mag:0.08,  col:'#ffe4b0', he:'קָפֶּלָה',      en:'Capella',
+              conHe:'עגלון',    conEn:'Auriga',      dist:43,   spec:'G8III+G0III',temp:4970,  lum:'79+78',   rad:'12+9'},
+  aldebaran: {ra: 68.980, dec: 16.509, mag:0.85,  col:'#ffb46b', he:'אַלְדֶבָּרָאן',   en:'Aldebaran',
+              conHe:'שור',      conEn:'Taurus',      dist:65,   spec:'K5III',      temp:3900,  lum:'440',     rad:'44'},
+  rigel:     {ra: 78.634, dec: -8.202, mag:0.13,  col:'#a8c0ff', he:'ריגל',        en:'Rigel',
+              conHe:'אוריון',   conEn:'Orion',       dist:860,  spec:'B8Ia',       temp:12100, lum:'~120,000',rad:'79'},
+  betelgeuse:{ra: 88.793, dec:  7.407, mag:0.50,  col:'#ff9a5e', he:'בֶּטֶלְגֵיזֶה',   en:'Betelgeuse',
+              conHe:'אוריון',   conEn:'Orion',       dist:550,  spec:'M1–2Ia',     temp:3600,  lum:'~100,000',rad:'~900'},
+};
+const ASTER={
+  summer:{ stars:['vega','deneb','altair'], lines:[['vega','deneb'],['deneb','altair'],['altair','vega']],
+           center:null, defDoy:196, defTl:22 },
+  winter:{ stars:['capella','aldebaran','rigel','sirius','procyon','pollux','betelgeuse'],
+           lines:[['capella','aldebaran'],['aldebaran','rigel'],['rigel','sirius'],
+                  ['sirius','procyon'],['procyon','pollux'],['pollux','capella']],
+           center:'betelgeuse', defDoy:15, defTl:21 },
+};
+/* faint context stars: RA, Dec, mag, he, en (label only the brightest few) */
+const CTX=[
+  [247.35,-26.43,1.06,'אַנְטָארֶס','Antares'],[213.92,19.18,-0.05,'ארקטורוס','Arcturus'],
+  [201.30,-11.16,0.98,'ספיקה','Spica'],[344.41,-29.62,1.16,'פומלהאוט','Fomalhaut'],
+  [37.95,89.26,1.98,'פולאריס','Polaris'],[113.65,31.89,1.58,'קסטור','Castor'],
+  [152.09,11.97,1.35,'רגולוס','Regulus'],[10.13,56.54,2.24,'שֶׁדָאר','Schedar'],
+  [305.56,40.26,2.23,'סאדר','Sadr'],[84.05,-1.20,1.69,'','Alnilam'],
+  [85.19,-1.94,1.77,'','Alnitak'],[83.00,-0.30,2.23,'','Mintaka'],
+  [95.99,-52.70,-0.74,'קנופוס','Canopus'],[219.90,-60.83,-0.27,'','Rigil Kent'],
+];
+
+/* ===================== state ===================== */
+let lang='he', season='summer', doy=196, tl=22, sel='vega';
+let playNight=false, playYear=false;
+let skyPos={};     // last projected star positions for hit-testing
+
+/* ===================== language ===================== */
+const T_={
+he:{ dir:'rtl', lang:'he',
+  title:'משולש הקיץ ומשושה החורף',
+  sub:'שתי תבניות הכוכבים (אסטריזמים) המפורסמות של שמי ישראל: משולש הקיץ (וגה–דנב–אלטאיר) ומשושה החורף (שישה כוכבים בהירים סביב אוריון). גררו את התאריך והשעה — או הפעילו את האנימציה — וראו איך הן זורחות, מגיעות לשיא ושוקעות, ולמה כל אחת שייכת לעונה שלה.',
+  btnSummer:'☀️ משולש הקיץ', btnWinter:'❄️ משושה החורף',
+  dateLbl:'תאריך:', timeLbl:'שעה:',
+  months:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+  datePresets:[['ינואר',15],['אפריל',105],['יולי',196],['אוקטובר',288]],
+  timePresets:[['20:00',20],['22:00',22],['02:00',26],['05:00',29]],
+  playLbl:'אנימציה:',
+  playNight:'▶ הרצת הלילה', playYear:'▶ הרצת השנה', pause:'⏸ עצירה',
+  btnSummerS:'☀️ משולש', btnWinterS:'❄️ משושה', playNightS:'▶', playYearS:'▶', pauseS:'⏸',
+  dateLblS:'', vAllUpS:'✨ כל התבנית מעל האופק!',
+  vTwiS:'דמדומים — הכוכבים מופיעים', vPartS:'חלקית — {n} מתוך {m} מעל האופק',
+  vNoneS:'התבנית מתחת לאופק', vDayS:'אור יום — חכו לחשכה',
+  roSunDayS:'☀️ יום — השמש בגובה {a}°', roSunTwiS:'🌆 דמדומים — שמש {a}° מתחת',
+  roSunNightS:'🌙 לילה — שמש {a}° מתחת',
+  playCap:'הרצת הלילה מזיזה את השעון; הרצת השנה מקדמת את התאריך בשעה קבועה — צפו בתבנית נודדת מערבה מלילה ללילה.',
+  skyCap:'<b>מבט אל כל השמיים מישראל</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). התבנית הפעילה מודגשת בקווים; לחצו על כוכב לפרטים. התבנית השנייה מסומנת בקווים דקים כשהיא מעל האופק.',
+  stripCap:'<b>גובה מעל האופק במהלך הלילה</b> (מצהריים עד צהריים למחרת) בתאריך הנבחר. כל עקומה בצבע הכוכב שלה; הרקע הכהה = לילה אמיתי (שמש מתחת ל‑12°−), האפור = דמדומים. גררו את הקו האנכי לשינוי השעה — כך רואים בדיוק מתי כל כוכב זורח, מגיע לשיא ושוקע.',
+  roSunDay:'☀️ השמש מעל האופק (גובה {a}°) — עדיין יום',
+  roSunTwi:'🌆 דמדומים — השמש {a}° מתחת לאופק',
+  roSunNight:'🌙 לילה — השמש {a}° מתחת לאופק',
+  roUp:'{n} מתוך {m} כוכבי התבנית מעל האופק',
+  vAllUp:'✨ כל התבנית מעל האופק — זמן צפייה מצוין!',
+  vPart:'תבנית חלקית — חלק מהכוכבים עדיין מתחת לאופק',
+  vNone:'התבנית כולה מתחת לאופק',
+  vDay:'אור יום — חכו לחשכה',
+  vTwi:'בין הערביים — הכוכבים הבהירים מתחילים להופיע',
+  fk:{ con:'קבוצת כוכבים', mag:'בהירות (מגניטודה)', dist:'מרחק', spec:'סוג ספקטרלי',
+       temp:'טמפרטורת פנים', lum:'הארה (בשמשות)', rad:'רדיוס (ברדיוסי שמש)',
+       rise:'זריחה הלילה', culm:'שיא (גובה מרבי)', set:'שקיעה הלילה' },
+  ly:'שנות אור', deg:'°', always:'מעל האופק כל הלילה', never:'מתחת לאופק כל הלילה',
+  facts:{
+    vega:'הכוכב הבהיר בנבל והחמישי בבהירותו בשמי הלילה. לפני כ־14,000 שנה היה <b>כוכב הצפון</b> — ויחזור לתפקיד בעוד כ־12,000 שנה. הכוכב הראשון שצולם אי־פעם (1850).',
+    deneb:'על־ענק לבן במרחק עצום — כ־2,600 שנות אור, הרחוק בהרבה מכל שכניו בטבלה הזו. כדי להיראות בהיר כל כך מרחוק הוא מאיר פי כ־200,000 מהשמש. "דֶנֶבּ" = זנב (הברבור) בערבית.',
+    altair:'שכן קרוב — רק 17 שנות אור. מסתובב סביב צירו בכ־9 שעות בלבד (השמש: ~25 יום), ולכן הוא פחוס במידה ניכרת. "אלטאיר" = הנשר הדואה בערבית.',
+    sirius:'<b>הכוכב הבהיר ביותר בשמי הלילה</b> — בעיקר כי הוא קרוב (8.6 שנות אור). מלווה בננס לבן, סיריוס B, שהתגלה ב־1862. זריחתו עם שחר סימנה במצרים העתיקה את הצפת הנילוס.',
+    procyon:'שמו ביוונית = "לפני הכלב", כי הוא זורח מעט לפני סיריוס ("כוכב הכלב"). גם לו יש מלווה ננס לבן. אחד הכוכבים הקרובים לנו — 11.5 שנות אור.',
+    pollux:'הענק הכתום הקרוב ביותר לשמש, וסביבו מקיף כוכב לכת (תסטיאס). מעט בהיר יותר מאחיו התאום קסטור הסמוך.',
+    capella:'נראית ככוכב אחד אך היא למעשה <b>זוג ענקים צהובים</b> המקיפים זה את זה כל 104 ימים. כוכב הבהירות הראשונה הצפוני ביותר — מישראל היא כמעט חצי שנה מעל האופק בערבים.',
+    aldebaran:'"עין השור" הכתומה. נראה כחלק מצביר ההיאדות אך הוא כוכב קדמה — במחצית הדרך אליהם. ענק כתום שתפח לרדיוס של 44 שמשות.',
+    rigel:'על־ענק כחול־לבן, "רגלו" של אוריון (זה פירוש שמו בערבית). מאיר פי ~120,000 מהשמש ממרחק כ־860 שנות אור.',
+    betelgeuse:'על־ענק אדום עצום — במקום השמש הוא היה בולע את מאדים. עתיד להתפוצץ כסופרנובה (מתישהו במיליון השנים הקרובות). יושב כמעט במרכז המשושה — "כוכב הלב" של שמי החורף.',
+  },
+  exH1:'משולש הקיץ ☀️',
+  exP1:'<span class="k">שלושה כוכבים בהירים משלוש קבוצות שונות</span> — וֶגָה (נבל), דֶנֶבּ (ברבור) ואַלְטָאיר (נשר) — יוצרים משולש ענק וברור שקל למצוא. בלילות הקיץ הוא זוהר גבוה מעל הראש מרדת החשכה ועד עלות השחר, ושביל החלב עובר ממש דרכו. הוא נשאר קבוע בשמי הערב עד תוך הסתיו, ובתחילת החורף עוד אפשר לתפוס אותו נמוך במערב.',
+  exP2:'<span class="k">שיעור במרחקים:</span> אלטאיר קרוב (17 שנות אור), וגה קרובה (25), אבל דנב רחוק פי מאה — כ־2,600 שנות אור! העובדה שהם נראים דומים בבהירותם פירושה שדנב מאיר באמת פי עשרות אלפים מהם. בהירות נראית אינה מספרת את הסיפור כולו.',
+  exH2:'משושה החורף ❄️',
+  exP3:'<span class="k">שישה כוכבי בהירות ראשונה משש קבוצות</span> — קפלה (עגלון), אלדברן (שור), ריגל (אוריון), סיריוס (כלב גדול), פרוקיון (כלב קטן) ופולוקס (תאומים) — מקיפים את אוריון בטבעת ענקית, ובטלגייז האדמדם יושב כמעט במרכזה. זהו האזור העשיר ביותר בכוכבים בהירים בכל השמיים, במיטבו בערבי דצמבר–מרץ.',
+  exP4:'<span class="k">תצוגת צבעים:</span> המשושה הוא שיעור חי בצבעי כוכבים — מריגל וסיריוס הכחולים־לבנים (לוהטים), דרך פרוקיון הצהבהב וקפלה הצהובה, ועד אלדברן הכתום ובטלגייז האדום (קרירים). השוו את הצבעים בטבלת הפרטים.',
+  exH3:'למה התבניות מתחלפות עם העונות?',
+  exP5:'כדור הארץ מקיף את השמש, ולכן <span class="k">כל כוכב זורח כ־4 דקות מוקדם יותר מדי לילה</span> — כשעתיים מוקדם יותר מדי חודש. הפעילו את "הרצת השנה" בשעה קבועה וצפו: התבנית נכנסת משמיי הבוקר במזרח, מטפסת לשיא בשעות הערב הנוחות (העונה "שלה"), ולבסוף שוקעת אל דמדומי המערב ונעלמת באור השמש — עד לסיבוב הבא.',
+  attr:'הבט נא השמיימה — גדי איידלהייט',
+  themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
+  N:'צ', E:'מז', S:'ד', W:'מע',
+  dst:'(שעון קיץ)',
+},
+en:{ dir:'ltr', lang:'en',
+  title:'The Summer Triangle & the Winter Hexagon',
+  sub:'The two famous seasonal asterisms of Israel’s sky: the Summer Triangle (Vega–Deneb–Altair) and the Winter Hexagon (six bright stars around Orion). Drag the date and time — or press play — to watch them rise, culminate and set, and see why each one belongs to its season.',
+  btnSummer:'☀️ Summer Triangle', btnWinter:'❄️ Winter Hexagon',
+  dateLbl:'Date:', timeLbl:'Time:',
+  months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+  datePresets:[['January',15],['April',105],['July',196],['October',288]],
+  timePresets:[['20:00',20],['22:00',22],['02:00',26],['05:00',29]],
+  playLbl:'Animation:',
+  playNight:'▶ Play the night', playYear:'▶ Play the year', pause:'⏸ Pause',
+  btnSummerS:'☀️ Triangle', btnWinterS:'❄️ Hexagon', playNightS:'▶', playYearS:'▶', pauseS:'⏸',
+  dateLblS:'',
+  vTwiS:'Twilight — stars appearing', vPartS:'Partial — {n} of {m} up',
+  vNoneS:'Below the horizon', vDayS:'Daylight — wait for dark',
+  roSunDayS:'☀️ Day — Sun at {a}°', roSunTwiS:'🌆 Twilight — Sun {a}° down',
+  roSunNightS:'🌙 Night — Sun {a}° down', vAllUpS:'✨ All of it is up — look!',
+  playCap:'“Play the night” advances the clock; “play the year” advances the date at a fixed hour — watch the pattern drift west night after night.',
+  skyCap:'<b>The whole sky from Israel</b> (zenith at centre, horizon at the rim; north up, east left). The active asterism is highlighted with lines; click a star for details. The other asterism shows as thin lines when above the horizon.',
+  stripCap:'<b>Altitude above the horizon through the night</b> (noon to next noon) on the chosen date. Each curve uses its star’s colour; the dark background is true night (Sun below −12°), grey is twilight. Drag the vertical line to change the time — and read off exactly when each star rises, peaks and sets.',
+  roSunDay:'☀️ The Sun is up (altitude {a}°) — still daytime',
+  roSunTwi:'🌆 Twilight — the Sun is {a}° below the horizon',
+  roSunNight:'🌙 Night — the Sun is {a}° below the horizon',
+  roUp:'{n} of the asterism’s {m} stars are above the horizon',
+  vAllUp:'✨ The whole asterism is up — great time to look!',
+  vPart:'Partial — some stars are still below the horizon',
+  vNone:'The whole asterism is below the horizon',
+  vDay:'Daylight — wait for darkness',
+  vTwi:'Dusk/dawn — the bright stars are just appearing',
+  fk:{ con:'Constellation', mag:'Brightness (magnitude)', dist:'Distance', spec:'Spectral type',
+       temp:'Surface temperature', lum:'Luminosity (Suns)', rad:'Radius (Sun radii)',
+       rise:'Rises tonight', culm:'Highest point', set:'Sets tonight' },
+  ly:'light-years', deg:'°', always:'up all night', never:'below the horizon all night',
+  facts:{
+    vega:'The brightest star of Lyra and 5th-brightest in the night sky. About 14,000 years ago it was the <b>North Star</b> — and will be again in ~12,000 years. The first star ever photographed (1850).',
+    deneb:'A white supergiant at a staggering distance — about 2,600 light-years, far beyond every other star in this table. To look this bright from that far it must shine ~200,000× the Sun. “Deneb” is Arabic for the (Swan’s) tail.',
+    altair:'A close neighbour — only 17 light-years. It spins once every ~9 hours (the Sun: ~25 days), so fast that it is visibly flattened. “Altair” is Arabic for the soaring eagle.',
+    sirius:'<b>The brightest star in the night sky</b> — mostly because it is near (8.6 light-years). It has a white-dwarf companion, Sirius B, discovered in 1862. Its dawn rising marked the Nile flood in ancient Egypt.',
+    procyon:'Greek for “before the dog” — it rises a little ahead of Sirius, the Dog Star. It, too, has a white-dwarf companion. One of our nearest stellar neighbours at 11.5 light-years.',
+    pollux:'The nearest (orange) giant star to the Sun, orbited by a planet (Thestias). Slightly brighter than its “twin” Castor nearby.',
+    capella:'Looks like one star but is really a <b>pair of yellow giants</b> orbiting each other every 104 days. The northernmost first-magnitude star — from Israel it spends nearly half the year in the evening sky.',
+    aldebaran:'The orange “eye of the Bull”. It appears to sit in the Hyades cluster but is a foreground star, halfway to it. An orange giant swollen to 44 Sun radii.',
+    rigel:'A blue-white supergiant — Orion’s “foot” (that is what its Arabic name means). It shines ~120,000× the Sun from about 860 light-years away.',
+    betelgeuse:'An enormous red supergiant — in place of the Sun it would swallow Mars. It will one day explode as a supernova (sometime in the next million years). It sits almost at the Hexagon’s centre — the “heart star” of the winter sky.',
+  },
+  exH1:'The Summer Triangle ☀️',
+  exP1:'<span class="k">Three bright stars from three different constellations</span> — Vega (Lyra), Deneb (Cygnus) and Altair (Aquila) — form a huge, unmistakable triangle. On summer nights it blazes high overhead from dusk to dawn, with the Milky Way running right through it. It remains an evening fixture well into autumn, and in early winter you can still catch it low in the west.',
+  exP2:'<span class="k">A lesson in distances:</span> Altair is near (17 light-years), Vega is near (25) — but Deneb is a hundred times farther, ~2,600 light-years! That they look similar in brightness means Deneb truly shines tens of thousands of times brighter. Apparent brightness never tells the whole story.',
+  exH2:'The Winter Hexagon ❄️',
+  exP3:'<span class="k">Six first-magnitude stars from six constellations</span> — Capella (Auriga), Aldebaran (Taurus), Rigel (Orion), Sirius (Canis Major), Procyon (Canis Minor) and Pollux (Gemini) — ring Orion in a giant loop, with reddish Betelgeuse sitting near its centre. It is the richest field of bright stars in the entire sky, at its best on December–March evenings.',
+  exP4:'<span class="k">A colour show:</span> the Hexagon is a living lesson in star colours — from blue-white Rigel and Sirius (hot), through yellowish Procyon and yellow Capella, to orange Aldebaran and red Betelgeuse (cool). Compare the colours in the facts table.',
+  exH3:'Why do the patterns change with the seasons?',
+  exP5:'Earth orbits the Sun, so <span class="k">every star rises about 4 minutes earlier each night</span> — some two hours earlier per month. Press “play the year” at a fixed hour and watch: an asterism enters from the morning sky in the east, climbs to its peak in the comfortable evening hours (its “own” season), and finally sinks into the western twilight and is lost in the Sun’s glare — until the next time around.',
+  attr:'Look Toward Heaven — Gadi Eidelheit',
+  themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
+  N:'N', E:'E', S:'S', W:'W',
+  dst:'(DST)',
+},
+};
+
+function byId(id){ return document.getElementById(id); }
+/* compact (phone) mode: a shorter string where the table has one (key + 'S') */
+const isCompact=()=>document.documentElement.classList.contains('compact');
+function tS(k){ const t=T_[lang]; return isCompact() && t[k+'S']!==undefined ? t[k+'S'] : t[k]; }
+
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;                 // the tab kept the Hebrew title in English mode
+  byId('langBtn').textContent=(l==='he')?'🌐 English':'🌐 עברית';
+  byId('ttl').textContent=t.title;
+  byId('subttl').textContent=t.sub;
+  byId('btnSummer').textContent=tS('btnSummer');
+  byId('btnWinter').textContent=tS('btnWinter');
+  byId('dateLbl').firstChild.textContent=(tS('dateLbl') ? tS('dateLbl')+' ' : '');
+  byId('timeLbl').firstChild.textContent=t.timeLbl+' ';
+  byId('playLbl').textContent=t.playLbl;
+  byId('playCap').textContent=t.playCap;
+  byId('skyCap').innerHTML=t.skyCap;
+  byId('stripCap').innerHTML=t.stripCap;
+  byId('exH1').textContent=t.exH1; byId('exP1').innerHTML=t.exP1; byId('exP2').innerHTML=t.exP2;
+  byId('exH2').textContent=t.exH2; byId('exP3').innerHTML=t.exP3; byId('exP4').innerHTML=t.exP4;
+  byId('exH3').textContent=t.exH3; byId('exP5').innerHTML=t.exP5;
+  byId('attrText').textContent=t.attr;
+  byId('footLink').textContent='github.com/astroganti/lookTowardHeaven';
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  buildPresets(); buildChips(); refresh();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  refresh();
+}
+function buildPresets(){
+  const t=T_[lang];
+  const mk=(host,list,fn)=>{ host.innerHTML='';
+    list.forEach(([label,val])=>{ const b=document.createElement('button'); b.textContent=label;
+      b.onclick=()=>fn(val); host.appendChild(b); }); };
+  mk(byId('datePresets'), t.datePresets, v=>{ byId('dateSlider').value=v; onDate(v); });
+  mk(byId('timePresets'), t.timePresets, v=>{ byId('timeSlider').value=v; onTime(v); });
+}
+
+/* ===================== controls ===================== */
+function setSeason(s){
+  season=s; sel=ASTER[s].stars[0];
+  doy=ASTER[s].defDoy; tl=ASTER[s].defTl;
+  byId('dateSlider').value=doy; byId('timeSlider').value=tl;
+  byId('btnSummer').classList.toggle('active', s==='summer');
+  byId('btnWinter').classList.toggle('active', s==='winter');
+  buildChips(); refresh();
+}
+function onDate(v){ doy=+v; refresh(); }
+function onTime(v){ tl=+v; refresh(); }
+function stopPlays(){ playNight=false; playYear=false; playBtns(); }
+function togglePlayNight(){ const on=!playNight; stopPlays(); playNight=on; playBtns(); }
+function togglePlayYear(){ const on=!playYear; stopPlays(); playYear=on; playBtns(); }
+function playBtns(){
+  const t=T_[lang];
+  byId('playNightBtn').textContent=playNight?tS('pause'):tS('playNight');
+  byId('playYearBtn').textContent=playYear?tS('pause'):tS('playYear');
+}
+
+function buildChips(){
+  const host=byId('chips'); host.innerHTML='';
+  ASTER[season].stars.forEach(k=>{
+    const s=STAR[k], b=document.createElement('button');
+    b.className='chip'+(k===sel?' active':'');
+    const d=document.createElement('span'); d.className='dot'; d.style.background=s.col;
+    b.appendChild(d); b.appendChild(document.createTextNode(lang==='he'?s.he:s.en));
+    b.onclick=()=>{ sel=k; buildChips(); refresh(); };
+    host.appendChild(b);
+  });
+}
+
+/* ===================== canvas / DPR ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw))), lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+/* strip chart: CSS pins the height, so re-derive logical height from the CSS box */
+function fitStrip(){
+  const cv=byId('stripCv'); fitCanvasDPR(cv);
+  const dpr=window.devicePixelRatio||1, lh=Math.max(1,Math.round(cv.clientHeight||+cv.dataset.dh));
+  cv.dataset.lh=lh; cv.height=lh*dpr;
+  cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+function fitAll(){ fitCanvasDPR(byId('skyCv')); fitStrip(); }
+function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function mix(c1,c2,t){
+  const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const a=p(c1),b=p(c2);
+  return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+}
+function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+
+/* ===================== all-sky fisheye ===================== */
+function project(alt,az,cx,cy,R){
+  if(alt<-0.5) return null;
+  const r=(90-alt)/90*R, a=az*D2R;
+  return [cx - r*Math.sin(a), cy - r*Math.cos(a)];   // N up, E left
+}
+/* great-circle polyline between two stars (unit-vector slerp) */
+function gcSamples(k1,k2,nSeg){
+  const v=k=>{ const s=STAR[k], a=s.ra*D2R, d=s.dec*D2R;
+    return [Math.cos(d)*Math.cos(a), Math.cos(d)*Math.sin(a), Math.sin(d)]; };
+  const A=v(k1), B=v(k2);
+  const dot=clamp(A[0]*B[0]+A[1]*B[1]+A[2]*B[2],-1,1), om=Math.acos(dot), so=Math.sin(om);
+  const out=[];
+  for(let i=0;i<=nSeg;i++){
+    const t=i/nSeg;
+    let P;
+    if(so<1e-6) P=A;
+    else { const f1=Math.sin((1-t)*om)/so, f2=Math.sin(t*om)/so;
+      P=[A[0]*f1+B[0]*f2, A[1]*f1+B[1]*f2, A[2]*f1+B[2]*f2]; }
+    out.push({ ra:((Math.atan2(P[1],P[0])*R2D)%360+360)%360, dec:Math.asin(clamp(P[2],-1,1))*R2D });
+  }
+  return out;
+}
+
+function drawSky(){
+  const cv=byId('skyCv'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2, R=Math.min(W,H)/2-26;
+  const dark=document.body.classList.contains('dark');
+  const n=daysJ2000(doy,tl), lst=lstDeg(n);
+  const sEq=sunEq(n), sun=eq2hor(sEq.ra,sEq.dec,LAT,lst);
+  const kNight=clamp(-sun.alt/15,0,1);                 // 0=day .. 1=night
+  const kStars=clamp((-sun.alt-1)/10,0,1);
+
+  // sky disk
+  const nz=dark?'#070b14':'#101f38', nh=dark?'#0d1a30':'#27406a';
+  const zc=mix('#6fb0f0',nz,kNight), hc=mix('#cfe0f5',nh,kNight);
+  const g=c.createRadialGradient(cx,cy,R*0.1,cx,cy,R);
+  g.addColorStop(0,zc); g.addColorStop(1,hc);
+  c.save(); c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.clip();
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+
+  // twilight glow at the Sun's horizon point
+  if(sun.alt>-14 && sun.alt<4){
+    const hp=project(0.2,sun.az,cx,cy,R);
+    if(hp){
+      const a=(sun.alt<0? (1-(-sun.alt)/14) : 1)*0.55;
+      const rg=c.createRadialGradient(hp[0],hp[1],0,hp[0],hp[1],R*0.62);
+      rg.addColorStop(0,`rgba(255,150,70,${a})`); rg.addColorStop(1,'rgba(255,150,70,0)');
+      c.fillStyle=rg; c.beginPath(); c.arc(hp[0],hp[1],R*0.62,0,2*Math.PI); c.fill();
+    }
+  }
+
+  // Milky Way backdrop (faint)
+  if(kStars>0.02){
+    c.globalCompositeOperation='lighter';
+    for(let l=0;l<360;l+=1.5){
+      const eqp=gal2eq(l,0), hp=eq2hor(eqp.ra,eqp.dec,LAT,lst);
+      if(hp.alt<=0) continue;
+      const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+      const B=mwBright(l);
+      const a=Math.min(0.28,B*0.20)*Math.min(1,hp.alt/12)*Math.pow(kStars,1.5);
+      if(a<=0.01) continue;
+      const rad=(9 + 22*Math.max(0,B-0.6))*(R/330);
+      const rg=c.createRadialGradient(p[0],p[1],0,p[0],p[1],rad);
+      rg.addColorStop(0,`rgba(235,240,255,${a})`); rg.addColorStop(1,'rgba(235,240,255,0)');
+      c.fillStyle=rg; c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill();
+    }
+    c.globalCompositeOperation='source-over';
+  }
+
+  // faint random star field
+  if(kStars>0.02){
+    let seed=97531; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+    const fa=Math.pow(kStars,1.8);
+    for(let i=0;i<650;i++){
+      const ra=rnd()*360, dec=Math.asin(2*rnd()-1)*R2D, mag=2.2+Math.pow(rnd(),0.6)*4.5;
+      const hp=eq2hor(ra,dec,LAT,lst); if(hp.alt<=0) continue;
+      const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+      const a=Math.min(1,(6.7-mag)/2.2)*Math.min(1,hp.alt/8)*fa;
+      c.fillStyle=`rgba(235,240,255,${0.20+0.5*a})`;
+      c.beginPath(); c.arc(p[0],p[1],0.7+(6.7-mag)*0.15,0,2*Math.PI); c.fill();
+    }
+    // context bright stars
+    for(const s of CTX){
+      const hp=eq2hor(s[0],s[1],LAT,lst); if(hp.alt<=0) continue;
+      const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
+      const rad=1.6+(2.3-Math.min(2.3,s[2]))*1.0;
+      c.fillStyle=`rgba(225,232,250,${0.75*kStars})`;
+      c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill();
+      if(s[2]<1.4 && s[3]){
+        c.fillStyle=`rgba(160,172,195,${0.9*kStars})`; c.font='15px sans-serif';
+        c.textBaseline='middle';
+        /* label to the right unless it would cross the horizon rim (then the
+           compass letter "W" / the canvas edge cut it on a phone) — then left */
+        const nm=lang==='he'?s[3]:s[4], w=c.measureText(nm).width;
+        const rimX=cx+Math.sqrt(Math.max(0,R*R-(p[1]-cy)*(p[1]-cy)));
+        const right=p[0]+rad+4+w<rimX-2;
+        c.textAlign=right?'left':'right';
+        c.fillText(nm, right?p[0]+rad+4:p[0]-rad-4, p[1]);
+      }
+    }
+  }
+
+  // ---- asterisms ----
+  skyPos={};
+  const other=(season==='summer')?'winter':'summer';
+  drawAsterism(c,other,false,cx,cy,R,lst,kStars);
+  drawAsterism(c,season,true, cx,cy,R,lst,kStars);
+  c.restore();
+
+  // Sun disc
+  if(sun.alt>-0.5){
+    const p=project(sun.alt,sun.az,cx,cy,R);
+    if(p){ c.fillStyle='#ffd54a'; c.shadowColor='#ffb300'; c.shadowBlur=18;
+      c.beginPath(); c.arc(p[0],p[1],8,0,2*Math.PI); c.fill(); c.shadowBlur=0; }
+  }
+
+  // horizon ring, altitude rings, cardinal points
+  c.strokeStyle=cssVar('--note'); c.lineWidth=2;
+  c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.stroke();
+  c.strokeStyle='rgba(150,160,180,.22)'; c.lineWidth=1;
+  [30,60].forEach(al=>{ const rr=(90-al)/90*R; c.beginPath(); c.arc(cx,cy,rr,0,2*Math.PI); c.stroke(); });
+  const t=T_[lang];
+  c.fillStyle=cssVar('--text'); c.font='bold 16px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText(t.N,cx,cy-R-13); c.fillText(t.S,cx,cy+R+13); c.fillText(t.E,cx-R-13,cy); c.fillText(t.W,cx+R+13,cy);
+}
+
+function drawAsterism(c,aKey,active,cx,cy,R,lst,kStars){
+  const A=ASTER[aKey];
+  const dimStars = active?1:0.4;
+  const lineA = (active?0.85:0.30)*Math.max(kStars,0.15);
+  // lines along great circles
+  c.lineWidth=active?2.2:1.2;
+  c.setLineDash(active?[]:[5,5]);
+  c.strokeStyle=`rgba(140,190,255,${lineA})`;
+  for(const [k1,k2] of A.lines){
+    const pts=gcSamples(k1,k2,14);
+    let started=false;
+    c.beginPath();
+    for(const q of pts){
+      const hp=eq2hor(q.ra,q.dec,LAT,lst);
+      const p=(hp.alt>0)?project(hp.alt,hp.az,cx,cy,R):null;
+      if(p){ if(!started){ c.moveTo(p[0],p[1]); started=true; } else c.lineTo(p[0],p[1]); }
+      else started=false;
+    }
+    c.stroke();
+  }
+  c.setLineDash([]);
+  // centroid (projected) for label offsets
+  let mx=0,my=0,mn=0;
+  const proj={};
+  for(const k of A.stars){
+    const s=STAR[k], hp=eq2hor(s.ra,s.dec,LAT,lst);
+    if(hp.alt>0){ const p=project(hp.alt,hp.az,cx,cy,R);
+      if(p){ proj[k]=p; mx+=p[0]; my+=p[1]; mn++; } }
+  }
+  if(mn){ mx/=mn; my/=mn; }
+  for(const k of A.stars){
+    const p=proj[k]; if(!p) continue;
+    const s=STAR[k];
+    const rad=(2.6+(2.2-Math.min(2.2,s.mag))*1.6)*(active?1:0.7);
+    const aStar=Math.max(active?0.35:0.12, Math.min(1,(active?1.6:0.8)*Math.max(kStars,0.12)));
+    c.globalAlpha=aStar*dimStars/Math.max(dimStars,0.001)* (active?1:0.55);
+    c.fillStyle=s.col; c.shadowColor=s.col; c.shadowBlur=active?10:4;
+    c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill();
+    c.shadowBlur=0; c.globalAlpha=1;
+    if(active){ skyPos[k]=[p[0],p[1],rad]; }
+    // label, offset away from the asterism centroid
+    if(active || s.mag<1.0){
+      let dx=p[0]-mx, dy=p[1]-my, L=Math.hypot(dx,dy);
+      if(L<8){ dx=0; dy=-1; L=1; }
+      const off=rad+15;
+      const lx=clamp(p[0]+dx/L*off, 24, +byId('skyCv').dataset.lw-24);
+      const ly=clamp(p[1]+dy/L*off, 16, +byId('skyCv').dataset.lh-16);
+      // the sky disk stays dark at night even in the light theme — keep labels light then
+      const labCol = kStars>0.35 ? (active?'#e9eef8':'#aeb9cc')
+                                 : (active?cssVar('--text'):cssVar('--note'));
+      c.fillStyle=labCol;
+      c.globalAlpha=active?1:0.7;
+      c.font=(active?'bold 16px':'15px')+' sans-serif';
+      c.textAlign='center'; c.textBaseline='middle';
+      c.fillText(lang==='he'?s.he:s.en, lx, ly);
+      c.globalAlpha=1;
+    }
+  }
+  // selection ring
+  if(active && skyPos[sel]){
+    const [x,y,r]=skyPos[sel];
+    c.strokeStyle=cssVar('--accent2'); c.lineWidth=2;
+    c.beginPath(); c.arc(x,y,r+6,0,2*Math.PI); c.stroke();
+  }
+}
+
+/* ===================== altitude strip chart ===================== */
+function drawStrip(){
+  const cv=byId('stripCv'), c=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
+  const dark=document.body.classList.contains('dark');
+  const mL=46, mR=14, mT=12, mB=32;
+  const x0=mL, x1=W-mR, y0=mT, y1=H-mB;
+  const tx=t=>x0+(t-12)/24*(x1-x0);
+  const ya=a=>y1-(a/90)*(y1-y0);
+  // Night / twilight shading from the Sun's altitude.
+  // In dark mode the canvas is already near-black, so painting night DARKER made day,
+  // twilight and night the same colour (measured 1.04:1 day-vs-night). Shade the DAY
+  // side instead when the canvas is dark, so the band the caption promises is visible.
+  // Bands are also merged into runs before filling: drawing 120 translucent slices with
+  // a +1px overlap double-painted every seam and striped the band.
+  const NS=240, band=t=>{ const sa=sunAltAt(doy,t).alt;
+    return sa<-12?3 : sa<-6?2 : sa<0?1 : 0; };
+  const FILL=dark
+    ? [ 'rgba(150,170,210,.34)','rgba(120,138,178,.24)','rgba(74,90,124,.15)', null ] // lighten day/twilight
+    : [ null,'rgba(120,130,150,.16)','rgba(50,66,100,.22)','rgba(24,36,64,.35)' ];   // darken evening/night
+  let i=0;
+  while(i<NS){
+    const b=band(12+i/NS*24); let j=i+1;
+    while(j<NS && band(12+j/NS*24)===b) j++;
+    if(FILL[b]){ const xa=tx(12+i/NS*24), xb=tx(12+j/NS*24);
+      c.fillStyle=FILL[b]; c.fillRect(xa,y0,xb-xa,y1-y0); }
+    i=j;
+  }
+  // grid + labels
+  c.strokeStyle='rgba(140,150,170,.25)'; c.lineWidth=1;
+  c.fillStyle=cssVar('--note'); c.font='15px sans-serif';
+  c.textAlign='center'; c.textBaseline='top';
+  const lblStep=(x1-x0)<620?6:3;             // avoid label collisions on narrow screens
+  for(let t=12;t<=36;t+=3){
+    c.beginPath(); c.moveTo(tx(t),y0); c.lineTo(tx(t),y1); c.stroke();
+    if((t-12)%lblStep===0)
+      c.fillText(String(Math.round(t)%24).padStart(2,'0')+':00', clamp(tx(t),24,W-24), y1+6);
+  }
+  c.textAlign='right'; c.textBaseline='middle';
+  for(let a=0;a<=90;a+=30){
+    c.beginPath(); c.moveTo(x0,ya(a)); c.lineTo(x1,ya(a)); c.stroke();
+    c.fillText(a+'°', x0-6, ya(a));
+  }
+  // horizon line
+  c.strokeStyle=cssVar('--note'); c.lineWidth=1.6;
+  c.beginPath(); c.moveTo(x0,ya(0)); c.lineTo(x1,ya(0)); c.stroke();
+  // star curves
+  for(const k of ASTER[season].stars){
+    const s=STAR[k];
+    c.strokeStyle=s.col; c.lineWidth=(k===sel)?3.2:2.0;
+    c.globalAlpha=(k===sel)?1:0.82;
+    c.beginPath(); let started=false;
+    for(let i=0;i<=240;i++){
+      const t=12+i/240*24, alt=horAt(s.ra,s.dec,doy,t).alt;
+      if(alt>0){ const X=tx(t), Y=ya(alt);
+        if(!started){ c.moveTo(X,Y); started=true; } else c.lineTo(X,Y); }
+      else started=false;
+    }
+    c.stroke(); c.globalAlpha=1;
+  }
+  // current-time marker (this canvas IS theme-aware — white in light mode)
+  c.strokeStyle=cssVar('--accent2-ink'); c.lineWidth=2;
+  c.beginPath(); c.moveTo(tx(tl),y0); c.lineTo(tx(tl),y1); c.stroke();
+  c.fillStyle=cssVar('--accent2-ink'); c.font='bold 15px sans-serif';
+  c.textAlign='center'; c.textBaseline='bottom';
+  c.fillText(fmtTime(tl), clamp(tx(tl),26,W-26), y0+14);
+  cv.dataset.geo=JSON.stringify({x0,x1});
+}
+
+/* ===================== facts & readout ===================== */
+function fmtTime(t){
+  const tm=((t%24)+24)%24, h=Math.floor(tm), m=Math.round((tm-h)*60);
+  const hh=(m===60)?(h+1)%24:h, mm=(m===60)?0:m;
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function fmtDate(){
+  const d=new Date(Date.UTC(2026,0,doy));
+  const t=T_[lang];
+  return lang==='he' ? d.getUTCDate()+' ב'+t.months[d.getUTCMonth()]
+                     : t.months[d.getUTCMonth()]+' '+d.getUTCDate();
+}
+/* rise / culmination / set of the selected star tonight (scan noon->noon) */
+function riseCulmSet(k){
+  const s=STAR[k];
+  let rise=null,set=null,best=-99,bestT=null,prev=null;
+  for(let i=0;i<=720;i++){
+    const t=12+i/720*24, alt=horAt(s.ra,s.dec,doy,t).alt;
+    if(prev!==null){
+      if(prev<=0 && alt>0 && rise===null) rise=t;
+      if(prev>0 && alt<=0 && set===null) set=t;
+    }
+    if(alt>best){ best=alt; bestT=t; }
+    prev=alt;
+  }
+  return { rise,set,culmT:bestT,culmAlt:best };
+}
+function renderFacts(){
+  const t=T_[lang], s=STAR[sel];
+  byId('fName').innerHTML=(lang==='he'?s.he:s.en)+' <span class="fdot" style="background:'+s.col+'"></span>'+
+    ' <span style="color:var(--note);font-size:1.05rem;font-weight:400">('+(lang==='he'?s.en:s.he)+')</span>';
+  const rcs=riseCulmSet(sel);
+  const rows=[
+    [t.fk.con, (lang==='he'?s.conHe:s.conEn)],
+    [t.fk.mag, s.mag.toFixed(2)],
+    [t.fk.dist, (s.dist>=1000? s.dist.toLocaleString() : s.dist)+' '+t.ly],
+    [t.fk.spec, s.spec],
+    [t.fk.temp, s.temp.toLocaleString()+' K'],
+    [t.fk.lum, s.lum],
+    [t.fk.rad, s.rad],
+  ];
+  const up0=horAt(s.ra,s.dec,doy,12).alt>0, upAll=(rcs.rise===null&&rcs.set===null&&rcs.culmAlt>0);
+  const never=(rcs.culmAlt<=0);
+  rows.push([t.fk.rise, never?t.never : (rcs.rise!==null?fmtTime(rcs.rise):t.always)]);
+  rows.push([t.fk.culm, never?'—' : fmtTime(rcs.culmT)+' · '+rcs.culmAlt.toFixed(0)+'°']);
+  rows.push([t.fk.set,  never?'—' : (rcs.set!==null?fmtTime(rcs.set):t.always)]);
+  byId('fRows').innerHTML=rows.map(([k,v])=>
+    '<div class="factrow"><span class="fk">'+k+'</span><span class="fv">'+v+'</span></div>').join('');
+  byId('fFact').innerHTML='💡 '+t.facts[sel];
+}
+function renderReadout(){
+  const t=T_[lang];
+  const sun=sunAltAt(doy,tl);
+  const dstTxt=tzOf(doy)===3 && !isCompact()?' '+t.dst:'';
+  byId('dateVal').textContent=fmtDate();
+  byId('timeVal').textContent=fmtTime(tl)+dstTxt;
+  let sunTxt;
+  if(sun.alt>0) sunTxt=tS('roSunDay').replace('{a}',sun.alt.toFixed(0));
+  else if(sun.alt>-12) sunTxt=tS('roSunTwi').replace('{a}',(-sun.alt).toFixed(0));
+  else sunTxt=tS('roSunNight').replace('{a}',(-sun.alt).toFixed(0));
+  byId('roSun').textContent=sunTxt;
+  const stars=ASTER[season].stars;
+  let nUp=0;
+  for(const k of stars){ if(horAt(STAR[k].ra,STAR[k].dec,doy,tl).alt>0) nUp++; }
+  byId('roUp').textContent=t.roUp.replace('{n}',nUp).replace('{m}',stars.length);
+  let v;
+  if(sun.alt>0) v=tS('vDay');
+  else if(sun.alt>-9) v=(nUp===stars.length)?tS('vTwi'):(nUp?tS('vTwi'):tS('vNone'));
+  else v=(nUp===stars.length)?tS('vAllUp'):(nUp?tS('vPart'):tS('vNone'));
+  byId('roVerdict').textContent=v.replace('{n}',nUp).replace('{m}',stars.length);
+}
+
+/* ===================== refresh ===================== */
+function refresh(){
+  byId('dateSlider').value=doy; byId('timeSlider').value=tl;
+  drawSky(); drawStrip(); renderReadout(); renderFacts(); playBtns();
+}
+
+/* ===================== interaction ===================== */
+function cvPos(cv,ev){
+  const r=cv.getBoundingClientRect();
+  return { x:(ev.clientX-r.left)*(+cv.dataset.lw/r.width),
+           y:(ev.clientY-r.top )*(+cv.dataset.lh/r.height) };
+}
+function skyPick(ev){
+  const cv=byId('skyCv'), p=cvPos(cv,ev);
+  let bk=null, bd=24;
+  for(const k in skyPos){
+    const [x,y]=skyPos[k], d=Math.hypot(p.x-x,p.y-y);
+    if(d<bd){ bd=d; bk=k; }
+  }
+  if(bk){ sel=bk; buildChips(); refresh(); }
+}
+let stripDrag=false;
+function stripScrub(ev){
+  const cv=byId('stripCv'), p=cvPos(cv,ev);
+  const g=JSON.parse(cv.dataset.geo||'{"x0":46,"x1":1054}');
+  tl=clamp(12+(p.x-g.x0)/(g.x1-g.x0)*24, 12, 35.75);
+  tl=Math.round(tl*12)/12;                       // 5-min steps while scrubbing
+  stopPlays(); refresh();
+}
+function initPointer(){
+  const sky=byId('skyCv');
+  sky.addEventListener('pointerdown', e=>{ e.preventDefault(); skyPick(e); });
+  const st=byId('stripCv');
+  st.addEventListener('pointerdown', e=>{ e.preventDefault(); stripDrag=true; st.setPointerCapture(e.pointerId); stripScrub(e); });
+  st.addEventListener('pointermove', e=>{ if(stripDrag){ e.preventDefault(); stripScrub(e); } });
+  st.addEventListener('pointerup',   e=>{ stripDrag=false; });
+  st.addEventListener('pointercancel', e=>{ stripDrag=false; });
+}
+
+/* ===================== animation loop ===================== */
+let lastTS=null;
+function loop(ts){
+  const dt=lastTS!==null?(ts-lastTS)/1000:0; lastTS=ts;
+  if(playNight){
+    tl+=dt*1.6;
+    if(tl>=35.75){ tl=12; }
+    refresh();
+  } else if(playYear){
+    doy+=dt*18;
+    if(doy>365) doy-=365;
+    doy=Math.round(doy*10)/10;
+    refresh();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ===================== init ===================== */
+function init(){
+  /* compact (phone): each ▶ sits at the end of the slider it plays — the year
+     button beside the date, the night button beside the time */
+  if(isCompact()){
+    byId('dateSlider').after(byId('playYearBtn'));
+    byId('timeSlider').after(byId('playNightBtn'));
+  }
+  fitAll();
+  byId('btnSummer').classList.add('active');
+  initPointer();
+  applyLang('he');
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', ()=>{ fitAll(); refresh(); });
+init();
+</script>
+</body>
+</html>

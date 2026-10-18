@@ -8,7 +8,7 @@ Understanding the celestial sphere, coordinate systems, and the Greek alphabet u
 Reference table of all 24 Greek letters — Hebrew name, lowercase, uppercase, English
 name — with a note on Bayer designations (α is usually a constellation's brightest
 star: Vega is α Lyrae, Rigel is β Orionis; constellation names per
-`09_constellations/constellations-heb.csv`).
+`07_thecelestialsphere/constellations/constellations-heb.csv`).
 
 Bilingual with a 🌐 language toggle (Hebrew RTL default) and a 🌙/☀️ theme toggle
 (dark default, light = print), per the repo conventions — until July 2026 it had

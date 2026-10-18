@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סארוס 145 — מסע ליקויי החמה</title>
+<style>
+:root {
+  --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
+  --card:#f4f6f8; --bdr:#dee2e6; --accent:#a34b00;
+  --btn:#2c3e50; --btntxt:#ffffff; --note:#666e77;
+  --total:#cc2200; --annular:#e08800; --hybrid:#e0a800; --partial:#888888;
+  --map-sea:#b8d4e8; --map-land:#c8b87a; --map-grid:rgba(80,80,80,0.18);
+}
+body.dark {
+  --bg:#080c18; --text:#e0f7fa; --heading:#ffffff;
+  --card:#101828; --bdr:#1e3050; --accent:#ff8840;
+  --btn:#ff8840; --btntxt:#080c18; --note:#7fb8d0;
+  --total:#ff6040; --annular:#ffb040; --hybrid:#ffe040; --partial:#aaaaaa;
+  --map-sea:#0c1828; --map-land:#3a3020; --map-grid:rgba(120,140,180,0.18);
+}
+*{box-sizing:border-box;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+  line-height:1.65; margin:0; padding:20px;
+  transition:background .4s,color .4s; font-size:1.27rem;
+}
+header{text-align:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--bdr);}
+h1{color:var(--heading);font-size:clamp(1.53rem,4vw,2.24rem);margin:0 0 6px;}
+.subtitle{color:var(--note);font-size:1.1rem;margin:0 0 10px;}
+.nav-links{font-size:1rem;margin:6px 0 0;}
+.nav-links a{color:var(--accent);text-decoration:none;}
+.nav-links a:hover{text-decoration:underline;}
+.btn{background:var(--btn);color:var(--btntxt);border:none;padding:7px 16px;
+  font-size:18px;font-weight:bold;border-radius:20px;cursor:pointer;transition:all .25s;}
+.btn:hover{opacity:.85;transform:scale(1.04);}
+.btn.sec{background:transparent;color:var(--text);border:2px solid var(--bdr);}
+.btn.sec:hover{border-color:var(--accent);color:var(--accent);}
+#wrap{max-width:980px;margin:0 auto;}
+
+/* Map + NASA GIF row */
+#map-row{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+#map-section{flex:1;min-width:0;}
+.panel-lbl{text-align:center;font-size:1.03rem;color:var(--note);font-weight:600;margin-bottom:4px;}
+#mapCanvas{width:100%;aspect-ratio:2/1;display:block;border-radius:12px;
+  border:1px solid var(--bdr);cursor:crosshair;}
+
+/* NASA GIF panel */
+#nasa-section{width:260px;flex-shrink:0;}
+#nasa-frame{
+  width:100%;background:var(--card);border:1px solid var(--bdr);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
+}
+#nasa-img{width:100%;display:block;background:#000;}
+#nasa-caption{
+  padding:6px 10px;font-size:0.92rem;color:var(--note);text-align:center;
+  border-top:1px solid var(--bdr);
+}
+#nasa-caption a{color:var(--accent);text-decoration:none;}
+#nasa-caption a:hover{text-decoration:underline;}
+#nasa-unavail{
+  display:none;padding:20px 10px;text-align:center;font-size:0.97rem;color:var(--note);
+}
+@media(max-width:700px){
+  #map-row{flex-direction:column;}
+  #nasa-section{width:100%;}
+  #nasa-img{max-height:200px;object-fit:contain;}
+}
+
+/* Gamma chart */
+#gamma-section{margin-bottom:8px;}
+#gammaCanvas{width:100%;height:120px;display:block;border-radius:8px;border:1px solid var(--bdr);cursor:pointer;touch-action:none;}
+
+/* Info card */
+#info-card{
+  background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+  padding:12px 18px;margin-bottom:10px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;
+  font-size:1.1rem;
+}
+.info-item .lbl{color:var(--note);font-size:0.97rem;margin-bottom:2px;}
+.info-item .val{font-weight:700;font-size:1.2rem;}
+.info-item .val.solar{color:var(--total);}
+.info-item .val.annular{color:var(--annular);}
+.info-item .val.hybrid{color:var(--hybrid);}
+.info-item .val.partial{color:var(--partial);}
+
+/* Controls */
+#controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+  padding:10px 16px;margin-bottom:14px;}
+.swrap{display:flex;align-items:center;gap:8px;font-size:1.06rem;color:var(--note);}
+input[type=range]{width:85px;cursor:pointer;accent-color:var(--accent);}
+.eclipse-counter{font-weight:700;min-width:55px;font-variant-numeric:tabular-nums;}
+.step-btn{width:36px;height:36px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:21px;}
+
+/* Legend */
+#legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  justify-content:center;margin-bottom:10px;font-size:1rem;}
+.leg-item{display:flex;align-items:center;gap:5px;}
+.leg-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;}
+.leg-total{background:var(--total);}
+.leg-annular{background:var(--annular);}
+.leg-hybrid{background:var(--hybrid);}
+.leg-partial{background:var(--partial);}
+
+/* Explanation */
+#expl{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+  padding:16px 22px;font-size:1.12rem;line-height:1.78;margin-bottom:14px;}
+#expl h2{color:var(--accent);font-size:clamp(1.24rem,2.5vw,1.36rem);margin:0 0 8px;}
+#expl ul{margin:6px 0 0;padding-inline-start:22px;}
+#expl li{margin-bottom:5px;}
+.highlight-yr{color:var(--accent);font-weight:700;}
+
+footer{text-align:center;margin-top:24px;padding-top:12px;
+  border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
+footer a{color:var(--accent);}
+
+/* ── compact (phone) mode — shared/compact.css builds the shell ──
+   NASA's map of the current eclipse is the main picture (an <img>, fitted with
+   object-fit); a small locator world map shows where it falls; the gamma strip
+   below picks eclipses. Short screens and sideways: NASA map and locator side by
+   side; tall screens: the locator under the NASA map. */
+html.compact body{ --sec-bg:var(--card); --sec-bdr:var(--bdr); --btn-txt:var(--btntxt); }
+html.compact body .lthc-stage{ display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); grid-template-rows:minmax(0,1fr) auto; gap:6px; }
+html.compact body .lthc-stage > #nasa-section{ grid-column:1; grid-row:1; min-height:0; display:flex; flex-direction:column; width:auto; }
+html.compact body .lthc-stage > #map-section{ grid-column:2; grid-row:1; align-self:center; }
+html.compact body .lthc-stage > #gamma-section{ grid-column:1 / span 2; grid-row:2; }
+@media (orientation:portrait) and (min-height:700px){
+  html.compact body .lthc-stage{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; }
+  html.compact body .lthc-stage > #map-section{ grid-column:1; grid-row:2; width:55%; justify-self:center; }
+  html.compact body .lthc-stage > #gamma-section{ grid-column:1; grid-row:3; }
+}
+html.compact .lthc-stage #mapCanvas{ cursor:default; }
+html.compact .lthc-stage #nasa-lbl{ display:none; }
+html.compact .lthc-stage #nasa-frame{ flex:1 1 0; min-height:0; }
+html.compact .lthc-stage #nasa-img{ flex:1 1 0; min-height:0; width:100%; height:100%; max-height:none; object-fit:contain; }
+html.compact .lthc-stage .panel-lbl{ display:none; }   /* the tab names say what each picture is */
+html.compact .lthc-stage #gammaCanvas{ height:90px; }
+html.compact .lthc-readout #legend{ flex:1 1 100%; margin:0; font-size:1.05rem; gap:0 12px; line-height:1.35; }
+html.compact .lthc-readout #info-card{
+  flex:1 1 100%; margin:0; padding:4px 10px; display:flex; flex-wrap:wrap; justify-content:center; gap:0 14px;
+}
+html.compact .lthc-readout .info-item{ display:flex; gap:.35rem; align-items:baseline; }
+html.compact .lthc-readout .info-item .lbl{ margin:0; font-size:1.05rem; }
+html.compact .lthc-readout .info-item .val{ font-size:1.1rem; }
+html.compact .lthc-readout .info-item:has(#val-n), html.compact .lthc-readout .info-item:has(#val-mag),
+html.compact .lthc-readout .info-item:has(#val-gam), html.compact .lthc-readout .info-item:has(#val-exel){ display:none; }
+html.compact .lthc-dock #controls{ flex:1 1 100%; background:none; border:0; padding:0; margin:0; gap:6px 8px; }
+html.compact .lthc-dock .btn{ min-height:44px; }
+html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
+html.compact .lthc-dock input[type=range]{ width:auto; flex:1 1 80px; }
+html.compact .lthc-dock .swrap{ flex:1 1 150px; min-width:0; }
+html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
+
+
+/* transport buttons keep media-player order in both languages — back · play · forward,
+   left to right; each label keeps its own text direction */
+.tx-ltr{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:inherit;direction:ltr;max-width:100%;}
+.tx-ltr > *{unicode-bidi:plaintext;}
+</style>
+<link rel="stylesheet" href="../../../shared/compact.css?v=7">
+</head>
+<body class="dark" data-c-landscape>
+<header>
+  <h1 id="ttl">סארוס 145 — מסע ליקויי החמה</h1>
+  <p class="subtitle" id="sub">77 ליקויי חמה פרוסים על פני 370 שנה (1639–3009): כיצד הנתיב זוחל על פני כדור הארץ</p>
+  <div class="nav-links" id="nav">
+    <a href="saros.html">← הסבר מחזור הסארוס</a>
+    &nbsp;·&nbsp;
+    <a href="saros_lunar.html" id="nav-lunar">ליקויי ירח — סארוס 122 ←</a>
+  </div>
+  <div style="margin-top:10px;">
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    &nbsp;
+    <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
+  </div>
+</header>
+
+<div id="wrap">
+  <!-- World map + NASA GIF side by side -->
+  <div id="map-row">
+    <div id="map-section" data-c="stage">
+      <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים</div>
+      <canvas id="mapCanvas" data-c-small width="710" height="355"></canvas>
+    </div>
+    <div id="nasa-section" data-c="stage">
+      <div class="panel-lbl" id="nasa-lbl">מפת הליקוי — NASA</div>
+      <div id="nasa-frame">
+        <img id="nasa-img" class="loading" alt="" />
+        <div id="nasa-unavail">אין מפה זמינה</div>
+        <div id="nasa-caption">
+          <a id="nasa-link" href="https://eclipse.gsfc.nasa.gov/SEsaros/SEsaros145.html"
+             target="_blank" rel="noopener">eclipse.gsfc.nasa.gov ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gamma evolution chart -->
+  <div id="gamma-section" data-c="stage">
+    <div class="panel-lbl" id="gamma-lbl">ערך גמה לאורך הסדרה — מדידת מרכזיות הליקוי</div>
+    <canvas id="gammaCanvas" data-c-strip width="980" height="90"></canvas>
+  </div>
+
+  <!-- Legend -->
+  <div id="legend" data-c="readout">
+    <div class="leg-item"><div class="leg-dot leg-partial"></div><span id="leg-p">חלקי</span></div>
+    <div class="leg-item"><div class="leg-dot leg-annular"></div><span id="leg-a">טבעתי</span></div>
+    <div class="leg-item"><div class="leg-dot leg-hybrid"></div><span id="leg-h">היברידי</span></div>
+    <div class="leg-item"><div class="leg-dot leg-total"></div><span id="leg-t">מלא (גודל הנקודה = משך טוטאליות)</span></div>
+  </div>
+
+  <!-- Info card -->
+  <div id="info-card" data-c="readout">
+    <div class="info-item"><div class="lbl" id="lbl-n">ליקוי מס׳</div><div class="val" id="val-n">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-date">תאריך</div><div class="val" id="val-date">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-type">סוג</div><div class="val" id="val-type">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-loc">מיקום</div><div class="val" id="val-loc">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-dur">משך טוטאליות</div><div class="val" id="val-dur">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-mag">מגניטודה</div><div class="val" id="val-mag">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-gam">גמה</div><div class="val" id="val-gam">—</div></div>
+    <div class="info-item"><div class="lbl" id="lbl-exel">מחזור אקסליגמוס</div><div class="val" id="val-exel">—</div></div>
+  </div>
+
+  <!-- Controls -->
+  <div id="controls" data-c="dock">
+    <span class="tx-ltr">
+      <button class="btn step-btn sec" onclick="step(-1)">◀</button>
+      <button class="btn" id="playBtn" onclick="togglePlay()">▶ הפעל</button>
+      <button class="btn step-btn sec" onclick="step(1)">▶</button>
+    </span>
+    <button class="btn sec" id="resetBtn" onclick="resetSim()">↺</button>
+    <div class="swrap">
+      <span id="spd-lbl">מהירות:</span>
+      <input type="range" id="speedSlider" min="1" max="8" value="3" oninput="onSpeed()">
+      <span id="spdVal">×3</span>
+    </div>
+    <div class="swrap">
+      <span id="cnt-lbl">ליקוי</span>
+      <span class="eclipse-counter" id="eclCounter">1/77</span>
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div id="expl">
+    <h2 id="ex-ttl">מה לראות בסדרת סארוס 145?</h2>
+    <p id="ex-p1">סדרת סארוס 145 כוללת <strong>77 ליקויי חמה</strong> בין השנים <strong>1639–3009</strong>. כל שתי נקודות עוקבות במפה מרוחקות ~18 שנה, ונקודת הליקוי הבאה מוזזת <strong>~120° מערבה</strong> (בגלל שה-6585 ימים אינם כפולה שלמה של יום — ונותרות כ-8 שעות, שבהן כדור הארץ מסתובב עוד ~120°). לכן כל <strong>3 ליקויים עוקבים (~54 שנה = "אקסליגמוס")</strong> חוזרים לאותו אזור אורכי.</p>
+    <ul>
+      <li id="ex-li1">הסדרה מתחילה כ<strong>ליקויים חלקיים</strong> באזור הארקטי — הצל של הירח עובר ממש בשולי כדור הארץ.</li>
+      <li id="ex-li2">ב-1891 הראשון שבהם טבעתי (<span class="highlight-yr">A</span>), ב-1909 היברידי (<span class="highlight-yr">H</span>), ומ-1927 הפכו ל<strong>ליקויים מלאים</strong>.</li>
+      <li id="ex-li3">הליקוי ב-<span class="highlight-yr">1999</span> עבר על אירופה ותורכיה; ב-<span class="highlight-yr">2017</span> — "הליקוי האמריקאי הגדול" חצה את ארה"ב. הבא בסדרה: <span class="highlight-yr">2035</span> (סין / יפן / האוקיינוס השקט).</li>
+      <li id="ex-li4">משך הטוטאליות <strong>גדל בהדרגה</strong> ויגיע לשיא של <strong>7 דקות ו-12 שניות</strong> ב-2522, ואז יתקצר שוב.</li>
+      <li id="ex-li5">נדידת קו הרוחב: הנתיב <strong>זז דרומה</strong> ממחזור למחזור — מהקוטב הצפוני (1639) אל קו המשווה ואל הקוטב הדרומי (3009).</li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  <a href="https://github.com/astroganti/lookTowardHeaven" target="_blank" id="foot-lnk">הבט נא השמיימה — גדי איידלהייט</a>
+  &nbsp;·&nbsp; CC BY-NC 4.0 &nbsp;·&nbsp;
+  <span id="foot-src">נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל</span>
+</footer>
+
+<script src="../../../shared/compact.js?v=7"></script>
+<script>
+'use strict';
+
+// ── Saros 145 data: [year,month,day, lat,lon, type, gamma, mag, dur_s] ──────
+// lon: +E, -W  |  lat: +N, -S  |  type: P/A/H/T
+const S145 = [
+  [1639,1,4,   64.6,  80.0,'P', 1.5650,0.0009,   0],
+  [1657,1,14,  63.7, -52.7,'P', 1.5547,0.0171,   0],
+  [1675,1,25,  62.9, 175.1,'P', 1.5434,0.0346,   0],
+  [1693,2,5,   62.2,  44.2,'P', 1.5276,0.0597,   0],
+  [1711,2,17,  61.6, -85.4,'P', 1.5077,0.0919,   0],
+  [1729,2,27,  61.2, 146.6,'P', 1.4817,0.1347,   0],
+  [1747,3,11,  61.0,  20.2,'P', 1.4504,0.1872,   0],
+  [1765,3,21,  61.0,-104.3,'P', 1.4120,0.2524,   0],
+  [1783,4,1,   61.0, 132.8,'P', 1.3671,0.3299,   0],
+  [1801,4,13,  61.3,  11.7,'P', 1.3152,0.4208,   0],
+  [1819,4,24,  61.7,-108.0,'P', 1.2579,0.5225,   0],
+  [1837,5,4,   62.3, 133.9,'P', 1.1934,0.6381,   0],
+  [1855,5,16,  62.9,  16.6,'P', 1.1249,0.7624,   0],
+  [1873,5,26,  63.7, -99.6,'P', 1.0513,0.8971,   0],
+  [1891,6,6,   74.5, 163.8,'A', 0.9754,0.9981,   6],
+  [1909,6,17,  82.9, 123.6,'H', 0.8957,1.0065,  24],
+  [1927,6,29,  78.1,  73.8,'T', 0.8163,1.0128,  50],
+  [1945,7,9,   70.0, -17.2,'T', 0.7356,1.0180,  75],
+  [1963,7,20,  61.7,-119.6,'T', 0.6571,1.0224, 100],
+  [1981,7,31,  53.3, 134.1,'T', 0.5792,1.0258, 122],
+  [1999,8,11,  45.1,  24.3,'T', 0.5062,1.0286, 143],
+  [2017,8,21,  37.0, -87.7,'T', 0.4367,1.0306, 160],
+  [2035,9,2,   29.1, 158.0,'T', 0.3727,1.0320, 174],
+  [2053,9,12,  21.5,  41.7,'T', 0.3140,1.0328, 184],
+  [2071,9,23,  14.2, -76.7,'T', 0.2620,1.0333, 191],
+  [2089,10,4,   7.4, 162.8,'T', 0.2167,1.0333, 194],
+  [2107,10,16,  1.1,  40.6,'T', 0.1778,1.0332, 196],
+  [2125,10,26, -4.5, -83.6,'T', 0.1461,1.0329, 195],
+  [2143,11,7,  -9.4, 150.8,'T', 0.1206,1.0326, 194],
+  [2161,11,17,-13.4,  23.6,'T', 0.1012,1.0325, 193],
+  [2179,11,28,-16.5,-104.6,'T', 0.0867,1.0325, 192],
+  [2197,12,9, -18.5, 126.0,'T', 0.0769,1.0329, 193],
+  [2215,12,21,-19.5,  -4.1,'T', 0.0701,1.0336, 194],
+  [2233,12,31,-19.5,-134.7,'T', 0.0649,1.0348, 198],
+  [2252,1,12, -18.5,  94.0,'T', 0.0608,1.0365, 203],
+  [2270,1,22, -16.7, -37.3,'T', 0.0560,1.0385, 209],
+  [2288,2,2,  -14.2,-168.4,'T', 0.0492,1.0412, 218],
+  [2306,2,14, -11.3,  61.0,'T', 0.0394,1.0441, 229],
+  [2324,2,25,  -8.1, -68.6,'T', 0.0257,1.0475, 242],
+  [2342,3,8,   -4.9, 162.9,'T', 0.0072,1.0511, 256],
+  [2360,3,18,  -1.8,  36.4,'T',-0.0177,1.0549, 273],
+  [2378,3,29,   1.1, -88.6,'T',-0.0480,1.0587, 291],
+  [2396,4,9,    3.4, 148.7,'T',-0.0851,1.0625, 312],
+  [2414,4,20,   5.0,  27.7,'T',-0.1279,1.0661, 333],
+  [2432,4,30,   5.8, -91.0,'T',-0.1780,1.0694, 356],
+  [2450,5,12,   5.6, 151.7,'T',-0.2330,1.0722, 379],
+  [2468,5,22,   4.2,  36.0,'T',-0.2936,1.0744, 401],
+  [2486,6,2,    1.8, -78.7,'T',-0.3587,1.0760, 419],
+  [2504,6,14,  -1.9, 167.3,'T',-0.4278,1.0769, 430],
+  [2522,6,25,  -6.6,  53.5,'T',-0.4991,1.0769, 432],
+  [2540,7,5,  -12.4, -60.6,'T',-0.5722,1.0760, 424],
+  [2558,7,17, -19.2,-175.0,'T',-0.6466,1.0742, 403],
+  [2576,7,27, -26.9,  69.5,'T',-0.7203,1.0714, 372],
+  [2594,8,7,  -35.6, -47.4,'T',-0.7928,1.0676, 332],
+  [2612,8,18, -45.2,-166.8,'T',-0.8629,1.0629, 285],
+  [2630,8,30, -56.1,  68.9,'T',-0.9302,1.0568, 233],
+  [2648,9,9,  -70.1, -79.1,'T',-0.9929,1.0479, 168],
+  [2666,9,20, -72.2, 136.0,'P',-1.0506,0.9186,   0],
+  [2684,10,1, -72.1,   4.5,'P',-1.1036,0.8161,   0],
+  [2702,10,13,-71.8,-128.5,'P',-1.1504,0.7261,   0],
+  [2720,10,23,-71.2,  97.2,'P',-1.1917,0.6475,   0],
+  [2738,11,4, -70.5, -38.5,'P',-1.2259,0.5827,   0],
+  [2756,11,14,-69.6,-174.9,'P',-1.2556,0.5271,   0],
+  [2774,11,25,-68.6,  47.4,'P',-1.2785,0.4846,   0],
+  [2792,12,6, -67.6, -91.0,'P',-1.2973,0.4500,   0],
+  [2810,12,17,-66.5, 129.7,'P',-1.3111,0.4248,   0],
+  [2828,12,28,-65.4,  -9.7,'P',-1.3228,0.4038,   0],
+  [2847,1,8,  -64.5,-149.6,'P',-1.3314,0.3886,   0],
+  [2865,1,18, -63.6,  70.9,'P',-1.3398,0.3737,   0],
+  [2883,1,30, -62.8, -68.1,'P',-1.3484,0.3583,   0],
+  [2901,2,10, -62.1, 153.8,'P',-1.3590,0.3395,   0],
+  [2919,2,21, -61.7,  16.6,'P',-1.3716,0.3168,   0],
+  [2937,3,4,  -61.3,-118.8,'P',-1.3893,0.2851,   0],
+  [2955,3,15, -61.2, 107.5,'P',-1.4112,0.2456,   0],
+  [2973,3,25, -61.2, -24.2,'P',-1.4393,0.1949,   0],
+  [2991,4,6,  -61.4,-154.2,'P',-1.4726,0.1346,   0],
+  [3009,4,17, -61.7,  78.6,'P',-1.5141,0.0596,   0],
+];
+
+// ── World map image (NASA Blue Marble, public domain) ────────────────────────
+const worldImg = new Image();
+worldImg.src = 'world_blue_marble.jpg';
+worldImg.onload = () => draw();
+
+// The eclipses one exeligmos (3 saroses, ~54 yr) either side of this one — they
+// are the ones that land back on the same longitude. Wrapped in an LTR isolate
+// so the year pair keeps its order inside the RTL info card.
+function exelPartners(i) {
+  const ys = [];
+  if (i - 3 >= 0)            ys.push(S145[i-3][0]);
+  if (i + 3 < S145.length)   ys.push(S145[i+3][0]);
+  return '⁦' + (ys.join(' · ') || '—') + '⁩';
+}
+
+// ── Translations ─────────────────────────────────────────────────────────────
+const T = {
+he:{
+  ttl:'סארוס 145 — מסע ליקויי החמה',
+  sub:'77 ליקויי חמה פרוסים על פני 370 שנה (1639–3009): כיצד הנתיב זוחל על פני כדור הארץ',
+  nav_back:'← הסבר מחזור הסארוס',
+  nav_lunar:'ליקויי ירח — סארוס 122 ←',
+  map_lbl:'נקודות ליקוי מרבי על פני כדור הארץ — לחץ על נקודה לפרטים',
+  gamma_lbl:'ערך גמה לאורך הסדרה — מדידת מרכזיות הליקוי',
+  leg_p:'חלקי', leg_a:'טבעתי', leg_h:'היברידי', leg_t:'מלא (גודל הנקודה = משך טוטאליות)',
+  lbl_n:'ליקוי מס׳', lbl_date:'תאריך', lbl_type:'סוג', lbl_loc:'מיקום',
+  lbl_dur:'משך טוטאליות', lbl_mag:'מגניטודה', lbl_gam:'גמה', lbl_exel:'קבוצת אקסליגמוס',
+  type_P:'חלקי', type_A:'טבעתי', type_H:'היברידי', type_T:'מלא',
+  play:'▶ הפעל', pause:'⏸ עצור', cnt_lbl:'ליקוי', spd_lbl:'מהירות',
+  thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
+  ex_ttl:'מה לראות בסדרת סארוס 145?',
+  ex_p1:'סדרת סארוס 145 כוללת <strong>77 ליקויי חמה</strong> בין השנים <strong>1639–3009</strong>. כל שתי נקודות עוקבות במפה מרוחקות ~18 שנה, ונקודת הליקוי הבאה מוזזת <strong>~120° מערבה</strong>. לכן כל <strong>3 ליקויים עוקבים (~54 שנה = אקסליגמוס)</strong> חוזרים לאותו אזור אורכי.',
+  ex_li1:'הסדרה מתחילה כ<strong>ליקויים חלקיים</strong> באזור הארקטי — הצל עובר בשולי כדור הארץ.',
+  ex_li2:'ב-1891 הראשון טבעתי, ב-1909 היברידי, ומ-1927 <strong>ליקויים מלאים</strong>.',
+  ex_li3:'ב-<strong>1999</strong> חצה את אירופה; ב-<strong>2017</strong> "הליקוי האמריקאי הגדול" — ב-<strong>2035</strong> יהיה מעל סין/יפן.',
+  ex_li4:'משך הטוטאליות <strong>גדל בהדרגה</strong> ויגיע לשיא של 7:12 דק׳ ב-2522.',
+  ex_li5:'קו הרוחב <strong>זז דרומה</strong> ממחזור למחזור — מהקוטב הצפוני (1639) לדרומי (3009).',
+  nasa_lbl:'מפת הליקוי — NASA', nasa_unavail:'אין מפה זמינה לתאריך זה',
+  foot:'הבט נא השמיימה — גדי איידלהייט',
+  foot_src:'נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל',
+  dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} דק׳`,
+  loc: (lat,lon) => `${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}`,
+  exel: i => `שרשרת ${i%3+1}/3 · ${exelPartners(i)}`,
+},
+en:{
+  ttl:'Saros 145 — The Solar Eclipse Journey',
+  sub:'77 solar eclipses spanning 370 years (1639–3009): how the path of totality migrates across Earth',
+  nav_back:'← Saros cycle overview',
+  nav_lunar:'Lunar eclipses — Saros 122 →',
+  map_lbl:'Point of greatest eclipse on Earth — click a dot for details',
+  gamma_lbl:'Gamma value across the series — measures how central each eclipse is',
+  leg_p:'Partial', leg_a:'Annular', leg_h:'Hybrid', leg_t:'Total (dot size = duration of totality)',
+  lbl_n:'Eclipse #', lbl_date:'Date', lbl_type:'Type', lbl_loc:'Location',
+  lbl_dur:'Duration of totality', lbl_mag:'Magnitude', lbl_gam:'Gamma', lbl_exel:'Exeligmos group',
+  type_P:'Partial', type_A:'Annular', type_H:'Hybrid', type_T:'Total',
+  play:'▶ Play', pause:'⏸ Pause', cnt_lbl:'Eclipse', spd_lbl:'Speed',
+  thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'עברית',
+  ex_ttl:'What to notice in Saros 145',
+  ex_p1:'Saros 145 contains <strong>77 solar eclipses</strong> spanning <strong>1639–3009</strong>. Each consecutive dot is ~18 years apart, and shifts <strong>~120° westward</strong>. Every <strong>3 consecutive eclipses (~54 yr = Exeligmos)</strong> return to the same longitude zone.',
+  ex_li1:'The series begins as <strong>partial eclipses</strong> near the Arctic — the shadow just grazes Earth.',
+  ex_li2:'In 1891 the first annular, in 1909 hybrid, and from 1927 <strong>total eclipses</strong>.',
+  ex_li3:'The <strong>1999</strong> eclipse crossed Europe; <strong>2017</strong> "Great American Eclipse" — next in series: <strong>2035</strong> over China/Japan.',
+  ex_li4:'Duration of totality <strong>grows gradually</strong>, peaking at 7m 12s in 2522.',
+  ex_li5:'The latitude <strong>drifts southward</strong> each cycle — from North Pole (1639) to South Pole (3009).',
+  nasa_lbl:'Eclipse map — NASA', nasa_unavail:'No map available for this date',
+  foot:'Look Toward Heaven — Gadi Eidelheit',
+  foot_src:'Data: NASA Eclipse (Fred Espenak) · Map: NASA Blue Marble, public domain',
+  dur_s: s => s === 0 ? '—' : `${Math.floor(s/60)}m ${s%60}s`,
+  loc: (lat,lon) => `${Math.abs(lat).toFixed(1)}°${lat>=0?'N':'S'}, ${Math.abs(lon).toFixed(1)}°${lon>=0?'E':'W'}`,
+  exel: i => `Chain ${i%3+1}/3 · ${exelPartners(i)}`,
+},
+};
+let lang = 'he';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let curIdx = 20;   // start at 1999 eclipse (index 20)
+let playing = false;
+let animFrame = null;
+let speed = 3;
+const MAX_DUR = 432;
+
+// ── Canvas refs ───────────────────────────────────────────────────────────────
+const mapC   = document.getElementById('mapCanvas');
+const gammaC = document.getElementById('gammaCanvas');
+const mctx   = mapC.getContext('2d');
+const gctx   = gammaC.getContext('2d');
+
+function isDark() { return document.body.classList.contains('dark'); }
+
+// ── Adaptive HiDPI canvas fit ────────────────────────────────────────────────
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  // design size cached on first call — assigning .width below reflects into the
+  // width attribute, so getAttribute would return device pixels on later calls
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
+  const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const lH  = Math.round(lW * ah / aw);
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH;
+  canvas.width  = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const ALL_CANVASES = [mapC, gammaC];
+// gammaC's CSS pins height:90px while its width is fluid — take the logical height
+// from the CSS box (not the design aspect) so the chart isn't vertically stretched
+function fitStripHeight(c) {
+  const dpr = window.devicePixelRatio || 1;
+  const lh = Math.max(1, Math.round(c.clientHeight || +c.dataset.dh));
+  c.dataset.lh = lh; c.height = lh * dpr;
+  c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function resize() {
+  ALL_CANVASES.forEach(fitCanvasDPR);
+  fitStripHeight(gammaC);
+  draw();
+}
+window.addEventListener('resize', resize);
+ALL_CANVASES.forEach(fitCanvasDPR);
+fitStripHeight(gammaC);
+
+// ── Coordinate mapping ────────────────────────────────────────────────────────
+function lonToX(lon, W) { return (lon + 180) / 360 * W; }
+function latToY(lat, H) { return (90 - lat) / 180 * H; }
+
+// ── Eclipse color ─────────────────────────────────────────────────────────────
+function eclColor(ec, alpha=1, selected=false) {
+  const dk = isDark();
+  const [,,, lat,lon, type,,,dur] = ec;
+  if (type === 'P') return `rgba(${dk?'160,160,160':'110,110,110'},${alpha})`;
+  if (type === 'A') return `rgba(${dk?'255,180,60':'200,120,20'},${alpha})`;
+  if (type === 'H') return `rgba(${dk?'255,230,60':'200,170,0'},${alpha})`;
+  // Total: duration → color from orange-red (#ff7700) to deep red (#cc0000)
+  const f = Math.min(1, dur / MAX_DUR);
+  const r = Math.round(255 - f * 55);   // 255 → 200
+  const g = Math.round(120 - f * 120);  // 120 → 0
+  const b = 0;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function eclRadius(ec, W) {
+  const [,,, lat,lon, type,,,dur] = ec;
+  const base = Math.max(3, W * 0.006);
+  if (type === 'P') return base * 0.6 + base * 0.4 * ec[7]; // proportional to magnitude
+  if (type === 'A' || type === 'H') return base;
+  // Total: size ∝ sqrt(duration)
+  return base + base * 1.2 * Math.sqrt(dur / MAX_DUR);
+}
+
+// ── Draw world map ────────────────────────────────────────────────────────────
+function drawMap() {
+  const W = +mapC.dataset.lw, H = +mapC.dataset.lh;
+  const dk = isDark();
+  // phone (compact mode): a small locator map — only the current eclipse, no labels;
+  // NASA's map of that eclipse is the main picture beside it
+  const mini = document.documentElement.classList.contains('compact');
+  mctx.clearRect(0,0,W,H);
+
+  // ── World map image background ────────────────────────────────────────
+  if (worldImg.complete && worldImg.naturalWidth > 0) {
+    // Desaturate in dark mode; slightly dim in light mode to pop the dots
+    mctx.filter = dk
+      ? 'saturate(0.25) brightness(0.45)'
+      : 'saturate(0.55) brightness(0.82)';
+    mctx.drawImage(worldImg, 0, 0, W, H);
+    mctx.filter = 'none';
+  } else {
+    // Fallback plain background while image loads
+    mctx.fillStyle = dk ? '#0a1830' : '#b8cfe0';
+    mctx.fillRect(0,0,W,H);
+  }
+
+  // Subtle dark overlay so dots stand out
+  mctx.fillStyle = dk ? 'rgba(0,0,15,0.30)' : 'rgba(0,0,0,0.06)';
+  mctx.fillRect(0,0,W,H);
+
+  // Lat/Lon grid
+  mctx.setLineDash([2,4]);
+  mctx.lineWidth = 0.5;
+  mctx.strokeStyle = dk ? 'rgba(120,140,180,0.20)' : 'rgba(60,80,120,0.15)';
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const y = latToY(lat, H);
+    mctx.beginPath(); mctx.moveTo(0,y); mctx.lineTo(W,y); mctx.stroke();
+  }
+  for (let lon = -150; lon <= 150; lon += 60) {
+    const x = lonToX(lon, W);
+    mctx.beginPath(); mctx.moveTo(x,0); mctx.lineTo(x,H); mctx.stroke();
+  }
+  mctx.setLineDash([]);
+
+  // Equator
+  mctx.beginPath(); mctx.moveTo(0,latToY(0,H)); mctx.lineTo(W,latToY(0,H));
+  mctx.strokeStyle = dk?'rgba(80,160,255,0.30)':'rgba(40,100,200,0.25)';
+  mctx.lineWidth=0.8; mctx.stroke();
+
+  if (!mini) {
+  // Grid labels
+  mctx.font = `${Math.max(15,Math.round(W*0.018))}px sans-serif`;
+  mctx.fillStyle = dk?'rgba(160,180,210,0.50)':'rgba(60,80,120,0.45)';
+  mctx.textBaseline='top'; mctx.textAlign='left';
+  ['60°N','30°N','EQ','30°S','60°S'].forEach((lbl,i)=>{
+    mctx.fillText(lbl, 3, latToY([60,30,0,-30,-60][i],H)+2);
+  });
+
+  }
+
+  if (!mini) {
+  // ── Draw Exeligmos chains ──────────────────────────────────────────────
+  // One saros later the shadow lands ~120° WEST; only after THREE saroses
+  // (the exeligmos, ~54 yr) does it come back to the same longitude. So the
+  // eclipses that belong together are i and i+3 — not i, i+1, i+2. Measured on
+  // this very table: consecutive dots are 112–122° apart, i→i+3 only 1–17°.
+  for (let start = 0; start < 3; start++) {
+    mctx.beginPath();
+    let started = false;
+    for (let i = start; i < S145.length; i += 3) {
+      if (S145[i][5] === 'P') { started = false; continue; }   // chain only the central ones
+      const [,,, lat, lon] = S145[i];
+      const x = lonToX(lon, W), y = latToY(lat, H);
+      started ? mctx.lineTo(x,y) : mctx.moveTo(x,y);
+      started = true;
+    }
+    mctx.strokeStyle = dk?'rgba(200,180,100,0.12)':'rgba(180,140,50,0.12)';
+    mctx.lineWidth=1; mctx.stroke();
+  }
+
+  // ── All eclipse dots (dim) ──────────────────────────────────────────
+  S145.forEach((ec, i) => {
+    if (i === curIdx) return; // draw selected last
+    const [,,, lat,lon] = ec;
+    const x = lonToX(lon, W), y = latToY(lat, H);
+    const r = eclRadius(ec, W);
+    const isCentral = ec[5] !== 'P';
+    const alpha = isCentral ? 0.65 : 0.30;
+    mctx.beginPath(); mctx.arc(x, y, r, 0, 2*Math.PI);
+    mctx.fillStyle = eclColor(ec, alpha);
+    mctx.fill();
+  });
+
+  // ── Highlight the exeligmos neighbours (±54 yr ⇒ same longitude zone) ──
+  [curIdx - 3, curIdx + 3].forEach(idx => {
+    if (idx < 0 || idx >= S145.length) return;
+    const ec = S145[idx];
+    const [,,, lat,lon] = ec;
+    const x = lonToX(lon,W), y = latToY(lat,H);
+    const r = eclRadius(ec,W) + 2;
+    mctx.beginPath(); mctx.arc(x,y,r,0,2*Math.PI);
+    mctx.strokeStyle = dk?'rgba(255,220,80,0.50)':'rgba(200,160,0,0.50)';
+    mctx.lineWidth=1.5; mctx.stroke();
+  });
+
+  }
+
+  // ── Selected eclipse (current) ──────────────────────────────────────
+  const ec = S145[curIdx];
+  const [,,, lat,lon, type] = ec;
+  const x = lonToX(lon,W), y = latToY(lat,H);
+  const r = eclRadius(ec,W);
+
+  // Pulsing ring
+  mctx.beginPath(); mctx.arc(x,y,r+6,0,2*Math.PI);
+  mctx.strokeStyle = dk?'rgba(255,255,255,0.80)':'rgba(0,0,0,0.70)';
+  mctx.lineWidth=2; mctx.stroke();
+  mctx.beginPath(); mctx.arc(x,y,r,0,2*Math.PI);
+  mctx.fillStyle = eclColor(ec,1,true);
+  mctx.fill();
+
+  if (!mini) {
+  // Year label near selected dot
+  const yr = ec[0];
+  mctx.font = `bold ${Math.max(16,Math.round(W*0.024))}px sans-serif`;
+  mctx.textAlign = x > W*0.85 ? 'right' : 'left';
+  mctx.textBaseline = 'middle';
+  mctx.fillStyle = dk?'#ffffff':'#111111';
+  mctx.strokeStyle = dk?'rgba(0,0,0,0.5)':'rgba(255,255,255,0.8)';
+  mctx.lineWidth=3; mctx.strokeText(yr, x + (x>W*0.85?-r-5:r+5), y);
+  mctx.fillText(yr, x + (x>W*0.85?-r-5:r+5), y);
+
+  // ── "Next eclipse" arrow ──────────────────────────────────────────
+  if (curIdx + 1 < S145.length) {
+    const nec = S145[curIdx+1];
+    const nx = lonToX(nec[4],W), ny = latToY(nec[3],H);
+    mctx.beginPath(); mctx.moveTo(x,y); mctx.lineTo(nx,ny);
+    mctx.strokeStyle = dk?'rgba(180,200,255,0.22)':'rgba(60,60,120,0.18)';
+    mctx.lineWidth=1; mctx.setLineDash([3,5]); mctx.stroke(); mctx.setLineDash([]);
+  }  }
+
+
+}
+
+// ── Draw gamma evolution chart ────────────────────────────────────────────────
+function drawGamma() {
+  const W = +gammaC.dataset.lw, H = +gammaC.dataset.lh;
+  const dk = isDark();
+  gctx.clearRect(0,0,W,H);
+  gctx.fillStyle = dk?'#080c18':'#f4f6f8';
+  gctx.fillRect(0,0,W,H);
+
+  const padL=4, padR=4, padT=10, padB=18;
+  const cW = W-padL-padR, cH = H-padT-padB;
+  const N = S145.length;
+
+  // Gamma zones (background)
+  function gamToY(g) { return padT + cH * (1.6-g) / 3.2; }
+  // Eclipse limit ~±1.5 → outside = partial only; ~±1.0 → inside = central possible
+  const zoneTop = gamToY(1.6), zoneBot = gamToY(-1.6);
+  // Central eclipse zone (gamma < ~1.0)
+  const cenTop = gamToY(1.0), cenBot = gamToY(-1.0);
+  gctx.fillStyle = dk?'rgba(60,100,200,0.10)':'rgba(60,100,200,0.07)';
+  gctx.fillRect(padL, cenTop, cW, cenBot-cenTop);
+
+  // Axis lines
+  gctx.strokeStyle = dk?'rgba(120,140,200,0.25)':'rgba(60,80,140,0.20)';
+  gctx.lineWidth=0.8;
+  // Gridline at every level, but label only -1, 0, +1: five labels will not fit
+  // in a strip this short without piling on top of each other, and |gamma| = 1 is
+  // the line that matters (inside it the eclipse can be central).
+  [-1.5,-1,0,1,1.5].forEach(g => {
+    const y = gamToY(g);
+    gctx.beginPath(); gctx.moveTo(padL,y); gctx.lineTo(W-padR,y); gctx.stroke();
+  });
+  gctx.fillStyle = dk?'rgba(160,180,220,0.60)':'rgba(60,80,140,0.55)';
+  gctx.font=`${Math.max(15,Math.round(W*0.016))}px sans-serif`;
+  gctx.textAlign='left'; gctx.textBaseline='middle';
+  [-1,0,1].forEach(g => gctx.fillText('⁦γ = '+(g>0?'+':'')+g+'⁩', padL+3, gamToY(g)-1));
+  // Zero line (bolder)
+  gctx.beginPath(); gctx.moveTo(padL,gamToY(0)); gctx.lineTo(W-padR,gamToY(0));
+  gctx.strokeStyle = dk?'rgba(80,160,255,0.30)':'rgba(40,100,200,0.25)';
+  gctx.lineWidth=1.2; gctx.stroke();
+
+  // Dots
+  S145.forEach((ec, i) => {
+    const x = padL + i/(N-1)*cW;
+    const y = gamToY(ec[6]);
+    const r = Math.max(3, W*0.005);
+    const sel = i === curIdx;
+    gctx.beginPath(); gctx.arc(x,y, sel?r*1.8:r, 0,2*Math.PI);
+    gctx.fillStyle = eclColor(ec, sel?1.0:0.75);
+    gctx.fill();
+    if (sel) {
+      gctx.beginPath(); gctx.arc(x,y,r*2.5,0,2*Math.PI);
+      gctx.strokeStyle = dk?'rgba(255,255,255,0.70)':'rgba(0,0,0,0.60)';
+      gctx.lineWidth=1.5; gctx.stroke();
+    }
+  });
+
+  // Year axis labels (every ~10 eclipses)
+  gctx.fillStyle = dk?'rgba(160,180,220,0.55)':'rgba(60,80,140,0.50)';
+  gctx.font=`${Math.max(15,Math.round(W*0.016))}px sans-serif`;
+  // First and last pinned inside the canvas edges instead of centred on their
+  // dot, where half the digits fell outside; a decade label too close to the
+  // pinned last one is dropped.
+  gctx.textBaseline='top';
+  const last = N-1, ticks = [0,10,20,30,40,50,60,70].filter(i => last-i >= 8).concat([last]);
+  ticks.forEach(i => {
+    const x = padL + i/(N-1)*cW;
+    gctx.textAlign = i===0 ? 'left' : i===last ? 'right' : 'center';
+    gctx.fillText(S145[i][0], i===0 ? padL : i===last ? W-padR : x, H-padB+2);
+  });
+
+  // Gamma label
+  gctx.save(); gctx.translate(8, H/2); gctx.rotate(-Math.PI/2);
+  gctx.fillStyle=dk?'rgba(160,180,220,0.45)':'rgba(60,80,140,0.40)';
+  gctx.font=`${Math.max(15,Math.round(W*0.017))}px sans-serif`;
+  gctx.textAlign='center'; gctx.textBaseline='middle';
+  gctx.fillText('γ', 0, 0); gctx.restore();
+}
+
+// ── NASA eclipse map GIF URL ──────────────────────────────────────────────────
+// The whole series was downloaded once by download_saros_maps.py and committed to
+// saros_solar_145/, so the local copy is tried first and the page works with no
+// network at all; the NASA original stays as the fallback.
+function nasaGifUrls(ec) {
+  const [yr, mo, dy] = ec;
+  const centStart = Math.floor((yr - 1) / 100) * 100 + 1;
+  const folder    = `${centStart}-${centStart + 99}`;
+  const mm = String(mo).padStart(2, '0');
+  const dd = String(dy).padStart(2, '0');
+  const file = `${yr}-${mm}-${dd}.gif`;
+  return [`saros_solar_145/${file}`,
+          `https://eclipse.gsfc.nasa.gov/5MCSEmap/${folder}/${file}`];
+}
+
+// ── Update info card + NASA GIF ───────────────────────────────────────────────
+function updateInfo() {
+  const L = T[lang];
+  const ec = S145[curIdx];
+  const [yr,mo,dy, lat,lon, type, gam, mag, dur] = ec;
+  const months = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const typeClass = {P:'partial',A:'annular',H:'hybrid',T:'solar'};
+
+  document.getElementById('val-n').textContent = `${curIdx+1} / 77`;
+  document.getElementById('val-date').textContent = `${yr} ${months[mo]} ${dy}`;
+  document.getElementById('val-type').textContent = L['type_'+type];
+  document.getElementById('val-type').className = `val ${typeClass[type]}`;
+  document.getElementById('val-loc').textContent = L.loc(lat,lon);
+  document.getElementById('val-dur').textContent = L.dur_s(dur);
+  document.getElementById('val-mag').textContent = mag.toFixed(4);
+  document.getElementById('val-gam').textContent = gam.toFixed(4);
+  document.getElementById('val-exel').textContent = L.exel(curIdx);
+  document.getElementById('eclCounter').textContent = `${curIdx+1}/77`;
+
+  // NASA eclipse map GIF — preload to avoid blink on switch
+  const img     = document.getElementById('nasa-img');
+  const unavail = document.getElementById('nasa-unavail');
+  const urls    = nasaGifUrls(ec);
+  // token guards against a slow load from an earlier eclipse landing after a newer one
+  const token = ++updateInfo.seq;
+  (function tryUrl(i) {
+    if (i >= urls.length) {
+      if (token !== updateInfo.seq) return;
+      img.style.display = 'none';
+      unavail.style.display = 'block';
+      unavail.textContent = L.nasa_unavail;
+      return;
+    }
+    const pre = new Image();
+    pre.onload = () => {
+      if (token !== updateInfo.seq) return;
+      img.src = urls[i];
+      img.style.display = 'block';
+      unavail.style.display = 'none';
+    };
+    pre.onerror = () => tryUrl(i + 1);
+    pre.src = urls[i];
+  })(0);
+}
+updateInfo.seq = 0;
+
+// ── Full draw ─────────────────────────────────────────────────────────────────
+function draw() { drawMap(); drawGamma(); updateInfo(); }
+
+// ── Animation ─────────────────────────────────────────────────────────────────
+// Seconds per eclipse, not frames per eclipse — a frame count runs twice as fast
+// on a 120 Hz display as on a 60 Hz one.
+const SECONDS_PER_STEP = [null, 1.00, 0.67, 0.47, 0.30, 0.20, 0.13, 0.08, 0.05];
+let stepAccum = 0, lastTS = null;
+
+function animLoop(ts) {
+  if (lastTS !== null) stepAccum += (ts - lastTS) / 1000;
+  lastTS = ts;
+  let stepped = false;
+  while (stepAccum >= SECONDS_PER_STEP[speed]) {
+    stepAccum -= SECONDS_PER_STEP[speed];
+    curIdx = (curIdx + 1) % S145.length;
+    stepped = true;
+  }
+  if (stepped) draw();
+  if (playing) animFrame = requestAnimationFrame(animLoop);
+}
+
+function togglePlay() {
+  playing = !playing;
+  const L = T[lang];
+  document.getElementById('playBtn').textContent = playing ? L.pause : L.play;
+  if (playing) { stepAccum = 0; lastTS = null; animFrame = requestAnimationFrame(animLoop); }
+  else if (animFrame) cancelAnimationFrame(animFrame);
+}
+
+function step(dir) {
+  if (playing) togglePlay();
+  curIdx = ((curIdx + dir) + S145.length) % S145.length;
+  draw();
+}
+
+function resetSim() {
+  if (playing) togglePlay();
+  curIdx = 20; draw();
+}
+
+function onSpeed() {
+  speed = parseInt(document.getElementById('speedSlider').value);
+  document.getElementById('spdVal').textContent = `×${speed}`;
+}
+
+// ── Map click ────────────────────────────────────────────────────────────────
+mapC.addEventListener('click', e => {
+  if (document.documentElement.classList.contains('compact')) return;   // locator only on a phone
+  const rect = mapC.getBoundingClientRect();
+  const lw = +mapC.dataset.lw, lh = +mapC.dataset.lh;
+  const mx = (e.clientX - rect.left) * (lw / rect.width);
+  const my = (e.clientY - rect.top)  * (lh / rect.height);
+  let best = -1, bestDist = Infinity;
+  S145.forEach((ec, i) => {
+    const x = lonToX(ec[4], lw);
+    const y = latToY(ec[3], lh);
+    const d = Math.hypot(mx-x, my-y);
+    if (d < bestDist && d < 20) { bestDist=d; best=i; }
+  });
+  if (best >= 0) { curIdx=best; if(playing) togglePlay(); draw(); }
+});
+
+// ── Tap or drag along the chart to pick an eclipse (the phone layout has no timeline
+//    list on screen; this works on desktop too) ──────────────────────────────────
+function chartPick(e) {
+  const rect = gammaC.getBoundingClientRect(), padL = 4, padR = 4;
+  const lw = +gammaC.dataset.lw, cW = lw - padL - padR, N = S145.length;
+  const x = (e.clientX - rect.left) * (lw / rect.width);
+  const idx = Math.max(0, Math.min(N - 1, Math.round((x - padL) / cW * (N - 1))));
+  if (idx !== curIdx) { curIdx = idx; draw(); }
+}
+let chartDrag = false;
+gammaC.addEventListener('pointerdown', e => {
+  chartDrag = true; gammaC.setPointerCapture(e.pointerId);
+  if (playing) togglePlay();
+  chartPick(e);
+});
+gammaC.addEventListener('pointermove', e => { if (chartDrag) chartPick(e); });
+gammaC.addEventListener('pointerup', () => chartDrag = false);
+gammaC.addEventListener('pointercancel', () => chartDrag = false);
+
+// ── Theme & language ─────────────────────────────────────────────────────────
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent = isDark() ? T[lang].thm_lt : T[lang].thm_dk;
+  draw();
+}
+
+function applyLang(l) {
+  lang = l;
+  const L = T[l], he = l==='he';
+  document.documentElement.lang = he?'he':'en';
+  document.documentElement.dir  = he?'rtl':'ltr';
+  document.title = L.ttl;
+  document.getElementById('ttl').textContent = L.ttl;
+  document.getElementById('sub').textContent = L.sub;
+  document.getElementById('themeBtn').textContent = isDark()?L.thm_lt:L.thm_dk;
+  document.getElementById('langBtn').textContent = L.lang;
+  document.getElementById('nav').querySelector('a').textContent = L.nav_back;
+  document.getElementById('nav-lunar').textContent = L.nav_lunar;
+  document.getElementById('map-lbl').textContent = L.map_lbl;
+  document.getElementById('nasa-lbl').textContent = L.nasa_lbl;
+  document.getElementById('gamma-lbl').textContent = L.gamma_lbl;
+  document.getElementById('leg-p').textContent = L.leg_p;
+  document.getElementById('leg-a').textContent = L.leg_a;
+  document.getElementById('leg-h').textContent = L.leg_h;
+  document.getElementById('leg-t').textContent = L.leg_t;
+  ['n','date','type','loc','dur','mag','gam','exel'].forEach(k => {
+    document.getElementById('lbl-'+k).textContent = L['lbl_'+k];
+  });
+  document.getElementById('playBtn').textContent = playing?L.pause:L.play;
+  document.getElementById('spd-lbl').textContent = L.spd_lbl;
+  document.getElementById('cnt-lbl').textContent = L.cnt_lbl;
+  document.getElementById('ex-ttl').textContent = L.ex_ttl;
+  document.getElementById('ex-p1').innerHTML = L.ex_p1;
+  ['li1','li2','li3','li4','li5'].forEach(k => {
+    document.getElementById('ex-'+k).innerHTML = L['ex_'+k];
+  });
+  document.getElementById('foot-lnk').textContent = L.foot;
+  document.getElementById('foot-src').textContent = L.foot_src;
+  updateInfo();
+}
+function toggleLang() { applyLang(lang==='he'?'en':'he'); }
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+draw();
+</script>
+</body>
+</html>

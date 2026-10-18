@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>השמש בין הכוכבים — מסע שנתי דרך קבוצות המלקה</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
+    --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
+  }
+  body.dark{
+    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
+    --note:#9fb0c4; --canv-bg:#050810; --glow:rgba(84,168,255,.25); --grid:#22304a;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55;
+    font-size:1.27rem; padding:1.1rem; transition:background .3s,color .3s;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start;
+    gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:66ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-shrink:0; flex-wrap:wrap; }
+  button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem;
+    border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt);
+    cursor:pointer; transition:opacity .2s; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
+    border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .ctrls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:.9rem 1.4rem; }
+  .ctrl label{ display:block; font-size:1.06rem; font-weight:600; margin-bottom:.3rem; }
+  .ctrl .val{ color:var(--accent); font-weight:700; }
+  .ctrl input[type=range]{ width:100%; accent-color:var(--accent); min-width:0; }
+  .btnrow{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.4rem; }
+
+  .cw{ width:100%; }
+  canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
+    border:1px solid var(--sec-bdr); border-radius:.6rem; touch-action:none;
+    margin-inline:auto; }
+  .cap{ font-size:1.04rem; color:var(--note); margin:.35rem .1rem 1rem; }
+  .cap b{ color:var(--text); }
+
+  .grid2{ display:flex; gap:1.1rem; flex-wrap:wrap; align-items:flex-start; }
+  .skycol{ flex:1 1 520px; min-width:0; }
+  .sidecol{ flex:1 1 280px; max-width:400px; min-width:0; }
+  @media (max-width:720px){
+    body{ padding:.75rem; }
+    .sub{ max-width:none; }
+    .grid2{ flex-direction:column; gap:.8rem; }
+    .skycol, .sidecol{ flex:1 1 auto; width:100%; max-width:100%; min-width:0; }
+  }
+  .ro{ font-size:1.1rem; margin:.28rem 0; }
+  .ro b{ color:var(--accent); }
+  .roBig{ font-size:1.45rem; font-weight:800; color:var(--accent2); margin-bottom:.25rem; }
+  .badge{ display:inline-block; font-size:1.0rem; font-weight:700; padding:.1rem .55rem;
+    border-radius:.5rem; background:var(--glow); color:var(--accent); margin-inline-start:.4rem; }
+  .fact{ font-size:1.05rem; color:var(--note); margin-top:.55rem; border-top:1px solid var(--sec-bdr); padding-top:.55rem; }
+
+  .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
+  .explain p{ margin-bottom:.7rem; }
+  .explain .k{ color:var(--accent); font-weight:600; }
+  .explain a{ color:var(--accent); }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
+    color:var(--note); font-size:1.02rem; text-align:center; }
+  footer a{ color:var(--accent); text-decoration:none; }
+
+  /* ── compact (phone) mode — shared/compact.css builds the shell ── */
+  html.compact .lthc-info .panel:has(.ctrls):not(:has(.ctrl)){ display:none; }
+  html.compact .lthc-readout .panel{ flex:1 1 100%; margin:0; padding:.3rem .7rem; text-align:center; }
+  html.compact .lthc-readout .roBig{ font-size:1.3rem; margin:0; }
+  html.compact .lthc-readout .ro{ margin:0; font-size:1.05rem; line-height:1.35; }
+  html.compact .lthc-readout #roDays, html.compact .lthc-readout #roHidden,
+  html.compact .lthc-readout .fact{ display:none; }
+  html.compact .lthc-dock .ctrl{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; }
+  html.compact .lthc-dock .ctrl label{ flex:0 0 auto; margin:0; font-size:1.05rem; }
+  html.compact .lthc-dock .ctrl input[type=range]{ flex:1 1 110px; width:auto; display:block; }
+  html.compact .lthc-dock .btnrow{ flex:1 1 100%; justify-content:center; margin:0; }
+  html.compact .lthc-dock #playBtn{ min-width:4.5rem; }
+  html.compact .lthc-more .ctrl input[type=range]{ display:block; }
+  /* sideways: the two wide pictures stay stacked (side by side each would be ~230px) */
+  @media (orientation:landscape) and (max-height:500px){
+    html.compact body .lthc-stage{ flex-direction:column; }
+    html.compact body .lthc-stage > *{ flex:0 0 auto; }
+  }
+</style>
+<link rel="stylesheet" href="../../shared/compact.css?v=7">
+</head>
+<body class="dark" data-c-landscape>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctrl" data-c="dock">
+        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <input type="range" id="dateSlider" min="0" max="364.9" step="0.1" value="0" oninput="onDate(+this.value)">
+        <div class="btnrow">
+          <button id="playBtn" onclick="togglePlay()">▶</button>
+          <button id="todayBtn" class="ghostbtn" onclick="goToday()"></button>
+        </div>
+      </div>
+      <div class="ctrl" data-c="more">
+        <label id="speedLbl">מהירות: <span class="val" id="speedVal"></span></label>
+        <input type="range" id="speedSlider" min="5" max="90" step="1" value="25" oninput="onSpeed(+this.value)">
+      </div>
+      <div class="ctrl" data-c="more">
+        <label id="veilLbl">חשיפת הכוכבים: <span class="val" id="veilVal"></span></label>
+        <input type="range" id="veilSlider" min="0" max="100" step="1" value="60" oninput="onVeil(+this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="skycol">
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1080" height="620"></canvas></div>
+      <div class="cap" id="skyCap"></div>
+    </div>
+    <div class="sidecol">
+      <div class="panel" data-c="readout">
+        <div class="roBig"><span id="roConst"></span><span class="badge" id="roBadge" style="display:none;"></span></div>
+        <div class="ro" id="roRange"></div>
+        <div class="ro" id="roDays"></div>
+        <div class="ro" id="roHidden"></div>
+        <div class="ro" id="roMidnight"></div>
+        <div class="fact" id="roFact"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1080" height="150"></canvas></div>
+    <div class="cap" id="stripCap" style="margin-bottom:0;"></div>
+  </div>
+
+  <div class="panel explain">
+    <h2 id="exH"></h2>
+    <p id="exP1"></p>
+    <p id="exP2"></p>
+    <p id="exP3"></p>
+    <p id="exP4"></p>
+    <p id="exP5"></p>
+  </div>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/astroganti/lookTowardHeaven" target="_blank"></a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script src="../../shared/compact.js?v=7"></script>
+<script src="zodiac-data.js"></script>
+<script>
+'use strict';
+/* ===================== astronomy ===================== */
+const D2R=Math.PI/180, R2D=180/Math.PI, EPS=23.4392911*D2R;
+const norm360=x=>((x%360)+360)%360;
+const norm180=x=>((x+180)%360+360)%360-180;
+
+/* Sun's ecliptic longitude for a day-of-year (0 = Jan 1), low-precision (~0.01°) */
+function sunLam(doy){
+  const g=(357.528+0.9856003*doy)*D2R;
+  const L=280.460+0.9856474*doy;
+  return norm360(L+1.915*Math.sin(g)+0.020*Math.sin(2*g));
+}
+
+/* ===================== calendar ===================== */
+const MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const MSTART=[0]; for(let i=0;i<11;i++) MSTART.push(MSTART[i]+MDAYS[i]);
+function doyToDM(doy){ doy=((doy%365)+365)%365; let m=11; while(MSTART[m]>doy) m--; return {d:Math.floor(doy)-MSTART[m]+1, m}; }
+function todayDoy(){ const n=new Date(); return Math.min(364, Math.floor((n-new Date(n.getFullYear(),0,1))/864e5)); }
+
+/* ===================== constellation boundaries =====================
+   Ecliptic longitudes (J2000) where the ecliptic enters each IAU constellation —
+   same table as 07_thecelestialsphere/constellationsontheecliptic (Hebrew names from
+   07_thecelestialsphere/constellations/constellations-heb.csv, the single source of truth). */
+const CONSTS=[
+  { en:'Aries',       he:'טלה',       abbr:'Ari', lon: 29.09 },
+  { en:'Taurus',      he:'שור',       abbr:'Tau', lon: 53.47 },
+  { en:'Gemini',      he:'תאומים',    abbr:'Gem', lon: 90.43 },
+  { en:'Cancer',      he:'סרטן',      abbr:'Cnc', lon:118.26 },
+  { en:'Leo',         he:'אריה',      abbr:'Leo', lon:138.18 },
+  { en:'Virgo',       he:'בתולה',     abbr:'Vir', lon:174.15 },
+  { en:'Libra',       he:'מאזניים',   abbr:'Lib', lon:217.80 },
+  { en:'Scorpius',    he:'עקרב',      abbr:'Sco', lon:241.14 },
+  { en:'Ophiuchus',   he:'נושא הנחש', abbr:'Oph', lon:247.73 },
+  { en:'Sagittarius', he:'קשת',       abbr:'Sgr', lon:266.60 },
+  { en:'Capricornus', he:'גדי',       abbr:'Cap', lon:299.71 },
+  { en:'Aquarius',    he:'דלי',       abbr:'Aqr', lon:327.87 },
+  { en:'Pisces',      he:'דגים',      abbr:'Psc', lon:351.57 },
+];
+function constAt(lam){
+  const v=norm360(lam);
+  for(let i=CONSTS.length-1; i>=0; i--) if(v>=CONSTS[i].lon) return i;
+  return CONSTS.length-1;                                  // < 29.09° → still Pisces
+}
+/* entry day-of-year for each boundary (scan + linear interpolation) */
+const ENTRY=[];                                            // ENTRY[i] = doy the Sun enters CONSTS[i]
+{
+  const lamD=[];
+  for(let d=0; d<=366; d++) lamD.push(sunLam(d+0.5));
+  for(let i=0; i<CONSTS.length; i++){
+    const b=CONSTS[i].lon; let found=-1;
+    for(let d=0; d<365; d++){
+      const a1=norm180(lamD[d]-b), a2=norm180(lamD[d+1]-b);
+      if(a1<=0 && a2>0){ found=d + (-a1)/(a2-a1); break; }
+    }
+    ENTRY.push(found);
+  }
+}
+
+/* famous star labels (whitelist by proper name) */
+const STAR_HE={ 'Aldebaran':'אלדברן','Pollux':'פולוקס','Castor':'קסטור','Regulus':'רגולוס',
+                'Spica':'ספיקה','Antares':'אנטארס','Rasalhague':'רַאס אלחאגֵה' };
+
+/* fun fact per constellation (short) */
+const FACTS={
+  he:{ Ari:'קבוצה קטנה וחיוורת — אך לפני 2,000 שנה נקודת השיוויון האביבי הייתה בה, ולכן היא עדיין "המזל הראשון".',
+       Tau:'השמש חולפת ממש מתחת לפליאדות. בליקוי החמה של 1919 נמדדה כאן הטיית אור הכוכבים — האישור למשפט היחסות של איינשטיין!',
+       Gem:'קסטור ופולוקס — התאומים. השמש שוהה כאן בשיא הקיץ, ובה נמצאת נקודת ההיפוך של יוני.',
+       Cnc:'הקבוצה החיוורת ביותר במלקה — אך בה שוכן צביר הכוורת היפה (M44).',
+       Leo:'רגולוס, "הלב של האריה", יושב כמעט בדיוק על המלקה — הירח והשמש חולפים ממש לידו.',
+       Vir:'הקבוצה שהשמש שוהה בה הכי הרבה — 44 יום! ספיקה בוהקת מתחת למסלול השמש.',
+       Lib:'המאזניים — פעם היו "צבתות העקרב". שתי כוכביה הבהירים עדיין נושאים שמות של צבתות.',
+       Sco:'השהות הקצרה ביותר — כשבוע בלבד! השמש רק חוצה את "ראש" העקרב, ליד אנטארס האדום.',
+       Oph:'הקבוצה ה־13, נושא הנחש — השמש עוברת בה כ־19 יום, יותר מבעקרב — אך היא מעולם לא נכללה בגלגל המזלות.',
+       Sgr:'לב שביל החלב ומרכז הגלקסיה שוכנים כאן — והשמש עוברת בדיוק מולו בשיא החורף, בהיפוך דצמבר.',
+       Cap:'קבוצת "עז הים" העתיקה. חוג הגדי קרוי על שמה — אף שההיפוך כבר נדד ממנה לקשת.',
+       Aqr:'הדלי — אזור "המים" של השמיים העתיקים, בין הדגים לגדי.',
+       Psc:'כאן נמצאת היום נקודת השיוויון האביבי — "נקודת טלה" שנדדה מטלה לדגים בגלל הנקיפה.' },
+  en:{ Ari:'Small and faint — but 2,000 years ago the vernal equinox lay here, so it is still "the first sign".',
+       Tau:'The Sun passes just below the Pleiades. In the 1919 total eclipse, starlight bending was measured here — confirming Einstein\'s relativity!',
+       Gem:'Castor and Pollux, the twins. The Sun is here at midsummer, and the June solstice point lies in Gemini.',
+       Cnc:'The faintest zodiac constellation — home of the lovely Beehive cluster (M44).',
+       Leo:'Regulus, "the Lion\'s heart", sits almost exactly on the ecliptic — the Moon and Sun skim right past it.',
+       Vir:'The Sun\'s longest stay — 44 days! Spica shines just below the Sun\'s path.',
+       Lib:'The Scales — once "the claws of the Scorpion". Its two bright stars still carry claw names.',
+       Sco:'The shortest stay — barely a week! The Sun only clips the Scorpion\'s "head", near red Antares.',
+       Oph:'The 13th constellation, the Serpent Bearer — the Sun spends ~19 days here, more than in Scorpius — yet it was never part of the zodiac wheel.',
+       Sgr:'The heart of the Milky Way and the galactic centre lie here — the Sun passes right in front of it at the December solstice.',
+       Cap:'The ancient "sea-goat". The Tropic of Capricorn is named for it — though the solstice has since drifted into Sagittarius.',
+       Aqr:'The Water Bearer — the "watery" region of the ancient sky, between Pisces and Capricornus.',
+       Psc:'Today\'s vernal equinox lies here — the "first point of Aries" that precession carried from Aries into Pisces.' },
+};
+
+/* ===================== i18n ===================== */
+const T_={
+  he:{ dir:'rtl', lang:'he',
+    title:'השמש בין הכוכבים — מסע שנתי דרך קבוצות המלקה',
+    sub:'השמש נודדת בין הכוכבים כמעלה אחת ביום — אבל אי אפשר לראות זאת: כשקבוצת כוכבים מארחת את השמש, היא בשמי היום ונעלמת באורה. הזיזו את מחוון "חשיפת הכוכבים" כדי להעלים את אור היום ולראות היכן השמש באמת נמצאת — בדיוק מה שרואים בליקוי חמה מלא.',
+    dateLbl:'תאריך: ', speedLbl:'מהירות: ', veilLbl:'חשיפת הכוכבים: ',
+    todayBtn:'📅 היום', play:'▶ הפעל', pause:'⏸ השהה',
+    speedFmt:v=>v+' ימים/שנ׳',
+    veilFmt:v=> v<15?'יום מלא':v<45?'דמדומים':v<80?'הכוכבים נגלים':'לילה מלא',
+    months:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'],
+    dateFmt:doy=>{ const {d,m}=doyToDM(doy); return d+' ב'+['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][m]; },
+    dateShort:doy=>{ const {d,m}=doyToDM(doy); return d+'.'+(m+1); },
+    skyCap:'<b>מפת השמיים סביב השמש</b> (המבט של צופה הפונה דרומה: מזרח משמאל). השמש — בגודלה האמיתי בקנה המידה של המפה! — נעה שמאלה, מזרחה, כמעלה ביום, והכוכבים "זורמים" ימינה מאחוריה. קווים מקווקווים אנכיים — גבולות הקבוצות הרשמיים (IAU). גררו את המפה כדי לנוע בזמן.',
+    stripCap:'<b>השנה כולה במבט אחד:</b> מתי השמש שוהה בכל אחת מ־13 הקבוצות. שימו לב לרצועות הלא-שוות — בתולה ~45 יום, עקרב ~שבוע. גררו כדי לקפוץ לתאריך.',
+    eclLbl:'המלקה — מסלול השמש', sunLbl:'השמש', rateLbl:'‏~1° ביום ←',
+    roConstTpl:'השמש בקבוצת {c}', roBadgeOph:'בלי מזל!',
+    roRangeTpl:'שוהה בה: <b>{a}</b> עד <b>{b}</b>', roDaysTpl:'משך: <b>{n} ימים</b>',
+    roHiddenTpl:'🚫 את {c} אי אפשר לראות עכשיו — היא זורחת ושוקעת יחד עם השמש',
+    roMidnightTpl:'🌌 בחצות הלילה, מול השמש בדיוק: <b>{c}</b> — נראית כל הלילה',
+    hintReveal:'הזיזו את מחוון "חשיפת הכוכבים" כדי לראות אילו כוכבים מסתתרים מאחורי אור היום',
+    exH:'הכוכבים שמאחורי השמש',
+    exP1:'<span class="k">מעלה אחת ביום.</span> בעוד כדור הארץ מקיף את השמש, השמש נראית לנו נעה על רקע הכוכבים — לאורך קו קבוע בשמיים הנקרא <b>המלקה</b>, בקצב של כמעלה ביום (כשני קטרים של השמש עצמה). בתוך שנה היא משלימה הקפה שלמה דרך <b>13 קבוצות כוכבים</b> — הן קבוצות המלקה. הרצועות אינן שוות כלל: בבתולה השמש שוהה 44 יום, בעקרב כשבוע בלבד, וגם נושא הנחש — שאינו "מזל" — זוכה ל־19 יום. על 13 הקבוצות מול 12 המזלות — <a href="../../07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations.html">בעמוד המורחב</a>.',
+    exP2:'<span class="k">אז למה אי אפשר לראות את זה?</span> כשכוכבי קבוצה כלשהי נמצאים מאחורי השמש — הם בשמיים ביום, ושמי היום בהירים פי מיליארד מכוכב טיפוסי. הקבוצה ש"מארחת" את השמש היא בדיוק הקבוצה שאי אפשר לראות באותו חודש: היא זורחת ושוקעת יחד עם השמש. מחוון "חשיפת הכוכבים" עושה מה שהטבע אינו מרשה — מעמעם את אור היום ומשאיר את הכוכבים.',
+    exP3:'<span class="k">איך בכל זאת יודעים?</span> הדרך העתיקה: להביט אל השמיים לפנות בוקר, רגע לפני הזריחה, ולראות איזו קבוצה עולה ממש לפני השמש (זריחה הליאקלית) — או להביט בחצות אל הקבוצה שבדיוק ממול, ולדעת שהשמש נמצאת בקבוצה הנגדית. כך מיפו הבבלים והיוונים את מסלול השמש בלי לראות אותה בין הכוכבים ולוּ פעם אחת.',
+    exP4:'<span class="k">הרגע היחיד שבו רואים באמת.</span> בליקוי חמה מלא הירח מכבה את אור היום למשך דקות ספורות — הכוכבים נדלקים, והשמש (המוחשכת) עומדת ביניהם, בדיוק בקבוצה שהמפה הזו מציגה. בליקוי המפורסם של 1919 צילם ארתור אדינגטון את הכוכבים סביב השמש המלוקה — בקבוצת שור, ליד ההיאדות — ומדד שאורם מוסט בדיוק כפי שחזה איינשטיין.',
+    exP5:'<span class="k">דיוק ופשטויות:</span> מיקומי הכוכבים לפי עידן J2000 (קטלוג HYG), גבולות הקבוצות לפי חציית המלקה הרשמית (IAU), ומיקום השמש בנוסחה אסטרונומית מקורבת (דיוק ~0.01°) — תאריכי הכניסה תואמים את הטבלאות המפורסמות. גודל השמש במפה הוא גודלה הזוויתי האמיתי: חצי מעלה.',
+    attr:'הבט נא השמיימה — גדי איידלהייט',
+    themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'🌐 English',
+  },
+  en:{ dir:'ltr', lang:'en',
+    title:'The Sun Among the Stars — a Year Through the Zodiac Constellations',
+    sub:'The Sun wanders through the stars about one degree per day — but you can never watch it happen: whichever constellation hosts the Sun is up in the daytime, drowned in its glare. Drag the "reveal the stars" slider to dim the daylight and see where the Sun really is — exactly what a total solar eclipse shows.',
+    dateLbl:'Date: ', speedLbl:'Speed: ', veilLbl:'Reveal the stars: ',
+    todayBtn:'📅 Today', play:'▶ Play', pause:'⏸ Pause',
+    speedFmt:v=>v+' days/s',
+    veilFmt:v=> v<15?'full daylight':v<45?'twilight':v<80?'stars emerging':'full night',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    dateFmt:doy=>{ const {d,m}=doyToDM(doy); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d; },
+    dateShort:doy=>{ const {d,m}=doyToDM(doy); return (m+1)+'/'+d; },
+    skyCap:'<b>The sky map around the Sun</b> (the view of an observer facing south: east on the left). The Sun — drawn at its true size on this map\'s scale! — moves left, eastward, about 1° per day, and the stars stream rightward behind it. Vertical dashed lines are the official IAU constellation boundaries. Drag the map to travel in time.',
+    stripCap:'<b>The whole year at a glance:</b> when the Sun occupies each of the 13 constellations. Note the unequal bands — Virgo ~45 days, Scorpius ~a week. Drag to jump to a date.',
+    eclLbl:'The ecliptic — the Sun\'s path', sunLbl:'Sun', rateLbl:'→ ~1° per day',
+    roConstTpl:'The Sun is in {c}', roBadgeOph:'no sign!',
+    roRangeTpl:'In it: <b>{a}</b> to <b>{b}</b>', roDaysTpl:'Duration: <b>{n} days</b>',
+    roHiddenTpl:'🚫 {c} cannot be seen right now — it rises and sets with the Sun',
+    roMidnightTpl:'🌌 At midnight, exactly opposite the Sun: <b>{c}</b> — visible all night',
+    hintReveal:'Drag the "reveal the stars" slider to see the stars hiding behind the daylight',
+    exH:'The stars behind the Sun',
+    exP1:'<span class="k">One degree a day.</span> As Earth orbits the Sun, the Sun appears to move against the background stars — along a fixed line in the sky called the <b>ecliptic</b>, at about a degree per day (two of its own diameters). In one year it completes a full lap through <b>13 constellations</b> — the ecliptic constellations. The stretches are far from equal: 44 days in Virgo, barely a week in Scorpius, and Ophiuchus — never a "sign" — gets 19 days. For the full 13-vs-12 story see <a href="../../07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations.html">the dedicated page</a>.',
+    exP2:'<span class="k">So why can\'t we watch it?</span> When a constellation\'s stars are behind the Sun, they are in the daytime sky — and the daytime sky is a billion times brighter than a typical star. The constellation hosting the Sun is precisely the one you cannot see that month: it rises and sets together with the Sun. The "reveal the stars" slider does what nature won\'t — dims the daylight and leaves the stars.',
+    exP3:'<span class="k">How did anyone ever know?</span> The ancient way: look at the pre-dawn sky and note which constellation rises just ahead of the Sun (its heliacal rising) — or look at midnight toward the constellation directly opposite, and infer that the Sun stands in the opposing one. That is how the Babylonians and Greeks mapped the Sun\'s path without ever once seeing it among the stars.',
+    exP4:'<span class="k">The one moment you truly can.</span> During a total solar eclipse the Moon switches the daylight off for a few minutes — the stars come out, and the darkened Sun stands among them, in exactly the constellation this map shows. In the famous 1919 eclipse Arthur Eddington photographed the stars around the eclipsed Sun — in Taurus, near the Hyades — and measured their light bending just as Einstein predicted.',
+    exP5:'<span class="k">Accuracy & simplifications:</span> star positions are epoch J2000 (HYG catalogue), constellation boundaries are the official IAU ecliptic crossings, and the Sun\'s position uses a standard low-precision formula (~0.01°) — entry dates match the published tables. The Sun is drawn at its true angular size: half a degree.',
+    attr:'Look Toward Heaven — Gadi Eidelheit',
+    themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode', langBtn:'🌐 עברית',
+  },
+};
+
+/* ===================== state ===================== */
+let lang='he', doy=todayDoy()+0.5, speed=25, veil=0.60, playing=false, lastTS=null;
+const byId=id=>document.getElementById(id);
+const hasZ = typeof Z!=='undefined';
+
+/* ===================== fitCanvasDPR (adaptive, standard) ===================== */
+function fitCanvasDPR(canvas){
+  const dpr=window.devicePixelRatio||1;
+  if(!canvas.dataset.dw){ canvas.dataset.dw=canvas.getAttribute('width'); canvas.dataset.dh=canvas.getAttribute('height'); }
+  const aw=+canvas.dataset.dw, ah=+canvas.dataset.dh;
+  const lW=Math.max(1,Math.min(aw,Math.round(canvas.clientWidth||aw)));
+  const lH=Math.round(lW*ah/aw);
+  canvas.dataset.lw=lW; canvas.dataset.lh=lH;
+  canvas.width=lW*dpr; canvas.height=lH*dpr;
+  canvas.style.maxWidth='min(100%, '+aw+'px)';
+  canvas.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+}
+
+/* ===================== star colour from B–V ===================== */
+function bvRGB(ci){
+  const stops=[[-0.2,[168,192,255]],[0.0,[202,216,255]],[0.4,[248,247,255]],
+               [0.8,[255,241,213]],[1.2,[255,215,160]],[1.8,[255,180,120]]];
+  let a=stops[0], b=stops[stops.length-1];
+  for(let i=0;i<stops.length-1;i++) if(ci>=stops[i][0]&&ci<=stops[i+1][0]){ a=stops[i]; b=stops[i+1]; break; }
+  const t=Math.max(0,Math.min(1,(ci-a[0])/((b[0]-a[0])||1)));
+  return a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*t));
+}
+
+/* ===================== main sky map ===================== */
+const VIEW_DEG=86;                                    // total ecliptic-longitude span across the width
+function drawSky(){
+  const cv=byId('skyCanvas'), ctx=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/1080;
+  const px=W/VIEW_DEG;                                // pixels per degree (same both axes)
+  const lamS=sunLam(doy), t=T_[lang];
+  const cx=W/2, cy=H/2;
+  // λ larger (further east) → left of the Sun; β>0 → up
+  const X=lam=>cx-norm180(lam-lamS)*px;
+  const Y=bet=>cy-bet*px;
+
+  // --- sky background: day → night by veil ---
+  const v=veil;
+  const top=lerpC([96,152,224],[3,6,16],Math.pow(v,1.25));
+  const bot=lerpC([168,205,242],[7,11,26],Math.pow(v,1.25));
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,rgb(top)); g.addColorStop(1,rgb(bot));
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+  // --- sun glare (huge in daylight, shrinks at night) ---
+  const glareR=(0.20+1.5*(1-v))*W*0.5;
+  const gl=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(20*k,glareR));
+  gl.addColorStop(0,'rgba(255,246,214,'+(0.25+0.65*(1-v))+')');
+  gl.addColorStop(1,'rgba(255,246,214,0)');
+  ctx.fillStyle=gl; ctx.fillRect(0,0,W,H);
+
+  // --- ecliptic line ---
+  ctx.setLineDash([7*k,6*k]);
+  ctx.strokeStyle='rgba(255,210,110,0.5)'; ctx.lineWidth=1.4*k;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  ctx.setLineDash([]);
+  const fsE=Math.max(15,15.5*k);
+  ctx.font=fsE+'px sans-serif';
+  ctx.fillStyle='rgba(255,210,110,0.75)';
+  ctx.textAlign=lang==='he'?'right':'left';
+  // the full caption is ~90% of a 336px canvas and landed on the Sun and the
+  // constellation names — below 640px use the bare term
+  const eclTxt=W<640?(lang==='he'?'המלקה':'ecliptic'):t.eclLbl;
+  const eclX=lang==='he'?W-Math.max(10,10*k):Math.max(10,10*k), eclY=cy-Math.max(8,8*k);
+  ctx.fillText(eclTxt, eclX, eclY);
+
+  /* ---- one collision-aware placer for every label on this canvas ----
+     Drawing "star, then its name" inline is what piled the ecliptic caption, the
+     constellation names and the bright-star names on top of each other (3 overlapping
+     pairs at 360px, 1 even at 1280). Reserve the fixed furniture first, then place the
+     names by priority and drop what cannot fit. */
+  const taken=[];
+  const reserve=(x,y,w,h)=>taken.push({x,y,w,h});
+  const eclW=ctx.measureText(eclTxt).width;
+  reserve(lang==='he'?eclX-eclW:eclX, eclY-fsE, eclW, fsE*1.15);
+  const fsW0=Math.max(15,15*k), yW0=fsW0+Math.max(6,7*k), xW0=Math.max(10,10*k);
+  const eTxt=lang==='he'?'מזרח ←':'← East', wTxt=lang==='he'?'→ מערב':'West →';
+  ctx.font=fsW0+'px sans-serif';
+  reserve(xW0, yW0-fsW0, ctx.measureText(eTxt).width, fsW0*1.15);
+  reserve(W-xW0-ctx.measureText(wTxt).width, yW0-fsW0, ctx.measureText(wTxt).width, fsW0*1.15);
+  const rSun0=Math.max(4*k, 0.265*px), ay0=cy+rSun0+Math.max(16,16*k);
+  reserve(cx-rSun0-Math.max(24,30*k), cy-rSun0*3.2, rSun0*6.4+Math.max(24,30*k), rSun0*6.4);
+  ctx.font=Math.max(15,15*k)+'px sans-serif';
+  reserve(cx+rSun0+Math.max(8,8*k), ay0-Math.max(15,15*k),
+          ctx.measureText(t.rateLbl).width, Math.max(15,15*k)*1.3);
+  const place=(txt,ax0,ay1,fs,offs,style,weight)=>{
+    ctx.font=(weight?weight+' ':'')+fs+'px sans-serif';
+    const w=ctx.measureText(txt).width;
+    for(const [ox,oy] of offs){
+      const px2=ax0+ox, py2=ay1+oy, x0=px2-w/2;
+      const b={x:x0-2, y:py2-fs, w:w+4, h:fs*1.15};
+      if(b.x<1||b.x+b.w>W-1||b.y<1||b.y+b.h>H-1) continue;
+      if(taken.some(q=>b.x<q.x+q.w&&q.x<b.x+b.w&&b.y<q.y+q.h&&q.y<b.y+b.h)) continue;
+      taken.push(b); ctx.textAlign='center'; ctx.fillStyle=style; ctx.fillText(txt,px2,py2);
+      return true;
+    }
+    return false;
+  };
+
+  if(!hasZ){
+    ctx.fillStyle='rgba(255,120,120,0.9)'; ctx.textAlign='center';
+    ctx.fillText('zodiac-data.js missing', cx, cy+40*k);
+  } else {
+    const starA=m=>{                                  // per-star alpha vs veil
+      const th=v*8-2.5;
+      return Math.max(0, Math.min(1,(th-m)/1.4));
+    };
+    // --- background stars ---
+    Z.bg.forEach(s=>{
+      const a=starA(s[2]); if(a<=0.01) return;
+      const x=X(s[0]); if(x<-8||x>W+8) return;
+      const y=Y(s[1]); if(y<-8||y>H+8) return;
+      const c=bvRGB(s[3]), r=Math.max(0.7,(5.2-s[2])*0.62)*k;
+      ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+(0.85*a).toFixed(2)+')';
+      ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+    });
+    // --- constellation figures ---
+    const cur=constAt(lamS);
+    const nameQ=[];
+    CONSTS.forEach((C,i)=>{
+      const segs=Z.lines[C.abbr]; if(!segs) return;
+      const isCur=i===cur;
+      const lineA=Math.max(0,Math.min(1,(v-0.28)/0.5));
+      if(lineA<=0.01) return;
+      ctx.strokeStyle=isCur?'rgba(120,190,255,'+(0.9*lineA)+')':'rgba(130,160,205,'+(0.42*lineA)+')';
+      ctx.lineWidth=(isCur?2.2:1.4)*k;
+      ctx.beginPath();
+      segs.forEach(([a,b])=>{
+        const s1=Z.stars[a], s2=Z.stars[b];
+        const x1=X(s1[0]), x2=X(s2[0]);
+        if((x1<-20&&x2<-20)||(x1>W+20&&x2>W+20)) return;
+        if(Math.abs(x1-x2)>W) return;                 // wrap-around guard
+        ctx.moveTo(x1,Y(s1[1])); ctx.lineTo(x2,Y(s2[1]));
+      });
+      ctx.stroke();
+      // line stars on top
+      segs.forEach(([a,b])=>[a,b].forEach(idx=>{
+        const s=Z.stars[idx], al=starA(s[2]); if(al<=0.01) return;
+        const x=X(s[0]); if(x<-8||x>W+8) return;
+        const y=Y(s[1]); if(y<-8||y>H+8) return;
+        const c=bvRGB(s[3]), r=Math.max(0.9,(5.6-s[2])*0.75)*k;
+        ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+al.toFixed(2)+')';
+        ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      }));
+      // name queued for the placer below — the hosting constellation gets first refusal
+      const an=Z.anchors[C.abbr];
+      const ax=X(an[0]);
+      if(ax>-60*k && ax<W+60*k && lineA>0.05){
+        const fsC=Math.max(16,(isCur?22:18)*k);
+        nameQ.push({isCur, txt:lang==='he'?C.he:C.en, fs:fsC,
+          x:ax, y:Math.max(fsC+4, Math.min(H-fsC*0.4, Y(an[1]))),
+          col:isCur?'rgba(150,205,255,'+(0.95*lineA)+')':'rgba(150,175,215,'+(0.6*lineA)+')'});
+      }
+    });
+    nameQ.sort((a,b)=>(b.isCur?1:0)-(a.isCur?1:0));
+    for(const q of nameQ)
+      place(q.txt, q.x, q.y, q.fs,
+        [[0,0],[0,-q.fs*1.3],[0,q.fs*1.3],[0,-q.fs*2.6],[0,q.fs*2.6]], q.col, '700');
+    // --- famous star names ---
+    if(v>0.45){
+      const fsS=Math.max(15,15*k);
+      ctx.font=fsS+'px sans-serif'; ctx.textAlign='center';
+      Z.names.forEach(([idx,name])=>{
+        if(!(name in STAR_HE)) return;
+        const s=Z.stars[idx];
+        const x=X(s[0]); if(x<30||x>W-30) return;
+        const y=Y(s[1]); if(y<fsS||y>H-fsS*1.6) return;
+        place(lang==='he'?STAR_HE[name]:name, x, y+Math.max(15,16*k), fsS,
+          [[0,0],[0,-Math.max(30,32*k)],[Math.max(30,34*k),0],[-Math.max(30,34*k),0]],
+          'rgba(255,235,200,'+(0.75*Math.min(1,(v-0.45)/0.3)).toFixed(2)+')');
+      });
+    }
+    // --- IAU boundaries ---
+    ctx.setLineDash([3*k,7*k]);
+    ctx.strokeStyle='rgba(160,200,160,0.45)'; ctx.lineWidth=1.2*k;
+    ctx.font=Math.max(15,15*k)+'px sans-serif';
+    CONSTS.forEach((C,i)=>{
+      const x=X(C.lon);
+      if(x<-4||x>W+4) return;
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+      if(k>0.42 && ENTRY[i]>=0){
+        ctx.fillStyle='rgba(180,215,180,0.8)'; ctx.textAlign='center';
+        ctx.fillText(t.dateShort(ENTRY[i]), x, H-8*k);
+      }
+    });
+    ctx.setLineDash([]);
+  }
+
+  // --- the Sun: TRUE angular size (0.53°) on the map scale ---
+  // the disc is drawn at true size (the caption and exP5 both say so); when that is
+  // only a couple of px across, a thin finder ring marks it instead of inflating it
+  const rSun=0.265*px;
+  const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,rSun*3.2);
+  sg.addColorStop(0,'rgba(255,252,230,1)'); sg.addColorStop(0.4,'rgba(255,225,140,0.75)');
+  sg.addColorStop(1,'rgba(255,210,110,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(cx,cy,rSun*3.2,0,7); ctx.fill();
+  ctx.fillStyle='#fff8dc';
+  ctx.beginPath(); ctx.arc(cx,cy,rSun,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(255,170,60,0.95)'; ctx.lineWidth=Math.max(1,1.6*k);
+  ctx.beginPath(); ctx.arc(cx,cy,rSun,0,7); ctx.stroke();
+  if(W<640){                                // phone: a 2px true-size disc needs a locator
+    ctx.strokeStyle='rgba(255,200,110,0.5)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(cx,cy,Math.max(7,rSun*4),0,7); ctx.stroke();
+  }
+  // motion arrow (eastward = left) + label
+  ctx.strokeStyle='rgba(255,235,170,0.85)'; ctx.lineWidth=2*k;
+  const fsR=Math.max(15,15*k);
+  const ay=cy+rSun+Math.max(16,16*k), ax1=cx-rSun-4*k, ax2=ax1-Math.max(20,26*k);
+  ctx.beginPath(); ctx.moveTo(ax1,ay); ctx.lineTo(ax2,ay);
+  ctx.moveTo(ax2+7*k,ay-5*k); ctx.lineTo(ax2,ay); ctx.lineTo(ax2+7*k,ay+5*k); ctx.stroke();
+  ctx.font=fsR+'px sans-serif'; ctx.textAlign='left';
+  ctx.fillStyle='rgba(255,235,170,0.9)';
+  ctx.fillText(t.rateLbl, cx+rSun+Math.max(8,8*k), ay+fsR*0.36);
+
+  // hint when in full daylight
+  if(veil<0.18){
+    ctx.font='600 '+Math.max(16,19*k)+'px sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle='rgba(20,40,80,0.75)';
+    wrapText(ctx, t.hintReveal, cx, H*0.16, W*0.8, 26*k);
+  }
+  // east/west edge labels
+  const fsW=fsW0, yW=yW0, xW=xW0;
+  ctx.font=fsW+'px sans-serif';
+  ctx.fillStyle=veil>0.5?'rgba(200,220,255,0.55)':'rgba(30,50,90,0.55)';
+  ctx.textAlign='left';  ctx.fillText(lang==='he'?'מזרח ←':'← East', xW, yW);
+  ctx.textAlign='right'; ctx.fillText(lang==='he'?'→ מערב':'West →', W-xW, yW);
+}
+function wrapText(ctx,txt,x,y,maxW,lh){
+  const words=txt.split(' '); let line='', yy=y;
+  words.forEach(w=>{
+    const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line,x,yy); line=w; yy+=lh; }
+    else line=test;
+  });
+  if(line) ctx.fillText(line,x,yy);
+}
+function rgb(c){ return 'rgb('+c.map(x=>Math.round(x)).join(',')+')'; }
+function lerpC(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+
+/* ===================== year strip ===================== */
+function drawStrip(){
+  const cv=byId('stripCanvas'), ctx=cv.getContext('2d');
+  const W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/1080;
+  const cs=getComputedStyle(document.body);
+  ctx.fillStyle=cs.getPropertyValue('--canv-bg'); ctx.fillRect(0,0,W,H);
+  // the month row's height must come from the FONT (which has a 15px floor), not from a
+  // 52*k constant — at 360px that reserved 14px for a 15px label and clipped it
+  const fsM=Math.max(15,14*k);
+  const x0=8*k, x1=W-8*k, bw=x1-x0;
+  const bandY=Math.max(6,10*k), bandH=H-bandY-fsM-Math.max(14,18*k);
+  const dx=d=>x0+bw*(((d%365)+365)%365)/365;
+  // bands
+  const cols=['#27405f','#1f4a44'];
+  for(let i=0;i<CONSTS.length;i++){
+    const a=ENTRY[i], b=ENTRY[(i+1)%CONSTS.length];
+    if(a<0||b<0) continue;
+    const xa=dx(a), xb=dx(b);
+    ctx.fillStyle=CONSTS[i].abbr==='Oph'?'#5a4020':cols[i%2];
+    if(xb>xa) ctx.fillRect(xa,bandY,xb-xa,bandH);
+    else { ctx.fillRect(xa,bandY,x1-xa,bandH); ctx.fillRect(x0,bandY,xb-x0,bandH); }
+    // label if wide enough; a wrapped band (Sgr, over New Year) is labelled in its wider part
+    let mid, wpx;
+    if(xb>xa){ mid=(xa+xb)/2; wpx=xb-xa; }
+    else if(x1-xa>=xb-x0){ mid=(xa+x1)/2; wpx=x1-xa; }
+    else { mid=(x0+xb)/2; wpx=xb-x0; }
+    const name=lang==='he'?CONSTS[i].he:CONSTS[i].en;
+    const fsB=Math.max(15,15.5*k);
+    ctx.fillStyle='rgba(225,238,255,0.92)';
+    ctx.textAlign='center';
+    ctx.font='600 '+fsB+'px sans-serif';
+    if(wpx>40*k && ctx.measureText(name).width<=wpx-6*k){
+      ctx.fillText(name, mid, bandY+bandH*0.42);
+      ctx.font=Math.max(15,13.5*k)+'px sans-serif';
+      ctx.fillStyle='rgba(200,220,245,0.75)';
+      const dstr=Math.round(((ENTRY[(i+1)%13]-ENTRY[i])%365+365)%365)+(lang==='he'?' ימים':' d');
+      if(ctx.measureText(dstr).width<=wpx-4*k) ctx.fillText(dstr, mid, bandY+bandH*0.78);
+    } else if(wpx>14){
+      // narrow band (Sco, Oph, Cnc…): full name rotated vertically. The Latin-abbr
+      // fallback is a LAST resort — with the old short strip it fired for nine of the
+      // thirteen bands and printed "Sgr"/"Cnc"/"Oph" in the middle of the Hebrew page.
+      ctx.font='600 '+Math.max(15,14*k)+'px sans-serif';
+      const lbl=ctx.measureText(name).width<=bandH-6*k?name:CONSTS[i].abbr;
+      ctx.save(); ctx.translate(mid, bandY+bandH*0.55); ctx.rotate(-Math.PI/2);
+      ctx.fillText(lbl, 0, 4*k); ctx.restore();
+    }
+  }
+  // month ticks — the tick marks always, the LABELS only as often as they measurably
+  // fit: all twelve at 15px need ~360px and smeared into one another on a phone
+  ctx.font=fsM+'px sans-serif'; ctx.textAlign='center';
+  let widest=0;
+  for(let m=0;m<12;m++) widest=Math.max(widest, ctx.measureText(T_[lang].months[m]).width);
+  const every=Math.max(1, Math.ceil((widest+8)/(bw/12)));
+  for(let m=0;m<12;m++){
+    const x=dx(MSTART[m]);
+    ctx.strokeStyle=cs.getPropertyValue('--grid'); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,bandY+bandH); ctx.lineTo(x,bandY+bandH+6*k); ctx.stroke();
+    if(m%every) continue;
+    ctx.fillStyle=cs.getPropertyValue('--note');
+    ctx.fillText(T_[lang].months[m], dx(MSTART[m]+15), bandY+bandH+fsM+8*k);
+  }
+  // sun marker
+  const sx=dx(doy);
+  ctx.strokeStyle='#ffd966'; ctx.lineWidth=2.4*k;
+  ctx.beginPath(); ctx.moveTo(sx,bandY-4*k); ctx.lineTo(sx,bandY+bandH+4*k); ctx.stroke();
+  ctx.fillStyle='#ffd966';
+  ctx.beginPath(); ctx.arc(sx,bandY-4*k,5*k,0,7); ctx.fill();
+}
+
+/* ===================== readouts ===================== */
+function updateRO(){
+  const t=T_[lang], lamS=sunLam(doy), ci=constAt(lamS);
+  const C=CONSTS[ci], name=lang==='he'?C.he:C.en;
+  byId('roConst').textContent=t.roConstTpl.replace('{c}',name);
+  const badge=byId('roBadge');
+  badge.style.display=C.abbr==='Oph'?'':'none';
+  badge.textContent=t.roBadgeOph;
+  const a=ENTRY[ci], b=ENTRY[(ci+1)%13];
+  const nDays=Math.round(((b-a)%365+365)%365);
+  byId('roRange').innerHTML=t.roRangeTpl.replace('{a}',t.dateFmt(a)).replace('{b}',t.dateFmt(b));
+  byId('roDays').innerHTML=t.roDaysTpl.replace('{n}',nDays);
+  byId('roHidden').innerHTML=t.roHiddenTpl.replace('{c}',name);
+  const opp=CONSTS[constAt(lamS+180)];
+  byId('roMidnight').innerHTML=t.roMidnightTpl.replace('{c}',lang==='he'?opp.he:opp.en);
+  byId('roFact').textContent=FACTS[lang][C.abbr];
+  byId('dateVal').textContent=t.dateFmt(doy);
+  byId('speedVal').textContent=t.speedFmt(speed);
+  byId('veilVal').textContent=t.veilFmt(Math.round(veil*100));
+}
+
+/* ===================== controls ===================== */
+function redraw(){ drawSky(); drawStrip(); updateRO(); }
+function onDate(v){ doy=v; redraw(); }
+function onSpeed(v){ speed=v; updateRO(); }
+function onVeil(v){ veil=v/100; redraw(); }
+function goToday(){ doy=todayDoy()+0.5; byId('dateSlider').value=doy; redraw(); }
+function togglePlay(){
+  playing=!playing; lastTS=null;
+  byId('playBtn').textContent=playing?T_[lang].pause:T_[lang].play;
+  if(playing) requestAnimationFrame(tick);
+}
+function tick(ts){
+  if(!playing) return;
+  if(lastTS!==null){
+    doy=(doy+(ts-lastTS)/1000*speed)%365;
+    byId('dateSlider').value=doy;
+    redraw();
+  }
+  lastTS=ts;
+  requestAnimationFrame(tick);
+}
+
+/* drag on the sky map = travel in time */
+const skyCv=byId('skyCanvas');
+let dragX=null;
+function evX(src,cv){
+  const r=cv.getBoundingClientRect();
+  return (src.clientX-r.left)*(+cv.dataset.lw/r.width);
+}
+skyCv.addEventListener('pointerdown',e=>{ dragX=evX(e,skyCv); skyCv.setPointerCapture(e.pointerId); });
+skyCv.addEventListener('pointermove',e=>{
+  if(dragX===null) return;
+  const x=evX(e,skyCv), W=+skyCv.dataset.lw;
+  const dLam=(x-dragX)/(W/VIEW_DEG);                 // px → degrees (drag right = stars right = forward in time)
+  dragX=x;
+  doy=(((doy+dLam/0.9856)%365)+365)%365;
+  byId('dateSlider').value=doy;
+  redraw();
+});
+skyCv.addEventListener('pointerup',()=>dragX=null);
+skyCv.addEventListener('pointercancel',()=>dragX=null);
+
+/* strip: tap/drag to a date */
+const stripCv=byId('stripCanvas');
+let stripDown=false;
+function stripPick(e){
+  const W=+stripCv.dataset.lw, k=W/1080;
+  const x=evX(e,stripCv);
+  const f=Math.max(0,Math.min(1,(x-8*k)/(W-16*k)));
+  doy=f*364.9;
+  byId('dateSlider').value=doy;
+  redraw();
+}
+stripCv.addEventListener('pointerdown',e=>{ stripDown=true; stripCv.setPointerCapture(e.pointerId); stripPick(e); });
+stripCv.addEventListener('pointermove',e=>{ if(stripDown) stripPick(e); });
+stripCv.addEventListener('pointerup',()=>stripDown=false);
+stripCv.addEventListener('pointercancel',()=>stripDown=false);
+
+/* ===================== theme & language ===================== */
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?T_[lang].themeDark:T_[lang].themeLight;
+  redraw();
+}
+function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
+function applyLang(l){
+  lang=l; const t=T_[l];
+  document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title=t.title;
+  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
+  byId('langBtn').textContent=t.langBtn;
+  byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
+  byId('dateLbl').firstChild.textContent=t.dateLbl;
+  byId('speedLbl').firstChild.textContent=t.speedLbl;
+  byId('veilLbl').firstChild.textContent=t.veilLbl;
+  byId('todayBtn').textContent=t.todayBtn;
+  byId('playBtn').textContent=playing?t.pause:t.play;
+  byId('skyCap').innerHTML=t.skyCap; byId('stripCap').innerHTML=t.stripCap;
+  ['exH','exP1','exP2','exP3','exP4','exP5'].forEach(id=>byId(id).innerHTML=t[id]);
+  byId('attrText').textContent=t.attr;
+  byId('footLink').textContent='github.com/astroganti/lookTowardHeaven';
+  redraw();
+}
+
+/* ===================== init ===================== */
+const CANVASES=['skyCanvas','stripCanvas'];
+/* The strip is 1080x150 (7.2:1): at 360px that is a 41px-tall band, where 13 rotated
+   band names and 12 month labels have nowhere to go. Below 620 CSS px give it a much
+   taller aspect — CSS `height:auto` follows the bitmap, so nothing else changes. */
+function refitAll(){
+  CANVASES.forEach(id=>fitCanvasDPR(byId(id)));
+  /* compact mode on an upright phone has height to spare: a taller sky shows more of
+     each constellation above and below the ecliptic (drawSky works in px per degree
+     from the width and centres on H/2, so only the visible latitude range changes) */
+  if(document.documentElement.classList.contains('compact') && innerHeight>innerWidth){
+    const cv=byId('skyCanvas'), dpr=window.devicePixelRatio||1, lh=Math.round(+cv.dataset.lw*0.75);
+    cv.dataset.lh=lh; cv.height=lh*dpr;
+    cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+  const cv=byId('stripCanvas'), lw=+cv.dataset.lw;
+  if(lw<620){
+    const dpr=window.devicePixelRatio||1, lh=Math.round(lw*0.30);
+    cv.dataset.lh=lh; cv.height=lh*dpr;
+    cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+window.addEventListener('resize',()=>{ refitAll(); redraw(); });
+refitAll();
+byId('dateSlider').value=doy;
+applyLang('he');
+</script>
+</body>
+</html>

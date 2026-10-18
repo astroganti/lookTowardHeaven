@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constellation Identification Quiz | חידון זיהוי קבוצות כוכבים</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --accent: #0066cc;
+            --accent-hover: #0052a3;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #f39c12;
+        }
+
+        html.dark-mode {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border-color: #404040;
+            --accent: #4da6ff;
+            --accent-hover: #66b3ff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
+
+        html[dir="rtl"] body {
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.05rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .title {
+            font-size: clamp(1.53rem, 5vw, 2.6rem);
+            font-weight: 700;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.13rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn.active {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .quiz-area {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .image-container {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .constellation-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 600px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.18rem;
+            transition: all 0.2s;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        html[dir="rtl"] .option-btn {
+            text-align: right;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent);
+            background-color: var(--bg-secondary);
+        }
+
+        .option-btn.selected {
+            border-color: var(--accent);
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: var(--success);
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--error);
+            background-color: var(--error);
+            color: white;
+        }
+
+        .feedback {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .feedback.incorrect {
+            background-color: var(--error);
+            color: white;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .info-box h3 {
+            margin-bottom: 1rem;
+            font-size: 1.24rem;
+            color: var(--accent);
+        }
+
+        .score-display {
+            direction: ltr; unicode-bidi: isolate;   /* "1 / 10" — in Hebrew it read "10 / 1" */
+            font-size: 1.42rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: var(--text-primary);
+        }
+
+        .score-label {
+            font-size: 1.06rem;
+            color: var(--text-secondary);
+        }
+
+        .filters {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filters h3 {
+            margin-bottom: 1rem;
+            font-size: 1.24rem;
+            color: var(--text-primary);
+        }
+
+        .filter-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.6rem;
+        }
+
+        @media (min-width: 768px) {
+            .filter-options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1rem;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.13rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .filter-btn.active {
+            border-color: var(--accent);
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .start-screen, .end-screen {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .start-screen h2, .end-screen h2 {
+            font-size: 2.12rem;
+            margin-bottom: 1rem;
+        }
+
+        .start-screen p, .end-screen p {
+            font-size: 1.24rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .start-btn, .restart-btn {
+            padding: 1rem 2rem;
+            font-size: 1.3rem;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .start-btn:hover, .restart-btn:hover {
+            background-color: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 1.04rem;
+            color: var(--text-secondary);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .constellation-count {
+            font-size: 1.06rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+        /* ── compact (smartphone) mode — see docs/COMPACT_MODE.md ──
+           The quiz fills the screen; the deck filter is in ⋯; score / progress / streak in one row. */
+        html.compact body { --bg:var(--bg-primary); --text:var(--text-primary); --btn-txt:#fff;
+            --sec-bg:var(--bg-secondary); --sec-bdr:var(--border-color); }
+        html.compact .lthc-stage .quiz-area { flex:1 1 auto; min-height:0; max-height:100%; overflow-y:auto; margin:0; padding:.6rem; }
+        html.compact .lthc-stage .constellation-image { max-height:30dvh; width:auto; max-width:100%; }
+        html.compact .lthc-stage .image-container { margin-bottom:.4rem; }
+        html.compact .lthc-stage .question { margin:.3rem 0; font-size:1.1rem; }
+        html.compact .lthc-stage .options { grid-template-columns:1fr 1fr; gap:.4rem; margin-bottom:.5rem; }
+        html.compact .lthc-stage .option-btn { padding:.55rem .4rem; font-size:1.05rem; min-height:44px; }
+        html.compact .lthc-stage #feedbackMessage { padding:.35rem .5rem; margin:.3rem 0; font-size:1rem; }
+        html.compact .lthc-readout .sidebar { display:flex; flex-direction:row; gap:6px; flex:1 1 100%; margin:0; }
+        html.compact .lthc-readout .info-box { flex:1 1 0; margin:0; padding:.2rem .3rem; }
+        html.compact .lthc-readout .info-box h3 { font-size:14px; margin:0; }
+        html.compact .lthc-readout .info-box .score-display { font-size:1.1rem; margin:0; }
+        html.compact .lthc-readout .info-box .score-label { display:none; }
+        html.compact .lthc-more .filters { margin:0; }
+    </style>
+    <link rel="stylesheet" href="../../../shared/compact.css?v=7">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title" data-en="Constellation Quiz" data-he="חידון קבוצות כוכבים">Constellation Quiz</h1>
+            <div class="controls">
+                <button class="btn" id="langToggle" data-c="sys" data-en="עברית" data-he="English">עברית</button>
+                <button class="btn" id="themeToggle" data-c="sys" data-en="☀️ Light mode" data-he="☀️ תצוגת הדפסה">☀️ Light mode</button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters" data-c="more">
+            <h3 data-en="Select Constellations" data-he="בחר קבוצות כוכבים">Select Constellations</h3>
+            <div class="filter-options">
+                <button class="filter-btn active" data-filter="all" data-en="All (89)" data-he="הכל (89)">All (89)</button>
+                <button class="filter-btn" data-filter="northern" data-en="Northern" data-he="צפוניות">Northern</button>
+                <button class="filter-btn" data-filter="southern" data-en="Southern" data-he="דרומיות">Southern</button>
+                <button class="filter-btn" data-filter="israel" data-en="Visible from Israel" data-he="נראות מישראל">Visible from Israel</button>
+                <button class="filter-btn" data-filter="australia" data-en="Visible from Australia" data-he="נראות מאוסטרליה">Visible from Australia</button>
+            </div>
+            <div class="constellation-count" id="constellationCount"></div>
+            <div class="constellation-count"
+                 data-en="88 IAU constellations — Serpens is charted in its two separate halves (Caput and Cauda), so the deck holds 89 cards."
+                 data-he="88 קבוצות כוכבים רשמיות — הנחש משורטט בשני חלקיו הנפרדים (ראש הנחש וזנב הנחש), ולכן יש בחפיסה 89 כרטיסים."></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Quiz Area -->
+            <div class="quiz-area" id="quizArea" data-c="stage" data-c-panel>
+                <!-- Start Screen -->
+                <div id="startScreen" class="start-screen">
+                    <h2 data-en="Ready to Test Your Knowledge?" data-he="מוכנים לבחון את הידע שלכם?">Ready to Test Your Knowledge?</h2>
+                    <p data-en="Identify the constellations from their star patterns. Good luck!" data-he="זהה את קבוצות הכוכבים מהדפוסים שלהם. בהצלחה!">Identify the constellations from their star patterns. Good luck!</p>
+                    <button class="start-btn" id="startBtn" data-en="Start Quiz" data-he="התחל חידון">Start Quiz</button>
+                </div>
+
+                <!-- Quiz Content (hidden initially) -->
+                <div id="quizContent" class="hidden">
+                    <div class="image-container">
+                        <img id="constellationImage" class="constellation-image" alt="Constellation">
+                    </div>
+                    <div class="question" id="question" data-en="Which constellation is this?" data-he="איזו קבוצת כוכבים זו?">Which constellation is this?</div>
+                    <div id="feedbackMessage" class="hidden"></div>
+                    <div class="options" id="optionsContainer"></div>
+                    <button class="btn" id="nextBtn" data-en="Next →" data-he="הבא ←">Next →</button>
+                </div>
+
+                <!-- End Screen -->
+                <div id="endScreen" class="end-screen hidden">
+                    <h2 data-en="Quiz Complete!" data-he="החידון הושלם!">Quiz Complete!</h2>
+                    <div class="score-display" id="finalScore">0 / 0</div>
+                    <p data-en="Great job! Try again to improve your score." data-he="עבודה מצוינת! נסה שוב כדי לשפר את הציון שלך.">Great job! Try again to improve your score.</p>
+                    <button class="restart-btn" id="restartBtn" data-en="Restart Quiz" data-he="התחל מחדש">Restart Quiz</button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar" data-c="readout">
+                <!-- Score Box -->
+                <div class="info-box">
+                    <h3 data-en="Score" data-he="ניקוד">Score</h3>
+                    <div class="score-display" id="scoreDisplay">0 / 0</div>
+                    <div class="score-label" id="scorePercentage">0%</div>
+                </div>
+
+                <!-- Question Counter -->
+                <div class="info-box">
+                    <h3 data-en="Progress" data-he="התקדמות">Progress</h3>
+                    <div class="score-display" id="questionCounter">0 / 0</div>
+                    <div class="score-label" id="questionInfo" data-en="questions answered" data-he="שאלות שנענו">questions answered</div>
+                </div>
+
+                <!-- Streak Counter -->
+                <div class="info-box">
+                    <h3 data-en="Current Streak" data-he="סדרה נוכחית">Current Streak</h3>
+                    <div class="score-display" id="streakDisplay">0</div>
+                    <div class="score-label" id="streakInfo" data-en="correct in a row" data-he="נכון ברצף">correct in a row</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p data-en="Part of 'Look Toward Heaven' — A Comprehensive Guide to Observational Astronomy" data-he="חלק מ'הבט נא השמיימה' — מדריך מקיף לאסטרונומיה תצפיתית">
+            Part of 'Look Toward Heaven' — A Comprehensive Guide to Observational Astronomy
+        </p>
+        <p data-en="Constellation images derived from Stellarium project" data-he="תמונות קבוצות הכוכבים מפרויקט Stellarium">
+            Constellation images derived from Stellarium project |
+            <a href="https://github.com/dcf21/star-charter" target="_blank">Star Charter</a> |
+            <a href="https://github.com/astroganti/lookTowardHeaven" target="_blank">GitHub Repository</a>
+        </p>
+    </div>
+
+    <script src="../../../shared/compact.js?v=7"></script>
+    <script>
+        // Constellation Data (embedded to avoid CORS issues with file:// protocol)
+        // Hebrew names must stay in sync with ../constellations-heb.csv (the project's
+        // single source of truth) — verified consistent as of 2026-07; re-check this
+        // array against the CSV whenever either is edited.
+        const constellationData = [
+    {"name": "Andromeda", "hebrew": "אנדרומדה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Antlia", "hebrew": "משאבת המים", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Apus", "hebrew": "ציפור גן עדן", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Aquarius", "hebrew": "דלי", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Aquila", "hebrew": "נשר", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Ara", "hebrew": "מזבח", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Aries", "hebrew": "טלה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Auriga", "hebrew": "עגלון", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Bootes", "hebrew": "רועה דובים", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Caelum", "hebrew": "מפסלת", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Camelopardalis", "hebrew": "ג'ירף", "hemisphere": "northern", "israel": false, "australia": true},
+    {"name": "Cancer", "hebrew": "סרטן", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Canes_Venatici", "hebrew": "כלבי ציד", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Canis_Major", "hebrew": "כלב גדול", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Canis_Minor", "hebrew": "כלב קטן", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Capricornus", "hebrew": "גדי", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Carina", "hebrew": "שדרית הספינה", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Cassiopeia", "hebrew": "קאסיופיאה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Centaurus", "hebrew": "סנטאור", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Cepheus", "hebrew": "קפיאוס", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Cetus", "hebrew": "לוויתן", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Chamaeleon", "hebrew": "זיקית", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Circinus", "hebrew": "מחוגה", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Columba", "hebrew": "יונה", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Coma_Berenices", "hebrew": "שערות ברניקה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Corona_Australis", "hebrew": "כתר דרומי", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Corona_Borealis", "hebrew": "כתר צפוני", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Corvus", "hebrew": "עורב", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Crater", "hebrew": "גביע", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Crux", "hebrew": "הצלב הדרומי", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Cygnus", "hebrew": "ברבור", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Delphinus", "hebrew": "דולפין", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Dorado", "hebrew": "דג זהב", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Draco", "hebrew": "דרקון", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Equuleus", "hebrew": "סוסון", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Eridanus", "hebrew": "ארידאנוס", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Fornax", "hebrew": "תנור", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Gemini", "hebrew": "תאומים", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Grus", "hebrew": "עגור", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Hercules", "hebrew": "הרקולס", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Horologium", "hebrew": "שעון מטוטלת", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Hydra", "hebrew": "נחש מים", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Hydrus", "hebrew": "נחש מים קטן", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Indus", "hebrew": "אינדיאני", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Lacerta", "hebrew": "לטאה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Leo", "hebrew": "אריה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Leo_Minor", "hebrew": "אריה קטן", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Lepus", "hebrew": "ארנבת", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Libra", "hebrew": "מאזניים", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Lupus", "hebrew": "זאב", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Lynx", "hebrew": "חתול יער", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Lyra", "hebrew": "נבל", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Mensa", "hebrew": "הר השולחן", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Microscopium", "hebrew": "מיקרוסקופ", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Monoceros", "hebrew": "חד קרן", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Musca", "hebrew": "זבוב", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Norma", "hebrew": "סרגל", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Octans", "hebrew": "אוקטנט", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Ophiuchus", "hebrew": "נושא הנחש", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Orion", "hebrew": "אוריון", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Pavo", "hebrew": "טווס", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Pegasus", "hebrew": "פגסוס", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Perseus", "hebrew": "פרסאוס", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Phoenix", "hebrew": "עוף החול", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Pictor", "hebrew": "כן ציור", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Pisces", "hebrew": "דגים", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Piscis_Austrinus", "hebrew": "דגים דרומיים", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Puppis", "hebrew": "ירכתי הספינה", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Pyxis", "hebrew": "מצפן", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Reticulum", "hebrew": "רשת", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Sagitta", "hebrew": "חץ", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Sagittarius", "hebrew": "קשת", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Scorpius", "hebrew": "עקרב", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Sculptor", "hebrew": "הפסל", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Scutum", "hebrew": "מגן", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Serpens_Caput", "hebrew": "ראש הנחש", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Serpens_Cauda", "hebrew": "זנב הנחש", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Sextans", "hebrew": "סקסטנט", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Taurus", "hebrew": "שור", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Telescopium", "hebrew": "טלסקופ", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Triangulum", "hebrew": "משולש", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Triangulum_Australe", "hebrew": "המשולש הדרומי", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Tucana", "hebrew": "טוקאן", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Ursa_Major", "hebrew": "הדובה הגדולה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Ursa_Minor", "hebrew": "הדובה הקטנה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Vela", "hebrew": "מפרשית", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Virgo", "hebrew": "בתולה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Volans", "hebrew": "דג מעופף", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Vulpecula", "hebrew": "שועלון", "hemisphere": "northern", "israel": true, "australia": true}
+        ];
+
+        // State Management
+        const state = {
+            currentLanguage: 'he',   // Hebrew default per repo convention
+            darkMode: true,
+            constellations: constellationData,
+            availableConstellations: [],
+            quizConstellations: [],
+            currentIndex: 0,
+            score: 0,
+            totalAnswered: 0,
+            streak: 0,
+            maxStreak: 0,
+            quizActive: false,
+            currentFilter: 'all',
+            answered: false
+        };
+
+        // DOM Elements
+        const langToggle = document.getElementById('langToggle');
+        const themeToggle = document.getElementById('themeToggle');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const startScreen = document.getElementById('startScreen');
+        const quizContent = document.getElementById('quizContent');
+        const endScreen = document.getElementById('endScreen');
+        const constellationImage = document.getElementById('constellationImage');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const questionCounter = document.getElementById('questionCounter');
+        const streakDisplay = document.getElementById('streakDisplay');
+        const finalScore = document.getElementById('finalScore');
+        const constellationCount = document.getElementById('constellationCount');
+
+        // Initialize on load
+        function initializeQuiz() {
+            updateFilter();
+        }
+
+        // Filter Constellations
+        function updateFilter() {
+            const filter = state.currentFilter;
+            state.availableConstellations = state.constellations.filter(c => {
+                if (filter === 'all') return true;
+                if (filter === 'northern') return c.hemisphere === 'northern';
+                if (filter === 'southern') return c.hemisphere === 'southern';
+                if (filter === 'israel') return c.israel === true;
+                if (filter === 'australia') return c.australia === true;
+                return true;
+            });
+
+            // Update constellation count
+            updateConstellationCount();
+        }
+
+        function updateConstellationCount() {
+            const count = state.availableConstellations.length;
+            const hemisphere = state.currentFilter;
+            let label = '';
+            if (state.currentLanguage === 'en') {
+                label = `${count} constellation${count !== 1 ? 's' : ''} selected`;
+            } else {
+                label = `${count} קבוצות כוכבים נבחרות`;
+            }
+            constellationCount.textContent = label;
+        }
+
+        // Language Toggle
+        langToggle.addEventListener('click', () => {
+            state.currentLanguage = state.currentLanguage === 'en' ? 'he' : 'en';
+            const htmlElement = document.documentElement;
+            htmlElement.lang = state.currentLanguage;
+            htmlElement.dir = state.currentLanguage === 'he' ? 'rtl' : 'ltr';
+            updateLanguage();
+        });
+
+        // Theme Toggle
+        themeToggle.addEventListener('click', () => {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark-mode');
+            updateThemeButton();
+            // Reload current image if quiz is active
+            if (state.quizActive && state.currentIndex < state.quizConstellations.length) {
+                const constellation = state.quizConstellations[state.currentIndex];
+                const imageDir = state.darkMode ? './images-dark' : './images';
+                constellationImage.src = `${imageDir}/${constellation.name}_simplified.jpg`;
+            }
+        });
+
+        // Update Language
+        function updateLanguage() {
+            const key = state.currentLanguage === 'en' ? 'data-en' : 'data-he';
+            document.querySelectorAll('[data-en][data-he]').forEach(el => {
+                const text = el.getAttribute(key);
+                if (text && el.tagName !== 'INPUT') {
+                    if (el.childNodes.length === 1 && el.childNodes[0].nodeType === 3) {
+                        el.textContent = text;
+                    } else if (el.childNodes.length === 0) {
+                        el.textContent = text;
+                    } else {
+                        // Handle complex content
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = text;
+                        if (tempDiv.childNodes.length > 0) {
+                            while (el.firstChild && el.firstChild.nodeType === 3) {
+                                el.removeChild(el.firstChild);
+                            }
+                            el.insertBefore(tempDiv.firstChild, el.firstChild);
+                        } else {
+                            el.textContent = text;
+                        }
+                    }
+                }
+            });
+
+            updateConstellationCount();
+        }
+
+        function updateThemeButton() {
+            // Keep BOTH data-* attributes in sync with the theme (updateLanguage reads
+            // them), and set textContent for the *current* language — previously only
+            // data-en was updated and textContent was always English, so Hebrew mode
+            // showed a stale English label.
+            const en = state.darkMode ? '☀️ Light mode' : '🌙 Dark mode';
+            const he = state.darkMode ? '☀️ תצוגת הדפסה' : '🌙 תצוגת מסך';
+            themeToggle.setAttribute('data-en', en);
+            themeToggle.setAttribute('data-he', he);
+            themeToggle.textContent = state.currentLanguage === 'en' ? en : he;
+        }
+
+        // Filter Buttons
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.currentFilter = btn.dataset.filter;
+                updateFilter();
+            });
+        });
+
+        // Start Quiz
+        startBtn.addEventListener('click', () => {
+            if (state.availableConstellations.length === 0) {
+                alert('No constellations selected!');
+                return;
+            }
+            state.quizActive = true;
+            state.currentIndex = 0;
+            state.score = 0;
+            state.totalAnswered = 0;
+            state.streak = 0;
+            state.maxStreak = 0;
+
+            // Select 10 random constellations from available pool
+            const quizLength = 10;
+            const availableCount = state.availableConstellations.length;
+            const selectCount = Math.min(quizLength, availableCount);
+
+            // Shuffle and select random constellations
+            let shuffled = [...state.availableConstellations].sort(() => Math.random() - 0.5);
+            state.quizConstellations = shuffled.slice(0, selectCount);
+
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        // Restart Quiz
+        restartBtn.addEventListener('click', () => {
+            startBtn.click();
+        });
+
+        // Load Question
+        function loadQuestion() {
+            if (state.currentIndex >= state.quizConstellations.length) {
+                endQuiz();
+                return;
+            }
+
+            state.answered = false;
+            feedbackMessage.classList.add('hidden');
+            nextBtn.disabled = false;
+
+            const constellation = state.quizConstellations[state.currentIndex];
+            const imageDir = state.darkMode ? './images-dark' : './images';
+            const imagePath = `${imageDir}/${constellation.name}_simplified.jpg`;
+            constellationImage.src = imagePath;
+
+            // Generate options
+            const correctAnswer = constellation;
+            let options = [correctAnswer];
+
+            // Add 3 random incorrect options from available constellations
+            const incorrectOptions = state.availableConstellations.filter(c => c.name !== correctAnswer.name);
+            while (options.length < 4 && incorrectOptions.length > 0) {
+                const randomIndex = Math.floor(Math.random() * incorrectOptions.length);
+                options.push(incorrectOptions[randomIndex]);
+                incorrectOptions.splice(randomIndex, 1);
+            }
+
+            // Shuffle options
+            options = options.sort(() => Math.random() - 0.5);
+
+            // Render options
+            optionsContainer.innerHTML = '';
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                // Display name in current language
+                btn.textContent = state.currentLanguage === 'he' ? option.hebrew : option.name;
+                btn.addEventListener('click', () => selectAnswer(btn, option, correctAnswer));
+                optionsContainer.appendChild(btn);
+            });
+
+            updateProgress();
+        }
+
+        // Select Answer
+        function selectAnswer(btn, selected, correct) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach(b => b.disabled = true);
+
+            const isCorrect = selected.name === correct.name;
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                state.score++;
+                state.streak++;
+                if (state.streak > state.maxStreak) {
+                    state.maxStreak = state.streak;
+                }
+                feedbackMessage.className = 'feedback correct';
+                feedbackMessage.textContent = state.currentLanguage === 'en' ? '✓ Correct!' : '✓ נכון!';
+            } else {
+                btn.classList.add('incorrect');
+                const correctAnswer = state.currentLanguage === 'he' ? correct.hebrew : correct.name;
+                const correctBtn = Array.from(optionBtns).find(b => {
+                    return b.textContent === correctAnswer;
+                });
+                if (correctBtn) correctBtn.classList.add('correct');
+                state.streak = 0;
+                feedbackMessage.className = 'feedback incorrect';
+                feedbackMessage.textContent = state.currentLanguage === 'en'
+                    ? `✗ Incorrect. The answer is ${correct.name}.`
+                    : `✗ לא נכון. התשובה הנכונה היא ${correct.hebrew}.`;
+            }
+
+            state.totalAnswered++;
+            feedbackMessage.classList.remove('hidden');
+            updateProgress();
+        }
+
+        // Update Progress
+        function updateProgress() {
+            scoreDisplay.textContent = `${state.score} / ${state.totalAnswered}`;
+            questionCounter.textContent = `${state.totalAnswered} / ${state.quizConstellations.length}`;
+            streakDisplay.textContent = state.streak;
+
+            if (state.totalAnswered > 0) {
+                const percentage = Math.round((state.score / state.totalAnswered) * 100);
+                document.getElementById('scorePercentage').textContent = `${percentage}%`;
+            }
+        }
+
+        // Next Question
+        nextBtn.addEventListener('click', () => {
+            state.currentIndex++;
+            loadQuestion();
+        });
+
+        // End Quiz
+        function endQuiz() {
+            state.quizActive = false;
+            quizContent.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            finalScore.textContent = `${state.score} / ${state.totalAnswered}`;
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.classList.add('dark-mode');   // no-op: set in the markup, kept for safety
+            initializeQuiz();
+            updateLanguage();
+            updateThemeButton();
+        });
+    </script>
+</body>
+</html>
