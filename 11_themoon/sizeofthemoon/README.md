@@ -77,4 +77,4 @@ Uses high-resolution NASA lunar imagery from the Lunar Reconnaissance Orbiter:
 ## Attribution
 
 - Moon imagery: NASA/GSFC/Arizona State University
-- Project: [Look Toward Heaven — Observational Astronomy Guide](https://github.com/gadieid/lookTowardHeaven)
+- Project: [Look Toward Heaven — Observational Astronomy Guide](https://github.com/astroganti/lookTowardHeaven)

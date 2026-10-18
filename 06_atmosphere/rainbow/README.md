@@ -242,7 +242,7 @@ The interface automatically adjusts text direction (RTL for Hebrew, LTR for Engl
 
 ## Attribution
 
-Part of [Look Toward Heaven / הבט נא השמיימה](https://github.com/gadieid/lookTowardHeaven) — A comprehensive Hebrew-language guide to observational astronomy.
+Part of [Look Toward Heaven / הבט נא השמיימה](https://github.com/astroganti/lookTowardHeaven) — A comprehensive Hebrew-language guide to observational astronomy.
 
 **License**: CC BY-NC 4.0 — Attribution required, non-commercial use only.
 

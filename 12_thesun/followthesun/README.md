@@ -53,4 +53,4 @@ alt   =  asin( sinδ·sinφ + cosδ·cosφ·cosH )
 
 ## קרדיטים
 - מפות: © OpenStreetMap contributors · © CARTO
-- קוד ותרשימים: הבט נא השמיימה — https://github.com/gadieid/lookTowardHeaven · CC BY-NC 4.0
+- קוד ותרשימים: הבט נא השמיימה — https://github.com/astroganti/lookTowardHeaven · CC BY-NC 4.0

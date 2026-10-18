@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Look Toward Heaven — compact (smartphone) mode
-   https://github.com/gadieid/lookTowardHeaven · CC BY-NC 4.0
+   https://github.com/astroganti/lookTowardHeaven · CC BY-NC 4.0
 
    One screen, no scrolling: title bar · [tabs] · stage · readout · dock.
    Held sideways, the stage takes the left of the screen at full height and

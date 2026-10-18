@@ -102,4 +102,4 @@ Proposed explanations include:
 
 Code and content: **CC BY-NC 4.0** — Attribution required, non-commercial use only
 
-**Repository:** https://github.com/gadieid/lookTowardHeaven
+**Repository:** https://github.com/astroganti/lookTowardHeaven

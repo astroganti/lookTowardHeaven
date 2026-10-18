@@ -2,7 +2,7 @@
 
 **Repository:** Look Toward Heaven
 **Author:** Gadi Eidelheit
-**GitHub:** https://github.com/gadieid/lookTowardHeaven
+**GitHub:** https://github.com/astroganti/lookTowardHeaven
 **© 2026 Gadi Eidelheit**
 
 This repository contains materials of different types. Each type is governed by a separate license as described below.
@@ -19,7 +19,7 @@ All source code and scripts in this repository (including but not limited to `.p
 
 ### Under the following terms:
 - **Attribution** — You must give appropriate credit and provide a link to the original repository. Attribution must visibly include:
-  > Source: *Look Toward Heaven* by Gadi Eidelheit — https://github.com/gadieid/lookTowardHeaven
+  > Source: *Look Toward Heaven* by Gadi Eidelheit — https://github.com/astroganti/lookTowardHeaven
 - **NonCommercial** — You may not use the material for commercial purposes.
 - **No additional restrictions** — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
 
@@ -45,7 +45,7 @@ All photographs authored by Gadi Eidelheit in this repository are his exclusive 
 
 ### Attribution for permitted personal use:
 Any display must include clear credit to the author and a direct link to:
-https://github.com/gadieid/lookTowardHeaven
+https://github.com/astroganti/lookTowardHeaven
 
 To request permission for any other use, please open an issue at the repository above.
 
@@ -59,4 +59,4 @@ If you believe any third-party material has been misattributed or used improperl
 
 ---
 
-*For all licensing enquiries: https://github.com/gadieid/lookTowardHeaven/issues*
+*For all licensing enquiries: https://github.com/astroganti/lookTowardHeaven/issues*

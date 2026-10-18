@@ -72,7 +72,7 @@ circumpolar motion, and pre-modern timekeeping.
 Star data: Hipparcos catalog via the
 [SIMBAD Astronomical Database](http://simbad.u-strasbg.fr/simbad/).
 Part of **"Look Toward Heaven" / "הבט נא השמיימה"** by Gadi Eidelheit —
-<https://github.com/gadieid/lookTowardHeaven>. Code under CC BY-NC 4.0.
+<https://github.com/astroganti/lookTowardHeaven>. Code under CC BY-NC 4.0.
 
 ## Things worth knowing before editing
 

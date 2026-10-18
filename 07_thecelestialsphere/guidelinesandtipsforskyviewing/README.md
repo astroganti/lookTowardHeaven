@@ -83,5 +83,5 @@ Detailed explanation of:
 
 **Attribution:**
 Part of *Look Toward Heaven / הבט נא השמיימה* — a comprehensive Hebrew-language guide to observational astronomy.
-GitHub: https://github.com/gadieid/lookTowardHeaven
+GitHub: https://github.com/astroganti/lookTowardHeaven
 License: CC BY-NC 4.0

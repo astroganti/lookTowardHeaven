@@ -86,7 +86,7 @@ Each constellation entry contains:
 
 **Project:** Look Toward Heaven / הבט נא השמיימה
 - Author: Gadi Eidelheit / גדי איידלהייט
-- GitHub: https://github.com/gadieid/lookTowardHeaven
+- GitHub: https://github.com/astroganti/lookTowardHeaven
 - License: CC BY-NC 4.0
 
 ## Future Enhancements

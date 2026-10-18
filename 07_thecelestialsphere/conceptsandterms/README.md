@@ -16,6 +16,6 @@ Data file containing the Greek alphabet table in CSV format for use in scripts, 
 
 ---
 
-Part of [Look Toward Heaven / הבט נא השמיימה](https://github.com/gadieid/lookTowardHeaven)
+Part of [Look Toward Heaven / הבט נא השמיימה](https://github.com/astroganti/lookTowardHeaven)
 
 **License**: CC BY-NC 4.0 — Attribution required, non-commercial use only.

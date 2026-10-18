@@ -2,7 +2,7 @@
 
 Interactive simulations and tools accompanying the Hebrew-language observational astronomy book by Gadi Eidelheit.
 
-**GitHub:** [gadieid/lookTowardHeaven](https://github.com/gadieid/lookTowardHeaven)
+**GitHub:** [astroganti/lookTowardHeaven](https://github.com/astroganti/lookTowardHeaven)
 
 All simulations are bilingual (Hebrew primary, English toggle), framework-free HTML5 Canvas, with dark (screen) and light (print) themes.
 

@@ -19,4 +19,4 @@ License verified via the Wikimedia Commons API (`extmetadata.LicenseShortName = 
 Each Commons file page: `https://commons.wikimedia.org/wiki/File:<filename>`
 
 Book attribution: Look Toward Heaven / הבט נא השמיימה — Gadi Eidelheit —
-https://github.com/gadieid/lookTowardHeaven (code CC BY-NC 4.0).
+https://github.com/astroganti/lookTowardHeaven (code CC BY-NC 4.0).

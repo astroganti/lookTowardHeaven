@@ -52,7 +52,7 @@ Open in browser: `crater_size_sim.html`
 
 ---
 
-**GitHub:** https://github.com/gadieid/lookTowardHeaven
+**GitHub:** https://github.com/astroganti/lookTowardHeaven
 
 ### Things worth knowing before editing `crater_size_sim.html`
 
