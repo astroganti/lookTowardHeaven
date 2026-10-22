@@ -11,6 +11,7 @@ import json, os, pathlib, re, subprocess, sys
 HEBREW = re.compile("[\u0590-\u05FF]")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+SAFE_PATH = re.compile(r"^[^/\\:\0][^\\:\0]*\.html$")   # relative, no backslash/drive, ends .html (Hebrew names allowed)
 CHAPTER = re.compile(r"^### (\d\d) — (.+?) / ")
 ROW = re.compile(r"^\| `([^`]+)` \| (.+) \|$")
 
@@ -70,7 +71,7 @@ def check(repo, book_path):
         sims += [(s, ch.get("folder", "") + "/") for s in ch.get("sims", [])]
         sub_dirs = {f"{ch.get('folder', '')}/{sub.get('folder', '')}/" for sub in ch.get("subchapters", [])}
         for s in ch.get("sims", []):   # a page inside a subchapter's folder belongs under that subchapter
-            inside = [d for d in sub_dirs if s.get("path", "").startswith(d)]
+            inside = [d for d in sub_dirs if str(s.get("path", "")).startswith(d)]
             if inside:
                 errors.append(f"simulation {s.get('id')!r}: page {s.get('path')!r} is filed under the chapter, "
                               f"but sits in subchapter folder {inside[0]!r}")
@@ -78,6 +79,9 @@ def check(repo, book_path):
             nodes.append(sub)
             sims += [(s, f"{ch.get('folder', '')}/{sub.get('folder', '')}/") for s in sub.get("sims", [])]
     if extra:
+        if extra.get("he") != "חומר נוסף" or extra.get("folder") != "99_extramaterial":
+            errors.append(f"extra: must be named 'חומר נוסף' with folder '99_extramaterial', "
+                          f"not {extra.get('he')!r} / {extra.get('folder')!r}")
         nodes.append(extra)
         sims += [(s, extra.get("folder", "") + "/") for s in extra.get("sims", [])]
 
@@ -103,15 +107,27 @@ def check(repo, book_path):
             if w not in node_ids:
                 errors.append(f"simulation {s.get('id')!r}: showIn {w!r} is not a chapter or subchapter id")
 
+    seen_paths = set()
     for s, prefix in sims:
-        sid, path, he = s.get("id"), s.get("path", ""), s.get("he", "")
-        if not (repo / path).is_file():
+        sid, path, he = s.get("id"), s.get("path"), s.get("he")
+        if not isinstance(path, str) or not SAFE_PATH.match(path) or ".." in path.split("/"):
+            errors.append(f"simulation {sid!r}: path {path!r} must be a repo-relative .html path")
+            path = ""
+        elif path in seen_paths:
+            errors.append(f"simulation {sid!r}: page {path!r} is listed twice")
+        seen_paths.add(path)
+        if not isinstance(he, str):
+            errors.append(f"simulation {sid!r}: name {he!r} must be text")
+            he = ""
+        if not path:
+            pass
+        elif not (repo / path).is_file():
             errors.append(f"simulation {sid!r}: page {path!r} does not exist")
         elif not path.startswith(prefix):
             errors.append(f"simulation {sid!r}: page {path!r} is filed under {prefix!r}")
         if not isinstance(s.get("approved"), bool):
             errors.append(f"simulation {sid!r}: approved must be true or false, not {s.get('approved')!r}")
-        if not HEBREW.search(he) or EMOJI.search(he):
+        if he and (not HEBREW.search(he) or EMOJI.search(he)):
             errors.append(f"simulation {sid!r}: name {he!r} needs Hebrew letters and no emoji")
 
     # 5. every page accounted for; 6. no stale exclusions
@@ -122,6 +138,8 @@ def check(repo, book_path):
             continue
         errors.append(f"page {page!r} is neither listed nor in notListed — decide where it belongs")
     for x in excluded:
+        if x in listed:
+            errors.append(f"page {x!r} is both listed and in notListed")
         if not (repo / x).exists():
             errors.append(f"notListed {x!r} does not exist")
     return errors

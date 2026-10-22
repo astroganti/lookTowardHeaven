@@ -162,6 +162,36 @@ class CheckBook(unittest.TestCase):
         self.book["chapters"][0]["subchapters"][0]["sims"][0]["showIn"] = "halos"
         self.assertOneErrorWith(self.run_check(), "showIn")
 
+    def test_paths_must_stay_inside_the_repo(self):
+        for bad in ("../x.html", "/etc/x.html", "01_x/a/p.txt", "01_x/../02_y/q.html"):
+            self.book = copy.deepcopy(GOOD)
+            self.book["chapters"][1]["sims"].append({"id": "bad", "path": bad, "he": "רע", "approved": False})
+            errors = self.run_check()
+            self.assertTrue(any(repr(bad) in e and "path" in e for e in errors), (bad, errors))
+
+    def test_same_page_listed_twice_fails(self):
+        self.book["chapters"][1]["sims"].append({"id": "q2", "path": "02_y/q.html", "he": "קיו", "approved": True})
+        self.assertOneErrorWith(self.run_check(), "02_y/q.html")
+
+    def test_listed_and_notlisted_fails(self):
+        self.book["notListed"].append({"path": "02_y/q.html", "why": "both"})
+        self.assertOneErrorWith(self.run_check(), "02_y/q.html")
+
+    def test_extra_node_is_validated(self):
+        self.book["extra"]["he"] = "חומר"
+        self.assertOneErrorWith(self.run_check(), "חומר נוסף")
+        self.book = copy.deepcopy(GOOD)
+        self.book["extra"]["folder"] = "98_extra"
+        self.assertTrue(any("99_extramaterial" in e for e in self.run_check()))
+
+    def test_malformed_entry_reports_not_crashes(self):
+        self.book["chapters"][1]["sims"][0]["path"] = None
+        self.book["notListed"].append({"path": "02_y/q.html", "why": "keep accounted"})
+        self.assertTrue(any("path" in e for e in self.run_check()))
+        self.book = copy.deepcopy(GOOD)
+        self.book["chapters"][1]["sims"][0]["he"] = 5
+        self.assertOneErrorWith(self.run_check(), "5")
+
     def test_notlisted_folder_covers_pages(self):
         self.add_page("tools/deeper/b.html")
         self.assertEqual(self.run_check(), [])
