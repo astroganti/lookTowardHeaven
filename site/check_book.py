@@ -32,9 +32,9 @@ def book_names(structure_md):
 def html_pages(repo):
     """Every page in the repo, tracked or not (ignored folders stay out)."""
     if (repo / ".git").exists():
-        out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.html"],
+        out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "*.html"],
                              cwd=repo, capture_output=True, text=True, check=True).stdout
-        return {p for p in out.split("\n") if p}
+        return {p for p in out.split("\0") if p}
     return {str(p.relative_to(repo)) for p in repo.rglob("*.html")}
 
 
@@ -68,6 +68,12 @@ def check(repo, book_path):
     for ch in chapters:
         nodes.append(ch)
         sims += [(s, ch.get("folder", "") + "/") for s in ch.get("sims", [])]
+        sub_dirs = {f"{ch.get('folder', '')}/{sub.get('folder', '')}/" for sub in ch.get("subchapters", [])}
+        for s in ch.get("sims", []):   # a page inside a subchapter's folder belongs under that subchapter
+            inside = [d for d in sub_dirs if s.get("path", "").startswith(d)]
+            if inside:
+                errors.append(f"simulation {s.get('id')!r}: page {s.get('path')!r} is filed under the chapter, "
+                              f"but sits in subchapter folder {inside[0]!r}")
         for sub in ch.get("subchapters", []):
             nodes.append(sub)
             sims += [(s, f"{ch.get('folder', '')}/{sub.get('folder', '')}/") for s in sub.get("sims", [])]

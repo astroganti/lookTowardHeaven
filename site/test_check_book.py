@@ -132,6 +132,24 @@ class CheckBook(unittest.TestCase):
         errors = self.run_check()
         self.assertTrue(any("03_y" in e for e in errors), errors)
 
+    def test_chapter_level_sim_inside_subchapter_folder_fails(self):
+        self.book["chapters"][0]["sims"].append(self.book["chapters"][0]["subchapters"][0]["sims"].pop())
+        self.assertOneErrorWith(self.run_check(), "01_x/a/p.html")
+
+    def test_chapter_level_sim_in_non_book_folder_allowed(self):
+        self.add_page("01_x/other/o.html")
+        self.book["chapters"][0]["sims"].append(
+            {"id": "o", "path": "01_x/other/o.html", "he": "אחר", "approved": True})
+        self.assertEqual(self.run_check(), [])
+
+    def test_hebrew_file_name_in_git_repo_is_accounted(self):
+        import subprocess
+        self.add_page("01_x/a/שמש.html")
+        self.book["chapters"][0]["subchapters"][0]["sims"].append(
+            {"id": "shemesh", "path": "01_x/a/שמש.html", "he": "שמש", "approved": True})
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        self.assertEqual(self.run_check(), [])
+
     def test_notlisted_folder_covers_pages(self):
         self.add_page("tools/deeper/b.html")
         self.assertEqual(self.run_check(), [])
