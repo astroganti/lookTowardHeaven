@@ -118,7 +118,7 @@ def check(repo, book_path):
         seen_paths.add(path)
         if not isinstance(he, str):
             errors.append(f"simulation {sid!r}: name {he!r} must be text")
-            he = ""
+            he = None
         if not path:
             pass
         elif not (repo / path).is_file():
@@ -127,7 +127,7 @@ def check(repo, book_path):
             errors.append(f"simulation {sid!r}: page {path!r} is filed under {prefix!r}")
         if not isinstance(s.get("approved"), bool):
             errors.append(f"simulation {sid!r}: approved must be true or false, not {s.get('approved')!r}")
-        if he and (not HEBREW.search(he) or EMOJI.search(he)):
+        if he is not None and (not HEBREW.search(he) or EMOJI.search(he)):
             errors.append(f"simulation {sid!r}: name {he!r} needs Hebrew letters and no emoji")
 
     # 5. every page accounted for; 6. no stale exclusions

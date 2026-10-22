@@ -38,10 +38,18 @@ def resolve(repo, src_file, target):
 
 
 def build(repo, out):
-    repo, out = pathlib.Path(repo).resolve(), pathlib.Path(out)
+    repo, out = pathlib.Path(repo).resolve(), pathlib.Path(out).resolve()
+    # out is emptied first: never the repo, a folder holding it, or a folder inside it other than _site
+    if out == repo or repo.is_relative_to(out) or (out.is_relative_to(repo) and out != repo / "_site"):
+        raise ValueError(f"refusing to build into {out}: it would empty the repo or part of it")
     book = json.loads((repo / "site" / "book.json").read_text(encoding="utf-8"))
     nodes = [*book["chapters"], *[s for c in book["chapters"] for s in c.get("subchapters", [])], book.get("extra") or {}]
-    todo = [s["path"] for n in nodes for s in n.get("sims", []) if s.get("approved") is True]
+    todo = []
+    for s in (s for n in nodes for s in n.get("sims", []) if s.get("approved") is True):
+        hit = resolve(repo, repo / "site" / "book.json", "../" + str(s.get("path", "")))
+        if not hit or hit != s["path"]:
+            raise ValueError(f"approved simulation {s.get('id')!r}: path {s.get('path')!r} is not a file inside the repo")
+        todo.append(hit)
     published = set()
     while todo:
         rel = todo.pop()

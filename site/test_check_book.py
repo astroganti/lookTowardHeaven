@@ -118,6 +118,10 @@ class CheckBook(unittest.TestCase):
         self.book["chapters"][1]["sims"][0]["he"] = "⭐ שעון"
         self.assertOneErrorWith(self.run_check(), "⭐ שעון")
 
+    def test_empty_name_fails(self):
+        self.book["chapters"][1]["sims"][0]["he"] = ""
+        self.assertOneErrorWith(self.run_check(), "needs Hebrew")
+
     def test_name_without_hebrew_fails(self):
         self.book["chapters"][1]["sims"][0]["he"] = "Rainbow Geometry"
         self.assertOneErrorWith(self.run_check(), "Rainbow Geometry")
