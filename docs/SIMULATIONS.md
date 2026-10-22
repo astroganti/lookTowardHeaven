@@ -6,6 +6,7 @@ building it. Referenced from `CLAUDE.md`; **add an entry here whenever a new sim
 is finished** (chapter order), and update the entry when a page changes substantially.
 
 For the chapter/subchapter directory map see [STRUCTURE.md](STRUCTURE.md).
+The book website's list of chapters and simulations comes from [`site/book.json`](../site/book.json), not from this file.
 
 ## Completed Simulations & Tools
 | Ch | File | Description |

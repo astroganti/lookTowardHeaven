@@ -10,6 +10,8 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 
 ## Simulations & Interactive Tools
 
+The book website (shamayma.co.il) builds its list of chapters and simulations from [`site/book.json`](site/book.json); `python3 site/check_book.py` checks it against the book.
+
 ### Ch 02 — From the Sources
 | File | Description |
 |------|-------------|
