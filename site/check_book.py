@@ -91,6 +91,18 @@ def check(repo, book_path):
                 errors.append(f"{kind} id {i!r} is used twice")
             seen.add(i)
 
+    node_ids = {n.get("id") for n in nodes}
+    for s, _ in sims:   # showIn: the chapters/subchapters where the site shows it, instead of its folder's place
+        if "showIn" not in s:
+            continue
+        where = s["showIn"]
+        if not isinstance(where, list) or not where:
+            errors.append(f"simulation {s.get('id')!r}: showIn must be a non-empty list of chapter/subchapter ids")
+            continue
+        for w in where:
+            if w not in node_ids:
+                errors.append(f"simulation {s.get('id')!r}: showIn {w!r} is not a chapter or subchapter id")
+
     for s, prefix in sims:
         sid, path, he = s.get("id"), s.get("path", ""), s.get("he", "")
         if not (repo / path).is_file():

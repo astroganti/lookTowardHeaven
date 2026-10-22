@@ -150,6 +150,18 @@ class CheckBook(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         self.assertEqual(self.run_check(), [])
 
+    def test_show_in_known_places_allowed(self):
+        self.book["chapters"][0]["subchapters"][0]["sims"][0]["showIn"] = ["halos", "two"]
+        self.assertEqual(self.run_check(), [])
+
+    def test_show_in_unknown_place_fails(self):
+        self.book["chapters"][0]["subchapters"][0]["sims"][0]["showIn"] = ["halos", "nowhere"]
+        self.assertOneErrorWith(self.run_check(), "'nowhere'")
+
+    def test_show_in_must_be_a_non_empty_list(self):
+        self.book["chapters"][0]["subchapters"][0]["sims"][0]["showIn"] = "halos"
+        self.assertOneErrorWith(self.run_check(), "showIn")
+
     def test_notlisted_folder_covers_pages(self):
         self.add_page("tools/deeper/b.html")
         self.assertEqual(self.run_check(), [])
