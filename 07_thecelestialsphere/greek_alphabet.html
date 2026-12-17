@@ -95,11 +95,11 @@
   }
   .info b { color: var(--accent); }
 
-  /* A 4-column table at 360px is tight; let it scroll inside its own box rather
-     than shrink the glyphs below legibility or push the document sideways. */
+  /* Four short columns fit a 360px phone; the scroll box stays only as a guard
+     against a very narrow screen pushing the document sideways. */
   .tw { overflow-x: auto; }
 
-  table { width: 100%; border-collapse: collapse; min-width: 420px; }
+  table { width: 100%; border-collapse: collapse; min-width: 280px; }
   thead { background: var(--head-bg); color: var(--head-txt); }
   th {
     padding: 12px 8px;
@@ -137,7 +137,7 @@
   @media (max-width: 600px) {
     body { padding: 10px; }
     .container { padding: 16px 12px; }
-    th, td { padding: 9px 5px; }
+    th, td { padding: 9px 3px; }
     .greek { font-size: 1.5rem; }
   }
 </style>
@@ -199,7 +199,7 @@ const T = {
     themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     langBtn:'🌐 English',
     /* Constellation names per 07_thecelestialsphere/constellations/constellations-heb.csv (נבל, אוריון). */
-    info:'האלפבית היווני משמש באסטרונומיה לסימון כוכבים בקבוצות הכוכבים: <b>α</b> הוא בדרך כלל הכוכב הבהיר ביותר בקבוצה, <b>β</b> השני, וכן הלאה — כך למשל וגה היא <b>α</b> של קבוצת נבל, וריגל היא <b>β</b> של קבוצת אוריון. האותיות משמשות גם בנוסחאות מדעיות.',
+    info:'האלפבית היווני משמש באסטרונומיה לסימון כוכבים בקבוצות הכוכבים: <b>α</b> הוא בדרך כלל הכוכב הבהיר ביותר בקבוצה, <b>β</b> השני, וכן הלאה — כך למשל וגה היא <b>α</b> של קבוצת נבל, וריגל היא <b>β</b> של קבוצת אוריון, אף שהיא בהירה מביטלג׳וז, ה־<b>α</b> של הקבוצה: זה כלל אצבע, לא חוק. האותיות משמשות גם בנוסחאות מדעיות.',
     thHe:'שם בעברית', thLower:'אות קטנה', thUpper:'אות גדולה', thEn:'שם באנגלית',
     attrText:'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
     footLink:'קוד המקור ב־GitHub',
@@ -210,7 +210,7 @@ const T = {
     h1:'Greek Alphabet', sub:'אלפבית יווני',
     themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
     langBtn:'🌐 עברית',
-    info:'The Greek alphabet is used in astronomy to label the stars of a constellation: <b>α</b> is usually its brightest star, <b>β</b> the second, and so on — so Vega is <b>α</b> Lyrae and Rigel is <b>β</b> Orionis. The letters are also standard in scientific notation.',
+    info:'The Greek alphabet is used in astronomy to label the stars of a constellation: <b>α</b> is usually its brightest star, <b>β</b> the second, and so on — so Vega is <b>α</b> Lyrae and Rigel is <b>β</b> Orionis, though it is actually brighter than Betelgeuse, <b>α</b> Orionis: the rule is only a rule of thumb. The letters are also standard in scientific notation.',
     thHe:'Hebrew Name', thLower:'Lowercase', thUpper:'Uppercase', thEn:'English Name',
     attrText:'From the book "Look Toward Heaven" by Gadi Eidelheit',
     footLink:'Source code on GitHub',
@@ -235,7 +235,7 @@ function applyLang(lang) {
   const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
   set('pageTitle', t.h1);
   set('subTitle',  t.sub);
-  set('themeBtn',  isDark() ? t.themeLight : t.themeDark);
+  set('themeBtn',  isDark() ? t.themeDark : t.themeLight);  // names the CURRENT mode
   set('langBtn',   t.langBtn);
   set('thHe', t.thHe); set('thLower', t.thLower); set('thUpper', t.thUpper); set('thEn', t.thEn);
   set('attrText',  t.attrText);
@@ -249,7 +249,7 @@ function isDark() { return document.body.classList.contains('dark'); }
 function toggleTheme() {
   document.body.classList.toggle('dark');
   document.getElementById('themeBtn').textContent =
-    isDark() ? T[currentLang].themeLight : T[currentLang].themeDark;
+    isDark() ? T[currentLang].themeDark : T[currentLang].themeLight;
 }
 
 buildTable();
