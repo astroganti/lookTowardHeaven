@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* shown inside meteors/index.html (src="…?embed=1"): the hub's own theme/language buttons and footer are in charge */
+  if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>מה קובע את בהירות המטאור?</title>
   <style>
     :root {
@@ -185,6 +187,8 @@
     @media (orientation:landscape) and (max-height:500px) {
       html.compact .lthc-readout .mag-number { font-size:1.7rem; }
     }
+    /* embedded in meteors/index.html: one pair of buttons and one footer, the hub's */
+    html.embedded header .controls, html.embedded footer { display:none; }
   </style>
   <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -194,7 +198,7 @@
   <h1 id="mainTitle">מה קובע את בהירות המטאור?</h1>
   <p class="subtitle" id="mainSubtitle">שנו את המהירות, הגודל והרכב החומר — וראו כיצד משתנים הבהירות והצבע</p>
   <div class="controls">
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
   </div>
 </header>
@@ -206,7 +210,7 @@
       <canvas id="sky" width="600" height="420"></canvas>
     </div>
     <div class="canv-ctrl">
-      <button class="launch-btn" id="launchBtn" data-c="dock" onclick="launchOne()">☄️ שגר מטאור</button>
+      <button class="launch-btn" id="launchBtn" data-c="dock" onclick="launchOne()">☄️ שגרו מטאור</button>
       <label class="auto-wrap" data-c="more">
         <input type="checkbox" id="autoChk" checked onchange="toggleAuto()">
         <span id="autoLabel">שיגור אוטומטי</span>
@@ -268,7 +272,7 @@
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp2Title">גודל ומסה</h3>
-    <p id="exp2Body">הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז כבר יוצר כדור אש, וגוף בגודל אגרוף — בוליד מסנוור.</p>
+    <p id="exp2Body">הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז או אגרוף כבר יוצר כדור אש במהירות גבוהה, ורק גוף בגודל אשכולית, במהירויות הגבוהות ביותר, יוצר בוליד מסנוור.</p>
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp3Title">הרכב החומר — צבע</h3>
@@ -287,6 +291,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
+if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=7"></script>
 <script>
 // ══════════════════════════════════════════════════════════
@@ -320,7 +326,7 @@ const T = {
     speedLabel:'מהירות כניסה',
     sizeLabel:'מסה / גודל',
     matLabel:'הרכב החומר (צבע)',
-    launch:'☄️ שגר מטאור',
+    launch:'☄️ שגרו מטאור',
     autoLabel:'שיגור אוטומטי',
     magLabel:'בהירות נראית (מגניטודה)',
     magBright:'בהיר \u2066−9\u2069', magFaint:'עמום \u2066+13\u2069',
@@ -349,7 +355,7 @@ const T = {
     exp1Title:'מהירות — הגורם החזק ביותר',
     exp1Body:`הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 km/s) בוהק הרבה יותר ממטאור איטי (15 km/s) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.`,
     exp2Title:'גודל ומסה',
-    exp2Body:`הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז כבר יוצר כדור אש, וגוף בגודל אגרוף — בוליד מסנוור.`,
+    exp2Body:`הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז או אגרוף כבר יוצר כדור אש במהירות גבוהה, ורק גוף בגודל אשכולית, במהירויות הגבוהות ביותר, יוצר בוליד מסנוור.`,
     exp3Title:'הרכב החומר — צבע',
     exp3Body:`בעת ההתאדות פולטים אטומי החומר אור בצבעים אופייניים: <strong>נתרן</strong> כתום-צהוב, <strong>ברזל</strong> זהוב, <strong>מגנזיום</strong> כחול-ירוק ו<strong>סידן</strong> סגול. מטאורים מהירים מאוד מלהיטים גם חנקן וחמצן מהאטמוספרה ונוטים לגוון אדמדם-סגול. ההרכב משנה בעיקר את הצבע, ובמידה מתונה גם את הבהירות.`,
     exp4Title:'גורמים משניים',
@@ -392,7 +398,7 @@ const T = {
     exp1Title:'Speed — the strongest factor',
     exp1Body:`Brightness grows roughly as the <strong>cube of the speed</strong>: kinetic energy scales with velocity squared, and the efficiency of converting that energy into light also rises with velocity. So a fast meteor (70 km/s) shines far brighter than a slow one (15 km/s) of equal mass — doubling the speed boosts brightness about eight-fold.`,
     exp2Title:'Size and mass',
-    exp2Body:`Brightness scales <strong>linearly with mass</strong>: a body ten times heavier shines ten times brighter (2.5 magnitudes). Most naked-eye meteors come from grains the size of a sand grain to a pea. A walnut-sized body already makes a fireball, and a fist-sized one a dazzling bolide.`,
+    exp2Body:`Brightness scales <strong>linearly with mass</strong>: a body ten times heavier shines ten times brighter (2.5 magnitudes). Most naked-eye meteors come from grains the size of a sand grain to a pea. Walnut- to fist-sized bodies already make fireballs at high speed; only a grapefruit-sized body at the very highest speeds makes a dazzling bolide.`,
     exp3Title:'Composition — color',
     exp3Body:`As it ablates, the material's atoms emit light at characteristic colors: <strong>sodium</strong> orange-yellow, <strong>iron</strong> gold, <strong>magnesium</strong> blue-green and <strong>calcium</strong> violet. Very fast meteors also excite atmospheric nitrogen and oxygen, tending toward a reddish-violet hue. Composition mainly changes the color, and only moderately the brightness.`,
     exp4Title:'Secondary factors',
@@ -447,7 +453,7 @@ window.addEventListener('message', e => {
   if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
   if (typeof e.data === 'string' && e.data.startsWith('lang:')) { const l = e.data.slice(5); if (!Object.hasOwn(T, l)) return; lang = l; buildMatOptions(); applyLang(); }
 });
-function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark?T[lang].theme_light:T[lang].theme_dark; }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark?T[lang].theme_dark:T[lang].theme_light; }
 
 function buildMatOptions() {
   const sel = document.getElementById('matSelect');
@@ -510,7 +516,8 @@ function magClass(M) {
 function compareTxt(M) {
   const t=T[lang];
   const anchors=[
-    {m:-10,k:'cmp_halfmoon'},   // no full-Moon anchor: the sliders bottom out at −8.1{m:-4.5,k:'cmp_venus'},{m:-1.5,k:'cmp_sirius'},
+    // no full-Moon anchor: the sliders bottom out at −8.1
+    {m:-10,k:'cmp_halfmoon'},{m:-4.5,k:'cmp_venus'},{m:-1.5,k:'cmp_sirius'},
     {m:0.5,k:'cmp_brightstar'},{m:3,k:'cmp_medstar'},{m:5.5,k:'cmp_faint'},
   ];
   if (M>6.5) return t.cmp_none;
