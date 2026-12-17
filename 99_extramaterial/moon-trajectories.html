@@ -120,7 +120,7 @@
     <div class="trajsel" id="trajSel"></div>
     <div class="playrow">
       <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
-      <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחל מחדש</button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחילו מחדש</button>
       <div class="spd">
         <label id="spdLbl">מהירות הנפשה</label>
         <input type="range" id="spdSlider" min="0" max="100" step="1" value="42" oninput="onSpeed(this.value)">
@@ -178,6 +178,9 @@ const D2R = Math.PI/180;
 /* trajectory order: fast & costly  ->  slow & economical */
 const ORDER = ['direct','apollo','phasing','wsb','ion'];
 const COL = { direct:'#ff5d6c', apollo:'#ffae3b', phasing:'#46d39a', wsb:'#9b8cff', ion:'#36c4e6' };
+// print (light) canvas: the dark-mode inks are 1.9–3.0:1 on white; these are ≥4.2:1
+const COL_L = { direct:'#c62838', apollo:'#b26a00', phasing:'#1a8a5c', wsb:'#5b47d6', ion:'#0b7fa0' };
+const routeCol = k => (dark ? COL : COL_L)[k];
 /* transit time (days) and a qualitative propellant-cost score (0..1) for the trade chart */
 const META = {
   direct:{ days:1.42, fuel:0.95 },   // = 34 h, matching the panel text (1.5 made the clock say 36 h)
@@ -338,7 +341,7 @@ function viewOf(canvas){
    any rectangles already placed, so labels never pile on top of each other or
    on the Earth/Moon discs */
 function rectsOverlap(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
-function placeLabel(c, text, ax, ay, cx, cy, V, placed, color){
+function placeLabel(c, text, ax, ay, cx, cy, V, placed, color, plate){
   const fh=parseInt((c.font.match(/(\d+)px/)||[0,15])[1],10)||15;
   const pad=3, bw=c.measureText(text).width+pad*2, bh=fh+pad*2;
   let ox=ax-cx, oy=ay-cy, on=Math.hypot(ox,oy); if(on<1){ox=0;oy=1;on=1;} ox/=on; oy/=on;
@@ -353,6 +356,7 @@ function placeLabel(c, text, ax, ay, cx, cy, V, placed, color){
     best={ccx,ccy,r}; break;
   } if(best) break; }
   if(!best){ const ccx=ax+ox*(18+bw/2), ccy=ay+oy*(18+bh/2); best={ccx,ccy,r:{x:ccx-bw/2,y:ccy-bh/2,w:bw,h:bh}}; }
+  if(plate){ c.fillStyle=cssVar('--canv-bg'); c.globalAlpha=.85; c.fillRect(best.r.x, best.r.y, best.r.w, best.r.h); c.globalAlpha=1; }
   c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=color;
   c.fillText(text, best.ccx, best.ccy); placed.push(best.r);
   return best;
@@ -377,6 +381,7 @@ function drawMap(){
   const SIN45=Math.SQRT1_2;
   ringKm.forEach(rk=>{ if(rk*V.s<14||rk>V.maxR) return;
     c.beginPath(); c.arc(V.cx,V.cy,rk*V.s,0,2*Math.PI); c.globalAlpha=.5; c.stroke(); c.globalAlpha=1;
+    if(current==='ion' && rk<2e5) return;                 // the spiral's tight inner turns would run through it
     const lab=(rk/1000).toFixed(0)+' '+t.thouskm, lw=c.measureText(lab).width;
     const lx=V.cx+rk*V.s*SIN45+5, ly=V.cy-rk*V.s*SIN45-4;
     if(lx+lw>V.W-3||ly<14) return;                       // would leave the canvas
@@ -391,18 +396,33 @@ function drawMap(){
   c.beginPath(); c.arc(V.cx,V.cy,DMOON*V.s,0,2*Math.PI); c.stroke(); c.setLineDash([]);
 
   /* Sun direction + L1 hint for the low-energy transfer */
+  let sunLabel=null;
   if(current==='wsb'){
     let far=traj.pts[0],fr=0; traj.pts.forEach(p=>{const r=Math.hypot(p.x,p.y); if(r>fr){fr=r;far=p;}});
-    const ang=Math.atan2(far.y,far.x);
-    const ax=V.cx+Math.cos(ang)*(V.W*0.46), ay=V.cy-Math.sin(ang)*(V.W*0.46);
+    const ang=Math.atan2(far.y,far.x), dx=Math.cos(ang), dy=-Math.sin(ang);
+    // end the line ~30px inside the canvas edge (0.46·W straight down ran past the bottom,
+    // and the label with it, on every screen size)
+    const toEdge=Math.min(dx>0?(V.W-V.cx)/dx:dx<0?-V.cx/dx:Infinity, dy>0?(V.H-V.cy)/dy:dy<0?-V.cy/dy:Infinity);
+    const len=Math.min(V.W*0.46, toEdge-30);
+    const ax=V.cx+dx*len, ay=V.cy+dy*len;
     c.strokeStyle=cssVar('--accent2'); c.fillStyle=cssVar('--accent2'); c.lineWidth=2;
     c.beginPath(); c.moveTo(V.cx,V.cy); c.lineTo(ax,ay); c.stroke();
-    c.font='bold 16px sans-serif'; c.textAlign='center';
-    c.fillText('☀ '+t.toSun, ax, ay+ (ay<V.cy? -10:18));
+    // its label is placed after the marker labels (they matter more), in the first free
+    // spot beside / above / below the end of the line, inside the canvas
+    sunLabel=()=>{
+      c.font='bold 16px sans-serif'; c.textBaseline='middle'; c.fillStyle=cssVar('--accent2');
+      const sLab='☀ '+t.toSun, sw=c.measureText(sLab).width, cy=Math.max(14, Math.min(V.H-14, ay));
+      const spots=[[ax+10,cy],[ax-10-sw,cy],[ax-sw/2,ay-16],[ax-sw/2,ay+16],[ax+10,cy-24],[ax-10-sw,cy-24],[ax-sw/2,ay-38],[ax+10,cy+24],[ax-10-sw,cy+24]]
+        .map(([x,y])=>[Math.max(4, Math.min(V.W-4-sw, x)), Math.max(12, Math.min(V.H-12, y))]);
+      const box=([x,y])=>({x:x-2, y:y-9, w:sw+4, h:18});
+      const [lx,ly]=spots.find(p=>!placed.some(q=>rectsOverlap(box(p),q)))||spots[0];
+      c.textAlign='left'; c.fillText(sLab, lx, ly); placed.push(box([lx,ly]));
+      c.textBaseline='alphabetic';
+    };
   }
 
   /* full path (faint) then traversed part (bright) */
-  const col=COL[current];
+  const col=routeCol(current);
   c.lineJoin='round';
   c.strokeStyle=dark?'rgba(255,255,255,.16)':'rgba(20,40,70,.16)'; c.lineWidth=2;
   c.beginPath(); traj.pts.forEach((p,i)=>{ const x=X(p.x),y=Y(p.y); i?c.lineTo(x,y):c.moveTo(x,y);}); c.stroke();
@@ -441,13 +461,29 @@ function drawMap(){
   placed.push({x:mx-8,y:my-8,w:16,h:16});                      // Moon disc
   c.font='16px sans-serif';
   placeLabel(c, t.moon,  mx, my, V.cx, V.cy, V, placed, cssVar('--note'));
-  placeLabel(c, t.earth, V.cx, V.cy+er, V.cx, V.cy, V, placed, cssVar('--text'));
+  // on the ion route Earth sits inside the spiral's tightest turns: its name gets a backing plate
+  placeLabel(c, t.earth, V.cx, V.cy+er, V.cx, V.cy, V, placed, cssVar('--text'), current==='ion');
   c.font='bold 15px sans-serif';
   traj.markers.forEach(mk=>{
     const lab=t.mk[mk.key]; if(!lab) return;
     const s=sampleAt(mk.p), x=X(s.x), y=Y(s.y), passed=prog>=mk.p-1e-6;
-    placeLabel(c, lab, x, y, V.cx, V.cy, V, placed, passed?cssVar('--text'):cssVar('--note'));
+    const ink=passed?cssVar('--text'):cssVar('--note');
+    if(mk.key==='ionon'){
+      // the ignition point is deep inside the spiral: name it outside the Moon's orbit, on the
+      // diagonal farthest from the Moon (and its labels), tied back to the dot by a leader line
+      const mdx=mx-V.cx, mdy=my-V.cy;
+      const [ux,uy]=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>[a*Math.SQRT1_2,b*Math.SQRT1_2])
+        .sort((p,q)=>(p[0]*mdx+p[1]*mdy)-(q[0]*mdx+q[1]*mdy))[0];
+      const R=Math.min(DMOON*V.s*1.04, Math.min(V.W,V.H)/2-8), ox=V.cx+ux*R, oy=V.cy+uy*R;
+      const b=placeLabel(c, lab, ox, oy, V.cx, V.cy, V, placed, ink);
+      c.strokeStyle=ink; c.lineWidth=1; c.globalAlpha=.6; c.setLineDash([3,3]);
+      c.beginPath(); c.moveTo(x,y); c.lineTo(ox,oy); c.lineTo(b.ccx,b.ccy - (b.ccy>oy?b.r.h/2:-b.r.h/2)); c.stroke();
+      c.setLineDash([]); c.globalAlpha=1;
+      return;
+    }
+    placeLabel(c, lab, x, y, V.cx, V.cy, V, placed, ink);
   });
+  if(sunLabel) sunLabel();
 
   /* spacecraft + velocity arrow */
   const sx=X(cur.x), sy=Y(cur.y);
@@ -492,7 +528,7 @@ function drawTrade(){
   // points
   ORDER.forEach(k=>{
     const x=xOf(META[k].days), y=yOf(META[k].fuel), sel=k===current;
-    c.fillStyle=COL[k]; c.beginPath(); c.arc(x,y,sel?8:5.5,0,2*Math.PI); c.fill();
+    c.fillStyle=routeCol(k); c.beginPath(); c.arc(x,y,sel?8:5.5,0,2*Math.PI); c.fill();
     if(sel){ c.strokeStyle=cssVar('--text'); c.lineWidth=2; c.stroke(); }
     c.fillStyle=sel?cssVar('--text'):cssVar('--note'); c.font=(sel?'bold ':'')+'16px sans-serif';
     c.textAlign = x>(gx0+gx1)/2?'right':'left';
@@ -557,7 +593,7 @@ he:{ dir:'rtl', lang:'he',
   sub:'מהשיגור הישיר והיקר ועד הסחיפה האיטית והחסכונית — חמש דרכים להגיע מכדור הארץ לירח, עם המשימות האמיתיות שטסו בהן.',
   themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
   attr:'הבט נא השמיימה — גדי איידלהייט',
-  play:'הפעל', pause:'השהה', again:'שוב', restart:'התחל מחדש', elapsed:'זמן טיסה',
+  play:'הפעל', pause:'השהה', again:'שוב', restart:'התחילו מחדש', elapsed:'זמן טיסה',
   uHours:'שעות', uDays:'ימים', uMonths:'חודשים',
   spdLbl:'מהירות הנפשה',
   earth:'כדור הארץ', moon:'ירח', toSun:'אל השמש (L1)', thouskm:'אלף ק״מ',
@@ -565,10 +601,10 @@ he:{ dir:'rtl', lang:'he',
   lMission:'משימה לדוגמה', lDur:'משך', lFuel:'דלק/אנרגיה',
   lPros:'יתרונות', lCons:'חסרונות',
   mapCap:'<b>מבט-על</b> על מערכת כדור-הארץ–ירח. הקו המלא = הדרך שהחללית כבר עברה; החץ = כיוון ומהירות החללית; טבעות המרחק והסקאלה משתנות לפי המסלול הנבחר.',
-  tradeCap:'<b>זמן מול דלק:</b> ככל שמתירים למסלול לארוך יותר — נדרש פחות דלק. החללית מצפה לתשלום הבלתי-נמנע הזה.',
+  tradeCap:'<b>זמן מול דלק:</b> ככל שמתירים למסלול לארוך יותר — נדרש פחות דלק. אין ארוחות חינם — יש רק בחירה באיזה מחיר לשלם: בזמן או בדלק.',
   mk:{ launch:'שיגור', tli:'הזרקה ירחית (TLI)', loi:'כניסה למסלול ירחי',
        impact:'פגיעה/הגעה', pburn:'הצתות פריגיאה', capture:'לכידה ירחית',
-       l1:'~1.5 מ׳ ק״מ · גאות סולרית', ballistic:'לכידה בליסטית (≈0 דלק)',
+       l1:'כ־1.5 מיליון ק״מ · גאות סולרית', ballistic:'לכידה בליסטית (≈0 דלק)',
        ionon:'הצתת מנוע יונים' },
   traj:{
     direct:{ nm:'מסלול ישיר', bd:'מהיר · יקר',
@@ -586,7 +622,7 @@ he:{ dir:'rtl', lang:'he',
       pros:['מהיר (3 ימים)','"חזרה חופשית" — בטיחות לאנשי הצוות'],
       cons:['Δv גבוה','בלימה (LOI) יקרה ליד הירח'],
       exH:'מסלול אפולו — מעבר מהיר עם רשת ביטחון',
-      p1:'אפולו השתמשה במסלול מעבר אליפטי (קרוב למסלול הופמן): מהקפה חונה סביב כדור הארץ נעשתה <span class="k">הזרקה ירחית (TLI)</span> בהאצה של כ-3.2 ק״מ לשנייה, ואחרי כ-3 ימים בלימה (LOI) לכניסה למסלול סביב הירח.',
+      p1:'אפולו השתמשה במסלול מעבר אליפטי (קרוב למסלול הוהמן): מהקפה חונה סביב כדור הארץ נעשתה <span class="k">הזרקה ירחית (TLI)</span> בהאצה של כ-3.2 ק״מ לשנייה, ואחרי כ-3 ימים בלימה (LOI) לכניסה למסלול סביב הירח.',
       p2:'הקו המקווקו הכתום הוא <span class="k">מסלול ה"חזרה החופשית"</span>: גם בלי אף הצתה נוספת, כוח הכבידה של הירח היה מקיף את החללית ומחזיר אותה לכדור הארץ. זו הייתה רשת הביטחון שהצילה בפועל את <span class="k">אפולו 13</span>.',
       p3:'המחיר: מסלול מהיר כזה דורש דלק רב — גם להזרקה וגם לבלימה החזקה ליד הירח. מתאים למשימות מאוישות, שבהן זמן קצר ובטיחות חשובים יותר מחיסכון בדלק.' },
     phasing:{ nm:'לולאות הגדלה', bd:'שבועות · משגר קטן',
@@ -604,8 +640,8 @@ he:{ dir:'rtl', lang:'he',
       pros:['חוסך כמעט לגמרי את הצתת הבלימה','חסכוני מאוד בדלק'],
       cons:['3–4.5 חודשים','דורש ניווט מדויק'],
       exH:'מעבר אנרגיה נמוכה — גבול היציבות החלש',
-      p1:'במקום לבלום בכוח ליד הירח, החללית נשלחת רחוק החוצה — עד <span class="k">~1.5 מיליון ק״מ</span>, לאזור נקודת לגראנז׳ L1 של מערכת שמש-ארץ. שם כבידת השמש "מותחת" את המסלול ומנמיכה בעדינות את נקודת הקרבה, עד שהחללית נלכדת על-ידי הירח <span class="k">כמעט ללא הצתה</span> ("לכידה בליסטית").',
-      p2:'את הרעיון הוכיחה לראשונה <span class="k">היטן</span> היפנית (1991), במסלול שתכנן אדוארד בלברונו כדי להציל גשושית שנותרה כמעט בלי דלק. מאז טסו כך <span class="k">GRAIL</span> (נאס״א, 2011, ~3.5 חודשים), <span class="k">CAPSTONE</span> (2022, ~4.5 חודשים אל מסלול NRHO) ו<span class="k">Danuri</span> הקוריאנית (2022).',
+      p1:'במקום לבלום בכוח ליד הירח, החללית נשלחת רחוק החוצה — עד <span class="k">כ־1.5 מיליון ק״מ</span>, לאזור נקודת לגראנז׳ L1 של מערכת שמש-ארץ. שם כבידת השמש "מותחת" את המסלול ומנמיכה בעדינות את נקודת הקרבה, עד שהחללית נלכדת על-ידי הירח <span class="k">כמעט ללא הצתה</span> ("לכידה בליסטית").',
+      p2:'את הרעיון הוכיחה לראשונה <span class="k">היטן</span> היפנית (1991), במסלול שתכנן אדוארד בלברונו כדי להציל גשושית שנותרה כמעט בלי דלק. מאז טסו כך <span class="k">GRAIL</span> (נאס״א, 2011, כ־3.5 חודשים), <span class="k">CAPSTONE</span> (2022, כ־4.5 חודשים אל מסלול NRHO) ו<span class="k">Danuri</span> הקוריאנית (2022).',
       p3:'הרווח הגדול הוא בדלק: ביטול כמעט מוחלט של הצתת הבלימה היקרה ליד הירח. המחיר הוא זמן — חודשים ארוכים של טיסה — וניווט עדין מאוד באזור שבו הכבידה "רכה" ורגישה.' },
     ion:{ nm:'ספירלת מנוע יונים', bd:'איטי · חסכוני בדלק',
       mission:'SMART-1 (סוכנות החלל האירופית ESA, 2003–2004) — מנוע יונים',
@@ -614,8 +650,8 @@ he:{ dir:'rtl', lang:'he',
       cons:['האיטי ביותר','חשיפה ממושכת לקרינה'],
       exH:'דחף נמוך רציף — ספירלה החוצה',
       p1:'מנוע יונים מפיק דחף זעיר אך רציף ויעיל מאוד. במקום קפיצה אליפטית, החללית <span class="k">מתרחקת בספירלה</span> איטית, מקיפה את כדור הארץ עשרות פעמים בזמן שהמסלול מתרחב בהדרגה — עד ללכידה על-ידי הירח.',
-      p2:'<span class="k">איך זה עובד, ובמה זה שונה ממנוע בעירה?</span> מנוע רקטי רגיל שורף דלק, וההתפשטות של הגזים החמים דוחפת אותם החוצה במהירות בינונית. מנוע יונים לעומת זאת אינו שורף כלום: הוא <span class="k">מיֵינן</span> גז אציל (קסנון) — תולש אלקטרונים ומקבל יונים טעונים חיובית — ואז <span class="k">מאיץ אותם בשדה חשמלי חזק</span> ופולט אותם במהירות אדירה (כ-30 ק״מ לשנייה, פי כמה ממהירות הפליטה של מנוע כימי). פליטה מהירה יותר פירושה <span class="k">מתקף סגולי (Isp) גבוה</span> — כל גרם דלק מספק הרבה יותר תנע. המחיר: הכוח הרגעי זעיר, כמה מילי-ניוטון בלבד (כמשקל דף נייר על כף היד), ולכן צריך לדחוף ברציפות חודשים כדי לצבור שינוי מהירות גדול.',
-      p3:'גשושית <span class="k">SMART-1</span> (2003) של סוכנות החלל האירופית (ESA) הייתה ההדגמה האירופית: היא יצאה ממסלול GTO והתרחקה בספירלה אל הירח במשך כ-13.5 חודשים, עד ללכידה ב-15 בנובמבר 2004. היא צרכה רק כ-<span class="k">82 ק״ג קסנון</span> — שבריר ממה שמנוע כימי היה דורש (מתקף סגולי ~1640 שנ׳).',
+      p2:'<span class="k">איך זה עובד, ובמה זה שונה ממנוע בעירה?</span> מנוע רקטי רגיל שורף דלק, וההתפשטות של הגזים החמים דוחפת אותם החוצה במהירות בינונית. מנוע יונים לעומת זאת אינו שורף כלום: הוא <span class="k">מיֵינן</span> גז אציל (קסנון) — תולש אלקטרונים ומקבל יונים טעונים חיובית — ואז <span class="k">מאיץ אותם בשדה חשמלי חזק</span> ופולט אותם במהירות אדירה (בין 15 ל־40 ק״מ לשנייה, וב־SMART-1 כ־16 — פי כמה ממהירות הפליטה של מנוע כימי). פליטה מהירה יותר פירושה <span class="k">מתקף סגולי (Isp) גבוה</span> — כל גרם דלק מספק הרבה יותר תנע. המחיר: הכוח הרגעי זעיר, כמה מילי-ניוטון בלבד (כמשקל דף נייר על כף היד), ולכן צריך לדחוף ברציפות חודשים כדי לצבור שינוי מהירות גדול.',
+      p3:'גשושית <span class="k">SMART-1</span> (2003) של סוכנות החלל האירופית (ESA) הייתה ההדגמה האירופית: היא יצאה ממסלול GTO והתרחקה בספירלה אל הירח במשך כ-13.5 חודשים, עד ללכידה ב-15 בנובמבר 2004. היא צרכה רק כ-<span class="k">82 ק״ג קסנון</span> — שבריר ממה שמנוע כימי היה דורש (מתקף סגולי כ־1640 שנ׳).',
       p4:'זהו הקצה החסכוני של הסקאלה: הכי פחות דלק (במסה), אך גם הכי איטי. מתאים למטענים לא-דחופים שבהם כל קילוגרם דלק יקר, אך זמן אינו קריטי — וכך המסלול האיטי ביותר הוא גם הכלכלי ביותר.' },
   },
 },
@@ -681,7 +717,7 @@ en:{ dir:'ltr', lang:'en',
       cons:['Slowest of all','Long radiation exposure'],
       exH:'Continuous low thrust — spiralling outward',
       p1:'An ion engine produces a tiny but continuous and highly efficient thrust. Instead of an elliptical leap, the craft <span class="k">spirals slowly outward</span>, circling Earth dozens of times as its orbit gradually widens — until the Moon captures it.',
-      p2:'<span class="k">How does it work, and how is it different from a combustion engine?</span> An ordinary rocket burns fuel, and the expanding hot gas pushes itself out at moderate speed. An ion engine burns nothing: it <span class="k">ionizes</span> a noble gas (xenon) — stripping off electrons to make positively charged ions — and then <span class="k">accelerates them in a strong electric field</span>, expelling them at enormous speed (~30 km/s, several times a chemical engine’s exhaust). Faster exhaust means a <span class="k">high specific impulse (Isp)</span> — every gram of propellant delivers far more momentum. The catch: the instantaneous thrust is tiny, just a few millinewtons (the weight of a sheet of paper in your hand), so it must push continuously for months to build up a large change in velocity.',
+      p2:'<span class="k">How does it work, and how is it different from a combustion engine?</span> An ordinary rocket burns fuel, and the expanding hot gas pushes itself out at moderate speed. An ion engine burns nothing: it <span class="k">ionizes</span> a noble gas (xenon) — stripping off electrons to make positively charged ions — and then <span class="k">accelerates them in a strong electric field</span>, expelling them at enormous speed (15–40 km/s — about 16 km/s on SMART-1 — several times a chemical engine’s exhaust). Faster exhaust means a <span class="k">high specific impulse (Isp)</span> — every gram of propellant delivers far more momentum. The catch: the instantaneous thrust is tiny, just a few millinewtons (the weight of a sheet of paper in your hand), so it must push continuously for months to build up a large change in velocity.',
       p3:'ESA’s <span class="k">SMART-1</span> (2003) was the European demonstration: it left a GTO orbit and spiralled to the Moon over ~13.5 months, captured on 15 Nov 2004. It used only about <span class="k">82 kg of xenon</span> — a fraction of what a chemical engine would need (specific impulse ~1640 s).',
       p4:'This is the thrifty end of the scale: the least propellant (by mass), but also the slowest. It suits non-urgent payloads where every kilogram of fuel is precious but time is not — so the slowest trajectory is also the most economical.' },
   },
