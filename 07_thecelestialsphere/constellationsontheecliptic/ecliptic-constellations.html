@@ -122,7 +122,7 @@
       </div>
       <div class="ctrl">
         <label id="epochLbl">שנת הצפייה (נקיפה): <span class="val" id="epochVal"></span></label>
-        <input type="range" id="epochSlider" min="-600" max="6000" step="10" value="2026" oninput="onEpoch(this.value)">
+        <input type="range" id="epochSlider" min="-600" max="6000" step="1" value="2000" oninput="onEpoch(this.value)">
         <div class="presets" id="epochPresets"></div>
       </div>
     </div>
@@ -206,7 +206,7 @@ const ALIGN_YEAR = Math.round(2000 - CONSTS[0].lon / PREC_RATE);  // sign Aries 
 const T = {
   he: { dir:'rtl', lang:'he',
     title:'קבוצות הכוכבים על המלקה — 13 קבוצות, 12 מזלות',
-    sub:'השמש נעה במשך השנה לאורך המלקה דרך 13 קבוצות כוכבים — לא דרך 12 "מזלות" שווים. גררו את השמש בגלגל, סרקו את השנה, והזיזו את שנת הצפייה כדי לראות את הנקיפה מזיזה הכול.',
+    sub:'השמש נעה במשך השנה לאורך המלקה דרך 13 קבוצות כוכבים — לא דרך 12 "מזלות" שווים. גררו את השמש בגלגל, סרקו את השנה, והזיזו את שנת הצפייה כדי לראות כיצד הנקיפה מזיזה הכול.',
     themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'🌐 English',
     dateLbl:'תאריך: ', play:'▶ הפעל', pause:'⏸ השהה', today:'📅 היום',
     speedLbl:'מהירות: ', speedFmt:v=>v.toFixed(0)+' ימים לשנייה',
@@ -216,8 +216,8 @@ const T = {
     roRealS:(nm,d0,d1,nd)=>`בפועל: <b>${nm}</b> · ${d0}–${d1} (<b>${nd} ימים</b>)`,
     roRealOphS:(nm,d0,d1,nd)=>`בפועל: <span class="oph">${nm}</span> · ${d0}–${d1} (<b>${nd} ימים</b>)`,
     verdictOphS:'☝️ השמש בנושא הנחש — הקבוצה ה־13, שאין לה מזל!',
-    epochFmt:y=> y<0 ? Math.abs(y)+' לפנה״ס' : y.toString(),
-    epochPresets:[ {y:-130, lbl:'קיבוע המזלות (~130 לפנה״ס)'}, {y:2026, lbl:'היום'}, {y:4500, lbl:'שנת 4500'} ],
+    epochFmt:y=> y<=0 ? (1-y)+' לפנה״ס' : y.toString(),   // astronomical year: 0 = 1 BCE, −129 = 130 BCE
+    epochPresets:[ {y:-129, lbl:'קיבוע המזלות (~130 לפנה״ס)'}, {y:'now', lbl:'היום'}, {y:4500, lbl:'שנת 4500'} ],
     wheelCap:'<b>גלגל המלקה</b> (מבט מכדור הארץ): הטבעת החיצונית — 13 קבוצות הכוכבים האמיתיות בגבולות ה־IAU (לא שוות ברוחבן!); הטבעת הפנימית — 12 המזלות האסטרולוגיים, 30° שווים כל אחד, צמודים לנקודת האביב ♈. גררו את השמש.',
     stripCap:'<b>השנה כרצועה</b>: למעלה — הקבוצה שהשמש נמצאת בה בפועל; למטה — ה"מזל" לפי התאריך. גררו כדי לסרוק. שימו לב לנושא הנחש (ללא מזל!) ולעקרב הזעיר.',
     tblH:'טבלת האמת: מתי השמש באמת בכל קבוצה',
@@ -241,12 +241,12 @@ const T = {
     monthsFull:['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'],
     dateFmt:(d,m)=>`${d} ${['בינואר','בפברואר','במרץ','באפריל','במאי','ביוני','ביולי','באוגוסט','בספטמבר','באוקטובר','בנובמבר','בדצמבר'][m]}`,
     dateShort:(d,m)=>`${d}.${m+1}`,
-    solsticeLbls:['21.3','21.6','23.9','21.12'],
+    solsticeFmt:(d,m)=>`${d}.${m}`,
     exH:'מה קורה כאן?',
     exH1:'13 קבוצות, לא 12',
     exP1:'המלקה — המסלול השנתי הנראה של השמש על רקע הכוכבים — חוצה את גבולותיהן הרשמיים של <span class="k">13 קבוצות כוכבים</span> (גבולות ה־IAU, 1930). הקבוצות אינן שוות בגודלן: השמש שוהה בבתולה כ־45 ימים, אך בעקרב רק כשבוע. "גלגל המזלות" הבבלי, לעומת זאת, הוא כלי חשבוני: 12 גזרות שוות של 30° בדיוק — נוח לחישוב, רחוק מהשמיים האמיתיים.',
     exH2:'נושא הנחש — הקבוצה שנשכחה',
-    exP2:'בסוף נובמבר ותחילת דצמבר השמש עוברת בקבוצת <span class="k2">נושא הנחש</span> (Ophiuchus) במשך כ־19 ימים — יותר מפי שניים מזמנה בעקרב. מי שנולד בתאריכים אלה — "מזלו" האסטרולוגי קשת או עקרב, אבל השמש בכלל הייתה בקבוצה שלישית, שאינה מופיעה בשום הורוסקופ.',
+    exP2:'בסוף נובמבר ותחילת דצמבר השמש עוברת בקבוצת <span class="k2">נושא הנחש</span> (Ophiuchus) במשך כ־19 ימים — יותר מפי שניים מזמנה בעקרב. מי שנולד בתאריכים אלה — "מזלו" האסטרולוגי הוא קשת, אבל השמש בכלל הייתה בקבוצה אחרת, שאינה מופיעה בשום הורוסקופ.',
     exH3:'הנקיפה — והכול זז',
     exP3:'ציר הסיבוב של כדור הארץ מתנודד לאט כמו סביבון — תנועה הנקראת <span class="k">נקיפה (פרצסיה)</span>, במחזור של כ־25,800 שנה. בגללה נקודת האביב ♈ — נקודת האפס של גלגל המזלות — נודדת לאחור ביחס לכוכבים כמעלה אחת בכל 72 שנה. תאריכי המזלות נקבעו לפני יותר מ־2,000 שנה, כשהם עוד תאמו את הקבוצות; מאז הצטבר פער של כ־30° — <span class="k2">מזל שלם</span>. גררו את מחוון "שנת הצפייה" אחורה אל ~130 לפנה״ס וראו את שתי הטבעות מתיישרות.',
     exH4:'על המודל',
@@ -266,8 +266,8 @@ const T = {
     roRealS:(nm,d0,d1,nd)=>`Really: <b>${nm}</b> · ${d0}–${d1} (<b>${nd} days</b>)`,
     roRealOphS:(nm,d0,d1,nd)=>`Really: <span class="oph">${nm}</span> · ${d0}–${d1} (<b>${nd} days</b>)`,
     verdictOphS:'☝️ The Sun is in Ophiuchus — the 13th constellation, with no sign!',
-    epochFmt:y=> y<0 ? Math.abs(y)+' BCE' : y.toString(),
-    epochPresets:[ {y:-130, lbl:'Signs fixed (~130 BCE)'}, {y:2026, lbl:'Today'}, {y:4500, lbl:'Year 4500'} ],
+    epochFmt:y=> y<=0 ? (1-y)+' BCE' : y.toString(),
+    epochPresets:[ {y:-129, lbl:'Signs fixed (~130 BCE)'}, {y:'now', lbl:'Today'}, {y:4500, lbl:'Year 4500'} ],
     wheelCap:'<b>The ecliptic wheel</b> (view from Earth): outer ring — the 13 real IAU constellations (unequal widths!); inner ring — the 12 astrological signs, exactly 30° each, anchored to the vernal equinox ♈. Drag the Sun.',
     stripCap:'<b>The year as a strip</b>: top — the constellation the Sun is really in; bottom — the "sign" by date. Drag to scrub. Note Ophiuchus (no sign!) and tiny Scorpius.',
     tblH:'The truth table: when the Sun is really in each constellation',
@@ -291,13 +291,13 @@ const T = {
     monthsFull:['January','February','March','April','May','June','July','August','September','October','November','December'],
     dateFmt:(d,m)=>`${['January','February','March','April','May','June','July','August','September','October','November','December'][m]} ${d}`,
     dateShort:(d,m)=>`${m+1}/${d}`,
-    solsticeLbls:['Mar 21','Jun 21','Sep 23','Dec 21'],
-    solsticeLblsS:['3/21','6/21','9/23','12/21'],            // narrow wheel: "Sep 23" is wider than the side margin
+    solsticeFmt:(d,m)=>`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${d}`,
+    solsticeFmtS:(d,m)=>`${m}/${d}`,                          // narrow wheel: "Sep 23" is wider than the side margin
     exH:'What is going on here?',
     exH1:'13 constellations, not 12',
     exP1:'The ecliptic — the Sun\'s apparent yearly path against the stars — crosses the official boundaries of <span class="k">13 constellations</span> (IAU, 1930). They are far from equal: the Sun spends ~45 days in Virgo but only about a week in Scorpius. The Babylonian "zodiac wheel", by contrast, is a bookkeeping device: 12 equal 30° slices — convenient for arithmetic, far from the real sky.',
     exH2:'Ophiuchus — the forgotten constellation',
-    exP2:'In late November and early December the Sun passes through <span class="k2">Ophiuchus</span>, the Serpent Bearer, for about 19 days — more than twice its time in Scorpius. People born then are told their "sign" is Sagittarius or Scorpius, while the Sun was actually in a third constellation that appears in no horoscope.',
+    exP2:'In late November and early December the Sun passes through <span class="k2">Ophiuchus</span>, the Serpent Bearer, for about 19 days — more than twice its time in Scorpius. People born then are told their "sign" is Sagittarius, while the Sun was actually in another constellation that appears in no horoscope.',
     exH3:'Precession — and everything drifts',
     exP3:'Earth\'s spin axis slowly wobbles like a spinning top — a motion called <span class="k">precession</span>, with a ~25,800-year cycle. It makes the vernal equinox ♈ — the zero point of the zodiac — creep backward against the stars by about 1° every 72 years. The sign dates were fixed over 2,000 years ago, when they still matched the constellations; since then a gap of about 30° — <span class="k2">a whole sign</span> — has accumulated. Drag the "observation year" slider back to ~130 BCE and watch the two rings line up.',
     exH4:'About the model',
@@ -370,6 +370,7 @@ function computeSegs(bounds){                             // bounds: [{i, lon}]
   return segs;
 }
 let epochYear = YEAR;
+document.getElementById('epochSlider').value = YEAR;      // start the precession slider at this year (step 1, so it lands exactly)
 const precShift = () => (epochYear - 2000) * PREC_RATE;   // deg added to J2000 boundary longitudes
 let iauSegs = [], signSegs = [];
 function recompute(){
@@ -547,7 +548,9 @@ function drawWheel(){
     ctx.beginPath(); ctx.moveTo(px(R+2,l), py(R+2,l)); ctx.lineTo(px(R+10,l), py(R+10,l)); ctx.stroke();
     ctx.font = '15px sans-serif'; ctx.fillStyle = noteC;
     /* kept inside the canvas — "Sep 23" / "Mar 21" ran off the sides on a phone */
-    const sl = (narrow && t.solsticeLblsS || t.solsticeLbls)[q];
+    // the date the model's Sun reaches λ = 0/90/180/270 this year (Israel time) — 20 March, not 21
+    const sd = new Date(Date.UTC(YEAR,0,1) + (dayFromLambda(l) + 2/24) * 86400000);
+    const sl = (narrow && t.solsticeFmtS || t.solsticeFmt)(sd.getUTCDate(), sd.getUTCMonth()+1);
     const hw = ctx.measureText(sl).width / 2 + 3;
     ctx.fillText(sl, Math.min(lw - hw, Math.max(hw, px(R+26,l))), py(R+26,l) + (q===0 ? 11 : 0));
   }
@@ -797,8 +800,9 @@ function buildEpochPresets(){
   box.innerHTML = '';
   t.epochPresets.forEach((p, k) => {
     const b = document.createElement('button');
-    b.textContent = isCompact() ? t.epochPresetsS[k] : p.lbl; b.dataset.y = p.y;
-    b.onclick = () => { byId('epochSlider').value = p.y; onEpoch(p.y); };
+    const y = p.y === 'now' ? YEAR : p.y;                   // "today" follows the clock, not a literal year
+    b.textContent = isCompact() ? t.epochPresetsS[k] : p.lbl; b.dataset.y = y;
+    b.onclick = () => { byId('epochSlider').value = y; onEpoch(y); };
     box.appendChild(b);
   });
   markEpochPreset();
