@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* shown inside meteors/index.html (src="…?embed=1"): the hub's own theme/language buttons and footer are in charge */
+  if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>ספורדיים מול מטר מטאורים</title>
   <style>
     :root {
@@ -87,6 +89,8 @@
       html.compact .explain-card p { font-size:1.05rem; line-height:1.4; }
       html.compact .exp-title { margin:0 0 4px; }
     }
+    /* embedded in meteors/index.html: one pair of buttons and one footer, the hub's */
+    html.embedded header .controls, html.embedded footer { display:none; }
   </style>
   <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -117,6 +121,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
+if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=7"></script>
 <script>
 const T = {
@@ -129,7 +135,7 @@ const T = {
     sporadic_left: 'ספורדיים',
     sporadic_right: 'מטר מטאורים',
     expl_title: 'מה ההבדל?',
-    expl_body: 'מטאורים ספורדיים מגיעים מכיוונים אקראיים ואינם קשורים למקור משותף. מטאורי מטר (shower) זורחים מנקודה אחת בשמיים — הרדיאנט — משום שכולם מקורם באותו גוף-אם מהחלל החיצון. בצד שמאל ספורדיים, בצד ימין מטר.',
+    expl_body: 'מטאורים ספורדיים מגיעים מכיוונים אקראיים ואינם קשורים למקור משותף. מטאורי מטר (shower) נראים כאילו הם יוצאים מנקודה אחת בשמיים — הרדיאנט — משום שכולם מקורם באותו גוף-אם מהחלל החיצון. בצד שמאל — מטאורים ספורדיים, בצד ימין — מטר.',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
   },
   en: {
@@ -151,7 +157,7 @@ let dark = true;
 
 function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
 function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
-function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_dark : T[lang].theme_light; }
 
 window.addEventListener('message', e => {
   if (e.source !== window.parent || window.parent === window) return;   // only the tab container (index.html) may restyle us
