@@ -125,13 +125,13 @@ html.compact #side-lbl{display:none;}
     <div id="info-row">
         <div class="info-card">
             <div class="card-title"><span class="dot-sun"></span><span id="sun-card-title">השמש</span></div>
-            <div class="info-row"><span id="lbl-sun-lon">אורך אקליפטי</span><span class="info-val" id="sun-lon">0.0°</span></div>
+            <div class="info-row"><span id="lbl-sun-lon">אורך במלקה</span><span class="info-val" id="sun-lon">0.0°</span></div>
             <div class="info-row"><span id="lbl-sun-con">מזל</span><span class="info-val" id="sun-con">—</span></div>
             <div class="info-row"><span id="lbl-sun-rate">מהירות</span><span class="info-val" id="sun-rate">~1°/יום</span></div>
         </div>
         <div class="info-card">
             <div class="card-title"><span class="dot-moon"></span><span id="moon-card-title">הירח</span></div>
-            <div class="info-row"><span id="lbl-moon-lon">אורך אקליפטי</span><span class="info-val" id="moon-lon">0.0°</span></div>
+            <div class="info-row"><span id="lbl-moon-lon">אורך במלקה</span><span class="info-val" id="moon-lon">0.0°</span></div>
             <div class="info-row"><span id="lbl-moon-con">מזל</span><span class="info-val" id="moon-con">—</span></div>
             <div class="info-row"><span id="lbl-moon-phase">מופע</span><span class="info-val" id="moon-phase">—</span></div>
         </div>
@@ -155,8 +155,8 @@ html.compact #side-lbl{display:none;}
     </div>
 
     <div id="controls" data-c="dock">
-        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
-        <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
+        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+        <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap">
             <span id="spd-lbl">מהירות:</span>
             <input type="range" id="speedSlider" min="1" max="10" value="3" oninput="onSpeed()">
@@ -169,7 +169,7 @@ html.compact #side-lbl{display:none;}
     </div>
 
     <div id="expl">
-        <h2 id="ex-ttl">הירח כשמש בזעיר אנפין</h2>
+        <h2 id="ex-ttl">הירח עושה בחודש מה שהשמש עושה בשנה</h2>
         <p id="ex-p1">השמש נעה לאורך גלגל המזלות — מזל לחודש — ומשלימה סיבוב מלא בכ-<strong>365 ימים</strong>. הירח עושה בדיוק את אותו הדבר, רק פי 13 מהר יותר: הוא מסתובב סביב גלגל המזלות כולו בכ-<strong>27.3 ימים</strong> (חודש סידרי).</p>
         <ul>
             <li id="ex-li1"><strong>אותה הדרך:</strong> גם הירח וגם השמש נעים לאורך <em>אותו</em> המסלול — המלקה (האקליפטיקה) — מסלול השמש המוקרן על כיפת השמיים. 12 קבוצות הכוכבים של גלגל המזלות סמוכות למלקה.</li>
@@ -251,14 +251,14 @@ he:{
     sub:'הירח עובר את כל מזלות גלגל המזלות בחודש אחד — בדיוק כפי שהשמש עושה בשנה שלמה',
     thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
     sun_title:'השמש', moon_title:'הירח',
-    lbl_lon:'אורך אקליפטי', lbl_con:'מזל', lbl_rate:'מהירות', lbl_phase:'מופע',
+    lbl_lon:'אורך במלקה', lbl_con:'מזל', lbl_rate:'מהירות', lbl_phase:'מופע',
     sun_rate:'~1°/יום', moon_rate:'~13°/יום',
     cmp_title:'השוואת מהירויות — מאז תחילת הסימולציה',
     cmp_sun:'שמש', cmp_moon:'ירח',
     cmp_laps:(n) => `${n.toFixed(1)} מסלולים`,
     cmp_note:'הסרגל של הירח מוקטן פי 13 ביחס לסרגל השמש — כדי ששניהם יחד ייראו על המסך',
-    play:'▶ הפעל', pause:'⏸ עצור', reset:'↺ אתחול', spd:'מהירות:', day_lbl:'יום:',
-    ex_ttl:'הירח כשמש בזעיר אנפין',
+    play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס', spd:'מהירות:', day_lbl:'יום:',
+    ex_ttl:'הירח עושה בחודש מה שהשמש עושה בשנה',
     ex_p1:'השמש נעה לאורך גלגל המזלות — מזל לחודש — ומשלימה סיבוב מלא בכ-<strong>365 ימים</strong>. הירח עושה בדיוק את אותו הדבר, רק פי 13 מהר יותר: הוא מסתובב סביב גלגל המזלות כולו בכ-<strong>27.3 ימים</strong> (חודש סידרי).',
     ex_li1:'<strong>אותה הדרך:</strong> גם הירח וגם השמש נעים לאורך <em>אותו</em> המסלול — המלקה (האקליפטיקה) — מסלול השמש המוקרן על כיפת השמיים. 12 קבוצות הכוכבים של גלגל המזלות סמוכות למלקה.',
     ex_li2:'<strong>מהירות שונה לגמרי:</strong> השמש עוברת מזל אחד (30°) בכ-30 ימים. הירח עובר את אותן 30° בכ-2.3 ימים בלבד. עקבות התנועה בגרף ממחישים זאת: עקבת הירח כמעט מקיפה את כל הגלגל בזמן שעקבת השמש כמעט אינה זזה.',
