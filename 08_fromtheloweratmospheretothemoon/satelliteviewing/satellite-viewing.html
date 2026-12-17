@@ -251,7 +251,7 @@ he:{ dir:'rtl', lang:'he',
   ex1:'<b>מתי:</b> שעה–שעתיים אחרי השקיעה או לפני הזריחה. אין צורך בציוד — רק שמיים פתוחים. תחנת החלל בהירה יותר מכל כוכב, ורואים אותה גם מהעיר.',
   ex2:'<b>איפה ומתי בדיוק:</b> אתר <a href="https://www.heavens-above.com/" target="_blank">Heavens-Above</a> (המקור לנתוני המעבר שבעמוד זה) נותן תחזית מעברים מדויקת לכל מקום: שעה, כיוון, גובה ובהירות. הגדירו את המיקום שלכם וחפשו מעברים בבהירות ‎−3 ומטה בגובה רב.',
   ex3:'<b>הרגע היפה ביותר</b> הוא דווקא ההיעלמות: התחנה מחווירה, מאדימה — היא רואה עכשיו את השקיעה בפעם השנייה באותו ערב! — ונמוגה אל צל כדור הארץ. מי שמבין את הגאומטריה של ① יודע בדיוק למה זה קורה באמצע השמיים.',
-  ex4:'<b>והקשר לשאר הספר:</b> ההבדל בין לוויין למטאור — ראו <a href="../meteors/terminology.html">מטאורואיד, מטאור ומטאוריט</a>; הגאומטריה של צל כדור הארץ משרתת גם את <a href="../../06_atmosphere/clouds/clouds.html">העננים הזוהרים</a> ואת <a href="../../10_thesun/twilight/twilight.html">הדמדומים</a>.',
+  ex4:'<b>והקשר לשאר הספר:</b> ההבדל בין לוויין למטאור — ראו <a href="../meteors/terminology.html">מטאורואיד, מטאור ומטאוריט</a>; הגאומטריה של צל כדור הארץ משרתת גם את <a href="../../06_atmosphere/clouds/clouds.html">ענני הזוהר הלילי</a> ואת <a href="../../10_thesun/twilight/twilight.html">הדמדומים</a>.',
   attr:'הבט נא השמיימה — גדי איידלהייט', foot:'github.com/astroganti/lookTowardHeaven',
 },
 en:{ dir:'ltr', lang:'en',
@@ -559,18 +559,31 @@ function drawPass(){
   /* markers: pass start + shadow entry */
   const st0=passState(T0+10,sun);
   const [sx0,sy0]=domeXY(st0.alt,st0.az,cx,cy,R);
-  c.fillStyle='rgba(180,210,250,0.75)';
   c.font='600 '+Math.max(15,15*k)+'px sans-serif'; c.textAlign='center';
-  c.fillText(t.startLbl, sx0, sy0+20*k);
+  /* late in the evening the shadow-entry × sits right next to the start marker: the start
+     label then moves above its point, and the entry label takes the first spot (above,
+     below, right, left of the ×) that clears it */
+  const fs=Math.max(15,15*k), sw=c.measureText(t.startLbl).width;
+  const stS=tSh!==null?passState(tSh,sun):null;
+  const xy=stS&&stS.alt>2?domeXY(stS.alt,stS.az,cx,cy,R):null;
+  const boxAt=(x,y,w)=>[x-w/2-4*k, y-fs, x+w/2+4*k, y+4*k];
+  const meets=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  let sLy=sy0+20*k;
+  if(xy&&meets(boxAt(sx0,sLy,sw),[xy[0]-9*k,xy[1]-9*k,xy[0]+9*k,xy[1]+9*k])) sLy=sy0-12*k;
+  const sBox=boxAt(sx0,sLy,sw);
+  c.fillStyle='rgba(180,210,250,0.75)';
+  c.fillText(t.startLbl, sx0, sLy);
   if(tSh!==null){
-    const stS=passState(tSh,sun);
-    if(stS.alt>2){
-      const [xS,yS]=domeXY(stS.alt,stS.az,cx,cy,R);
+    if(xy){
+      const [xS,yS]=xy;
       c.strokeStyle='rgba(255,150,110,0.9)'; c.lineWidth=1.8*k;
       c.beginPath(); c.moveTo(xS-7*k,yS-7*k); c.lineTo(xS+7*k,yS+7*k);
       c.moveTo(xS-7*k,yS+7*k); c.lineTo(xS+7*k,yS-7*k); c.stroke();
       c.fillStyle='rgba(255,180,140,0.95)';
-      c.fillText(t.entryLbl+' · '+Math.round(stS.alt)+'°', xS, yS-14*k);
+      const eTxt=t.entryLbl+' · '+Math.round(stS.alt)+'°', ew=c.measureText(eTxt).width;
+      const spots=[[xS,yS-14*k],[xS,yS+16*k+fs],[xS+ew/2+12*k,yS+fs*0.35],[xS-ew/2-12*k,yS+fs*0.35]];
+      const [ex,ey]=spots.find(([x,y])=>!meets(boxAt(x,y,ew),sBox))||spots[0];
+      c.fillText(eTxt, ex, ey);
     }
   }
   /* the ISS itself */
