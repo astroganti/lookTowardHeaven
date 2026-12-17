@@ -19,8 +19,9 @@
             --border-color: #e0e0e0;
             --accent: #0066cc;
             --accent-hover: #0052a3;
-            --success: #27ae60;
-            --error: #e74c3c;
+            --success: #1e7e46;   /* fills under white text: 5.1:1 */
+            --error: #c0392b;     /* 5.4:1 */
+            --on-accent: #ffffff; /* text on an --accent fill */
             --warning: #f39c12;
         }
 
@@ -32,6 +33,7 @@
             --border-color: #404040;
             --accent: #4da6ff;
             --accent-hover: #66b3ff;
+            --on-accent: #0b1220; /* the dark-mode accent is light: dark ink, 7.3:1 */
         }
 
         body {
@@ -90,13 +92,13 @@
 
         .btn:hover {
             background-color: var(--accent);
-            color: white;
+            color: var(--on-accent);
             border-color: var(--accent);
         }
 
         .btn.active {
             background-color: var(--accent);
-            color: white;
+            color: var(--on-accent);
             border-color: var(--accent);
         }
 
@@ -179,7 +181,7 @@
         .option-btn.selected {
             border-color: var(--accent);
             background-color: var(--accent);
-            color: white;
+            color: var(--on-accent);
         }
 
         .option-btn.correct {
@@ -289,7 +291,7 @@
         .filter-btn.active {
             border-color: var(--accent);
             background-color: var(--accent);
-            color: white;
+            color: var(--on-accent);
         }
 
         .start-screen, .end-screen {
@@ -315,7 +317,7 @@
             padding: 1rem 2rem;
             font-size: 1.3rem;
             background-color: var(--accent);
-            color: white;
+            color: var(--on-accent);
             border: none;
             border-radius: 6px;
             cursor: pointer;
@@ -380,14 +382,14 @@
         <div class="header">
             <h1 class="title" data-en="Constellation Quiz" data-he="חידון קבוצות כוכבים">Constellation Quiz</h1>
             <div class="controls">
-                <button class="btn" id="langToggle" data-c="sys" data-en="עברית" data-he="English">עברית</button>
-                <button class="btn" id="themeToggle" data-c="sys" data-en="☀️ Light mode" data-he="☀️ תצוגת הדפסה">☀️ Light mode</button>
+                <button class="btn" id="langToggle" data-c="sys" data-en="🌐 עברית" data-he="🌐 English">🌐 English</button>
+                <button class="btn" id="themeToggle" data-c="sys" data-en="🌙 Dark mode" data-he="🌙 תצוגת מסך">🌙 תצוגת מסך</button>
             </div>
         </div>
 
         <!-- Filters -->
         <div class="filters" data-c="more">
-            <h3 data-en="Select Constellations" data-he="בחר קבוצות כוכבים">Select Constellations</h3>
+            <h3 data-en="Select Constellations" data-he="בחרו קבוצות כוכבים">Select Constellations</h3>
             <div class="filter-options">
                 <button class="filter-btn active" data-filter="all" data-en="All (89)" data-he="הכל (89)">All (89)</button>
                 <button class="filter-btn" data-filter="northern" data-en="Northern" data-he="צפוניות">Northern</button>
@@ -408,8 +410,8 @@
                 <!-- Start Screen -->
                 <div id="startScreen" class="start-screen">
                     <h2 data-en="Ready to Test Your Knowledge?" data-he="מוכנים לבחון את הידע שלכם?">Ready to Test Your Knowledge?</h2>
-                    <p data-en="Identify the constellations from their star patterns. Good luck!" data-he="זהה את קבוצות הכוכבים מהדפוסים שלהם. בהצלחה!">Identify the constellations from their star patterns. Good luck!</p>
-                    <button class="start-btn" id="startBtn" data-en="Start Quiz" data-he="התחל חידון">Start Quiz</button>
+                    <p data-en="Identify the constellations from their star patterns. Good luck!" data-he="זהו את קבוצות הכוכבים לפי תבנית הכוכבים שלהן. בהצלחה!">Identify the constellations from their star patterns. Good luck!</p>
+                    <button class="start-btn" id="startBtn" data-en="Start Quiz" data-he="התחילו חידון">Start Quiz</button>
                 </div>
 
                 <!-- Quiz Content (hidden initially) -->
@@ -427,8 +429,8 @@
                 <div id="endScreen" class="end-screen hidden">
                     <h2 data-en="Quiz Complete!" data-he="החידון הושלם!">Quiz Complete!</h2>
                     <div class="score-display" id="finalScore">0 / 0</div>
-                    <p data-en="Great job! Try again to improve your score." data-he="עבודה מצוינת! נסה שוב כדי לשפר את הציון שלך.">Great job! Try again to improve your score.</p>
-                    <button class="restart-btn" id="restartBtn" data-en="Restart Quiz" data-he="התחל מחדש">Restart Quiz</button>
+                    <p data-en="Great job! Try again to improve your score." data-he="עבודה מצוינת! נסו שוב כדי לשפר את הציון.">Great job! Try again to improve your score.</p>
+                    <button class="restart-btn" id="restartBtn" data-en="Restart Quiz" data-he="התחילו מחדש">Restart Quiz</button>
                 </div>
             </div>
 
@@ -463,10 +465,10 @@
         <p data-en="Part of 'Look Toward Heaven' — A Comprehensive Guide to Observational Astronomy" data-he="חלק מ'הבט נא השמיימה' — מדריך מקיף לאסטרונומיה תצפיתית">
             Part of 'Look Toward Heaven' — A Comprehensive Guide to Observational Astronomy
         </p>
-        <p data-en="Constellation images derived from Stellarium project" data-he="תמונות קבוצות הכוכבים מפרויקט Stellarium">
-            Constellation images derived from Stellarium project |
+        <p>
+            <span data-en="Constellation images derived from Stellarium project" data-he="תמונות קבוצות הכוכבים מפרויקט Stellarium">Constellation images derived from Stellarium project</span> |
             <a href="https://github.com/dcf21/star-charter" target="_blank">Star Charter</a> |
-            <a href="https://github.com/astroganti/lookTowardHeaven" target="_blank">GitHub Repository</a>
+            <a href="https://github.com/astroganti/lookTowardHeaven" target="_blank" data-en="GitHub Repository" data-he="מאגר הקוד ב־GitHub">GitHub Repository</a>
         </p>
     </div>
 
@@ -476,9 +478,14 @@
         // Hebrew names must stay in sync with ../constellations-heb.csv (the project's
         // single source of truth) — verified consistent as of 2026-07; re-check this
         // array against the CSV whenever either is edited.
+        // "israel" / "australia": at least half of the constellation's area (IAU boundaries)
+        // culminates 10° or more above the horizon from 31.8°N / 33°S. Recomputed 2026-12
+        // with astropy's get_constellation on a 0.5° grid (commit cf2a3ca had set every
+        // australia flag to true; Antlia, Caelum, Microscopium, CrA, Centaurus, Grus, Vela
+        // and Camelopardalis had been marked invisible from Israel).
         const constellationData = [
     {"name": "Andromeda", "hebrew": "אנדרומדה", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Antlia", "hebrew": "משאבת המים", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Antlia", "hebrew": "משאבת המים", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Apus", "hebrew": "ציפור גן עדן", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Aquarius", "hebrew": "דלי", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Aquila", "hebrew": "נשר", "hemisphere": "equatorial", "israel": true, "australia": true},
@@ -486,23 +493,23 @@
     {"name": "Aries", "hebrew": "טלה", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Auriga", "hebrew": "עגלון", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Bootes", "hebrew": "רועה דובים", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Caelum", "hebrew": "מפסלת", "hemisphere": "southern", "israel": false, "australia": true},
-    {"name": "Camelopardalis", "hebrew": "ג'ירף", "hemisphere": "northern", "israel": false, "australia": true},
+    {"name": "Caelum", "hebrew": "מפסלת", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Camelopardalis", "hebrew": "ג'ירף", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Cancer", "hebrew": "סרטן", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Canes_Venatici", "hebrew": "כלבי ציד", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Canis_Major", "hebrew": "כלב גדול", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Canis_Minor", "hebrew": "כלב קטן", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Capricornus", "hebrew": "גדי", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Carina", "hebrew": "שדרית הספינה", "hemisphere": "southern", "israel": false, "australia": true},
-    {"name": "Cassiopeia", "hebrew": "קאסיופיאה", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Centaurus", "hebrew": "סנטאור", "hemisphere": "southern", "israel": false, "australia": true},
-    {"name": "Cepheus", "hebrew": "קפיאוס", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Cassiopeia", "hebrew": "קאסיופיאה", "hemisphere": "northern", "israel": true, "australia": false},
+    {"name": "Centaurus", "hebrew": "סנטאור", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Cepheus", "hebrew": "קפיאוס", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Cetus", "hebrew": "לוויתן", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Chamaeleon", "hebrew": "זיקית", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Circinus", "hebrew": "מחוגה", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Columba", "hebrew": "יונה", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Coma_Berenices", "hebrew": "שערות ברניקה", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Corona_Australis", "hebrew": "כתר דרומי", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Corona_Australis", "hebrew": "כתר דרומי", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Corona_Borealis", "hebrew": "כתר צפוני", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Corvus", "hebrew": "עורב", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Crater", "hebrew": "גביע", "hemisphere": "southern", "israel": true, "australia": true},
@@ -510,12 +517,12 @@
     {"name": "Cygnus", "hebrew": "ברבור", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Delphinus", "hebrew": "דולפין", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Dorado", "hebrew": "דג זהב", "hemisphere": "southern", "israel": false, "australia": true},
-    {"name": "Draco", "hebrew": "דרקון", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Draco", "hebrew": "דרקון", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Equuleus", "hebrew": "סוסון", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Eridanus", "hebrew": "ארידאנוס", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Fornax", "hebrew": "תנור", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Gemini", "hebrew": "תאומים", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Grus", "hebrew": "עגור", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Grus", "hebrew": "עגור", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Hercules", "hebrew": "הרקולס", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Horologium", "hebrew": "שעון מטוטלת", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Hydra", "hebrew": "נחש מים", "hemisphere": "southern", "israel": true, "australia": true},
@@ -530,7 +537,7 @@
     {"name": "Lynx", "hebrew": "חתול יער", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Lyra", "hebrew": "נבל", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Mensa", "hebrew": "הר השולחן", "hemisphere": "southern", "israel": false, "australia": true},
-    {"name": "Microscopium", "hebrew": "מיקרוסקופ", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Microscopium", "hebrew": "מיקרוסקופ", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Monoceros", "hebrew": "חד קרן", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Musca", "hebrew": "זבוב", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Norma", "hebrew": "סרגל", "hemisphere": "southern", "israel": false, "australia": true},
@@ -560,9 +567,9 @@
     {"name": "Triangulum", "hebrew": "משולש", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Triangulum_Australe", "hebrew": "המשולש הדרומי", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Tucana", "hebrew": "טוקאן", "hemisphere": "southern", "israel": false, "australia": true},
-    {"name": "Ursa_Major", "hebrew": "הדובה הגדולה", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Ursa_Minor", "hebrew": "הדובה הקטנה", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Vela", "hebrew": "מפרשית", "hemisphere": "southern", "israel": false, "australia": true},
+    {"name": "Ursa_Major", "hebrew": "הדובה הגדולה", "hemisphere": "northern", "israel": true, "australia": false},
+    {"name": "Ursa_Minor", "hebrew": "הדובה הקטנה", "hemisphere": "northern", "israel": true, "australia": false},
+    {"name": "Vela", "hebrew": "מפרשית", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Virgo", "hebrew": "בתולה", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Volans", "hebrew": "דג מעופף", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Vulpecula", "hebrew": "שועלון", "hemisphere": "northern", "israel": true, "australia": true}
@@ -614,8 +621,10 @@
             const filter = state.currentFilter;
             state.availableConstellations = state.constellations.filter(c => {
                 if (filter === 'all') return true;
-                if (filter === 'northern') return c.hemisphere === 'northern';
-                if (filter === 'southern') return c.hemisphere === 'southern';
+                // the equatorial constellations (Orion, Aquila, Ophiuchus…) straddle the
+                // equator, so they belong to both the northern and the southern deck
+                if (filter === 'northern') return c.hemisphere === 'northern' || c.hemisphere === 'equatorial';
+                if (filter === 'southern') return c.hemisphere === 'southern' || c.hemisphere === 'equatorial';
                 if (filter === 'israel') return c.israel === true;
                 if (filter === 'australia') return c.australia === true;
                 return true;
@@ -693,8 +702,9 @@
             // them), and set textContent for the *current* language — previously only
             // data-en was updated and textContent was always English, so Hebrew mode
             // showed a stale English label.
-            const en = state.darkMode ? '☀️ Light mode' : '🌙 Dark mode';
-            const he = state.darkMode ? '☀️ תצוגת הדפסה' : '🌙 תצוגת מסך';
+            // the button names the CURRENT mode (house rule)
+            const en = state.darkMode ? '🌙 Dark mode' : '☀️ Light mode';
+            const he = state.darkMode ? '🌙 תצוגת מסך' : '☀️ תצוגת הדפסה';
             themeToggle.setAttribute('data-en', en);
             themeToggle.setAttribute('data-he', he);
             themeToggle.textContent = state.currentLanguage === 'en' ? en : he;
