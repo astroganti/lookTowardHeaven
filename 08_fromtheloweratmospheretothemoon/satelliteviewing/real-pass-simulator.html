@@ -199,7 +199,8 @@ he:{ dir:'rtl', lang:'he',
   spdLbl:'מהירות',
   recStart:'⏺ הקלטה לווידאו', recStop:'⏹ עצירת הקלטה',
   recNote:'⏺ מתחיל את המעבר מההתחלה ומקליט את הקנבס לקובץ WebM (התאריך והשעה מוטבעים בווידאו). ההקלטה נעצרת לבד בסוף המעבר והקובץ יורד אוטומטית. להקלטה בקצב אמיתי בחרו מהירות ×1.',
-  simNote:'השמיים, הדמדומים והכוכבים מחושבים לתאריך ולשעה האמיתיים של המעבר; הנתיב משוחזר משתי נקודות העיגון הראשונות של Heavens-Above (התחלה ושיא), שיחד עם מרכז כדור הארץ קובעות את מישור המסלול; נקודת הסיום קובעת מתי המעבר נגמר ואם הוא נגמר בצל או באופק (בבדיקה מול נקודת הסיום הסטייה היא עד 6° בגובה ועד 18° באזימוט). כשהמעבר מסתיים גבוה בשמיים — התחנה נכנסת לצל כדור הארץ: היא מחווירה, מאדימה ונעלמת. שתי תצוגות: 🌆 פנורמת אופק — כל מסלול המעבר בבת אחת; 🔭 מבט עוקב — המצלמה עוקבת אחרי התחנה כמו הראש שלכם: רואים רק חלק מהשמיים, האופק מתעקל וזז ככל שהיא מטפסת, ובמעבר גבוה הוא יוצא מהתמונה — התחנה כמעט מעל הראש.',
+  recNoSup:'הדפדפן הזה לא תומך בהקלטת קנבס (MediaRecorder) — אפשר להקליט את המסך בכלי חיצוני.',
+  simNote:'השמיים והדמדומים מחושבים לתאריך ולשעה האמיתיים של המעבר (הכוכבים ברקע סמליים); הנתיב משוחזר משתי נקודות העיגון הראשונות של Heavens-Above (התחלה ושיא), שיחד עם מרכז כדור הארץ קובעות את מישור המסלול; נקודת הסיום קובעת מתי המעבר נגמר ואם הוא נגמר בצל או באופק (בבדיקה מול נקודת הסיום הסטייה היא עד 6° בגובה ועד 18° באזימוט). כשהמעבר מסתיים גבוה בשמיים — התחנה נכנסת לצל כדור הארץ: היא מחווירה, מאדימה ונעלמת. שתי תצוגות: 🌆 פנורמת אופק — כל מסלול המעבר בבת אחת; 🔭 מבט עוקב — המצלמה עוקבת אחרי התחנה כמו הראש שלכם: רואים רק חלק מהשמיים, האופק מתעקל וזז ככל שהיא מטפסת, ובמעבר גבוה הוא יוצא מהתמונה — התחנה כמעט מעל הראש.',
   dow:['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת'],
   satNames:{iss:'תחנת החלל הבינלאומית (ISS)', tg:'תחנת החלל טיאנגונג'},
   satShort:{iss:'ISS', tg:'טיאנגונג'},
@@ -227,7 +228,8 @@ en:{ dir:'ltr', lang:'en',
   spdLbl:'Speed',
   recStart:'⏺ Record video', recStop:'⏹ Stop recording',
   recNote:'⏺ restarts the pass and records the canvas to a WebM file (date & time are burned into the video). Recording stops by itself at the end of the pass and the file downloads automatically. For a real-time recording choose ×1 speed.',
-  simNote:'Sky, twilight and stars are computed for the real date and time of the pass; the track is reconstructed from the first two Heavens-Above anchors (start and peak), which together with Earth\'s centre fix the orbital plane; the end anchor sets when the pass finishes and whether it ends in shadow or at the horizon (checked against that end anchor the track lands within 6° in altitude and 18° in azimuth). When a pass ends high in the sky, the station enters Earth\'s shadow: it pales, reddens and disappears. Two views: 🌆 horizon panorama — the whole track at once; 🔭 follow view — the camera tracks the station like your head would: you see only part of the sky, the horizon curves and shifts as it climbs, and on a high pass it leaves the frame — the station is almost overhead.',
+  recNoSup:'This browser cannot record a canvas (no MediaRecorder) — record the screen with an external tool instead.',
+  simNote:'Sky and twilight are computed for the real date and time of the pass (the background stars are illustrative); the track is reconstructed from the first two Heavens-Above anchors (start and peak), which together with Earth\'s centre fix the orbital plane; the end anchor sets when the pass finishes and whether it ends in shadow or at the horizon (checked against that end anchor the track lands within 6° in altitude and 18° in azimuth). When a pass ends high in the sky, the station enters Earth\'s shadow: it pales, reddens and disappears. Two views: 🌆 horizon panorama — the whole track at once; 🔭 follow view — the camera tracks the station like your head would: you see only part of the sky, the horizon curves and shifts as it climbs, and on a high pass it leaves the frame — the station is almost overhead.',
   dow:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
   satNames:{iss:'International Space Station (ISS)', tg:'Tiangong space station'},
   satShort:{iss:'ISS', tg:'Tiangong'},
@@ -792,7 +794,7 @@ function applyLang(l){
   byId('vwFollow').textContent=t.viewFollow;
   byId('spdLbl').textContent=t.spdLbl;
   byId('recBtn').textContent=recording?t.recStop:t.recStart;
-  byId('recNote').textContent=t.recNote;
+  byId('recNote').textContent=window.MediaRecorder?t.recNote:t.recNoSup;
   byId('simNote').textContent=t.simNote;
   byId('attrText').textContent=t.attr;
   byId('footLink').textContent=t.foot;
