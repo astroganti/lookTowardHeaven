@@ -163,7 +163,7 @@
             padding-top: 14px;
             border-top: 1px solid var(--sec-bdr);
             font-size: 1.06rem;
-            opacity: .6;
+            color: var(--note);   /* was opacity .6: 3.5:1 text / 2.7:1 link in light mode */
             max-width: 1100px;
             margin-left: auto;
             margin-right: auto;
@@ -225,9 +225,9 @@ const T = {
         links: [
             {
                 title: 'in-the-sky.org Sky Map',
-                url: 'https://in-the-sky.org/skymap.php?latitude=32&longitude=35&tz=2',
+                url: 'https://in-the-sky.org/skymap.php?latitude=32&longitude=35',
                 type: 'אינטראקטיבי',
-                desc: 'מפת שמיים אינטראקטיבית בזמן אמת עבור קו רוחב 32°N'
+                desc: 'מפת שמיים אינטראקטיבית בזמן אמת עבור קו רוחב \u206632°\u2069 צפון'
             },
             {
                 title: 'Stellarium Web',
@@ -242,29 +242,18 @@ const T = {
                 desc: 'אתר מקיף למעקב אחר לוויינים, מטרי מטאורים ואירועים שמימיים'
             },
             {
-                title: 'פלניספרה להדפסה (35N)',
+                title: 'פלניספרה להדפסה (\u206635°\u2069 צפון)',
                 url: 'https://in-the-sky.org/planisphere/pdfs/planisphere_35N_en.pdf',
                 type: 'הדפסה',
-                desc: 'קובץ PDF להדפסה של פלניספרה סטנדרטית לקו רוחב 35°N'
-            },
-            {
-                title: 'Planisphere Generator',
-                url: 'https://github.com/dcf21/planisphere',
-                type: 'קוד פתוח',
-                desc: 'יוצר פלניספרה בקוד פתוח של Dominic Ford'
-            },
-            {
-                title: 'd3-celestial',
-                url: 'https://github.com/ofrohn/d3-celestial',
-                type: 'נתונים',
-                desc: 'נתוני כוכבים וקטלוגים (BSD 3-Clause)'
+                desc: 'קובץ PDF להדפסה של פלניספרה סטנדרטית לקו רוחב \u206635°\u2069 צפון'
             }
+            // the two developer links (planisphere generator, d3-celestial) live in README.md
         ]
     },
     en: {
         dir: 'ltr', lang: 'en',
         title: 'Planisphere — Sky Viewing Resources',
-        subtitle: 'Links to premium interactive and printable tools for planning observations',
+        subtitle: 'Links to free interactive and printable tools for planning observations',
         themeDark: '🌙 Dark mode',
         themeLight: '☀️ Light mode',
         langBtn: '🌐 עברית',
@@ -274,7 +263,7 @@ const T = {
         links: [
             {
                 title: 'in-the-sky.org Sky Map',
-                url: 'https://in-the-sky.org/skymap.php?latitude=32&longitude=35&tz=2',
+                url: 'https://in-the-sky.org/skymap.php?latitude=32&longitude=35',
                 type: 'Interactive',
                 desc: 'Real-time interactive sky map for latitude 32°N'
             },
@@ -295,18 +284,6 @@ const T = {
                 url: 'https://in-the-sky.org/planisphere/pdfs/planisphere_35N_en.pdf',
                 type: 'Printable',
                 desc: 'Standard paper planisphere for latitude 35°N'
-            },
-            {
-                title: 'Planisphere Generator',
-                url: 'https://github.com/dcf21/planisphere',
-                type: 'Open-source',
-                desc: 'Open-source planisphere generator by Dominic Ford'
-            },
-            {
-                title: 'd3-celestial',
-                url: 'https://github.com/ofrohn/d3-celestial',
-                type: 'Data',
-                desc: 'Star catalog and data references (BSD 3-Clause)'
             }
         ]
     }
@@ -345,7 +322,7 @@ function applyLang(lang) {
 
     // Update theme button
     const isDark = document.body.classList.contains('dark');
-    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('themeBtn').textContent = isDark ? t.themeDark : t.themeLight;   // names the CURRENT mode
     document.getElementById('langBtn').textContent = t.langBtn;
 }
 
@@ -356,7 +333,7 @@ function toggleTheme() {
     document.body.classList.toggle('dark');
     const t = T[currentLang];
     const isDark = document.body.classList.contains('dark');
-    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('themeBtn').textContent = isDark ? t.themeDark : t.themeLight;   // names the CURRENT mode
 }
 
 function toggleLang() {
