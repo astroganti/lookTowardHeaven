@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Night Vision / ראיה בחושך</title>
+  <title>ראיית לילה</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -472,7 +472,7 @@
 <body>
   <header>
     <div class="header-content">
-      <h1 id="pageTitle">Night Vision / ראיה בחושך</h1>
+      <h1 id="pageTitle">ראיית לילה</h1>
       <div class="controls">
         <button id="themeToggle" data-c="sys" title="Toggle dark mode">🌙 Dark Mode</button>
         <button id="langToggle" data-c="sys" title="Toggle language">EN / עברית</button>
@@ -557,29 +557,29 @@
     // Translations
     const translations = {
       he: {
-        pageTitle: 'ראיה בחושך / Night Vision',
+        pageTitle: 'ראיית לילה',
         skyPanelTitle: 'השמיים בלילה',
-        retinaPanelTitle: 'הרשתית שלך',
+        retinaPanelTitle: 'הרשתית',
         curvePanelTitle: 'עקומת ההתאמה לחושך',
         lightPanelTitle: 'אור אדום לעומת אור לבן',
-        controlsTitle: 'בקרות',
+        controlsTitle: 'שליטה בהדמיה',
         timeLabel: 'זמן בחושך:',
         startButton: 'התחל',
         flashLevelLabel: 'חשיפה לאור (% שאבדו):',
         infoTitle: 'התאמה לחושך',
-        phase1: 'שלב 1: מדוכים מסתגלים (0–5 דקות)\nהמדוכים שלך מתחילים להסתגל לחושך. בשלב זה, רוב הראיה שלך תלויה במדוכים.',
+        phase1: 'שלב 1: מדוכים מסתגלים (0–5 דקות)\nהמדוכים מתחילים להסתגל לחושך. בשלב זה, רוב הראייה עדיין תלויה במדוכים.',
         phase2: 'שלב 2: קנים משתלטים (5–20 דקות)\nהקנים מתחילים לשחק תפקיד גדול יותר. רודופסין (הפיגמנט הסגול שבתוך תאי הקנה) מתחדש בהדרגה.',
-        phase3: 'שלב 3: התאמה מלאה (20–30 דקות)\nההתאמה מושלמת. אתה יכול לראות כוכבים חלשים הרבה יותר. הרגישות עלתה ~10,000 פעמים! הקנים חזרו לפעולה מלאה.',
+        phase3: 'שלב 3: התאמה מלאה (20–30 דקות)\nההתאמה מושלמת. עכשיו אפשר לראות כוכבים חלשים הרבה יותר. הרגישות עלתה ~10,000 פעמים! הקנים חזרו לפעולה מלאה.',
         statRhodopsin: 'רודופסין שחזר:',
         statSensitivity: 'רגישות יחסית:',
-        statVisibleStars: 'כוכבים גלויים (בקירוב):',
+        statVisibleStars: 'כוכבים שנראים לעין (בקירוב):',
         statPhase: 'שלב:',
-        darkAdaptationSummary: 'ההתאמה לחושך מתרחשת בשני שלבים: תחילה המדוכים (מהירים) ואז הקנים (איטיים). הרודופסין (הפיגמנט הסגול שבתוך הקנים) מתחדש באיטיות, במשך כ-30 דקות, אך מתפרק בשניות ספורות כאשר אתה נחשף לאור בהיר.',
-        biologyTitle: 'הביולוגיה של ראיה בחושך',
-        biologyText: '<p><strong>שתי מערכות ראייה:</strong> הרשתית מכילה שני סוגי תאים רגישים לאור: <strong>מדוכים</strong> ו<strong>קנים</strong>. המדוכים פעילים באור בהיר ובצבע, והם אחראים לראיית הצבע והפרטים. הקנים פעילים בתנאי אור חלש מאוד, ומאפשרים לראות בחושך.</p><p><strong>שלושה סוגי מדוכים לשלושה צבעים:</strong> לא כל המדוכים זהים. יש שלושה סוגים, כל אחד רגיש לאורכי גל שונים: <strong>מדוך-L (אדום)</strong> רגיש לגלים ארוכים (~560 ננומטר), <strong>מדוך-M (ירוק)</strong> רגיש לגלים בינוניים (~530 ננומטר), ו<strong>מדוך-S (כחול)</strong> רגיש לגלים קצרים (~420 ננומטר). המוח משלב את <strong>האותות</strong> משלושת הסוגים כדי לראות את כל הצבעים. אבל בחושך, כשהמדוכים מאבדים את רגישותם, משתלטים הקנים — והרודופסין שבהם <strong>מגיב לכל אורכי הגל באופן שווה</strong>, ולכן הצבע נעלם.</p><p><strong>הפיגמנט שבתוך הקנים:</strong> כל תא קנה מכיל פיגמנט סגול בשם <strong>רודופסין</strong> (או &quot;הארגמן החזותי&quot;). כאשר פוטון פוגע בו, הפיגמנט משנה את צורתו &ndash; ובכך מעורר אות עצבי אל המוח. הדבר קורה בשברירי שנייה, ומאפשר תגובה מהירה לאור.</p><p><strong>הבעיה: בנייה איטית, פירוק מהיר:</strong> בחושך תאי הקנה צריכים <strong>להרכיב מחדש</strong> את הרודופסין שהתפרק. התהליך איטי: כמחצית מהרודופסין מתחדשת תוך כ-5 דקות, וכ-20 עד 30 דקות דרושות להתחדשות כמעט מלאה. אבל כאשר אתה נחשף לאור בהיר, כל הרודופסין שבעין מתפרק תוך שניות! לכן מבזק אחד של אור לבן מאפס את ההתאמה לחושך ומחזיר אותך להתחלה.</p><p><strong>למה אור אדום עוזר:</strong> לאור אדום, בעל אורך גל ארוך (620+ ננומטר), אין די אנרגיה כדי לפרק את הרודופסין. לכן שימוש בפנס אדום בלבד שומר על הרודופסין שלם, והעיניים נשארות מותאמות לחושך.'
+        darkAdaptationSummary: 'ההתאמה לחושך מתרחשת בשני שלבים: תחילה המדוכים (מהירים) ואז הקנים (איטיים). הרודופסין (הפיגמנט הסגול שבתוך הקנים) מתחדש באיטיות, במשך כ-30 דקות, אך מתפרק בשניות ספורות כשנחשפים לאור בהיר.',
+        biologyTitle: 'הביולוגיה של ראיית לילה',
+        biologyText: '<p><strong>שתי מערכות ראייה:</strong> הרשתית מכילה שני סוגי תאים רגישים לאור: <strong>מדוכים</strong> ו<strong>קנים</strong>. המדוכים פעילים באור בהיר ובצבע, והם אחראים לראיית הצבע והפרטים. הקנים פעילים בתנאי אור חלש מאוד, ומאפשרים לראות בחושך.</p><p><strong>שלושה סוגי מדוכים לשלושה צבעים:</strong> לא כל המדוכים זהים. יש שלושה סוגים, כל אחד רגיש לאורכי גל שונים: <strong>מדוך-L (אדום)</strong> רגיש לגלים ארוכים (~560 ננומטר), <strong>מדוך-M (ירוק)</strong> רגיש לגלים בינוניים (~530 ננומטר), ו<strong>מדוך-S (כחול)</strong> רגיש לגלים קצרים (~420 ננומטר). המוח משלב את <strong>האותות</strong> משלושת הסוגים כדי לראות את כל הצבעים. אבל בחושך, כשהמדוכים מאבדים את רגישותם, משתלטים הקנים — והרודופסין שבהם <strong>מגיב לכל אורכי הגל באופן שווה</strong>, ולכן הצבע נעלם.</p><p><strong>הפיגמנט שבתוך הקנים:</strong> כל תא קנה מכיל פיגמנט סגול בשם <strong>רודופסין</strong> (או &quot;הארגמן החזותי&quot;). כאשר פוטון פוגע בו, הפיגמנט משנה את צורתו &ndash; ובכך מעורר אות עצבי אל המוח. הדבר קורה בשברירי שנייה, ומאפשר תגובה מהירה לאור.</p><p><strong>הבעיה: בנייה איטית, פירוק מהיר:</strong> בחושך תאי הקנה צריכים <strong>להרכיב מחדש</strong> את הרודופסין שהתפרק. התהליך איטי: כמחצית מהרודופסין מתחדשת תוך כ-5 דקות, וכ-20 עד 30 דקות דרושות להתחדשות כמעט מלאה. אבל כשנחשפים לאור בהיר, כל הרודופסין שבעין מתפרק תוך שניות! לכן מבזק אחד של אור לבן מאפס את ההתאמה לחושך, והעין חוזרת לנקודת ההתחלה.</p><p><strong>למה אור אדום עוזר:</strong> לאור אדום, בעל אורך גל ארוך (620+ ננומטר), אין די אנרגיה כדי לפרק את הרודופסין. לכן שימוש בפנס אדום בלבד שומר על הרודופסין שלם, והעיניים נשארות מותאמות לחושך.'
       },
       en: {
-        pageTitle: 'Night Vision / ראיה בחושך',
+        pageTitle: 'Night Vision',
         skyPanelTitle: 'Night Sky',
         retinaPanelTitle: 'Your Retina',
         curvePanelTitle: 'Dark Adaptation Curve',
@@ -822,7 +822,7 @@
       // same definition as the stats panel (every star brighter than the limit) — the smoothed
       // fade-in count gave 3 here while the panel said 22 for the same sky
       const nVisible = stars.filter(s => s.magnitude <= limitingMag).length;
-      const text = currentLang === 'he' ? `כוכבים גלויים: ${nVisible}` : `Visible stars: ${nVisible}`;
+      const text = currentLang === 'he' ? `כוכבים שנראים לעין: ${nVisible}` : `Visible stars: ${nVisible}`;
       ctx.fillText(text, labelX, H - 10);
     }
 
@@ -1011,8 +1011,9 @@
       setThemeLangLabels();
       document.getElementById('timeValue').textContent = `${state.timeInDark.toFixed(1)} ${currentLang === 'he' ? 'דק׳' : 'min'}`;
       // compact (phone) title bar: one language
-      document.getElementById('pageTitle').textContent = document.documentElement.classList.contains('compact')
-        ? (currentLang === 'he' ? 'ראייה בחושך' : 'Night Vision') : t.pageTitle;
+      // one language only, in the title bar and the browser tab
+      document.getElementById('pageTitle').textContent = t.pageTitle;
+      document.title = t.pageTitle;
       document.getElementById('skyPanelTitle').textContent = t.skyPanelTitle;
       document.getElementById('retinaPanelTitle').textContent = t.retinaPanelTitle;
       document.getElementById('curvePanelTitle').textContent = t.curvePanelTitle;
