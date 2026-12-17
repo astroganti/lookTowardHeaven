@@ -269,8 +269,9 @@
     html.compact .lthc-dock .controls { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; gap: 8px; }
     html.compact .lthc-dock .speed-wrap { flex: 1 1 0; min-width: 0; padding: 4px 12px; }
     html.compact .lthc-dock .speed-wrap label { display: none; }
-    html.compact .lthc-dock #speedSlider { display: block; flex: 1 1 0; width: auto; min-width: 0; min-height: 34px; }
-    html.compact .lthc-dock #speedDisplay { min-width: 0; white-space: nowrap; }
+    html.compact .lthc-dock #speedSlider { display: block; flex: 1 1 0; width: auto; min-width: 72px; min-height: 34px; }
+    /* the Hebrew readout is words ("שעות לשנייה"): let it wrap to two lines so the slider keeps its width */
+    html.compact .lthc-dock #speedDisplay { min-width: 0; text-align: center; line-height: 1.15; }
     html.compact .lthc-dock .lat-bar { flex: 1 1 100%; min-width: 0; margin: 0; padding: 4px 10px; gap: 4px 10px; flex-wrap: wrap; }
     html.compact .lthc-dock #latSlider { display: block; flex: 1 1 0; width: auto; min-width: 0; min-height: 34px; }
     html.compact .lthc-dock #latValue { min-width: 0; }
@@ -380,8 +381,8 @@ const T = {
     pause: '⏸ עצור', resume: '▶ המשך',
     trailsOn: '✦ שבילי כוכבים: פועל', trailsOff: '✦ שבילי כוכבים: כבוי',
     speedLabel: 'מהירות:',
-    speedHr:  h => h.toFixed(1) + ' שע׳/שנ׳',
-    speedMin: m => m.toFixed(0) + ' דק׳/שנ׳',
+    speedHr:  h => h.toFixed(1) + ' שעות לשנייה',
+    speedMin: m => m.toFixed(0) + ' דקות לשנייה',
     latLabel: 'קו רוחב:',
     pPole: 'הקוטב הצפוני 90°', pIsrael: 'ישראל 32°',
     pEquator: 'קו המשווה 0°',  pSouth: 'חצי הכדור הדרומי 32°−',
