@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* shown inside meteors/index.html (src="…?embed=1"): the hub's own theme/language buttons and footer are in charge */
+  if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>מטאורואיד ← מטאור ← מטאוריט</title>
   <style>
     :root {
@@ -103,6 +105,8 @@
       .arrow { transform:rotate(90deg); }
       html[dir="rtl"] .arrow { transform:rotate(-90deg); }
     }
+    /* embedded in meteors/index.html: one pair of buttons and one footer, the hub's */
+    html.embedded header .controls, html.embedded footer { display:none; }
   </style>
 </head>
 <body class="dark">
@@ -161,11 +165,11 @@ const T = {
     theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
     lang_btn:'🌐 English',
     term0_name:'מטאורואיד', term0_en:'Meteoroid', term0_desc:'גוף סלעי קטן בחלל החיצון, לפני שנכנס לאטמוספרה',
-    term1_name:'מטאור', term1_en:'Meteor', term1_desc:'ההבזק הזוהר שנוצר כשהגוף נכנס לאטמוספרה ובוער',
+    term1_name:'מטאור', term1_en:'Meteor', term1_desc:'ההבזק הזוהר שנוצר כשהגוף נכנס לאטמוספרה, מתלהט ומתאדה',
     term2_name:'מטאוריט', term2_en:'Meteorite', term2_desc:'שארית של הגוף שהגיעה אל פני כדור הארץ',
     arrow: '←',
     expl_title: 'המסע של אבן מהחלל',
-    expl_body: 'כל מטאור מתחיל כמטאורואיד קטן בחלל החיצון. כשהוא נכנס לאטמוספרת כדור הארץ, החיכוך מחמם אותו לטמפרטורות גבוהות מאוד והוא נמס ובוער, ויוצר את ההבזק הזוהר שאנו רואים בשמיים — זהו המטאור. אם הוא גדול מספיק כדי לשרוד את המעבר באטמוספרה, החלקים הנותרים עשויים להגיע אל פני כדור הארץ כמטאוריט.',
+    expl_body: 'כל מטאור מתחיל כמטאורואיד קטן בחלל החיצון. כשהוא נכנס לאטמוספרת כדור הארץ, האוויר הנדחס לפניו מחמם אותו לטמפרטורות גבוהות מאוד, והוא נמס ומתאדה ויוצר את ההבזק הזוהר שאנו רואים בשמיים — זהו המטאור. אם הוא גדול מספיק כדי לשרוד את המעבר באטמוספרה, החלקים הנותרים עשויים להגיע אל פני כדור הארץ כמטאוריט.',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
   },
   en: {
@@ -175,11 +179,11 @@ const T = {
     theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
     lang_btn:'🌐 עברית',
     term0_name:'Meteoroid', term0_en:'מטאורואיד', term0_desc:"A small rocky body in outer space, before entering Earth's atmosphere",
-    term1_name:'Meteor', term1_en:'מטאור', term1_desc:'The luminous streak created when the body enters the atmosphere and burns',
+    term1_name:'Meteor', term1_en:'מטאור', term1_desc:'The luminous streak created when the body enters the atmosphere, heats up and vaporises',
     term2_name:'Meteorite', term2_en:'מטאוריט', term2_desc:"A remnant of the body that has reached Earth's surface",
     arrow: '→',
     expl_title: 'The Journey of a Space Rock',
-    expl_body: "Every meteor begins as a small meteoroid in outer space. When it enters Earth's atmosphere, friction heats it to extremely high temperatures and it melts and burns, creating the bright streak we see in the sky—this is the meteor. If it's large enough to survive the passage through the atmosphere, remnants may reach Earth's surface as a meteorite.",
+    expl_body: "Every meteor begins as a small meteoroid in outer space. When it enters Earth's atmosphere, the air compressed in front of it heats it to extremely high temperatures and it melts and vaporises, creating the bright streak we see in the sky—this is the meteor. If it's large enough to survive the passage through the atmosphere, remnants may reach Earth's surface as a meteorite.",
     attrText: 'Gadi Eidelheit — Look Toward Heaven',
   },
 };
@@ -189,7 +193,7 @@ let dark = true;
 
 function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
 function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
-function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_dark : T[lang].theme_light; }
 
 window.addEventListener('message', e => {
   if (e.source !== window.parent || window.parent === window) return;   // only the tab container (index.html) may restyle us
