@@ -388,7 +388,7 @@
         <div class="orbital-section">
             <div class="simulation-box">
                 <div class="simulation-title en">Orbital View (from above)</div>
-                <div class="simulation-title he">תצפית מסלולית (מלמעלה)</div>
+                <div class="simulation-title he">מבט על המסלול (מלמעלה)</div>
                 <canvas id="orbitalCanvasTopDown" data-c="stage" width="900" height="420"></canvas>
             </div>
         </div>
@@ -408,12 +408,12 @@
             <div class="right-column">
                 <div class="simulation-box">
                     <div class="simulation-title en">Controls</div>
-                    <div class="simulation-title he">בקרים</div>
+                    <div class="simulation-title he">פקדים</div>
 
                     <div class="controls">
                         <div class="control-group" data-c="dock">
                             <label class="en" for="dateInput">Select Date:</label>
-                            <label class="he" for="dateInput">בחר תאריך:</label>
+                            <label class="he" for="dateInput">בחרו תאריך:</label>
                             <input type="date" id="dateInput">
                         </div>
 
@@ -427,7 +427,7 @@
                             <button class="en" id="playBtn" onclick="togglePlayPause()">▶ Play</button>
                             <button class="he" id="playBtnHe" onclick="togglePlayPause()">▶ הפעל</button>
                             <button class="en secondary" onclick="resetAnimation()">Reset</button>
-                            <button class="he secondary" onclick="resetAnimation()">אפס</button>
+                            <button class="he secondary" onclick="resetAnimation()">איפוס</button>
                         </div>
 
                         <div class="control-group" data-c="dock">
@@ -521,16 +521,16 @@
             <div class="he">
                 <p><strong>23.44°</strong> של כדור הארץ סביב ציר הסיבוב שלו ביחס למישור המסלול שלו סביב השמש הוא הגורם לעונות. הנטיה הזו היא המפתח להבנת השינויים העונתיים בטמפרטורה ובכמות אור השמש.</p>
 
-                <p><strong>התצפית המסלולית:</strong> מציגה את מיקום כדור הארץ בתנועתו השנתית סביב השמש עם הנטיה של ציר הסיבוב מודגמת. ההמיספירה הצפונית נוטה לעבר השמש בקיץ (יום הקיץ) ורחוקה ממנה בחורף (יום החורף). במהלך יום השוויון, ציר כדור הארץ מאונך לקרני השמש.</p>
+                <p><strong>המבט על המסלול:</strong> מציג את מיקום כדור הארץ בתנועתו השנתית סביב השמש עם הנטיה של ציר הסיבוב מודגמת. ההמיספירה הצפונית נוטה לעבר השמש בקיץ (היפוך הקיץ) ורחוקה ממנה בחורף (היפוך החורף). במהלך יום השוויון, ציר כדור הארץ מאונך לקרני השמש.</p>
 
                 <p><strong>תצפית המתבונן:</strong> מדגימה כיצד זווית הגובה של השמש משתנה לאורך השנה בקו רוחב מסוים. שמש גבוהה יותר בצהריים פירושה קרניים ישירות יותר, עוצמה גבוהה יותר וימים ארוכים יותר - זה הקיץ. שמש נמוכה יותר פירושה קרניים חלשות יותר, ימים קצרים יותר - זה החורף.</p>
 
                 <p><strong>ארבע נקודות קריטיות:</strong></p>
                 <ul style="margin: 1rem 0 1rem 2rem;">
                     <li><strong>יום השוויון של האביב (20 במרץ):</strong> השמש ישירות מעל קו המשווה; יום ולילה שווים בכל מקום</li>
-                    <li><strong>יום הקיץ (20-21 ביוני):</strong> ההמיספירה הצפונית נוטה לעבר השמש; הימים הארוכים ביותר בצפון</li>
+                    <li><strong>היפוך הקיץ (20-21 ביוני):</strong> ההמיספירה הצפונית נוטה לעבר השמש; הימים הארוכים ביותר בצפון</li>
                     <li><strong>יום השוויון של הסתיו (22-23 בספטמבר):</strong> השמש חוזרת אל מעל קו המשווה; יום ולילה שווים שוב, בדרך אל חורף הצפון</li>
-                    <li><strong>יום החורף (21-22 בדצמבר):</strong> ההמיספירה הצפונית רחוקה מהשמש; הימים הקצרים ביותר בצפון</li>
+                    <li><strong>היפוך החורף (21-22 בדצמבר):</strong> ההמיספירה הצפונית רחוקה מהשמש; הימים הקצרים ביותר בצפון</li>
                 </ul>
             </div>
         </div>
@@ -560,9 +560,9 @@
         // Season definitions (northern hemisphere, by day of year)
         const seasonData = {
             springEquinox: { day: 79, name: { en: 'Spring Equinox', he: 'יום השוויון של האביב' } },
-            summerSolstice: { day: 172, name: { en: 'Summer Solstice', he: 'יום הקיץ' } },
+            summerSolstice: { day: 172, name: { en: 'Summer Solstice', he: 'היפוך הקיץ' } },
             autumnEquinox: { day: 266, name: { en: 'Autumn Equinox', he: 'יום השוויון של הסתיו' } },
-            winterSolstice: { day: 355, name: { en: 'Winter Solstice', he: 'יום החורף' } }
+            winterSolstice: { day: 355, name: { en: 'Winter Solstice', he: 'היפוך החורף' } }
         };
 
         // Initialize
@@ -626,7 +626,7 @@
         // both language copies (the Hebrew one used to stay "▶ הפעל" while playing)
         function updatePlayBtns() {
             document.getElementById('playBtn').textContent   = isPlaying ? '⏸ Pause' : '▶ Play';
-            document.getElementById('playBtnHe').textContent = isPlaying ? '⏸ עצור' : '▶ הפעל';
+            document.getElementById('playBtnHe').textContent = isPlaying ? '⏸ השהה' : '▶ הפעל';
         }
 
         function resetAnimation() {
@@ -808,9 +808,9 @@
             // The autumn equinox used to be missing, leaving a seasons page that
             // showed three of the four turning points of the year.
             const phases = [
-                { day: 355, angle: Math.PI,       dec: -ECLIPTIC_TILT, enLabel: 'Winter Solstice', heLabel: 'תקופת החורף',  date: 'Dec 21', color: '#3b82f6' },
+                { day: 355, angle: Math.PI,       dec: -ECLIPTIC_TILT, enLabel: 'Winter Solstice', heLabel: 'היפוך החורף',  date: 'Dec 21', color: '#3b82f6' },
                 { day: 79,  angle: -Math.PI / 2,  dec: 0,              enLabel: 'Spring Equinox',  heLabel: 'שוויון האביב',  date: 'Mar 20', color: '#22c55e' },
-                { day: 172, angle: 0,             dec:  ECLIPTIC_TILT, enLabel: 'Summer Solstice', heLabel: 'תקופת הקיץ',   date: 'Jun 21', color: '#eab308' },
+                { day: 172, angle: 0,             dec:  ECLIPTIC_TILT, enLabel: 'Summer Solstice', heLabel: 'היפוך הקיץ',   date: 'Jun 21', color: '#eab308' },
                 { day: 266, angle: Math.PI / 2,   dec: 0,              enLabel: 'Autumn Equinox',  heLabel: 'שוויון הסתיו', date: 'Sep 22', color: '#f97316' },
             ];
 
@@ -1307,11 +1307,11 @@
             if (Math.abs(currentDayOfYear - 79) <= tolerance) {
                 seasonName = 'Spring Equinox'; seasonNameHe = 'יום השוויון של האביב';
             } else if (Math.abs(currentDayOfYear - 172) <= tolerance) {
-                seasonName = 'Summer Solstice'; seasonNameHe = 'יום הקיץ';
+                seasonName = 'Summer Solstice'; seasonNameHe = 'היפוך הקיץ';
             } else if (Math.abs(currentDayOfYear - 266) <= tolerance) {
                 seasonName = 'Autumn Equinox'; seasonNameHe = 'יום השוויון של הסתיו';
             } else if (Math.abs(currentDayOfYear - 355) <= tolerance) {
-                seasonName = 'Winter Solstice'; seasonNameHe = 'יום החורף';
+                seasonName = 'Winter Solstice'; seasonNameHe = 'היפוך החורף';
             }
 
             document.getElementById('seasonName').textContent =
