@@ -90,12 +90,12 @@
 </header>
 
 <div id="wrap">
-  <div class="panel-container"><iframe src="meteors.html" scrolling="no"></iframe></div>
-  <div class="panel-container"><iframe src="sporadic.html" scrolling="no"></iframe></div>
-  <div class="panel-container"><iframe src="terminology.html" scrolling="no"></iframe></div>
-  <div class="panel-container"><iframe src="scale.html" scrolling="no"></iframe></div>
-  <div class="panel-container"><iframe src="shower-speeds.html" scrolling="no"></iframe></div>
-  <div class="panel-container"><iframe src="meteor-brightness.html" scrolling="no"></iframe></div>
+  <div class="panel-container"><iframe src="meteors.html?embed=1" scrolling="no"></iframe></div>
+  <div class="panel-container"><iframe src="sporadic.html?embed=1" scrolling="no"></iframe></div>
+  <div class="panel-container"><iframe src="terminology.html?embed=1" scrolling="no"></iframe></div>
+  <div class="panel-container"><iframe src="scale.html?embed=1" scrolling="no"></iframe></div>
+  <div class="panel-container"><iframe src="shower-speeds.html?embed=1" scrolling="no"></iframe></div>
+  <div class="panel-container"><iframe src="meteor-brightness.html?embed=1" scrolling="no"></iframe></div>
 </div>
 
 <footer>
@@ -128,7 +128,7 @@ let lang = 'he';
 let dark = true;
 const iframes = document.querySelectorAll('iframe');
 
-function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_dark : T[lang].theme_light; }
 
 function broadcastTheme(){ iframes.forEach(f => f.contentWindow && f.contentWindow.postMessage(dark ? 'dark' : 'light', '*')); }
 function broadcastLang(){  iframes.forEach(f => f.contentWindow && f.contentWindow.postMessage('lang:' + lang, '*')); }
@@ -148,18 +148,24 @@ function applyLang() {
 function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); setTimeout(resizeIframes, 150); }
 function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); broadcastTheme(); setTimeout(resizeIframes, 150); }
 
-// Auto-size iframes to their content
-function resizeIframes() {
-  iframes.forEach(iframe => {
-    try {
-      const h = iframe.contentWindow.document.documentElement.scrollHeight;
-      iframe.style.height = (h + 20) + 'px';
-    } catch (e) {
-      iframe.style.height = '800px';
-    }
-  });
+// Auto-size iframes to their content. Measure the BODY, not documentElement.scrollHeight:
+// the latter is never less than the iframe's own height, so "+20" on it grew every panel
+// by 20px per call and it never shrank (~340px of blank space after the retry burst).
+function fitIframe(iframe) {
+  try {
+    const w = iframe.contentWindow, b = w.document.body, cs = w.getComputedStyle(b);
+    const h = Math.ceil(b.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom));
+    if (h > 0) iframe.style.height = h + 'px';
+  } catch (e) {
+    iframe.style.height = '800px';
+  }
 }
-iframes.forEach(iframe => iframe.addEventListener('load', () => { broadcastTheme(); broadcastLang(); resizeIframes(); }));
+function resizeIframes() { iframes.forEach(fitIframe); }
+iframes.forEach(iframe => iframe.addEventListener('load', () => {
+  broadcastTheme(); broadcastLang(); fitIframe(iframe);
+  // follow the page's own height changes (language switch, a <details> opening, fonts loading)
+  try { new iframe.contentWindow.ResizeObserver(() => fitIframe(iframe)).observe(iframe.contentDocument.body); } catch (e) {}
+}));
 
 let retries = 0;
 const resizeInterval = setInterval(() => {
