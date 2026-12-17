@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* shown inside meteors/index.html (src="…?embed=1"): the hub's own theme/language buttons and footer are in charge */
+  if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>ג׳מינידים — נקודת הקרינה</title>
   <style>
     :root {
@@ -105,6 +107,8 @@
     html.compact .lthc-dock .sim-btn { padding:6px 12px; font-size:18px; }
     html.compact .lthc-dock .speed-wrap { flex:1 1 130px; }
     html.compact .lthc-dock .speed-wrap label { font-size:1.05rem; }
+    /* embedded in meteors/index.html: one pair of buttons and one footer, the hub's */
+    html.embedded header .controls, html.embedded footer { display:none; }
   </style>
   <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -114,7 +118,7 @@
   <h1 id="title">ג׳מינידים — נקודת הקרינה</h1>
   <p class="subtitle" id="subtitle">כל המטאורים יוצאים מנקודה אחת בשמיים</p>
   <div class="controls">
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
   </div>
 </header>
@@ -145,6 +149,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
+if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=7"></script>
 <script>
 // ══════════════════════════════════════════════════════════
@@ -155,15 +161,15 @@ const T = {
     dir:'rtl', lang:'he',
     title: 'ג׳מינידים — נקודת הקרינה',
     subtitle: 'כל המטאורים יוצאים מנקודה אחת בשמיים',
-    btn_add: '☄️ הוסף מטאור',
+    btn_add: '☄️ הוסיפו מטאור',
     btn_auto_start: '▶ אוטומטי',
-    btn_auto_stop: '⏸ עצור',
-    btn_clear: '🗑 נקה',
+    btn_auto_stop: '⏸ השהה',
+    btn_clear: '🗑 נקו',
     theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
     lang_btn:'🌐 English',
     speed_label: 'קצב:',
     expl_title: 'מה רואים כאן?',
-    expl_body: 'בחודש דצמבר מטאורים רבים עוברים באטמוספרת כדור הארץ. אם תצפו בשמיים, תראו מטאורים בכל מקום, אך כולם נראים כאילו הם יוצאים מנקודה אחת בקרבת קבוצת התאומים (Gemini). נקודה זו נקראת "נקודת הקרינה" או "הרדיאנט" (radiant point). למעשה, המטאורים באים במקביל זה לזה, אך בגלל פרספקטיבה הם נראים כאילו הם יוצאים מנקודה אחת — בדומה לאופן שבו דרכים מקבילות נראות כאילו הן מתכנסות באופק.',
+    expl_body: 'בחודש דצמבר מטאורים רבים עוברים באטמוספרת כדור הארץ. אם תצפו בשמיים, תראו מטאורים בכל מקום, אך כולם נראים כאילו הם יוצאים מנקודה אחת בקרבת קבוצת התאומים (Gemini). נקודה זו נקראת "נקודת הקרינה" או "הרדיאנט" (radiant point). למעשה, המטאורים באים במקביל זה לזה, אך בגלל הפרספקטיבה הם נראים כאילו הם יוצאים מנקודה אחת — בדומה לאופן שבו דרכים מקבילות נראות כאילו הן מתכנסות באופק.',
     radiant: 'נקודת הקרינה',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
   },
@@ -173,7 +179,7 @@ const T = {
     subtitle: 'All meteors originate from one point in the sky',
     btn_add: '☄️ Add meteor',
     btn_auto_start: '▶ Auto',
-    btn_auto_stop: '⏸ Stop',
+    btn_auto_stop: '⏸ Pause',
     btn_clear: '🗑 Clear',
     theme_dark:'🌙 Dark mode', theme_light:'☀️ Light mode',
     lang_btn:'🌐 עברית',
@@ -198,7 +204,7 @@ window.addEventListener('message', e => {
   if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
   if (typeof e.data === 'string' && e.data.startsWith('lang:')) { const l = e.data.slice(5); if (!Object.hasOwn(T, l)) return; lang = l; applyLang(); }
 });
-function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_dark : T[lang].theme_light; }
 
 function applyLang() {
   const t = T[lang];
