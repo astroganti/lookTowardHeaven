@@ -97,7 +97,7 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
 
 <div id="wrap">
     <div id="moon-wrap">
-        <div class="glbl" id="moon-lbl">ירח כפי שנראה מכדור הארץ — שים לב לנדנוד</div>
+        <div class="glbl" id="moon-lbl">ירח כפי שנראה מכדור הארץ — שימו לב לנדנוד</div>
         <canvas id="moonCanvas" width="360" height="360" data-c="stage"></canvas>
         <div id="lib-meters" data-c="readout">
             <div class="mrow">
@@ -126,8 +126,8 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
     </div>
 
     <div id="controls" data-c="dock">
-        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
-        <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ אתחול</button>
+        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+        <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap">
             <span id="spd-lbl">מהירות:</span>
             <input type="range" id="speedSlider" min="1" max="10" value="4" oninput="onSpeed()">
@@ -141,7 +141,7 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
         <ul>
             <li id="ex-li1"><strong>ליברציה אורכית (מזרח–מערב):</strong> מסלול הירח הוא <em>אליפסה</em>. קצב הסיבוב שלו קבוע, אך מהירות המסלול משתנה — מהירה יותר בפריגיאה (קרוב לכדור הארץ) ואטית יותר באפוגיאה. כתוצאה, הירח "מקדים" או "מפגר" ביחס לסיבוב שלו, וחושף לנו קצת מהצד המזרחי או המערבי. משרעת עד <strong>~8°</strong>.</li>
             <li id="ex-li2"><strong>ליברציה רוחבית (צפון–דרום):</strong> מסלול הירח נטוי כ-<strong>5°</strong> ביחס למסלול כדור הארץ. לכן, לאורך החודש אנחנו "מציצים" לפעמים מעל לקוטב הצפוני של הירח ולפעמים מתחת לקוטב הדרומי. משרעת עד <strong>~7°</strong>.</li>
-            <li id="ex-li3"><strong>ימת המשברים</strong> (הים הסגלגל הקטן ליד הלימבוס המזרחי) הוא אינדיקטור נהדר: כשהוא קרוב ללימבוס — הירח בליברציה מזרחה. כשהוא רחוק יותר מהלימבוס — הירח בליברציה מערבה.</li>
+            <li id="ex-li3"><strong>ימת המשברים</strong> (הים הסגלגל הקטן ליד השוליים המזרחיים של הירח) הוא אינדיקטור נהדר: כשהוא קרוב לשולי הירח — הירח בליברציה מזרחה. כשהוא רחוק יותר משולי הירח — הירח בליברציה מערבה.</li>
         </ul>
     </div>
 </div>
@@ -179,17 +179,17 @@ const T = {
 he:{
     ttl:'ליברציות הירח', sub:'תנועות נדנוד של הירח — המאפשרות לנו לראות יותר ממחצית פניו',
     thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
-    moon_lbl:'ירח כפי שנראה מכדור הארץ — שים לב לנדנוד',
+    moon_lbl:'ירח כפי שנראה מכדור הארץ — שימו לב לנדנוד',
     lon_lbl:'ליברציה מזרח–מערב', lat_lbl:'ליברציה צפון–דרום',
     geo_ttl:'הסברת הגאומטריה',
     lon_panel:'ליברציה אורכית — מסלול אליפטי (מבט מלמעלה)',
     lat_panel:'ליברציה רוחבית — מסלול נטוי (מבט מהצד)',
-    play:'▶ הפעל', pause:'⏸ עצור', reset:'↺ אתחול', spd:'מהירות:',
+    play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס', spd:'מהירות:',
     ex_ttl:'מדוע הירח "מתנדנד"?',
     ex_p1:'הירח מראה לנו תמיד את אותו הצד — אך לא בדיוק. בשל שתי תנועות נדנוד אנחנו רואים לאורך הזמן כ-<strong>59%</strong> מפני השטח שלו, ולא 50%.',
     ex_li1:'<strong>ליברציה אורכית (מזרח–מערב):</strong> מסלול הירח הוא <em>אליפסה</em>. קצב הסיבוב שלו קבוע, אך מהירות המסלול משתנה — מהירה יותר בפריגיאה (קרוב לכדור הארץ) ואטית יותר באפוגיאה. כתוצאה, הירח "מקדים" או "מפגר" ביחס לסיבוב שלו, וחושף לנו קצת מהצד המזרחי או המערבי. משרעת עד <strong>~8°</strong>.',
     ex_li2:'<strong>ליברציה רוחבית (צפון–דרום):</strong> מסלול הירח נטוי כ-<strong>5°</strong> ביחס למסלול כדור הארץ. לכן, לאורך החודש אנחנו "מציצים" לפעמים מעל לקוטב הצפוני של הירח ולפעמים מתחת לקוטב הדרומי. משרעת עד <strong>~7°</strong>.',
-    ex_li3:'<strong>ימת המשברים</strong> (הים הסגלגל הקטן ליד הלימבוס המזרחי) הוא אינדיקטור נהדר: כשהוא קרוב ללימבוס — הירח בליברציה מזרחה. כשהוא רחוק יותר — ליברציה מערבה.',
+    ex_li3:'<strong>ימת המשברים</strong> (הים הסגלגל הקטן ליד השוליים המזרחיים של הירח) הוא אינדיקטור נהדר: כשהוא קרוב לשולי הירח — הירח בליברציה מזרחה. כשהוא רחוק יותר — ליברציה מערבה.',
     foot:'הבט נא השמיימה — גדי איידלהייט',
     c_earth:'כדור הארץ', c_moon:'ירח', c_perigee:"פריגיאה", c_apogee:"אפוגיאה",
     c_face:'כיוון פני הירח', c_earth_dir:'כיוון כדור הארץ', c_lib:'ליברציה',
