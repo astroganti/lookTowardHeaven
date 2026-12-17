@@ -367,6 +367,7 @@
     .info-text {
       font-size: 1.12rem;
       line-height: 1.7;
+      white-space: pre-line;   /* the phase texts put a line break after their heading */
       color: var(--text-secondary);
     }
 
@@ -469,7 +470,7 @@
   </style>
   <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
-<body>
+<body class="dark">
   <header>
     <div class="header-content">
       <h1 id="pageTitle">ראיית לילה</h1>
@@ -564,19 +565,19 @@
         lightPanelTitle: 'אור אדום לעומת אור לבן',
         controlsTitle: 'שליטה בהדמיה',
         timeLabel: 'זמן בחושך:',
-        startButton: 'התחל',
+        startButton: '▶ הפעל',
         flashLevelLabel: 'חשיפה לאור (% שאבדו):',
         infoTitle: 'התאמה לחושך',
         phase1: 'שלב 1: מדוכים מסתגלים (0–5 דקות)\nהמדוכים מתחילים להסתגל לחושך. בשלב זה, רוב הראייה עדיין תלויה במדוכים.',
-        phase2: 'שלב 2: קנים משתלטים (5–20 דקות)\nהקנים מתחילים לשחק תפקיד גדול יותר. רודופסין (הפיגמנט הסגול שבתוך תאי הקנה) מתחדש בהדרגה.',
-        phase3: 'שלב 3: התאמה מלאה (20–30 דקות)\nההתאמה מושלמת. עכשיו אפשר לראות כוכבים חלשים הרבה יותר. הרגישות עלתה ~10,000 פעמים! הקנים חזרו לפעולה מלאה.',
-        statRhodopsin: 'רודופסין שחזר:',
+        phase2: 'שלב 2: קנים משתלטים (5–20 דקות)\nהקנים מתחילים למלא תפקיד גדול יותר. רודופסין (הפיגמנט הסגול שבתוך תאי הקנה) מתחדש בהדרגה.',
+        phase3: 'שלב 3: התאמה מלאה (20–30 דקות)\nההתאמה הושלמה. עכשיו אפשר לראות כוכבים חלשים הרבה יותר. הרגישות עלתה \u2066~10,000\u2069 פעמים! הקנים חזרו לפעולה מלאה.',
+        statRhodopsin: 'רודופסין שהתחדש:',
         statSensitivity: 'רגישות יחסית:',
         statVisibleStars: 'כוכבים שנראים לעין (בקירוב):',
         statPhase: 'שלב:',
         darkAdaptationSummary: 'ההתאמה לחושך מתרחשת בשני שלבים: תחילה המדוכים (מהירים) ואז הקנים (איטיים). הרודופסין (הפיגמנט הסגול שבתוך הקנים) מתחדש באיטיות, במשך כ-30 דקות, אך מתפרק בשניות ספורות כשנחשפים לאור בהיר.',
         biologyTitle: 'הביולוגיה של ראיית לילה',
-        biologyText: '<p><strong>שתי מערכות ראייה:</strong> הרשתית מכילה שני סוגי תאים רגישים לאור: <strong>מדוכים</strong> ו<strong>קנים</strong>. המדוכים פעילים באור בהיר ובצבע, והם אחראים לראיית הצבע והפרטים. הקנים פעילים בתנאי אור חלש מאוד, ומאפשרים לראות בחושך.</p><p><strong>שלושה סוגי מדוכים לשלושה צבעים:</strong> לא כל המדוכים זהים. יש שלושה סוגים, כל אחד רגיש לאורכי גל שונים: <strong>מדוך-L (אדום)</strong> רגיש לגלים ארוכים (~560 ננומטר), <strong>מדוך-M (ירוק)</strong> רגיש לגלים בינוניים (~530 ננומטר), ו<strong>מדוך-S (כחול)</strong> רגיש לגלים קצרים (~420 ננומטר). המוח משלב את <strong>האותות</strong> משלושת הסוגים כדי לראות את כל הצבעים. אבל בחושך, כשהמדוכים מאבדים את רגישותם, משתלטים הקנים — והרודופסין שבהם <strong>מגיב לכל אורכי הגל באופן שווה</strong>, ולכן הצבע נעלם.</p><p><strong>הפיגמנט שבתוך הקנים:</strong> כל תא קנה מכיל פיגמנט סגול בשם <strong>רודופסין</strong> (או &quot;הארגמן החזותי&quot;). כאשר פוטון פוגע בו, הפיגמנט משנה את צורתו &ndash; ובכך מעורר אות עצבי אל המוח. הדבר קורה בשברירי שנייה, ומאפשר תגובה מהירה לאור.</p><p><strong>הבעיה: בנייה איטית, פירוק מהיר:</strong> בחושך תאי הקנה צריכים <strong>להרכיב מחדש</strong> את הרודופסין שהתפרק. התהליך איטי: כמחצית מהרודופסין מתחדשת תוך כ-5 דקות, וכ-20 עד 30 דקות דרושות להתחדשות כמעט מלאה. אבל כשנחשפים לאור בהיר, כל הרודופסין שבעין מתפרק תוך שניות! לכן מבזק אחד של אור לבן מאפס את ההתאמה לחושך, והעין חוזרת לנקודת ההתחלה.</p><p><strong>למה אור אדום עוזר:</strong> לאור אדום, בעל אורך גל ארוך (620+ ננומטר), אין די אנרגיה כדי לפרק את הרודופסין. לכן שימוש בפנס אדום בלבד שומר על הרודופסין שלם, והעיניים נשארות מותאמות לחושך.'
+        biologyText: '<p><strong>שתי מערכות ראייה:</strong> הרשתית מכילה שני סוגי תאים רגישים לאור: <strong>מדוכים</strong> ו<strong>קנים</strong>. המדוכים פעילים באור בהיר ובצבע, והם אחראים לראיית הצבע והפרטים. הקנים פעילים בתנאי אור חלש מאוד, ומאפשרים לראות בחושך.</p><p><strong>שלושה סוגי מדוכים לשלושה צבעים:</strong> לא כל המדוכים זהים. יש שלושה סוגים, כל אחד רגיש לאורכי גל שונים: <strong>מדוך-L (אדום)</strong> רגיש לגלים ארוכים (\u2066~560\u2069 ננומטר), <strong>מדוך-M (ירוק)</strong> רגיש לגלים בינוניים (\u2066~530\u2069 ננומטר), ו<strong>מדוך-S (כחול)</strong> רגיש לגלים קצרים (\u2066~420\u2069 ננומטר). המוח משלב את <strong>האותות</strong> משלושת הסוגים כדי לראות את כל הצבעים. אבל בחושך, כשהמדוכים מאבדים את רגישותם, משתלטים הקנים — ויש בהם <strong>רק סוג אחד של פיגמנט</strong>, הרודופסין, ולכן המוח אינו יכול להשוות בין צבעים והצבע נעלם.</p><p><strong>הפיגמנט שבתוך הקנים:</strong> כל תא קנה מכיל פיגמנט סגול בשם <strong>רודופסין</strong> (או &quot;הארגמן החזותי&quot;). כאשר פוטון פוגע בו, הפיגמנט משנה את צורתו &ndash; ובכך מעורר אות עצבי אל המוח. הדבר קורה בשברירי שנייה, ומאפשר תגובה מהירה לאור.</p><p><strong>הבעיה: בנייה איטית, פירוק מהיר:</strong> בחושך תאי הקנה צריכים <strong>להרכיב מחדש</strong> את הרודופסין שהתפרק. התהליך איטי: כשליש מהרודופסין מתחדש תוך כ-5 דקות, וכמחצית תוך כ-8 דקות, וכ-20 עד 30 דקות דרושות להתחדשות כמעט מלאה. אבל כשנחשפים לאור בהיר, כל הרודופסין שבעין מתפרק תוך שניות! לכן מבזק אחד של אור לבן מאפס את ההתאמה לחושך, והעין חוזרת לנקודת ההתחלה.</p><p><strong>למה אור אדום עוזר:</strong> הרודופסין כמעט אינו בולע אור אדום, בעל אורך גל ארוך (\u2066620+\u2069 ננומטר), ולכן אור אדום עמום כמעט אינו מפרק אותו. לכן שימוש בפנס אדום עמום בלבד שומר על הרודופסין שלם, והעיניים נשארות מותאמות לחושך.'
       },
       en: {
         pageTitle: 'Night Vision',
@@ -586,7 +587,7 @@
         lightPanelTitle: 'Red vs White Light',
         controlsTitle: 'Controls',
         timeLabel: 'Time in Dark:',
-        startButton: 'Start',
+        startButton: '▶ Start',
         flashLevelLabel: 'Light Exposure (% lost):',
         infoTitle: 'Dark Adaptation',
         phase1: 'Phase 1: Cones Adapting (0–5 min)\nYour cone cells begin adjusting to darkness. At this stage, most of your light vision still depends on cones.',
@@ -598,7 +599,7 @@
         statPhase: 'Phase:',
         darkAdaptationSummary: 'Dark adaptation happens in two stages: cones (fast) then rods (slow). Rhodopsin (the purple pigment inside rod cells) regenerates slowly over 30 minutes, but is bleached away in seconds when exposed to bright light.',
         biologyTitle: 'The Biology of Night Vision',
-        biologyText: '<p><strong>Two vision systems:</strong> Your retina contains two types of light-sensitive cells: <strong>cones</strong> and <strong>rods</strong>. Cones are active in bright daylight and are responsible for color vision and detail. Rods operate in very low light and respond to even faint light in darkness.</p><p><strong>Three types of cones for three colors:</strong> Not all cones are the same. There are three types, each sensitive to different wavelengths of light: <strong>L-cones (red)</strong> respond to long wavelengths (~560 nanometers), <strong>M-cones (green)</strong> respond to medium wavelengths (~530 nanometers), and <strong>S-cones (blue)</strong> respond to short wavelengths (~420 nanometers). Your brain combines signals from all three types to see all colors. But in darkness, when cones shut down, the rhodopsin in your rods—tuned to all wavelengths equally—takes over, and all color disappears.</p><p><strong>The magic molecule inside rods:</strong> Each rod cell contains a purple substance called <strong>rhodopsin</strong> (or "visual purple"). When a light photon hits it, this substance changes shape completely—triggering a nerve signal to your brain. This happens in fractions of a second, allowing you to react quickly to light.</p><p><strong>The problem: slow building, fast destruction:</strong> In darkness, a rod cell must <em>rebuild</em> the rhodopsin that was broken. The process is slow: about half the rhodopsin is back within roughly 5 minutes, and 20 to 30 minutes are needed for near-full regeneration. But when you\'re exposed to bright light, all the rhodopsin in your rods breaks apart within <em>seconds</em>! This is why a single flash of white light resets your dark adaptation to the beginning.</p><p><strong>Why red light helps:</strong> Red light has a long wavelength (620+ nanometers) and doesn\'t have enough energy to break rhodopsin molecules. So if you use only a red flashlight, you keep your rhodopsin intact, and your eyes remain dark-adapted.'
+        biologyText: '<p><strong>Two vision systems:</strong> Your retina contains two types of light-sensitive cells: <strong>cones</strong> and <strong>rods</strong>. Cones are active in bright daylight and are responsible for color vision and detail. Rods operate in very low light and respond to even faint light in darkness.</p><p><strong>Three types of cones for three colors:</strong> Not all cones are the same. There are three types, each sensitive to different wavelengths of light: <strong>L-cones (red)</strong> respond to long wavelengths (~560 nanometers), <strong>M-cones (green)</strong> respond to medium wavelengths (~530 nanometers), and <strong>S-cones (blue)</strong> respond to short wavelengths (~420 nanometers). Your brain combines signals from all three types to see all colors. But in darkness, when cones shut down, the rods take over — and they all carry the same single pigment, rhodopsin, so the brain has nothing to compare and all color disappears.</p><p><strong>The magic molecule inside rods:</strong> Each rod cell contains a purple substance called <strong>rhodopsin</strong> (or "visual purple"). When a light photon hits it, this substance changes shape completely—triggering a nerve signal to your brain. This happens in fractions of a second, allowing you to react quickly to light.</p><p><strong>The problem: slow building, fast destruction:</strong> In darkness, a rod cell must <em>rebuild</em> the rhodopsin that was broken. The process is slow: about a third of the rhodopsin is back within roughly 5 minutes and about half within 8, and 20 to 30 minutes are needed for near-full regeneration. But when you\'re exposed to bright light, all the rhodopsin in your rods breaks apart within <em>seconds</em>! This is why a single flash of white light resets your dark adaptation to the beginning.</p><p><strong>Why red light helps:</strong> Rhodopsin barely absorbs red light, with its long wavelength (620+ nanometers), so a dim red light hardly bleaches it. So if you use only a dim red flashlight, you keep your rhodopsin intact, and your eyes remain dark-adapted.'
       }
     };
 
@@ -814,8 +815,8 @@
 
       ctx.globalAlpha = 1;
 
-      // Draw label
-      ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
+      // Draw label (the sky is dark in both themes, so the ink stays light)
+      ctx.fillStyle = '#e0e0e0';
       ctx.font = 'bold 17px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
       ctx.textAlign = currentLang === 'he' ? 'right' : 'left';
       const labelX = currentLang === 'he' ? W - 10 : 10;
@@ -901,7 +902,7 @@
 
         // Label
         const label = currentLang === 'he' ? 'קנה' : 'Rod';
-        ctx.font = 'bold 13px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+        ctx.font = 'bold 15px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
         ctx.fillStyle = isDark ? '#ffffff' : '#000000';
         ctx.textAlign = 'center';
         ctx.fillText(label, x, topY + rodHeight + 45 * k);
@@ -916,6 +917,15 @@
 
       const coneBaseWidth = 28 * k;
       const coneHeight = 130 * k;
+
+      // Cone labels: the letter (L/M/S) on one line and the colour word under it. The
+      // cones are only 60·k apart, so the colour words are drawn only if neighbours fit
+      // side by side (on a phone they don't; the cone's own colour still says it).
+      const lblFont = 'bold 15px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.font = lblFont;
+      const cw = conePositions.map(c => ctx.measureText(c.colorName).width);
+      const gap = conePositions[1].x - conePositions[0].x;
+      const showColour = cw[0] / 2 + cw[1] / 2 + 6 <= gap && cw[1] / 2 + cw[2] / 2 + 6 <= gap;
 
       conePositions.forEach(cone => {
         // Cone shape
@@ -937,11 +947,12 @@
         ctx.fillRect(cone.x - coneBaseWidth / 2, topY + coneHeight, coneBaseWidth, 20 * k);
 
         // Label with type indicator
-        ctx.font = 'bold 12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+        ctx.font = lblFont;
         ctx.fillStyle = isDark ? '#ffffff' : '#000000';
         ctx.textAlign = 'center';
-        const typeLabel = `${cone.label} (${cone.colorName})`;
-        ctx.fillText(typeLabel, cone.x, topY + coneHeight + 42 * k);
+        const ly = topY + coneHeight + 42 * k;
+        ctx.fillText(cone.label, cone.x, ly);
+        if (showColour) ctx.fillText(cone.colorName, cone.x, ly + 17);
       });
 
       // Draw rhodopsin percentage at bottom - clean and simple
@@ -972,14 +983,16 @@
 
       document.getElementById('infoText').textContent = infoText;
 
+      // values wrapped in LRI…PDI: the page's "body.he *{direction:rtl}" rule overrides a <bdi dir>, so
+      // only the isolate characters keep "4630×" from showing as "×4630"
       const statsHTML = `
         <div class="info-stat">
           <span class="info-stat-label">${currentLang === 'he' ? translations.he.statRhodopsin : translations.en.statRhodopsin}</span>
-          <span class="info-stat-value">${rhodopsin}%</span>
+          <span class="info-stat-value">\u2066${rhodopsin}%\u2069</span>
         </div>
         <div class="info-stat">
           <span class="info-stat-label">${currentLang === 'he' ? translations.he.statSensitivity : translations.en.statSensitivity}</span>
-          <span class="info-stat-value">${sensitivity.toFixed(0)}×</span>
+          <span class="info-stat-value">\u2066${sensitivity.toFixed(0)}×\u2069</span>
         </div>
         <div class="info-stat">
           <span class="info-stat-label">${currentLang === 'he' ? translations.he.statVisibleStars : translations.en.statVisibleStars}</span>
@@ -994,17 +1007,28 @@
       // compact readout: one line of the same stats (visible stars are on the sky picture)
       const tt = translations[currentLang];
       document.getElementById('cRead').innerHTML =
-        `${tt.statRhodopsin} <b><bdi>${rhodopsin}%</bdi></b> · ${tt.statSensitivity} <b><bdi>${sensitivity.toFixed(0)}×</bdi></b> · ${tt.statPhase} <b>${phase}</b>`;
+        `${tt.statRhodopsin} <b>\u2066${rhodopsin}%\u2069</b> · ${tt.statSensitivity} <b>\u2066${sensitivity.toFixed(0)}×\u2069</b> · ${tt.statPhase} <b>${phase}</b>`;
     }
 
-    // repo-standard button wording: the theme button names the mode it switches to,
+    // repo-standard button wording: the theme button names the CURRENT mode,
     // the language button the language it switches to
     function setThemeLangLabels() {
       const he = currentLang === 'he';
       document.getElementById('themeToggle').textContent = isDarkMode
-        ? (he ? '☀️ תצוגת הדפסה' : '☀️ Light mode') : (he ? '🌙 תצוגת מסך' : '🌙 Dark mode');
+        ? (he ? '🌙 תצוגת מסך' : '🌙 Dark mode') : (he ? '☀️ תצוגת הדפסה' : '☀️ Light mode');
       document.getElementById('langToggle').textContent = he ? '🌐 English' : '🌐 עברית';
+      // tooltips in the page language too
+      const tips = he ? TIPS_HE : TIPS_EN;
+      Object.keys(tips).forEach(id => { document.getElementById(id).title = tips[id]; });
     }
+    const TIPS_EN = { themeToggle: 'Switch between screen and print view', langToggle: 'Switch language',
+      startButton: 'Start the dark adaptation simulation',
+      flash20Button: 'Lose 20% of adaptation', flash40Button: 'Lose 40% of adaptation', flash60Button: 'Lose 60% of adaptation',
+      flash80Button: 'Lose 80% of adaptation', flash100Button: 'Lose 100% of adaptation' };
+    const TIPS_HE = { themeToggle: 'מעבר בין תצוגת מסך לתצוגת הדפסה', langToggle: 'החלפת שפה',
+      startButton: 'התחלת הדמיית ההתאמה לחושך',
+      flash20Button: 'אובדן 20% מההתאמה', flash40Button: 'אובדן 40% מההתאמה', flash60Button: 'אובדן 60% מההתאמה',
+      flash80Button: 'אובדן 80% מההתאמה', flash100Button: 'אובדן 100% מההתאמה' };
 
     function updateLanguage() {
       const t = translations[currentLang];
@@ -1048,7 +1072,7 @@
       if (isDarkMode) document.body.classList.add('dark');
       else document.body.classList.remove('dark');
       setThemeLangLabels();
-      localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+      localStorage.setItem('nv-theme', isDarkMode ? 'dark' : 'light');   // page-specific key: a generic 'theme' key is shared with other pages
       drawSkyCanvas();
       drawRetinaCanvas();
       drawCurveCanvas();
@@ -1122,10 +1146,11 @@
       ctx.lineTo(marginLeft + plotW, marginTop + plotH);
       ctx.stroke();
 
-      // Y axis labels
-      ctx.font = '13px Noto Sans';
+      // Y axis labels: numbers only, so lay them out left-to-right (an RTL page would put the × first)
+      ctx.font = '15px Noto Sans';
       ctx.fillStyle = textColor;
       ctx.textAlign = 'right';
+      ctx.direction = 'ltr';
       [1, 10, 100, 1000, 10000].forEach(s => {
         const y = sensToY(s);
         let label;
@@ -1134,6 +1159,7 @@
         else label = `${s}×`;
         ctx.fillText(label, marginLeft - 5, y + 4);
       });
+      ctx.direction = 'inherit';
 
       // X axis labels
       ctx.textAlign = 'center';
@@ -1166,7 +1192,7 @@
       ctx.fillRect(tToX(5), marginTop, tToX(30) - tToX(5), plotH);
 
       // Draw cone phase curve (0-5 min)
-      ctx.strokeStyle = isDark ? '#ffbb44' : '#cc8800';
+      ctx.strokeStyle = isDark ? '#ffbb44' : '#9a6400';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       for (let t = 0; t <= 5; t += 0.1) {
@@ -1218,15 +1244,18 @@
       ctx.stroke();
 
       // Phase labels
-      ctx.font = '13px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
-      ctx.fillStyle = isDark ? '#ffbb44' : '#cc8800';
+      ctx.font = '15px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      ctx.fillStyle = isDark ? '#ffbb44' : '#9a6400';
       ctx.textAlign = 'center';
+      // "cones" at the top of its band (the curve is low there), kept clear of the y-axis
+      // labels; "rods" at the bottom of its band (the curve is high there)
       const coneLabel = currentLang === 'he' ? 'מדוכים' : 'Cones';
-      ctx.fillText(coneLabel, tToX(2.5), marginTop + 12);
+      const cwid = ctx.measureText(coneLabel).width;
+      ctx.fillText(coneLabel, Math.max(tToX(2.5), marginLeft + cwid / 2 + 4), marginTop + 17);
 
       ctx.fillStyle = isDark ? '#cc88ff' : '#7b2cbf';
       const rodLabel = currentLang === 'he' ? 'קנים' : 'Rods';
-      ctx.fillText(rodLabel, tToX(17.5), marginTop + 12);
+      ctx.fillText(rodLabel, tToX(17.5), marginTop + plotH - 8);
     }
 
     function drawLightCanvas() {
@@ -1323,29 +1352,32 @@
       ctx.stroke();
 
       // Labels
-      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
+      const fam = currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'";
+      // a sub-label wider than its half goes on two lines (it does on a phone)
+      function subLabel(text, cx) {
+        ctx.font = '15px ' + fam;
+        ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
+        if (ctx.measureText(text).width <= halfW - 8) { ctx.fillText(text, cx, skyH + 34); return; }
+        const words = text.replace(/[()]/g, '').split(' ');   // two lines: no brackets (they would split across lines)
+        const cut = Math.ceil(words.length / 2);
+        ctx.fillText(words.slice(0, cut).join(' '), cx, skyH + 34);
+        ctx.fillText(words.slice(cut).join(' '), cx, skyH + 51);
+      }
+      ctx.font = 'bold 16px ' + fam;
 
       // Left label - red light
       ctx.fillStyle = isDark ? '#ff9999' : '#cc4444';
       ctx.textAlign = 'center';
       const redLabel = currentLang === 'he' ? 'אור אדום' : 'Red Light';
-      ctx.fillText(redLabel, halfW / 2, skyH + 15);
-
-      const redSubLabel = currentLang === 'he' ? '(שומר על ראיית לילה)' : '(preserves night vision)';
-      ctx.font = '12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
-      ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
-      ctx.fillText(redSubLabel, halfW / 2, skyH + 30);
+      ctx.fillText(redLabel, halfW / 2, skyH + 16);
+      subLabel(currentLang === 'he' ? '(שומר על ראיית לילה)' : '(preserves night vision)', halfW / 2);
 
       // Right label - white light
-      ctx.font = 'bold 14px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
-      ctx.fillStyle = isDark ? '#ffffff' : '#888888';
+      ctx.font = 'bold 16px ' + fam;
+      ctx.fillStyle = isDark ? '#ffffff' : '#555555';
       const whiteLabel = currentLang === 'he' ? 'אור לבן' : 'White Light';
-      ctx.fillText(whiteLabel, halfW + halfW / 2, skyH + 15);
-
-      const whiteSubLabel = currentLang === 'he' ? '(מאפס את ההתאמה)' : '(resets adaptation)';
-      ctx.font = '12px ' + (currentLang === 'he' ? "'Noto Sans Hebrew'" : "'Noto Sans'");
-      ctx.fillStyle = isDark ? '#e0e0e0' : '#333333';
-      ctx.fillText(whiteSubLabel, halfW + halfW / 2, skyH + 30);
+      ctx.fillText(whiteLabel, halfW + halfW / 2, skyH + 16);
+      subLabel(currentLang === 'he' ? '(מאפס את ההתאמה)' : '(resets adaptation)', halfW + halfW / 2);
     }
 
     function updateSlider() {
@@ -1383,16 +1415,19 @@
           document.getElementById('timeSlider').value = state.timeInDark.toFixed(1);
           document.getElementById('timeValue').textContent = `${state.timeInDark.toFixed(1)} ${currentLang === 'he' ? 'דק׳' : 'min'}`;
           updateInfo();
+          // the retina and red/white panels are static pictures: repaint them only when
+          // the state moves (slider, flash, theme, language and resize repaint them too)
+          drawRetinaCanvas();
+          drawLightCanvas();
         }
 
         // Update lastFrameTime for next frame
         state.lastFrameTime = now;
       }
 
+      // per frame: only the twinkling sky and the pulsing dot on the curve
       drawSkyCanvas();
-      drawRetinaCanvas();
       drawCurveCanvas();
-      drawLightCanvas();
       requestAnimationFrame(animate);
     }
 
@@ -1474,7 +1509,7 @@
     // Initialize
     function init() {
       // Load theme from localStorage
-      const savedTheme = localStorage.getItem('theme');
+      const savedTheme = localStorage.getItem('nv-theme');
       if (savedTheme === 'light') {
         isDarkMode = false;
       } else {
