@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* shown inside meteors/index.html (src="…?embed=1"): the hub's own theme/language buttons and footer are in charge */
+  if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>מהירות מטרי מטאורים</title>
   <style>
     :root {
@@ -185,12 +187,15 @@
     html.compact .lthc-dock .canv-ctrl { flex:1 1 100%; background:none; border:0; padding:0; flex-wrap:nowrap; }
     html.compact .lthc-dock .pause-btn { flex:0 0 auto; min-height:44px; font-size:18px; }
     html.compact .lthc-dock .speed-wrap { flex:1 1 0; }
+    html.compact .lthc-dock .speed-wrap input[type=range] { flex:1 1 0; width:0; min-width:40px; }   /* the slider gives way to the longer "קצב ההנפשה:" label */
     html.compact .lthc-dock #speedDisp { min-width:0 !important; }
     html.compact .lthc-dock .speed-wrap label, html.compact .lthc-dock #speedDisp { font-size:1.05rem !important; }
     @media (orientation:landscape) and (max-height:500px) {
       html.compact .lthc-dock .canv-ctrl { flex-wrap:wrap; justify-content:center; }
       html.compact .lthc-dock .speed-wrap { flex:1 1 100%; }
     }
+    /* embedded in meteors/index.html: one pair of buttons and one footer, the hub's */
+    html.embedded header .controls, html.embedded footer { display:none; }
   </style>
   <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -200,7 +205,7 @@
   <h1 id="mainTitle">מדוע יש מטרי מטאורים מהירים ואיטיים?</h1>
   <p class="subtitle" id="mainSubtitle">הכל תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת</p>
   <div class="controls">
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
   </div>
 </header>
@@ -223,7 +228,7 @@
     <div class="canv-ctrl" data-c="dock">
       <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
       <div class="speed-wrap">
-        <label id="speedLabel">מהירות:</label>
+        <label id="speedLabel">קצב ההנפשה:</label>
         <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
         <span id="speedDisp" style="font-size:15px;color:var(--note);min-width:55px"></span>
       </div>
@@ -282,15 +287,15 @@
 <div id="explainSection">
   <div class="explain-card">
     <h3 class="exp-title" id="exp1Title">המפגש הקדמי: זרם רטרוגרדי</h3>
-    <p id="exp1Body">כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות 59–71 km/s. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.</p>
+    <p id="exp1Body">כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות ⁦59–71 km/s⁩. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.</p>
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp2Title">המפגש האחורי: זרם פרוגרדי</h3>
-    <p id="exp2Body">כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (20–28 km/s). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.</p>
+    <p id="exp2Body">כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (⁦20–28 km/s⁩). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.</p>
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp3Title">מהירות המסלול: מה קובע אותה?</h3>
-    <p id="exp3Body">מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט כלשהו במסלול פרבולי יגיע ל-42 km/s בנקודת 1 י״א — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (כ-11 km/s), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המילקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.</p>
+    <p id="exp3Body">מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט כלשהו במסלול פרבולי יגיע ל-⁦42 km/s⁩ בנקודת 1 י״א — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (מהירות המילוט, כ־⁦11 km/s⁩), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המילקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.</p>
   </div>
 </div>
 
@@ -300,6 +305,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
+<script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
+if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=7"></script>
 <script>
 // ══════════════════════════════════════════════════════════
@@ -319,7 +326,7 @@ const T = {
     kDirection:'כיוון הזרם',
     kRelV:    'מהירות יחסית',
     kMonth:   'חודש השיא',
-    speedLabel:'מהירות:',
+    speedLabel:'קצב ההנפשה:',
     daySpeed: 'יום/ש׳',
     retrograde: 'רטרוגרדי (נגד כדה"א) ↩',
     prograde:   'פרוגרדי (עם כדה"א) ↪',
@@ -334,14 +341,14 @@ const T = {
     relVLbl:   'מהירות יחסית',
     arrowEarth:'כדה"א 29.8 km/s',
     velAtCross:'בנקודת החציה',
-    pausePlay:'▶ הפעל', pausePause:'⏸ עצור',
+    pausePlay:'▶ הפעל', pausePause:'⏸ השהה',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
     exp1Title: 'המפגש הקדמי: זרם רטרוגרדי',
-    exp1Body: `כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות 59–71 km/s. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.`,
+    exp1Body: `כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות ⁦59–71 km/s⁩. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.`,
     exp2Title: 'המפגש האחורי: זרם פרוגרדי',
-    exp2Body: `כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (20–28 km/s). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.`,
+    exp2Body: `כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (⁦20–28 km/s⁩). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.`,
     exp3Title: 'מהירות המסלול: מה קובע אותה?',
-    exp3Body: `מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט במסלול פרבולי יגיע ל-42 km/s בנקודת 1 י״א — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (כ-11 km/s), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המילקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.`,
+    exp3Body: `מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט במסלול פרבולי יגיע ל-⁦42 km/s⁩ בנקודת 1 י״א — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (מהירות המילוט, כ־⁦11 km/s⁩), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המילקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.`,
   },
   en: {
     dir:'ltr', lang:'en',
@@ -356,7 +363,7 @@ const T = {
     kDirection:'Stream direction',
     kRelV:    'Relative speed',
     kMonth:   'Peak month',
-    speedLabel:'Speed:',
+    speedLabel:'Animation:',
     daySpeed: 'd/s',
     retrograde: 'Retrograde (head-on) ↩',
     prograde:   'Prograde (same dir.) ↪',
@@ -404,7 +411,7 @@ const SHOWERS = [
     monthHe: 'נובמבר',  monthEn: 'November',
     a: 10.34, e: 0.906, theta: 161.7,
     vStream: 41.1, vRel: 70.0, vImpact: 71.0,
-    orbitColor: '#e74c3c',
+    orbitColor: '#e74c3c', textLight: '#b02a1c',   // textLight: label ink on the light (print) canvas, ≥4.5:1
     // Orbit drawn as: passes near Earth's orbit, retrograde (arrow pointing back)
     // omega = angle of perihelion direction (deg, screen coords)
     omega: 45, retrograde: true,
@@ -415,7 +422,7 @@ const SHOWERS = [
     monthHe: 'אוגוסט', monthEn: 'August',
     a: 26.09, e: 0.963, theta: 107.0,
     vStream: 41.7, vRel: 57.9, vImpact: 59.0,
-    orbitColor: '#9b59b6',
+    orbitColor: '#9b59b6', textLight: '#7d3c98',   // textLight: label ink on the light (print) canvas, ≥4.5:1
     omega: 130, retrograde: true,
   },
   {
@@ -424,7 +431,7 @@ const SHOWERS = [
     monthHe: 'דצמבר',  monthEn: 'December',
     a: 1.27, e: 0.890, theta: 63.9,
     vStream: 32.8, vRel: 33.2, vImpact: 35.0,
-    orbitColor: '#1abc9c',
+    orbitColor: '#1abc9c', textLight: '#117a65',   // textLight: label ink on the light (print) canvas, ≥4.5:1
     omega: 220, retrograde: false,
   },
   {
@@ -433,7 +440,7 @@ const SHOWERS = [
     monthHe: 'נובמבר', monthEn: 'November',
     a: 2.22, e: 0.830, theta: 43.5,
     vStream: 37.1, vRel: 25.7, vImpact: 28.0,
-    orbitColor: '#e67e22',
+    orbitColor: '#e67e22', textLight: '#a2521a',   // textLight: label ink on the light (print) canvas, ≥4.5:1
     omega: 290, retrograde: false,
   },
   {
@@ -442,7 +449,7 @@ const SHOWERS = [
     monthHe: 'אוקטובר',monthEn: 'October',
     a: 3.52, e: 0.706, theta: 23.4,
     vStream: 39.0, vRel: 16.6, vImpact: 20.0,
-    orbitColor: '#27ae60',
+    orbitColor: '#27ae60', textLight: '#1c7a44',   // textLight: label ink on the light (print) canvas, ≥4.5:1
     omega: 340, retrograde: false,
   },
 ];
@@ -509,7 +516,7 @@ function applyLang() {
 }
 
 function updateThemeBtn() {
-  document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark;
+  document.getElementById('themeBtn').textContent = dark ? T[lang].theme_dark : T[lang].theme_light;
 }
 
 function onSpeedChange() {
@@ -809,7 +816,7 @@ function draw() {
 
   const t = T[lang];
   ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ctx.fillStyle = '#74b9ff';
+  ctx.fillStyle = dark ? '#74b9ff' : '#1c5fa8';
   ctx.fillText(t.earthLbl, earthX, earthY + 10);
 
   // ── Sun ──
@@ -901,6 +908,8 @@ function draw() {
   ctx.textBaseline = 'middle';
   // flip the label to the inner side when the tip is near an edge, so it never
   // gets clipped (the Draconid crossing sits close to the right rim)
+  const taken = [];   // boxes of the labels drawn so far: the angle label and the caption avoid them
+  const hits = b => taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   function arrowLabel(txt, tipX, tipY, dirX, color) {
     const w = ctx.measureText(txt).width;
     let right = dirX > 0;
@@ -908,16 +917,20 @@ function draw() {
     if (!right && tipX - 5 - w < 4)     right = true;
     ctx.fillStyle = color;
     ctx.textAlign = right ? 'left' : 'right';
-    ctx.fillText(txt, tipX + (right ? 5 : -5), tipY);
+    const x = tipX + (right ? 5 : -5);
+    const box = y => right ? [x - 2, y - 11, x + w + 2, y + 11] : [x - w - 2, y - 11, x + 2, y + 11];
+    // a label that would land on one already drawn steps down (or up) a line
+    const y = [tipY, tipY + 22, tipY - 22, tipY + 44].find(y => !hits(box(y))) ?? tipY;
+    ctx.fillText(txt, x, y);
+    taken.push(box(y));
   }
   const eTipX = crossX + eCvx * eLen,       eTipY = crossY + eCvy * eLen;
   const sTipX = crossX + sVelDir.vx * sLen, sTipY = crossY + sVelDir.vy * sLen;
   // a small crossing angle (Draconids, 23°) puts the two tips almost on top of
-  // each other — nudge the stream label clear of the Earth one
-  const near = Math.abs(sTipX - eTipX) < 70 && Math.abs(sTipY - eTipY) < 18;
-  arrowLabel('🌍 ' + EV.toFixed(0) + ' km/s', eTipX, eTipY, eCvx, '#3498db');
+  // each other — arrowLabel() steps the stream label clear of the Earth one
+  arrowLabel('🌍 ' + EV.toFixed(0) + ' km/s', eTipX, eTipY, eCvx, dark ? '#3498db' : '#1c5fa8');
   arrowLabel('☄ ' + SV.toFixed(0) + ' km/s',
-             sTipX, sTipY + (near ? 20 : 0), sVelDir.vx, s.orbitColor);
+             sTipX, sTipY, sVelDir.vx, dark ? s.orbitColor : s.textLight);
 
   // Crossing angle arc — theta by construction, so the arc and its label agree
   const angE = Math.atan2(eCvy, eCvx);
@@ -932,7 +945,13 @@ function draw() {
   ctx.font = '15px sans-serif';
   ctx.fillStyle = dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(s.theta.toFixed(0) + '°', crossX + Math.cos(midAng) * 34, crossY + Math.sin(midAng) * 34);
+  // inside the arc first; if an arrow label is there, further out, then the far side of the crossing
+  const aTxt = s.theta.toFixed(0) + '°', aw = ctx.measureText(aTxt).width;
+  const aSpots = [[midAng, 34], [midAng, 52], [midAng + Math.PI, 34], [midAng + Math.PI, 52]]
+    .map(([a, r]) => [crossX + Math.cos(a) * r, crossY + Math.sin(a) * r]);
+  const [ax, ay] = aSpots.find(([x, y]) => !hits([x - aw / 2 - 2, y - 9, x + aw / 2 + 2, y + 9])) || aSpots[0];
+  ctx.fillText(aTxt, ax, ay);
+  taken.push([ax - aw / 2 - 2, ay - 9, ax + aw / 2 + 2, ay + 9]);
 
   // ── Label crossing point ──
   ctx.font = '15px sans-serif';
@@ -940,9 +959,18 @@ function draw() {
   ctx.textAlign = 'center';
   // keep the caption clear of the arrow tips: put it on the side of the crossing
   // that the arrows point away from
+  // — and, if an arrow or angle label is still in the way, farther out or on the other side
   const capAbove = crossY > lh / 2;
-  ctx.textBaseline = capAbove ? 'bottom' : 'top';
-  ctx.fillText(t.velAtCross, crossX, crossY + (capAbove ? -58 : 52));
+  const cw = ctx.measureText(t.velAtCross).width;
+  const capSpots = (capAbove ? [-58, -80, 52, 74] : [52, 74, -58, -80])
+    .map(dy => [crossY + dy, dy < 0])
+    .filter(([y, up]) => (up ? y - 18 : y + 18) >= 0 && (up ? y - 18 : y + 18) <= lh);
+  const capBox = ([y, up]) => [crossX - cw / 2 - 2, up ? y - 18 : y, crossX + cw / 2 + 2, up ? y : y + 18];
+  const cap = capSpots.find(c => !hits(capBox(c)));
+  if (cap) {
+    ctx.textBaseline = cap[1] ? 'bottom' : 'top';
+    ctx.fillText(t.velAtCross, crossX, cap[0]);
+  }
 
   // ── Earth orbit direction arrow ──
   drawArrow(ctx,
