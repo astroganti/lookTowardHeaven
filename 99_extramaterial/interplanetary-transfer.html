@@ -359,7 +359,7 @@ function updateReadout(){
   const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < LAUNCH_FLASH_YR;
   const sEl = document.getElementById('statusLine');
   if(justLaunched){ sEl.className = 'status arr'; sEl.textContent = '🚀 ' + t.windowOpen; }
-  else if(n > 0){ sEl.className = 'status cruise'; sEl.textContent = t.st_enroute.replace('{n}', n).replace('{d}', fmtDays(toWin)); }
+  else if(n > 0){ sEl.className = 'status cruise'; sEl.textContent = (n === 1 && t.st_enroute1 ? t.st_enroute1 : t.st_enroute).replace('{n}', n).replace('{d}', fmtDays(toWin)); }
   else { sEl.className = 'status wait'; sEl.textContent = t.st_wait.replace('{d}', fmtDays(toWin)); }
   document.getElementById('vDist').textContent  = tr.ra.toFixed(2) + ' ' + t.au;
   document.getElementById('vTrans').textContent = fmtDays(tr.Tt) + ' ' + t.days + ' (' + tr.Tt.toFixed(1) + ' ' + t.yr + ')';
@@ -368,7 +368,7 @@ function updateReadout(){
   document.getElementById('vDv').textContent    = '+' + tr.dvInject.toFixed(1) + ' ' + t.kmps;
   document.getElementById('vNow').textContent   = lead.toFixed(0) + '°';
   document.getElementById('cPhase').innerHTML = t.cPhase(lead.toFixed(0), (tr.alpha*180/Math.PI).toFixed(0));
-  document.getElementById('clock').textContent  = t.elapsed + ' ' + simT.toFixed(2) + ' ' + t.yr + '  ·  ' + launches + ' ' + t.launchedShort;
+  document.getElementById('clock').textContent  = t.elapsed + ' ' + simT.toFixed(2) + ' ' + t.yr + '  ·  ' + (launches === 1 && t.launchedOne ? t.launchedOne : launches + ' ' + t.launchedShort);
 }
 
 /* ============================ loop ============================ */
@@ -398,9 +398,10 @@ const T_ = {
     name_mars:'מאדים', name_jupiter:'צדק', earth:'כדור הארץ', sun:'שמש',
     kDist:'מרחק היעד מהשמש', kTrans:'משך המעבר', kPhase:'הקדמה דרושה בשיגור (זווית הפאזה)',
     kWindow:'חלון שיגור (חוזר כל)', kDv:'תוספת מהירות לשיגור', kNow:'הקדמת היעד כעת',
-    au:'יח״א', days:'ימים', yr:'שנים', months:'חודשים', kmps:'ק״מ לשנייה', launchedShort:'שוגרו', elapsed:'זמן:',
+    au:'יח״א', days:'ימים', yr:'שנים', months:'חודשים', kmps:'ק״מ לשנייה', launchedShort:'חלליות שוגרו', launchedOne:'חללית אחת שוגרה', elapsed:'זמן:',
     st_wait:'⏳ ממתינים לחלון השיגור — בעוד {d} ימים',
-    st_enroute:'🚀 {n} בדרך · החלון הבא בעוד {d} ימים',
+    st_enroute:'🚀 {n} חלליות בדרך · החלון הבא בעוד {d} ימים',
+    st_enroute1:'🚀 חללית אחת בדרך · החלון הבא בעוד {d} ימים',
     windowOpen:'חלון שיגור — המראה!',
     cPhase:(n,a)=>`הקדמה כעת <b>${n}°</b> · בשיגור ${a}°`,
     mapCap:'<b>מבט-על</b> על מערכת השמש. הטריז הכתום הוא <b>זווית הפאזה</b> — בכמה היעד מקדים את כדור הארץ. בכל פעם שהזווית חוזרת לערך הדרוש משוגרת חללית (הטריז מהבהב בירוק), והיא מטפסת באליפסה ופוגשת את כוכב הלכת בנקודה הרחוקה.',
