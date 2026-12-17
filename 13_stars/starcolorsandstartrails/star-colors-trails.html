@@ -288,9 +288,9 @@
   <div class="viz-container">
     <div class="panel" data-c-tab="hr" data-label-he="H-R" data-label-en="H-R">
       <h2 id="hr-ttl">דיאגרמת הרצשפרונג–ראסל</h2>
-      <p class="panel-desc" id="hr-desc">הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחץ על כוכב לפרטיו.</p>
+      <p class="panel-desc" id="hr-desc">הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחצו על כוכב לפרטיו.</p>
       <canvas id="hrC" width="420" height="420" data-c="stage"></canvas>
-      <div class="info-box" id="hrInfo" data-c="readout"><div class="dim" id="hrHint">לחץ על כוכב לפרטים</div></div>
+      <div class="info-box" id="hrInfo" data-c="readout"><div class="dim" id="hrHint">לחצו על כוכב לפרטים</div></div>
     </div>
 
     <div class="panel" data-c-tab="trails" data-label-he="שבילים" data-label-en="Trails">
@@ -323,8 +323,8 @@
 
   <!-- ── MAIN-SEQUENCE SIMULATOR ── -->
   <div class="ms-panel" data-c-tab="ms" data-label-he="מסה" data-label-en="Mass">
-    <h2 id="ms-ttl">כוכב בסדרה הראשית — שנה את המסה</h2>
-    <p class="ms-desc" id="ms-desc">כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גרור את המחוון לשינוי המסה וראה כיצד טמפרטורה, זוהר, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלך ממוקם בסדרה.</p>
+    <h2 id="ms-ttl">כוכב בסדרה הראשית — שנו את המסה</h2>
+    <p class="ms-desc" id="ms-desc">כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גררו את המחוון לשינוי המסה וראו כיצד טמפרטורה, עוצמת הארה, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלכם ממוקם בסדרה.</p>
     <div class="ms-inner">
 
       <!-- slider column -->
@@ -352,7 +352,7 @@
           <span class="val" id="ms-val-t">—</span>
         </div>
         <div class="ms-prop-row">
-          <span class="lbl" id="ms-lbl-l">זוהר</span>
+          <span class="lbl" id="ms-lbl-l">עוצמת הארה</span>
           <span class="val" id="ms-val-l">—</span>
         </div>
         <div class="ms-prop-row">
@@ -387,24 +387,24 @@ const T = {
     sub:'דיאגרמת הרצשפרונג–ראסל · שבילי כוכבים סביב הצפון השמיימי',
     hrTtl:'דיאגרמת הרצשפרונג–ראסל',
     trTtl:'שבילי כוכבים',
-    msTtl:'כוכב בסדרה הראשית — שנה את המסה',
-    hint:'לחץ על כוכב לפרטים',
+    msTtl:'כוכב בסדרה הראשית — שנו את המסה',
+    hint:'לחצו על כוכב לפרטים',
     lst:'זמן כוכבים מקומי',
     exp:'חשיפה', play:'▶ הפעל', pause:'⏸ עצור', spd:'מהירות',
     light:'☀️ תצוגת הדפסה', dark:'🌙 תצוגת מסך',
     temp:'טמפ׳', mv:'בהירות מוחלטת', dist:'מרחק',
-    lum:'זוהר', sp:'סוג ספקטרלי', ly:'שנות אור', lsun:'L☉',
+    lum:'עוצמת הארה', sp:'סוג ספקטרלי', ly:'שנות אור', lsun:'L☉',
     mainseq:'סדרה ראשית', giants:'ענקים', supergiants:'ספר-ענקים', wd:'ננסים לבנים',
     exp1:'שעה אחת', exp2:'2 שעות', exp4:'4 שעות', exp8:'8 שעות',
     msMassLbl:'מסה (יחידות מסת השמש):',
-    msTemp:'טמפרטורה', msLum:'זוהר', msRad:'רדיוס', msLife:'אורך חיים', msMv:'Mv',
+    msTemp:'טמפרטורה', msLum:'עוצמת הארה', msRad:'רדיוס', msLife:'אורך חיים', msMv:'Mv',
     preSun:'השמש ☉', preProx:'פרוקסימה', preSir:'סיריוס', preRig:'ריגל',
     notToScale:'(לא לפי קנה מידה)',
-    markerLbl:'הכוכב שלך',
-    hrDesc:'הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחץ על כוכב לפרטיו. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">קרא עוד על הסדרה הראשית ←</a>',
+    markerLbl:'הכוכב שלכם',
+    hrDesc:'הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחצו על כוכב לפרטיו. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">קראו עוד על הסדרה הראשית ←</a>',
     trDesc:'בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני מצלמים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולריס מציירים קשתות קצרות, הרחוקים — ארוכות.',
     attrText:'גדי איידלהייט — הבט נא השמיימה',
-    msDesc:'כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גרור את המחוון לשינוי המסה וראה כיצד טמפרטורה, זוהר, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלך ממוקם בסדרה.',
+    msDesc:'כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גררו את המחוון לשינוי המסה וראו כיצד טמפרטורה, עוצמת הארה, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלכם ממוקם בסדרה.',
   },
   en: {
     main:'Star Colors and Star Trails',
@@ -466,7 +466,7 @@ const HR = [
   {he:'אלנילאם',       en:'Alnilam',         sp:'B0Ia',   T:27500, Mv:-6.37, dist:1340},
   {he:'קנופוס',        en:'Canopus',         sp:'F0Ib',   T:7400,  Mv:-5.71, dist:310},
   {he:'דנב',           en:'Deneb',           sp:'A2Ia',   T:8525,  Mv:-8.73, dist:2600},
-  {he:'בטלגוז',        en:'Betelgeuse',      sp:'M1Ia',   T:3500,  Mv:-5.14, dist:700},
+  {he:'ביטלג׳וז',      en:'Betelgeuse',      sp:'M1Ia',   T:3500,  Mv:-5.14, dist:700},
   {he:'אנטרס',         en:'Antares',         sp:'M1Ib',   T:3400,  Mv:-5.28, dist:550},
   {he:'כוכב ברנרד',    en:"Barnard's Star",  sp:'M4V',    T:3134,  Mv:13.22, dist:5.96},
   {he:'פרוקסימה',      en:'Proxima Cen',     sp:'M5V',    T:2900,  Mv:15.49, dist:4.24},
@@ -478,7 +478,7 @@ const HR_LABELED = new Set(['Sun','Sirius','Vega','Betelgeuse','Rigel','Antares'
 
 const TRAIL = [
   {he:'פולריס',   en:'Polaris',   ra:37.95,  dec:89.26, mag:1.97, sp:'F7'},
-  {he:'כוכב',     en:'Kochab',    ra:222.68, dec:74.16, mag:2.08, sp:'K4'},
+  {he:'כוכאב',    en:'Kochab',    ra:222.68, dec:74.16, mag:2.08, sp:'K4'},
   {he:'פרקד',     en:'Pherkad',   ra:230.18, dec:71.83, mag:3.05, sp:'A3'},
   {he:'שדר',      en:'Schedar',   ra:10.13,  dec:56.54, mag:2.23, sp:'K0'},
   {he:'קפ',       en:'Caph',      ra:2.29,   dec:59.15, mag:2.27, sp:'F2'},
@@ -913,7 +913,7 @@ class StarTrails {
     const lh=Math.floor(this.lst/15), lm=Math.floor((this.lst/15-lh)*60);
     const lstStr=`${String(lh).padStart(2,'0')}:${String(lm).padStart(2,'0')}`;
     if(this.hovered){
-      const s=this.hovered, nm=this.lang==='he'?s.he:s.en;
+      const s=this.hovered, nm=this.lang==='he'?`${s.he} (${s.en})`:s.en;   // Hebrew keeps the Latin name beside it
       const ha=((this.lst-s.ra)%360+360)%360;
       el.innerHTML=`<strong>${nm}</strong> (${s.sp}) · HA ${ha.toFixed(1)}° · ${t.lst}: ${lstStr}`;
     } else {
