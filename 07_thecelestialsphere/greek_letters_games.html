@@ -23,6 +23,8 @@
     --primary-light: #dbe4f1;
     --success: #2e8b6b;
     --error: #c0392b;
+    --success-ink: #1d6b51;   /* text on the green/red answer tints: ≥4.5:1 */
+    --error-ink: #a12a1f;
     --shadow: rgba(20,30,50,0.12);
 
     --ui-font: 'Segoe UI', Tahoma, Arial, 'Noto Sans Hebrew', sans-serif;
@@ -45,6 +47,8 @@
     --primary-light: #2d5a7b;
     --success: #4a9d83;
     --error: #dc2626;
+    --success-ink: #7fd1b3;
+    --error-ink: #ff8a8a;
     --shadow: rgba(0,0,0,0.4);
   }
 
@@ -198,8 +202,8 @@
     font-weight: 700;
     transition: color 0.2s ease;
   }
-  .fc-feedback.ok { color: var(--success); }
-  .fc-feedback.bad { color: var(--error); }
+  .fc-feedback.ok { color: var(--success-ink); }
+  .fc-feedback.bad { color: var(--error-ink); }
 
   /* Quiz Section */
   .quiz-question {
@@ -236,9 +240,11 @@
     line-height: 1.25;
   }
   .option-btn:hover { border-color: var(--accent); transform: translateX(4px); }
-  .option-btn.correct { background: rgba(74, 157, 131, 0.22); border-color: var(--success); color: var(--success); }
-  .option-btn.incorrect { background: rgba(220, 38, 38, 0.2); border-color: var(--error); color: var(--error); }
+  .option-btn.correct { background: rgba(74, 157, 131, 0.22); border-color: var(--success); color: var(--success-ink); }
+  .option-btn.incorrect { background: rgba(220, 38, 38, 0.2); border-color: var(--error); color: var(--error-ink); }
   .option-btn.disabled { cursor: not-allowed; opacity: 0.55; }
+  /* the answered button keeps full strength: only the options left unpicked fade */
+  .option-btn.disabled.correct, .option-btn.disabled.incorrect { opacity: 1; }
 
   /* Stats */
   .stats { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
@@ -549,9 +555,9 @@ html.compact #subtitle { display:none; }
   let darkMode = true;
 
   // Flashcard Game State
-  let fcIndex = 0, fcCorrect = 0, fcTotal = 0, fcShuffled = [], fcAnswered = false;
+  let fcIndex = 0, fcCorrect = 0, fcTotal = 0, fcShuffled = [], fcAnswered = false, fcFeedbackState = null;
   // Quiz Game State
-  let qIndex = 0, qScore = 0, qStreak = 0;
+  let qIndex = 0, qScore = 0, qStreak = 0, qLocked = false;
   // Memory Game State
   let memoryCards = [], memoryFlipped = [], memoryMatches = 0, memoryMoves = 0, memoryTime = 0, memoryTimer = null;
 
@@ -612,7 +618,7 @@ html.compact #subtitle { display:none; }
       qProgressLabel: 'התקדמות',
       qScoreLabel: 'ניקוד',
       qStreakLabel: 'רצף',
-      qFinish: 'סיים',
+      qFinish: 'סיום',
       qComplete: 'החידון הסתיים!',
       qPerfect: '🌟 מושלם!',
       qGreat: '✓ כל הכבוד!',
@@ -622,11 +628,11 @@ html.compact #subtitle { display:none; }
       mMovesLabel: 'מהלכים',
       mTimeLabel: 'זמן',
       mReset: 'משחק חדש',
-      mWon: '🎉 ניצחת!',
+      mWon: '🎉 ניצחתם!',
       progLevel: 'שלב {n}: למידה ({c} אותיות)',
       progInstruction: 'התאימו את האותיות היווניות לשמותיהן',
       progReset: 'איפוס התקדמות',
-      progComplete: '🎉 סיימת את כל השלבים! למדת את כל האותיות היווניות.',
+      progComplete: '🎉 סיימתם את כל השלבים! למדתם את כל האותיות היווניות.',
       themeDark: '🌙 תצוגת מסך',
       themeLight: '☀️ תצוגת הדפסה',
       attr: 'חלק מתוך הבט נא השמיימה / Look Toward Heaven'
@@ -651,8 +657,34 @@ html.compact #subtitle { display:none; }
       btn.classList.toggle('active', btn.dataset.lang === lang);
     });
     updateUI();
-    // Rebuild the active game so already-drawn cards/options pick up the new language.
-    switchGame(currentGame);
+    // Relabel the cards/options already on screen; the game in progress (score, board, timer) carries on.
+    relabelGame();
+  }
+
+  // Every element that shows a letter's name carries data-letter; redraw those names, and the
+  // few language-dependent messages, in the current language.
+  function relabelGame() {
+    const byLetter = l => greekAlphabet.find(g => g.letter === l);
+    document.querySelectorAll('[data-letter]').forEach(el => {
+      if (el.classList.contains('memory-card') && !el.querySelector('.nm')) return;   // face down
+      el.innerHTML = nameHTML(byLetter(el.dataset.letter));
+    });
+    if (fcFeedbackState) showFlashcardFeedback();
+    if (document.querySelector('#quiz-container .results')) showQuizResults();
+    const won = document.getElementById('m-won');
+    if (won) won.innerHTML = memoryWonHTML();
+    const pl = document.getElementById('prog-level');
+    if (pl && progressiveShown) pl.textContent = progLevelText();
+    const pd = document.getElementById('prog-done');
+    if (pd) pd.innerHTML = `<h2 style="color:var(--accent-text);">${strings[currentLanguage].progComplete}</h2>`;
+  }
+
+  // m:ss, the same in both languages (no Latin "s" in the Hebrew page)
+  function fmtTime(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+
+  function memoryWonHTML() {
+    const t = strings[currentLanguage];
+    return `<h2 style="color:var(--accent-text);">${t.mWon}</h2><p style="color:var(--text-muted);">${t.mTimeLabel}: <bdi>${fmtTime(memoryTime)}</bdi> | ${t.mMovesLabel}: ${memoryMoves}</p>`;
   }
 
   function toggleTheme() {
@@ -707,6 +739,7 @@ html.compact #subtitle { display:none; }
 
     const current = fcShuffled[fcIndex];
     fcAnswered = false;
+    fcFeedbackState = null;
     document.getElementById('fc-letter').textContent = current.letter;
     document.getElementById('fc-instruction').textContent = strings[currentLanguage].fcInstruction;
     const feedback = document.getElementById('fc-feedback');
@@ -720,6 +753,7 @@ html.compact #subtitle { display:none; }
     options.forEach(item => {
       const card = document.createElement('div');
       card.className = 'card name-card';
+      card.dataset.letter = item.letter;
       card.innerHTML = nameHTML(item);
       card.onclick = () => {
         if (fcAnswered) return;           // lock the round after the first pick
@@ -734,15 +768,8 @@ html.compact #subtitle { display:none; }
         });
         if (!correct) card.classList.add('wrong');
         // clear correct/wrong verdict line
-        const t = strings[currentLanguage];
-        if (correct) {
-          feedback.textContent = t.fcRight;
-          feedback.className = 'fc-feedback ok';
-        } else {
-          const name = currentLanguage === 'he' ? `${current.he} (${current.en})` : current.en;
-          feedback.textContent = t.fcWrong.replace('{name}', name);
-          feedback.className = 'fc-feedback bad';
-        }
+        fcFeedbackState = { correct, item: current };
+        showFlashcardFeedback();
         updateFlashcardStats();
       };
       container.appendChild(card);
@@ -750,6 +777,20 @@ html.compact #subtitle { display:none; }
 
     fcIndex++;
     updateFlashcardStats();
+  }
+
+  function showFlashcardFeedback() {
+    const { correct, item } = fcFeedbackState;
+    const feedback = document.getElementById('fc-feedback');
+    const t = strings[currentLanguage];
+    if (correct) {
+      feedback.textContent = t.fcRight;
+      feedback.className = 'fc-feedback ok';
+    } else {
+      const name = currentLanguage === 'he' ? `${item.he} (${item.en})` : item.en;
+      feedback.textContent = t.fcWrong.replace('{name}', name);
+      feedback.className = 'fc-feedback bad';
+    }
   }
 
   function updateFlashcardStats() {
@@ -781,6 +822,7 @@ html.compact #subtitle { display:none; }
   function nextQuiz() {
     if (qIndex >= 10) { showQuizResults(); return; }
 
+    qLocked = false;
     const current = greekAlphabet[Math.floor(Math.random() * greekAlphabet.length)];
     document.getElementById('q-letter').textContent = current.letter;
     document.getElementById('q-prompt').textContent = strings[currentLanguage].qPrompt;
@@ -793,7 +835,10 @@ html.compact #subtitle { display:none; }
       const btn = document.createElement('button');
       btn.className = 'option-btn';
       btn.innerHTML = nameHTML(item);
+      btn.dataset.letter = item.letter;
       btn.onclick = () => {
+        if (qLocked) return;              // one answer per question: extra clicks in the 800 ms pause do nothing
+        qLocked = true;
         if (item.letter === current.letter) { qScore++; qStreak++; btn.classList.add('correct'); }
         else { qStreak = 0; btn.classList.add('incorrect'); }
         document.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
@@ -879,12 +924,12 @@ html.compact #subtitle { display:none; }
 
     document.getElementById('m-matches').textContent = '0/12';
     document.getElementById('m-moves').textContent = '0';
-    document.getElementById('m-time').textContent = '0s';
+    document.getElementById('m-time').textContent = fmtTime(0);
 
     if (memoryTimer) clearInterval(memoryTimer);
     memoryTimer = setInterval(() => {
       memoryTime++;
-      document.getElementById('m-time').textContent = memoryTime + 's';
+      document.getElementById('m-time').textContent = fmtTime(memoryTime);
     }, 1000);
   }
 
@@ -901,7 +946,7 @@ html.compact #subtitle { display:none; }
 
     const card = memoryCards[idx];
     if (card.type === 'letter') el.textContent = card.data.letter;
-    else el.innerHTML = nameHTML(card.data);
+    else { el.dataset.letter = card.data.letter; el.innerHTML = nameHTML(card.data); }
     el.classList.add('flipped');
     memoryFlipped.push(idx);
 
@@ -922,8 +967,8 @@ html.compact #subtitle { display:none; }
           if (memoryMatches === 12) {
             clearInterval(memoryTimer);
             const t = strings[currentLanguage];
-            document.getElementById('memory-grid').innerHTML +=
-              `<div style="grid-column:1/-1;text-align:center;padding:20px;"><h2 style="color:var(--accent-text);">${t.mWon}</h2><p style="color:var(--text-muted);">${t.mTimeLabel}: ${memoryTime}s | ${t.mMovesLabel}: ${memoryMoves}</p></div>`;
+            document.getElementById('memory-grid').insertAdjacentHTML('beforeend',
+              `<div id="m-won" style="grid-column:1/-1;text-align:center;padding:20px;">${memoryWonHTML()}</div>`);
           }
         } else {
           [idx1, idx2].forEach(i => {
@@ -940,7 +985,12 @@ html.compact #subtitle { display:none; }
   function resetMemory() { initMemory(); }
 
   // ===== PROGRESSIVE GAME =====
-  let progressiveLevel = 1, progressiveCorrect = 0, progressiveTotal = 0;
+  let progressiveLevel = 1, progressiveCorrect = 0, progressiveTotal = 0, progressiveShown = false;
+
+  function progLevelText() {
+    const start = (progressiveLevel - 1) * 5, end = Math.min(start + 5, greekAlphabet.length);
+    return strings[currentLanguage].progLevel.replace('{n}', progressiveLevel).replace('{c}', end - start);
+  }
 
   function initProgressive() {
     progressiveLevel = localStorage.getItem('greekProgressLevel') ? parseInt(localStorage.getItem('greekProgressLevel')) : 1;
@@ -954,8 +1004,8 @@ html.compact #subtitle { display:none; }
     const end = Math.min(start + 5, greekAlphabet.length);
     const letters = greekAlphabet.slice(start, end);
 
-    document.getElementById('prog-level').textContent =
-      strings[currentLanguage].progLevel.replace('{n}', progressiveLevel).replace('{c}', end - start);
+    progressiveShown = true;
+    document.getElementById('prog-level').textContent = progLevelText();
 
     const container = document.getElementById('prog-game-container');
     container.innerHTML = '';
@@ -984,6 +1034,7 @@ html.compact #subtitle { display:none; }
     options.forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
+      btn.dataset.letter = item.letter;
       btn.innerHTML = nameHTML(item);
       btn.onclick = () => {
         if (btn.classList.contains('disabled')) return;
@@ -1008,6 +1059,7 @@ html.compact #subtitle { display:none; }
     if (progressiveLevel >= totalLevels) {
       const container = document.getElementById('prog-game-container');
       const done = document.createElement('div');
+      done.id = 'prog-done';
       done.style.cssText = 'text-align:center;padding:20px;';
       done.innerHTML = `<h2 style="color:var(--accent-text);">${strings[currentLanguage].progComplete}</h2>`;
       container.appendChild(done);
@@ -1055,6 +1107,7 @@ html.compact #subtitle { display:none; }
   // Initialize — Hebrew + dark by default (project standard)
   updateThemeBtn();
   setLanguage('he');
+  switchGame(currentGame);
 </script>
 
 </body>
