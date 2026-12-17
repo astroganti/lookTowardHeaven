@@ -192,7 +192,7 @@
         <label id="yearLbl">שנה: <span class="year-readout" id="yearVal">2024</span></label>
         <input type="range" id="yearSlider" min="1800" max="2200" value="2024" step="1">
         <div style="display:flex;gap:0.5rem;margin-top:0.2rem">
-          <button id="animYrBtn">▶ הנפש</button>
+          <button id="animYrBtn">▶ הפעל</button>
           <button id="resetYrBtn">↺ 2024</button>
         </div>
       </div>
@@ -289,7 +289,7 @@ const DOUBLES = {
     // comfortably inside. (At 820 the half-field was 410" and Alcor, the whole
     // point of this card, fell outside the eyepiece at every zoom.)
     baseField: 1800, defaultZoom: 1,
-    descHe: 'מיזאר (ζ Ursae Majoris) ואלקור הם זוג הנראה לעין בשר בזנב הדב הגדול. אלקור נמצא כ-12 דקות קשת ממיזר — מבחן ראייה ידוע עתיק. בעזרת טלסקופ קטן ניתן לפצל את מיזר לשני רכיבים: מיזאר A ומיזאר B, המופרדים בכ-14.4 שניות קשת. ביחד, המערכת כוללת לפחות 6 כוכבים — כל "רכיב" הוא עצמו בינארית ספקטרלית.',
+    descHe: 'מיזאר (ζ Ursae Majoris) ואלקור הם זוג הנראה לעין בשר בזנב הדב הגדול. אלקור נמצא כ-12 דקות קשת ממיזר — מבחן ראייה ידוע עתיק. בעזרת טלסקופ קטן ניתן לפצל את מיזר לשני רכיבים: מיזאר A ומיזאר B, המופרדים בכ-14.4 שניות קשת. ביחד, המערכת כוללת לפחות 6 כוכבים — כל "רכיב" הוא עצמו כפול ספקטרוסקופי.',
     descEn: 'Mizar (ζ UMa) and Alcor are naked-eye companions in the handle of the Big Dipper, separated by about 12 arcminutes — a traditional eyesight test. A small telescope splits Mizar into two components (A & B) at ~14.4", slowly shifting in position angle. The full system contains at least six stars, each resolved pair being a spectroscopic binary.',
     eyeTtlHe: 'עינית — מיזאר ואלקור', eyeTtlEn: 'Eyepiece — Mizar & Alcor',
     eyeDescHe: 'הגדלה נמוכה מראה את מיזאר ואלקור; הגדלה גבוהה (8×) מפצלת את מיזאר A ו-B.',
@@ -324,7 +324,7 @@ const DOUBLES = {
   },
   castor: {
     tabHe: 'קסטור (α תאומים)', tabEn: 'Castor (α Geminorum)',
-    typeHe: 'בינארית חזותית — מסלול מוכר', typeEn: 'Visual binary — known orbit',
+    typeHe: 'כפול חזותי — מסלול ידוע', typeEn: 'Visual binary — known orbit',
     distHe: '51 שנות אור', distEn: '51 ly',
     constHe: 'תאומים', constEn: 'Gemini',
     hasOrbit: true,
@@ -333,10 +333,10 @@ const DOUBLES = {
     // Heintz (1988), WDS 6th Orbit Catalog. Reproduces 2024 at 5.4"/52° and a
     // 1.9" periastron in 1965 — see orbDesc.
     elements: { P:445.37, a:6.803, e:0.343, i_deg:114.5, Omega_deg:41.3, omega_deg:249.5, T0:1965.3 },
-    descHe: 'קסטור (α Geminorum) הוא אחד מהזוגות החזותיים הידועים ביותר. שני הרכיבים הלבנים-כחלחלים (A1V ו-A2Vm) מקיפים את מרכז המסה אחת ל-445 שנה, כשההפרדה הנצפית משתנה בין 1.9 לכ-7.4 שניות קשת. בפועל, מדובר במערכת של 6 כוכבים: כל רכיב הוא בינארית ספקטרלית, ובנוסף קיים הזוג האדום-גמד YY Geminorum במרחק.',
+    descHe: 'קסטור (α Geminorum) הוא אחד מהזוגות החזותיים הידועים ביותר. שני הרכיבים הלבנים-כחלחלים (A1V ו-A2Vm) מקיפים את מרכז המסה אחת ל-445 שנה, כשההפרדה הנצפית משתנה בין 1.9 לכ-7.4 שניות קשת. בפועל, מדובר במערכת של 6 כוכבים: כל רכיב הוא כפול ספקטרוסקופי, ובנוסף קיים הזוג האדום-גמד YY Geminorum במרחק.',
     descEn: 'Castor (α Geminorum) is one of the most observed visual binaries. The two blue-white components (A1V and A2Vm) orbit their common centre of mass every 445 years, with the apparent separation ranging from 1.9″ to about 7.4″. In reality, Castor is a 6-star system: each visual component is itself a close spectroscopic binary, and the red-dwarf pair YY Geminorum is a distant third member.',
     eyeTtlHe: 'עינית — קסטור', eyeTtlEn: 'Eyepiece — Castor',
-    eyeDescHe: 'שני כוכבים לבנים-כחלחלים הנראים כמעט זהים. ההפרדה משתנה עם השנים — ראה את המסלול מימין.',
+    eyeDescHe: 'שני כוכבים לבנים-כחלחלים הנראים כמעט זהים. ההפרדה משתנה עם השנים — ראו את המסלול מימין.',
     eyeDescEn: 'Two nearly identical blue-white stars. Separation changes over decades — see the orbit diagram on the right.',
     components: [
       { nameHe:'קסטור A', nameEn:'Castor A', mag:1.93, sp:'A', dE:0, dN:0 },
@@ -350,7 +350,7 @@ const DOUBLES = {
   },
   cygni61: {
     tabHe: '61 ברבור', tabEn: '61 Cygni',
-    typeHe: 'בינארית תנועה משותפת — מסלול ידוע', typeEn: 'Common-proper-motion binary',
+    typeHe: 'זוג בעל תנועה עצמית משותפת', typeEn: 'Common-proper-motion binary',
     distHe: '11.4 שנות אור', distEn: '11.4 ly',
     constHe: 'ברבור', constEn: 'Cygnus',
     hasOrbit: true,
@@ -384,7 +384,7 @@ const I18N = {
     light:'☀️ תצוגת הדפסה', dark:'🌙 תצוגת מסך',
     lblType:'סוג:', lblSep:'הפרדה:', lblMags:'בהירויות:', lblDist:'מרחק:',
     zoomLbl:'הגדלה:', fovPfx:'שדה ראייה:',
-    yearLbl:'שנה:', animBtn:'▶ הנפש', stopBtn:'⏸ עצור', resetBtn:'↺ 2024',
+    yearLbl:'שנה:', animBtn:'▶ הפעל', stopBtn:'⏸ עצור', resetBtn:'↺ 2024',
     northLbl:'צ׳', eastLbl:'מ׳',
     sepAs:'שניות קשת', paLbl:'זווית מיקום',
     orbitNorth:'צ׳', orbitEast:'מ׳(E)',
