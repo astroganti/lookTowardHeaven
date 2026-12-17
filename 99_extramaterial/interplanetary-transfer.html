@@ -7,7 +7,7 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root{
-    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#d4762a;
+    --bg:#f4f6fb; --text:#16202e; --accent:#1d6fd0; --accent2:#a85410;
     --btn-bg:#1d6fd0; --btn-txt:#fff; --sec-bg:#fff; --sec-bdr:#d3dbe8;
     --note:#5a6678; --canv-bg:#ffffff; --grid:#7f8da0; --btn-on-txt:#ffffff;
   }
@@ -51,7 +51,7 @@
   .cap b{ color:var(--text); }
 
   .status{ font-size:1.16rem; font-weight:700; margin-bottom:.5rem; }
-  .status.wait{ color:var(--accent2); } .status.cruise{ color:var(--accent); } .status.arr{ color:#3bbf6f; }
+  .status.wait{ color:var(--accent2); } .status.cruise{ color:var(--accent); } .status.arr{ color:#1a7f43; } body.dark .status.arr{ color:#3bbf6f; }
   .data{ font-size:1.07rem; }
   .data .row{ display:flex; justify-content:space-between; gap:.8rem; margin:.32rem 0; border-bottom:1px dashed var(--sec-bdr); padding-bottom:.32rem; }
   .data .row .k{ color:var(--note); } .data .row .v{ font-weight:700; color:var(--accent); text-align:end; }
@@ -112,7 +112,7 @@
     <div class="targsel" id="targSel"></div>
     <div class="playrow">
       <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
-      <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחל מחדש</button>
+      <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחילו מחדש</button>
       <div class="spd">
         <label id="spdLbl">מהירות הנפשה</label>
         <input type="range" id="spdSlider" min="0" max="100" step="1" value="45" oninput="onSpeed(this.value)">
@@ -303,7 +303,13 @@ function drawMap(){
   // far side of the Sun half the time
   const lead = leadR * 180/Math.PI, midA = eAng + leadR/2;
   c.font = 'bold ' + labelFont(V); c.textAlign='center'; c.textBaseline='middle'; c.fillStyle = hot;
-  c.fillText(Math.round(lead) + '°', V.cx + Math.cos(midA)*rArc*V.s*1.16, V.cy - Math.sin(midA)*rArc*V.s*1.16);
+  const aTxt = Math.round(lead) + '°', aX = V.cx + Math.cos(midA)*rArc*V.s*1.16, aY = V.cy - Math.sin(midA)*rArc*V.s*1.16;
+  c.fillText(aTxt, aX, aY);
+  const fsz = parseFloat(labelFont(V)), aW = c.measureText(aTxt).width;
+  // what the Earth and Sun labels must keep clear of: the angle number and the wedge arc
+  // (in the Jupiter view Earth's orbit is ~45 px across, so all three crowd round the Sun)
+  const busy = [[aX - aW/2 - 3, aY - fsz/2 - 3, aX + aW/2 + 3, aY + fsz/2 + 3]];
+  for(let a = 0; a <= leadR; a += 0.04){ const x = V.cx + Math.cos(pAng - a)*rArc*V.s, y = V.cy - Math.sin(pAng - a)*rArc*V.s; busy.push([x-3, y-3, x+3, y+3]); }
 
   // ---- every active transfer: flown arc (solid) + remaining arc to aphelion (dashed) ----
   const ellArc = (la, nu0, nu1, w, alpha, dash) => {
@@ -342,11 +348,29 @@ function drawMap(){
     c.textAlign = cs > 0.35 ? 'left' : cs < -0.35 ? 'right' : 'center';
     c.fillText(txt, x + cs*gap, y - Math.sin(ang)*(gap + 4));
   };
-  c.fillStyle = P.earthLbl; radial(t.earth, ex, ey, eAng, 14);
+  const hit = b => busy.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const radialBox = (txt, x, y, ang, gap) => {
+    const cs = Math.cos(ang), w = c.measureText(txt).width, lx = x + cs*gap, ly = y - Math.sin(ang)*(gap + 4);
+    const x0 = cs > 0.35 ? lx : cs < -0.35 ? lx - w : lx - w/2;
+    return [x0 - 2, ly - fsz/2 - 2, x0 + w + 2, ly + fsz/2 + 2];
+  };
+  // Earth: right beside its dot if that spot is free, else farther out along the same
+  // radius (past the wedge and the angle number) with a thin leader line back to the dot
+  const eGap = [14, 30, 46, 62, 78, 94, 110].find(g => !hit(radialBox(t.earth, ex, ey, eAng, g))) ?? 14;
+  if(eGap > 14){
+    c.strokeStyle = P.earthLbl; c.lineWidth = 1; c.globalAlpha = .6; c.beginPath();
+    c.moveTo(ex + Math.cos(eAng)*7, ey - Math.sin(eAng)*7); c.lineTo(ex + Math.cos(eAng)*(eGap - 3), ey - Math.sin(eAng)*(eGap - 3)); c.stroke(); c.globalAlpha = 1;
+  }
+  busy.push(radialBox(t.earth, ex, ey, eAng, eGap), [ex-7, ey-7, ex+7, ey+7]);
+  c.fillStyle = P.earthLbl; radial(t.earth, ex, ey, eAng, eGap);
   c.fillStyle = PC;         radial(t['name_'+target], px, py, pAng, 16);
-  // the Sun's name on the side away from the phase-angle number
+  // the Sun's name on the side away from the phase-angle number (first choice), else
+  // whichever side clears Earth's label and the wedge
   c.textAlign='center'; c.fillStyle = P.sunLbl;
-  c.fillText(t.sun, V.cx, V.cy + (Math.sin(midA) > 0 ? sr + 14 : -(sr + 10)));
+  const sw = c.measureText(t.sun).width, away = Math.sin(midA) > 0;
+  const sunSpots = [[0, away ? sr + 14 : -(sr + 10)], [0, away ? -(sr + 10) : sr + 14], [sr + 8 + sw/2, 0], [-(sr + 8 + sw/2), 0]];
+  const [sdx, sdy] = sunSpots.find(([dx, dy]) => !hit([V.cx + dx - sw/2 - 2, V.cy + dy - fsz/2 - 2, V.cx + dx + sw/2 + 2, V.cy + dy + fsz/2 + 2])) || sunSpots[0];
+  c.fillText(t.sun, V.cx + sdx, V.cy + sdy);
 }
 function labelFont(V){ return Math.max(15, Math.round(V.W*0.026)) + 'px sans-serif'; }
 
@@ -365,7 +389,7 @@ function updateReadout(){
   document.getElementById('vTrans').textContent = fmtDays(tr.Tt) + ' ' + t.days + ' (' + tr.Tt.toFixed(1) + ' ' + t.yr + ')';
   document.getElementById('vPhase').textContent = (tr.alpha*180/Math.PI).toFixed(0) + '°';
   document.getElementById('vWindow').textContent = fmtDays(tr.S) + ' ' + t.days + ' (' + (tr.S*12).toFixed(0) + ' ' + t.months + ')';
-  document.getElementById('vDv').textContent    = '+' + tr.dvInject.toFixed(1) + ' ' + t.kmps;
+  document.getElementById('vDv').textContent    = '\u2066+' + tr.dvInject.toFixed(1) + '\u2069 ' + t.kmps;   // isolate: RTL put the '+' after the digits
   document.getElementById('vNow').textContent   = lead.toFixed(0) + '°';
   document.getElementById('cPhase').innerHTML = t.cPhase(lead.toFixed(0), (tr.alpha*180/Math.PI).toFixed(0));
   document.getElementById('clock').textContent  = t.elapsed + ' ' + simT.toFixed(2) + ' ' + t.yr + '  ·  ' + (launches === 1 && t.launchedOne ? t.launchedOne : launches + ' ' + t.launchedShort);
@@ -394,7 +418,7 @@ const T_ = {
   he: { dir:'rtl', lang:'he',
     title:'מסלולי מעבר וחלונות שיגור',
     sub:'הדרך הרגילה לשגר חללית לכוכב לכת חיצוני: אליפסה סביב השמש שנקודתה הרחוקה נושקת למסלול היעד — בתזמון שבו כוכב הלכת "במקרה" נמצא שם. הדגמה למאדים ולצדק.',
-    play:'▶ המשך', pause:'⏸ השהה', restart:'↻ התחל מחדש', spd:'מהירות הנפשה',
+    play:'▶ המשך', pause:'⏸ השהה', restart:'↻ התחילו מחדש', spd:'מהירות הנפשה',
     name_mars:'מאדים', name_jupiter:'צדק', earth:'כדור הארץ', sun:'שמש',
     kDist:'מרחק היעד מהשמש', kTrans:'משך המעבר', kPhase:'הקדמה דרושה בשיגור (זווית הפאזה)',
     kWindow:'חלון שיגור (חוזר כל)', kDv:'תוספת מהירות לשיגור', kNow:'הקדמת היעד כעת',
@@ -409,7 +433,7 @@ const T_ = {
     exP1:'<span class="k">מסלול הוהמן</span> הוא הדרך החסכונית ביותר: הצתה אחת מאיצה את החללית לאליפסה סביב השמש שנקודתה הקרובה (פריהליון) על מסלול כדור הארץ ונקודתה הרחוקה (אפהליון) נושקת בדיוק למסלול כוכב הלכת.',
     exP2:'ה"מקרה" שכוכב הלכת מחכה בנקודה הרחוקה הוא למעשה <span class="k">תזמון מדויק</span>: מכוונים את החללית אל המקום הריק שבו <em>יהיה</em> כוכב הלכת בתום חודשי הטיפוס. לכן בזמן השיגור על היעד להקדים את כדור הארץ בזווית קבועה — <span class="k">זווית הפאזה</span> (מאדים 44°, צדק 97°). אפשר לעקוב אחרי הטריז שבין הקו אל כדור הארץ לקו אל היעד: בכל פעם שהוא חוזר לזווית הזו משוגרת חללית נוספת (הטריז מהבהב בירוק).',
     exP3:'הגאומטריה הזו חוזרת רק <span class="k">פעם בכל מחזור סינודי</span>: למאדים כל 26 חודשים בערך (~2.1 שנים), לצדק כל 13 חודשים בערך. מכיוון שהמסע לצדק (2.7 שנים) ארוך מהמרווח בין החלונות (13 חודשים), בכל רגע נתון כמה חלליות נמצאות בדרך בו-זמנית.',
-    exP4:'המחיר: האליפסה בעלת ההצתה היחידה היא הזולה ביותר בדלק אך האיטית ביותר — כ-9 חודשים למאדים, כ-2.7 שנים לצדק. משימות אמיתיות לכוכבי הלכת החיצוניים מוסיפות לעיתים <span class="k">סייעות כבידה</span> כדי להאיץ או להרחיק לכת.',
+    exP4:'המחיר: האליפסה בעלת ההצתה היחידה היא הזולה ביותר בדלק אך האיטית ביותר — כ-9 חודשים למאדים, כ-2.7 שנים לצדק. משימות אמיתיות לכוכבי הלכת החיצוניים מוסיפות לעיתים <span class="k">תמרוני קלע כבידתי</span> כדי להאיץ או להרחיק לכת.',
     attr:'הבט נא השמיימה · חומר נוסף (לא בספר)', foot:'astroganti/lookTowardHeaven',
   },
   en: { dir:'ltr', lang:'en',
