@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>/* shown inside meteors/index.html (src="…?embed=1"): the hub's own theme/language buttons and footer are in charge */
+  if (/[?&]embed=1(&|$)/.test(location.search) && window.parent !== window) document.documentElement.classList.add('embedded');</script>
   <title>קנה מידה — גודל וזוהר של מטאורים</title>
   <style>
     :root {
@@ -97,6 +99,8 @@
       th, td { padding:.55rem .3rem; font-size:1.08rem; }
       .table-wrapper { padding:14px 10px; }
     }
+    /* embedded in meteors/index.html: one pair of buttons and one footer, the hub's */
+    html.embedded header .controls, html.embedded footer { display:none; }
   </style>
 </head>
 <body class="dark">
@@ -147,13 +151,13 @@ const T = {
     lang_btn:'🌐 English',
     h_type:'סוג', h_size:'גודל', h_magnitude:'בהירות (מגניטודה)', h_frequency:'שכיחות',
     row0_type:'אבק מטאורי', row0_size:'< 0.1 מ"מ', row0_mag:'לא נראה', row0_freq:'רצוף',
-    row1_type:'מטאור עמום', row1_size:'0.1–1 מ"מ', row1_mag:'<span dir="ltr">+3</span> עד <span dir="ltr">+6</span>', row1_freq:'~10/שעה ב-ZHR',
+    row1_type:'מטאור עמום', row1_size:'0.1–1 מ"מ', row1_mag:'<span dir="ltr">+3</span> עד <span dir="ltr">+6</span>', row1_freq:'הנפוצים ביותר',
     row2_type:'מטאור רגיל', row2_size:'1–10 מ"מ', row2_mag:'0 עד <span dir="ltr">+3</span>', row2_freq:'שכיח',
     row3_type:'כדור אש', row3_size:'> 1 ס"מ', row3_mag:'<span dir="ltr">−4</span> עד <span dir="ltr">−8</span>', row3_freq:'נדיר',
     row4_type:'בוליד', row4_size:'> 10 ס"מ', row4_mag:'בהיר יותר ממגניטודה <span dir="ltr">−8</span>', row4_freq:'נדיר מאוד',
-    row5_type:'מטאוריט נופל', row5_size:'> כמה ס"מ', row5_mag:'נראה ביום', row5_freq:'קיצוני',
-    expl_title: 'הבנת הקנה מידה',
-    expl_body: 'הגודל והבהירות של מטאור קשורים קשר הדוק. יחידת "מגניטודה" (magnitude) היא לוגריתמית: כל ירידה של 5 נקודות פירושה כי המטאור בהיר פי 100. במגניטודה 0, המטאור בהיר כמו כוכב וגה; במגניטודה שלילית, הוא בהיר מאוד וקרוב לבהירות של צדק או נוגה. כאשר מטאורים גדולים מאוד (בוליד) עוברים דרך האטמוספרה, הם יכולים ליצור בזק כה בהיר שרואים אותו גם ביום.',
+    row5_type:'מטאוריט נופל', row5_size:'> 10 ס"מ (לרוב גדול בהרבה)', row5_mag:'נראה ביום', row5_freq:'נדיר ביותר',
+    expl_title: 'הבנת קנה המידה',
+    expl_body: 'הגודל והבהירות של מטאור קשורים קשר הדוק. יחידת "מגניטודה" (magnitude) היא לוגריתמית: כל ירידה של 5 נקודות פירושה כי המטאור בהיר פי 100. במגניטודה 0, המטאור בהיר כמו כוכב וגה; במגניטודה שלילית, הוא בהיר מאוד וקרוב לבהירות של צדק או נוגה. כאשר מטאורים גדולים מאוד (בולידים) עוברים דרך האטמוספרה, הם יכולים ליצור בזק כה בהיר שרואים אותו גם ביום.',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
   },
   en: {
@@ -164,11 +168,11 @@ const T = {
     lang_btn:'🌐 עברית',
     h_type:'Type', h_size:'Size', h_magnitude:'Brightness (Magnitude)', h_frequency:'Frequency',
     row0_type:'Meteoric dust', row0_size:'< 0.1 mm', row0_mag:'Invisible', row0_freq:'Continuous',
-    row1_type:'Faint meteor', row1_size:'0.1–1 mm', row1_mag:'+3 to +6', row1_freq:'~10/hr at ZHR',
+    row1_type:'Faint meteor', row1_size:'0.1–1 mm', row1_mag:'+3 to +6', row1_freq:'Most numerous',
     row2_type:'Typical meteor', row2_size:'1–10 mm', row2_mag:'0 to +3', row2_freq:'Common',
     row3_type:'Fireball', row3_size:'> 1 cm', row3_mag:'−4 to −8', row3_freq:'Rare',
     row4_type:'Bolide', row4_size:'> 10 cm', row4_mag:'Brighter than −8', row4_freq:'Very rare',
-    row5_type:'Meteorite fall', row5_size:'> few cm', row5_mag:'Daylight visible', row5_freq:'Extreme',
+    row5_type:'Meteorite fall', row5_size:'> 10 cm (often far larger)', row5_mag:'Daylight visible', row5_freq:'Extremely rare',
     expl_title: 'Understanding the Scale',
     expl_body: "Meteor size and brightness are closely related. The magnitude system is logarithmic: each decrease of 5 points means the meteor is 100× brighter. At magnitude 0, a meteor is as bright as Vega; at negative magnitudes, it's extremely bright—comparable to Jupiter or Venus. When very large meteoroids (bolides) pass through the atmosphere, they can create flashes so brilliant they're visible even in daylight.",
     attrText: 'Gadi Eidelheit — Look Toward Heaven',
@@ -181,7 +185,7 @@ let dark = true;
 
 function toggleLang() { lang = lang === 'he' ? 'en' : 'he'; applyLang(); }
 function toggleTheme(){ dark = !dark; document.body.classList.toggle('dark', dark); updateThemeBtn(); }
-function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_light : T[lang].theme_dark; }
+function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dark ? T[lang].theme_dark : T[lang].theme_light; }
 
 window.addEventListener('message', e => {
   if (e.source !== window.parent || window.parent === window) return;   // only the tab container (index.html) may restyle us
