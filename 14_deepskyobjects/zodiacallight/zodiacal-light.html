@@ -58,7 +58,7 @@
 
   .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
-  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.05rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
 
   /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
@@ -237,25 +237,25 @@ const T_={
     sub:'אור הזודיאק הוא אור שמש המתפזר מאבק בין-פלנטרי בתוך מישור מערכת השמש — ולכן הוא מופיע כקונוס חיוור לאורך המלקה, ולא לאורך שביל החלב. השוו את מקומו ובהירותו לשביל החלב (הבהיר בהרבה), וגלו מתי הוא נראה היטב.',
     latLbl:'קו רוחב:', dateLbl:'תאריך:', whenLbl:'שעת הצפייה:', bortleLbl:'זיהום אור (סולם בורטל):',
     bortleLblS:'זיהום אור:', whenPresetsS:[['🌆 ערב',true],['🌅 בוקר',false]], roVNoNightS:'אין חשכה אסטרונומית',   // phone
-    latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24°−',-24],['סקוטלנד 57°',57]],
+    latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24° דרום',-24],['סקוטלנד 57°',57]],
     datePresets:[['שוויון אביב',79],['היפוך קיץ',172],['שוויון סתיו',265],['היפוך חורף',355]],
     whenPresets:[['🌆 ערב (אחרי שקיעה)',true],['🌅 בוקר (לפני זריחה)',false]],
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — עיר',9]],
-    skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקו המקווקו הוא <b>המלקה</b>; הקונוס הקרמי החיוור לאורכה הוא <b>אור הזודיאק</b>, הבוקע מנקודת השמש שמתחת לאופק. הקשת הלבנה־כחלחלה הבהירה בהרבה היא <b>שביל החלב</b> — שימו לב שהוא חוצה את המלקה בזווית.',
+    skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקו המקווקו הוא <b>המלקה</b>; הקונוס החיוור, בגוון שמנת, לאורכה הוא <b>אור הזודיאק</b>, הבוקע מנקודת השמש שמתחת לאופק. הקשת הלבנה־כחלחלה הבהירה בהרבה היא <b>שביל החלב</b> — שימו לב שהוא חוצה את המלקה בזווית.',
     whyCap:'<b>מתי נראה?</b> אור הזודיאק נמוך וצמוד למלקה. כשהמלקה <b>זקופה</b> מול האופק (אביב בערב, סתיו בבוקר) הקונוס מתרומם גבוה ונראה היטב; כשהיא <b>שטוחה</b> הוא נבלע באופק. כשהפס הכחלחל של <b>שביל החלב</b> חוצה את הקונוס — קל לבלבל ביניהם.',
-    roVNeed:'דרוש שמיים חשוכים', roVGood:'תנאי גובה מצוינים', roVOk:'נראה — בינוני', roVPoor:'נמוך — קשה לראות', roVNo:'המלקה מתחת לאופק', roVNoNight:'אין חשכה אסטרונומית — השמש לא יורדת מספיק',
+    roVNeed:'דרושים שמיים חשוכים', roVGood:'תנאי גובה מצוינים', roVOk:'נראה — בינוני', roVPoor:'נמוך — קשה לראות', roVNo:'המלקה מתחת לאופק', roVNoNight:'אין חשכה אסטרונומית — השמש לא יורדת מספיק',
     roAngleTpl:'זווית המלקה לאופק: <b>{a}°</b> ({az})',
     roSeasonTpl:'{when} · אורך השמש על המלקה ≈ <b>{lam}°</b>',
     roLPTpl:'בורטל {b}: אור הזודיאק {z}; שביל החלב {m}',
-    zStrong:'בולט', zFaint:'חיוור', zGone:'נעלם', mStrong:'מרהיב', mCore:'רק הגרעין', mGone:'דהוי',
+    zStrong:'בולט', zFaint:'חיוור', zGone:'נעלם', mStrong:'מרהיב', mCore:'רק הבליטה המרכזית', mGone:'דהוי',
     exH:'אור הזודיאק — האבק של מערכת השמש',
-    exP1:'<span class="k">אור הזודיאק</span> הוא אור שמש המוחזר מגרגרי אבק זעירים השוכנים במישור מערכת השמש (מישור המלקה). מכיוון שהאבק מרוכז במישור הזה, האור מופיע כ<span class="k">קונוס</span> משולש חיוור הנמתח כלפי מעלה מנקודת השמש שמתחת לאופק — תמיד <span class="k">לאורך המלקה</span>, נתיב השמש והכוכבים.',
+    exP1:'<span class="k">אור הזודיאק</span> הוא אור שמש המוחזר מגרגרי אבק זעירים השוכנים במישור מערכת השמש (מישור המלקה). מכיוון שהאבק מרוכז במישור הזה, האור מופיע כ<span class="k">קונוס</span> משולש חיוור הנמתח כלפי מעלה מנקודת השמש שמתחת לאופק — תמיד <span class="k">לאורך המלקה</span>, נתיב השמש וכוכבי הלכת.',
     exP2:'<span class="k">לא לבלבל עם שביל החלב!</span> שביל החלב עוקב אחר מישור הגלקסיה, מעגל גדול <span class="k">אחר</span> בשמיים, והוא בהיר בהרבה — בעוד אור הזודיאק הוא בעל בהירות-שטח נמוכה ונראה רק מאתר חשוך מאוד (בורטל 1–4), ללא ירח. שני המעגלים חוצים זה את זה, וזו דרך טובה להבחין ביניהם.',
     exP3:'<span class="k">מתי?</span> הקונוס נמוך וצמוד למלקה, ולכן נראה רק כשהמלקה זקופה מול האופק: מקווי רוחב צפוניים — בערב סביב <span class="k">שוויון האביב</span> (במערב) ובבוקר סביב <span class="k">שוויון הסתיו</span> (במזרח). סמוך לקו המשווה המלקה תמיד תלולה, ואור הזודיאק נראה כל השנה.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     N:'צ',E:'מז',S:'ד',W:'מע', zodi:'אור הזודיאק', mw:'שביל החלב', ecl:'המלקה', sun:'☉ שמש',
     months:['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],
-    whyHoriz:'אופק', whySteep:'מלקה זקופה → קונוס גבוה', whyFlat:'מלקה שטוחה → נבלע',
+    whyHoriz:'אופק', whySteep:'מלקה זקופה ← קונוס גבוה', whyFlat:'מלקה שטוחה ← נבלע',   // ← reads forward in RTL
     mwCross:'⚠ שביל החלב חוצה כאן' },
   en:{ dir:'ltr', lang:'en',
     title:'Zodiacal Light — a cone along the ecliptic',
@@ -546,7 +546,7 @@ function drawWhy(){
       if(!cr || Math.abs(gb.b)<Math.abs(cr.b)) cr={dl,alt:h.alt,b:gb.b,l:gb.l};
     }
     if(cr && Math.abs(cr.b)<14){                         // band half-width ~14° → it overlaps the cone
-      const ALTREF=68, f=Math.max(0.05,Math.min(1,cr.alt/ALTREF));
+      const ALTREF=68, f=Math.max(0.05,Math.min(0.75,cr.alt/ALTREF));   // ≤0.75: a high crossing was drawn above the top edge
       const px=baseX+f*(ex-baseX), py=horizY+f*(ey-horizY);
       const ox=px+nx*(cr.b*1.6), oy=py+ny*(cr.b*1.6);    // small sideways offset by residual b_gal
       // crossing angle (sky position angles of the two great circles at the crossing)
@@ -567,7 +567,7 @@ function drawWhy(){
         c.beginPath(); c.moveTo(ox-dxm*Llen+pxn*w, oy-dym*Llen+pyn*w); c.lineTo(ox+dxm*Llen+pxn*w, oy+dym*Llen+pyn*w); c.stroke(); }
       c.restore();
       c.fillStyle=SKY_MARK; c.font='bold 15px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-      c.fillText(t.mw, ox+dxm*Llen*0.62, oy+dym*Llen*0.62);
+      c.fillText(t.mw, Math.max(12,Math.min(W-12, ox+dxm*Llen*0.62)), Math.max(36,Math.min(horizY-12, oy+dym*Llen*0.62)));   // 36: below the ⚠ note on the top line
       mwOnCone=true;
     }
   }
@@ -581,8 +581,13 @@ function drawWhy(){
   c.fillStyle=SKY_MARK; c.font='bold 16px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
   c.fillText(ca?(Math.round(ang)+'°'):'—', baseX+34, horizY-6);
   c.fillStyle=SKY_WARM; c.font='bold 15px sans-serif'; c.textAlign='center';
-  if(ca){ c.save(); c.translate((baseX+ex)/2,(horizY+ey)/2); c.rotate(-angR*dirX);
-    c.fillText(ang>=50?t.whySteep:(ang>=30?'':t.whyFlat), 0, -half-6); c.restore(); }
+  if(ca){ const lbl=ang>=55?t.whySteep:(ang>=45?'':t.whyFlat);           // same cut as the verdict
+    // centre on the part of the pillar inside the canvas, and shrink to fit it (at 360px a steep
+    // pillar leaves the top edge and the caption was cut off)
+    const vis=Math.min(len,(horizY-6)/Math.max(.01,Math.sin(angR)),(W-baseX-6)/Math.max(.01,Math.cos(angR)));
+    const tw=c.measureText(lbl).width; if(tw>vis-30) c.font='bold '+Math.max(10,Math.floor(15*(vis-30)/tw))+'px sans-serif';
+    c.save(); c.translate(baseX+Math.cos(angR)*vis/2, horizY-Math.sin(angR)*vis/2); c.rotate(-angR*dirX);
+    c.fillText(lbl, 0, -half-6); c.restore(); }
   // interference note
   if(mwOnCone){ c.fillStyle=SKY_ALERT; c.font='bold 15px sans-serif';
     c.textAlign=lang==='he'?'right':'left'; c.textBaseline='top';
@@ -593,7 +598,9 @@ function drawWhy(){
 function refresh(){
   drawSky(); drawWhy();
   const t=T_[lang], g=geom(), ca=eclAngle(g.lam,g.lst);
-  document.getElementById('latVal').textContent=Math.abs(lat)+'°'+(lat<0?' S':' N');
+  document.getElementById('latVal').textContent= lang==='he'
+    ? '\u2066'+Math.abs(lat)+'°\u2069 '+(lat<0?'דרום':'צפון')          // Hebrew words, not Latin N/S
+    : '\u2066'+Math.abs(lat)+'°'+(lat<0?' S':' N')+'\u2069';
   // date label
   const md=doyToMonthDay(doy);
   document.getElementById('dateVal').textContent=md.d+' '+t.months[md.m];
@@ -603,8 +610,10 @@ function refresh(){
   if(g.noNight) v=document.documentElement.classList.contains('compact')?t.roVNoNightS:t.roVNoNight;   // Sun never reaches −18°: no true astronomical darkness
   else if(!ca) v=t.roVNo;
   else if(bortle>=6) v=t.roVNeed;
-  else if(ca.angle>=55) v=t.roVGood;
-  else if(ca.angle>=33) v=t.roVOk;
+  // from 32°N the ecliptic angle runs 35°…81°: with 'ok' at 33° the flat season the
+  // text calls swallowed by the horizon (~37°) was rated 'visible — moderate'
+  else if(ca.angle>=60) v=t.roVGood;
+  else if(ca.angle>=45) v=t.roVOk;
   else v=t.roVPoor;
   document.getElementById('roVerdict').textContent=v;
   document.getElementById('roAngle').innerHTML=ca
