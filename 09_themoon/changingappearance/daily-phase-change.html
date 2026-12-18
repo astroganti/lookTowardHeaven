@@ -678,7 +678,7 @@ function drawStrip(){
   sCtx.fillText(t().cStripY, currentLang==='he' ? x1-4 : x0+6, yC0+4);
 
   // daily-change bars
-  const curDay = Math.floor(day) % 30;
+  const curDay = Math.min(28, Math.floor(day));   // bars are days 0..28; day 29.x keeps the last one lit
   for(let i=0;i<29;i++){
     const dk = 100*(kOf(i+1) - kOf(i));
     const h = Math.abs(dk)/MAXRATE * barsH;
@@ -773,8 +773,9 @@ function togglePlay(){
   byId('playBtn').textContent = t().play[playing?1:0];
 }
 byId('daySl').addEventListener('input', e=>setDay(+e.target.value));
-byId('prevBtn').addEventListener('click', ()=>setDay((Math.round(day)-1+SYN)%SYN));
-byId('nextBtn').addEventListener('click', ()=>setDay((Math.round(day)+1)%SYN));
+// step by whole days, wrapping 0 <-> 29 (29.53 is not a day you can step to)
+byId('prevBtn').addEventListener('click', ()=>{ const d = Math.round(day)-1; setDay(d < 0 ? 29 : Math.min(d, 29)); });
+byId('nextBtn').addEventListener('click', ()=>{ const d = Math.round(day)+1; setDay(d > 29 ? 0 : d); });
 function toggleGhost(){ showGhost = !showGhost; byId('ghostBtn').classList.toggle('on', showGhost); drawMoon(); }
 
 /* ═══════════════ ② why panel ═══════════════ */
