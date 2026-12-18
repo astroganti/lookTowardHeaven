@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orange Moon & Atmosphere – Look Toward Heaven</title>
+    <title>ירח כתום ואטמוספרה – הבט נא השמיימה</title>
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -199,8 +199,8 @@
         <p class="subtitle he">מדוע הירח אדום כשהוא זורח?</p>
     </div>
     <div class="header-btns">
-        <button id="langBtn" onclick="toggleLang()">English</button>
-        <button id="darkBtn" data-c="sys" onclick="toggleDark()">☀️</button>
+        <button id="langBtn" onclick="toggleLang()">🌐 English</button>
+        <button id="darkBtn" data-c="sys" onclick="toggleDark()">🌙 תצוגת מסך</button>
     </div>
 </header>
 
@@ -208,8 +208,8 @@
     <!-- Sky panel -->
     <div class="panel-box">
         <div class="panel-title">
-            <span class="en">Moon Rising (60 min)</span>
-            <span class="he">ירח עולה (60 דקות)</span>
+            <span class="en">Moon Rising (4 hours)</span>
+            <span class="he">ירח עולה (4 שעות)</span>
         </div>
         <canvas id="skyCanvas" width="520" height="400" data-c="stage"></canvas>
     </div>
@@ -227,14 +227,14 @@
     <div class="slider-row" data-c="dock">
         <span class="slabel en">Time:</span>
         <span class="slabel he">זמן:</span>
-        <input type="range" id="timeSlider" min="0" max="120" step="0.4" value="0">
+        <input type="range" id="timeSlider" min="0" max="240" step="0.8" value="0">
         <span class="sval" id="timeDisplay">0:00</span>
     </div>
     <div class="slider-row" data-c="more">
         <span class="slabel en">Speed:</span>
         <span class="slabel he">מהירות:</span>
-        <input type="range" id="speedSlider" min="0.5" max="6" step="0.5" value="2">
-        <span class="sval" id="speedDisplay">2×</span>
+        <input type="range" id="speedSlider" min="1" max="12" step="1" value="4">
+        <span class="sval" id="speedDisplay">4×</span>
     </div>
     <div class="btns-row" data-c="dock">
         <button class="btn-primary" id="playBtn" onclick="togglePlay()">
@@ -243,12 +243,12 @@
         </button>
         <button onclick="resetAnim()">
             <span class="en">↺ Reset</span>
-            <span class="he">↺ אפס</span>
+            <span class="he">↺ איפוס</span>
         </button>
         <label data-c="more" style="display:flex;align-items:center;gap:0.4rem;font-size:1.09rem;cursor:pointer;color:var(--text);">
             <input type="checkbox" id="zenithCheck" onchange="render()" style="accent-color:var(--accent);width:15px;height:15px;cursor:pointer;">
             <span class="en">Show zenith line</span>
-            <span class="he">הצג קו זניט</span>
+            <span class="he">הציגו קו זניט</span>
         </label>
     </div>
 </div>
@@ -286,9 +286,9 @@
     </div>
     <div class="he">
         <h3>מדוע הירח הופך לכתום?</h3>
-        <p>כאשר הירח זורח ליד האופק, אורו עובר דרך פרוסה עבה הרבה יותר של האטמוספרה של כדור הארץ בהשוואה לירח גבוה בשמיים. המסלול הארוך הזה מפזר את האור בגלי אורך קצרים — כחול וירוק — תופעה הנקראת <strong>פיזור ריילי</strong> — ומשאיר רק אדום וכתום שמגיעים לעיניים שלנו.</p>
-        <p>מספר <strong>מסת האוויר</strong> (Airmass) אומר לנו כמה פעמים יותר אטמוספרה עובר אור הירח בהשוואה לירח בזניט. ליד האופק מסת האוויר עשויה לעלות על 30–40, ולכן הירח הזורח יכול להיראות אדום עמוק. ככל שהירח עולה, מסת האוויר יורדת במהירות, ובגובה 15–20° רוב האדמומיות כבר נעלמת.</p>
-        <p>אותה פיזיקה מסבירה שקיעות ונות-שחר אדומות. הירח עצמו אפור — הוא פשוט מחזיר את אור השמש, והצבע שאנו רואים תלוי לחלוטין בכמות האטמוספרה שהאור עובר דרכה.</p>
+        <p>כאשר הירח זורח ליד האופק, אורו עובר דרך שכבה עבה הרבה יותר של האטמוספרה של כדור הארץ בהשוואה לירח גבוה בשמיים. המסלול הארוך הזה מפזר את האור בגלי אורך קצרים — כחול וירוק — תופעה הנקראת <strong>פיזור ריילי</strong> — ומשאיר רק אדום וכתום שמגיעים לעיניים שלנו.</p>
+        <p>מספר <strong>מסת האוויר</strong> (Airmass) אומר לנו פי כמה יותר אטמוספרה עובר אור הירח בהשוואה לירח בזניט. ליד האופק מסת האוויר עשויה לעלות על 30–40, ולכן הירח הזורח יכול להיראות אדום עמוק. ככל שהירח עולה, מסת האוויר יורדת במהירות, ובגובה 15–20° רוב האדמומיות כבר נעלמת.</p>
+        <p>אותה פיזיקה מסבירה שקיעות וזריחות אדומות. הירח עצמו אפור — הוא פשוט מחזיר את אור השמש, והצבע שאנו רואים תלוי לחלוטין בכמות האטמוספרה שהאור עובר דרכה.</p>
         <p><em><strong>הערה על הסימולציה:</strong> בפועל, הירח אינו עולה אנכית — הוא נע בזווית אלכסונית לאופק, כאשר המסלול המדויק תלוי ברוחב הגיאוגרפי של הצופה ובתקופת השנה. ברוחב גיאוגרפי בינוני, זווית העלייה של הירח יכולה להיות רדודה למדי, מה שאומר שהירח מבלה זמן רב ליד האופק. לצורך הבהירות, סימולציה זו מציגה את הירח עולה אנכית.</em></p>
     </div>
 </div>
@@ -306,15 +306,22 @@
 // ═══════════════════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════════════════
-let currentTime = 0;   // 0–60 simulated minutes
+let currentTime = 0;   // 0–240 simulated minutes
 let isPlaying    = false;
 let animFrame    = null;
 let lastTs       = null;
-let animSpeed    = 2;  // simulated minutes per real second
+let animSpeed    = 4;  // simulated minutes per real second
 let lang         = 'he';
 
-const MAX_TIME = 120;  // minutes (phase 1: 0-60 min = 0-25°, phase 2: 60-120 min = 25-50°)
-const MAX_ALT  = 25;   // degrees per phase (≈ 25°/hr rise rate)
+// Altitude after moonrise from the hour angle, for a Moon on the celestial equator
+// seen from latitude 32°N: sin(alt) = cos(lat)·sin(ω·t), with ω = 15.04 − 0.55 = 14.49°/h
+// (the Moon drifts east ~0.55°/h). That is 12.3°/h at the horizon, slowing as it climbs:
+// 12° after 1 h, 24° after 2 h, 46° after 4 h.
+const LAT_DEG  = 32;
+const OMEGA    = 14.49;     // degrees of hour angle per hour (Moon)
+const MAX_TIME = 240;       // minutes (phase 1: 0-120 min = 0-24°, phase 2: 120-240 min = 24-46°)
+const HALF_TIME = MAX_TIME / 2;
+let   MAX_ALT;              // altitude at HALF_TIME (set below, once getAltitude exists)
 
 // Pre-generate star field once
 const STARS = Array.from({length: 200}, () => ({
@@ -328,9 +335,10 @@ const STARS = Array.from({length: 200}, () => ({
 //  PHYSICS
 // ═══════════════════════════════════════════════════
 function getAltitude(t) {
-    if (t <= 60) return MAX_ALT * (t / 60);            // 0→25° in first 60 min
-    return MAX_ALT + MAX_ALT * ((t - 60) / 60);        // 25→50° in next 60 min
+    const x = Math.cos(LAT_DEG * Math.PI / 180) * Math.sin(OMEGA * (t / 60) * Math.PI / 180);
+    return Math.asin(x) * 180 / Math.PI;
 }
+MAX_ALT = getAltitude(HALF_TIME);
 
 // Kasten–Young (1989) airmass formula — accurate down to horizon
 function airmass(altDeg) {
@@ -358,6 +366,7 @@ function moonColor(altDeg) {
 }
 
 function css(c) { return `rgb(${c.r},${c.g},${c.b})`; }
+function hmm(t) { const m = Math.floor(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
 
 function colorName(altDeg) {
     const t = lang === 'he'
@@ -408,8 +417,8 @@ function drawSky() {
     ctx.fillStyle = skyG;
     ctx.fillRect(0, 0, W, H);
 
-    // After 60 min (phase 2) the horizon drops to give room for the higher moon
-    const phase2  = Math.max(0, Math.min(1, (currentTime - 60) / 60));
+    // After HALF_TIME (phase 2) the horizon drops to give room for the higher moon
+    const phase2  = Math.max(0, Math.min(1, (currentTime - HALF_TIME) / HALF_TIME));
     const horizY  = Math.round(H * (0.80 + 0.13 * phase2));  // 320 → 372
 
     // ── Warm horizon glow when moon is low ──
@@ -451,13 +460,13 @@ function drawSky() {
 
     // Horizon label
     ctx.fillStyle = 'rgba(120,160,210,0.50)';
-    ctx.font = '13px sans-serif';
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(lang === 'he' ? 'אופק' : 'Horizon', W - 10, horizY - 4);
 
     // ── Moon ──
-    // Phase 1 (0-60 min): moon rises from horizon to top of sky area (y=55)
-    // Phase 2 (60-120 min): horizon shifted down, moon continues from y=55 upward
+    // Phase 1 (0-120 min): moon rises from horizon to top of sky area (y=55)
+    // Phase 2 (120-240 min): horizon shifted down, moon continues from y=55 upward
     const moonX  = W * 0.50;
     const skyTop = 55;
     const moonY  = alt <= MAX_ALT
@@ -567,7 +576,7 @@ function drawSky() {
             ctx.setLineDash([]);
             // "1×" label
             ctx.fillStyle = 'rgba(220,235,255,0.70)';
-            ctx.font = '11px sans-serif';
+            ctx.font = '15px sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText('1×', obsX + 3, (obsY + Cy - Ra) / 2 + 3);
         }
@@ -608,13 +617,13 @@ function drawSky() {
         ctx.restore();
     }
 
-    // ── Time stamp ──
-    const mins = Math.floor(currentTime);
-    const secs = Math.floor((currentTime - mins) * 60);
+    // ── Time stamp (h:mm after moonrise) ──
     ctx.fillStyle = 'rgba(180,200,255,0.65)';
-    ctx.font = '14px sans-serif';
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`+${mins}:${String(secs).padStart(2,'0')}`, 12, 20);
+    ctx.direction = 'ltr';      // the canvas inherits rtl; keep the "+" in front of the time
+    ctx.fillText('+' + hmm(currentTime), 12, 20);
+    ctx.direction = 'inherit';
 }
 
 // ═══════════════════════════════════════════════════
@@ -711,7 +720,7 @@ function drawZoom() {
         ctx.stroke();
         // Label at exit point
         ctx.fillStyle = 'rgba(160,175,220,0.35)';
-        ctx.font = '12px sans-serif';
+        ctx.font = '15px sans-serif';
         ctx.textAlign = gx < cx ? 'right' : 'left';
         ctx.fillText(lbl, gx + (gx < cx ? -4 : 4), gy - 4);
     });
@@ -728,7 +737,7 @@ function drawZoom() {
     ctx.setLineDash([]);
     // "1×" and "Zenith" labels
     ctx.fillStyle = 'rgba(200,220,255,0.65)';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('1×', obsX - 4, obsY - zenT / 2 + 4);
     ctx.fillText(lang === 'he' ? 'זניט' : 'Zenith', obsX - 4, obsY - zenT - 4);
@@ -779,7 +788,7 @@ function drawZoom() {
         // Angle label
         const midA = Math.PI - altRad / 2;
         ctx.fillStyle = 'rgba(255,255,200,0.80)';
-        ctx.font = '13px sans-serif';
+        ctx.font = '15px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`${alt.toFixed(1)}°`,
             obsX + (arcR + 12) * Math.cos(midA),
@@ -793,7 +802,7 @@ function drawZoom() {
     ctx.beginPath(); ctx.arc(obsX, obsY, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     // ── Static labels ──
-    ctx.font = '14px sans-serif';
+    ctx.font = '15px sans-serif';
 
     // Space label (top-right)
     ctx.fillStyle = 'rgba(180,200,255,0.40)';
@@ -813,7 +822,7 @@ function drawZoom() {
 
     // Airmass readout (top-left)
     ctx.fillStyle = 'rgba(180,200,255,0.60)';
-    ctx.font = '14px sans-serif';
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(lang === 'he' ? 'מסת אוויר:' : 'Airmass:', 10, 22);
     ctx.fillStyle = css(mc);
@@ -832,7 +841,7 @@ function drawZoom() {
 
     // Title
     ctx.fillStyle = 'rgba(180,200,255,0.60)';
-    ctx.font = '13px sans-serif';
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(lang === 'he' ? 'השוואת מסלול:' : 'Path comparison:', barX, barsTop + 13);
 
@@ -841,7 +850,7 @@ function drawZoom() {
     ctx.fillStyle = 'rgba(200,215,255,0.50)';
     ctx.fillRect(barX, zenBarY, unit, barHt);
     ctx.fillStyle = 'rgba(200,215,255,0.75)';
-    ctx.font = '13px sans-serif';
+    ctx.font = '15px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(lang === 'he' ? 'זניט (1×)' : 'Zenith (1×)', barX + unit + 6, zenBarY + 12);
 
@@ -858,7 +867,7 @@ function drawZoom() {
         ? `כעת (${am.toFixed(1)}×)${overLabel}`
         : `Now (${am.toFixed(1)}×)${overLabel}`;
     ctx.fillStyle = css(mc);
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(currLbl, barX + Math.min(currBarW, barMaxW - 95) + 6, currBarY + 12);
 
@@ -868,7 +877,7 @@ function drawZoom() {
             ? `המסלול ארוך פי ${am.toFixed(1)} מהזניט`
             : `Path is ${am.toFixed(1)}× longer than zenith`;
         ctx.fillStyle = css(mc);
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = 'bold 15px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(callout, W / 2, currBarY + barHt + 16);
     }
@@ -882,10 +891,7 @@ function updateInfo() {
     const alt  = getAltitude(currentTime);
     const am   = airmass(alt);
     const mc   = moonColor(alt);
-    const mins = Math.floor(currentTime);
-    const secs = Math.floor((currentTime - mins) * 60);
-
-    document.getElementById('iTime').textContent    = `${mins}:${String(secs).padStart(2,'0')}`;
+    document.getElementById('iTime').textContent    = hmm(currentTime);
     document.getElementById('iAlt').textContent     = `${alt.toFixed(1)}°`;
     document.getElementById('iAirmass').textContent = alt >= 0.3 ? `${Math.min(am, 40).toFixed(1)}×` : '—';
 
@@ -904,9 +910,7 @@ function render() {
 
     // Sync slider & display
     document.getElementById('timeSlider').value = currentTime;
-    const m = Math.floor(currentTime);
-    const s = Math.floor((currentTime - m) * 60);
-    document.getElementById('timeDisplay').textContent = `${m}:${String(s).padStart(2,'0')}`;
+    document.getElementById('timeDisplay').textContent = hmm(currentTime);
 }
 
 // ═══════════════════════════════════════════════════
@@ -953,7 +957,7 @@ function updatePlayBtn() {
     const btn = document.getElementById('playBtn');
     if (isPlaying) {
         btn.querySelector('.en').textContent = '⏸ Pause';
-        btn.querySelector('.he').textContent = '⏸ עצור';
+        btn.querySelector('.he').textContent = '⏸ השהה';
     } else {
         btn.querySelector('.en').textContent = '▶ Play';
         btn.querySelector('.he').textContent = '▶ הפעל';
@@ -985,15 +989,23 @@ function toggleLang() {
     document.body.classList.toggle('he', lang === 'he');
     document.documentElement.lang = lang;
     document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
-    document.getElementById('langBtn').textContent = lang === 'he' ? 'English' : 'עברית';
+    document.getElementById('langBtn').textContent = lang === 'he' ? '🌐 English' : '🌐 עברית';
+    document.title = lang === 'he' ? 'ירח כתום ואטמוספרה – הבט נא השמיימה' : 'Orange Moon & Atmosphere – Look Toward Heaven';
+    updateThemeBtn();
     render();
 }
 
 function toggleDark() {
     document.body.classList.toggle('dark-mode');
-    document.getElementById('darkBtn').textContent =
-        document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    updateThemeBtn();
     render();
+}
+// house rule: the button names the CURRENT mode
+function updateThemeBtn() {
+    const dark = document.body.classList.contains('dark-mode');
+    document.getElementById('darkBtn').textContent = lang === 'he'
+        ? (dark ? '🌙 תצוגת מסך' : '☀️ תצוגת הדפסה')
+        : (dark ? '🌙 Dark mode' : '☀️ Light mode');
 }
 
 // ═══════════════════════════════════════════════════
