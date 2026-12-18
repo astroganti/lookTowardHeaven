@@ -232,7 +232,7 @@ const STAGES = [
     cap_en:'The Atmosphere', sub_en:'Blue skies, clouds and rainbows',
     alt_he:'גובה ~10 ק״מ', alt_en:'~10 km up' },
   { key:'highatm',
-    cap_he:'קצה האוויר', sub_he:'מטאורים, הזוהר הצפוני וענני לילה זוהרים',
+    cap_he:'קצה האוויר', sub_he:'מטאורים, הזוהר הצפוני וענני זוהר לילי',
     cap_en:'The Edge of the Air', sub_en:'Meteors, auroras and glowing clouds',
     alt_he:'גובה ~100 ק״מ', alt_en:'~100 km up' },
   { key:'moon',
@@ -725,15 +725,38 @@ function scene_stars(ctx,W,H,lp,t,k){
   // "the pointers": Merak(1)->Dubhe(0) extended to Polaris (finding North)
   const d=mapPt(bdBox,BIG_DIPPER.stars[0]), m=mapPt(bdBox,BIG_DIPPER.stars[1]);
   let dx=d[0]-m[0], dy=d[1]-m[1]; const L=Math.hypot(dx,dy)||1; dx/=L; dy/=L;
-  const PL=mn*0.20; let px=d[0]+dx*PL, py=d[1]+dy*PL;
-  if(py<H*0.07){ const s=(d[1]-H*0.07)/(-dy*PL||1); px=d[0]+dx*PL*s; py=H*0.07; }
-  ctx.save(); ctx.strokeStyle='rgba(255,220,140,0.35)'; ctx.setLineDash([6*k,5*k]); ctx.lineWidth=1.3*k;
-  ctx.beginPath(); ctx.moveTo(d[0],d[1]); ctx.lineTo(px,py); ctx.stroke(); ctx.restore();
-  drawStarDot(ctx,px,py,2.6*k,'#fff2c8');
+  // Polaris really lies ~5x the pointer gap beyond Dubhe, far above the frame at this
+  // Dipper size: run the line to the top edge with an arrow instead of a wrong-distance dot
+  const yTop=H*0.075;
+  let tEnd = dy<0 ? (yTop-d[1])/dy : mn*0.20;
+  if(dx>0) tEnd=Math.min(tEnd,(W*0.98-d[0])/dx); else if(dx<0) tEnd=Math.min(tEnd,(W*0.02-d[0])/dx);
+  const px=d[0]+dx*tEnd, py=d[1]+dy*tEnd;
+  ctx.save(); ctx.strokeStyle='rgba(255,220,140,0.55)'; ctx.setLineDash([6*k,5*k]); ctx.lineWidth=1.3*k;
+  ctx.beginPath(); ctx.moveTo(d[0],d[1]); ctx.lineTo(px,py); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle='rgba(255,220,140,0.85)';
+  const ah=9*k, aw=5*k;   // arrowhead along the pointer direction
+  ctx.beginPath(); ctx.moveTo(px+dx*ah*0.4,py+dy*ah*0.4);
+  ctx.lineTo(px-dx*ah*0.6-dy*aw, py-dy*ah*0.6+dx*aw);
+  ctx.lineTo(px-dx*ah*0.6+dy*aw, py-dy*ah*0.6-dx*aw); ctx.closePath(); ctx.fill();
+  ctx.restore();
   ctx.save(); ctx.font='600 '+Math.max(15,Math.round(14*k))+'px -apple-system,Arial,sans-serif';
-  ctx.textAlign='center'; ctx.direction=T_[lang].dir; ctx.fillStyle='rgba(255,235,180,0.9)';
-  ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=4;
-  ctx.fillText(lang==='he'?'פולאריס — כוכב הצפון':'Polaris — the North Star', px, py-12*k);
+  ctx.direction=T_[lang].dir; ctx.fillStyle='rgba(255,235,180,0.9)';
+  ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=4; ctx.textBaseline='middle';
+  const pTxt=lang==='he'?'אל פולאריס ↑':'to Polaris ↑';
+  const pw=ctx.measureText(pTxt).width, gap=10*k;
+  // label beside the arrow tip, left first, then right; skip a side that would touch the
+  // top-centre chip (same box as drawChip) or leave the frame
+  const cf=Math.max(15,Math.round(W*0.032)), stS=STAGES.find(s=>s.key==='stars');
+  const pFont=ctx.font; ctx.font='700 '+cf+'px -apple-system,Arial,sans-serif';
+  const cw=ctx.measureText('⬆ '+(lang==='he'?stS.alt_he:stS.alt_en)).width+cf*1.4, ch=cf*1.84;
+  ctx.font=pFont;
+  const cx0=W/2-cw/2-6, cx1=W/2+cw/2+6, cy0=H*0.085, cy1=H*0.085+ch, fh=Math.max(15,14*k);
+  const hitsChip=x=> x<cx1 && x+pw>cx0 && py+fh/2>cy0 && py-fh/2<cy1;
+  let lx = px-gap-pw;
+  if(lx < W*0.015 || hitsChip(lx)) lx = hitsChip(px+gap) ? Math.max(px+gap, cx1) : px+gap;
+  if(lx+pw > W*0.985) lx = Math.max(W*0.015, Math.min(px-gap-pw, cx0-pw));
+  ctx.textAlign='center';   // centre is direction-proof ('left' shifts under rtl in Chrome)
+  ctx.fillText(pTxt, lx+pw/2, py+4*k);
   ctx.restore();
   constelLabel(ctx,bdBox,BIG_DIPPER,k);
   // --- Cassiopeia (right) ---
