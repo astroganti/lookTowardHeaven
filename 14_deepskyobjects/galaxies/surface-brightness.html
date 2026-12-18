@@ -190,24 +190,31 @@ const FRAME_DEG=4.2;                // degrees spanned across the demo canvas wi
 const SKY_SB=[0, 21.9, 21.6, 21.3, 20.4, 19.1, 18.4, 18.0, 17.5, 17.0];
 const LIM_MAG=[0, 7.8, 7.3, 6.7, 6.2, 5.6, 5.1, 4.6, 4.2, 4.0];
 
-/* galaxies: enName, heName, mag, aMaj(arcmin), aMin(arcmin), coreSB(mag/as^2), distMly, tint[r,g,b] */
+/* galaxies: enName, heName, mag, aMaj(arcmin), aMin(arcmin), coreSB(mag/as^2), distMly, tint[r,g,b]
+   coreSB = mean V surface brightness inside r ≈ 30" (the core the eye sees), from photometry:
+   M31 Tifft 1961 (AJ 66, 390) aperture V; M33 Kent 1987 (AJ 94, 306) via Davidge 2000 + the K
+   profile of Stephens & Frogel 2002; LMC bar centre, Bothun & Thompson 1988 (AJ 96, 877);
+   M81 bulge+disk fit of Gong et al. 2023 (arXiv 2306.01605), g,r -> V; M104 aperture V,
+   1977A&A....59..317V; M51 bulge+disk fit of Sánchez-Portal et al. 2004 (MNRAS 350, 1087).
+   (Until 2026-12 these were catalogue MEAN values per square arcMINUTE, 11.6–14.2, so every
+   galaxy read "easy" at every Bortle class.) */
 const GAL=[
-  {en:'M31 Andromeda', he:'גלקסיית אנדרומדה', short:'M31', mag:3.4, aMaj:190, aMin:60, sb:13.5, dist:2.5, rgb:[255,238,214],
+  {en:'M31 Andromeda', he:'גלקסיית אנדרומדה', short:'M31', mag:3.4, aMaj:190, aMin:60, sb:16.7, dist:2.5, rgb:[255,238,214],
     factHe:'העצם הרחוק ביותר שקל לראות בעין בלתי מזוינת (רק גלקסיית המשולש רחוקה יותר, והיא קשה בהרבה). רוחבה בשמיים פי 6 מהירח — אך רואים רק את הגרעין הבוהק.',
     factEn:'The farthest object that is easy to see with the unaided eye (only M33 is farther, and it is far harder). It spans 6× the Moon, yet only the bright core shows.'},
-  {en:'M33 Triangulum', he:'גלקסיית המשולש', short:'M33', mag:5.7, aMaj:71, aMin:42, sb:14.2, dist:2.7, rgb:[220,232,255],
-    factHe:'בהירה ממגניטודה 6, אך בעלת בהירות-השטח הנמוכה מכולן — מבחן שמיים חשוכים אמיתי. תחת בורטל 5 היא כבר נעלמת.',
-    factEn:'Brighter than magnitude 6, yet the lowest surface brightness of all — a true dark-sky test. Under Bortle 5 it is already gone.'},
-  {en:'LMC (Large Magellanic Cloud)', he:'ענן מגלן הגדול', short:'LMC', mag:0.9, aMaj:645, aMin:550, sb:14.0, dist:0.16, rgb:[214,226,255],
+  {en:'M33 Triangulum', he:'גלקסיית המשולש', short:'M33', mag:5.7, aMaj:71, aMin:42, sb:19.7, dist:2.7, rgb:[220,232,255],
+    factHe:'בהירה ממגניטודה 6, אך בעלת בהירות-השטח הנמוכה מכל הגלקסיות שנראות מישראל — מבחן שמיים חשוכים אמיתי. תחת בורטל 5 היא כבר נעלמת.',
+    factEn:'Brighter than magnitude 6, yet the lowest surface brightness of the galaxies visible from Israel — a true dark-sky test. Under Bortle 5 it is already gone.'},
+  {en:'LMC (Large Magellanic Cloud)', he:'ענן מגלן הגדול', short:'LMC', mag:0.9, aMaj:645, aMin:550, sb:20.7, dist:0.16, rgb:[214,226,255],
     factHe:'הגלקסיה הבהירה ביותר בעין — פי 20 מרוחב הירח! אך נראית רק מקווי רוחב דרומיים (לא מישראל).',
     factEn:'The brightest galaxy to the eye — 20× the Moon’s width! But visible only from far-southern latitudes (not from Israel).'},
-  {en:'M81 Bode’s Galaxy', he:'גלקסיית בּוֹדֶה', short:'M81', mag:6.9, aMaj:27, aMin:14, sb:13.0, dist:12, rgb:[255,244,224],
+  {en:'M81 Bode’s Galaxy', he:'גלקסיית בּוֹדֶה', short:'M81', mag:6.9, aMaj:27, aMin:14, sb:17.4, dist:12, rgb:[255,244,224],
     factHe:'מזווגת עם השכנה M82. בהירות-שטח נאה בגרעין — יעד קל תחת שמי כפר.',
     factEn:'Paired with its neighbour M82. A decent core surface brightness makes it an easy rural-sky target.'},
-  {en:'M104 Sombrero', he:'גלקסיית הסומבררו', short:'M104', mag:8.0, aMaj:9, aMin:4, sb:11.6, dist:29, rgb:[255,240,220],
+  {en:'M104 Sombrero', he:'גלקסיית הסומבררו', short:'M104', mag:8.0, aMaj:9, aMin:4, sb:18.4, dist:29, rgb:[255,240,220],
     factHe:'קטנה ודחוסה → בהירות-שטח גבוהה. לכן היא קלה בטלסקופ קטן, למרות שהמגניטודה שלה חלשה יותר מ-M33.',
     factEn:'Small and concentrated → high surface brightness. So it is easy in a small scope, even though its total magnitude is fainter than M33.'},
-  {en:'M51 Whirlpool', he:'גלקסיית המערבולת', short:'M51', mag:8.4, aMaj:11, aMin:7, sb:13.1, dist:31, rgb:[224,236,255],
+  {en:'M51 Whirlpool', he:'גלקסיית המערבולת', short:'M51', mag:8.4, aMaj:11, aMin:7, sb:18.9, dist:31, rgb:[224,236,255],
     factHe:'הגלקסיה הראשונה שבה נצפה מבנה ספירלי (לורד רוס, 1845).',
     factEn:'The first galaxy in which spiral structure was ever seen (Lord Rosse, 1845).'},
 ];
@@ -229,7 +236,7 @@ const T_={
     chartH:'המגניטודה הכוללת משקרת — בהירות-השטח קובעת',
     chartCap:'<b>כל גלקסיה = קו.</b> משמאל המגניטודה הכוללת (בהיר למעלה), מימין בהירות-השטח בגרעין. שימו לב שהקווים <b>מצטלבים</b>: M104 חלשה יותר בסך-הכול מ-M33, אך בהירות-השטח שלה גבוהה בהרבה — ולכן קל יותר לראות אותה. הקו הכתום המקווקו = רקע השמיים בבורטל הנוכחי; מה שמתחתיו (מימין) נבלע ברקע. לחצו על גלקסיה לבחור אותה.',
     exH:'בהירות שטח — המדד האמיתי',
-    exP1:'<span class="k">מגניטודה כוללת מול בהירות-שטח.</span> המגניטודה של גלקסיה מודדת את כל האור שלה יחד. אבל האור הזה מרוח על שטח גדול, ולכן מה שהעין באמת מרגישה הוא בהירות-השטח — האור לכל שנייה-קשתית בריבוע (mag/arcsec²). אנדרומדה במגניטודה 3.4, אבל פרוסה על ~3° — לו האור היה אחיד, בהירות-השטח הממוצעת שלה הייתה כ-22, מתחת לכל שמיים. רואים אותה רק מפני שהגרעין מרכז את האור לכ-13.5.',
+    exP1:'<span class="k">מגניטודה כוללת מול בהירות-שטח.</span> המגניטודה של גלקסיה מודדת את כל האור שלה יחד. אבל האור הזה מרוח על שטח גדול, ולכן מה שהעין באמת מרגישה הוא בהירות-השטח — האור לכל שנייה-קשתית בריבוע (mag/arcsec²). אנדרומדה במגניטודה 3.4, אבל פרוסה על ~3° — לו האור היה אחיד, בהירות-השטח הממוצעת שלה הייתה כ-22, מתחת לכל שמיים. רואים אותה רק מפני שהגרעין מרכז את האור: בדקת-הקשת הפנימית בהירות-השטח מגיעה לכ-16.7.',
     exP2:'<span class="k">פי 6 מהירח.</span> אנדרומדה משתרעת על כ-3° — רוחב של שש לבנות זו לצד זו. רוב האנשים מדמיינים אותה כנקודה קטנה ומופתעים לגלות ענן ענק וחיוור. ככל שהעצם גדול יותר בשמיים, כך אותו סך-אור נמרח דק יותר — ולכן דווקא גלקסיות קטנות ודחוסות (כמו הסומבררו) קלות יותר לצפייה מגלקסיות ענקיות וחיוורות.',
     exP3:'<span class="k">מיתוס הפתח הגדול.</span> טלסקופ גדול אוסף יותר אור — אבל גם מגדיל את התמונה, ולכן בהירות-השטח של עצם פרוס לעולם אינה עולה על מה שרואים בעין; היא רק יורדת עם ההגדלה. מה שטלסקופ באמת נותן הוא תמונה גדולה יותר: העין מבחינה בכתם גדול וחיוור בקלות רבה יותר מאשר בכתם זעיר באותה בהירות-שטח. לכן זיהום-אור (שמאיר את הרקע) הוא האויב הגדול: כשרקע השמיים בהיר מהגלקסיה — היא נעלמת.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
@@ -257,7 +264,7 @@ const T_={
     chartH:'Total magnitude lies — surface brightness decides',
     chartCap:'<b>Each galaxy = one line.</b> Left is total magnitude (bright at top), right is core surface brightness. Notice the lines <b>cross</b>: M104 is fainter overall than M33, yet its surface brightness is far higher — so it is easier to see. The dashed orange line is the sky background at the current Bortle; anything below it (on the right) drowns in the sky. Click a galaxy to select it.',
     exH:'Surface brightness — the real yardstick',
-    exP1:'<span class="k">Total magnitude vs surface brightness.</span> A galaxy’s magnitude measures all its light together. But that light is smeared over a large area, so what your eye really responds to is surface brightness — light per square arcsecond (mag/arcsec²). Andromeda is magnitude 3.4, but spread over ~3°: if the light were uniform its average surface brightness would be about 22, below any sky. You see it only because the core concentrates the light to about 13.5.',
+    exP1:'<span class="k">Total magnitude vs surface brightness.</span> A galaxy’s magnitude measures all its light together. But that light is smeared over a large area, so what your eye really responds to is surface brightness — light per square arcsecond (mag/arcsec²). Andromeda is magnitude 3.4, but spread over ~3°: if the light were uniform its average surface brightness would be about 22, below any sky. You see it only because the core concentrates the light: across the inner arcminute the surface brightness reaches about 16.7.',
     exP2:'<span class="k">Six times the Moon.</span> Andromeda spans about 3° — six full Moons side by side. Most people picture a tiny dot and are stunned to find a huge, pale cloud. The bigger an object is on the sky, the thinner the same total light is smeared — which is why small, concentrated galaxies (like the Sombrero) are often easier to see than giant, pale ones.',
     exP3:'<span class="k">The big-aperture myth.</span> A large telescope gathers more light — but it also magnifies, so the surface brightness of an extended object can never exceed what the naked eye sees; it only drops as you magnify. What a telescope really buys is a bigger image: the eye picks out a large faint patch far more easily than a tiny one of the same surface brightness. That is why light pollution — which brightens the background — is the great enemy: when the sky is brighter than the galaxy, the galaxy disappears.',
     attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
@@ -481,7 +488,7 @@ function drawChart(){
   const padX=Math.max(46, W*0.16, lblW ? lblW+18 : 0);
   const xL=padX, xR=W-padX, yTop=padT, yBot=H-padB;
   const magTop=0, magBot=9.2;         // left axis (bright top)
-  const sbTop=11, sbBot=22.3;         // right axis (bright top)
+  const sbTop=15.5, sbBot=22.3;         // right axis (bright top)
   const yMag=m=>lerp(yTop,yBot,(m-magTop)/(magBot-magTop));
   const ySB =s=>lerp(yTop,yBot,(s-sbTop)/(sbBot-sbTop));
   const note=cssVar('--note'), text=cssVar('--text'), grid=cssVar('--grid');
@@ -556,6 +563,28 @@ function drawChart(){
     });
   };
   drawLabels(leftL, xL, lang==='he'?+1:-1);
+  // The sky-line caption (and the "gone" note under it) sit at the right edge on the
+  // sky line. With real core values (16.7–20.7) some galaxies sit right there too, so
+  // move any right-column label off that band, up if its dot is above the line, else down.
+  {
+    const rd=lang==='he'?-1:+1;
+    c.font='bold 15px sans-serif';
+    const sW=c.measureText(t.skyLine+' (B'+bortle+')').width;
+    c.font='15px sans-serif';
+    const fW2=W>=420 ? c.measureText(t.faintLbl).width : 0;
+    const band=[[W-4-sW-4, ySky-17, W, ySky-2]];
+    if(fW2) band.push([W-4-fW2-4, ySky+2, W, ySky+19]);
+    const top=ySky-17, bot=fW2?ySky+19:ySky-2, G=17.5;
+    const xs=o=>{ c.font=(o.sel?'bold ':'')+'15px sans-serif'; const tw=c.measureText(o.text).width;
+      return rd>0 ? [xR+10, xR+14+tw] : [xR-14-tw, xR-10]; };
+    const hit=o=>{ const [x0,x1]=xs(o); return band.some(r=>x0<r[2]&&x1>r[0]&&o.ly-9<r[3]&&o.ly+9>r[1]); };
+    const ups=rightL.filter(o=>hit(o)&&(o.y<ySky||bot+10+9>yBot)), downs=rightL.filter(o=>hit(o)&&!ups.includes(o));
+    ups.forEach(o=>o.ly=top-10); downs.forEach(o=>o.ly=bot+10);
+    // re-separate in each direction without crossing back into the band
+    const asc=[...rightL].sort((p,q)=>p.ly-q.ly);
+    for(let i=1;i<asc.length;i++) if(asc[i].ly>=bot && asc[i].ly-asc[i-1].ly<G) asc[i].ly=asc[i-1].ly+G;
+    for(let i=asc.length-2;i>=0;i--) if(asc[i].ly<=top && asc[i+1].ly-asc[i].ly<G) asc[i].ly=asc[i+1].ly-G;
+  }
   drawLabels(rightL, xR, lang==='he'?-1:+1);
 
   // Sky-line caption LAST, over a backing plate: on a narrow canvas the two label
