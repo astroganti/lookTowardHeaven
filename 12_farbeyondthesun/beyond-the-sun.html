@@ -15,6 +15,7 @@
     --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#070d18; --glow:rgba(84,168,255,.25); --grid:#1d2942;
+    --btn-on-txt:#0b1220;   /* dark ink on the light-blue selected tab/preset (#eaf2ff was 2.21:1) */
   }
   body{
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
@@ -37,7 +38,7 @@
   .tabs{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
   .tabs button{ background:transparent; color:var(--accent); border:1px solid var(--sec-bdr);
     font-size:1.1rem; }
-  .tabs button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .tabs button.on{ background:var(--accent); color:var(--btn-on-txt,var(--btn-txt)); border-color:var(--accent); }
 
   .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr);
     border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
@@ -49,7 +50,7 @@
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
   .presets button{ font-size:1.0rem; padding:.32rem .58rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
-  .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .presets button.on{ background:var(--accent); color:var(--btn-on-txt,var(--btn-txt)); border-color:var(--accent); }
 
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
@@ -171,6 +172,9 @@ const C_KMS=299792.458, AU_KM=149597870.7, LY_KM=9.4607304725808e12;
 const LT_PER_AU=499.005;            // light-seconds per AU
 const SUN_DIAM_KM=1391400, EARTH_DIAM_KM=12742, PROX_DIAM_KM=214000;
 const PROX_AU=268553;   // = 4.2465 ly, the page's own light-travel figure
+// Voyager 1 recedes ~3.57 AU a year (167 AU in mid-2025, ~172 AU in Dec 2026): compute it
+// from today's date so the figure does not go stale
+const VOY_AU=Math.round(167+3.57*((Date.now()/864e5+719528)/365.2425-2025.6));
 const YEAR_S=31557600;
 
 let lang='he', mode=1;
@@ -180,10 +184,10 @@ const T_ = {
   he:{ dir:'rtl', lang:'he',
     title:'הרחק מעבר לשמש — מסע אל הכוכב הקרוב',
     sub:'מבט על העצמים שמעבר למערכת השמש: מסע בעקבות קרן אור עד הכוכב הקרוב ביותר, וקנה המידה האמיתי של המרחקים הבין־כוכביים.',
-    cspeedTpl:'🚀 מהירות הנקודה בהדמיה: {v} (≈ פי {n} ממהירות האור) — תאורטי בלבד; במציאות מהירות האור קבועה (299,792 ק״מ/ש).',
-    tab1:'☀️➜⭐ מסע האור', tab2:'📏 קנה מידה',
+    cspeedTpl:'🚀 מהירות הנקודה בהדמיה: {v} (≈ פי {n} ממהירות האור) — תאורטי בלבד; במציאות מהירות האור קבועה (299,792 ק״מ/שנ׳).',
+    tab1:'\u2066☀️➜⭐\u2069 מסע האור', tab2:'📏 קנה מידה',
     // mode 1
-    m1play:'▶️ הפעלה', m1pause:'⏸️ השהיה', m1reset:'↺ התחלה',
+    m1play:'▶️ הפעל', m1pause:'⏸️ השהה', m1reset:'↺ התחלה',
     m1speedLbl:'מהירות ההדמיה',
     m1cap:'<b>קרן אור</b> יוצאת מהשמש. הציר העליון לוגריתמי (כל אבני הדרך נראות), הפס התחתון ליניארי — וכל מערכת השמש מצטמצמת בו לנקודה בקצה השמאלי. השעון מציג את זמן המסע האמיתי של האור. אפשר לגרור את נקודת האור ימינה ושמאלה.',
     m1from:'מהשמש: ', m1reached:'הגיע אל: ',
@@ -273,13 +277,17 @@ function fmtDistAU(au){
   if(au<6000) return Math.round(au).toLocaleString('en')+' '+u.au;
   return (au/63241).toFixed(3)+' '+u.ly+'  ('+Math.round(au).toLocaleString('en')+' '+u.au+')';
 }
+const LEN_U={ he:{mm:'מ״מ', cm:'ס״מ', m:'מ׳', km:'ק״מ'}, en:{mm:'mm', cm:'cm', m:'m', km:'km'} };
 function fmtLen(km){            // scaled length given in km
-  const mm=km*1e6;
-  if(mm<10) return mm.toFixed(2)+' mm';
-  if(mm<1000) return (km*1e5).toFixed(1)+' cm';
-  if(km*1000<1000) return (km*1000).toFixed(2)+' m';
-  return Math.round(km).toLocaleString('en')+' km';
+  const mm=km*1e6, u=LEN_U[lang];
+  if(mm<10) return mm.toFixed(2)+' '+u.mm;
+  if(mm<1000) return (km*1e5).toFixed(1)+' '+u.cm;
+  if(km*1000<1000) return (km*1000).toFixed(2)+' '+u.m;
+  return Math.round(km).toLocaleString('en')+' '+u.km;
 }
+// a number+unit pair kept whole in the other direction's paragraph or canvas:
+// Hebrew units read right to left (RLI), English ones left to right (LRI)
+function bidi(x){ return (lang==='he'?'\u2067':'\u2066')+x+'\u2069'; }
 
 /* ===================== presets ===================== */
 function buildPresets(){
@@ -339,13 +347,13 @@ function starfield(c,x0,y0,w,h,n,seed){
 /* pri = label priority when the axis is too narrow for every name (higher wins) */
 const MILES=[
   {au:0.00465, he:'השמש', en:'Sun',         pri:9},
-  {au:0.387,   he:'חמה', en:'Mercury',      pri:2},
+  {au:0.387,   he:'כוכב חמה', en:'Mercury', pri:2},
   {au:0.723,   he:'נוגה', en:'Venus',       pri:2},
   {au:1,       he:'כדור הארץ', en:'Earth',  pri:8},
   {au:5.203,   he:'צדק', en:'Jupiter',      pri:5},
   {au:9.537,   he:'שבתאי', en:'Saturn',     pri:3},
   {au:30.07,   he:'נפטון', en:'Neptune',    pri:6},
-  {au:167,     he:'וויאג׳ר 1', en:'Voyager 1', pri:6},
+  {au:VOY_AU,  he:'וויאג׳ר 1', en:'Voyager 1', pri:6},
   {au:63241,   he:'שנת אור', en:'1 light-year', pri:8},
   {au:PROX_AU, he:'פרוקסימה', en:'Proxima', pri:9},
 ];
@@ -364,16 +372,17 @@ function redrawSpeed1(){ updateM1Readout(); }
 const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 function supExp(e){ return String(e).split('').map(d=>SUP[d]||d).join(''); }
 function fmtSpeed(kms){
-  const u=lang==='he'?'ק״מ/ש':'km/s';
+  const u=lang==='he'?'ק״מ/שנ׳':'km/s';
   if(kms<1e4) return Math.round(kms).toLocaleString('en')+' '+u;
   const exp=Math.floor(Math.log10(kms));
-  return (kms/Math.pow(10,exp)).toFixed(1)+'×10'+supExp(exp)+' '+u;
+  // LTR isolate on the number: in a Hebrew paragraph "7.2×10⁵" splits into two runs
+  return '\u2066'+(kms/Math.pow(10,exp)).toFixed(1)+'×10'+supExp(exp)+'\u2069 '+u;
 }
 function fmtMult(n){
   if(n<1) return n.toFixed(n<0.01?3:2);
   if(n<1e4) return Math.round(n).toLocaleString('en');
   const exp=Math.floor(Math.log10(n));
-  return (n/Math.pow(10,exp)).toFixed(1)+'×10'+supExp(exp);
+  return '\u2066'+(n/Math.pow(10,exp)).toFixed(1)+'×10'+supExp(exp)+'\u2069';
 }
 const LN_RATIO=Math.log(D_END/D_START);
 function updateM1Readout(){
@@ -451,7 +460,8 @@ function drawJourney(){
   c.fillStyle=p.accent2; c.font=F+'px sans-serif'; c.textAlign='left';
   c.fillText(lang==='he'?'כל מערכת השמש = נקודה אחת':'entire solar system = a single dot', x0+14, ySysCap);
   // photon marker on bar
-  const xb=x0+frac*w; c.fillStyle='#fff'; c.beginPath(); c.moveTo(xb,barY-6); c.lineTo(xb-5,barY-14); c.lineTo(xb+5,barY-14); c.closePath(); c.fill();
+  const xb=x0+frac*w; c.fillStyle=p.text;   // '#fff' vanished on the white light-mode canvas
+  c.beginPath(); c.moveTo(xb,barY-6); c.lineTo(xb-5,barY-14); c.lineTo(xb+5,barY-14); c.closePath(); c.fill();
 
   // caption note about reaching Proxima
   if(s1>=1){ c.fillStyle=p.accent2; c.font='bold '+F+'px sans-serif'; c.textAlign='center';
@@ -467,24 +477,23 @@ function setSun(mm){ sunMM=mm; document.getElementById('m2sun').value=mmToSlider
 function scaledKm(realKm){ const k=(sunMM*1e-6)/SUN_DIAM_KM; return realKm*k; }  // sunMM in mm -> km (1e-6), factor
 function refreshScale(){
   const t=T_[lang];
-  document.getElementById('m2sunVal').textContent='\u2066'+fmtLen(sunMM*1e-6)+'\u2069';
+  document.getElementById('m2sunVal').textContent=bidi(fmtLen(sunMM*1e-6));
   const eDist=scaledKm(AU_KM), pDist=scaledKm(PROX_AU*AU_KM);
-  const iso=x=>'\u2066'+x+'\u2069';   // whole number+unit pair, or RTL splits it
-  document.getElementById('m2hl').innerHTML=t.m2hlTpl.replace('{e}',iso(fmtLen(eDist))).replace('{p}',iso(fmtLen(pDist)));
+  document.getElementById('m2hl').innerHTML=t.m2hlTpl.replace('{e}',bidi(fmtLen(eDist))).replace('{p}',bidi(fmtLen(pDist)));
   const rows=[
     ['sun', SUN_DIAM_KM, fmtLen(scaledKm(SUN_DIAM_KM))],
     ['earthSize', EARTH_DIAM_KM, fmtLen(scaledKm(EARTH_DIAM_KM))],
     ['earthDist', AU_KM, fmtLen(scaledKm(AU_KM))],
     ['neptune', 30.07*AU_KM, fmtLen(scaledKm(30.07*AU_KM))],
-    ['voyager', 167*AU_KM, fmtLen(scaledKm(167*AU_KM))],
+    ['voyager', VOY_AU*AU_KM, fmtLen(scaledKm(VOY_AU*AU_KM))],
     ['proxSize', PROX_DIAM_KM, fmtLen(scaledKm(PROX_DIAM_KM))],
     ['proxDist', PROX_AU*AU_KM, fmtLen(scaledKm(PROX_AU*AU_KM))],
   ];
-  const realFmt=km=> km<1e6? Math.round(km).toLocaleString('en')+' km'
+  const realFmt=km=> km<1e6? Math.round(km).toLocaleString('en')+' '+LEN_U[lang].km
     : (km<1e12? (km/1e6).toFixed(2)+' '+(lang==='he'?'מיליון ק״מ':'million km') : (km/LY_KM).toFixed(2)+' '+T_[lang].units.ly);
   const head='<tr><th>'+t.m2cols[0]+'</th><th>'+t.m2cols[1]+'</th><th>'+t.m2cols[2]+'</th></tr>';
   let html=head;
-  rows.forEach(([k,real,scaled])=>{ html+=`<tr><th>${t.m2rows[k]}</th><td><span dir="ltr">${realFmt(real)}</span></td><td class="s"><span dir="ltr">${scaled}</span></td></tr>`; });
+  rows.forEach(([k,real,scaled])=>{ html+=`<tr><th>${t.m2rows[k]}</th><td><span dir="${t.dir}">${realFmt(real)}</span></td><td class="s"><span dir="${t.dir}">${scaled}</span></td></tr>`; });
   document.getElementById('m2body').innerHTML=html;
   drawScale();
 }
@@ -508,7 +517,7 @@ function drawScale(){
   items.forEach((it,i)=>{ const x=W*(0.16+i*0.29);
     c.fillStyle=it.col; c.beginPath(); c.arc(x,cyA,it.r,0,2*Math.PI); c.fill();
     c.fillStyle=p.text; c.font=F+'px sans-serif'; c.fillText(it.label, x, cyA+it.r+F+6);
-    c.fillStyle=p.note; c.font=Fs+'px sans-serif'; c.fillText(fmtLen(scaledKm(it.real)), x, cyA+it.r+2*F+8); });
+    c.fillStyle=p.note; c.font=Fs+'px sans-serif'; c.fillText(bidi(fmtLen(scaledKm(it.real))), x, cyA+it.r+2*F+8); });
   c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
   c.fillText((lang==='he'?'גדלים יחסיים (קוטר במודל)':'relative sizes (model diameter)'), W*0.027, F+4);
 
@@ -517,13 +526,14 @@ function drawScale(){
   c.strokeStyle=p.grid; c.lineWidth=2; c.beginPath(); c.moveTo(x0,ry); c.lineTo(x0+w,ry); c.stroke();
   const dmin=AU_KM, dmax=PROX_AU*AU_KM;        // Earth .. Proxima
   const rx=km=>x0 + Math.log(km/dmin)/Math.log(dmax/dmin)*w;
-  const marks=[['earth',AU_KM,t.msEarth],['neptune',30.07*AU_KM,t.m2rows.neptune],['voyager',167*AU_KM,'Voyager 1'],['ly',LY_KM,T_[lang].units.ly],['prox',PROX_AU*AU_KM,t.msProx]];
+  const marks=[['earth',AU_KM,t.msEarth],['neptune',30.07*AU_KM,t.m2rows.neptune],['voyager',VOY_AU*AU_KM,lang==='he'?'וויאג׳ר 1':'Voyager 1'],['ly',LY_KM,T_[lang].units.ly],['prox',PROX_AU*AU_KM,t.msProx]];
   const clamp=(x,tw)=>Math.max(tw/2+2, Math.min(W-tw/2-2, x));
   marks.forEach((m,i)=>{ const X=rx(m[1]); const up=i%2===0;
     c.strokeStyle=p.note; c.lineWidth=1; c.beginPath(); c.moveTo(X,ry-5); c.lineTo(X,ry+5); c.stroke();
     c.fillStyle=p.text; c.font=F+'px sans-serif'; c.textAlign='center';
-    c.fillText(m[2], clamp(X,c.measureText(m[2]).width), up?ry-F-6:ry+F+5);
-    const val=fmtLen(scaledKm(m[1]));
+    const lbl=bidi(m[2]);   // the canvas is ltr: "וויאג׳ר 1" would read "1 וויאג׳ר"
+    c.fillText(lbl, clamp(X,c.measureText(lbl).width), up?ry-F-6:ry+F+5);
+    const val=bidi(fmtLen(scaledKm(m[1])));
     c.fillStyle=p.accent; c.font=Fs+'px sans-serif';
     c.fillText(val, clamp(X,c.measureText(val).width), up?ry-7:ry+2*F+6); });
   c.fillStyle=p.note; c.font=F+'px sans-serif'; c.textAlign='left';
