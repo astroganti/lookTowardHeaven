@@ -46,14 +46,14 @@
 
   .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
-  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.05rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
 
   /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
   html.compact body.dark .lthc-tab.lthc-on{ color:#0b1220; }   /* light text on the light-blue accent read 2:1 */
   html.compact .lthc-readout .panel{ flex:1 1 100%; min-width:0; margin:0; padding:0; background:none; border:0; }
   /* the clue before the reveal, the answer after it; two lines kept for either */
-  html.compact .lthc-readout .ro{ margin:0; font-size:1.02rem; line-height:1.3; height:2.6em; overflow:hidden; }
+  html.compact .lthc-readout .ro{ margin:0; font-size:1.05rem; line-height:1.3; height:2.6em; overflow:hidden; }
   html.compact .lthc-readout #roN, html.compact .lthc-readout #roCentre,
   html.compact body.c-revealed .lthc-readout #roFrac{ display:none; }
   html.compact body.c-revealed .lthc-readout #roCentre{ display:block; }
@@ -161,19 +161,19 @@ const T_={
     h2sky:'① איפה הם בשמיים — והרמז',
     skyCap:'<b>מפת כל השמיים</b> בקואורדינטות גלקטיות (אורך גלקטי l, רוחב גלקטי b). מרכז הגלקסיה (קבוצת קשת) במרכז המפה. כמעט כל הצבירים מצטופפים סביבו — רמז שמשהו מיוחד נמצא שם. צבע: כחול=קרוב, כתום=רחוק.',
     h2top:'② מבט-על — והגילוי',
-    revealOn:'🔭 מצא את המרכז', revealOff:'↺ הסתר',
-    wandTxt:'הצג נדודי-הילה רחוקים (NGC 2419, Pal 3/4)',
-    topCap:'<b>מבט-על על הגלקסיה</b> — מיקומם התלת-ממדי של הצבירים (לפי מרחקם), במבט מלמעלה על מישור הגלקסיה. הענן מרוכז סביב מרכז הגלקסיה, והשמש (צהובה) יושבת הרחק מהמרכז, בשוליו. לחצו «מצא את המרכז» כדי לסמן את מרכזו ולמדוד את המרחק.',
-    sideHead:'מבט מהצד — הגלקסיה מקצה',
-    sideCap:'<b>מבט מהצד</b> (קצה הגלקסיה): הדיסקה הדקה והזרועות משתרעות לצדדים, עם בליטה מרכזית עבה — שם בוהק שביל החלב. השמש שוכנת בתוך מישור הדיסקה, הרחק מהמרכז. לעומת זאת הצבירים הכדוריים פזורים הרבה מעל ומתחת לדיסקה — הם יוצרים הילה כדורית העוטפת את כל הגלקסיה. כחול=קרוב, כתום=רחוק.',
+    revealOn:'🔭 מצאו את המרכז', revealOff:'↺ הסתירו',
+    wandTxt:'הציגו צבירים נודדים בהילה הרחוקה (NGC 2419, Pal 3/4)',
+    topCap:'<b>מבט-על על הגלקסיה</b> — מיקומם התלת-ממדי של הצבירים (לפי מרחקם), במבט מלמעלה על מישור הגלקסיה. הענן מרוכז סביב מרכז הגלקסיה, והשמש (צהובה) יושבת הרחק מהמרכז, בשוליו. לחצו «מצאו את המרכז» כדי לסמן את מרכזו ולמדוד את המרחק.',
+    sideHead:'מבט מהצד — הגלקסיה כשרואים אותה בדיוק מהקצה',
+    sideCap:'<b>מבט מהצד</b> (כשהגלקסיה נראית מהקצה): הדיסקה הדקה והזרועות משתרעות לצדדים, עם בליטה מרכזית עבה — שם בוהק שביל החלב. השמש שוכנת בתוך מישור הדיסקה, הרחק מהמרכז. לעומת זאת הצבירים הכדוריים פזורים הרבה מעל ומתחת לדיסקה — הם יוצרים הילה כדורית העוטפת את כל הגלקסיה. כחול=קרוב, כתום=רחוק.',
     sCore:'הבליטה המרכזית', sDisk:'דיסקה / זרועות', sHalo:'הילה כדורית (צבירים)',
     roN:'מספר הצבירים במדגם: <b>{n}</b>',
-    roFrac:'<b>{p}%</b> מהם נמצאים בחצי-הכדור של מרכז הגלקסיה <span dir="ltr">(|l|&lt;90°)</span>',
+    roFrac:'<b>{p}%</b> מהם נמצאים בחצי השמיים הפונה אל מרכז הגלקסיה <span dir="ltr">(|l|&lt;90°)</span>',
     roCentreS:'מרכז הצבירים: <span class="big" dir="ltr">~{d} kpc</span> בכיוון קשת (≈ {kly} אלף שנות אור)',
     roCentre:'מרכז מערכת הצבירים: <span class="big" dir="ltr">~{d} kpc</span> בכיוון קשת (≈ {kly} אלף שנות אור) — מרכז הגלקסיה. השמש רחוקה ממנו.',
     exH:'הגילוי של שייפלי — השמש אינה במרכז',
     exP1:'<span class="k">צביר כדורי</span> הוא כדור צפוף של מאות אלפי כוכבים זקנים, הנע בהילה סביב הגלקסיה. עד 1918 רבים סברו שהשמש קרובה למרכז «היקום» (הגלקסיה).',
-    exP2:'<span class="k">הארלו שייפלי</span> מדד את מרחקי הצבירים הכדוריים (בעזרת כוכבים משתנים מסוג RR Lyrae) ומצא שהם יוצרים הילה כדורית שמרכזה אינו השמש אלא נקודה רחוקה בכיוון קשת. מכאן הסיק שזהו מרכז הגלקסיה ושהשמש שוכנת הרחק בפריפריה — «הורדה קופרניקנית» נוספת.',
+    exP2:'<span class="k">הארלו שייפלי</span> מדד את מרחקי הצבירים הכדוריים (בעזרת כוכבים משתנים מסוג RR Lyrae) ומצא שהם יוצרים הילה כדורית שמרכזה אינו השמש אלא נקודה רחוקה בכיוון קשת. מכאן הסיק שזהו מרכז הגלקסיה ושהשמש שוכנת הרחק בפריפריה — עוד צעד בדרכו של קופרניקוס: גם השמש אינה במרכז.',
     exP3:'<span class="k">הערה:</span> אבק בין-כוכבי גרם לשייפלי להעריך מרחק גדול מדי (~15 kpc). הערך המודרני למרחק מרכז הגלקסיה הוא R₀ ≈ 8 kpc (≈ 26 אלף שנות אור). המדגם כאן, של צבירים בהירים, נוטה למרחק מעט קצר יותר — אך הכיוון והעיקרון ברורים.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     gcDir:'← מרכז הגלקסיה (קשת)', sun:'השמש', centre:'מרכז מערכת הצבירים', off:'{d} kpc', near:'קרוב',far:'רחוק',
@@ -271,7 +271,7 @@ function fitAll(){
 /* shared label placer: skips a label that would land on one already drawn */
 function labelPlacer(c){
   const taken=[];
-  return (txt,x,y,align,plate)=>{
+  const place=(txt,x,y,align,plate)=>{
     const w=c.measureText(txt).width, fs=parseFloat(c.font)||12;
     const x0=align==='right'?x-w:align==='center'?x-w/2:x;
     const box=[x0-3,y-fs/2-2,x0+w+3,y+fs/2+2];
@@ -281,6 +281,8 @@ function labelPlacer(c){
       c.fillRect(box[0],box[1],box[2]-box[0],box[3]-box[1]); c.globalAlpha=1; c.fillStyle=fill; }
     c.textAlign=align; c.fillText(txt,x,y); return true;
   };
+  place.block=(x0,y0,x1,y1)=>taken.push([x0,y0,x1,y1]);   // reserve a non-text obstacle
+  return place;
 }
 function distColor(d){ const t=Math.max(0,Math.min(1,(d-2)/16));   // 2..18 kpc
   const r=Math.round(90+165*t), g=Math.round(170-40*t), b=Math.round(255-150*t); return `rgb(${r},${g},${b})`; }
@@ -298,8 +300,11 @@ function drawSky(){
   const Y=b=> y0 + h*(0.5 - b/180);
   // grid
   c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='15px sans-serif';
-  for(let l=-180;l<=180;l+=60){ const x=X(l); c.beginPath(); c.moveTo(x,y0); c.lineTo(x,y0+h); c.stroke();
-    c.textAlign='center'; c.textBaseline='top'; c.fillText((((l)%360)+360)%360+'°', x, y0+h+5); }
+  // loop on the centred longitude directly: through X() both l=−180 and l=180 mapped to
+  // the RIGHT edge (180° drawn twice there, nothing on the left)
+  for(let lc=-180;lc<=180;lc+=60){ const x=x0 + w*(0.5 - lc/360); c.beginPath(); c.moveTo(x,y0); c.lineTo(x,y0+h); c.stroke();
+    const lb=((lc%360)+360)%360+'°', hw=c.measureText(lb).width/2+1;
+    c.textAlign='center'; c.textBaseline='top'; c.fillText(lb, Math.min(W-hw, x), y0+h+5); }
   for(let b=-60;b<=60;b+=30){ const y=Y(b); c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
     c.textAlign='right'; c.textBaseline='middle'; c.fillText(b+'°', x0-5, y); }
   // galactic-centre crosshair
@@ -315,7 +320,7 @@ function drawSky(){
     c.beginPath(); c.arc(x,y,g[4]?5:4,0,2*Math.PI); c.fill(); c.globalAlpha=1; }
   const place=labelPlacer(c);
   c.textBaseline='middle';
-  c.fillStyle='#ff9a3c'; c.font='bold 15px sans-serif';            // GC header wins
+  c.fillStyle=cssVar('--accent2'); c.font='bold 15px sans-serif';  // GC header wins (#ff9a3c was 1.9:1 on the print-mode frame)
   place(lang==='he'?'מרכז הגלקסיה · קשת':'Galactic centre · Sagittarius', gx, gy-22, 'center');
   c.fillStyle=text; c.font='15px sans-serif';
   for(const g of GC){ if(!g[4] || (g[5] && !wandOn)) continue;
@@ -340,7 +345,7 @@ function drawTop(){
   const sunPx=[SX(0),SY(0)];
   // galactocentric range rings (centred on the cluster centre)
   c.strokeStyle=grid; c.lineWidth=1; c.fillStyle=note; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
-  for(let r=5;r<=25;r+=5){ c.beginPath(); c.arc(cxC,cyC,r*kpc,0,2*Math.PI); c.stroke(); if(r%10===0) c.fillText(r+' kpc',cxC,cyC-r*kpc+13); }
+  for(let r=5;r<=25;r+=5){ c.beginPath(); c.arc(cxC,cyC,r*kpc,0,2*Math.PI); c.stroke(); }   // ring labels go through the placer below
   // density glow — overlapping clusters near the centre light up (additive)
   c.globalCompositeOperation='lighter';
   for(const g of GC){ if(g[5]) continue; const p=xyz(g), x=SX(p[0]), y=SY(p[1]);
@@ -380,7 +385,11 @@ function drawTop(){
     placeT('~'+cen.dist.toFixed(1)+' kpc', (sunPx[0]+cxC)/2, Math.max(sunPx[1],cyC)+16, 'center', canvBG);
     placeT(T_[lang].centre, cxC, cyC-26, 'center', canvBG);
   } else placeT(lang==='he'?'(כיוון מרכז הגלקסיה — קשת)':'(toward the galactic centre — Sagittarius)', cxC, 16, 'center', canvBG);
+  // ring labels before the cluster names (on a phone '10 kpc' sat on 'M15'), and the
+  // revealed centre star is kept clear ('M5' overlapped it)
   c.fillStyle=note; c.font='15px sans-serif';
+  for(const r of [10,20]) placeT(r+' kpc', cxC, cyC-r*kpc+5, 'center');
+  if(revealed) placeT.block(cxC-12, cyC-12, cxC+12, cyC+12);
   for(const [g,ex,ey] of edge) placeT(g[0]+' ('+g[3]+' kpc)', ex+(ex<W/2?9:-9), ey, ex<W/2?'left':'right');
   c.fillStyle=text; c.font='15px sans-serif';
   for(const g of GC){ if(!g[4] || (g[5] && !wand)) continue;
