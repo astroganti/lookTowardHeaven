@@ -110,9 +110,9 @@
 <header>
     <h1 id="main-title">מופעי הירח</h1>
     <p class="subtitle" id="subtitle">כיצד תנועת הירח סביב כדור הארץ יוצרת את מופעי הירח</p>
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     &nbsp;
-    <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()">English</button>
+    <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()">🌐 English</button>
 </header>
 
 <div id="wrap">
@@ -150,7 +150,7 @@
         <ul>
             <li id="expl-li1"><strong>תרשים המסלול:</strong> ניתן לגרור את הירח ידנית לכל מיקום במסלולו. אור השמש מגיע מהצד הימני.</li>
             <li id="expl-li2"><strong>תרשים מראה הירח:</strong> קו הגבול בין האזור המואר לאפל נקרא <strong>הטרמינטור</strong>. הוא נע על פני הירח במהלך החודש.</li>
-            <li id="expl-li3"><strong>גידול והתרוקנות:</strong> כאשר הירח מתמלא — הוא מתרחק מהשמש (כפי שנראה לנו). כשהוא מתרוקן — הוא חוזר לכיוון השמש.</li>
+            <li id="expl-li3"><strong>התמלאות והתרוקנות:</strong> כאשר הירח מתמלא — הוא מתרחק מהשמש (כפי שנראה לנו). כשהוא מתרוקן — הוא חוזר לכיוון השמש.</li>
             <li id="expl-li4"><strong>המחזור הסינודי:</strong> מחזור ירח שלם (מירח חדש לירח חדש) הוא כ־<strong>29.5 ימים</strong> (חודש ירחי).</li>
         </ul>
         <p id="expl-p3">שמונת מופעי הירח: ירח חדש, סהר מתמלא, רבע ראשון, גיבוס מתמלא, ירח מלא, גיבוס מתרוקן, רבע אחרון, וסהר מתרוקן. ניתן לגרור את הירח בתרשים המסלול ולראות כיצד המראה משתנה בזמן אמת.</p>
@@ -172,7 +172,7 @@ const T = {
         subtitle:    'כיצד תנועת הירח סביב כדור הארץ יוצרת את מופעי הירח',
         theme_dark:  '🌙 תצוגת מסך',
         theme_light: '☀️ תצוגת הדפסה',
-        lang_btn:    'English',
+        lang_btn:    '🌐 English',
         sec_title:   'הגאומטריה של מופעי הירח',
         panel_orb:   'מבט מלמעלה — מסלול הירח סביב כדור הארץ',
         panel_moon:  'מראה הירח כפי שנראה מכדור הארץ',
@@ -186,7 +186,7 @@ const T = {
         expl_p2:     'כאשר הירח נמצא בין כדור הארץ לשמש, הצד המואר פונה הרחק מאיתנו — <strong>ירח חדש</strong>. כאשר כדור הארץ נמצא בין הירח לשמש, הצד המואר פונה לעברנו — <strong>ירח מלא</strong>.',
         expl_li1:    '<strong>תרשים המסלול:</strong> ניתן לגרור את הירח ידנית לכל מיקום במסלולו. אור השמש מגיע מהצד הימני.',
         expl_li2:    '<strong>תרשים מראה הירח:</strong> קו הגבול בין האזור המואר לאפל נקרא <strong>הטרמינטור</strong>. הוא נע על פני הירח במהלך החודש.',
-        expl_li3:    '<strong>גידול והתרוקנות:</strong> כאשר הירח מתמלא — הוא מתרחק מהשמש (כפי שנראה לנו). כשהוא מתרוקן — הוא חוזר לכיוון השמש.',
+        expl_li3:    '<strong>התמלאות והתרוקנות:</strong> כאשר הירח מתמלא — הוא מתרחק מהשמש (כפי שנראה לנו). כשהוא מתרוקן — הוא חוזר לכיוון השמש.',
         expl_li4:    '<strong>המחזור הסינודי:</strong> מחזור ירח שלם (מירח חדש לירח חדש) הוא כ־<strong>29.5 ימים</strong> (חודש ירחי).',
         expl_p3:     'שמונת מופעי הירח: ירח חדש, סהר מתמלא, רבע ראשון, גיבוס מתמלא, ירח מלא, גיבוס מתרוקן, רבע אחרון, וסהר מתרוקן. ניתן לגרור את הירח בתרשים המסלול ולראות כיצד המראה משתנה בזמן אמת.',
         footer_text: 'הבט נא השמיימה — גדי איידלהייט',
@@ -202,7 +202,7 @@ const T = {
         subtitle:    "How the Moon's orbit around Earth creates its changing appearance",
         theme_dark:  '🌙 Dark mode',
         theme_light: '☀️ Light mode',
-        lang_btn:    'עברית',
+        lang_btn:    '🌐 עברית',
         sec_title:   'The Geometry of Moon Phases',
         panel_orb:   'Top-down view — Moon orbiting Earth',
         panel_moon:  'Moon as seen from Earth',
@@ -233,7 +233,7 @@ let currentLang = 'he';
 
 // ─── Simulation state ─────────────────────────────────────────────────────────
 const SYNODIC_MONTH = 29.530589; // days
-const DT_BASE = 0.000325;        // years/frame at speed=1
+const DAYS_PER_SEC = 1;          // ×1 = one day per second (a month in ~30 s); ×10 = 10 days/s
 let theta   = 0;   // phase angle: 0=New Moon, PI=Full Moon, increases CCW
 let playing = true;
 let speed   = 1;
@@ -522,7 +522,7 @@ function applyLang(lang) {
     document.getElementById('main-title').textContent     = L.title;
     document.getElementById('subtitle').textContent       = L.subtitle;
     document.getElementById('langBtn').textContent        = L.lang_btn;
-    document.getElementById('themeBtn').textContent       = isDark() ? L.theme_light : L.theme_dark;
+    document.getElementById('themeBtn').textContent       = isDark() ? L.theme_dark : L.theme_light;   // names the CURRENT mode (house rule)
     document.getElementById('sec-title').textContent      = L.sec_title;
     document.getElementById('panel-orb-lbl').textContent  = L.panel_orb;
     document.getElementById('panel-moon-lbl').textContent = L.panel_moon;
@@ -560,7 +560,7 @@ function onSpeed() {
 function toggleTheme() {
     document.body.classList.toggle('dark');
     const L = T[currentLang];
-    document.getElementById('themeBtn').textContent = isDark() ? L.theme_light : L.theme_dark;
+    document.getElementById('themeBtn').textContent = isDark() ? L.theme_dark : L.theme_light;
 }
 
 // ─── Drag interaction ─────────────────────────────────────────────────────────
@@ -628,11 +628,12 @@ oc.addEventListener('touchstart', e => {
     theta = ((getMoonAngle(e) % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
 }, { passive: false });
 oc.addEventListener('touchmove', e => {
+    if (!dragging) return;          // a swipe that did not grab the Moon scrolls the page
     e.preventDefault();
-    if (!dragging) return;
     theta = ((getMoonAngle(e) % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
 }, { passive: false });
 oc.addEventListener('touchend', () => {
+    if (!dragging) return;
     dragging = false;
     if (wasPlaying) {
         playing = true;
@@ -641,19 +642,23 @@ oc.addEventListener('touchend', () => {
 });
 
 // ─── Main loop ────────────────────────────────────────────────────────────────
-// DT_BASE was tuned per 60fps frame; advance by real elapsed time so the
-// animation speed is identical on 60Hz and 120Hz displays.
-let lastTS = null;
+// Advance by real elapsed time so the speed is the same on 60Hz and 120Hz displays.
+// Redraw only when something visible changed (paused = no repaint, saves a phone's battery).
+let lastTS = null, lastKey = '';
 function loop(ts) {
     if (lastTS !== null && playing && !dragging) {
         const dt = Math.min((ts - lastTS) / 1000, 0.1);
-        const dTheta = 2 * Math.PI * DT_BASE * speed / (SYNODIC_MONTH / 365.25) * dt * 60;
+        const dTheta = 2 * Math.PI * DAYS_PER_SEC * speed * dt / SYNODIC_MONTH;
         theta = (theta + dTheta) % (2 * Math.PI);
     }
     lastTS = ts;
-    drawOrbital();
-    drawMoonFace();
-    updatePhaseUI();
+    const key = theta + '|' + isDark() + '|' + currentLang + '|' + oc.width + 'x' + oc.height + '|' + mc.width + 'x' + mc.height;
+    if (key !== lastKey) {
+        lastKey = key;
+        drawOrbital();
+        drawMoonFace();
+        updatePhaseUI();
+    }
     requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
