@@ -49,6 +49,8 @@ canvas{width:100%;height:auto;display:block;background:var(--canv-bg);
 #mainCol{flex:1 1 60%;min-width:0;}
 #insetCol{flex:1 1 38%;min-width:0;}
 .canv-lbl{text-align:center;font-size:1.04rem;color:var(--note);font-weight:600;margin-bottom:5px;}
+#phaseLegend{margin:6px 0 0;font-size:1.05rem;}
+#phaseLegend .ldot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-inline-end:.35em;vertical-align:middle;}
 
 /* presets */
 #presets{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:12px 0;}
@@ -109,7 +111,7 @@ html.compact .lthc-readout .rrow{gap:10px;font-size:1.1rem;}
   <p class="subtitle" id="sub">לאורך שנה שלמה: צורת המסלול האמיתי של הירח במערכת השמש</p>
   <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
   &nbsp;
-  <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
+  <button class="btn sec" id="langBtn" onclick="toggleLang()">🌐 English</button>
 </header>
 
 <div id="wrap">
@@ -123,6 +125,7 @@ html.compact .lthc-readout .rrow{gap:10px;font-size:1.1rem;}
     <div id="mainCol">
       <div class="canv-lbl" id="mainLbl">מבט-על על מערכת השמש — מסלול הירח לאורך שנה</div>
       <div class="cw" data-c="stage"><canvas id="main" width="560" height="560"></canvas></div>
+      <div class="canv-lbl" id="phaseLegend"><span class="ldot" style="background:var(--sun)"></span><span id="legNew">מולד</span> &nbsp;·&nbsp; <span class="ldot" style="background:var(--earth)"></span><span id="legFull">ירח מלא</span></div>
     </div>
     <div id="insetCol">
       <div class="canv-lbl" id="insetLbl">תקריב — צורת הגל ליד כדור-הארץ</div>
@@ -132,7 +135,7 @@ html.compact .lthc-readout .rrow{gap:10px;font-size:1.1rem;}
 
   <div id="controls">
     <button class="btn" id="playBtn" data-c="dock" onclick="togglePlay()">⏸ השהה</button>
-    <button class="btn sec" id="resetBtn" data-c="dock" onclick="resetTime()">↺ אתחל</button>
+    <button class="btn sec" id="resetBtn" data-c="dock" onclick="resetTime()">↺ איפוס</button>
     <div class="swrap" data-c="more"><span id="lblSpeed">מהירות</span>
       <input type="range" id="speed" min="0" max="100" value="55"><b id="speedV"></b></div>
     <div class="swrap" data-c="dock"><span id="lblExag">הגדלת מסלול הירח</span>
@@ -143,20 +146,20 @@ html.compact .lthc-readout .rrow{gap:10px;font-size:1.1rem;}
     <button class="btn sec on" id="tVec"  onclick="toggleVec()">↗ וקטורי מהירות</button>
     <button class="btn sec on" id="tEarth" onclick="toggleEarth()">🌍 מסלול כדור-הארץ</button>
     <button class="btn sec on" id="tPhase" onclick="togglePhase()">● מולד / ירח מלא</button>
-    <button class="btn sec" id="tTrail" onclick="toggleTrail()">✏️ צייר תוך כדי תנועה</button>
+    <button class="btn sec" id="tTrail" onclick="toggleTrail()">✏️ ציירו תוך כדי תנועה</button>
   </div>
 
   <div id="readout">
     <div class="rc">
       <div class="rt" id="rcTime">זמן</div>
       <div class="rrow"><span id="lblDay">יום בשנה</span><span class="rval" id="vDay">0</span></div>
-      <div class="rrow"><span id="lblScal">פיתולים בשנה (חודשי סידֵרי)</span><span class="rval" id="vScal">13.4</span></div>
+      <div class="rrow"><span id="lblScal">פיתולים בשנה (חודשים סינודיים)</span><span class="rval" id="vScal">12.4</span></div>
       <div class="rrow"><span id="lblPhase">מופע נוכחי</span><span class="rval" id="vPhase">—</span></div>
     </div>
     <div class="rc">
       <div class="rt" id="rcSpeed">מהירויות</div>
-      <div class="rrow"><span id="lblVe">כדור-הארץ סביב השמש</span><span class="rval">29.8 km/s</span></div>
-      <div class="rrow"><span id="lblVm">הירח סביב כדה״א (אמיתי)</span><span class="rval">1.02 km/s</span></div>
+      <div class="rrow"><span id="lblVe">כדור-הארץ סביב השמש</span><span class="rval" id="vVe">29.8 km/s</span></div>
+      <div class="rrow"><span id="lblVm">הירח סביב כדה״א (אמיתי)</span><span class="rval" id="vVm">1.02 km/s</span></div>
       <div class="rrow"><span id="lblRatioReal">יחס אמיתי</span><span class="rval">0.034×</span></div>
       <div class="rrow"><span id="lblRatioShown">יחס בתצוגה זו</span><span class="rval" id="vRatio">0.69×</span></div>
     </div>
@@ -191,7 +194,12 @@ const AM_REAL = 384400/149.6e6;  // Moon orbit radius in AU ≈ 0.00257
 const V_EARTH = 29.78, V_MOON = 1.022;          // km/s
 const RATIO_REAL = (AM_REAL)*(T_YEAR/T_SID);    // ≈ 0.0344  (v_moon/v_earth at ×1)
 const LOOP_M = 1/RATIO_REAL;                    // exaggeration where cusps appear ≈ 29.1
-const SCALLOPS = T_YEAR/T_SID;                  // ≈ 13.37
+// The wave seen from the Sun repeats with the Moon's position relative to the Sun direction
+// (new moon = inner bump), i.e. once per SYNODIC month: 365.256/29.531 ≈ 12.37 per year.
+const SCALLOPS = T_YEAR/T_SYN;                  // ≈ 12.37
+// Concave toward the Sun everywhere only while exag·AM_REAL·(T_YEAR/T_SID)² < 1 (≈ ×2.18):
+// the Sun's pull on the real Moon is ~2.2× Earth's, so the real path never bends outward.
+const CONCAVE_M = 1/(AM_REAL*(T_YEAR/T_SID)**2); // ≈ 2.18
 const TAU = Math.PI*2;
 const BASE = 560;
 
@@ -417,7 +425,9 @@ function drawInset(){
   ctx.fillStyle=cssVar('--note'); ctx.font='600 '+fs+'px Segoe UI,sans-serif';
   ctx.textAlign=document.documentElement.dir==='rtl'?'right':'left';
   const tx=document.documentElement.dir==='rtl'?lw-8:8;
-  ctx.fillText(L.concave, tx, lh-8);
+  const note = exag<=CONCAVE_M ? L.concave : L.concaveEnl;
+  const nl = wrapLines(ctx, note, lw-16);
+  nl.forEach((ln,i)=>ctx.fillText(ln, tx, lh-8-(nl.length-1-i)*(fs+3)));
 }
 
 function dot(ctx,x,y,r,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill(); }
@@ -448,10 +458,11 @@ function updateReadout(){
   const evm=Math.hypot(ev.x,ev.y);
   const proj=(mv.x*ev.x+mv.y*ev.y)/evm;          // AU/day along travel
   const fwdKms=proj/ (TAU/T_YEAR) * V_EARTH;       // normalize: Earth's |v| -> 29.78
-  byId('vFwd').textContent=fwdKms.toFixed(1)+' km/s '+(proj>0?L.fwdW:L.backW);
+  byId('vFwd').textContent=fwdKms.toFixed(1)+L.kms+(proj>0?L.fwdW:L.backW);
   // verdict
   const vd=byId('verdict');
-  if(ratioShown<0.97){ vd.textContent=L.vWave; vd.className='rval v-wave'; }
+  if(exag<=CONCAVE_M){ vd.textContent=L.vWave; vd.className='rval v-wave'; }
+  else if(ratioShown<0.97){ vd.textContent=L.vSBend; vd.className='rval v-wave'; }
   else if(ratioShown<=1.03){ vd.textContent=L.vCusp; vd.className='rval v-cusp'; }
   else { vd.textContent=L.vLoop; vd.className='rval v-loop'; }
 }
@@ -470,7 +481,7 @@ function togglePlay(){ paused=!paused; byId('playBtn').textContent=paused?L.play
 function resetTime(){ simDay=0; }
 function toggleVec(){ showVec=!showVec; byId('tVec').classList.toggle('on',showVec); }
 function toggleEarth(){ showEarth=!showEarth; byId('tEarth').classList.toggle('on',showEarth); }
-function togglePhase(){ showPhase=!showPhase; byId('tPhase').classList.toggle('on',showPhase); }
+function togglePhase(){ showPhase=!showPhase; byId('tPhase').classList.toggle('on',showPhase); byId('phaseLegend').style.visibility=showPhase?'':'hidden'; }
 function toggleTrail(){ drawTrail=!drawTrail; byId('tTrail').classList.toggle('on',drawTrail); }
 byId('speed').addEventListener('input',e=>{
   speedDays=Math.pow(10, e.target.value/40 + 0.4);  // ~2.5 .. ~360 days/s
@@ -494,32 +505,32 @@ function markPreset(kind){
 const T={
 he:{ dir:'rtl',lang:'he',
   ttl:'מסלול הירח סביב השמש — גל, לא לולאות',
-  langBtn:'English',
+  langBtn:'🌐 English',
   sub:'לאורך שנה שלמה: צורת המסלול האמיתי של הירח במערכת השמש',
   theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך',
   pReal:'×1 — המרחק האמיתי', pWave:'גל נראה לעין', pLoop:'מה שמדמיינים — לולאות',
   mainLbl:'מבט-על על מערכת השמש — מסלול הירח לאורך שנה',
   insetLbl:'תקריב — צורת הגל ליד כדור-הארץ',
-  play:'▶ נגן', pause:'⏸ השהה', reset:'↺ אתחל',
+  play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס',
   speed:'מהירות', exag:'הגדלת מסלול הירח',
-  tVec:'↗ וקטורי מהירות', tEarth:'🌍 מסלול כדור-הארץ', tPhase:'● מולד / ירח מלא', tTrail:'✏️ צייר תוך כדי תנועה',
-  rcTime:'זמן', day:'יום בשנה', scal:'פיתולים בשנה (חודשי סידֵרי)', phase:'מופע נוכחי',
+  tVec:'↗ וקטורי מהירות', tEarth:'🌍 מסלול כדור-הארץ', tPhase:'● מולד / ירח מלא', tTrail:'✏️ ציירו תוך כדי תנועה',
+  rcTime:'זמן', day:'יום בשנה', scal:'פיתולים בשנה (חודשים סינודיים)', phase:'מופע נוכחי',
   rcSpeed:'מהירויות', ve:'כדור-הארץ סביב השמש', vm:'הירח סביב כדה״א (אמיתי)',
   ratioReal:'יחס אמיתי', ratioShown:'יחס בתצוגה זו',
   rcShape:'צורת המסלול', verdict:'המסקנה', fwd:'מהירות הירח במסגרת השמש', thresh:'לולאות מתחילות ב-',
-  sun:'השמש', toSun:'אל השמש', concave:'הגל תמיד קעור אל השמש',
+  sun:'השמש', toSun:'אל השמש', concave:'הגל תמיד קעור אל השמש', concaveEnl:'המסלול האמיתי (×1) תמיד קעור אל השמש — המוגדל כבר לא',
   vEarthLbl:'מהירות כדה״א', vMoonLbl:'מהירות הירח',
   realHint1:'בקנה מידה אמיתי (×1) הירח וכדור-הארץ מתמזגים לנקודה,',
   realHint2:'והגל דק מפיקסל — הגדילו את המסלול כדי לראות אותו',
-  vWave:'גל עדין — תמיד קעור אל השמש', vCusp:'נקודות חוד (הגבול)', vLoop:'לולאות (לא מציאותי)',
-  new:'מולד', full:'ירח מלא', waxing:'ממלא', waning:'מתמעט',
-  fwdW:'קדימה', backW:'אחורה', dPerS:'ימים/שנייה',
+  vWave:'גל עדין — תמיד קעור אל השמש (כמו המסלול האמיתי)', vSBend:'גל עם קטעים קמורים — עדיין נע קדימה (במסלול האמיתי אין כאלה)', vCusp:'נקודות חוד (הגבול)', vLoop:'לולאות (לא מציאותי)',
+  new:'מולד', full:'ירח מלא', waxing:'מתמלא', waning:'מתרוקן',
+  fwdW:'קדימה', backW:'אחורה', dPerS:'ימים/שנייה', kms:' ק״מ לשנייה ',
   eTitle:'למה זה תמיד גל ולעולם לא לולאות?',
   eList:[
-    'הירח נע סביב כדור-הארץ במהירות של כ-<b>1.02 ק״מ/ש</b>, אך כדור-הארץ נע סביב השמש במהירות פי <b>~29</b> — כ-<b>29.8 ק״מ/ש</b>.',
-    'לכן במסגרת השמש הירח <b>תמיד נע קדימה</b> (לעולם לא לאחור): גם ב״מולד״, כשהוא נע אחורה ביחס לכדה״א, הוא עדיין נסחף קדימה במהירות 29.8 − 1.0 ≈ <b>28.8 ק״מ/ש</b>.',
-    'מסלול שמתקדם תמיד קדימה הוא <b>גל עדין</b> שתמיד <b>קעור אל השמש</b> — בלי קצוות חדים ובלי לולאות.',
-    'יש כ-<b>13.4 פיתולים בשנה</b> — פיתול אחד לכל חודש סידֵרי (27.32 ימים).',
+    'הירח נע סביב כדור-הארץ במהירות של כ-<b>1.02 ק״מ לשנייה</b>, אך כדור-הארץ נע סביב השמש במהירות פי <b>~29</b> — כ-<b>29.8 ק״מ לשנייה</b>.',
+    'לכן במסגרת השמש הירח <b>תמיד נע קדימה</b> (לעולם לא לאחור): גם ב״מולד״, כשהוא נע אחורה ביחס לכדה״א, הוא עדיין נסחף קדימה במהירות 29.8 − 1.0 ≈ <b>28.8 ק״מ לשנייה</b>.',
+    'יתרה מזו, משיכת השמש על הירח חזקה בערך פי 2.2 ממשיכת כדור-הארץ, ולכן הירח <b>תמיד מאיץ אל השמש</b>: המסלול האמיתי הוא <b>גל עדין</b> שתמיד <b>קעור אל השמש</b> — בלי קצוות חדים ובלי לולאות. בהגדלה של יותר מ-×2.2 כבר מופיעים בציור קטעים שקמורים החוצה, אף שהירח עדיין נע קדימה.',
+    'יש כ-<b>12.4 פיתולים בשנה</b> — פיתול אחד לכל חודש סינודי (ממולד למולד, 29.53 ימים).',
     'הזיזו את מחוון <b>״הגדלת מסלול הירח״</b>: רק כשמגדילים פי <b>~29</b> (כך שהירח ״ינוע״ מהר מכדור-הארץ) מופיעות לולאות — וזה בדיוק <b>לא</b> המצב האמיתי.',
     'במרחק האמיתי (×1) הגל כה רדוד עד שהמסלול נראה כמעט כמו מעגל מושלם — לכן מגדילים אותו כאן רק כדי שייראה.'
   ],
@@ -527,7 +538,7 @@ he:{ dir:'rtl',lang:'he',
 },
 en:{ dir:'ltr',lang:'en',
   ttl:'The Moon’s Path Around the Sun — a Wave, Not Loops',
-  langBtn:'עברית',
+  langBtn:'🌐 עברית',
   sub:'Over one full year: the true shape the Moon traces through the Solar System',
   theme:'☀️ Light mode', themeD:'🌙 Dark mode',
   pReal:'×1 — true distance', pWave:'visible wave', pLoop:'what people imagine — loops',
@@ -536,23 +547,23 @@ en:{ dir:'ltr',lang:'en',
   play:'▶ Play', pause:'⏸ Pause', reset:'↺ Reset',
   speed:'Speed', exag:'Moon-orbit enlargement',
   tVec:'↗ Velocity vectors', tEarth:'🌍 Earth’s path', tPhase:'● New / Full moon', tTrail:'✏️ Draw while moving',
-  rcTime:'Time', day:'Day of year', scal:'Scallops per year (sidereal months)', phase:'Current phase',
+  rcTime:'Time', day:'Day of year', scal:'Scallops per year (synodic months)', phase:'Current phase',
   rcSpeed:'Speeds', ve:'Earth around Sun', vm:'Moon around Earth (real)',
   ratioReal:'Real ratio', ratioShown:'Ratio in this view',
   rcShape:'Path shape', verdict:'Conclusion', fwd:'Moon’s speed in Sun frame', thresh:'Loops begin at',
-  sun:'Sun', toSun:'to the Sun', concave:'the wave is always concave toward the Sun',
+  sun:'Sun', toSun:'to the Sun', concave:'the wave is always concave toward the Sun', concaveEnl:'the real path (×1) is always concave toward the Sun — this enlarged one is not',
   vEarthLbl:'Earth velocity', vMoonLbl:'Moon velocity',
   realHint1:'At true scale (×1) the Moon & Earth merge to a point,',
   realHint2:'and the wave is thinner than a pixel — enlarge to reveal it',
-  vWave:'Gentle wave — always concave to Sun', vCusp:'Cusps (the threshold)', vLoop:'Loops (unphysical)',
+  vWave:'Gentle wave — always concave to Sun (like the real path)', vSBend:'Wave with outward bends — still moves forward (the real path has none)', vCusp:'Cusps (the threshold)', vLoop:'Loops (unphysical)',
   new:'New', full:'Full', waxing:'Waxing', waning:'Waning',
-  fwdW:'forward', backW:'backward', dPerS:'days/s',
+  fwdW:'forward', backW:'backward', dPerS:'days/s', kms:' km/s ',
   eTitle:'Why is it always a wave and never loops?',
   eList:[
     'The Moon circles Earth at about <b>1.02 km/s</b>, but Earth races around the Sun about <b>29×</b> faster — roughly <b>29.8 km/s</b>.',
     'So in the Sun’s frame the Moon <b>always moves forward</b> (never backward): even at “new moon”, when it moves backward relative to Earth, it is still carried forward at 29.8 − 1.0 ≈ <b>28.8 km/s</b>.',
-    'A path that always advances forward is a <b>gentle wave</b> that is always <b>concave toward the Sun</b> — no sharp cusps, no loops.',
-    'There are about <b>13.4 scallops per year</b> — one per sidereal month (27.32 days).',
+    'What is more, the Sun pulls on the Moon about 2.2× harder than Earth does, so the Moon <b>always accelerates toward the Sun</b>: the real path is a <b>gentle wave</b> that is always <b>concave toward the Sun</b> — no sharp cusps, no loops. Enlarged more than ×2.2, the drawing already shows stretches that bend outward, although the Moon still moves forward.',
+    'There are about <b>12.4 scallops per year</b> — one per synodic month (new moon to new moon, 29.53 days).',
     'Drag the <b>“Moon-orbit enlargement”</b> slider: only when you enlarge it about <b>×29</b> (so the Moon would “move” faster than Earth) do loops appear — which is exactly <b>not</b> the real case.',
     'At the true distance (×1) the wave is so shallow the path looks almost like a perfect circle — that is why we enlarge it here just to make it visible.'
   ],
@@ -577,6 +588,8 @@ function applyLang(lang){
   byId('lblRatioReal').textContent=L.ratioReal; byId('lblRatioShown').textContent=L.ratioShown;
   byId('rcShape').textContent=L.rcShape; byId('lblVerdict').textContent=L.verdict;
   byId('lblFwd').textContent=L.fwd; byId('lblThresh').textContent=L.thresh;
+  byId('vVe').textContent='29.8'+L.kms.trimEnd(); byId('vVm').textContent='1.02'+L.kms.trimEnd();
+  byId('legNew').textContent=L.new; byId('legFull').textContent=L.full;
   byId('vScal').textContent=SCALLOPS.toFixed(1);
   byId('eTitle').textContent=L.eTitle;
   byId('eList').innerHTML=L.eList.map(s=>'<li>'+s+'</li>').join('');
