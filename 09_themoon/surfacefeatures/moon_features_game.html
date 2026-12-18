@@ -132,6 +132,7 @@
             border-radius: 0.375rem;
             overflow: hidden;
             cursor: grab;
+            touch-action: none;   /* one-finger pan / two-finger pinch go to the map, not the page */
         }
 
         .canvas-container.grabbing {
@@ -572,11 +573,11 @@
                 </div>
                 <div class="mode-option" id="difficultyMediumOption">
                     <div class="mode-option-title" id="difficultyMediumTitle">Medium</div>
-                    <div class="mode-option-desc" id="difficultyMediumDesc">45 well-known craters</div>
+                    <div class="mode-option-desc" id="difficultyMediumDesc">75 features (easy + medium)</div>
                 </div>
                 <div class="mode-option" id="difficultyHardOption">
                     <div class="mode-option-title" id="difficultyHardTitle">Hard</div>
-                    <div class="mode-option-desc" id="difficultyHardDesc">60 obscure features</div>
+                    <div class="mode-option-desc" id="difficultyHardDesc">All 128 features</div>
                 </div>
             </div>
         </div>
@@ -588,8 +589,8 @@
             <h1 class="c-title" id="cTitle"></h1>
             <div class="header-title" data-lang="en" id="mainTitle">Moon Surface Features</div>
             <div class="controls-group">
-                <button class="btn btn-small" id="langToggle" data-c="sys">עברית</button>
-                <button class="btn btn-small" id="themeToggle" data-c="sys">🌙</button>
+                <button class="btn btn-small" id="langToggle" data-c="sys">🌐 English</button>
+                <button class="btn btn-small" id="themeToggle" data-c="sys">🌙 תצוגת מסך</button>
             </div>
         </div>
 
@@ -686,7 +687,7 @@
                 label_question: 'Question',
                 label_answer: 'Your answer:',
                 label_circle: 'Circle:',
-                question_text: 'What is the name of this crater?',
+                question_text: 'What is the name of this feature?',
                 choose_label: 'Choose the correct answer:',
                 placeholder: 'Type the feature name (English)...',
                 btn_next: 'Next',
@@ -708,8 +709,9 @@
                 difficulty_medium: 'Medium',
                 difficulty_hard: 'Hard',
                 difficulty_easy_desc: '25 major features',
-                difficulty_medium_desc: '70 features (easy + medium)',
-                difficulty_hard_desc: 'All 130 features',
+                difficulty_medium_desc: '75 features (easy + medium)',
+                difficulty_hard_desc: 'All 128 features',
+                theme_dark: '🌙 Dark mode', theme_light: '☀️ Light mode', lang_btn: '🌐 עברית',
             },
             he: {
                 title: 'תצורות פני השטח של הירח',
@@ -724,7 +726,7 @@
                 btn_reset: 'איפוס',
                 msg_correct: 'נכון! ✓',
                 msg_incorrect: 'לא נכון. התשובה הייתה: ',
-                msg_game_over: 'הגמה הסתיימה!',
+                msg_game_over: 'המשחק הסתיים!',
                 msg_well_done: 'מעולה!',
                 msg_try_again: 'נסו שוב!',
                 btn_play_again: 'שחקו שוב',
@@ -739,8 +741,9 @@
                 difficulty_medium: 'בינוני',
                 difficulty_hard: 'קשה',
                 difficulty_easy_desc: '25 תצורות עיקריות',
-                difficulty_medium_desc: '70 תצורות (קלות + בינוניות)',
-                difficulty_hard_desc: 'כל 130 התצורות',
+                difficulty_medium_desc: '75 תצורות (קלות + בינוניות)',
+                difficulty_hard_desc: 'כל 128 התצורות',
+                theme_dark: '🌙 תצוגת מסך', theme_light: '☀️ תצוגת הדפסה', lang_btn: '🌐 English',
             }
         };
 
@@ -846,9 +849,9 @@
 7,557,386,Timocharis,medium
 8,564,520,Eratosthenes,medium
 9,426,658,Reinhold,hard
-10,386,698,lansberg,hard
+10,386,698,Lansberg,hard
 11,531,292,Mare Imbrium,easy
-12,401,198,Sinus Iridium,medium
+12,401,198,Sinus Iridum,medium
 13,847,205,Eudoxus,medium
 14,825,158,Aristoteles,easy
 15,927,201,Burg,medium
@@ -856,21 +859,21 @@
 17,1035,187,Atlas,medium
 18,1039,125,Endymion,easy
 19,999,325,Posidonius,medium
-20,883,372,Mares Serenitatis,easy
+20,883,372,Mare Serenitatis,easy
 21,1043,608,Mare Tranquillitatis,easy
-22,1217,379,Cleomemdes,medium
+22,1217,379,Cleomedes,medium
 23,1177,296,Geminus,medium
 24,1170,248,Messala,hard
 25,1253,292,Gauss,hard
-26,418,69,Pythogras,hard
+26,418,69,Pythagoras,hard
 27,225,418,Aristarchus,easy
 28,804,526,Manilius,medium
 29,882,504,Menelaus,medium
 30,964,507,Plinius,medium
 31,1168,444,Macrobius,medium
 32,793,270,Montes Caucasus,medium
-33,708,214,Montes Aples,medium
-34,726,166,Valis Alpes,medium
+33,708,214,Montes Alpes,medium
+34,726,166,Vallis Alpes,medium
 35,270,596,Kepler,easy
 36,270,908,Gassendi,easy
 37,1075,864,Mare Nectaris,easy
@@ -880,14 +883,14 @@
 41,1287,897,Vendelinus,medium
 42,1012,827,Theophilus,easy
 43,975,856,Cyrillus,medium
-44,964,916,Caharina,medium
+44,964,916,Catharina,medium
 45,1053,957,Fracastorius,medium
 46,1153,945,Santbech,medium
 47,1183,882,Colombo,hard
 48,1194,1042,Snellius,hard
 49,1176,1072,Stevinus,hard
 50,1027,1042,Piccolomini,medium
-51,600,1295,Calvius,easy
+51,600,1295,Clavius,easy
 52,593,1176,Tycho,easy
 53,51,764,Grimaldi,easy
 54,1009,1198,Janssen,hard
@@ -898,7 +901,7 @@
 59,916,1265,Hommel,hard
 60,919,1239,Pitiscus,hard
 61,919,1064,Zagut,hard
-62,927,1105,Rabvi Levi,hard
+62,927,1105,Rabbi Levi,hard
 63,860,860,Abulfeda,hard
 64,686,815,Ptolemaeus,easy
 65,752,834,Albategnius,medium
@@ -910,7 +913,7 @@
 71,738,648,Triesnecker,hard
 72,823,648,Agrippa,medium
 73,819,678,Godin,medium
-74,905,719,Dealmbre,hard
+74,905,719,Delambre,hard
 75,875,585,Julius Caesar,hard
 76,452,945,Bullialdus,medium
 77,533,905,Mare Nubium,easy
@@ -919,7 +922,7 @@
 80,429,1254,Schiller,medium
 81,526,1231,Longomontanus,medium
 82,660,1235,Maginus,medium
-83,641,1068,Deslanders,hard
+83,641,1068,Deslandres,hard
 84,700,1075,Walther,hard
 85,686,997,Purbach,medium
 86,738,1023,Werner,hard
@@ -957,7 +960,7 @@
 119,471,82,J. Herschel,hard
 122,387,423,Euler,medium
 123,474,396,Lambert,medium
-124,462,586,Copenicus,easy
+124,462,586,Copernicus,easy
 125,1210,631,Taruntius,medium
 126,1322,614,Firmicus,medium
 127,655,1349,Moretus,medium
@@ -1070,8 +1073,8 @@
 
             // Filter by difficulty (progressive):
             // Easy = only easy (25 features)
-            // Medium = easy + medium (70 features)
-            // Hard = easy + medium + hard (all 130 features)
+            // Medium = easy + medium (75 features)
+            // Hard = easy + medium + hard (all 128 features)
             gameQuestions = [];
             let filtered;
             if (gameDifficulty === 'easy') {
@@ -1360,11 +1363,16 @@
         function setupCanvasHandlers() {
             const container = document.getElementById('canvasContainer');
 
+            // The wheel zooms only after the map has been clicked (or with Ctrl/⌘), so a
+            // reader scrolling the page past the map is not caught by it
+            let mapActive = false;
+            document.addEventListener('pointerdown', (e) => { mapActive = container.contains(e.target); });
             container.addEventListener('wheel', (e) => {
+                if (!mapActive && !e.ctrlKey && !e.metaKey) return;
                 e.preventDefault();
                 const delta = e.deltaY > 0 ? -0.1 : 0.1;
                 zoomBy(delta);
-            });
+            }, { passive: false });
 
             container.addEventListener('mousedown', (e) => {
                 isDragging = true;
@@ -1387,16 +1395,30 @@
             });
 
             // Touch support
+            let pinchDist = 0;
+            const tDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
             container.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 1) {
                     const touch = e.touches[0];
                     isDragging = true;
                     dragStartX = touch.clientX - panX;
                     dragStartY = touch.clientY - panY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    pinchDist = tDist(e.touches);
                 }
             });
 
             document.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && pinchDist > 0) {
+                    // two-finger pinch: zoom about the midpoint
+                    const d = tDist(e.touches), r = container.getBoundingClientRect();
+                    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+                    const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+                    zoomAt(d / pinchDist, mx, my);
+                    pinchDist = d;
+                    return;
+                }
                 if (isDragging && e.touches.length === 1) {
                     const touch = e.touches[0];
                     panX = touch.clientX - dragStartX;
@@ -1405,8 +1427,9 @@
                 }
             });
 
-            document.addEventListener('touchend', () => {
+            document.addEventListener('touchend', (e) => {
                 isDragging = false;
+                if (e.touches.length < 2) pinchDist = 0;
             });
 
             // Buttons
@@ -1424,10 +1447,24 @@
             document.getElementById('circleRadiusSlider').addEventListener('input', redraw);
         }
 
-        function zoomBy(delta) {
-            zoomLevel = Math.max(0.5, Math.min(5, zoomLevel + delta));
+        // The fit-to-canvas scale is the floor: below it "−" used to clamp UP to 0.5
+        // (on a phone the fit is ~0.24), so it zoomed in and the whole Moon never came back.
+        function fitScale() {
+            return Math.min((+canvas.dataset.lw), (+canvas.dataset.lh)) / Math.max(moonImage.width, moonImage.height);
+        }
+        // multiplicative zoom about a point (canvas logical px), clamped to [fit, 5]
+        function zoomAt(factor, px, py) {
+            if (!moonImage) return;
+            const z = Math.max(Math.min(fitScale(), 5), Math.min(5, zoomLevel * factor));
+            panX = px - (px - panX) * (z / zoomLevel);
+            panY = py - (py - panY) * (z / zoomLevel);
+            zoomLevel = z;
             updateZoomInfo();
             redraw();
+        }
+        // buttons: ±0.2 -> ×1.25 / ÷1.25; wheel: ±0.1 -> ×1.12 — about the canvas centre
+        function zoomBy(delta) {
+            zoomAt(Math.pow(1.25, delta / 0.2), (+canvas.dataset.lw) / 2, (+canvas.dataset.lh) / 2);
         }
 
         // ========== DARK MODE ==========
@@ -1438,15 +1475,16 @@
         }
 
         function applyDarkMode() {
-            if (isDarkMode) {
-                document.body.classList.add('dark-mode');
-                document.getElementById('themeToggle').textContent = '☀️';
-            } else {
-                document.body.classList.remove('dark-mode');
-                document.getElementById('themeToggle').textContent = '🌙';
-            }
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            updateThemeBtn();
             localStorage.setItem('moonGameDarkMode', isDarkMode);
             if (moonImage) loadMoonImage();
+        }
+
+        // house rule: the button names the CURRENT mode
+        function updateThemeBtn() {
+            const t = translations[currentLang];
+            document.getElementById('themeToggle').textContent = isDarkMode ? t.theme_dark : t.theme_light;
         }
 
         document.getElementById('themeToggle').addEventListener('click', () => {
@@ -1455,9 +1493,8 @@
         });
 
         // ========== LANGUAGE ==========
+        // Hebrew first on every load (house rule); a stored English choice no longer overrides it
         function setupLanguage() {
-            const stored = localStorage.getItem('moonGameLang');
-            if (stored) currentLang = stored;
             applyLanguage();
         }
 
@@ -1520,9 +1557,8 @@
                 }
             }
 
-            document.getElementById('langToggle').textContent = currentLang === 'en' ? 'עברית' : 'English';
-
-            localStorage.setItem('moonGameLang', currentLang);
+            document.getElementById('langToggle').textContent = t.lang_btn;
+            updateThemeBtn();
         }
 
         document.getElementById('langToggle').addEventListener('click', () => {
