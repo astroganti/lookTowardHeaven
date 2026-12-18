@@ -69,6 +69,10 @@
     body.light .panel { background: #ffffff; border-color: #c0c0d8; }
     .panel h2 { font-size: clamp(1.24rem, 2.2vw, 1.47rem); text-align: center; }
     canvas { display: block; border-radius: 5px; max-width: 100%; }
+    /* an explicit CSS width, so a canvas grows back after the window narrows (its bitmap width
+       used to stick as the display width); max-width keeps it inside a narrow panel */
+    #hrC, #trC { width: 420px; height: auto; }
+    #msC { width: 340px; height: auto; }
     /* interactive star canvases: let finger taps/scrubs reach the touch handlers
        instead of scrolling/zooming the page */
     #hrC, #trC { touch-action: none; }
@@ -150,6 +154,12 @@
       outline: none;
       cursor: pointer;
     }
+    /* the RTL range is mirrored (minimum on the right), so the red low-mass end goes on the right */
+    html[dir=rtl] input#msSlider {
+      background: linear-gradient(to right,
+        #9bb0ff 0%, #aabfff 14%, #d0d8ff 28%, #f8f7ff 42%,
+        #fff4ea 57%, #ffd2a1 72%, #ff9966 100%);
+    }
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 20px; height: 20px;
@@ -183,7 +193,7 @@
       justify-content: center;
       width: 100%;
     }
-    .ms-presets button { font-size: 0.94rem; padding: 0.2rem 0.55rem; }
+    .ms-presets button { font-size: 1.13rem; padding: 0.2rem 0.55rem; }
     .ms-prop-row {
       display: flex;
       justify-content: space-between;
@@ -249,7 +259,9 @@
     html.compact .lthc-readout #hrInfo { height:4.1em; overflow:hidden; line-height:1.3; font-size:1rem; }
     html.compact .lthc-readout #hrInfo .dim { margin:0; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     html.compact .lthc-readout #hrInfo .star-name { font-size:1.06rem; }
-    html.compact .lthc-readout #trInfo { font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    html.compact .lthc-readout #trInfo { font-size:1rem; min-height:2.7em; }
+    /* star line and sidereal-time line each stay on one line (the time used to be cut off) */
+    html.compact .lthc-readout #trInfo > div > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     html.compact .lthc-readout #trInfo .dim { margin:0; }
     html.compact .lthc-dock .ctrl-row { flex:1 1 100%; min-width:0; }
     html.compact .lthc-dock select { min-height:44px; font-size:1.06rem; }
@@ -282,7 +294,7 @@
 
   <div class="top-controls">
     <button id="langBtn">🌐 English</button>
-    <button id="modeBtn">☀️ תצוגת הדפסה</button>
+    <button id="modeBtn">🌙 תצוגת מסך</button>
   </div>
 
   <div class="viz-container">
@@ -295,7 +307,7 @@
 
     <div class="panel" data-c-tab="trails" data-label-he="שבילים" data-label-en="Trails">
       <h2 id="tr-ttl">שבילי כוכבים</h2>
-      <p class="panel-desc" id="tr-desc">בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני מצלמים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולריס מציירים קשתות קצרות, הרחוקים — ארוכות.</p>
+      <p class="panel-desc" id="tr-desc">בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני משרטטים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולאריס מציירים קשתות קצרות, הרחוקים — ארוכות.</p>
       <canvas id="trC" width="420" height="420" data-c="stage"></canvas>
       <div class="info-box" id="trInfo" data-c="readout">
         <div class="dim" id="lstDisp">זמן כוכבים מקומי: --:--</div>
@@ -324,7 +336,7 @@
   <!-- ── MAIN-SEQUENCE SIMULATOR ── -->
   <div class="ms-panel" data-c-tab="ms" data-label-he="מסה" data-label-en="Mass">
     <h2 id="ms-ttl">כוכב בסדרה הראשית — שנו את המסה</h2>
-    <p class="ms-desc" id="ms-desc">כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גררו את המחוון לשינוי המסה וראו כיצד טמפרטורה, עוצמת הארה, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלכם ממוקם בסדרה.</p>
+    <p class="ms-desc" id="ms-desc">כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גררו את המחוון לשינוי המסה וראו כיצד טמפרטורה, עוצמת הארה, רדיוס וסוג ספקטרלי משתנים. המעוין המסומן בדיאגרמת H-R מראה היכן הכוכב שלכם ממוקם בסדרה.</p>
     <div class="ms-inner">
 
       <!-- slider column -->
@@ -334,11 +346,11 @@
         <input type="range" id="msSlider" min="0" max="1000" value="382" step="1">
         <div class="ms-sp-badge" id="ms-sp-badge">G2V</div>
         <div class="ms-presets" id="ms-presets">
-          <button data-mass="0.12">פרוקסימה</button>
-          <button data-mass="0.5">61 Cyg</button>
+          <button data-mass="0.12" id="pre-prox">פרוקסימה</button>
+          <button data-mass="0.7" id="pre-61">61 ברבור</button>
           <button data-mass="1" id="pre-sun">השמש ☉</button>
-          <button data-mass="2.1">סיריוס</button>
-          <button data-mass="17">ריגל</button>
+          <button data-mass="2.1" id="pre-sir">סיריוס</button>
+          <button data-mass="11" id="pre-spica">ספיקה</button>
         </div>
       </div>
 
@@ -390,21 +402,22 @@ const T = {
     msTtl:'כוכב בסדרה הראשית — שנו את המסה',
     hint:'לחצו על כוכב לפרטים',
     lst:'זמן כוכבים מקומי',
-    exp:'חשיפה', play:'▶ הפעל', pause:'⏸ עצור', spd:'מהירות',
+    exp:'חשיפה', play:'▶ הפעל', pause:'⏸ השהה', spd:'מהירות',
+    dec:'נטייה', ha:'זווית שעה', toZen:'↑ לעבר הזנית', horizon:'אופק צפוני (קו רוחב 32°)',
     light:'☀️ תצוגת הדפסה', dark:'🌙 תצוגת מסך',
     temp:'טמפ׳', mv:'בהירות מוחלטת', dist:'מרחק',
     lum:'עוצמת הארה', sp:'סוג ספקטרלי', ly:'שנות אור', lsun:'L☉',
-    mainseq:'סדרה ראשית', giants:'ענקים', supergiants:'ספר-ענקים', wd:'ננסים לבנים',
+    mainseq:'סדרה ראשית', giants:'ענקים', supergiants:'ענקי-על', wd:'ננסים לבנים',
     exp1:'שעה אחת', exp2:'2 שעות', exp4:'4 שעות', exp8:'8 שעות',
     msMassLbl:'מסה (יחידות מסת השמש):',
     msTemp:'טמפרטורה', msLum:'עוצמת הארה', msRad:'רדיוס', msLife:'אורך חיים', msMv:'Mv',
-    preSun:'השמש ☉', preProx:'פרוקסימה', preSir:'סיריוס', preRig:'ריגל',
+    preSun:'השמש ☉', preProx:'פרוקסימה', pre61:'61 ברבור', preSir:'סיריוס', preSpica:'ספיקה',
     notToScale:'(לא לפי קנה מידה)',
     markerLbl:'הכוכב שלכם',
     hrDesc:'הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחצו על כוכב לפרטיו. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">קראו עוד על הסדרה הראשית ←</a>',
-    trDesc:'בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני מצלמים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולריס מציירים קשתות קצרות, הרחוקים — ארוכות.',
+    trDesc:'בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני משרטטים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולאריס מציירים קשתות קצרות, הרחוקים — ארוכות.',
     attrText:'גדי איידלהייט — הבט נא השמיימה',
-    msDesc:'כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גררו את המחוון לשינוי המסה וראו כיצד טמפרטורה, עוצמת הארה, רדיוס וסוג ספקטרלי משתנים. הנקוד המסומן בדיאגרמת H-R מראה היכן הכוכב שלכם ממוקם בסדרה.',
+    msDesc:'כוכבי הסדרה הראשית שורפים מימן בליבתם. ככל שמסת הכוכב גדולה יותר, הוא חם ובהיר יותר — אך שורף את דלקו הרבה מהר יותר, ולכן חי פחות. גררו את המחוון לשינוי המסה וראו כיצד טמפרטורה, עוצמת הארה, רדיוס וסוג ספקטרלי משתנים. המעוין המסומן בדיאגרמת H-R מראה היכן הכוכב שלכם ממוקם בסדרה.',
   },
   en: {
     main:'Star Colors and Star Trails',
@@ -415,6 +428,7 @@ const T = {
     hint:'Click a star for details',
     lst:'Local Sidereal Time',
     exp:'Exposure', play:'▶ Play', pause:'⏸ Pause', spd:'Speed',
+    dec:'Dec', ha:'HA', toZen:'↑ toward zenith', horizon:'north horizon (lat 32°)',
     light:'☀️ Light mode', dark:'🌙 Dark mode',
     temp:'Temp', mv:'Abs. Magnitude', dist:'Distance',
     lum:'Luminosity', sp:'Spectral Type', ly:'ly', lsun:'L☉',
@@ -422,7 +436,7 @@ const T = {
     exp1:'1 hour', exp2:'2 hours', exp4:'4 hours', exp8:'8 hours',
     msMassLbl:'Mass (solar masses):',
     msTemp:'Temperature', msLum:'Luminosity', msRad:'Radius', msLife:'Lifetime', msMv:'Mv',
-    preSun:'Sun ☉', preProx:'Proxima', preSir:'Sirius', preRig:'Rigel',
+    preSun:'Sun ☉', preProx:'Proxima', pre61:'61 Cyg', preSir:'Sirius', preSpica:'Spica',
     notToScale:'(not to scale)',
     markerLbl:'Your star',
     hrDesc:'The diagram plots each star\'s temperature (x-axis, hot on left) against its absolute brightness (y-axis, bright at top). Most stars fall along the Main Sequence diagonal — hot, luminous blue stars at top-left; cool, faint red dwarfs at bottom-right. Click any star for details. <a href="https://gadieid.blogspot.com/2021/10/main-sequence.html" target="_blank" rel="noopener">Read more about the Main Sequence →</a>',
@@ -467,7 +481,7 @@ const HR = [
   {he:'קנופוס',        en:'Canopus',         sp:'F0Ib',   T:7400,  Mv:-5.71, dist:310},
   {he:'דנב',           en:'Deneb',           sp:'A2Ia',   T:8525,  Mv:-8.73, dist:2600},
   {he:'ביטלג׳וז',      en:'Betelgeuse',      sp:'M1Ia',   T:3500,  Mv:-5.14, dist:700},
-  {he:'אנטרס',         en:'Antares',         sp:'M1Ib',   T:3400,  Mv:-5.28, dist:550},
+  {he:'אנטארס',        en:'Antares',         sp:'M1Ib',   T:3400,  Mv:-5.28, dist:550},
   {he:'כוכב ברנרד',    en:"Barnard's Star",  sp:'M4V',    T:3134,  Mv:13.22, dist:5.96},
   {he:'פרוקסימה',      en:'Proxima Cen',     sp:'M5V',    T:2900,  Mv:15.49, dist:4.24},
   {he:'סיריוס B',      en:'Sirius B',        sp:'DA',     T:25200, Mv:11.18, dist:8.6, wd:true},
@@ -477,7 +491,7 @@ const HR_LABELED = new Set(['Sun','Sirius','Vega','Betelgeuse','Rigel','Antares'
   'Deneb',"Barnard's Star",'Sirius B','Canopus','Arcturus','Procyon']);
 
 const TRAIL = [
-  {he:'פולריס',   en:'Polaris',   ra:37.95,  dec:89.26, mag:1.97, sp:'F7'},
+  {he:'פולאריס',   en:'Polaris',   ra:37.95,  dec:89.26, mag:1.97, sp:'F7'},
   {he:'כוכאב',    en:'Kochab',    ra:222.68, dec:74.16, mag:2.08, sp:'K4'},
   {he:'פרקד',     en:'Pherkad',   ra:230.18, dec:71.83, mag:3.05, sp:'A3'},
   {he:'שדר',      en:'Schedar',   ra:10.13,  dec:56.54, mag:2.23, sp:'K0'},
@@ -490,7 +504,7 @@ const TRAIL = [
   {he:'פקדה',     en:'Phecda',    ra:178.46, dec:53.69, mag:2.44, sp:'A0'},
   {he:'מגרז',     en:'Megrez',    ra:183.86, dec:57.03, mag:3.31, sp:'A3'},
   {he:'אליות',    en:'Alioth',    ra:193.51, dec:55.96, mag:1.77, sp:'A0'},
-  {he:'מיזר',     en:'Mizar',     ra:200.98, dec:54.93, mag:2.27, sp:'A2'},
+  {he:'מיזאר',    en:'Mizar',     ra:200.98, dec:54.93, mag:2.27, sp:'A2'},
   {he:'אלקאיד',   en:'Alkaid',    ra:206.89, dec:49.31, mag:1.86, sp:'B3'},
   {he:'מירפק',    en:'Mirfak',    ra:51.08,  dec:49.86, mag:1.79, sp:'F5'},
   {he:'קפלה',     en:'Capella',   ra:79.17,  dec:45.99, mag:0.08, sp:'G5'},
@@ -529,13 +543,33 @@ function massToProps(M) {
   // Effective temperature from Stefan-Boltzmann: T = T☉ × L^0.25 / R^0.5
   const Teff = 5778 * Math.pow(L, 0.25) / Math.pow(R, 0.5);
 
-  // Absolute visual magnitude
-  const Mv = 4.83 - 2.5 * Math.log10(L);
+  // Absolute VISUAL magnitude: bolometric magnitude minus the bolometric
+  // correction, so the marker lands on the catalogue (Mv) main sequence
+  const Mv = 4.74 - 2.5 * Math.log10(L) - bolCorr(Teff);
 
   // Main-sequence lifetime ≈ 10 Gyr × M / L
   const life = 10 * M / L;
 
   return { L, R, Teff, Mv, life };
+}
+
+// Bolometric correction BC_V(Teff). Flower (1996) polynomials with Torres (2010)
+// coefficients for Teff >= 3850 K; below that the polynomial runs away, so use
+// rounded dwarf values from Pecaut & Mamajek (2013), interpolated in log Teff.
+function bolCorr(Teff) {
+  const lt = Math.log10(Teff);
+  if (Teff < 3850) {
+    const tab = [[2400,-5.0],[2600,-4.6],[2900,-3.6],[3100,-2.6],[3500,-1.9],[3850,-1.38]];
+    if (Teff <= tab[0][0]) return tab[0][1];
+    for (let i = 1; i < tab.length; i++) if (Teff <= tab[i][0]) {
+      const a = Math.log10(tab[i-1][0]), b = Math.log10(tab[i][0]);
+      return tab[i-1][1] + (tab[i][1]-tab[i-1][1]) * (lt-a)/(b-a);
+    }
+  }
+  const co = lt < 3.90
+    ? [-0.370510203809015e5, 0.385672629965804e5, -0.150651486316025e5, 0.261724637119416e4, -0.170623810323864e3]
+    : [-0.118115450538963e6, 0.137145973583929e6, -0.636233812100225e5, 0.147412923562646e5, -0.170587278406872e4, 0.788731721804990e2];
+  return co.reduce((sum, c, i) => sum + c * Math.pow(lt, i), 0);
 }
 
 function tempToSpType(Teff) {
@@ -646,8 +680,8 @@ class HRDiagram {
     const dst = s.dist < 0.01 ? '—' : s.dist.toFixed(s.dist<10?1:0)+' '+t.ly;
     el.innerHTML = `
       <div class="star-name">${nm} <span style="color:${spColor(s.sp)}">${s.sp}</span></div>
-      <div class="dim">${t.temp}: ${s.T.toLocaleString()} K &nbsp;|&nbsp; Mv = ${s.Mv.toFixed(2)}</div>
-      <div class="dim">${t.lum}: ${lum} &nbsp;|&nbsp; ${t.dist}: ${dst}</div>`;
+      <div class="dim">${t.temp}: <bdi dir="ltr">${s.T.toLocaleString()} K</bdi> &nbsp;|&nbsp; <bdi dir="ltr">Mv = ${s.Mv.toFixed(2)}</bdi></div>
+      <div class="dim">${t.lum}: <bdi dir="ltr">${lum}</bdi> &nbsp;|&nbsp; ${t.dist}: <bdi>${dst}</bdi></div>`;
   }
 
   setLang(l){ this.lang=l; this.draw(); this._info(); }
@@ -656,12 +690,14 @@ class HRDiagram {
   draw() {
     const ctx=this.ctx, w=+this.c.dataset.lw, h=+this.c.dataset.lh;
     const {t,r,b,l}=this.mg, pw=w-l-r, ph=h-t-b;
-    const D=this.dark;
+    // a chart of star COLOURS: kept dark in print mode too, or the near-white
+    // A/F/G stars vanish on a pale background (1.1:1)
+    const D=true;
     const bg=D?'#04040e':'#e8e8f5';
     const gridC=D?'rgba(80,80,130,0.3)':'rgba(150,150,200,0.4)';
     const axC=D?'rgba(160,160,200,0.7)':'rgba(80,80,140,0.85)';
     const regC=D?'rgba(70,70,160,0.1)':'rgba(120,120,220,0.1)';
-    const lblC=D?'rgba(150,150,200,0.55)':'rgba(80,80,160,0.55)';
+    const lblC=D?'rgba(150,150,200,0.85)':'rgba(80,80,160,0.85)';
 
     ctx.clearRect(0,0,w,h);
     ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
@@ -771,7 +807,14 @@ class HRDiagram {
       // usual side first; the other side if it would sit on the slanted "main sequence" label
       let al = mx > l+pw*0.6 ? 'right' : 'left';
       const mb = a => boxOf(T[this.lang].markerLbl, cx + (a==='right' ? -11 : 11), cy2+4, a);
-      if (!clear(mb(al))) al = al==='left' ? 'right' : 'left';
+      if (!clear(mb(al))) {
+        const other = al==='left' ? 'right' : 'left';
+        if (clear(mb(other))) al = other;
+        else {   // neither side is free: take the side that keeps the text inside the plot
+          const inside = a => { const q = mb(a); return q.x0 >= l && q.x1 <= l+pw; };
+          if (!inside(al) && inside(other)) al = other;
+        }
+      }
       this._markAl = al;
       boxes.push(mb(al));
       boxes.push({x0:cx-8, x1:cx+8, y0:cy2-8, y1:cy2+8});
@@ -794,6 +837,13 @@ class HRDiagram {
           if(clear(b)){ done={lx, ly:s.y+4+dy, al, b}; break; }
         }
         if(done) break;
+      }
+      // then centred just above / below the dot (on a phone the side slots near
+      // the right edge are taken — Betelgeuse's name was dropped)
+      for(const ly of [s.y-s.rad-7, s.y+s.rad+15]){
+        if(done) break;
+        const b = boxOf(nm, s.x, ly, 'center');
+        if(clear(b)) done={lx:s.x, ly, al:'center', b};
       }
       if(!done) continue;
       boxes.push(done.b);
@@ -915,9 +965,10 @@ class StarTrails {
     if(this.hovered){
       const s=this.hovered, nm=this.lang==='he'?`${s.he} (${s.en})`:s.en;   // Hebrew keeps the Latin name beside it
       const ha=((this.lst-s.ra)%360+360)%360;
-      el.innerHTML=`<strong>${nm}</strong> (${s.sp}) · HA ${ha.toFixed(1)}° · ${t.lst}: ${lstStr}`;
+      // two lines, so the sidereal time is not cut off on a phone
+      el.innerHTML=`<div><strong>${nm}</strong> (${s.sp}) · ${t.ha} <bdi dir="ltr">${ha.toFixed(1)}°</bdi></div><div>${t.lst}: ${lstStr}</div>`;
     } else {
-      el.textContent=`${t.lst}: ${lstStr}`;
+      el.innerHTML=`<div>${t.lst}: ${lstStr}</div>`;
     }
   }
 
@@ -947,7 +998,8 @@ class StarTrails {
 
   draw() {
     const ctx=this.ctx, w=+this.c.dataset.lw, h=+this.c.dataset.lh;
-    const D=this.dark;
+    const D=true;   // the night sky stays dark in print mode too (pale trails vanished on lavender, 1.1:1)
+    const t=T[this.lang];
 
     const bg=ctx.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,this.cx);
     if(D){ bg.addColorStop(0,'#0c0c22'); bg.addColorStop(1,'#020208'); }
@@ -955,13 +1007,13 @@ class StarTrails {
     ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
 
     const gridC=D?'rgba(80,80,130,0.28)':'rgba(100,100,180,0.3)';
-    const txtC=D?'rgba(130,130,190,0.55)':'rgba(80,80,160,0.7)';
+    const txtC=D?'rgba(150,150,210,0.85)':'rgba(80,80,160,0.85)';
     ctx.strokeStyle=gridC; ctx.lineWidth=0.5;
     for(const deg of [20,40,60]){
       const r=deg*this.scale;
       ctx.beginPath(); ctx.arc(this.cx,this.cy,r,0,Math.PI*2); ctx.stroke();
       ctx.fillStyle=txtC; ctx.font='15px Arial'; ctx.textAlign='center';
-      ctx.fillText(`Dec ${90-deg}°`, this.cx, this.cy-r-3);
+      ctx.fillText(`${t.dec} \u2066${90-deg}°\u2069`, this.cx, this.cy-r-3);
     }
     ctx.strokeStyle=gridC;
     for(let ha=0;ha<360;ha+=30){
@@ -973,8 +1025,9 @@ class StarTrails {
     ctx.font='bold 15px Arial';
     const edge=this.maxDeg*this.scale+16;
     ctx.textAlign='center';
-    ctx.fillText(this.lang==='he'?'צ':'N', this.cx, this.cy-edge);
-    ctx.fillText(this.lang==='he'?'ד':'S', this.cx, this.cy+edge+12);
+    // facing north with the pole in the middle: up is toward the zenith, down toward
+    // the north horizon (drawn below as a curve) — not "N" and "S"
+    ctx.fillText(t.toZen, this.cx, Math.max(17, this.cy-edge));
     // E/W anchored on the canvas edges (the old left/right-of-rim anchor put "מז"/"מע" past the edge)
     ctx.textAlign='right'; ctx.fillText(this.lang==='he'?'מז':'E', +this.c.dataset.lw-3, this.cy+4);
     ctx.textAlign='left';  ctx.fillText(this.lang==='he'?'מע':'W', 3, this.cy+4);
@@ -1012,11 +1065,28 @@ class StarTrails {
       }
     }
 
+    // The horizon for latitude 32° (Israel): alt 0 where tan(d) = tan(lat)/(-cos HA),
+    // d = polar distance. Below it nothing is photographed, so dim that part.
+    const lat=32*Math.PI/180, rim=this.maxDeg*this.scale, hz=[];
+    const hMin=180-Math.acos(Math.tan(lat)/Math.tan(this.maxDeg*Math.PI/180))*180/Math.PI;
+    for(let hd=hMin; hd<=360-hMin+0.01; hd+=2){
+      const a=hd*Math.PI/180, d=Math.atan(Math.tan(lat)/-Math.cos(a))*180/Math.PI;
+      const r=Math.min(this.maxDeg,d)*this.scale;
+      hz.push([this.cx-r*Math.sin(a), this.cy-r*Math.cos(a)]);
+    }
+    ctx.beginPath(); hz.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    for(let hd=360-hMin; hd>=hMin-0.01; hd-=2){ const a=hd*Math.PI/180; ctx.lineTo(this.cx-rim*Math.sin(a), this.cy-rim*Math.cos(a)); }
+    ctx.closePath(); ctx.fillStyle='rgba(6,6,14,0.62)'; ctx.fill();
+    ctx.beginPath(); hz.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(190,170,130,0.8)'; ctx.lineWidth=1.2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='rgba(205,190,150,0.95)'; ctx.font='15px Arial'; ctx.textAlign='center';
+    ctx.fillText(t.horizon, this.cx, Math.min(h-6, this.cy+32*this.scale+20));
+
     const pol=this._starXY(TRAIL[0],this.lst);
     if(pol){
       ctx.fillStyle=D?'rgba(200,200,255,0.7)':'rgba(60,60,150,0.8)';
       ctx.font='15px Arial'; ctx.textAlign='right';
-      ctx.fillText(this.lang==='he'?'פולריס':'Polaris', pol.x-8, pol.y+4);
+      ctx.fillText(this.lang==='he'?'פולאריס':'Polaris', pol.x-8, pol.y+4);
     }
   }
 }
@@ -1093,7 +1163,7 @@ class MainSequenceSim {
 
   _drawCanvas() {
     const ctx = this.ctx, w = +this.c.dataset.lw, h = +this.c.dataset.lh;
-    const D = this.dark;
+    const D = true;   // near-white star and Sun disappear on a pale canvas: keep it dark in print mode
     const p = massToProps(this.mass);
     const spType = tempToSpType(p.Teff);
     const col = spColor(spType);
@@ -1213,7 +1283,7 @@ function applyUI() {
   document.getElementById('tr-ttl').textContent   = t.trTtl;
   document.getElementById('ms-ttl').textContent   = t.msTtl;
   document.getElementById('langBtn').textContent  = lang === 'he' ? '🌐 English' : '🌐 עברית';
-  document.getElementById('modeBtn').textContent  = dark ? t.light : t.dark;
+  document.getElementById('modeBtn').textContent  = dark ? t.dark : t.light;   // names the current mode
   document.getElementById('playBtn').textContent  = tr?.animating ? t.pause : t.play;
 
   // exposure options
@@ -1230,6 +1300,10 @@ function applyUI() {
   document.getElementById('ms-lbl-life').textContent = t.msLife;
   document.getElementById('ms-lbl-mv').textContent   = t.msMv;
   document.getElementById('pre-sun').textContent     = t.preSun;
+  document.getElementById('pre-prox').textContent    = t.preProx;
+  document.getElementById('pre-61').textContent      = t.pre61;
+  document.getElementById('pre-sir').textContent     = t.preSir;
+  document.getElementById('pre-spica').textContent   = t.preSpica;
   document.getElementById('hr-desc').innerHTML       = t.hrDesc;
   document.getElementById('tr-desc').textContent     = t.trDesc;
   document.getElementById('ms-desc').textContent     = t.msDesc;
