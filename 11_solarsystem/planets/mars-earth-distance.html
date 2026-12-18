@@ -366,7 +366,7 @@
           <span class="info-val" id="dateVal">—</span>
         </div>
         <div class="info-row">
-          <span class="info-key" id="lightKey">זמן מעבר אור</span>
+          <span class="info-key" id="lightKey">זמן מסע האור</span>
           <span class="info-val light-time" id="lightVal">—</span>
         </div>
         <div class="info-row">
@@ -427,7 +427,7 @@
       כך שכל ניגוד מתרחש בנקודה שונה לגמרי במסלולו של מאדים —
       לפעמים קרוב לפריהליון (הנקודה הקרובה ביותר לשמש) ולפעמים קרוב לאפהליון.
       <strong>ניגוד בסביבת הפריהליון</strong>, כמו זה של אוגוסט 2003, מתרחש כשמאדים נמצא בסמוך לפריהליון שלו —
-      רק 1.38 AU מהשמש. המרחק מכדור הארץ יכול להגיע אז לפחות מ-56 מיליון ק״מ.
+      רק 1.38 AU מהשמש. המרחק מכדור הארץ יכול להגיע אז לפחות מ-56 מיליון ק״מ, ומאדים נראה גדול כמעט פי 2 ובהיר בערך פי 5 מאשר בניגוד רחוק.
       <strong>ניגוד בסביבת האפהליון</strong>, כמו פברואר 1995 או פברואר 2027, מתרחש כשמאדים באפהליון שלו —
       1.67 AU מהשמש — ומרחקו מכדור הארץ עולה על 100 מיליון ק״מ.
       ההפרש בין שני הקצוות הוא פי 2 — הבדל עצום לכוכב הלכת השכן!
@@ -466,7 +466,7 @@ const T = {
     nearestOppKey: 'הניגוד הקרוב ביותר (1950–2070)',
     speedLabel: 'מהירות:',
     tlTitle: 'ניגודי מאדים 1950–2070 — לחצו על ניגוד לדילוג לתאריך',
-    pausePlay: '▶ הפעל', pausePause: '⏸ עצור',
+    pausePlay: '▶ הפעל', pausePause: '⏸ השהה',
     opp: 'ניגוד', conj: 'התקבצות',
     oppBadge: '🔴 ניגוד — מאדים בנקודה הקרובה לכדור הארץ!',
     oppCloseBadge: '🟠 קרוב לניגוד',
@@ -500,7 +500,7 @@ const T = {
 כך שכל ניגוד מתרחש בנקודה שונה לגמרי במסלולו של מאדים —
 לפעמים קרוב לפריהליון (הנקודה הקרובה ביותר לשמש) ולפעמים קרוב לאפהליון.
 <strong>ניגוד בסביבת הפריהליון</strong>, כמו זה של אוגוסט 2003, מתרחש כשמאדים נמצא בסמוך לפריהליון שלו —
-רק 1.38 AU מהשמש. המרחק מכדור הארץ יכול להגיע אז לפחות מ-56 מיליון ק״מ.
+רק 1.38 AU מהשמש. המרחק מכדור הארץ יכול להגיע אז לפחות מ-56 מיליון ק״מ, ומאדים נראה גדול כמעט פי 2 ובהיר בערך פי 5 מאשר בניגוד רחוק.
 <strong>ניגוד בסביבת האפהליון</strong>, כמו פברואר 1995 או פברואר 2027, מתרחש כשמאדים באפהליון שלו —
 1.67 AU מהשמש — ומרחקו מכדור הארץ עולה על 100 מיליון ק״מ.
 ההפרש בין שני הקצוות הוא פי 2 — הבדל עצום לכוכב הלכת השכן!`,
@@ -558,7 +558,7 @@ But 780 days does not divide evenly into Mars's 687-day orbit, so each oppositio
 at a completely different point in Mars's orbit around the Sun.
 A <strong>perihelic opposition</strong> — like August 2003 — occurs when Mars is near its perihelion,
 only 1.38 AU from the Sun. The Earth–Mars distance can then drop below 56 million km,
-making Mars appear roughly twice as large and six times brighter than at a distant opposition.
+making Mars appear roughly twice as large and about five times brighter than at a distant opposition.
 An <strong>aphelic opposition</strong> — like February 1995 or February 2027 — occurs when Mars is near aphelion
 at 1.67 AU, pushing the distance above 100 million km.
 The factor-of-two range between perihelic and aphelic oppositions is entirely due to
@@ -602,9 +602,11 @@ function applyLang() {
   document.getElementById('exp1Body').innerHTML       = t.exp1Body.replace(/\n/g, ' ');
   document.getElementById('exp2Title').textContent    = t.exp2Title;
   document.getElementById('exp2Body').innerHTML       = t.exp2Body.replace(/\n/g, ' ');
+  document.getElementById('pauseBtn').textContent = paused ? t.pausePlay : t.pausePause;
   updateThemeBtn();
   onSpeedChange();
   refreshPanels();
+  orreryDirty = true;
 }
 
 // ══════════════════════════════════════════════════════════
@@ -616,10 +618,11 @@ function toggleTheme() {
   document.body.classList.toggle('dark', dark);
   updateThemeBtn();
   refreshPanels();
+  orreryDirty = true;
 }
 function updateThemeBtn() {
   const t = T[lang];
-  document.getElementById('themeBtn').textContent = dark ? t.theme_light : t.theme_dark;
+  document.getElementById('themeBtn').textContent = dark ? t.theme_dark : t.theme_light;
 }
 
 // ══════════════════════════════════════════════════════════
@@ -783,6 +786,7 @@ let lastTS = null;
 // (or on lang/theme change) — not on every animation frame, since
 // toLocaleDateString and the timeline redraw are relatively expensive.
 let lastInfoJD = null;
+let orreryDirty = true, lastDrawJD = null;   // orrery repaint gate (see loop)
 function refreshPanels() {
   updateInfo();
   drawTimeline();
@@ -913,15 +917,16 @@ function drawOrrery() {
   octx.stroke();
   octx.setLineDash([]);
 
-  // Distance label on line midpoint
-  const mlx = (ex + mx) / 2, mly = (ey + my) / 2;
+  // Distance label on the line midpoint — or, when the segment is too short (near
+  // opposition), pushed sideways off the line so it clears the planet labels and dots
   const t = T[lang];
   const labelText = distMkm.toFixed(1) + (lang === 'he' ? ' מיל׳ ק״מ' : 'M km');
   octx.font = 'bold 15px sans-serif';
   const tw = octx.measureText(labelText).width;
+  const [mlx, mly] = placeDistLabel(ex, ey, mx, my, cx, cy, tw + 10, 18, lw, lh, t);
   octx.fillStyle = dark ? 'rgba(20,30,50,0.75)' : 'rgba(255,255,255,0.8)';
-  octx.fillRect(mlx - tw/2 - 5, mly - 11, tw + 10, 18);
-  octx.fillStyle = lineColor;
+  octx.fillRect(mlx - tw/2 - 5, mly - 9, tw + 10, 18);
+  octx.fillStyle = textTwin(lineColor);
   octx.textAlign = 'center';
   octx.textBaseline = 'middle';
   octx.fillText(labelText, mlx, mly);
@@ -948,11 +953,11 @@ function drawOrrery() {
   // Earth
   drawPlanet(octx, ex, ey, 7, '#3498db', '#2980b9', '🌍', dark);
   // Label
-  drawPlanetLabel(octx, ex, ey, t.lang === 'he' ? 'כדה"א' : 'Earth', '#3498db');
+  drawPlanetLabel(octx, ex, ey, t.lang === 'he' ? 'כדה״א' : 'Earth', textTwin('#3498db'));
 
   // Mars
   drawPlanet(octx, mx, my, 5.5, '#e74c3c', '#c0392b', '', dark);
-  drawPlanetLabel(octx, mx, my, t.lang === 'he' ? 'מאדים' : 'Mars', '#e74c3c');
+  drawPlanetLabel(octx, mx, my, t.lang === 'he' ? 'מאדים' : 'Mars', textTwin('#e74c3c'));
 
   // Orbit direction arrows (subtle)
   // Earth arrow
@@ -976,6 +981,44 @@ function drawPlanet(ctx, x, y, r, col1, col2, emoji, dark) {
   ctx.fillStyle = g;
   ctx.fill();
   ctx.shadowBlur = 0;
+}
+
+// Light mode: the bright traffic-light colours fail contrast as TEXT on the pale
+// canvas/plate (yellow 1.6:1), so canvas text uses a darkened twin; lines and dots
+// keep the bright colour.
+const TEXT_TWIN = { '#27ae60':'#1e7a45', '#f1c40f':'#8a6d00', '#e67e22':'#a04a00',
+                    '#e74c3c':'#b02a1c', '#9b59b6':'#6c3483', '#3498db':'#1a5fb4' };
+function textTwin(c) { return dark ? c : (TEXT_TWIN[c] || c); }
+
+// Planet labels sit 9–25px below each dot (drawPlanetLabel). The distance plate goes
+// at the segment midpoint unless it would touch a planet dot or label (near opposition
+// the segment is only ~50–80px long); then it steps sideways off the line, first
+// perpendicular to it, then outward past Mars.
+function placeDistLabel(ex, ey, mx, my, cx, cy, w, h, lw, lh, t) {
+  octx.font = '16px sans-serif';
+  const ew = octx.measureText(t.lang === 'he' ? 'כדה״א' : 'Earth').width;
+  const mw = octx.measureText(t.lang === 'he' ? 'מאדים' : 'Mars').width;
+  octx.font = 'bold 15px sans-serif';
+  const pad = 3;
+  const keep = [
+    [ex - 9, ey - 9, ex + 9, ey + 9], [mx - 8, my - 8, mx + 8, my + 8],
+    [ex - ew/2, ey + 9, ex + ew/2, ey + 27], [mx - mw/2, my + 9, mx + mw/2, my + 27],
+    [cx - 20, cy - 20, cx + 20, cy + 20],
+  ];
+  const free = (x, y) => x - w/2 >= 2 && x + w/2 <= lw - 2 && y - h/2 >= 2 && y + h/2 <= lh - 2 &&
+    !keep.some(([x0, y0, x1, y1]) => x + w/2 + pad > x0 && x - w/2 - pad < x1 && y + h/2 + pad > y0 && y - h/2 - pad < y1);
+  const mlx = (ex + mx) / 2, mly = (ey + my) / 2;
+  if (free(mlx, mly)) return [mlx, mly];
+  const len = Math.hypot(mx - ex, my - ey) || 1;
+  const nx = -(my - ey) / len, ny = (mx - ex) / len;          // unit normal to the segment
+  const ux = (mx - cx), uy = (my - cy), ul = Math.hypot(ux, uy) || 1;
+  const cands = [];
+  for (let d = 12; d <= 90; d += 6) {
+    cands.push([mlx + nx * d, mly + ny * d], [mlx - nx * d, mly - ny * d]);
+  }
+  for (let d = 20; d <= 90; d += 6) cands.push([mx + ux / ul * d, my + uy / ul * d]);
+  for (const [x, y] of cands) if (free(x, y)) return [x, y];
+  return [mlx, mly];
 }
 
 function drawPlanetLabel(ctx, x, y, text, color) {
@@ -1113,7 +1156,7 @@ function drawTimeline() {
       tlctx.font = 'bold 15px sans-serif';
       tlctx.textAlign = 'center';
       tlctx.textBaseline = 'bottom';
-      tlctx.fillStyle = col;
+      tlctx.fillStyle = textTwin(col);
       tlctx.fillText(opp.distMkm.toFixed(0), x, midY - spikeClipped - r - r - 1);
     }
   });
@@ -1275,13 +1318,17 @@ function loop(ts) {
   }
   lastTS = ts;
 
-  drawOrrery();
+  // repaint the orrery only when something changed — not 60×/s while paused
+  if (orreryDirty || simJD !== lastDrawJD) {
+    drawOrrery();
+    lastDrawJD = simJD; orreryDirty = false;
+  }
   if (lastInfoJD === null || Math.abs(simJD - lastInfoJD) >= 0.1) refreshPanels();
 
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('resize', () => { fitDPR(orreyCanvas); drawTimeline(); });
+window.addEventListener('resize', () => { fitDPR(orreyCanvas); drawTimeline(); orreryDirty = true; });
 
 // ══════════════════════════════════════════════════════════
 //  INIT
