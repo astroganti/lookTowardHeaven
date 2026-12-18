@@ -40,7 +40,7 @@
   .ctrl .val{ color:var(--accent); font-weight:700; }
   .ctrl input[type=range]{ width:100%; accent-color:var(--accent); }
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
-  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+  .presets button{ font-size:1.06rem; padding:.3rem .55rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
   .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
 
@@ -68,7 +68,7 @@
   .explain p{ margin-bottom:.7rem; }
   .explain .k{ color:var(--accent); font-weight:600; }
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
-    color:var(--note); font-size:1.02rem; text-align:center; }
+    color:var(--note); font-size:1.05rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
 
   /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
@@ -189,18 +189,18 @@ const LIM_MAG  =[0,7.8,7.3,6.7,6.2,5.6,5.1,4.6,4.2,4.0];
 
 /* bright stars: RA,Dec(deg), mag, he, en */
 const STARS=[
-  [279.23,38.78,0.0,'וֶגָה','Vega'],[310.36,45.28,1.25,'דֶנֶבּ','Deneb'],[297.70,8.87,0.76,'אַלְטָאיר','Altair'],
-  [247.35,-26.43,1.06,'אַנְטָארֶס','Antares'],[213.92,19.18,-0.05,'ארקטורוס','Arcturus'],[201.30,-11.16,0.98,'ספיקה','Spica'],
-  [79.17,45.99,0.08,'קָפֶּלָה','Capella'],[101.29,-16.72,-1.46,'סיריוס','Sirius'],[78.63,-8.20,0.13,'ריגל','Rigel'],
+  [279.23,38.78,0.0,'וגה','Vega'],[310.36,45.28,1.25,'דנב','Deneb'],[297.70,8.87,0.76,'אלטאיר','Altair'],
+  [247.35,-26.43,1.06,'אנטארס','Antares'],[213.92,19.18,-0.05,'ארקטורוס','Arcturus'],[201.30,-11.16,0.98,'ספיקה','Spica'],
+  [79.17,45.99,0.08,'קפלה','Capella'],[101.29,-16.72,-1.46,'סיריוס','Sirius'],[78.63,-8.20,0.13,'ריגל','Rigel'],
   [88.79,7.41,0.42,'ביטלג׳וז','Betelgeuse'],[68.98,16.51,0.85,'אלדברן','Aldebaran'],[344.41,-29.62,1.16,'פומלהאוט','Fomalhaut'],
-  [10.13,56.54,2.24,'שֶׁדָאר','Schedar'],[305.56,40.26,2.23,'סָאדְר','Sadr'],[37.95,89.26,1.98,'פולאריס','Polaris'],
+  [10.13,56.54,2.24,'שדאר','Schedar'],[305.56,40.26,2.23,'סאדר','Sadr'],[37.95,89.26,1.98,'פולאריס','Polaris'],
 ];
 // constellation/landmark labels (RA,Dec, he, en) — drawn when up
 const LABELS=[
   [266.4,-28.9,'מרכז הגלקסיה','Galactic centre'],
-  [283,-26,'קשת','Sagittarius'],
-  [305,42,'ברבור','Cygnus'],
-  [12,60,'קסיופיאה','Cassiopeia'],
+  [288,-32,'קשת','Sagittarius'],   // the teapot body: at 283/−26 it sat on the GC label
+  [298,50,'ברבור','Cygnus'],   // clear of Sadr's dot (at 305/+42 the name sat on it)
+  [12,60,'קאסיופיאה','Cassiopeia'],
 ];
 
 /* ===================== state ===================== */
@@ -213,18 +213,18 @@ const T_={
     sub:'אנחנו בתוך דיסקת הגלקסיה השטוחה, ולכן רואים אותה כפס על פני השמיים. שחקו עם קו הרוחב, סיבוב השמיים וזיהום האור (סולם בורטל) וראו מתי וכמה נראה שביל החלב — ובמיוחד מרכז הגלקסיה הבוהק.',
     latLbl:'קו רוחב:', timeLbl:'סיבוב השמיים:', bortleLbl:'זיהום אור (סולם בורטל):',
     timeLblS:'סיבוב:', bortleLblS:'זיהום אור:',   // phone dock: label + slider on one line
-    latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה \u2066\u221224°N\u2069',-24],['לפלנד 68°',68]],
-    timePresets:[['מרכז הגלקסיה במרום',266],['אנטי-מרכז במרום',86],['▶︎ סיבוב',null]],
+    latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24° דרום',-24],['לפלנד 68°',68]],
+    timePresets:[['▶︎ סיבוב',null],['מרכז הגלקסיה במרום',266],['אנטי-מרכז במרום',86]],   // play first: on a phone the strip scrolls and it started off-screen
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — מרכז עיר',9]],
-    skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקשת הבהירה היא שביל החלב; הנקודה הכתומה היא מרכז הגלקסיה (בקשת). הגדילו את הבורטל — הפס הדהוי נעלם ראשון, ורק גרעין הגלקסיה שורד.',
+    skyCap:'<b>מבט אל כל השמיים</b> (זנית במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקשת הבהירה היא שביל החלב; הנקודה הכתומה היא מרכז הגלקסיה (בקשת). הגדילו את הבורטל — הפס הדהוי נעלם ראשון, ורק הבליטה המרכזית של הגלקסיה שורדת.',
     whyCap:'<b>למה פס?</b> הגלקסיה היא דיסקה שטוחה ואנחנו בתוכה. מבט לאורך מישור הדיסקה חוצה המוני כוכבים ← פס בהיר; מבט בניצב לדיסקה (אל הקטבים הגלקטיים) פוגש מעט כוכבים ← שמיים כהים.',
-    roLimTpl:'כוכב חלש ביותר הנראה בעין: ~מגניטודה <b>{m}</b>',
+    roLimTpl:'הכוכב החלש ביותר הנראה בעין: מגניטודה <b>{m}</b> בערך',
     roGCUp:'מרכז הגלקסיה <b>מעל האופק</b> — גובה {a}°',
     roGCDown:'מרכז הגלקסיה <b>מתחת לאופק</b> (גובה {a}°)',
-    roMW:['שביל החלב כמעט בלתי-נראה','רק גרעין הגלקסיה נראה','שביל החלב נראה היטב','שביל החלב מרהיב — מבנה וענני אבק'],
+    roMW:['שביל החלב כמעט בלתי-נראה','רק הבליטה המרכזית נראית','שביל החלב נראה היטב','שביל החלב מרהיב — מבנה וענני אבק'],
     exH:'שביל החלב — פס של אור',
     exP1:'<span class="k">למה פס?</span> מערכת השמש שוכנת בתוך דיסקה שטוחה של מאות מיליארדי כוכבים. כשמביטים לאורך מישור הדיסקה אנו רואים את אורם המצטבר של אינספור כוכבים רחוקים — פס חלבי; כשמביטים מחוץ למישור (אל הקטבים הגלקטיים) רואים מעט כוכבים, והשמיים כהים.',
-    exP2:'<span class="k">החלק הבהיר</span> ביותר הוא לכיוון מרכז הגלקסיה, בקבוצת קשת. מישראל הוא נמוך באופק (שיא ~29°) ונראה היטב בלילות הקיץ; מקווי רוחב צפוניים מאוד הוא בקושי זורח.',
+    exP2:'<span class="k">החלק הבהיר</span> ביותר הוא לכיוון מרכז הגלקסיה, בקבוצת קשת. מישראל הוא נמוך באופק (שיא ~29°) ונראה היטב בלילות הקיץ; מצפון לקו רוחב 61° בערך (למשל בלפלנד) הוא אינו זורח כלל.',
     exP3:'<span class="k">זיהום אור</span> הוא האויב הגדול: שביל החלב הוא עצם בעל בהירות-שטח נמוכה. בסולם בורטל 1–2 הוא מרהיב; כבר בבורטל 5 (פרברים) נשאר רק רמז סביב מרכז הגלקסיה; ומבורטל 7 ואילך הוא נעלם כליל.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     sidH:'שעת כוכבים', N:'צ',E:'מז',S:'ד',W:'מע', zenith:'זנית',
@@ -236,7 +236,7 @@ const T_={
     latLbl:'Latitude:', timeLbl:'Sky rotation:', bortleLbl:'Light pollution (Bortle):',
     timeLblS:'Rotation:', bortleLblS:'Light pollution:',   // phone dock: label + slider on one line
     latPresets:[['Israel 32°',32],['Equator 0°',0],['Atacama −24°',-24],['Lapland 68°',68]],
-    timePresets:[['Galactic centre high',266],['Anticentre high',86],['▶︎ Rotate',null]],
+    timePresets:[['▶︎ Rotate',null],['Galactic centre high',266],['Anticentre high',86]],
     bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city core',9]],
     skyCap:'<b>The whole sky</b> (zenith at centre, horizon at the rim; north up, east left). The bright arc is the Milky Way; the orange dot is the galactic centre (in Sagittarius). Raise the Bortle value — the faint band fades first, and only the galactic core survives.',
     whyCap:'<b>Why a band?</b> The galaxy is a flat disk and we are inside it. Looking along the disk plane crosses countless stars → a bright band; looking perpendicular to it (toward the galactic poles) meets few stars → dark sky.',
@@ -249,7 +249,7 @@ const T_={
     roMW:['Milky Way essentially invisible','Only the galactic core shows','Milky Way clearly visible','Milky Way spectacular — structure & dust lanes'],
     exH:'The Milky Way — a band of light',
     exP1:'<span class="k">Why a band?</span> The solar system lies inside a flat disk of hundreds of billions of stars. Looking along the plane of the disk we see the combined light of countless distant stars — a milky band; looking out of the plane (toward the galactic poles) we see few stars and a dark sky.',
-    exP2:'<span class="k">The brightest part</span> is toward the galactic centre, in Sagittarius. From Israel it stays low (peak ~29°) and is well seen on summer nights; from far-northern latitudes it barely rises.',
+    exP2:'<span class="k">The brightest part</span> is toward the galactic centre, in Sagittarius. From Israel it stays low (peak ~29°) and is well seen on summer nights; north of about 61° (Lapland, say) it never rises at all.',
     exP3:'<span class="k">Light pollution</span> is the great enemy: the Milky Way is a low-surface-brightness object. At Bortle 1–2 it is spectacular; by Bortle 5 (suburban) only a hint around the galactic centre remains; from Bortle 7 up it vanishes entirely.',
     attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
     sidH:'sidereal time', N:'N',E:'E',S:'S',W:'W', zenith:'zenith',
@@ -388,6 +388,7 @@ function drawSky(){
     c.beginPath(); c.arc(p[0],p[1],0.7+(lim-mag)*0.18,0,2*Math.PI); c.fill();
   }
   // --- bright stars ---
+  const starLbls=[];
   for(const s of STARS){
     if(s[2]>lim+0.3) continue;
     const hp=eq2hor(s[0],s[1],lat,lst); if(hp.alt<=0) continue;
@@ -395,10 +396,17 @@ function drawSky(){
     const rad=2.0+(2.2-Math.min(2.2,s[2]))*1.5;
     c.fillStyle='#fff'; c.shadowColor='#cfe0ff'; c.shadowBlur=6;
     c.beginPath(); c.arc(p[0],p[1],rad,0,2*Math.PI); c.fill(); c.shadowBlur=0;
-    if(s[2]<1.1){ c.fillStyle=SKY_LABEL; c.font='15px sans-serif'; c.textAlign='left'; c.textBaseline='middle';
-      c.fillText(lang==='he'?s[3]:s[4], p[0]+rad+3, p[1]); }
+    if(s[2]<1.1) starLbls.push([lang==='he'?s[3]:s[4], p[0], p[1], rad]);
   }
   c.restore();
+  // star names after the clip is released (at the rim they were cut off), and on the
+  // right-hand part of the dome to the LEFT of the star, clear of the 'מע'/'W' letter
+  c.fillStyle=SKY_LABEL; c.font='15px sans-serif'; c.textBaseline='middle';
+  for(const [nm,x,y,rad] of starLbls){
+    const right = x > cx+R*0.4;
+    c.textAlign = right ? 'right' : 'left';
+    c.fillText(nm, right ? x-rad-3 : x+rad+3, y);
+  }
 
   // --- galactic centre marker ---
   const gc=gal2eq(0,0), gh=eq2hor(gc.ra,gc.dec,lat,lst);
@@ -409,8 +417,11 @@ function drawSky(){
   c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='bottom';
   for(const L of LABELS){ const hp=eq2hor(L[0],L[1],lat,lst); if(hp.alt<=2) continue;
     const p=project(hp.alt,hp.az,cx,cy,R); if(!p) continue;
-    c.fillStyle=(L[2]==='מרכז הגלקסיה')?'#ff9a3c':SKY_MARK;
-    c.fillText(lang==='he'?L[2]:L[3], p[0], p[1]-8); }
+    const isGC=(L[2]==='מרכז הגלקסיה');
+    c.fillStyle=isGC?'#ff9a3c':SKY_MARK;
+    // the galactic-centre name goes BELOW its dot (it sat on top of 'קשת', 15° away)
+    if(isGC){ c.textBaseline='top'; c.fillText(lang==='he'?L[2]:L[3], p[0], p[1]+10); c.textBaseline='bottom'; }
+    else c.fillText(lang==='he'?L[2]:L[3], p[0], p[1]-8); }
 
   // --- horizon ring, cardinal points, altitude rings ---
   c.strokeStyle=cssVar('--note'); c.lineWidth=2; c.beginPath(); c.arc(cx,cy,R,0,2*Math.PI); c.stroke();
@@ -462,11 +473,16 @@ function refresh(){
   drawSky(); drawWhy();
   const t=T_[lang];
   // "24° S" reordered to "S24°" under RTL; the whole token needs one isolate
-  document.getElementById('latVal').textContent='\u2066'+Math.abs(lat)+'°'+(lat<0?' S':' N')+'\u2069';
-  document.getElementById('timeVal').textContent='\u2066'+(lst/15).toFixed(1)+'h\u2069'
+  document.getElementById('latVal').textContent= lang==='he'
+    ? '\u2066'+Math.abs(lat)+'°\u2069 '+(lat<0?'דרום':'צפון')          // Hebrew words, not Latin N/S
+    : '\u2066'+Math.abs(lat)+'°'+(lat<0?' S':' N')+'\u2069';
+  const hh=Math.floor(lst/15), mm=Math.floor((lst/15-hh)*60);
+  document.getElementById('timeVal').textContent= (lang==='he'
+    ? '\u2066'+hh+':'+String(mm).padStart(2,'0')+'\u2069'
+    : '\u2066'+(lst/15).toFixed(1)+'h\u2069')
     +(document.documentElement.classList.contains('compact')?'':' '+t.sidH);
   document.getElementById('bortleVal').textContent=bortle;
-  document.getElementById('roBortle').textContent='Bortle '+bortle+' — '+t.bnames[bortle];
+  document.getElementById('roBortle').textContent=(lang==='he'?'בורטל ':'Bortle ')+bortle+' — '+t.bnames[bortle];
   document.getElementById('roLim').innerHTML=t.roLimTpl.replace('{m}',LIM_MAG[bortle].toFixed(1));
   const gc=gal2eq(0,0), gh=eq2hor(gc.ra,gc.dec,lat,lst);
   // a bare minus lands to the RIGHT of its digits in RTL ("-46°" rendered "46°-")
