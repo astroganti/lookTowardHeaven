@@ -63,6 +63,8 @@
 
   /* ===================== REEL (vertical video) MODE ===================== */
   #reelStage{ display:none; }
+  html.no-creator #recBtn, html.no-creator #recDotMain, html.no-creator #reelBtn,
+  html.no-creator #exReelH, html.no-creator #exReelList{ display:none !important; }
   body.reel{ padding:0; background:#000; overflow:hidden; }
   body.reel .wrap{ display:none; }
   body.reel #reelStage{
@@ -178,17 +180,21 @@
 
 let lang='he', mode='regular', trailOn=true, needsDraw=true;
 const byId = id => document.getElementById(id);
+// The Reel / recording tools are for making videos, not for book readers: shown only with ?reel=1
+const CREATOR = new URLSearchParams(location.search).get('reel') === '1';
+if (!CREATOR) document.documentElement.classList.add('no-creator');
 
 /* ---------- language / strings ---------- */
 const T_ = {
   he:{ dir:'rtl', lang:'he',
     title:'הירח מליל לליל — חודש ירחי שלם',
-    sub:'מאותו מקום, פעם ביום: מהסהר הדקיק מיד אחרי השקיעה, דרך הירח המלא, ועד הסהר האחרון לפנות בוקר. ההדמיה בנויה לנגן, להקליט ולהוסיף קריינות.',
+    sub:'מאותו מקום, פעם ביום: מהסהר הדקיק מיד אחרי השקיעה, דרך הירח המלא, ועד הסהר האחרון לפנות בוקר.',
+    subCreator:' ההדמיה בנויה כך שאפשר לנגן אותה, להקליט אותה ולהוסיף לה קריינות.',
     themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     langBtn:'🌐 English',
-    play:'▶️ נגן', pause:'⏸️ השהה', restart:'↺ מהתחלה',
+    play:'▶️ הפעל', pause:'⏸️ השהה', restart:'↺ מהתחלה',
     speed:'מהירות', reel:'🎬 מצב סרטון (Reel)',
-    record:'⏺ הקלט', recordStop:'⏹ עצור והורד',
+    record:'⏺ הקליטו', recordStop:'⏹ עצרו והורידו',
     trailOnLbl:'👣 ימים קודמים: מוצגים', trailOffLbl:'👣 ימים קודמים: מוסתרים',
     exH:'מה רואים כאן?',
     exP1:'בכל יום נלקחת "תמונה" אחת של השמיים מאותו מקום — בלי לעקוב אחרי הירח במהלך הלילה עצמו. בחצי הראשון של החודש התמונה מצולמת מיד אחרי השקיעה, ובחצי השני — לפנות בוקר, לפני הזריחה. כך רואים בבירור את שני הדברים שמשתנים מליל לליל: הירח נודד מזרחה כ־12° בכל יום, והמופע שלו מתמלא עד ירח מלא — ואז מתמעט. המהלך הזה הוא בדיוק החודש העברי: הסהר הדקיק הראשון במערב הוא ראש חודש, הירח המלא זורח באמצע החודש (ט״ו), ובסוף החודש הירח נעלם יום־יומיים סביב המולד.',
@@ -196,12 +202,12 @@ const T_ = {
     exReelH:'מצב סרטון (Reel) — להקלטה לנייד',
     exReelList:[
       'לחיצה על «מצב סרטון» פותחת קנבס אנכי 1080×1920 (יחס 9:16) — בדיוק היחס והרזולוציה של Facebook Reels ו־YouTube Shorts.',
-      'כפתור «הקלט» קיים בשני המצבים: במצב הרגיל הוא מקליט את הקנבס הרוחבי, ובמצב Reel — את הקנבס האנכי. בשני המקרים יורד קובץ WebM באיכות מלאה, בלי תוכנת הקלטת מסך.',
+      'כפתור «הקליטו» קיים בשני המצבים: במצב הרגיל הוא מקליט את הקנבס הרוחבי, ובמצב Reel — את הקנבס האנכי. בשני המקרים יורד קובץ WebM באיכות מלאה, בלי תוכנת הקלטת מסך.',
       'ההקלטה מתחילה את החודש מהתחלה ונעצרת אוטומטית בסופו. הוסיפו קריינות בעורך וידאו אחרי כן.',
-      'מקשים: רווח = נגן/השהה, R = מהתחלה, ◀/▶ = יום אחורה/קדימה.'
+      'מקשים: רווח = הפעל/השהה, R = מהתחלה, ◀/▶ = יום אחורה/קדימה.'
     ],
     attr:'הבט נא השמיימה · גדי איידלהייט',
-    reelBar:{ record:'⏺ הקלט', stop:'⏹ עצור והורד', exit:'✕ יציאה', rec:'⏺ מקליט…' },
+    reelBar:{ record:'⏺ הקליטו', stop:'⏹ עצרו והורידו', exit:'✕ יציאה', rec:'⏺ מקליט…' },
     recNoSupport:'הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.',
     recFail:'לא ניתן להתחיל הקלטה: ',
     phases:['ירח חדש','סהר מתמלא','רבע ראשון','גיבוס מתמלא','ירח מלא','גיבוס מתרוקן','רבע אחרון','סהר מתרוקן'],
@@ -212,7 +218,8 @@ const T_ = {
   },
   en:{ dir:'ltr', lang:'en',
     title:'The Moon from Night to Night — a Full Lunar Month',
-    sub:'From the same spot, once a day: from the thin crescent just after sunset, through full moon, to the last crescent before dawn. Built to be played, recorded and narrated.',
+    sub:'From the same spot, once a day: from the thin crescent just after sunset, through full moon, to the last crescent before dawn.',
+    subCreator:' Built to be played, recorded and narrated.',
     themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
     langBtn:'🌐 עברית',
     play:'▶️ Play', pause:'⏸️ Pause', restart:'↺ Restart',
@@ -806,7 +813,7 @@ function applyLang(l){
   lang=l; const t=T_[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
   document.title=t.title;
-  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
+  byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub + (CREATOR ? t.subCreator : '');
   byId('langBtn').textContent=t.langBtn;
   byId('themeBtn').textContent=document.body.classList.contains('dark')?t.themeDark:t.themeLight;
   byId('restartBtn').textContent=t.restart; byId('rRestart').textContent=t.restart;
