@@ -108,7 +108,7 @@
     .xlat-bar label {
       font-size: 1.09rem;
       color: var(--en-text);
-      margin-left: 0.6rem; /* RTL: appears on right */
+      margin-inline-end: 0.6rem; /* label comes first: right of the buttons in Hebrew, left in English */
       align-self: center;
       white-space: nowrap;
     }
@@ -122,8 +122,9 @@
       transition: background 0.15s, color 0.15s;
       border-radius: 0;
     }
-    .xlat-btn:first-of-type { border-radius: 6px 0 0 6px; }
-    .xlat-btn:last-of-type  { border-radius: 0 6px 6px 0; }
+    /* logical corners: the outer ends of the pill in both directions */
+    .xlat-btn:first-of-type { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+    .xlat-btn:last-of-type  { border-start-end-radius: 6px; border-end-end-radius: 6px; }
     .xlat-btn.active {
       background: var(--src-bg);
       color: var(--xlat-act);
@@ -255,10 +256,10 @@
 <header>
   <div class="controls">
     <button class="ctrl-btn" id="lang-btn" onclick="toggleLang()">🌐 English</button>
-    <button class="ctrl-btn" id="theme-btn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="theme-btn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
   </div>
   <h1 id="ttl-main">מהמקורות</h1>
-  <div class="subtitle" id="ttl-sub">מקורות יהודים על השמיים והכוכבים</div>
+  <div class="subtitle" id="ttl-sub">מקורות יהודיים על השמיים והכוכבים</div>
 </header>
 
 <main>
@@ -270,10 +271,10 @@
 
   <!-- Translation selector -->
   <div class="xlat-bar">
+    <label id="xlat-label">תרגום</label>
     <button class="xlat-btn active" id="btn-jps"   onclick="setXlat('jps')">JPS 1917</button>
     <button class="xlat-btn"        id="btn-njps"  onclick="setXlat('njps')">NJPS 1985</button>
     <button class="xlat-btn"        id="btn-modern" onclick="setXlat('modern')">מודרני</button>
-    <label id="xlat-label">תרגום</label>
   </div>
 
   <div class="xlat-note" id="xlatNote"></div>
@@ -466,7 +467,7 @@
   const STRINGS = {
     he: {
       main:    'מהמקורות',
-      sub:     'מקורות יהודים על השמיים והכוכבים',
+      sub:     'מקורות יהודיים על השמיים והכוכבים',
       tanakh:  'תנ"ך',
       talmud:  'תלמוד',
       langBtn: '🌐 English',
@@ -538,7 +539,7 @@
   function applyTheme() {
     const s = STRINGS[lang];
     document.getElementById('theme-btn').textContent =
-      theme === 'dark' ? s.themeLight : s.themeDark;
+      theme === 'dark' ? s.themeDark : s.themeLight;   // names the current mode (house rule)
   }
 
   // init
