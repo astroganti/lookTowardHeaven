@@ -23,7 +23,8 @@ Choose which constellations to quiz on:
 - **All** — All 88 IAU official constellations
 - **Northern** — Constellations primarily above the celestial equator
 - **Southern** — Constellations primarily below the celestial equator
-- **Visible from Israel** — Constellations visible from ~32°N (Israel's latitude)
+- **Visible from Israel** — Constellations that rise well above the horizon from Israel (31.8°N)
+- **Visible from Australia** — The same rule from 33°S
 
 ## How to Play
 
@@ -37,7 +38,7 @@ Choose which constellations to quiz on:
 ## Files
 
 - **`index.html`** — Main quiz application (no dependencies)
-- **`constellations.json`** — Constellation metadata (names, hemisphere, Israel visibility)
+- **`constellations.json`** — A copy of the constellation list built into `index.html` (the quiz reads its own inline copy; keep the two in sync)
 - **`images/`** — 88 constellation star pattern images (derived from Stellarium)
 
 ## Data Structure (constellations.json)
@@ -48,7 +49,8 @@ Each constellation entry contains:
   "name": "Orion",              // English name (matches image filename)
   "hebrew": "אוריון",            // Hebrew name
   "hemisphere": "equatorial",    // "northern", "southern", or "equatorial"
-  "israel": true                 // Visible from Israel latitude (~32°N)
+  "israel": true,                // Visible from Israel (31.8°N), see the rule below
+  "australia": true              // Visible from Australia (33°S)
 }
 ```
 
@@ -82,7 +84,7 @@ Each constellation entry contains:
 
 **Constellation Data:**
 - Hemisphere classifications: IAU official constellation positions
-- Israel visibility: Calculated from 32°N latitude and declination ranges
+- Visibility (Israel, Australia): a constellation counts as visible when at least half of its area (IAU boundaries) culminates 10° or more above the horizon, from 31.8°N or 33°S. Computed in December 2026 with astropy's `get_constellation` on a 0.5° grid: 68 constellations from Israel, 83 from Australia
 
 **Project:** Look Toward Heaven / הבט נא השמיימה
 - Author: Gadi Eidelheit / גדי איידלהייט
