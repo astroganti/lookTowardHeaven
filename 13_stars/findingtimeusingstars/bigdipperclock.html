@@ -104,7 +104,7 @@ input[type="range"]{width:100%;min-width:0;height:6px;background:var(--input-bg)
 .legend-color.polaris{background:var(--polaris);width:14px;height:14px;border-radius:50%;}
 .legend-text{color:var(--text);font-size:1.05rem;}
 
-footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--panel-bdr);color:var(--note);font-size:1.02rem;line-height:1.7;}
+footer{text-align:center;margin-top:36px;padding-top:18px;border-top:1px solid var(--panel-bdr);color:var(--note);font-size:1.05rem;line-height:1.7;}
 footer a{color:var(--accent);text-decoration:none;}
 footer a:hover{text-decoration:underline;}
 .foot-attr{margin-top:12px;}
@@ -185,7 +185,7 @@ html.compact .lthc-more .slider-container{ margin:0; }
           <label for="locationInput" id="lblCoord">קואורדינטות (קו רוחב, קו אורך)</label>
           <input type="text" id="locationInput" placeholder="32.0853, 34.7818">
         </div>
-        <button id="gpsButton" class="button-full button-primary">השתמש במיקום ה-GPS</button>
+        <button id="gpsButton" class="button-full button-primary">השתמשו במיקום ה-GPS</button>
         <div class="info-display">
           <div class="info-row">
             <span class="info-label" id="lblCurLoc">מיקום נוכחי:</span>
@@ -198,7 +198,7 @@ html.compact .lthc-more .slider-container{ margin:0; }
         <h3 id="h3anim">הנפשה</h3>
         <div class="button-group" style="margin-bottom:15px;">
           <button id="playPauseButton" class="button-primary" data-c="dock">▶ הפעל</button>
-          <button id="resetButton" data-c="more">אפס</button>
+          <button id="resetButton" data-c="more">↺ איפוס</button>
         </div>
         <div class="slider-container" data-c="more">
           <div class="slider-header">
@@ -215,7 +215,7 @@ html.compact .lthc-more .slider-container{ margin:0; }
           <button id="stepBackward">30 דק׳ עם השעון ←</button>
           <button id="stepForward">→ נגד השעון 30 דק׳</button>
         </div>
-        <p class="tip" id="tip"><strong id="tipLbl">טיפ:</strong> גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.</p>
+        <p class="tip" id="tip"><strong id="tipLbl">טיפ:</strong> גררו על מפת השמיים כדי לסובב את הכוכבים עד שיתאימו למה שאתם רואים בשמיים.</p>
       </div>
 
       <div class="control-group" data-c="more">
@@ -223,15 +223,15 @@ html.compact .lthc-more .slider-container{ margin:0; }
         <div class="checkbox-group">
           <div class="checkbox-item">
             <input type="checkbox" id="showBigDipper" checked>
-            <label for="showBigDipper" id="lblBD">הצג את העגלה הגדולה</label>
+            <label for="showBigDipper" id="lblBD">הציגו את העגלה הגדולה</label>
           </div>
           <div class="checkbox-item">
             <input type="checkbox" id="showCassiopeia" checked>
-            <label for="showCassiopeia" id="lblCas">הצג את קאסיופיאה</label>
+            <label for="showCassiopeia" id="lblCas">הציגו את קאסיופיאה</label>
           </div>
           <div class="checkbox-item">
             <input type="checkbox" id="showBelowHorizon">
-            <label for="showBelowHorizon" id="lblBelow">הצג כוכבים מתחת לאופק</label>
+            <label for="showBelowHorizon" id="lblBelow">הציגו כוכבים מתחת לאופק</label>
           </div>
         </div>
       </div>
@@ -370,10 +370,15 @@ function drawBackground(){
   ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
 }
 function drawHorizon(poleAlt,poleAz){
-  // round so the 2px line lands on whole pixels: at a fractional y it was split across
-  // two rows by antialiasing, halving the ink and leaving the horizon at 1.8:1
-  const w=LW(),cx=w/2,horizonY=Math.round(skyToCanvas(0,0,poleAlt,poleAz).y);
-  ctx.beginPath(); ctx.moveTo(0,horizonY); ctx.lineTo(w,horizonY);
+  // In this pole-centred projection the horizon (alt 0) is a CURVE that rises toward
+  // east and west; a straight line through the north point let stars vanish in
+  // mid-sky (Alkaid set ~18 px above the old line).
+  const w=LW(),cx=w/2;
+  ctx.beginPath();
+  for(let az=-120; az<=120; az+=2){
+    const p=skyToCanvas(0,az,poleAlt,poleAz);
+    az===-120 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
+  }
   ctx.strokeStyle=cssVar('--horizon'); ctx.lineWidth=2; ctx.stroke();
   ctx.fillStyle=cssVar('--cardinal'); ctx.font='bold '+fpx(16)+'px sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='top'; ctx.direction='ltr';
@@ -381,7 +386,7 @@ function drawHorizon(poleAlt,poleAz){
     const p=skyToCanvas(0,az,poleAlt,poleAz);
     // held inside the canvas: on a phone-width canvas NE/NW fall on the very edge
     const hw=ctx.measureText(L[k]).width/2+4;
-    ctx.fillText(L[k], Math.min(Math.max(p.x, hw), w-hw), horizonY+10);
+    ctx.fillText(L[k], Math.min(Math.max(p.x, hw), w-hw), Math.round(p.y)+10);
   });
   ctx.textBaseline='bottom'; ctx.font='bold '+fpx(15)+'px sans-serif';
   ctx.textAlign='left';   ctx.fillText(L.faceW, 10,    22);
@@ -645,19 +650,19 @@ he:{ dir:'rtl', lang:'he',
   theme:'☀️ תצוגת הדפסה', themeD:'🌙 תצוגת מסך', langBtn:'🌐 English',
   h3time:'תאריך ושעה', date:'תאריך', time:'שעה', lst:'זמן כוכבי מקומי:',
   tzNote:'⏱ השעה נקראת לפי אזור הזמן של הדפדפן. אם המיקום הנבחר נמצא באזור זמן אחר, הזינו את השעה המקומית של אותו מקום כפי שהיא בדפדפן שלכם (או השתמשו ב-GPS לצפייה כאן ועכשיו).',
-  h3loc:'מיקום הצופה', coord:'קואורדינטות (קו רוחב, קו אורך)', gps:'השתמש במיקום ה-GPS',
+  h3loc:'מיקום הצופה', coord:'קואורדינטות (קו רוחב, קו אורך)', gps:'השתמשו במיקום ה-GPS',
   gpsGetting:'מאתר מיקום…', curLoc:'מיקום נוכחי:',
-  h3anim:'הנפשה', play:'▶ הפעל', pause:'⏸ השהה', reset:'אפס',
+  h3anim:'הנפשה', play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס',
   speed:'מהירות (זמן לסיבוב יממה מלא)', tick0:'2 דק׳', tick1:'1 דק׳', tick2:'30 שנ׳', tick3:'15 שנ׳',
   uMin:'דק׳', uSec:'שנ׳',
   stepBack:'30 דק׳ עם השעון ←', stepFwd:'→ נגד השעון 30 דק׳',
   stepBackS:'30 דק׳ ◄', stepFwdS:'► 30 דק׳',   // phone: one row with play
-  tipLbl:'טיפ:', tip:'גררו על הקנבס כדי לסובב את הכוכבים ולהתאים את מבט השמיים שלכם.',
-  h3disp:'אפשרויות תצוגה', bd:'הצג את העגלה הגדולה', cas:'הצג את קאסיופיאה', below:'הצג כוכבים מתחת לאופק',
+  tipLbl:'טיפ:', tip:'גררו על מפת השמיים כדי לסובב את הכוכבים עד שיתאימו למה שאתם רואים בשמיים.',
+  h3disp:'אפשרויות תצוגה', bd:'הציגו את העגלה הגדולה', cas:'הציגו את קאסיופיאה', below:'הציגו כוכבים מתחת לאופק',
   legTitle:'מקרא', legBD:'העגלה הגדולה (הדובה הגדולה)', legCas:'קאסיופיאה', legPol:'פולאריס (כוכב הצפון)',
   footCredit:'נתוני כוכבים: קטלוג היפרקוס (SIMBAD). החישובים האסטרונומיים מתבצעים בדף עצמו.',
   footHow:'כיצד להשתמש: קבעו מיקום וזמן, ולחצו ״הפעל״ כדי לצפות בקבוצות הכוכבים מסתובבות סביב פולאריס. מחוון המהירות קובע את קצב הזמן. נסו תאריכים ושעות שונים כדי לראות שינויים עונתיים!',
-  dirN:'צ', dirNE:'צפון-מזרח', dirNW:'צפון-מערב',
+  dirN:'צפון', dirNE:'צפון-מזרח', dirNW:'צפון-מערב',
   faceW:'← מערב', faceN:'פונים צפונה', faceE:'מזרח →',
   defaultLoc:'תל אביב, ישראל',
   alertLoc:'תבנית מיקום שגויה. השתמשו ב: קו רוחב, קו אורך (למשל 32.0853, 34.7818)',
@@ -674,12 +679,12 @@ en:{ dir:'ltr', lang:'en',
   tzNote:'⏱ The time is read in your browser’s timezone. If the selected location is in a different timezone, enter that place’s local time as your browser would show it (or use GPS for the here-and-now).',
   h3loc:'Observer Location', coord:'Coordinates (lat, lon)', gps:'Use GPS Location',
   gpsGetting:'Getting location…', curLoc:'Current Location:',
-  h3anim:'Animation', play:'Play', pause:'Pause', reset:'Reset',
+  h3anim:'Animation', play:'Play', pause:'Pause', reset:'↺ Reset',
   speed:'Speed (full day rotation time)', tick0:'2 min', tick1:'1 min', tick2:'30 sec', tick3:'15 sec',
   uMin:'min', uSec:'sec',
   stepBack:'← 30m CW', stepFwd:'30m CCW →',
   stepBackS:'◄ 30 min', stepFwdS:'30 min ►',
-  tipLbl:'Tip:', tip:'Drag on the canvas to rotate the stars and match your night-sky view.',
+  tipLbl:'Tip:', tip:'Drag the sky map to turn the stars until they match what you see.',
   h3disp:'Display Options', bd:'Show Big Dipper', cas:'Show Cassiopeia', below:'Show stars below horizon',
   legTitle:'Legend', legBD:'Big Dipper (Ursa Major)', legCas:'Cassiopeia', legPol:'Polaris (North Star)',
   footCredit:'Star data from the Hipparcos catalog (SIMBAD). Astronomical calculations are done in-page.',
