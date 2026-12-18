@@ -233,7 +233,7 @@
             padding-top: 14px;
             border-top: 1px solid var(--sec-bdr);
             font-size: 1.06rem;
-            opacity: .6;
+            color: var(--note);
             max-width: 1080px;
             margin-left: auto;
             margin-right: auto;
@@ -340,7 +340,7 @@ const T = {
         dir:        'rtl',
         lang:       'he',
         title:      'מרחקי כוכבי הלכת ותקופות מסלולם',
-        subtitle:   'מסלולי כוכבי הלכת סביב השמש — מהיר ליד, איטי ורחוק',
+        subtitle:   'מסלולי כוכבי הלכת סביב השמש — הקרובים מהירים, הרחוקים איטיים',
         themeDark:  '🌙 תצוגת מסך',
         themeLight: '☀️ תצוגת הדפסה',
         presOff:    '⊟ תצוגת מצגת',
@@ -348,7 +348,7 @@ const T = {
         syncOff:    '⏱ סולם זמן אחיד',
         syncOn:     '⏱ סולמות נפרדים',
         langBtn:    '🌐 English',
-        pause:      '⏸ עצור',
+        pause:      '⏸ השהה',
         resume:     '▶ המשך',
         innerTitle: 'כוכבי לכת פנימיים — כוכב חמה עד מאדים',
         outerTitle: 'כוכבי לכת חיצוניים — צדק עד נפטון',
@@ -368,7 +368,7 @@ const T = {
             ['נפטון',  '30.1 AU', '4,515 מיליון ק"מ', '165 שנה'],
         ],
         innerNote: '<strong>סולם לינארי —</strong> מרחקים אמיתיים ביחס ישר.<br>' +
-                   '<strong>AU</strong> = יחידה אסטרונומית = מרחק כדור הארץ–שמש (≈ 150 מ\' ק"מ).',
+                   '<strong>AU</strong> = יחידה אסטרונומית = מרחק כדור הארץ–שמש (≈ 150 מיליון ק"מ).',
         outerNote: '<strong>סולם לוגריתמי —</strong> הטווח הענק (5–30 AU) מוצג בסולם לוגריתמי ' +
                    'כדי שכל המסלולים יהיו גלויים. בפועל מסלול נפטון גדול פי ~6 ממסלול צדק.',
         speedInner: '<strong>מהירות הדמיה:</strong> שנייה אחת ≈ 66 ימי כדור הארץ.',
@@ -380,7 +380,7 @@ const T = {
         timeOuter:  t => `זמן מדומה: ${Math.round(t)} שנים`,
         footer:     'הבט נא השמיימה — גדי איידלהייט',
         planets: {
-            inner: ['כוכב חמה','נוגה','ארץ','מאדים'],
+            inner: ['כוכב חמה','נוגה','כדור הארץ','מאדים'],
             outer: ['צדק','שבתאי','אורנוס','נפטון'],
         },
     },
@@ -488,7 +488,7 @@ function applyLang(lang) {
 
     /* Buttons */
     const dark = document.body.classList.contains('dark');
-    document.getElementById('themeBtn').textContent = dark ? t.themeLight : t.themeDark;
+    document.getElementById('themeBtn').textContent = dark ? t.themeDark : t.themeLight;
     document.getElementById('presBtn').textContent  = presMode ? t.presOn  : t.presOff;
     document.getElementById('syncBtn').textContent  = sync.on  ? t.syncOn  : t.syncOff;
     document.getElementById('langBtn').textContent  = t.langBtn;
@@ -508,7 +508,7 @@ function isDark() { return document.body.classList.contains('dark'); }
 function toggleTheme() {
     document.body.classList.toggle('dark');
     const t = T[currentLang];
-    document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+    document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
 }
 
 /* Both orreries run on sync.DT (0.6 yr/s) once the time scales are locked
@@ -576,7 +576,7 @@ function pal() {
     return {
         bg:    dk ? '#0d1520' : '#eef2f7',
         orbit: dk ? 'rgba(160,210,255,.16)' : 'rgba(40,90,160,.12)',
-        auTxt: dk ? 'rgba(160,210,255,.5)'  : 'rgba(40,90,160,.5)',
+        auTxt: dk ? 'rgba(160,210,255,.85)' : '#3a5f8a',
         label: dk ? '#e0f7fa' : '#1a252f',
     };
 }
@@ -646,11 +646,18 @@ function drawPlanet(ctx, x, y, pl, angle, name, k) {
     ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2);
     ctx.fillStyle = g; ctx.fill();
 
-    const off = rad + 14*k;
+    /* label centre pushed radially outward by the label's own half-extent, so a
+       long name ("כדור הארץ", "כוכב חמה") clears its dot at any angle and on a phone */
     ctx.font = "bold 17px 'Segoe UI', sans-serif";
+    const hw = ctx.measureText(name).width / 2;
+    const body = pl.ring ? rad*2.4*Math.abs(Math.cos(angle)) + rad*Math.abs(Math.sin(angle)) : rad;
+    const off = body + 4 + Math.abs(Math.cos(angle))*hw + Math.abs(Math.sin(angle))*10;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = pal().label;
-    ctx.fillText(name, x + Math.cos(angle)*off, y - Math.sin(angle)*off);
+    const W = +ctx.canvas.dataset.lw, H = +ctx.canvas.dataset.lh;
+    const lx = Math.min(W - hw - 2, Math.max(hw + 2, x + Math.cos(angle)*off));
+    const ly = Math.min(H - 11, Math.max(11, y - Math.sin(angle)*off));
+    ctx.fillText(name, lx, ly);
 }
 
 /* ════════════════════════════════════════════════
