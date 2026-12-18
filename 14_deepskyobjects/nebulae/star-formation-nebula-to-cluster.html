@@ -92,7 +92,7 @@
   #expl a { color:var(--accent); }
 
   footer { text-align:center; margin-top:28px; padding-top:14px; border-top:1px solid var(--card-bdr);
-           font-size:1.02rem; color:var(--note); }
+           font-size:1.05rem; color:var(--note); }
   footer a { color:var(--accent); }
 
   @media (max-width:720px){
@@ -165,7 +165,7 @@
     <div class="timeline-ctrl">
       <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
       <button class="ctrl-btn sec" id="resetBtn" onclick="resetTime()" data-c="more"></button>
-      <label style="display:flex;align-items:center;gap:8px;color:var(--note);font-size:1.02rem;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--note);font-size:1.05rem;flex-wrap:wrap;">
         <span id="timeCtrlLbl"></span>
         <input type="range" id="timeSlider" min="0" max="800" value="0" oninput="onTime()">
         <span class="val" id="timeVal" style="color:var(--accent);font-weight:bold;"></span>
@@ -230,7 +230,7 @@ const T = {
     subtitle:'איך ענן גז ענק קורס ויוצר צביר כוכבים, ואיך הרוחות של הכוכבים החדשים מפזרות את הגז שנותר',
     themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה', langBtn:'English',
     qbanner:'<strong>למה בתוך ערפיליות רבות כל כך יש צביר כוכבים?</strong> כי הערפילית והצביר הם שני שלבים של אותו תהליך — הסימולציה שלהלן ממחישה זאת.',
-    play:'⏸ עצור', pause:'▶ הפעל', reset:'↺ אתחול',
+    play:'⏸ השהה', pause:'▶ הפעל', reset:'↺ איפוס',
     timeCtrl:'זמן מאז הקריסה:', timeVal:t=>`${t.toFixed(1)} מיליון שנה`,
     mmLbl:'כוכבים מסיביים (O/B):', cmLbl:'מסת הענן:', effLbl:'יעילות יצירת כוכבים:',
     cmVal:v=>`×${v.toFixed(1)}`, effVal:v=>`${v}%`,
@@ -267,8 +267,8 @@ const T = {
       ~2–4 (כולן עדיין באמצע התהליך). לעומתן <strong>הכימה (M45) כבר בת ~115 מיליון שנה</strong> ונקייה מגז
       זה מכבר — הערפילית הנראית סביבה כיום היא ענן אבק שהכימה חולפת דרכו במקרה, ולא הגז שממנו נוצרה. ציר הזמן בסימולציה מייצג
       את <strong>שלב פינוי הגז</strong>, ולכן הכימה מוצגת בו כמצב הסופי ולא לפי גילה האמיתי.</p>
-      <p style="color:var(--note);font-size:1.0rem">מודל סכמטי. אם <strong>יעילות יצירת הכוכבים</strong> נמוכה,
-      גירוש הגז עלול לפרק את הצביר — ולכן צבירים פתוחים רבים מתפוגגים כעבור עשרות עד מאות מיליוני שנים.
+      <p style="color:var(--note);font-size:1.05rem">מודל סכמטי. אם <strong>יעילות יצירת הכוכבים</strong> נמוכה,
+      גירוש הגז עלול לפרק את הצביר כבר בעשרת מיליוני השנים הראשונות; גם הצבירים ששורדים מתפרקים בהדרגה, בתוך מאות מיליוני שנים, בגלל כוחות הגאות של הגלקסיה.
       ראו גם: <a href="../openclusters/open-cluster-age.html">גיל צביר פתוח מצבע הכוכבים</a>.</p>`,
     footLink:'הבט נא השמיימה — גדי איידלהייט',
   },
@@ -318,9 +318,9 @@ const T = {
       already ~115 Myr old</strong> and long gas-free — the nebulosity seen around it today is a passing dust
       cloud, not its birth gas. The simulation's clock represents the <strong>gas-clearing phase</strong>, so
       the Pleiades appears in it as the end state rather than at its true age.</p>
-      <p style="color:var(--note);font-size:1.0rem">Schematic model. If the <strong>star-formation
-      efficiency</strong> is low, expelling the gas can unbind the cluster — which is why many open
-      clusters disperse after tens to hundreds of Myr. See also:
+      <p style="color:var(--note);font-size:1.05rem">Schematic model. If the <strong>star-formation
+      efficiency</strong> is low, expelling the gas can unbind the cluster within its first ~10 Myr; even
+      the survivors are slowly torn apart by the Galaxy's tides over hundreds of Myr. See also:
       <a href="../openclusters/open-cluster-age.html">open-cluster age from star colour</a>.</p>`,
     footLink:'Look Toward Heaven — Gadi Eidelheit',
   },
@@ -422,6 +422,9 @@ function evolve(t){
   let cleared=0;
   for(const g of gas){
     const m=massive[g.si], R=m.R;
+    // before ignition there is no ionizing star yet: with R=0 the gas within IONW of a
+    // future O/B star still met the 'ion' test and glowed pink at t=0
+    if(t < T_IGN){ g.x=g.ox; g.y=g.oy; g.state='neutral'; continue; }
     if(R < g.d0 - IONW){ g.x=g.ox; g.y=g.oy; g.state='neutral'; }
     else if(R < g.d0){  g.x=g.ox; g.y=g.oy; g.state='ion'; }
     else {                                          // swept — detach and coast outward
