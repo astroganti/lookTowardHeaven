@@ -1,6 +1,12 @@
-# Chapter 14 — Planets / כוכבי לכת
+# Chapter 11 — Planets / כוכבי לכת
 
 ## Simulations
+
+### Chapter page (`index.html`)
+
+כוכבי לכת — פרק 11: a landing page that links to this subchapter's simulations. It is not in the site's book list (`site/book.json` → `notListed`: the list replaces it).
+
+---
 
 ### Orbital Periods & Distances (`orbital-periods-distances.html`)
 
