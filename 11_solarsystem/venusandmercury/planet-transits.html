@@ -280,7 +280,7 @@ he: {
   nextCardTitle:'המעברים הבאים',
   nextCardBody:'<b>כוכב חמה:</b> 13 בנובמבר 2032 — נראה גם מישראל.<br><b>נוגה:</b> 11 בדצמבר 2117 — איש מאיתנו לא יראה מעבר נוגה נוסף. מי שצפה ב-2004 או 2012 זכה למחזה של פעם בחיים.',
   notes:{
-   '1631-12-07':'המעבר המחושב הראשון (קפלר חזה אותו) — אבל הוא נראה רק מאמריקה, ואיש לא צפה בו. שימו לב כמה הוא משיק לשפה!',
+   '1631-12-07':'המעבר המחושב הראשון (קפלר חזה אותו) — הוא נראה מאסיה ומאוסטרליה, אבל באירופה עוד היה לילה, ואיש לא צפה בו. שימו לב כמה הוא משיק לשפה!',
    '1639-12-04':'המעבר הראשון שנצפה אי פעם: ג׳רמיה הורוקס, בן 20, תיקן את חיזויי קפלר וצפה בו מכפר באנגליה.',
    '1761-06-06':'מבצע מדעי בינלאומי ראשון בהיסטוריה — עשרות משלחות. לומונוסוב גילה את האטמוספרה של נוגה.',
    '1769-06-03':'מסעו של קפטן קוק לטהיטי. מהתצפיות חושב לראשונה מרחק מדויק לשמש.',
@@ -290,8 +290,8 @@ he: {
    '2012-06-06':'האחרון בחיינו. שודר בשידור חי מכל העולם, נחקר גם כ«מעבדת אימון» לגילוי כוכבי לכת מחוץ למערכת השמש.',
    '2117-12-11':'המעבר הבא של נוגה. שמרו את התאריך לנינים.',
    '2019-11-11':'מעבר כמעט מרכזי — כוכב חמה חלף 76″ בלבד ממרכז הדיסקה.',
-   '2032-11-13':'המעבר הבא של כוכב חמה — נראה מישראל (אחר הצהריים).',
-   '2039-11-07':'מעבר משיק וקצר — פחות משלוש שעות.'},
+   '2032-11-13':'המעבר הבא של כוכב חמה — נראה מישראל (בשעות הבוקר והצהריים, בערך 08:40–13:10).',
+   '2039-11-07':'מעבר קצר, קרוב לשפת השמש — פחות משלוש שעות.'},
   s2Title:'② למה מעברי נוגה כל כך נדירים?',
   s2Intro:'נוגה עוברת בינינו ובין השמש (התקבצות תחתונה) כל 584 ימים — אבל כמעט תמיד היא חולפת מעל השמש או מתחתיה, כי מסלולה נטוי ב-3.4° ביחס למישור המלקה. מעבר מתרחש רק כשההתקבצות התחתונה נופלת בדיוק כשנוגה חוצה את מישור המלקה — על «קו הקשרים». כדור הארץ נמצא בכיוון הזה רק פעמיים בשנה: בתחילת יוני ובתחילת דצמבר. ולכן כל מעברי נוגה בהיסטוריה אירעו ביוני או בדצמבר!',
   pVen:'נוגה', pMer:'כוכב חמה',
@@ -300,16 +300,16 @@ he: {
   aboveP:'מעל המישור', belowP:'מתחת למישור', earth:'הארץ', sun:'השמש',
   tiltNote:'הנטייה מוגדלת פי 6 לשם המחשה',
   icWait:'ממתינים להתקבצות התחתונה הבאה…',
-  icMiss:(p,b)=>`התקבצות תחתונה: ${p} חולפת ${LRM+Math.abs(b).toFixed(1)}° ${b>0?'מעל ה':'מתחת ל'}שמש — אין מעבר`,
+  icMiss:(p,b,pl)=>`התקבצות תחתונה: ${p} ${pl==='venus'?'חולפת':'חולף'} ${LRM+Math.abs(b).toFixed(1)}° ${b>0?'מעל ה':'מתחת ל'}שמש — אין מעבר`,
   icHit:(p)=>`✨ מעבר! ${p} חוצה את דיסקת השמש ✨`,
   year:'שנה',
   missTitle:'כל ההתקבצויות התחתונות — והפעמים הנדירות שבהן יש מעבר',
   missIntroV:'כל נקודה = התקבצות תחתונה אחת של נוגה (כל 584 ימים). הגובה = כמה רחוק מעל/מתחת לשמש היא חלפה — עד כמעט 9°, פי 33 מרדיוס השמש! רק נקודות בתוך הפס הצר פוגשות את הדיסקה. לחצו על נקודה כדי לקפוץ אליה.',
-  missIntroM:'כל נקודה = התקבצות תחתונה אחת של כוכב חמה (כל 116 ימים — ולכן יש הרבה יותר הזדמנויות). הפיזור קטן יותר (עד ‎±4.5°), ולכן הפגיעות תכופות יותר: 14 מעברים במאה ה-21. לחצו על נקודה כדי לקפוץ אליה.',
+  missIntroM:'כל נקודה = התקבצות תחתונה אחת של כוכב חמה (כל 116 ימים — ולכן יש הרבה יותר הזדמנויות). הפיזור קטן יותר (עד ‎±5°), ולכן הפגיעות תכופות יותר: 14 מעברים במאה ה-21. לחצו על נקודה כדי לקפוץ אליה.',
   missBand:'רוחב דיסקת השמש', missMax:(v)=>`טווח ההחטאה: עד ${LRM}±${v}°`,
   transitPt:'מעבר!',
   pairTitle:'הזוג של 8 השנים',
-  pairCard:'<b>למה זוגות?</b> 5 מחזורי התקבצות של נוגה (5 × 583.9 ימים) = 8 שנים פחות יומיים בלבד. לכן 8 שנים אחרי מעבר, נוגה חוזרת כמעט לאותה נקודה — אבל «כמעט»: היומיים החסרים מזיזים את המסלול בכ-20 דקות קשת. ב-2004 עברה נוגה בחצי הדרומי, ב-2012 בחצי הצפוני — ובניסיון השלישי, ביוני 2020, היא כבר החטיאה את הדיסקה ב-0.5°. עכשיו ממתינים 105 שנים, עד שההתקבצות תיפול שוב על קו הקשרים — הפעם בקשר השני (דצמבר 2117). כך נוצר המחזור המוזר: 8, 121½, 8, 105½ שנים.',
+  pairCard:'<b>למה זוגות?</b> 5 מחזורי התקבצות של נוגה (5 × 583.9 ימים) = 8 שנים פחות יומיים בלבד. לכן 8 שנים אחרי מעבר, נוגה חוזרת כמעט לאותה נקודה — אבל «כמעט»: היומיים החסרים מזיזים את המסלול בכ-20 דקות קשת. ב-2004 עברה נוגה בחצי הדרומי, ב-2012 בחצי הצפוני — ובניסיון השלישי, ביוני 2020, היא כבר חלפה 0.5° ממרכז השמש — כ-13 דקות קשת מחוץ לשפת הדיסקה. עכשיו ממתינים 105 שנים, עד שההתקבצות תיפול שוב על קו הקשרים — הפעם בקשר השני (דצמבר 2117). כך נוצר המחזור המוזר: 8, 121½, 8, 105½ שנים.',
   s3Title:'③ ציר הזמן — 660 שנים של מעברים',
   s3Intro:'כל הסימנים — תאריכים אמיתיים מקטלוג נאס״א. לחצו על כל מעבר כדי לצפות בו בחלק ①.',
   s3Hook:'<b>12 מעברי נוגה בלבד ב-660 שנה</b> — לעומת 89 של כוכב חמה. כל מי שחי היום וראה את מעבר 2004 או 2012 — ראה את האחרונים עד 2117. לעומת זאת, מעבר כוכב חמה הבא ממש מעבר לפינה: נובמבר 2032.',
@@ -360,7 +360,7 @@ en: {
   nextCardTitle:'Upcoming transits',
   nextCardBody:'<b>Mercury:</b> November 13, 2032 — visible from Israel too.<br><b>Venus:</b> December 11, 2117 — none of us will see another Venus transit. Anyone who watched 2004 or 2012 saw a once-in-a-lifetime event.',
   notes:{
-   '1631-12-07':'The first predicted transit (by Kepler) — but it was only visible from the Americas and nobody observed it. Note how grazing it is!',
+   '1631-12-07':'The first predicted transit (by Kepler) — it was visible from Asia and Australia, but in Europe it was still night, and nobody observed it. Note how grazing it is!',
    '1639-12-04':'The first transit ever observed: Jeremiah Horrocks, age 20, corrected Kepler’s tables and watched it from an English village.',
    '1761-06-06':'History’s first international scientific campaign — dozens of expeditions. Lomonosov discovered Venus’s atmosphere.',
    '1769-06-03':'Captain Cook’s voyage to Tahiti. These observations yielded the first accurate Sun distance.',
@@ -370,8 +370,8 @@ en: {
    '2012-06-06':'The last of our lifetime. Broadcast live worldwide, and used as a training lab for detecting exoplanets.',
    '2117-12-11':'The next Venus transit. Save the date for your great-grandchildren.',
    '2019-11-11':'A nearly central transit — Mercury passed only 76″ from the disc center.',
-   '2032-11-13':'The next Mercury transit — visible from Israel (afternoon).',
-   '2039-11-07':'A short, grazing transit — under three hours.'},
+   '2032-11-13':'The next Mercury transit — visible from Israel (morning to midday, about 08:40–13:10 local time).',
+   '2039-11-07':'A short transit near the Sun’s edge — under three hours.'},
   s2Title:'② Why are Venus transits so rare?',
   s2Intro:'Venus passes between us and the Sun (inferior conjunction) every 584 days — but it almost always passes above or below the Sun, because its orbit is tilted 3.4° to the ecliptic. A transit happens only when inferior conjunction falls exactly as Venus crosses the ecliptic plane — on the “line of nodes”. Earth lies in that direction just twice a year: in early June and early December. That is why every Venus transit in history occurred in June or December!',
   pVen:'Venus', pMer:'Mercury',
@@ -385,11 +385,11 @@ en: {
   year:'Year',
   missTitle:'Every inferior conjunction — and the rare ones that transit',
   missIntroV:'Each dot = one inferior conjunction of Venus (every 584 days). Height = how far above/below the Sun it passed — up to almost 9°, 33 Sun radii! Only dots inside the narrow band meet the disc. Click a dot to jump to it.',
-  missIntroM:'Each dot = one inferior conjunction of Mercury (every 116 days — many more chances). The spread is smaller (up to ±4.5°), so hits are more frequent: 14 transits in the 21st century. Click a dot to jump to it.',
+  missIntroM:'Each dot = one inferior conjunction of Mercury (every 116 days — many more chances). The spread is smaller (up to ±5°), so hits are more frequent: 14 transits in the 21st century. Click a dot to jump to it.',
   missBand:'width of the Sun’s disc', missMax:(v)=>`miss range: up to ±${v}°`,
   transitPt:'transit!',
   pairTitle:'The 8-year pair',
-  pairCard:'<b>Why pairs?</b> 5 synodic periods of Venus (5 × 583.9 days) = 8 years minus just two days. So 8 years after a transit, Venus returns to almost the same spot — but only almost: those missing two days shift the track by about 20 arcminutes. In 2004 Venus crossed the southern half, in 2012 the northern half — and on the third try, in June 2020, it missed the disc by 0.5°. Now we wait 105 years until conjunction lands on the node line again — at the other node this time (December 2117). Hence the strange rhythm: 8, 121½, 8, 105½ years.',
+  pairCard:'<b>Why pairs?</b> 5 synodic periods of Venus (5 × 583.9 days) = 8 years minus just two days. So 8 years after a transit, Venus returns to almost the same spot — but only almost: those missing two days shift the track by about 20 arcminutes. In 2004 Venus crossed the southern half, in 2012 the northern half — and on the third try, in June 2020, it passed 0.5° from the Sun’s centre — about 13 arcminutes outside the disc’s edge. Now we wait 105 years until conjunction lands on the node line again — at the other node this time (December 2117). Hence the strange rhythm: 8, 121½, 8, 105½ years.',
   s3Title:'③ Timeline — 660 years of transits',
   s3Intro:'Every marker is a real date from the NASA catalog. Click any transit to watch it in section ①.',
   s3Hook:'<b>Only 12 Venus transits in 660 years</b> — versus 89 for Mercury. Everyone alive today who saw 2004 or 2012 saw the last ones before 2117. The next Mercury transit, though, is just around the corner: November 2032.',
@@ -513,6 +513,7 @@ function findICs(p,y0,y1){
 const ICS={ venus:findICs('venus',1985,2135), mercury:findICs('mercury',2000,2100) };
 
 /* ============================ SECTION ① STATE ============================ */
+let MISS_GEO=null, TIME_GEO=null;   // set by drawMiss / drawTime, read by the tap handlers
 const ALL_TR=[...TRV.map(r=>({r,pl:'venus'})), ...TRM.map(r=>({r,pl:'mercury'}))]
   .sort((A,B)=>A.r[0]<B.r[0]?-1:1);
 let trIdx=ALL_TR.findIndex(o=>o.r[0]==='2012-06-06');
@@ -865,8 +866,9 @@ function drawMiss(){
   // margins from the font, not from k: mB=34*k reserved 10px for a 15px tick label
   const mL=Math.max(44*k,fsn*2.4), mR=Math.max(14*k,8), mT=Math.max(16*k,fsn*1.2), mB=Math.max(34*k,fsn+12);
   const X=yr=>mL+(yr-y0)/(y1-y0)*(W-mL-mR);
-  const bMax=mPlanet==='venus'?9.4:4.9;
+  const bMax=mPlanet==='venus'?9.4:5.4;
   const Y=b=>mT+(1-(b+bMax)/(2*bMax))*(H-mT-mB);
+  MISS_GEO={X,Y};   // the tap handler maps with the same margins
   // Sun band
   const lim=ics[0].lim;
   ctx.fillStyle=isDark()?'rgba(240,168,60,.22)':'rgba(179,84,30,.18)';
@@ -874,7 +876,7 @@ function drawMiss(){
   ctx.strokeStyle=P.grid; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(mL,Y(0)); ctx.lineTo(W-mR,Y(0)); ctx.stroke();
   // max-miss guides
-  const mm=mPlanet==='venus'?8.8:4.5;
+  const mm=mPlanet==='venus'?8.8:5;   // Mercury: the model's ICs reach 4.99° (38 of 315 beyond 4.5)
   ctx.setLineDash([4,4]); ctx.strokeStyle=P.dim;
   ctx.beginPath(); ctx.moveTo(mL,Y(mm)); ctx.lineTo(W-mR,Y(mm));
   ctx.moveTo(mL,Y(-mm)); ctx.lineTo(W-mR,Y(-mm)); ctx.stroke(); ctx.setLineDash([]);
@@ -969,6 +971,7 @@ function drawTime(){
   const vy=Math.max(H*0.30, vLaneY+fsn*1.5);
   const mLaneY=Math.max(H*0.52, vy+fsn*1.9);
   const my=Math.max(H*0.68, mLaneY+fsn*1.3);
+  TIME_GEO={X,vy,my};   // the tap handler maps with the same geometry
   ctx.direction='ltr';
   { // reserve the NOW caption up front — it outranks the pair brackets
     const d0=new Date(), tx=d0.getFullYear()+' — '+t().lifeSpan;
@@ -1173,7 +1176,7 @@ function refreshICStatus(){
   const el=byId('icStatus');
   if(ic&&dd<12){
     el.innerHTML = ic.hit ? '<b>'+t().icHit(planetName(mPlanet))+'</b>'
-                          : t().icMiss(planetName(mPlanet), ic.beta);
+                          : t().icMiss(planetName(mPlanet), ic.beta, mPlanet);
     el.style.borderColor = ic.hit ? pal().gold : '';
   } else { el.textContent=t().icWait; el.style.borderColor=''; }
 }
@@ -1244,26 +1247,28 @@ function cvPos(cv,src){
 })();
 // ② click miss chart to jump
 byId('cvMiss').addEventListener('pointerdown',e=>{
-  const cv=byId('cvMiss'), p=cvPos(cv,e), W=+cv.dataset.lw, k=W/940;
-  const ics=ICS[mPlanet], y0=ics[0].yr-2, y1=ics[ics.length-1].yr+2;
-  const mL=44*k, mR=14*k;
-  const yr=y0+(p.x-mL)/(W-mL-mR)*(y1-y0);
+  const cv=byId('cvMiss'), p=cvPos(cv,e);
+  if(!MISS_GEO) return;
+  // nearest dot in 2D, in the geometry drawMiss used (its margins are font-derived)
+  const {X,Y}=MISS_GEO, ics=ICS[mPlanet];
   let best=null,bd=1e9;
-  for(const ic of ics){ const d=Math.abs(ic.yr-yr); if(d<bd){bd=d;best=ic;} }
+  for(const ic of ics){ const d=Math.hypot(X(ic.yr)-p.x, Y(ic.beta)-p.y); if(d<bd){bd=d;best=ic;} }
   if(best){ dJ2000=best.Tc*36525-10; s2play=true; syncPlayBtns(); mark('orr','miss'); }
 });
 // ③ timeline click
 byId('cvTime').addEventListener('pointerdown',e=>{
-  const cv=byId('cvTime'), p=cvPos(cv,e), W=+cv.dataset.lw, H=+cv.dataset.lh, k=W/960;
-  const y0=1600,y1=2265, mL=16*k, mR=16*k;
-  const yr=y0+(p.x-mL)/(W-mL-mR)*(y1-y0);
+  const cv=byId('cvTime'), p=cvPos(cv,e);
+  if(!TIME_GEO) return;
+  // the markers' own positions, from the geometry drawTime used (measured margins,
+  // font-derived lanes) — the old fixed 16*k / H*0.30 / H*0.68 drifted ~30 years on a phone
+  const {X,vy,my}=TIME_GEO;
   let best=-1,bd=1e9;
   ALL_TR.forEach((o,i)=>{
-    const oy=+o.r[0].slice(0,4), lane=o.pl==='venus'?H*0.30:H*0.68;
-    const d=Math.abs(oy-yr)+Math.abs(p.y-lane)/H*80;
+    const x=X(+o.r[0].slice(0,4)+(+o.r[0].slice(5,7)-1)/12), y=o.pl==='venus'?vy:my;
+    const d=Math.hypot(x-p.x, (y-p.y)*0.6);   // lanes are far apart: forgive vertical slop a little
     if(d<bd){bd=d;best=i;}
   });
-  if(best>=0&&bd<14){ selTransit(best); jump('sec1'); }
+  if(best>=0&&bd<28){ selTransit(best); jump('sec1'); }
 });
 // ④ drag observers
 (function(){
