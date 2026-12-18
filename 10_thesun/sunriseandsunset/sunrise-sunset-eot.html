@@ -105,7 +105,7 @@
     </div>
     <div class="top-btns">
       <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
-      <button id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     </div>
   </header>
 
@@ -279,7 +279,7 @@ const T_ = {
   he:{ dir:'rtl', lang:'he',
     title:'משוואת הזמן ומיקום הפריהליון',
     sub:'גררו את תאריך הפריהליון וראו: היום הארוך והקצר ביותר נשארים בנקודות ההיפוך, אך מועדי הזריחה והשקיעה המוקדמים/המאוחרים ביותר משתנים מאוד.',
-    months:['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'],
+    months:['ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'],
     monthsFull:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
     periLbl:'תאריך הפריהליון:', eccLbl:'אקסצנטריות המסלול:', latLbl:'קו רוחב:',
     optLbl:'תצוגה', ghostTxt:'הצג את היום (קו עמום)', decompTxt:'פירוק רכיבי משוואת הזמן',
@@ -296,12 +296,12 @@ const T_ = {
            laRise:'זריחה מאוחרת ביותר', erRise:'זריחה מוקדמת ביותר',
            eotRange:'טווח משוואת הזמן', longest:'היום הארוך ביותר', shortest:'היום הקצר ביותר' },
     exH:'מה קורה כאן?',
-    exP1:'<span class="k">היום הארוך והקצר ביותר</span> תלויים רק בנטיית השמש (הזווית בין השמש למשווה השמיימי), ולכן הם נופלים תמיד בנקודות ההיפוך — סביב 21 ביוני ו־21 בדצמבר — ללא קשר למיקום הפריהליון.',
-    exP2:'<span class="k">מועדי הזריחה והשקיעה</span> נקבעים גם על־ידי <b>משוואת הזמן</b>: זמן חצות־היום האמיתי נע קדימה ואחורה ביחס לשעון. רכיב האקסצנטריות של משוואת הזמן «נעול» לתאריך הפריהליון. היום הפריהליון (~4 בינואר) קרוב להיפוך החורף, ולכן השקיעה המוקדמת ביותר מקדימה את ההיפוך (תחילת דצמבר) והזריחה המאוחרת ביותר מאחרת אותו (תחילת ינואר).',
+    exP1:'<span class="k">היום הארוך והקצר ביותר</span> תלויים רק בנטיית השמש (הזווית בין השמש למשווה השמימי), ולכן הם נופלים תמיד בנקודות ההיפוך — סביב 21 ביוני ו־21 בדצמבר — ללא קשר למיקום הפריהליון.',
+    exP2:'<span class="k">מועדי הזריחה והשקיעה</span> נקבעים גם על־ידי <b>משוואת הזמן</b>: זמן חצות־היום האמיתי נע קדימה ואחורה ביחס לשעון. רכיב האקסצנטריות של משוואת הזמן «נעול» לתאריך הפריהליון. כיום חל הפריהליון (~4 בינואר) קרוב להיפוך החורף, ולכן השקיעה המוקדמת ביותר מקדימה את ההיפוך (תחילת דצמבר) והזריחה המאוחרת ביותר מאחרת אותו (תחילת ינואר).',
     exP3:'<span class="k">הזיזו את הפריהליון</span> לתאריך אחר והרכיב הזה משנה מופע: מועדי הזריחה/השקיעה הקיצוניים קופצים לתאריכים שונים מאוד וטווח משוואת הזמן משתנה — אך נקודות ההיפוך לא זזות. הגדלת האקסצנטריות מעצימה את כל האפקט.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     sun:'זריחה', set:'שקיעה', peri:'פריהליון', polar:'(יום/לילה קוטבי)',
-    minLbl:'מינ׳', maxLbl:'מקס׳', rangeLbl:'טווח' },
+    eotAxis:'משוואת הזמן → (דק׳)', minU:'דק׳', north:'צפון', south:'דרום' },
   en:{ dir:'ltr', lang:'en',
     title:'The Equation of Time & Where Perihelion Falls',
     sub:'Drag the perihelion date and watch: the longest and shortest days stay at the solstices, but the earliest/latest sunrise and sunset dates change dramatically.',
@@ -327,7 +327,7 @@ const T_ = {
     exP3:'<span class="k">Move perihelion</span> to another date and that component changes phase: the extreme sunrise/sunset dates jump to very different days and the equation-of-time range changes — yet the solstices don’t budge. Raising the eccentricity amplifies the whole effect.',
     attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
     sun:'Sunrise', set:'Sunset', peri:'Perihelion', polar:'(polar day/night)',
-    minLbl:'min', maxLbl:'max', rangeLbl:'range' },
+    eotAxis:'EoT → (min)', minU:'min', north:'N', south:'S' },
 };
 let lang = 'he';
 
@@ -359,8 +359,8 @@ function applyLang(l){
   document.getElementById('exP3').innerHTML = t.exP3;
   document.getElementById('attrText').textContent = t.attr;
   document.getElementById('footLink').textContent = 'github.com/astroganti/lookTowardHeaven';
-  document.getElementById('themeBtn').textContent =
-    document.body.classList.contains('dark') ? t.themeLight : t.themeDark;
+  document.getElementById('themeBtn').textContent =   // names the CURRENT mode (house rule)
+    document.body.classList.contains('dark') ? t.themeDark : t.themeLight;
   buildPresets();
   refreshLabels();
   redraw();
@@ -369,7 +369,7 @@ function toggleLang(){ applyLang(lang==='he'?'en':'he'); }
 function toggleTheme(){
   document.body.classList.toggle('dark');
   document.getElementById('themeBtn').textContent =
-    document.body.classList.contains('dark') ? T_[lang].themeLight : T_[lang].themeDark;
+    document.body.classList.contains('dark') ? T_[lang].themeDark : T_[lang].themeLight;
   redraw();
 }
 
@@ -398,7 +398,7 @@ function buildPresets(){
 function refreshLabels(){
   document.getElementById('periVal').textContent = fmtDate(periDay);
   document.getElementById('eccVal').textContent  = ecc.toFixed(4).replace(/0+$/,'').replace(/\.$/,'.0');
-  document.getElementById('latVal').textContent  = Math.abs(latDeg) + '°' + (latDeg<0?' S':' N');
+  document.getElementById('latVal').textContent  = Math.abs(latDeg) + '° ' + (latDeg<0?T_[lang].south:T_[lang].north);
 }
 
 /* ===================== control handlers ===================== */
@@ -435,7 +435,7 @@ function xForDay(d, x0, w){ return x0 + ((d-1)/365)*w; }
 
 function drawMonthAxis(c, x0, y0, w, P, withLabels){
   c.strokeStyle = P.grid; c.lineWidth = 1;
-  c.fillStyle = P.note; c.font = '14px sans-serif'; c.textAlign='center';
+  c.fillStyle = P.note; c.font = '15px sans-serif'; c.textAlign='center';
   // on a phone the plot is ~150–250px wide; 12 labels at ~27px each turn to mush,
   // so thin them out until they fit
   const lw = c.measureText(T_[lang].months[8]).width;
@@ -513,7 +513,7 @@ function drawEoT(cv, cur, today){
   // grid: month verticals + zero & ticks
   drawMonthAxis(c, x0, ybot, w, P, true);
   drawSeasonLines(c, x0, w, ytop, ybot, P);
-  c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='14px sans-serif';
+  c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='15px sans-serif';
   let step = m>40?20:(m>20?10:5);
   while ((ybot-ytop) / (2*m/step) < 16) step *= 2;      // keep ≥16px between labels
   c.save(); c.textAlign='end'; c.direction='ltr';
@@ -521,7 +521,7 @@ function drawEoT(cv, cur, today){
     const y=yFor(v);
     c.strokeStyle = (v===0)?P.note:P.grid; c.lineWidth=(v===0)?1.3:1;
     c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke();
-    c.fillStyle=P.note; c.fillText(v+'′', x0-6, y+4);
+    c.fillStyle=P.note; c.fillText(String(v).replace('-','−'), x0-6, y+4);
   }
   c.restore();
   // ghost (today)
@@ -564,7 +564,7 @@ function drawSun(cv, cur, today){
   for (const p of cur.arr){ if(p.polar){ flush(); } else seg.push(p); } flush();
   // grid
   drawMonthAxis(c, x0, ybot, w, P, true);
-  c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='14px sans-serif'; c.textAlign='right';
+  c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='15px sans-serif'; c.textAlign='right';
   const hStep = Math.max(1, Math.ceil(18 / ((ybot-ytop)/(hi-lo))));   // ≥18px between labels
   for (let h=lo; h<=hi; h++){
     const y=yFor(h);
@@ -584,9 +584,9 @@ function drawSun(cv, cur, today){
   // always before 12:00 and sunset after it, so that band is the one place no curve or
   // extreme-date label can reach (the bottom-left corner sat on "Jan 8")
   const t=T_[lang];
-  c.textAlign='left'; c.font=(narrow?13:15)+'px sans-serif';
+  c.textAlign='left'; c.font='15px sans-serif';
   const lx = narrow ? x0+6 : x0+w+12;
-  const lgap0 = narrow ? 16 : 20;
+  const lgap0 = narrow ? 18 : 20;
   const ly = narrow ? yFor(12) - lgap0/2 + 4 : ytop+18;
   const lgap = lgap0;
   if (narrow){
@@ -600,7 +600,7 @@ function drawSun(cv, cur, today){
   const mark = (ex,col,txt) => {
     const x=xForDay(ex[1],x0,w), y=yFor(ex[0]);
     drawDot(c,x,y,col,5.5);
-    c.fillStyle=col; c.font='bold '+(narrow?13:14)+'px sans-serif';
+    c.fillStyle=col; c.font='bold 15px sans-serif';
     c.textAlign= (ex[1]<60)?'left':((ex[1]>305)?'right':'center');
     c.fillText(narrow ? fmtDate(ex[1]) : txt+' '+fmtDate(ex[1]), x, y + (txt===t.set?-9:18));
   };
@@ -674,8 +674,8 @@ function drawAnalemma(cv, cur){
   c.strokeStyle=P.grid; c.lineWidth=1;
   c.beginPath(); c.moveTo(xFor(0),ytop); c.lineTo(xFor(0),ybot); c.stroke();
   c.beginPath(); c.moveTo(x0,yFor(0)); c.lineTo(x0+w,yFor(0)); c.stroke();
-  c.fillStyle=P.note; c.font='13px sans-serif'; c.textAlign='center';
-  c.fillText('EoT → ('+T_[lang].minLbl+')', W/2, H-8);
+  c.fillStyle=P.note; c.font='15px sans-serif'; c.textAlign='center';
+  c.fillText(T_[lang].eotAxis, W/2, H-8);
   c.save(); c.translate(13,H/2); c.rotate(-Math.PI/2); c.fillText('δ (°)',0,0); c.restore();
   // curve
   c.strokeStyle=P.accent; c.lineWidth=2.2; c.beginPath();
@@ -708,13 +708,15 @@ function fillReadout(){
   const t=T_[lang], body=document.getElementById('readBody');
   const C=curData.ex, D=todayData.ex;
   const rng = ex => (ex.eMax[0]-ex.eMin[0]).toFixed(1);
+  // minutes of TIME: written out (דק׳ / min), not ′ (the arcminute sign); real minus sign
+  const eotRng = ex => '<bdi dir="ltr">'+ex.eMin[0].toFixed(1).replace('-','−')+' … +'+ex.eMax[0].toFixed(1)+'</bdi> '+t.minU+
+                       ' (<bdi>'+rng(ex)+'</bdi>)';
   const rows = [
     [t.rows.erSet, fmtDate(C.erSet[1])+' · '+fmtClock(C.erSet[0]), fmtDate(D.erSet[1])+' · '+fmtClock(D.erSet[0]), false],
     [t.rows.laSet, fmtDate(C.laSet[1])+' · '+fmtClock(C.laSet[0]), fmtDate(D.laSet[1])+' · '+fmtClock(D.laSet[0]), false],
     [t.rows.laRise, fmtDate(C.laRise[1])+' · '+fmtClock(C.laRise[0]), fmtDate(D.laRise[1])+' · '+fmtClock(D.laRise[0]), false],
     [t.rows.erRise, fmtDate(C.erRise[1])+' · '+fmtClock(C.erRise[0]), fmtDate(D.erRise[1])+' · '+fmtClock(D.erRise[0]), false],
-    [t.rows.eotRange, '<span dir="ltr">'+C.eMin[0].toFixed(1)+'′ … +'+C.eMax[0].toFixed(1)+'′ ('+rng(C)+'′)</span>',
-                      '<span dir="ltr">'+D.eMin[0].toFixed(1)+'′ … +'+D.eMax[0].toFixed(1)+'′ ('+rng(D)+'′)</span>', false],
+    [t.rows.eotRange, eotRng(C), eotRng(D), false],
     [t.rows.longest, fmtDate(C.dMax[1]), fmtDate(D.dMax[1]), true],
     [t.rows.shortest, fmtDate(C.dMin[1]), fmtDate(D.dMin[1]), true],
   ];
