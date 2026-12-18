@@ -206,7 +206,7 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
             <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()">
-            <span id="speedLbl">×5</span>
+            <span id="speedLbl" dir="ltr">×5</span>
         </div>
     </div>
 
@@ -672,9 +672,20 @@ function drawGeo() {
     // the epicycle rides all the way round the deferent, so its label has to be
     // held inside the canvas or it is half-cut at the left or right edge
     const eHalf = gctx.measureText(L.c_epicycle).width/2 + 4;
-    gctx.fillText(L.c_epicycle,
-        Math.min(Math.max(epicX + Math.cos(eAngleLabel)*eLblR, eHalf), W - eHalf),
-        Math.min(Math.max(epicY + Math.sin(eAngleLabel)*eLblR + 4*k, 15), H - 6));
+    const eLbl = a => [Math.min(Math.max(epicX + Math.cos(a)*(eLblR + Math.abs(Math.cos(a))*(eHalf-4)), eHalf), W - eHalf),
+                       Math.min(Math.max(epicY + Math.sin(a)*eLblR + 4*k, 15), H - 6)];
+    // the phase pill sits bottom-centre (same box as phasePill): when the epicycle
+    // swings past it, put the label on the inner side of the epicycle instead
+    gctx.save();
+    const pf = Math.max(16, Math.round(W*0.048)); gctx.font = `bold ${pf}px 'Segoe UI', sans-serif`;
+    const pw = gctx.measureText(isRetro ? L.c_retro_pill : L.c_pro_pill).width + 32, ph = pf + 16;
+    gctx.restore();
+    const px0 = W/2 - pw/2 - 4, px1 = W/2 + pw/2 + 4, py0 = H - ph - 16 - 4;
+    // try outward first, then the epicycle's two sides; never the inner side (Earth's label is there)
+    const onPill = ([x, y]) => x + eHalf > px0 && x - eHalf < px1 && y + 4 > py0;
+    const tries = [eAngleLabel, eAngleLabel + Math.PI/2, eAngleLabel - Math.PI/2].map(eLbl);
+    const [elx, ely] = tries.find(q => !onPill(q)) || tries[0];
+    gctx.fillText(L.c_epicycle, elx, ely);
 
     const eg = gctx.createRadialGradient(cx,cy,3*k,cx,cy,16*k);
     eg.addColorStop(0, dk?'rgba(80,200,255,0.3)':'rgba(40,130,200,0.25)'); eg.addColorStop(1,'rgba(0,0,0,0)');
