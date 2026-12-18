@@ -12,6 +12,11 @@ All simulations are bilingual (Hebrew primary, English toggle), framework-free H
 
 The book website (shamayma.co.il) builds its list of chapters and simulations from [`site/book.json`](site/book.json); `python3 site/check_book.py` checks it against the book.
 
+### Ch 01 — Behold the Heavens
+| File | Description |
+|------|-------------|
+| [behold-the-heavens.html](01_beholdtheheavens/behold-the-heavens.html) | The book's opening journey — one continuous zoom outward from a stargazer on Earth through the atmosphere, Moon, Sun, solar system, stars and deep sky, in chapter order; built to be played, recorded (9:16 reel mode, WebM) and narrated |
+
 ### Ch 02 — From the Sources
 | File | Description |
 |------|-------------|
@@ -52,6 +57,8 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [sky-rotation.html](07_thecelestialsphere/motionofthecelestialsphere/sky-rotation.html) | Diurnal motion — all-sky fisheye + flat-horizon panorama, latitude slider, circumpolar trails, side-view celestial sphere |
 | [constellationsquiz/index.html](07_thecelestialsphere/constellations/constellationsquiz/index.html) | Identify constellation shapes on a star map — multiple difficulty levels |
 | [planisphere/index.html](07_thecelestialsphere/planisphere/index.html) | Curated links page of planisphere resources |
+| [seasonal-asterisms.html](07_thecelestialsphere/constellations/seasonal-asterisms/seasonal-asterisms.html) | The Summer Triangle and the Winter Hexagon — one all-sky locator from Israel with a season toggle (serves both subchapters) |
+| [ecliptic-constellations.html](07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations.html) | Constellations on the ecliptic — the Sun through the 13 real IAU constellations vs the 12 equal 30° signs |
 
 ### Ch 08 — From the Lower Atmosphere to the Moon
 | File | Description |
@@ -64,6 +71,8 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [meteors/meteor-brightness.html](08_fromtheloweratmospheretothemoon/meteors/meteor-brightness.html) | What makes a meteor bright — speed & size sliders, material→colour, live magnitude over an animated sky |
 | [satelliteviewing/satellite-viewing.html](08_fromtheloweratmospheretothemoon/satelliteviewing/satellite-viewing.html) | Why satellites are visible only around twilight — Earth's shadow cylinder vs the orbit, a real ISS pass that switches off in mid-sky, motion signatures for telling ISS/Starlink/planes/meteors apart, and how orbital altitude sets the speed across the sky |
 | [satelliteviewing/real-pass-simulator.html](08_fromtheloweratmospheretothemoon/satelliteviewing/real-pass-simulator.html) | Twenty real ISS and Tiangong passes over Tel Aviv from Heavens-Above — pick a row, watch it replayed over a horizon panorama or a head-tracking follow view, and record it to WebM with the date and clock burned in |
+| [meteors/index.html](08_fromtheloweratmospheretothemoon/meteors/index.html) | Meteors — the subchapter's landing page, linking its simulations |
+| [meteors/perseid-night.html](08_fromtheloweratmospheretothemoon/meteors/perseid-night.html) | The Night of the Perseids — a whole observing night (12→13 Aug 2026) as a staged, recordable presentation over the real sky |
 
 ### Ch 09 — The Moon
 | File | Description |
@@ -77,6 +86,7 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [librations.html](09_themoon/librations/librations.html) | Animates lunar libration on a real LRO photo, with geometry panels explaining each cause |
 | [moon-monthly-motion.html](09_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html) | Zodiac wheel + side view of the Moon racing the full ecliptic in 27 days |
 | [moon-path-around-sun.html](09_themoon/motionofthemoonduringthemonth/moon-path-around-sun.html) | The Moon's true year-long path around the Sun — a gentle 13-scallop wave (always concave to the Sun), never loops; exaggeration slider shows loops only appear if the Moon were ~29× faster; toggle Earth's own smooth orbit to compare wave vs circle |
+| [moon-month-horizon.html](09_themoon/motionofthemoonduringthemonth/moon-month-horizon.html) | The Moon from night to night — a full lunar month on the observer's horizon, one snapshot a day |
 
 ### Ch 10 — The Sun
 | File | Description |
@@ -91,6 +101,8 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [saros.html](10_thesun/eclipses/saros/saros.html) | The Saros cycle and how it predicts eclipses |
 | [saros_lunar.html](10_thesun/eclipses/saros/saros_lunar.html) | Journey through Saros 122 — a lunar-eclipse series |
 | [saros_solar.html](10_thesun/eclipses/saros/saros_solar.html) | Journey through Saros 145 — a solar-eclipse series |
+| [sundials.html](10_thesun/sundials/sundials.html) | Sundials — four common types driven by one live Sun, the gnomon's shadow sweeping across the hour lines |
+| [tides.html](10_thesun/tides/tides.html) | Tides — the Moon, the Sun and real rivers (the Thames): two bulges, spring and neap tides |
 
 ### Ch 11 — Solar System
 | File | Description |
@@ -101,6 +113,7 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [retrograde-motion.html](11_solarsystem/retrogrademotion/retrograde-motion.html) | Why superior planets appear to reverse direction as Earth overtakes them |
 | [venus-mercury-phases.html](11_solarsystem/venusandmercury/venus-mercury-phases.html) | Phases and maximum elongation of the inferior planets, with an elongation bar |
 | [planet-transits.html](11_solarsystem/venusandmercury/planet-transits.html) | Mercury & Venus transits — real NASA contact times, why they are rare, a 660-year timeline, and how Halley's method measured the AU |
+| [retrograde-inner-planet.html](11_solarsystem/retrogrademotion/retrograde-inner-planet.html) | Retrograde motion of an inner planet (Mercury / Venus) — backward against the stars, not against the Sun |
 
 ### Ch 12 — Far Beyond the Sun
 | File | Description |
@@ -114,6 +127,7 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [double-stars.html](13_stars/doublestars/double-stars.html) | Double-star systems and how they orbit |
 | [star-colors-trails.html](13_stars/starcolorsandstartrails/star-colors-trails.html) | Star colours (blackbody temperature) and star trails |
 | [variable-stars.html](13_stars/variablestars/variable-stars.html) | Variable-star light curves |
+| [stellar-occultation-series.html](13_stars/stellaroccultations/stellar-occultation-series.html) | Bright-star occultations by the Moon come in multi-year series — the regression of the lunar nodes sweeps the Moon's path across the few bright stars in reach |
 
 ### Ch 14 — Deep Sky Objects
 | File | Description |
@@ -122,6 +136,8 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [shapley-globulars.html](14_deepskyobjects/globularclusters/shapley-globulars.html) | Shapley's globular clusters — sky map, bird's-eye reveal, and edge-on view showing the Sun is off-centre in the Galaxy |
 | [milky-way.html](14_deepskyobjects/milkyway/milky-way.html) | The Milky Way as an all-sky band, with latitude, sky-rotation, and Bortle light-pollution controls |
 | [zodiacal-light.html](14_deepskyobjects/zodiacallight/zodiacal-light.html) | The zodiacal-light cone along the ecliptic vs the brighter Milky Way band — season, time, and Bortle controls |
+| [star-formation-nebula-to-cluster.html](14_deepskyobjects/nebulae/star-formation-nebula-to-cluster.html) | From nebula to star cluster — a time-lapse of a molecular cloud collapsing into an open cluster |
+| [surface-brightness.html](14_deepskyobjects/galaxies/surface-brightness.html) | Surface brightness — why Andromeda (magnitude 3.4) is hard to see: its light is spread over six full Moons |
 
 ### Extra Material (not a book chapter)
 *Not part of the book — simulations on subjects outside the book's chapters.*
