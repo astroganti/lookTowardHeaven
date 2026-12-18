@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Size of the Moon - Orbital Simulation</title>
+    <title>גודל הירח</title>
     <style>
         * {
             margin: 0;
@@ -151,10 +151,6 @@
             font-size: 1.12rem;
         }
 
-        html[lang="he"] .data-item {
-            flex-direction: row-reverse;
-        }
-
         .data-item:last-child {
             margin-bottom: 0;
         }
@@ -194,10 +190,6 @@
             margin-bottom: 1rem;
         }
 
-        html[lang="he"] .control-group {
-            flex-direction: row-reverse;
-        }
-
         .control-group:last-child {
             margin-bottom: 0;
         }
@@ -228,10 +220,6 @@
             gap: 0.8rem;
             flex: 1;
             min-width: 200px;
-        }
-
-        html[lang="he"] .slider-group {
-            flex-direction: row-reverse;
         }
 
         input[type="range"] {
@@ -342,8 +330,8 @@
         <div class="header">
             <h1 id="title">גודל הירח</h1>
             <div class="header-controls">
-                <button class="lang-toggle" data-c="sys" onclick="toggleLanguage()">English</button>
-                <button class="theme-toggle" data-c="sys" onclick="toggleTheme()">☀ Light Mode</button>
+                <button class="lang-toggle" data-c="sys" onclick="toggleLanguage()">🌐 English</button>
+                <button class="theme-toggle" id="themeBtn" data-c="sys" onclick="toggleTheme()">🌙 תצוגת מסך</button>
             </div>
         </div>
 
@@ -369,7 +357,7 @@
                 <div class="data-display">
                     <div class="data-item" data-c="readout">
                         <span class="label" id="label-angular">Angular Size:</span>
-                        <span class="value" id="angularSize">31.8′</span>
+                        <span class="value" id="angularSize">31.1′</span>
                     </div>
                     <div class="data-item" data-c="readout">
                         <span class="label" id="label-ratio">Size Ratio:</span>
@@ -405,7 +393,7 @@
             <h3 id="info-title">About This Simulation</h3>
             <p id="info-p1"><strong>The Elliptical Orbit:</strong> The Moon orbits Earth in a true elliptical path with an eccentricity of about 0.0549. The orbit panel shows it with colored axes: the <span style="color: #d32f2f;">red horizontal line</span> shows the semi-major axis (384,400 km), and the <span style="color: #00897b;">teal vertical line</span> shows the semi-minor axis (383,800 km). Although these values are different, the eccentricity is so small that the orbit appears nearly circular to the eye—the semi-minor axis is 99.85% of the semi-major axis.</p>
             <p id="info-p2"><strong>Distance Variation:</strong> The Moon's distance from Earth varies between about 356,500 km at perigee (closest point) and 406,700 km at apogee (farthest point)—a difference of about 50,200 km or 14%.</p>
-            <p id="info-p3"><strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 34.1 arcminutes at perigee, with an average of about 31.8 arcminutes. The Moon panel shows it using actual lunar imagery, scaled to show its apparent size at each orbital position.</p>
+            <p id="info-p3"><strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 33.5 arcminutes at perigee, with an average of about 31.1 arcminutes. The Moon panel shows it using actual lunar imagery, scaled to show its apparent size at each orbital position.</p>
             <div class="warning-box">
                 <p id="warning-text"><strong>⚠ Important Note:</strong> These size changes are extremely difficult to detect with the naked eye! The apparent size variation of 14% is subtle and easily masked by atmospheric conditions, psychological factors, and the Moon's brightness. This simulation exaggerates the size differences for educational purposes. In reality, careful measurements are needed to appreciate the full range of the Moon's apparent diameter.</p>
             </div>
@@ -438,10 +426,18 @@
                 infoTitle: "About This Simulation",
                 infoP1: "<strong>The Elliptical Orbit:</strong> The Moon orbits Earth in a true elliptical path with an eccentricity of about 0.0549. The orbit panel shows it with colored axes: the <span style='color: #d32f2f;'>red horizontal line</span> shows the semi-major axis (384,400 km), and the <span style='color: #00897b;'>teal vertical line</span> shows the semi-minor axis (383,800 km). Although these values are different, the eccentricity is so small that the real orbit appears nearly circular to the eye—the semi-minor axis is 99.85% of the semi-major axis. <strong>For educational visibility, the orbit shape in this visualization is exaggerated, but all distance and size calculations use the real orbital parameters.</strong>",
                 infoP2: "<strong>Distance Variation:</strong> The Moon's distance from Earth varies between about 356,500 km at perigee (closest point) and 406,700 km at apogee (farthest point)—a difference of about 50,200 km or 14%.",
-                infoP3: "<strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 34.1 arcminutes at perigee, with an average of about 31.8 arcminutes. The Moon panel shows it using actual lunar imagery, scaled to show its apparent size at each orbital position.",
+                infoP3: "<strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 33.5 arcminutes at perigee, with an average of about 31.1 arcminutes. The Moon panel shows it using actual lunar imagery, scaled to show its apparent size at each orbital position.",
                 warningText: "<strong>⚠ Important Note:</strong> These size changes are extremely difficult to detect with the naked eye! The apparent size variation of 14% is subtle and easily masked by atmospheric conditions, psychological factors, and the Moon's brightness. This simulation exaggerates the size differences for educational purposes. In reality, careful measurements are needed to appreciate the full range of the Moon's apparent diameter.",
                 credit: "Moon image credit: NASA/GSFC/Arizona State University",
-                linkText: "Look Toward Heaven — Observational Astronomy Guide"
+                linkText: "Look Toward Heaven — Observational Astronomy Guide",
+                docTitle: "The Apparent Size of the Moon",
+                themeDark: "🌙 Dark mode",
+                themeLight: "☀️ Light mode",
+                langBtn: "🌐 עברית",
+                km: " km",
+                majorLbl: "Semi-major axis (real): ",
+                minorLbl: "Semi-minor axis (real):",
+                vizNote: "(orbit shape exaggerated for visibility)"
             },
             he: {
                 title: "גודל הירח",
@@ -451,19 +447,27 @@
                 labelPosition: "מיקום במסלול:",
                 labelAngular: "גודל זוויתי:",
                 labelRatio: "יחס גודל:",
-                controlsTitle: "בקרת האנימציה",
+                controlsTitle: "שליטה בהדמיה",
                 playBtn: "▶ הפעלה",
                 pauseBtn: "⏸ השהיה",
                 resetBtn: "↻ איפוס",
                 sliderLabel: "מיקום במסלול:",
                 speedLabel: "2× מהירות",
                 infoTitle: "על סימולציה זו",
-                infoP1: "<strong>המסלול האליפטי:</strong> הירח מסתובב סביב כדור הארץ במסלול אליפטי אמיתי עם אקסצנטריות של כ-0.0549. לוח המסלול מציג אותו עם צירים צבועים: הקו האדום האופקי מציג את הציר הגדול (384,400 ק״מ), והקו התכלת האנכי מציג את הציר הקטן (383,800 ק״מ). אף שערכים אלה שונים, האקסצנטריות כל כך קטנה שהמסלול האמיתי נראה כמעט מעגלי לעין – הציר הקטן הוא 99.85% מהציר הגדול. <strong>לאור ראייה חינוכית, צורת המסלול בסימולציה זו מוגדלת, אך כל חישובי המרחק והגודל משתמשים בפרמטרים המסלול האמיתיים.</strong>",
+                infoP1: "<strong>המסלול האליפטי:</strong> הירח נע סביב כדור הארץ במסלול אליפטי, באקסצנטריות של כ-0.0549. לוח המסלול מציג אותו עם צירים צבועים: הקו האדום האופקי מציג את חצי הציר הגדול (384,400 ק״מ), והקו התכול האנכי מציג את חצי הציר הקטן (383,800 ק״מ). אף שהערכים שונים, האקסצנטריות קטנה כל כך שהמסלול האמיתי נראה לעין כמעט מעגלי – חצי הציר הקטן הוא 99.85% מחצי הציר הגדול. <strong>לשם ההמחשה, צורת המסלול בסימולציה זו מוגזמת, אך כל חישובי המרחק והגודל נעשים לפי נתוני המסלול האמיתיים.</strong>",
                 infoP2: "<strong>שינוי המרחק:</strong> מרחק הירח מכדור הארץ משתנה בין כ-356,500 ק״מ בפריגיאה (הנקודה הקרובה) לכ-406,700 ק״מ באפוגיאה (הנקודה הרחוקה) – הפרש של כ-50,200 ק״מ או 14%.",
-                infoP3: "<strong>שינוי הגודל הנראה:</strong> בגלל שינוי המרחק, גודל הירח כפי שנראה מכדור הארץ משתנה בצורה ניכרת. בפריגיאה, הירח נראה כ-14% גדול יותר מאשר באפוגיאה. הגודל הזוויתי נע בין כ-29.4 דקות קשת באפוגיאה ל-34.1 דקות קשת בפריגיאה, עם ממוצע של כ-31.8 דקות קשת. לוח הירח מציג אותו תוך שימוש בתמונות ירח אמיתיות, בעלות קנה מידה המשקף את גודלו הנראה בכל מיקום במסלול.",
-                warningText: "<strong>⚠ הערה חשובה:</strong> שינויים בגודל הירח אלה קשים מאד לגילוי בעין בחשיפה חד פעמית! וריאציית הגודל של 14% עדינה וקלה להסתרה על ידי תנאים אטמוספריים, גורמים פסיכולוגיים ובהירות הירח. סימולציה זו מגבירה את הפרשי הגודל למטרות חינוכיות. במציאות, נדרשות מדידות זהירות כדי להעריך את טווח הקוטר הנראה של הירח.",
+                infoP3: "<strong>שינוי הגודל הנראה:</strong> בגלל השינוי במרחק, גם גודלו של הירח כפי שהוא נראה מכדור הארץ משתנה באופן ניכר. בפריגיאה הירח נראה גדול בכ-14% מאשר באפוגיאה. הגודל הזוויתי נע בין כ-29.4 דקות קשת באפוגיאה לכ-33.5 דקות קשת בפריגיאה, ובממוצע כ-31.1 דקות קשת. לוח הירח מציג תמונה אמיתית של הירח, בקנה מידה שמשקף את גודלו הנראה בכל נקודה במסלול.",
+                warningText: "<strong>⚠ הערה חשובה:</strong> קשה מאוד להבחין בשינויים האלה בגודל הירח בעין בלתי מזוינת! השינוי של 14% בגודל עדין, ותנאי האטמוספרה, גורמים פסיכולוגיים ובהירות הירח מסתירים אותו בקלות. הסימולציה מגזימה בהפרשי הגודל לשם ההמחשה. במציאות, נדרשות מדידות קפדניות כדי לראות את הטווח המלא של הקוטר הנראה של הירח.",
                 credit: "קרדיט תמונת הירח: NASA/GSFC/Arizona State University",
-                linkText: "הבט נא השמיימה — מדריך לאסטרונומיה תצפיתית"
+                linkText: "הבט נא השמיימה — מדריך לאסטרונומיה תצפיתית",
+                docTitle: "גודל הירח",
+                themeDark: "🌙 תצוגת מסך",
+                themeLight: "☀️ תצוגת הדפסה",
+                langBtn: "🌐 English",
+                km: " ק״מ",
+                majorLbl: "חצי הציר הגדול (אמיתי): ",
+                minorLbl: "חצי הציר הקטן (אמיתי):",
+                vizNote: "(צורת המסלול מוגזמת לשם ההמחשה)"
             }
         };
 
@@ -498,7 +502,15 @@
             document.getElementById('warning-text').innerHTML = t.warningText;
             document.getElementById('credit').textContent = t.credit;
             document.getElementById('link-text').textContent = t.linkText;
-            document.querySelector('.lang-toggle').textContent = currentLanguage === 'en' ? 'עברית' : 'English';
+            document.querySelector('.lang-toggle').textContent = t.langBtn;
+            document.title = t.docTitle;
+            updateThemeBtn();
+        }
+        // house rule: the theme button names the CURRENT mode
+        function updateThemeBtn() {
+            const t = translations[currentLanguage];
+            document.querySelector('.theme-toggle').textContent =
+                document.body.classList.contains('dark-mode') ? t.themeDark : t.themeLight;
         }
 
         // Constants
@@ -514,7 +526,7 @@
         // (a·(1±e) with the mean e would read 363,296 / 405,504 and contradict it).
         const PERIGEE_LABEL_KM = 356500;
         const APOGEE_LABEL_KM = 406700;
-        const AVG_ANGULAR_SIZE = 31.8; // arcminutes
+        const AVG_ANGULAR_SIZE = getAngularSize(SEMI_MAJOR_AXIS); // 31.08′ at the mean distance
 
         // Visualization eccentricity (exaggerated for visibility, real orbit is nearly circular)
         const VIZ_ECCENTRICITY = 0.35;
@@ -581,12 +593,15 @@
             draw();
         }
 
+        // angle = eccentric anomaly E, 0° at perigee (the right-hand vertex). Earth sits
+        // at the right-hand focus (+a·e), so the distance is a·(1 − e·cos E):
+        // 363,296 km at 0° (perigee) and 405,504 km at 180° (apogee).
         function getEllipticalPosition(angle) {
             const rad = angle * Math.PI / 180;
             const x = SEMI_MAJOR_AXIS * Math.cos(rad);
             const y = SEMI_MINOR_AXIS * Math.sin(rad);
             const focalDistance = SEMI_MAJOR_AXIS * ECCENTRICITY;
-            const distanceFromEarth = Math.sqrt(Math.pow(x + focalDistance, 2) + y * y);
+            const distanceFromEarth = Math.sqrt(Math.pow(x - focalDistance, 2) + y * y);
 
             return {
                 x: x,
@@ -660,22 +675,23 @@
             // ran off the canvas, since the axis reaches almost to the edge
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            const majorLabel = currentLanguage === 'he' ? 'ציר גדול (אמיתי): ' : 'Semi-major axis (real): ';
-            const majorTxt = majorLabel + SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km');
+            const T_ = translations[currentLanguage];
+            const majorTxt = T_.majorLbl + SEMI_MAJOR_AXIS.toLocaleString('en-US') + T_.km;
             // Top corner, not at the axis end: the major axis reaches almost to the
             // canvas edge, so a label anchored there either ran off it or landed on
             // the apogee caption. The red ink ties it to the red line.
-            ctx.fillText(majorTxt, clampX(majorTxt)(currentLanguage === 'he' ? 8 : LW - 8), 8);
+            ctx.fillText(majorTxt, clampX(majorTxt)(centerX), 6);
 
-            // Alongside the vertical axis, not above the ellipse: up there it landed
-            // on the two "average distance" lines drawn at the top marker.
+            // Alongside the vertical axis, on the side away from Earth (which sits at
+            // the right-hand focus), in two lines so it stays inside the canvas.
             ctx.fillStyle = isDark ? '#4ecdc4' : '#00897b';
-            ctx.textAlign = currentLanguage === 'he' ? 'right' : 'left';
+            ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            const minorLabel = currentLanguage === 'he' ? 'ציר קטן (אמיתי): ' : 'Semi-minor (real): ';
-            ctx.fillText(minorLabel + SEMI_MINOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'),
-                         currentLanguage === 'he' ? centerX - 12 : centerX + 12,
-                         centerY - VIZ_SEMI_MINOR_AXIS * scale / 2);
+            const minorY = centerY - VIZ_SEMI_MINOR_AXIS * scale / 2;
+            const minorL2 = SEMI_MINOR_AXIS.toLocaleString('en-US', {maximumFractionDigits: 0}) + T_.km;
+            const minorX = Math.max(centerX - 10, Math.max(ctx.measureText(T_.minorLbl).width, ctx.measureText(minorL2).width) + 4);
+            ctx.fillText(T_.minorLbl, minorX, minorY - 10);
+            ctx.fillText(minorL2, minorX, minorY + 10);
             }
 
             // Center point
@@ -716,17 +732,17 @@
             ctx.stroke();
 
             // Add note about visualization
-            ctx.font = 'italic 11px sans-serif';
-            ctx.fillStyle = isDark ? '#999' : '#777';
+            ctx.font = 'italic 15px sans-serif';
+            ctx.fillStyle = isDark ? '#999' : '#6b6b6b';
             ctx.textAlign = 'center';
-            ctx.textBaseline = 'top';
-            const vizNote = currentLanguage === 'he' ? '(צורת המסלול מוגדלת לצפייה)' : '(orbit shape exaggerated for visibility)';
-            ctx.fillText(vizNote, centerX, (+canvas.dataset.lh) - 12);
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(translations[currentLanguage].vizNote, centerX, (+canvas.dataset.lh) - 3);
 
-            // Earth
+            // Earth — at the focus of the drawn (exaggerated) ellipse, on the perigee side
+            const earthX = centerX + SEMI_MAJOR_AXIS * VIZ_ECCENTRICITY * scale;
             ctx.fillStyle = '#0066cc';
             ctx.beginPath();
-            ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+            ctx.arc(earthX, centerY, 8, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = isDark ? '#88ccff' : '#0044aa';
             ctx.lineWidth = 2;
@@ -737,10 +753,10 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
             const earthLabel = currentLanguage === 'he' ? 'כדור הארץ' : 'Earth';
-            ctx.fillText(earthLabel, centerX, centerY - 18);
+            ctx.fillText(earthLabel, earthX, centerY - 18);
 
-            // Perigee
-            const perigeeX = centerX + PERIGEE * scale;
+            // Perigee / apogee = the vertices of the drawn ellipse
+            const perigeeX = centerX + SEMI_MAJOR_AXIS * scale;
             const perigeeY = centerY;
             ctx.fillStyle = isDark ? '#88ff88' : '#00aa00';
             ctx.beginPath();
@@ -758,10 +774,10 @@
             ctx.fillText(perigeeLabel, clampX(perigeeLabel)(perigeeX), perigeeY + 12);
             ctx.font = lblFont(12);
             const perigeeXTxt = PERIGEE_LABEL_KM.toLocaleString('en-US') + (currentLanguage === 'he' ? ' ק״מ' : ' km');
-            ctx.fillText(perigeeXTxt, clampX(perigeeXTxt)(perigeeX), perigeeY + 26);
+            ctx.fillText(perigeeXTxt, clampX(perigeeXTxt)(perigeeX), perigeeY + 30);
 
             // Apogee
-            const apogeeX = centerX - APOGEE * scale;
+            const apogeeX = centerX - SEMI_MAJOR_AXIS * scale;
             const apogeeY = centerY;
             ctx.fillStyle = isDark ? '#ff8888' : '#cc0000';
             ctx.beginPath();
@@ -776,13 +792,14 @@
             ctx.textBaseline = 'top';
             ctx.font = lblFont(14);
             const apogeeLabel = currentLanguage === 'he' ? 'אפוגיאה' : 'Apogee';
-            const apoDy = compact ? -34 : 12;
+            const apoDy = compact ? -40 : 12;
             ctx.fillText(apogeeLabel, clampX(apogeeLabel)(apogeeX), apogeeY + apoDy);
             ctx.font = lblFont(12);
             const apogeeXTxt = APOGEE_LABEL_KM.toLocaleString('en-US') + (currentLanguage === 'he' ? ' ק״מ' : ' km');
-            ctx.fillText(apogeeXTxt, clampX(apogeeXTxt)(apogeeX), apogeeY + apoDy + 14);
+            ctx.fillText(apogeeXTxt, clampX(apogeeXTxt)(apogeeX), apogeeY + apoDy + 18);
 
-            // Average distance points (on visualization ellipse)
+            // Average distance points: the ends of the minor axis are exactly a = 384,400 km
+            // from the focus (Earth), on the drawn ellipse as on the real one
             const avgDistanceTop = centerY - VIZ_SEMI_MINOR_AXIS * scale;
             ctx.fillStyle = isDark ? '#ffdd88' : '#cc8800';
             ctx.beginPath();
@@ -801,7 +818,7 @@
                 ctx.font = lblFont(14);
                 ctx.fillText(avgLabel, centerX, avgDistanceTop - 12);
                 ctx.font = lblFont(12);
-                ctx.fillText(SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceTop - 26);
+                ctx.fillText(SEMI_MAJOR_AXIS.toLocaleString('en-US') + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceTop - 30);
             }
 
             const avgDistanceBottom = centerY + VIZ_SEMI_MINOR_AXIS * scale;
@@ -820,13 +837,13 @@
                 ctx.font = lblFont(14);
                 ctx.fillText(avgLabel, centerX, avgDistanceBottom + 12);
                 ctx.font = lblFont(12);
-                ctx.fillText(SEMI_MAJOR_AXIS.toFixed(0) + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceBottom + 26);
+                ctx.fillText(SEMI_MAJOR_AXIS.toLocaleString('en-US') + (currentLanguage === 'he' ? ' ק״מ' : ' km'), centerX, avgDistanceBottom + 30);
             }
 
-            // Current Moon position
-            const pos = getEllipticalPosition(animationState.position);
-            const moonX = centerX + pos.x * scale;
-            const moonY = centerY + pos.y * scale;
+            // Current Moon position — on the drawn ellipse, counterclockwise (canvas y is down)
+            const vpos = getVisualizationEllipticalPosition(animationState.position);
+            const moonX = centerX + vpos.x * scale;
+            const moonY = centerY - vpos.y * scale;
 
             ctx.fillStyle = '#ffcc00';
             ctx.beginPath();
@@ -841,7 +858,7 @@
             ctx.lineWidth = 1.5;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
-            ctx.moveTo(centerX, centerY);
+            ctx.moveTo(earthX, centerY);
             ctx.lineTo(moonX, moonY);
             ctx.stroke();
             ctx.setLineDash([]);
@@ -896,7 +913,7 @@
             const distanceStr = currentLanguage === 'he' ? ' ק״מ' : ' km';
             document.getElementById('angularSize').textContent = angularSize.toFixed(1) + '′';
             document.getElementById('sizeRatio').textContent = sizeRatio.toFixed(2) + '×';
-            document.getElementById('distance').textContent = pos.distance.toFixed(0) + distanceStr;
+            document.getElementById('distance').textContent = Math.round(pos.distance).toLocaleString('en-US') + distanceStr;
             document.getElementById('position').textContent = animationState.position.toFixed(0) + '°';
             document.getElementById('positionSlider').value = animationState.position;
             document.getElementById('sliderValue').textContent = animationState.position.toFixed(0) + '°';
@@ -907,16 +924,20 @@
             drawMoon();
         }
 
-        function animate() {
-            if (animationState.isPlaying) {
+        // 60°/s at ×1 (one orbit in 6 s), by elapsed time so 60 Hz and 120 Hz screens agree;
+        // nothing is redrawn while paused (the controls call draw() themselves)
+        let lastTS = null;
+        function animate(ts) {
+            if (animationState.isPlaying && lastTS !== null && ts !== undefined) {
+                const dt = Math.min((ts - lastTS) / 1000, 0.1);
                 const speedMultiplier = document.getElementById('speedCtrl').checked ? 2 : 1;
-                animationState.position += animationState.speed * speedMultiplier;
+                animationState.position += 60 * animationState.speed * speedMultiplier * dt;
                 if (animationState.position >= 360) {
                     animationState.position -= 360;
                 }
+                draw();
             }
-
-            draw();
+            lastTS = ts === undefined ? null : ts;
             requestAnimationFrame(animate);
         }
 
@@ -952,14 +973,12 @@
 
         function toggleTheme() {
             document.body.classList.toggle('dark-mode');
-            const btn = document.querySelector('.theme-toggle');
-            btn.textContent = document.body.classList.contains('dark-mode') ? '☀ Light Mode' : '🌙 Dark Mode';
+            updateThemeBtn();
             draw();
         }
 
         if (localStorage.getItem('theme') === 'dark') {
             document.body.classList.add('dark-mode');
-            document.querySelector('.theme-toggle').textContent = '☀ Light Mode';
         }
 
         document.body.addEventListener('click', function(e) {
