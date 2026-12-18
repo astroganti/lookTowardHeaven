@@ -185,7 +185,8 @@ function sunLam(doy){
 const MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
 const MSTART=[0]; for(let i=0;i<11;i++) MSTART.push(MSTART[i]+MDAYS[i]);
 function doyToDM(doy){ doy=((doy%365)+365)%365; let m=11; while(MSTART[m]>doy) m--; return {d:Math.floor(doy)-MSTART[m]+1, m}; }
-function todayDoy(){ const n=new Date(); return Math.min(364, Math.floor((n-new Date(n.getFullYear(),0,1))/864e5)); }
+// from month/day against the 365-day MSTART table: counting real days ran one day ahead from Mar 1 in leap years
+function todayDoy(){ const n=new Date(); return Math.min(364, MSTART[n.getMonth()]+n.getDate()-1); }
 
 /* ===================== constellation boundaries =====================
    Ecliptic longitudes (J2000) where the ecliptic enters each IAU constellation —
@@ -222,7 +223,7 @@ const ENTRY=[];                                            // ENTRY[i] = doy the
       const a1=norm180(lamD[d]-b), a2=norm180(lamD[d+1]-b);
       if(a1<=0 && a2>0){ found=d + (-a1)/(a2-a1); break; }
     }
-    ENTRY.push(found);
+    ENTRY.push(found>=0 ? found+0.5 : -1);   // lamD[d] is noon of day d (d+0.5): back to the doy scale
   }
 }
 
@@ -232,29 +233,29 @@ const STAR_HE={ 'Aldebaran':'אלדברן','Pollux':'פולוקס','Castor':'ק�
 
 /* fun fact per constellation (short) */
 const FACTS={
-  he:{ Ari:'קבוצה קטנה וחיוורת — אך לפני 2,000 שנה נקודת השיוויון האביבי הייתה בה, ולכן היא עדיין "המזל הראשון".',
-       Tau:'השמש חולפת ממש מתחת לפליאדות. בליקוי החמה של 1919 נמדדה כאן הטיית אור הכוכבים — האישור למשפט היחסות של איינשטיין!',
-       Gem:'קסטור ופולוקס — התאומים. השמש שוהה כאן בשיא הקיץ, ובה נמצאת נקודת ההיפוך של יוני.',
+  he:{ Ari:'קבוצה קטנה וחיוורת — אך לפני 2,000 שנה נקודת השוויון האביבי הייתה בה, ולכן היא עדיין "המזל הראשון".',
+       Tau:'השמש חולפת ממש מתחת לפליאדות. בליקוי החמה של 1919 נמדדה כאן הטיית אור הכוכבים — אישור לתורת היחסות של איינשטיין!',
+       Gem:'קסטור ופולוקס — התאומים. השמש נכנסת אליה ממש אחרי היפוך יוני — נקודת ההיפוך עצמה נדדה בגלל הנקיפה לשור ב־1989.',
        Cnc:'הקבוצה החיוורת ביותר במלקה — אך בה שוכן צביר הכוורת היפה (M44).',
        Leo:'רגולוס, "הלב של האריה", יושב כמעט בדיוק על המלקה — הירח והשמש חולפים ממש לידו.',
        Vir:'הקבוצה שהשמש שוהה בה הכי הרבה — 44 יום! ספיקה בוהקת מתחת למסלול השמש.',
-       Lib:'המאזניים — פעם היו "צבתות העקרב". שתי כוכביה הבהירים עדיין נושאים שמות של צבתות.',
+       Lib:'המאזניים — פעם היו "צבתות העקרב". שני כוכביה הבהירים עדיין נושאים שמות של צבתות.',
        Sco:'השהות הקצרה ביותר — כשבוע בלבד! השמש רק חוצה את "ראש" העקרב, ליד אנטארס האדום.',
        Oph:'הקבוצה ה־13, נושא הנחש — השמש עוברת בה כ־19 יום, יותר מבעקרב — אך היא מעולם לא נכללה בגלגל המזלות.',
-       Sgr:'לב שביל החלב ומרכז הגלקסיה שוכנים כאן — והשמש עוברת בדיוק מולו בשיא החורף, בהיפוך דצמבר.',
+       Sgr:'לב שביל החלב ומרכז הגלקסיה שוכנים כאן — והשמש עוברת מולו כמה ימים לפני היפוך דצמבר.',
        Cap:'קבוצת "עז הים" העתיקה. חוג הגדי קרוי על שמה — אף שההיפוך כבר נדד ממנה לקשת.',
        Aqr:'הדלי — אזור "המים" של השמיים העתיקים, בין הדגים לגדי.',
-       Psc:'כאן נמצאת היום נקודת השיוויון האביבי — "נקודת טלה" שנדדה מטלה לדגים בגלל הנקיפה.' },
+       Psc:'כאן נמצאת היום נקודת השוויון האביבי — "נקודת טלה" שנדדה מטלה לדגים בגלל הנקיפה.' },
   en:{ Ari:'Small and faint — but 2,000 years ago the vernal equinox lay here, so it is still "the first sign".',
        Tau:'The Sun passes just below the Pleiades. In the 1919 total eclipse, starlight bending was measured here — confirming Einstein\'s relativity!',
-       Gem:'Castor and Pollux, the twins. The Sun is here at midsummer, and the June solstice point lies in Gemini.',
+       Gem:'Castor and Pollux, the twins. The Sun arrives just after the June solstice — the solstice point itself drifted into Taurus in 1989.',
        Cnc:'The faintest zodiac constellation — home of the lovely Beehive cluster (M44).',
        Leo:'Regulus, "the Lion\'s heart", sits almost exactly on the ecliptic — the Moon and Sun skim right past it.',
        Vir:'The Sun\'s longest stay — 44 days! Spica shines just below the Sun\'s path.',
        Lib:'The Scales — once "the claws of the Scorpion". Its two bright stars still carry claw names.',
        Sco:'The shortest stay — barely a week! The Sun only clips the Scorpion\'s "head", near red Antares.',
        Oph:'The 13th constellation, the Serpent Bearer — the Sun spends ~19 days here, more than in Scorpius — yet it was never part of the zodiac wheel.',
-       Sgr:'The heart of the Milky Way and the galactic centre lie here — the Sun passes right in front of it at the December solstice.',
+       Sgr:'The heart of the Milky Way and the galactic centre lie here — the Sun passes in front of it a few days before the December solstice.',
        Cap:'The ancient "sea-goat". The Tropic of Capricorn is named for it — though the solstice has since drifted into Sagittarius.',
        Aqr:'The Water Bearer — the "watery" region of the ancient sky, between Pisces and Capricornus.',
        Psc:'Today\'s vernal equinox lies here — the "first point of Aries" that precession carried from Aries into Pisces.' },
@@ -273,7 +274,7 @@ const T_={
     dateFmt:doy=>{ const {d,m}=doyToDM(doy); return d+' ב'+['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][m]; },
     dateShort:doy=>{ const {d,m}=doyToDM(doy); return d+'.'+(m+1); },
     skyCap:'<b>מפת השמיים סביב השמש</b> (המבט של צופה הפונה דרומה: מזרח משמאל). השמש — בגודלה האמיתי בקנה המידה של המפה! — נעה שמאלה, מזרחה, כמעלה ביום, והכוכבים "זורמים" ימינה מאחוריה. קווים מקווקווים אנכיים — גבולות הקבוצות הרשמיים (IAU). גררו את המפה כדי לנוע בזמן.',
-    stripCap:'<b>השנה כולה במבט אחד:</b> מתי השמש שוהה בכל אחת מ־13 הקבוצות. שימו לב לרצועות הלא-שוות — בתולה ~45 יום, עקרב ~שבוע. גררו כדי לקפוץ לתאריך.',
+    stripCap:'<b>השנה כולה במבט אחד:</b> מתי השמש שוהה בכל אחת מ־13 הקבוצות. שימו לב לרצועות הלא-שוות — בתולה 44 יום, עקרב ~שבוע. גררו כדי לקפוץ לתאריך.',
     eclLbl:'המלקה — מסלול השמש', sunLbl:'השמש', rateLbl:'‏~1° ביום ←',
     roConstTpl:'השמש בקבוצת {c}', roBadgeOph:'בלי מזל!',
     roRangeTpl:'שוהה בה: <b>{a}</b> עד <b>{b}</b>', roDaysTpl:'משך: <b>{n} ימים</b>',
@@ -283,7 +284,7 @@ const T_={
     exH:'הכוכבים שמאחורי השמש',
     exP1:'<span class="k">מעלה אחת ביום.</span> בעוד כדור הארץ מקיף את השמש, השמש נראית לנו נעה על רקע הכוכבים — לאורך קו קבוע בשמיים הנקרא <b>המלקה</b>, בקצב של כמעלה ביום (כשני קטרים של השמש עצמה). בתוך שנה היא משלימה הקפה שלמה דרך <b>13 קבוצות כוכבים</b> — הן קבוצות המלקה. הרצועות אינן שוות כלל: בבתולה השמש שוהה 44 יום, בעקרב כשבוע בלבד, וגם נושא הנחש — שאינו "מזל" — זוכה ל־19 יום. על 13 הקבוצות מול 12 המזלות — <a href="../../07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations.html">בעמוד המורחב</a>.',
     exP2:'<span class="k">אז למה אי אפשר לראות את זה?</span> כשכוכבי קבוצה כלשהי נמצאים מאחורי השמש — הם בשמיים ביום, ושמי היום בהירים פי מיליארד מכוכב טיפוסי. הקבוצה ש"מארחת" את השמש היא בדיוק הקבוצה שאי אפשר לראות באותו חודש: היא זורחת ושוקעת יחד עם השמש. מחוון "חשיפת הכוכבים" עושה מה שהטבע אינו מרשה — מעמעם את אור היום ומשאיר את הכוכבים.',
-    exP3:'<span class="k">איך בכל זאת יודעים?</span> הדרך העתיקה: להביט אל השמיים לפנות בוקר, רגע לפני הזריחה, ולראות איזו קבוצה עולה ממש לפני השמש (זריחה הליאקלית) — או להביט בחצות אל הקבוצה שבדיוק ממול, ולדעת שהשמש נמצאת בקבוצה הנגדית. כך מיפו הבבלים והיוונים את מסלול השמש בלי לראות אותה בין הכוכבים ולוּ פעם אחת.',
+    exP3:'<span class="k">איך בכל זאת יודעים?</span> הדרך העתיקה: להביט אל השמיים לפנות בוקר, רגע לפני הזריחה, ולראות איזו קבוצה עולה ממש לפני השמש (הזריחה ההליאקלית) — או להביט בחצות אל הקבוצה שבדיוק ממול, ולדעת שהשמש נמצאת בקבוצה הנגדית. כך מיפו הבבלים והיוונים את מסלול השמש בלי לראות אותה בין הכוכבים ולוּ פעם אחת.',
     exP4:'<span class="k">הרגע היחיד שבו רואים באמת.</span> בליקוי חמה מלא הירח מכבה את אור היום למשך דקות ספורות — הכוכבים נדלקים, והשמש (המוחשכת) עומדת ביניהם, בדיוק בקבוצה שהמפה הזו מציגה. בליקוי המפורסם של 1919 צילם ארתור אדינגטון את הכוכבים סביב השמש המלוקה — בקבוצת שור, ליד ההיאדות — ומדד שאורם מוסט בדיוק כפי שחזה איינשטיין.',
     exP5:'<span class="k">דיוק ופשטויות:</span> מיקומי הכוכבים לפי עידן J2000 (קטלוג HYG), גבולות הקבוצות לפי חציית המלקה הרשמית (IAU), ומיקום השמש בנוסחה אסטרונומית מקורבת (דיוק ~0.01°) — תאריכי הכניסה תואמים את הטבלאות המפורסמות. גודל השמש במפה הוא גודלה הזוויתי האמיתי: חצי מעלה.',
     attr:'הבט נא השמיימה — גדי איידלהייט',
@@ -300,7 +301,7 @@ const T_={
     dateFmt:doy=>{ const {d,m}=doyToDM(doy); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d; },
     dateShort:doy=>{ const {d,m}=doyToDM(doy); return (m+1)+'/'+d; },
     skyCap:'<b>The sky map around the Sun</b> (the view of an observer facing south: east on the left). The Sun — drawn at its true size on this map\'s scale! — moves left, eastward, about 1° per day, and the stars stream rightward behind it. Vertical dashed lines are the official IAU constellation boundaries. Drag the map to travel in time.',
-    stripCap:'<b>The whole year at a glance:</b> when the Sun occupies each of the 13 constellations. Note the unequal bands — Virgo ~45 days, Scorpius ~a week. Drag to jump to a date.',
+    stripCap:'<b>The whole year at a glance:</b> when the Sun occupies each of the 13 constellations. Note the unequal bands — Virgo 44 days, Scorpius ~a week. Drag to jump to a date.',
     eclLbl:'The ecliptic — the Sun\'s path', sunLbl:'Sun', rateLbl:'→ ~1° per day',
     roConstTpl:'The Sun is in {c}', roBadgeOph:'no sign!',
     roRangeTpl:'In it: <b>{a}</b> to <b>{b}</b>', roDaysTpl:'Duration: <b>{n} days</b>',
