@@ -42,10 +42,10 @@
   .ctrl .val{ color:var(--accent); font-weight:700; }
   .ctrl input[type=range]{ width:100%; accent-color:var(--accent); min-width:0; }
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
-  .presets button{ font-size:1.0rem; padding:.3rem .55rem; background:transparent;
+  .presets button{ font-size:1.06rem; padding:.3rem .55rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
   .objrow{ display:flex; gap:.4rem; flex-wrap:wrap; }
-  .objrow button{ font-size:1.02rem; padding:.35rem .6rem; background:transparent;
+  .objrow button{ font-size:1.125rem; padding:.35rem .6rem; background:transparent;
     color:var(--text); border:1px solid var(--sec-bdr); }
   .objrow button.sel{ background:var(--accent); color:var(--btn-on-txt); border-color:var(--accent); font-weight:700; }
 
@@ -78,7 +78,7 @@
   .explain p{ margin-bottom:.7rem; }
   .explain .k{ color:var(--accent); font-weight:600; }
   footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr);
-    color:var(--note); font-size:1.02rem; text-align:center; }
+    color:var(--note); font-size:1.05rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
 
   /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
@@ -193,8 +193,8 @@ const LIM_MAG=[0, 7.8, 7.3, 6.7, 6.2, 5.6, 5.1, 4.6, 4.2, 4.0];
 /* galaxies: enName, heName, mag, aMaj(arcmin), aMin(arcmin), coreSB(mag/as^2), distMly, tint[r,g,b] */
 const GAL=[
   {en:'M31 Andromeda', he:'גלקסיית אנדרומדה', short:'M31', mag:3.4, aMaj:190, aMin:60, sb:13.5, dist:2.5, rgb:[255,238,214],
-    factHe:'הגלקסיה הרחוקה ביותר הנראית בעין בלתי-מזוינת. רוחבה בשמיים פי 6 מהירח — אך רואים רק את הגרעין הבוהק.',
-    factEn:'The farthest thing visible to the unaided eye. It spans 6× the Moon, yet only the bright core shows.'},
+    factHe:'העצם הרחוק ביותר שקל לראות בעין בלתי מזוינת (רק גלקסיית המשולש רחוקה יותר, והיא קשה בהרבה). רוחבה בשמיים פי 6 מהירח — אך רואים רק את הגרעין הבוהק.',
+    factEn:'The farthest object that is easy to see with the unaided eye (only M33 is farther, and it is far harder). It spans 6× the Moon, yet only the bright core shows.'},
   {en:'M33 Triangulum', he:'גלקסיית המשולש', short:'M33', mag:5.7, aMaj:71, aMin:42, sb:14.2, dist:2.7, rgb:[220,232,255],
     factHe:'בהירה ממגניטודה 6, אך בעלת בהירות-השטח הנמוכה מכולן — מבחן שמיים חשוכים אמיתי. תחת בורטל 5 היא כבר נעלמת.',
     factEn:'Brighter than magnitude 6, yet the lowest surface brightness of all — a true dark-sky test. Under Bortle 5 it is already gone.'},
@@ -219,7 +219,7 @@ let lang='he', sel=0, sizeDeg=GAL[0].aMaj/60, bortle=4, animating=false, animPha
 const T_={
   he:{ dir:'rtl', lang:'he',
     title:'בהירות שטח — למה קשה לראות את אנדרומדה',
-    sub:'אנדרומדה בהירה ממגניטודה 3.4 — בהירה מרוב הכוכבים שאתם מכירים בשם. אז למה כמעט אף אחד לא ראה אותה? כי כל האור הזה מרוח על פני שטח ענק בשמיים. מה שקובע אם רואים גלקסיה זו לא הבהירות הכוללת אלא בהירות-השטח: כמה אור לכל יחידת שטח. גררו את הגודל וראו את האור מתפזר ונעלם.',
+    sub:'אנדרומדה זוהרת במגניטודה 3.4, כמו הכוכב החלש ביותר בעגלה הגדולה. אז למה כמעט אף אחד לא ראה אותה? כי כל האור הזה מרוח על פני שטח ענק בשמיים. מה שקובע אם רואים גלקסיה זו לא הבהירות הכוללת אלא בהירות-השטח: כמה אור לכל יחידת שטח. גררו את הגודל וראו את האור מתפזר ונעלם.',
     objLbl:'בחרו גלקסיה:',
     sizeLbl:'גודל זוויתי מוצג:', bortleLbl:'זיהום אור (סולם בורטל):',
     sizeLblS:'גודל:', bortleLblS:'זיהום אור:',   // phone dock: label + slider on one line
@@ -227,13 +227,13 @@ const T_={
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — מרכז עיר',9]],
     demoCap:'<b>אותה כמות אור — פרוסה אחרת.</b> הכתם הוא הגלקסיה בגודלה הזוויתי הנוכחי; המעגל המקווקו הוא הירח (½°) לקנה מידה; מימין למטה — אותו סך-אור בדיוק כ<b>נקודה</b> (ככה נראה כוכב באותה מגניטודה). רכזו את האור → כוכב בוהק. פזרו אותו → נבלע ברקע. הגרעין הקטן שורד גם כשההילה נעלמת — וזה מה שבאמת רואים בטלסקופ.',
     chartH:'המגניטודה הכוללת משקרת — בהירות-השטח קובעת',
-    chartCap:'<b>כל גלקסיה = קו.</b> משמאל המגניטודה הכוללת (בהיר למעלה), מימין בהירות-השטח בגרעין. שימו לב שהקווים <b>מצטלבים</b>: M104 חלשה יותר בסך-הכול מ-M33, אך בהירות-השטח שלה גבוהה בהרבה — ולכן קל יותר לראות אותה. הקו הצהוב = רקע השמיים בבורטל הנוכחי; מה שמתחתיו (מימין) נבלע ברקע. לחצו על גלקסיה לבחור אותה.',
+    chartCap:'<b>כל גלקסיה = קו.</b> משמאל המגניטודה הכוללת (בהיר למעלה), מימין בהירות-השטח בגרעין. שימו לב שהקווים <b>מצטלבים</b>: M104 חלשה יותר בסך-הכול מ-M33, אך בהירות-השטח שלה גבוהה בהרבה — ולכן קל יותר לראות אותה. הקו הכתום המקווקו = רקע השמיים בבורטל הנוכחי; מה שמתחתיו (מימין) נבלע ברקע. לחצו על גלקסיה לבחור אותה.',
     exH:'בהירות שטח — המדד האמיתי',
     exP1:'<span class="k">מגניטודה כוללת מול בהירות-שטח.</span> המגניטודה של גלקסיה מודדת את כל האור שלה יחד. אבל האור הזה מרוח על שטח גדול, ולכן מה שהעין באמת מרגישה הוא בהירות-השטח — האור לכל שנייה-קשתית בריבוע (mag/arcsec²). אנדרומדה במגניטודה 3.4, אבל פרוסה על ~3° — לו האור היה אחיד, בהירות-השטח הממוצעת שלה הייתה כ-22, מתחת לכל שמיים. רואים אותה רק מפני שהגרעין מרכז את האור לכ-13.5.',
     exP2:'<span class="k">פי 6 מהירח.</span> אנדרומדה משתרעת על כ-3° — רוחב של שש לבנות זו לצד זו. רוב האנשים מדמיינים אותה כנקודה קטנה ומופתעים לגלות ענן ענק וחיוור. ככל שהעצם גדול יותר בשמיים, כך אותו סך-אור נמרח דק יותר — ולכן דווקא גלקסיות קטנות ודחוסות (כמו הסומבררו) קלות יותר לצפייה מגלקסיות ענקיות וחיוורות.',
-    exP3:'<span class="k">מיתוס הפתח הגדול.</span> טלסקופ גדול אוסף יותר אור — אבל גם מגדיל את התמונה, ולכן בהירות-השטח של עצם פרוס לעולם אינה עולה על מה שרואים בעין; היא רק יורדת עם ההגדלה. מה שטלסקופ באמת נותן זה ניגוד מול רקע כהה, ופתח שאוסף מספיק אור כדי לחצות את סף הראייה. לכן זיהום-אור (שמאיר את הרקע) הוא האויב הגדול: כשרקע השמיים בהיר מהגלקסיה — היא נעלמת.',
+    exP3:'<span class="k">מיתוס הפתח הגדול.</span> טלסקופ גדול אוסף יותר אור — אבל גם מגדיל את התמונה, ולכן בהירות-השטח של עצם פרוס לעולם אינה עולה על מה שרואים בעין; היא רק יורדת עם ההגדלה. מה שטלסקופ באמת נותן הוא תמונה גדולה יותר: העין מבחינה בכתם גדול וחיוור בקלות רבה יותר מאשר בכתם זעיר באותה בהירות-שטח. לכן זיהום-אור (שמאיר את הרקע) הוא האויב הגדול: כשרקע השמיים בהיר מהגלקסיה — היא נעלמת.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
-    roDistTpl:'מרחק: <b>{d}</b> מיליון שנות אור',
+    roDistTpl:'מרחק: <b>{d}</b> מיליון שנות אור', roDistKTpl:'מרחק: <b>{d}</b> אלף שנות אור',
     roMagTpl:'מגניטודה כוללת: <b>{m}</b>',
     roSizeTpl:'גודל אמיתי: <b>{a}</b> (פי {x} מהירח)',
     roCoreTpl:'בהירות-שטח בגרעין: <b>{s}</b> mag/arcsec²',
@@ -242,12 +242,12 @@ const T_={
     roSkyTpl:'רקע השמיים (בורטל {b}): <b>{s}</b> mag/arcsec²',
     verdicts:['✓ קל — בולט מעל רקע השמיים','✓ נראית בבירור','◐ קשה — רק בראייה עקיפה','✗ נבלעת ברקע — כמעט בלתי-נראית'],
     dimUnitDeg:'°', dimUnitAmin:'′',
-    refLbl:'אותו אור, כנקודה', moonLbl:'ירח ½°', scaleLbl:'1°',
+    refLbl:'אותו אור, כנקודה', moonLbl:'ירח \u2066½°\u2069', scaleLbl:'1°',
     faintLbl:'ממוצע מתחת לרקע → נעלם', magAxis:'מגניטודה כוללת', sbAxis:'בהירות-שטח בגרעין',
     brightTop:'בהיר', faintBot:'חלש', skyLine:'רקע השמיים' },
   en:{ dir:'ltr', lang:'en',
     title:'Surface brightness — why Andromeda is hard to see',
-    sub:'Andromeda shines at magnitude 3.4 — brighter than most stars you could name. So why has almost nobody seen it? Because all that light is smeared over a huge patch of sky. What decides whether you see a galaxy is not its total brightness but its surface brightness: how much light per unit area. Drag the size and watch the light spread out and vanish.',
+    sub:'Andromeda shines at magnitude 3.4, as bright as Megrez, the faintest star of the Big Dipper. So why has almost nobody seen it? Because all that light is smeared over a huge patch of sky. What decides whether you see a galaxy is not its total brightness but its surface brightness: how much light per unit area. Drag the size and watch the light spread out and vanish.',
     objLbl:'Choose a galaxy:',
     sizeLbl:'Displayed angular size:', bortleLbl:'Light pollution (Bortle):',
     sizeLblS:'Size:', bortleLblS:'Light pollution:',   // phone dock: label + slider on one line
@@ -255,13 +255,13 @@ const T_={
     bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city core',9]],
     demoCap:'<b>The same amount of light — spread differently.</b> The glow is the galaxy at its current angular size; the dashed circle is the Moon (½°) for scale; lower-right is that exact same total light as a <b>point</b> (how a star of the same magnitude looks). Concentrate the light → a brilliant star. Spread it out → it drowns in the background. The tiny core survives even when the halo is gone — and that is what you actually see in a telescope.',
     chartH:'Total magnitude lies — surface brightness decides',
-    chartCap:'<b>Each galaxy = one line.</b> Left is total magnitude (bright at top), right is core surface brightness. Notice the lines <b>cross</b>: M104 is fainter overall than M33, yet its surface brightness is far higher — so it is easier to see. The yellow line is the sky background at the current Bortle; anything below it (on the right) drowns in the sky. Click a galaxy to select it.',
+    chartCap:'<b>Each galaxy = one line.</b> Left is total magnitude (bright at top), right is core surface brightness. Notice the lines <b>cross</b>: M104 is fainter overall than M33, yet its surface brightness is far higher — so it is easier to see. The dashed orange line is the sky background at the current Bortle; anything below it (on the right) drowns in the sky. Click a galaxy to select it.',
     exH:'Surface brightness — the real yardstick',
     exP1:'<span class="k">Total magnitude vs surface brightness.</span> A galaxy’s magnitude measures all its light together. But that light is smeared over a large area, so what your eye really responds to is surface brightness — light per square arcsecond (mag/arcsec²). Andromeda is magnitude 3.4, but spread over ~3°: if the light were uniform its average surface brightness would be about 22, below any sky. You see it only because the core concentrates the light to about 13.5.',
     exP2:'<span class="k">Six times the Moon.</span> Andromeda spans about 3° — six full Moons side by side. Most people picture a tiny dot and are stunned to find a huge, pale cloud. The bigger an object is on the sky, the thinner the same total light is smeared — which is why small, concentrated galaxies (like the Sombrero) are often easier to see than giant, pale ones.',
-    exP3:'<span class="k">The big-aperture myth.</span> A large telescope gathers more light — but it also magnifies, so the surface brightness of an extended object can never exceed what the naked eye sees; it only drops as you magnify. What a telescope really buys you is contrast against a dark background, and enough aperture to cross the detection threshold. That is why light pollution — which brightens the background — is the great enemy: when the sky is brighter than the galaxy, the galaxy disappears.',
+    exP3:'<span class="k">The big-aperture myth.</span> A large telescope gathers more light — but it also magnifies, so the surface brightness of an extended object can never exceed what the naked eye sees; it only drops as you magnify. What a telescope really buys is a bigger image: the eye picks out a large faint patch far more easily than a tiny one of the same surface brightness. That is why light pollution — which brightens the background — is the great enemy: when the sky is brighter than the galaxy, the galaxy disappears.',
     attr:'Look Toward Heaven — Gadi Eidelheit', themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
-    roDistTpl:'Distance: <b>{d}</b> million light-years',
+    roDistTpl:'Distance: <b>{d}</b> million light-years', roDistKTpl:'Distance: <b>{d}</b> light-years',
     roMagTpl:'Total magnitude: <b>{m}</b>',
     roSizeTpl:'Real size: <b>{a}</b> ({x}× the Moon)',
     roCoreTpl:'Core surface brightness: <b>{s}</b> mag/arcsec²',
@@ -344,6 +344,9 @@ const coreCv=document.createElement('canvas');   // scratch canvas for the photo
   im.src=M31_IMG;
 })();
 
+// the demo sky is dark in both themes, so its labels ignore the theme too (print-mode
+// --note #5a6678 was 2.0:1 on the Bortle-9 sky)
+const DEMO_INK='#c3cede';
 function drawDemo(){
   const cv=document.getElementById('demoCanvas'), c=cv.getContext('2d');
   const W=+cv.dataset.lw, H=+cv.dataset.lh; c.clearRect(0,0,W,H);
@@ -437,7 +440,7 @@ function drawDemo(){
   const mR=MOON_DEG*ppd/2, mx=W*0.83, my=H*0.26;
   c.strokeStyle='rgba(210,220,240,.75)'; c.lineWidth=1.5; c.setLineDash([5,4]);
   c.beginPath(); c.arc(mx,my,Math.max(2,mR),0,2*Math.PI); c.stroke(); c.setLineDash([]);
-  c.fillStyle=cssVar('--note'); c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillStyle=DEMO_INK; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
   c.fillText(t.moonLbl, mx, my+Math.max(2,mR)+4);
 
   // --- reference point source (same total mag) ---
@@ -451,15 +454,15 @@ function drawDemo(){
   c.beginPath(); c.moveTo(rx-starR*2.6,ry); c.lineTo(rx+starR*2.6,ry);
   c.moveTo(rx,ry-starR*2.6); c.lineTo(rx,ry+starR*2.6); c.stroke();
   c.restore();
-  c.fillStyle=cssVar('--note'); c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
+  c.fillStyle=DEMO_INK; c.font='15px sans-serif'; c.textAlign='center'; c.textBaseline='top';
   c.fillText(t.refLbl, rx, ry+starR+8);
 
   // --- 1° scale bar ---
   const bx=14, by=H-18, bw=ppd*1;
-  c.strokeStyle=cssVar('--note'); c.lineWidth=2;
+  c.strokeStyle=DEMO_INK; c.lineWidth=2;
   c.beginPath(); c.moveTo(bx,by); c.lineTo(bx+bw,by);
   c.moveTo(bx,by-4); c.lineTo(bx,by+4); c.moveTo(bx+bw,by-4); c.lineTo(bx+bw,by+4); c.stroke();
-  c.fillStyle=cssVar('--note'); c.font='15px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillStyle=DEMO_INK; c.font='15px sans-serif'; c.textAlign='left'; c.textBaseline='bottom';
   c.fillText(t.scaleLbl, bx+bw+6, by+5);
 }
 
@@ -498,11 +501,12 @@ function drawChart(){
   c.fillText(t.brightTop, eLbl, yTop+6); c.fillText(t.faintBot, eLbl, yBot-2);
 
   // sky-background line + washed-out shading on the SB (right) axis
-  const ySky=ySB(SKY_SB[bortle]);
-  c.fillStyle='rgba(140,150,170,.13)'; c.fillRect(0,ySky,W,yBot-ySky);
+  // drawn at the right axis ONLY: it belongs to the surface-brightness scale, and across
+  // the whole chart it landed at "mag 7.6" on the left scale and shaded M104/M51 there
+  const ySky=ySB(SKY_SB[bortle]), xSky0=xR-40;
+  c.fillStyle='rgba(140,150,170,.13)'; c.fillRect(xSky0,ySky,W-xSky0,yBot-ySky);
   c.strokeStyle=cssVar('--accent2'); c.lineWidth=2; c.setLineDash([7,5]);
-  c.beginPath(); c.moveTo(xL,ySky); c.lineTo(xR,ySky); c.stroke(); c.setLineDash([]);
-  const xMid=(xL+xR)/2;
+  c.beginPath(); c.moveTo(xSky0,ySky); c.lineTo(W-2,ySky); c.stroke(); c.setLineDash([]);
 
   // lines + endpoints per galaxy (labels drawn afterwards, de-collided)
   chartHit=[];
@@ -541,8 +545,13 @@ function drawChart(){
       // faint connector when the label was nudged off its dot
       if(Math.abs(o.ly-o.y)>1.5){ c.strokeStyle=grid; c.lineWidth=1;
         c.beginPath(); c.moveTo(anchorX+dir*3,o.y); c.lineTo(anchorX+dir*11,o.ly); c.stroke(); }
-      c.fillStyle=o.sel?text:note; c.font=(o.sel?'bold ':'')+'15px sans-serif';
+      c.font=(o.sel?'bold ':'')+'15px sans-serif';
       c.textAlign=dir>0?'left':'right';
+      // backing plate: on a phone the Hebrew right column sits inside the plot and
+      // the lines struck through 'M51 13.1' / 'M81 13.0'
+      const tw=c.measureText(o.text).width, lx=dir>0?anchorX+dir*12:anchorX+dir*12-tw;
+      c.fillStyle=cssVar('--canv-bg'); c.globalAlpha=.85; c.fillRect(lx-2,o.ly-9,tw+4,18); c.globalAlpha=1;
+      c.fillStyle=o.sel?text:note;
       c.fillText(o.text, anchorX+dir*12, o.ly);
     });
   };
@@ -551,18 +560,19 @@ function drawChart(){
 
   // Sky-line caption LAST, over a backing plate: on a narrow canvas the two label
   // columns reach the middle, and whatever is drawn first loses.
-  c.textAlign='center'; c.textBaseline='bottom';
+  // right-aligned against the canvas edge, beside the right axis it belongs to
+  c.textAlign='right'; c.textBaseline='bottom';
   c.font='bold 15px sans-serif';
-  const slTxt=t.skyLine+' (B'+bortle+')', slW=c.measureText(slTxt).width;
+  const slTxt=t.skyLine+' (B'+bortle+')', slW=c.measureText(slTxt).width, slX=W-4;
   c.fillStyle=cssVar('--canv-bg');
-  c.fillRect(xMid-slW/2-4, ySky-17, slW+8, 15);
+  c.fillRect(slX-slW-4, ySky-17, slW+8, 15);
   c.fillStyle=cssVar('--accent2');
-  c.fillText(slTxt, xMid, ySky-4);
+  c.fillText(slTxt, slX, ySky-4);
   if(W>=420){                                    // second line only when there is room
-    // no backing plate here: it sits inside the washed-out band, where a --canv-bg
-    // fill would show up as a dark box
     c.textBaseline='top'; c.font='15px sans-serif';
-    c.fillStyle=note; c.fillText(t.faintLbl, xMid, ySky+3);
+    const fW=c.measureText(t.faintLbl).width;
+    c.fillStyle=cssVar('--canv-bg'); c.globalAlpha=.78; c.fillRect(slX-fW-4, ySky+2, fW+8, 17); c.globalAlpha=1;
+    c.fillStyle=note; c.fillText(t.faintLbl, slX, ySky+3);
   }
 }
 
@@ -573,7 +583,10 @@ function refresh(){
   document.getElementById('sizeVal').textContent=fmtSize(sizeDeg*60);
   document.getElementById('bortleVal').textContent=bortle;
   document.getElementById('roName').textContent=(lang==='he'?g.he:g.en);
-  document.getElementById('roDist').innerHTML=t.roDistTpl.replace('{d}', g.dist<1?(g.dist*1000).toFixed(0)+(lang==='he'?' אלף':'k'):g.dist);
+  // under a million ly the unit itself changes ('160 אלף מיליון' read as 160 billion)
+  document.getElementById('roDist').innerHTML= g.dist<1
+    ? t.roDistKTpl.replace('{d}', lang==='he' ? (g.dist*1000).toFixed(0) : (g.dist*1e6).toLocaleString('en-US'))
+    : t.roDistTpl.replace('{d}', g.dist);
   document.getElementById('roMag').innerHTML=t.roMagTpl.replace('{m}',g.mag.toFixed(1));
   document.getElementById('roSize').innerHTML=t.roSizeTpl.replace('{a}',fmtSize(g.aMaj)).replace('{x}',fmtMoon(g.aMaj/30));
   document.getElementById('roCoreSB').innerHTML=t.roCoreTpl.replace('{s}',g.sb.toFixed(1));
