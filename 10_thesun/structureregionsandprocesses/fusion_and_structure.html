@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>תהליך ההיתוך בשמש - Sun Fusion and Structure</title>
+    <title>תהליך ההיתוך בשמש</title>
     <style>
         * {
             margin: 0;
@@ -341,22 +341,22 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 <body class="dark-mode">
     <div class="container">
         <div class="header">
-            <h1>תהליך ההיתוך בשמש | Sun's Fusion Process</h1>
-            <p class="subtitle">שרשרת פרוטון-פרוטון ומבנה השמש | Proton-Proton Chain & Solar Structure</p>
+            <h1 id="pageTitle">תהליך ההיתוך בשמש</h1>
+            <p class="subtitle" id="subtitle">שרשרת פרוטון-פרוטון ומבנה השמש</p>
         </div>
 
         <div class="controls">
             <button id="languageBtn" data-c="sys">🌐 English</button>
-            <button id="modeBtn">☀️ תצוגת הדפסה</button>
+            <button id="modeBtn">🌙 תצוגת מסך</button>
         </div>
 
         <div class="panels">
             <!-- Panel 1: Fusion Process -->
             <div class="panel" data-c-tab="fusion" data-label-he="ההיתוך" data-label-en="Fusion">
-                <h2 id="fusionTitle">תהליך ההיתוך | Fusion Process</h2>
+                <h2 id="fusionTitle">תהליך ההיתוך</h2>
                 <div class="panel-content">
                     <div class="legend" id="fusionLegend">
-                        <div class="legend-title" id="legendTitle">Legend | מקרא</div>
+                        <div class="legend-title" id="legendTitle">מקרא</div>
                         <div class="legend-item">
                             <div class="legend-color" style="background-color: #FF6B6B;"></div>
                             <span id="legendProton">Proton (p)</span>
@@ -388,7 +388,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                     </div>
                     <canvas id="fusionCanvas" width="400" height="520" data-c="stage"></canvas>
                     <div class="step-indicator" data-c="readout">
-                        <span id="stepText">שלב 1 | Step 1</span>
+                        <span id="stepText">שלב 1</span>
                     </div>
                     <div class="description" id="fusionDesc"></div>
                     <div class="panel-controls" data-c="dock">
@@ -409,12 +409,12 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 
             <!-- Panel 2: Solar Structure -->
             <div class="panel" data-c-tab="structure" data-label-he="מבנה השמש" data-label-en="Structure">
-                <h2 id="structureTitle">מבנה השמש | Solar Structure</h2>
+                <h2 id="structureTitle">מבנה השמש</h2>
                 <div class="panel-content">
-                    <canvas id="structureCanvas" width="400" height="500" data-c="stage"></canvas>
+                    <canvas id="structureCanvas" width="400" height="420" data-c="stage"></canvas>
                     <div class="description" id="structureDesc"></div>
                     <div class="panel-controls" data-c="dock">
-                        <button id="journeyBtn">🔆 מסע הפוטון | Photon Journey</button>
+                        <button id="journeyBtn">🔆 מסע הפוטון</button>
                     </div>
                     <div class="info-box" id="photonInfo"></div>
                 </div>
@@ -422,8 +422,8 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         </div>
 
         <div class="attribution">
-            <a href="https://github.com/astroganti/lookTowardHeaven">Look Toward Heaven | הבט נא השמיימה</a> —
-            CC BY-NC 4.0 | Chapter 10: The Sun | פרק 10: השמש
+            <a id="footLink" href="https://github.com/astroganti/lookTowardHeaven">הבט נא השמיימה</a> —
+            <span id="attrText">פרק 10: השמש</span> · CC BY-NC 4.0
         </div>
     </div>
 
@@ -435,78 +435,83 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         let isHebrew = true;
         let isDarkMode = true;
 
-        // Repo-standard button strings: the theme button names the mode it
-        // switches *to*, the language button the language it switches to.
+        // Repo-standard button strings: the theme button names the CURRENT mode
+        // (house rule since 2026-07-31), the language button the language it switches to.
         const themeLabel = () => isDarkMode
-            ? (isHebrew ? '☀️ תצוגת הדפסה' : '☀️ Light mode')
-            : (isHebrew ? '🌙 תצוגת מסך'   : '🌙 Dark mode');
+            ? (isHebrew ? '🌙 תצוגת מסך'   : '🌙 Dark mode')
+            : (isHebrew ? '☀️ תצוגת הדפסה' : '☀️ Light mode');
         const langLabel  = () => isHebrew ? '🌐 English' : '🌐 עברית';
 
         const texts = {
             he: {
-                fusionTitle: 'תהליך ההיתוך | Fusion Process',
-                structureTitle: 'מבנה השמש | Solar Structure',
+                fusionTitle: 'תהליך ההיתוך',
+                structureTitle: 'מבנה השמש',
                 prevBtn: 'הקודם ←',
                 nextBtn: '→ הבא',
                 playBtn: '▶ הפעל',
                 pauseBtn: '⏸ השהה',
-                journeyBtn: '🔆 מסע הפוטון | Photon Journey',
+                journeyBtn: '🔆 מסע הפוטון',
                 stopBtn: '⏹ עצור',
                 tempLabel: 'טמפרטורה',
                 pressureLabel: 'לחץ',
                 photonLabel: 'מסע הפוטון:',
-                legendTitle: 'מקרא | Legend',
-                legendProton: 'פרוטון (p) | Proton',
-                legendDeuteron: 'דויטרון (d) | Deuteron',
-                legendHe3: 'הליום-3 (³He) | Helium-3',
-                legendHe4: 'הליום-4 (⁴He) | Helium-4',
-                legendPositron: 'פוזיטרון (e⁺) | Positron',
-                legendNeutrino: 'נוטרינו (ν) | Neutrino',
-                legendPhoton: 'פוטון (γ) | Photon',
-                step1: 'שלב 1 | Step 1: פרוטון + פרוטון',
+                legendTitle: 'מקרא',
+                legendProton: 'פרוטון (p)',
+                legendDeuteron: 'דויטרון (d)',
+                legendHe3: 'הליום-3 (³He)',
+                legendHe4: 'הליום-4 (⁴He)',
+                legendPositron: 'פוזיטרון (\u2066e⁺\u2069)',
+                legendNeutrino: 'נוטרינו (ν)',
+                legendPhoton: 'פוטון (γ)',
+                step1: 'שלב 1: פרוטון + פרוטון',
                 step1Desc: 'שני פרוטונים מתקרבים זה לזה בטמפרטורה ובלחץ העצומים של ליבת השמש ומתמזגים. אחד מהם הופך לנייטרון, וכך נוצר דויטרון (גרעין של מימן כבד). בתהליך נפלטים פוזיטרון ונוטרינו. הפוזיטרון פוגש מיד אלקטרון, ושניהם הופכים לקרינת גמא. האנרגיה בשלב זה, כולל השמדת הפוזיטרון: כ-\u20661.44 MeV\u2069. בכל שרשרת שלב זה קורה פעמיים.',
-                step2: 'שלב 2 | Step 2: דויטרון + פרוטון',
+                step2: 'שלב 2: דויטרון + פרוטון',
                 step2Desc: 'הדויטרון שנוצר בשלב 1 מתמזג עם פרוטון נוסף ויוצר גרעין הליום-3, ונפלט פוטון גמא. האנרגיה: כ-\u20665.49 MeV\u2069. האנרגיה הזאת תעשה את דרכה החוצה דרך שכבות השמש. גם שלב זה קורה פעמיים בכל שרשרת.',
-                step3: 'שלב 3 | Step 3: שני הליום-3',
+                step3: 'שלב 3: שני הליום-3',
                 step3Desc: 'שני גרעיני הליום-3 (אחד מכל ענף) מתמזגים ויוצרים גרעין הליום-4 יציב, ושני פרוטונים משתחררים וחוזרים למשחק. האנרגיה: כ-\u206612.86 MeV\u2069.',
-                step4: 'סיכום | Summary: מ-6 פרוטונים להליום-4',
+                step4: 'סיכום: מ-6 פרוטונים להליום-4',
                 step4Desc: 'כדי ליצור גרעין הליום-4 אחד צריך שני גרעיני הליום-3, ולכן שלבים 1 ו-2 קורים פעמיים. בסך הכול נכנסים 6 פרוטונים: ארבעה בשלב 1 (שני זוגות) ושניים בשלב 2. בשלב 3 נוצר הליום-4, ושני פרוטונים חוזרים למשחק. כלומר, בפועל 4 פרוטונים הפכו לגרעין הליום אחד, ושניים מהם הפכו בדרך לנייטרונים. מסת גרעין ההליום קטנה בכ-0.7% ממסת ארבעת הפרוטונים, וההפרש הופך לאנרגיה: כ-\u206626.7 MeV\u2069 בכל שרשרת (\u20662 × 1.44 + 2 × 5.49 + 12.86\u2069). חלק קטן ממנה, כ-\u20660.5 MeV\u2069, נישא בידי הנוטרינו ובורח מהשמש.',
                 structureDesc: 'השמש מורכבת משכבות שונות. בליבה, בטמפרטורה של 15 מיליון קלווין, מתרחש תהליך ההיתוך. האנרגיה הנוצרת עוברת כקרינה דרך אזור הקרינה, ואז דרך אזור ההסעה כזרימת חומר חם. בפוטוספירה (הפנים הנראים של השמש) הפוטון נפלט אל החלל, ומשם הוא מגיע לכדור הארץ בתוך כ-8 דקות!',
-                photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים באזור הקרינה → 2 שבועות באזור ההסעה → יוצא מהפוטוספירה → 8 דקות לארץ',
+                photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים באזור הקרינה → 2 שבועות באזור ההסעה → יוצא מהפוטוספירה → 8 דקות לכדור הארץ',
                 core: 'ליבה',
                 radiative: 'אזור הקרינה',
                 convection: 'אזור ההסעה',
                 photosphere: 'פוטוספירה',
                 chromosphere: 'כרומוספירה',
-                corona: 'קורונה'
+                corona: 'קורונה',
+                earth: 'כדור הארץ',
+                pageTitle: 'תהליך ההיתוך בשמש',
+                subtitle: 'שרשרת פרוטון-פרוטון ומבנה השמש',
+                footLink: 'הבט נא השמיימה',
+                attrText: 'פרק 10: השמש'
             },
             en: {
-                fusionTitle: 'Fusion Process | תהליך ההיתוך',
-                structureTitle: 'Solar Structure | מבנה השמש',
-                prevBtn: 'Previous ← ',
-                nextBtn: '→ Next',
+                fusionTitle: 'Fusion Process',
+                structureTitle: 'Solar Structure',
+                prevBtn: '← Previous',
+                nextBtn: 'Next →',
                 playBtn: '▶ Play',
                 pauseBtn: '⏸ Pause',
-                journeyBtn: '🔆 Photon Journey | מסע הפוטון',
+                journeyBtn: '🔆 Photon Journey',
                 stopBtn: '⏹ Stop',
                 tempLabel: 'Temperature',
                 pressureLabel: 'Pressure',
                 photonLabel: 'Photon Journey:',
-                legendTitle: 'Legend | מקרא',
-                legendProton: 'Proton (p) | פרוטון',
-                legendDeuteron: 'Deuteron (d) | דויטרון',
-                legendHe3: 'Helium-3 (³He) | הליום-3',
-                legendHe4: 'Helium-4 (⁴He) | הליום-4',
-                legendPositron: 'Positron (e⁺) | פוזיטרון',
-                legendNeutrino: 'Neutrino (ν) | נוטרינו',
-                legendPhoton: 'Photon (γ) | פוטון',
-                step1: 'Step 1 | שלב 1: Proton + Proton',
+                legendTitle: 'Legend',
+                legendProton: 'Proton (p)',
+                legendDeuteron: 'Deuteron (d)',
+                legendHe3: 'Helium-3 (³He)',
+                legendHe4: 'Helium-4 (⁴He)',
+                legendPositron: 'Positron (e⁺)',
+                legendNeutrino: 'Neutrino (ν)',
+                legendPhoton: 'Photon (γ)',
+                step1: 'Step 1: Proton + Proton',
                 step1Desc: 'Two protons approach each other at the extreme temperature and pressure of the Sun\'s core and fuse. One of them turns into a neutron, forming a deuteron (a heavy-hydrogen nucleus), and a positron and a neutrino are emitted. The positron soon meets an electron and both turn into gamma rays. Energy released, including the positron annihilation: about 1.44 MeV. This step happens twice in every chain.',
-                step2: 'Step 2 | שלב 2: Deuteron + Proton',
+                step2: 'Step 2: Deuteron + Proton',
                 step2Desc: 'The deuteron from step 1 fuses with another proton to form a helium-3 nucleus, and a gamma-ray photon is emitted. Energy released: about 5.49 MeV. This energy will work its way out through the Sun\'s layers. This step also happens twice in every chain.',
-                step3: 'Step 3 | שלב 3: Two Helium-3',
+                step3: 'Step 3: Two Helium-3',
                 step3Desc: 'Two helium-3 nuclei (one from each branch) fuse into a stable helium-4 nucleus, and two protons are set free and go back into play. Energy released: about 12.86 MeV.',
-                step4: 'Summary | סיכום: from 6 protons to helium-4',
+                step4: 'Summary: from 6 protons to helium-4',
                 step4Desc: 'Making one helium-4 nucleus takes two helium-3 nuclei, so steps 1 and 2 each happen twice. In all, 6 protons go in: four in step 1 (two pairs) and two in step 2. Step 3 makes helium-4 and sets two protons free to go back into play. So in the end 4 protons became one helium nucleus, two of them turning into neutrons along the way. The helium nucleus is about 0.7% lighter than the four protons, and that missing mass becomes energy: about 26.7 MeV per chain (2 × 1.44 + 2 × 5.49 + 12.86). A small part, about 0.5 MeV, is carried off by the neutrinos, which escape the Sun.',
                 structureDesc: 'The Sun consists of different layers. In the core, at 15 million Kelvin, fusion occurs. The energy produced travels as radiation through the radiative zone, then through the convection zone as hot matter flows. At the photosphere (visible surface), photons escape to space. From space, a photon reaches Earth in about 8 minutes!',
                 photonJourney: 'Photon leaves core → travels 170,000 years through radiation → 2 weeks in convection → escapes photosphere → 8 minutes to Earth',
@@ -515,18 +520,17 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 convection: 'Convection Zone',
                 photosphere: 'Photosphere',
                 chromosphere: 'Chromosphere',
-                corona: 'Corona'
+                corona: 'Corona',
+                earth: 'Earth',
+                pageTitle: "The Sun's Fusion Process",
+                subtitle: 'Proton-Proton Chain & Solar Structure',
+                footLink: 'Look Toward Heaven',
+                attrText: 'Chapter 10: The Sun'
             }
         };
 
-        // compact (phone) mode shows one language: "שלב 1 | Step 1: …" → "שלב 1: …",
-        // "🔆 מסע הפוטון | Photon Journey" → "🔆 מסע הפוטון"
-        const COMPACT_ONE_LANG = new Set(['step1', 'step2', 'step3', 'step4', 'journeyBtn']);
-        function getText(key) {
-            const v = texts[isHebrew ? 'he' : 'en'][key];
-            return document.documentElement.classList.contains('compact') && COMPACT_ONE_LANG.has(key)
-                ? v.replace(/ \| [^:]+/, '') : v;
-        }
+        // every string is in one language: the page shows Hebrew OR English, never both
+        function getText(key) { return texts[isHebrew ? 'he' : 'en'][key]; }
 
         langBtn.addEventListener('click', () => {
             isHebrew = !isHebrew;
@@ -561,14 +565,16 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             document.getElementById('legendPositron').textContent = getText('legendPositron');
             document.getElementById('legendNeutrino').textContent = getText('legendNeutrino');
             document.getElementById('legendPhoton').textContent = getText('legendPhoton');
-            const jb = document.getElementById('journeyBtn');
-            if (jb) jb.textContent = getText('journeyBtn');
+            const jb = document.getElementById('journeyBtn') || document.getElementById('stopBtn');
+            if (jb) jb.textContent = getText(photonAnimating ? 'stopBtn' : 'journeyBtn');
+            document.getElementById('fusionTitle').textContent = getText('fusionTitle');
+            document.getElementById('structureTitle').textContent = getText('structureTitle');
+            ['subtitle', 'footLink', 'attrText'].forEach(id => document.getElementById(id).textContent = getText(id));
+            document.title = getText('pageTitle');
             if (!isPlaying) playBtn.textContent = getText('playBtn');
             prevBtn.textContent = getText('prevBtn');
             nextBtn.textContent = getText('nextBtn');
-            // compact: the title bar carries one language
-            if (document.documentElement.classList.contains('compact'))
-                document.querySelector('h1').textContent = isHebrew ? 'תהליך ההיתוך בשמש' : "The Sun's fusion process";
+            document.getElementById('pageTitle').textContent = getText('pageTitle');
         }
 
         // Fusion Process Animation
@@ -834,7 +840,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 
             ctx.fillStyle = isDarkMode ? '#000' : '#fff';
             // label lives inside the particle circle — scale with it (floored for legibility)
-            ctx.font = `bold ${Math.max(10, Math.round(14 * designK(ctx.canvas)))}px Arial`;
+            ctx.font = `bold ${Math.max(15, Math.round(15 * designK(ctx.canvas)))}px Arial`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(label, x, y);
@@ -861,8 +867,16 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         nextBtn.addEventListener('click', () => goStep(1));
 
         // Play runs through the steps in order and stops on the summary.
+        // the loop runs only while playing; every other change (step, language, theme, resize)
+        // redraws once on its own
+        let fusionRaf = null;
+        function startFusionLoop() {
+            if (fusionRaf === null) { animLastTS = null; fusionRaf = requestAnimationFrame(animateFusion); }
+        }
         function animateFusion(ts) {
-            if (isPlaying && animLastTS !== null) {
+            fusionRaf = null;
+            if (!isPlaying) return;
+            if (animLastTS !== null) {
                 animT += Math.min(0.1, (ts - animLastTS) / 1000);
                 if (currentStep < 3 && animT >= CYCLE_S) {
                     currentStep++;
@@ -875,7 +889,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             }
             animLastTS = ts;
             drawFusion(currentStep);
-            requestAnimationFrame(animateFusion);
+            if (isPlaying) fusionRaf = requestAnimationFrame(animateFusion);
         }
 
         playBtn.addEventListener('click', () => {
@@ -883,6 +897,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             isPlaying = !isPlaying;
             playBtn.textContent = isPlaying ? getText('pauseBtn') : getText('playBtn');
             animT = 0;
+            if (isPlaying) startFusionLoop(); else drawFusion(currentStep);
         });
 
         // Solar Structure Visualization
@@ -890,19 +905,24 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         const structureCtx = structureCanvas.getContext('2d');
         let photonAnimating = false;
 
-        // Shared layout for the structure canvas (design 400x500). The Sun sits left
+        // Shared layout for the structure canvas (design 400x420). The Sun sits left
         // of centre with radii sized so the Earth (photon journey target) fits ON the
         // canvas — previously Earth was drawn at x=450 on a 400-wide canvas, invisible.
+        // Interior to scale with R = rPhoto (the visible surface): core to 0.25 R, radiative
+        // zone to 0.7 R, convective zone up to the thin photosphere. The chromosphere and the
+        // corona are far thinner / far larger in reality — they are schematic bands.
+        // The space under the Sun holds the callouts for the three thin outer layers.
         function structGeom() {
             const w = +structureCanvas.dataset.lw, h = +structureCanvas.dataset.lh;
             const k = designK(structureCanvas);
+            const rPhoto = 112 * k;
             return {
                 w, h, k,
                 cx: w * 0.37,
-                cy: h / 2 - 30 * k,
-                rCorona: 145 * k, rChromo: 128 * k, rPhoto: 112 * k,
-                rConv: 84 * k, rRad: 48 * k, rCore: 20 * k,
-                earthX: w * 0.88, earthY: h / 2 - 110 * k,
+                cy: 165 * k,
+                rCorona: 145 * k, rChromo: 128 * k, rPhoto,
+                rConv: 104 * k, rRad: 0.7 * rPhoto, rCore: 0.25 * rPhoto,
+                earthX: w * 0.88, earthY: 70 * k,
             };
         }
 
@@ -945,16 +965,35 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 structureCtx.stroke();
             });
 
-            // Draw labels
+            // Draw labels (15px floor). The three wide inner bands carry their name inside,
+            // up the vertical axis; the three thin outer layers get callouts below the Sun:
+            // a vertical leader from each label up to a dot in its band, labels on their own rows.
             structureCtx.fillStyle = theme.fg;
-            // ring labels scale with the rings (floored) — six stacked labels can't all
-            // stay full-size inside shrinking rings
-            structureCtx.font = `bold ${Math.max(10, Math.round(13 * g.k))}px Arial`;
+            structureCtx.font = 'bold 15px Arial';
             structureCtx.textAlign = 'center';
             structureCtx.textBaseline = 'middle';
-
-            layers.forEach(layer => {
-                structureCtx.fillText(layer.name, centerX, centerY - layer.radius + 13 * g.k);
+            structureCtx.fillText(getText('core'), centerX, centerY);
+            structureCtx.fillText(getText('radiative'), centerX, centerY - (g.rCore + g.rRad) / 2);
+            structureCtx.fillText(getText('convection'), centerX, centerY - (g.rRad + g.rConv) / 2);
+            const callouts = [   // [name, mid-radius of its band, horizontal offset of the leader]
+                [getText('corona'),       (g.rChromo + g.rCorona) / 2, 100 * g.k],
+                [getText('chromosphere'), (g.rPhoto + g.rChromo) / 2,   40 * g.k],
+                [getText('photosphere'),  (g.rConv + g.rPhoto) / 2,    -40 * g.k],
+            ];
+            callouts.forEach(([name, rm, dx], i) => {
+                const x = centerX + dx;
+                const yDot = centerY + Math.sqrt(rm * rm - dx * dx);
+                const yRow = centerY + g.rCorona + 16 + 22 * i;
+                structureCtx.strokeStyle = theme.fg;
+                structureCtx.lineWidth = 1.5;
+                structureCtx.beginPath();
+                structureCtx.moveTo(x, yRow - 10);
+                structureCtx.lineTo(x, yDot);
+                structureCtx.stroke();
+                structureCtx.beginPath();
+                structureCtx.arc(x, yDot, 3, 0, Math.PI * 2);
+                structureCtx.fill();
+                structureCtx.fillText(name, x, yRow);
             });
 
             // Draw arrow showing journey path
@@ -979,8 +1018,8 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 
             // Label Earth
             structureCtx.fillStyle = theme.fg;
-            structureCtx.font = `bold ${Math.max(10, Math.round(12 * g.k))}px Arial`;
-            structureCtx.fillText('Earth | ארץ', g.earthX, g.earthY - 22 * g.k);
+            structureCtx.font = 'bold 15px Arial';
+            structureCtx.fillText(getText('earth'), g.earthX, g.earthY - 12 * g.k - 13);
         }
 
         // Photon animation with multiple particles
@@ -1112,10 +1151,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 
                 // Stop if no photons and enough time passed
                 if (photons.length === 0 && photonFrameCount > 300) {
-                    photonAnimating = false;
-                    journeyBtn.textContent = getText('journeyBtn');
-                    journeyBtn.id = 'journeyBtn';
-                    updatePhotonInfo();
+                    stopPhotonJourney();
                     return;
                 }
 
@@ -1129,29 +1165,26 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             const photonInfo = document.getElementById('photonInfo');
             // Show full journey at once
             const fullJourney = isHebrew ?
-                '1️⃣ ליבה (0 דקות) → 2️⃣ אזור הקרינה (170,000 שנים!) → 3️⃣ אזור ההסעה (2 שבועות) → 4️⃣ פוטוספירה (יציאה) → 5️⃣ ארץ (8 דקות)' :
+                '1️⃣ ליבה (0 דקות) → 2️⃣ אזור הקרינה (170,000 שנים!) → 3️⃣ אזור ההסעה (2 שבועות) → 4️⃣ פוטוספירה (יציאה) → 5️⃣ כדור הארץ (8 דקות)' :
                 '1️⃣ Core (0 min) → 2️⃣ Radiative Zone (170,000 years!) → 3️⃣ Convection Zone (2 weeks) → 4️⃣ Photosphere (escape) → 5️⃣ Earth (8 minutes)';
 
             photonInfo.textContent = fullJourney;
         }
 
+        // the one place that ends a journey (manual stop or natural end) and restores the button.
+        // The document-level click delegation below is the button's only listener — an extra
+        // element listener made the next click start AND stop the journey at once.
+        function stopPhotonJourney() {
+            photonAnimating = false;
+            const btn = document.getElementById('stopBtn') || document.getElementById('journeyBtn');
+            btn.textContent = getText('journeyBtn');
+            btn.id = 'journeyBtn';
+            drawStructure();
+            updatePhotonInfo();
+        }
         function handlePhotonButtonClick() {
-            if (photonAnimating) {
-                photonAnimating = false;
-                const journeyBtn = document.getElementById('journeyBtn');
-                if (!journeyBtn) {
-                    const stopBtn = document.getElementById('stopBtn');
-                    if (stopBtn) {
-                        stopBtn.textContent = getText('journeyBtn');
-                        stopBtn.id = 'journeyBtn';
-                        stopBtn.addEventListener('click', handlePhotonButtonClick);
-                    }
-                } else {
-                    journeyBtn.textContent = getText('journeyBtn');
-                }
-            } else {
-                animatePhotonJourney();
-            }
+            if (photonAnimating) stopPhotonJourney();
+            else animatePhotonJourney();
         }
 
         document.addEventListener('click', (e) => {
@@ -1174,8 +1207,6 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             drawStructure();
         });
 
-        // Start animation loop
-        requestAnimationFrame(animateFusion);
     </script>
 </body>
 </html>
