@@ -47,6 +47,9 @@
   }
 
   body.he { direction: rtl; }
+  /* Space Mono has no Hebrew glyphs: Hebrew letters fell back to Noto Sans Hebrew but
+     the spaces stayed monospace-wide ("גובה   השמש") */
+  body.he { --ui-font: 'Noto Sans Hebrew', 'Segoe UI', sans-serif; }
   body.he * { direction: rtl; }
 
   header { text-align: center; margin-bottom: 18px; }
@@ -240,6 +243,7 @@
     letter-spacing: 0.04em;
   }
   footer a { color: var(--accent); }
+  #footLink { unicode-bidi: isolate; }   /* else "GitHub" joins the Latin licence after it */
 
   /* ── compact (phone) mode — shared/compact.css builds the shell ── */
   html.compact body { --sec-bg:var(--surface); --sec-bdr:var(--border); --btn-txt:#ffffff; }
@@ -353,26 +357,26 @@ const I18N = {
     <p><strong>Horizon Line:</strong> The GREEN line marks ground level — your eye level as an observer standing on flat terrain.</p>
     <p><strong>Rainbow Position:</strong> The rainbow arc always appears at <strong>42° from the anti-solar point</strong> (the direction opposite the sun). This angle is determined by the physics of light refraction inside water droplets — it never changes.</p>
     <p><strong>Why no rainbow when sun > 42°?</strong> The rainbow's highest point would be at altitude = 42° − sun_altitude. When sun > 42°, this becomes negative (below the horizon), so you can't see it from ground level.</p>
-    <p><strong>The pit scenario:</strong> If you stood in a deep pit, your horizon would be at the pit's rim level, not at your feet. Then you could see the rainbow even when the sun is higher than 42°!</p>`,
+    <p><strong>From a mountain top or an aircraft:</strong> To see a rainbow when the sun is higher than 42°, you need raindrops below your eye level. From a mountain top, a tower or an aircraft there are drops below the horizon too, and the bow can be seen (from an aircraft, even as a full circle). So can a bow in the spray of a sprinkler or a waterfall at your feet.</p>`,
 
     expSection2: 'Droplet Panel: Single Water Droplet',
     expText2: `<p><strong>What it shows:</strong> A cross-section of one water droplet. Sunlight comes in from the left (at an angle matching the sun's altitude), refracts, reflects internally, and exits toward the observer below.</p>
     <p><strong>The seven rays:</strong> Each ray hits the droplet at a different height (its <em>impact parameter</em>). Only ONE of them — the <strong>Descartes ray</strong> (highlighted, i ≈ 59.4°) — exits at the angle that points back to the observer standing on the ground.</p>
-    <p><strong>The observer icon:</strong> Moves position as you change sun altitude because the viewing geometry changes. When sun > 42°, the observer icon appears above the droplet, showing the exit ray points upward (below ground from the observer's perspective).</p>
-    <p><strong>Why the Descartes ray?</strong> This ray undergoes <strong>minimum deviation</strong> (≈137.5°), creating a mathematical "bunching" — a pile-up of rays — at the 42° angle. This is why the rainbow is bright precisely at 42° from the anti-solar point.</p>`,
+    <p><strong>The observer icon:</strong> The dashed line shows the line of sight from the observer to the rainbow. When the sun is higher than 42°, the Descartes ray leaves the droplet heading upward and never reaches an observer on the ground.</p>
+    <p><strong>Why the Descartes ray?</strong> This ray undergoes <strong>minimum deviation</strong> (≈138°), creating a mathematical "bunching" — a pile-up of rays — at the 42° angle. This is why the rainbow is bright precisely at 42° from the anti-solar point.</p>`,
 
     expSection3: 'About Brightness & Many Droplets',
     expText3: `<p><strong>One droplet is invisible:</strong> A single water drop produces only an imperceptible amount of light at the 42° angle. You would never see it.</p>
-    <p><strong>Millions needed:</strong> A visible rainbow requires millions or billions of water droplets, all at approximately the correct altitude and angle (all within ~42° from the anti-solar point). A rain shower provides this.</p>
+    <p><strong>Millions needed:</strong> A visible rainbow requires millions or billions of water droplets, all at approximately the correct altitude and angle (all lying about 42° from the anti-solar point). A rain shower provides this.</p>
     <p><strong>Why a band, not a point?</strong> The rainbow is not a single point but a glowing arc because droplets are distributed across a range of altitudes. Each contributes light at the 42° angle. Together, they form the colored band we see.</p>
     <p><strong>Brightness variation:</strong> A dense rain shower creates a bright, vividly coloured rainbow. Light rain with fewer drops produces a faint one. The physics (the 42° angle) stays the same; only the intensity changes.</p>`,
 
     expSection4: 'Key Physics Concepts',
     expText4: `<p><strong>Snell's Law:</strong> Governs how light bends when entering/exiting the water droplet. For water (n ≈ 1.333), the Descartes ray has i ≈ 59.4° entering, r ≈ 40.2° inside.</p>
     <p><strong>Internal reflection:</strong> The ray bounces off the back of the droplet (one internal reflection for the primary rainbow).</p>
-    <p><strong>Minimum Deviation:</strong> The Descartes ray produces the smallest total deviation angle (≈137.5°), concentrating light. This is why the rainbow glows brightest at 42° from anti-solar.</p>
+    <p><strong>Minimum Deviation:</strong> The Descartes ray produces the smallest total deviation angle (≈138°), concentrating light. This is why the rainbow glows brightest at 42° from anti-solar.</p>
     <p><strong>Fixed Angle:</strong> The 42° rainbow angle is determined purely by the refractive index of water and the geometry of one internal reflection. It's the same whether the sun is low or high — only your viewing geometry changes.</p>
-    <p><strong>Your Horizon Matters:</strong> What you can see depends on your local horizon (ground level, or rim level if in a pit), not on the physics of the rainbow itself.</p>
+    <p><strong>Your Horizon Matters:</strong> What you can see depends on your local horizon (and whether there are raindrops below your eye level), not on the physics of the rainbow itself.</p>
     <p><strong>The Secondary Rainbow:</strong> Enable Advanced Mode to see it! A second, fainter arc beyond the primary rainbow, created by TWO internal reflections instead of one. The secondary rainbow appears at ~51° from the anti-solar point, and its colors are reversed (red on the inside instead of the outside).</p>`,
   },
 
@@ -402,30 +406,30 @@ const I18N = {
     footLink: 'קוד המקור ב־GitHub',
 
     expSection1: 'פאנל הנוף: הצופה בשטח',
-    expText1: `<p><strong>נוף:</strong> מציג את מיקומך על הקרקע, את השמש בשמיים, וכיצד קשת הגשם מופיעה.</p>
-    <p><strong>קו האופק:</strong> הקו הירוק מסמן את קו הקרקע — גובה עיניך כצופה עומד על שטח שטוח.</p>
+    expText1: `<p><strong>נוף:</strong> מציג את מיקומכם על הקרקע, את השמש בשמיים, ואת המקום שבו מופיעה קשת הגשם.</p>
+    <p><strong>קו האופק:</strong> הקו הירוק מסמן את קו הקרקע — גובה העיניים של צופה העומד על שטח מישורי.</p>
     <p><strong>מיקום קשת הגשם:</strong> קשת הגשם תמיד מופיעה ב-<strong>42° מהנקודה הנגדית לשמש</strong> (הנקודה האנטי-סולארית). זווית זו נקבעת על ידי פיזיקת שבירת האור בתוך טיפות מים — היא לא משתנה.</p>
-    <p><strong>למה אין קשת גשם כאשר שמש > 42°?</strong> נקודת הקצה של קשת הגשם תהיה בגובה = 42° − גובה_השמש. כאשר שמש > 42°, זה הופך לשלילי (מתחת לאופק), כך שלא ניתן לראות אותו מעמדה על הקרקע.</p>
-    <p><strong>תרחיש הבור:</strong> אם היית עומד בבור עמוק, אופקך היה בקצה הבור, לא תחת רגליך. אז היית יכול לראות את קשת הגשם גם כאשר השמש גבוהה מ-42°!</p>`,
+    <p><strong>למה אין קשת גשם כשהשמש גבוהה מ־42°?</strong> הנקודה הגבוהה ביותר של הקשת נמצאת בגובה 42° פחות גובה השמש. כשהשמש גבוהה מ־42° הגובה הזה שלילי — כלומר מתחת לאופק — ולכן אי אפשר לראות אותה מהקרקע.</p>
+    <p><strong>מראש הר או ממטוס:</strong> כדי לראות קשת גשם כשהשמש גבוהה מ־42° צריך טיפות גשם מתחת לגובה העיניים. מראש הר, ממגדל או ממטוס יש טיפות כאלה גם מתחת לאופק, ואפשר לראות את הקשת (ממטוס — אפילו כמעגל שלם). כך גם בריסוס של ממטרה או של מפל לרגליכם.</p>`,
 
     expSection2: 'פאנל הטיפה: טיפת מים יחידה',
-    expText2: `<p><strong>מה זה מראה:</strong> חתך רוחבי של טיפת מים. אור שמשי נכנס מהשמאל (בזווית התואמת לגובה השמש), נשבר, מוחזר בתוך הטיפה, ויוצא לכיוון הצופה למטה.</p>
-    <p><strong>שבע הקרניים:</strong> כל קרן פוגעת בטיפה בגובה שונה (נקודת החדירה של האור לטיפה). רק אחת מהן — <strong>קרן דקארט</strong> (מודגשת, i ≈ 59.4°) — יוצאת בזווית שמצביעה חזרה לצופה על הקרקע.</p>
-    <p><strong>סמל הצופה:</strong> משתנה מיקום כשאתה משנה את גובה השמש, כי הגיאומטריה של הצפייה משתנה. כאשר שמש > 42°, סמל הצופה מופיע מעל לטיפה, מראה שקרן היציאה מצביעה כלפי מעלה (מתחת לקרקע מנקודת מבטו של הצופה).</p>
-    <p><strong>למה קרן דקארט?</strong> קרן זו עוברת <strong>סטייה מזערית</strong> (≈137.5°), יוצרת "צפיפות קרניים" של אור בזווית 42°. זה בדיוק למה קשת הגשם זוהרת בדיוק ב-42° מהנקודה הנגדית לשמש.</p>`,
+    expText2: `<p><strong>מה רואים כאן:</strong> חתך של טיפת מים אחת. אור השמש נכנס משמאל (בזווית התואמת לגובה השמש), נשבר, מוחזר בתוך הטיפה, ויוצא לכיוון הצופה שלמטה.</p>
+    <p><strong>שבע הקרניים:</strong> כל קרן פוגעת בטיפה בגובה אחר (פרמטר הפגיעה — המרחק של הקרן מציר הטיפה). רק אחת מהן — <strong>קרן דקארט</strong> (המודגשת, i ≈ 59.4°) — יוצאת בזווית שמכוונת אל הצופה העומד על הקרקע.</p>
+    <p><strong>סמל הצופה:</strong> הקו המקווקו מראה את כיוון המבט מהצופה אל הקשת. כשהשמש גבוהה מ־42°, קרן דקארט יוצאת מהטיפה כלפי מעלה ואינה מגיעה לצופה שעל הקרקע.</p>
+    <p><strong>למה קרן דקארט?</strong> קרן זו עוברת <strong>סטייה מזערית</strong> (≈138°), ולכן קרניים רבות מצטופפות סביב זווית של 42°. זו הסיבה שהקשת זוהרת דווקא ב־42° מהנקודה הנגדית לשמש.</p>`,
 
-    expSection3: 'בקשר לבהירות וטיפות רבות',
-    expText3: `<p><strong>טיפה יחידה היא בלתי נראית:</strong> טיפת מים יחידה מייצרת רק כמות בלתי-מורגשת של אור בזווית 42°. לעולם לא הייתם מבחינים בה.</p>
-    <p><strong>נדרשות מיליונים:</strong> קשת גשם נראית דורשת מיליונים או מיליארדים של טיפות מים, כולן בגובה וזווית נכונים בערך (כולן בתוך ~42° מהנקודה הנגדית לשמש). מסך גשם מספק זאת.</p>
-    <p><strong>למה קשת, לא נקודה?</strong> קשת הגשם אינה נקודה יחידה אלא קשת זוהרת, כי טיפות מופזרות על פני טווח גבהים. כל אחת תורמת אור בזווית 42°. יחד, הן יוצרות את הפס הצבעוני שאנו רואים.</p>
+    expSection3: 'על הבהירות ועל ריבוי הטיפות',
+    expText3: `<p><strong>טיפה יחידה אינה נראית:</strong> טיפת מים יחידה מייצרת רק כמות בלתי-מורגשת של אור בזווית 42°. לעולם לא הייתם מבחינים בה.</p>
+    <p><strong>נדרשים מיליונים:</strong> קשת גשם נראית דורשת מיליונים או מיליארדים של טיפות מים, כולן בגובה ובזווית הנכונים בערך (כולן בכיוון של כ־42° מהנקודה הנגדית לשמש). מסך גשם מספק אותן.</p>
+    <p><strong>למה קשת ולא נקודה?</strong> קשת הגשם אינה נקודה יחידה אלא קשת זוהרת, כי טיפות מפוזרות על פני טווח גבהים. כל אחת תורמת אור בזווית 42°. יחד, הן יוצרות את הפס הצבעוני שאנו רואים.</p>
     <p><strong>שינוי בהירות:</strong> מסך גשם עבה יוצר קשת גשם בהירה וצבעונית. גשם קל עם מעט טיפות מייצר קשת חלשה. הפיזיקה (זווית 42°) נשארת זהה; רק העוצמה משתנה.</p>`,
 
     expSection4: 'מושגים פיזיקליים עיקריים',
-    expText4: `<p><strong>חוק סנל:</strong> שולט איך האור מתעקל בכניסה/יציאה מטיפת המים. למים (n ≈ 1.333), קרן דקארט יש i ≈ 59.4° בכניסה, r ≈ 40.2° בפנים.</p>
-    <p><strong>החזרה בתוך הטיפה:</strong> הקרן קופצת מהחלק האחורי של הטיפה (החזרה פנימית אחת לקשת הגשם הראשית).</p>
-    <p><strong>סטייה מזערית:</strong> קרן דקארט מייצרת את זווית הסטייה הכוללת הקטנה ביותר (≈137.5°), וכך מרוכז האור. זו בדיוק הסיבה שקשת הגשם זוהרת בעוצמה מרבית ב-42° מהנקודה הנגדית לשמש.</p>
-    <p><strong>זווית קבועה:</strong> זווית הקשת של 42° נקבעת על ידי מקדם השבירה של מים והגיאומטריה של החזרה פנימית אחת בלבד. היא זהה בין אם השמש נמוכה או גבוהה — רק גיאומטריית הצפייה שלך משתנה.</p>
-    <p><strong>האופק שלך חשוב:</strong> מה שאתה יכול לראות תלוי באופק המקומי שלך (רמת קרקע, או רמת קצה אם בבור), לא בפיזיקת קשת הגשם עצמה.</p>
+    expText4: `<p><strong>חוק סנל:</strong> קובע כיצד האור נשבר בכניסה לטיפה וביציאה ממנה. במים (n ≈ 1.333) לקרן דקארט יש i ≈ 59.4° בכניסה ו־r ≈ 40.2° בפנים.</p>
+    <p><strong>החזרה בתוך הטיפה:</strong> הקרן מוחזרת מהדופן האחורית של הטיפה (החזרה פנימית אחת בקשת הגשם הראשית).</p>
+    <p><strong>סטייה מזערית:</strong> קרן דקארט מייצרת את זווית הסטייה הכוללת הקטנה ביותר (≈138°), וכך מרוכז האור. זו בדיוק הסיבה שקשת הגשם זוהרת בעוצמה מרבית ב-42° מהנקודה הנגדית לשמש.</p>
+    <p><strong>זווית קבועה:</strong> זווית הקשת של 42° נקבעת על ידי מקדם השבירה של מים והגיאומטריה של החזרה פנימית אחת בלבד. היא זהה בין אם השמש נמוכה או גבוהה — רק גיאומטריית הצפייה שלכם משתנה.</p>
+    <p><strong>האופק שלכם חשוב:</strong> מה שאתם יכולים לראות תלוי באופק המקומי שלכם (והאם יש טיפות גשם מתחת לגובה עיניכם), לא בפיזיקה של קשת הגשם עצמה.</p>
     <p><strong>הקשת המשנית:</strong> הפעילו את המצב המתקדם כדי לראות אותה! קשת שנייה, חלשה יותר, מעבר לקשת הראשית, שנוצרת משתי החזרות פנימיות במקום אחת. הקשת המשנית מופיעה בכ-51° מהנקודה הנגדית לשמש, וסדר הצבעים שלה הפוך: <strong>אדום בפנים ולא בחוץ</strong>.</p>`,
   }
 };
@@ -458,14 +462,16 @@ const RAINBOW_DEG_SEC = D_MIN_SEC * RAD - 180; // ≈ 50.89°
 // making the arcs visually overlap despite being mathematically separate.
 //
 // Display angles exaggerate the separation for clarity:
-// - Primary displayed at 40° (accurate labels show "42°")
-// - Secondary displayed at 58° (accurate labels show "52°")
-// This creates an ~18° visual gap (Alexander's dark band) while keeping
+// - Primary drawn at its true 42.1° (it was drawn at 40°, and the 40° was also the
+//   visibility test, so at Sun 41° the scene said "Sun too high" while the pills and
+//   the droplet panel showed a bow 1.1° above the horizon)
+// - Secondary displayed at 58° (accurate labels show "51°")
+// This creates an ~16° visual gap (Alexander's dark band) while keeping
 // all physics explanations, calculations, and ray tracing accurate.
 //
 // The Advanced Mode secondary rainbow is a CONCEPTUAL DEMONSTRATION,
 // not a mathematically precise rendering. See README.md for details.
-const RAINBOW_DEG_DISPLAY = 40; // display primary (below)
+const RAINBOW_DEG_DISPLAY = RAINBOW_DEG; // display primary (below)
 const RAINBOW_DEG_SEC_DISPLAY = 58; // display secondary (above)
 
 // ─── Ray Tracing (Primary: 1 internal reflection) ──────────────────────────
@@ -592,7 +598,7 @@ function drawObserverSmall(ctx, x, y) {
   ctx.moveTo(x, y - 6); ctx.lineTo(x - 3, y);
   ctx.moveTo(x, y - 6); ctx.lineTo(x + 3, y);
   ctx.stroke();
-  ctx.fillStyle = '#6a8aaa'; ctx.font = '9px Space Mono';
+  ctx.fillStyle = '#6a8aaa'; ctx.font = '15px ' + canvasFam();
   ctx.textAlign = 'center';
   ctx.fillText(currentLang === 'he' ? 'צופה' : 'observer', x, y + 7);
   ctx.textAlign = 'left';
@@ -679,7 +685,9 @@ function cpal() {
 // Every fixed pixel constant below is multiplied by this so the diagram stays laid
 // out at any width; fonts get a floor so they never shrink into illegibility.
 const DESIGN_SCENE_W = 560, DESIGN_DROP_W = 480;
-function fontPx(base, sc) { return Math.max(12, Math.round(base * Math.max(sc, 0.86))); }
+function fontPx(base, sc) { return Math.max(15, Math.round(base * Math.max(sc, 0.86))); }   // house floor 15px
+// Hebrew canvas text in a Hebrew face — in Space Mono its spaces were monospace-wide
+function canvasFam() { return currentLang === 'he' ? "'Noto Sans Hebrew', 'Segoe UI', sans-serif" : "'Space Mono', monospace"; }
 
 // ─── Scene Canvas ─────────────────────────────────────────────────────────
 // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
@@ -704,7 +712,7 @@ function drawScene(sunAltDeg) {
   const W = +sceneCanvas.dataset.lw, H = +sceneCanvas.dataset.lh;
   const P = cpal();
   const sc = W / DESIGN_SCENE_W;               // every fixed offset below scales by this
-  const F  = px => fontPx(px, sc) + 'px Space Mono';
+  const F  = px => fontPx(px, sc) + 'px ' + canvasFam();
   const LH = fontPx(12, sc) * 1.25;            // note line height
   ctx.clearRect(0, 0, W, H);
 
@@ -866,8 +874,7 @@ function drawScene(sunAltDeg) {
     ctx.beginPath(); ctx.moveTo(rcx, topY); ctx.lineTo(rcx + 70 * sc, topY); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = P.accent; ctx.font = F(11);
-    // the number is the real top altitude (42.1° − Sun); topAlt above uses the 40°
-    // drawing angle and labelled 20.0° for a 22.1° arc
+    // the number is the real top altitude (42.1° − Sun)
     const topTxt = (currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + (RAINBOW_DEG - sunAltDeg).toFixed(1) + '°';
     ctx.fillText(topTxt, Math.min(rcx + 73 * sc, W - 4 - ctx.measureText(topTxt).width), topY + 3);
   }
@@ -881,10 +888,18 @@ function drawScene(sunAltDeg) {
   // because the note must fit the ground strip even when wrapped)
   const noteMsgs = currentLang === 'he'
     ? ['הערה: זווית הקשת (42° מהנקודה הנגדית לשמש) קבועה בפיזיקה.',
-       'מה משתנה זה האופק שלך. בבור עמוק, האופק שלך גבוה יותר, כך שתוכל לראות קשת גשם גם כאשר שמש > 42°!']
+       'מה שמשתנה הוא מה שמתחת לגובה העיניים: מראש הר או ממטוס יש טיפות גם מתחת לאופק, ואפשר לראות קשת גם כשהשמש גבוהה מ־42°.']
     : ['NOTE: The rainbow angle (42° from anti-solar point) is fixed by physics.',
-       'What changes is YOUR horizon. In a deep pit, your horizon is higher, so you could see the rainbow even when sun > 42°!'];
-  const noteLines = noteMsgs.flatMap(msg => wrapLines(ctx, msg, W - 12));
+       'What changes is what lies below your eye level: from a mountain top or an aircraft there are drops below the horizon too, so a rainbow can be seen even with the sun above 42°.'];
+  // when the full note does not fit the ground strip under the observer's label, only
+  // the short form of the second sentence: at the 15px floor the full note ran up out
+  // of the strip and over the observer (on phones, and in English on the desktop)
+  const narrow = W < 450;
+  const noteRoom = Math.floor((H - HY - LH * 2) / LH);
+  const noteShort = [currentLang === 'he' ? 'מראש הר או ממטוס יש טיפות גם מתחת לאופק, ואפשר לראות קשת גם כשהשמש גבוהה מ־42°.'
+                            : 'From a mountain top or an aircraft there are drops below the horizon, so a rainbow can be seen even with the sun above 42°.'];
+  let noteLines = noteMsgs.flatMap(msg => wrapLines(ctx, msg, W - 12));
+  if (noteLines.length > noteRoom) noteLines = noteShort.flatMap(msg => wrapLines(ctx, msg, W - 12));
   noteLines.forEach((ln, i) => ctx.fillText(ln, W / 2, H - 6 - (noteLines.length - 1 - i) * LH));
   ctx.restore();
 
@@ -977,19 +992,27 @@ function drawScene(sunAltDeg) {
   ctx.textAlign = 'left';
 
   if (!visible) {
-    const wy = H * 0.24;
+    // high enough that the wrapped last line clears the Sun and its label (Sun ≥ 42°)
+    const wy = Math.max(LH * 1.1, H * 0.12);
     ctx.textAlign = 'center';
     const w1 = currentLang === 'he' ? '☼ השמש גבוהה מדי! ☼' : '☼ Sun too high!  ☼';
     const w2 = currentLang === 'he' ? ['קשת הגשם היא לחלוטין מתחת לאופק', 'הצופה לא יכול לראות אותה מרמת הקרקע']
                                     : ['Rainbow is entirely BELOW the horizon', 'Observer cannot see it from ground level'];
-    const w3 = currentLang === 'he' ? '(כדי לראות קשת גשם כאשר שמש גבוהה, הצופה היה צריך להיות בבור עמוק)'
-                                    : '(To see a rainbow with the sun high, the observer would need a deep pit)';
+    const w3 = currentLang === 'he' ? '(כדי לראות קשת כשהשמש גבוהה צריך טיפות מתחת לגובה העיניים — מראש הר, ממטוס או בריסוס של ממטרה)'
+                                    : '(To see a rainbow with the sun high you need drops below eye level — from a mountain top, an aircraft, or in a sprinkler\'s spray)';
     ctx.fillStyle = P.warn; ctx.font = 'bold ' + F(15);
     ctx.fillText(w1, W / 2, wy);
+    // every line wrapped to the canvas: at 15px the English lines ran off both sides
+    let ly = wy + LH * 1.4;
     ctx.fillStyle = P.warn2; ctx.font = 'bold ' + F(13);
-    w2.forEach((ln, i) => ctx.fillText(ln, W / 2, wy + LH * (1.4 + i)));
-    ctx.fillStyle = P.warn3; ctx.font = F(11);
-    wrapLines(ctx, w3, W - 16).forEach((ln, i) => ctx.fillText(ln, W / 2, wy + LH * (3.6 + i)));
+    w2.flatMap(m => wrapLines(ctx, m, W - 16)).forEach(ln => { ctx.fillText(ln, W / 2, ly); ly += LH; });
+    ly += LH * 0.2;
+    // a phone-width canvas skips this line: the ground note says the same, and the
+    // wrapped lines reached the Sun's label
+    if (!narrow) {
+      ctx.fillStyle = P.warn3; ctx.font = F(11);
+      wrapLines(ctx, w3, W - 16).forEach(ln => { ctx.fillText(ln, W / 2, ly); ly += LH; });
+    }
     ctx.textAlign = 'left';
   }
 }
@@ -1011,7 +1034,7 @@ function drawDroplet(sunAltDeg) {
   const W = +dropCanvas.dataset.lw, H = +dropCanvas.dataset.lh;
   const P = cpal();
   const sc = W / DESIGN_DROP_W;
-  const F  = px => fontPx(px, sc) + 'px Space Mono';
+  const F  = px => fontPx(px, sc) + 'px ' + canvasFam();
   const LH = fontPx(11, sc) * 1.3;
   ctx.clearRect(0, 0, W, H);
 
@@ -1044,14 +1067,24 @@ function drawDroplet(sunAltDeg) {
                   (he ? 'שתי החזרות' : '2 reflections') + '): i=' + (I_DES_SEC*RAD).toFixed(1) +
                   '\u00b0  D=' + (D_MIN_SEC*RAD).toFixed(1) + '\u00b0  \u2192  ' + RAINBOW_DEG_SEC.toFixed(1) + '\u00b0';
 
-    const notes = advancedMode
-      ? [dPrim, dSec, he ? 'שתי קרניים שונות בגובהים שונים על אותה טיפה. המשנית עמומה פי 10–100 וסדר צבעיה הפוך.'
-                         : 'Two different rays at different heights on the same droplet. The secondary is 10-100x fainter, with its colours reversed.']
-      : [(he ? 'קרן דקארט' : 'Descartes ray') + '  i=' + (I_DES*RAD).toFixed(1) + '\u00b0  r=' + (R_DES*RAD).toFixed(1) +
+    // the short form of each line when the full block does not fit under the droplet:
+    // at the 15px floor it grew up over the droplet and its "light exits toward the
+    // observer" label (on phones, and in advanced mode on the desktop too)
+    const dShort = (k, iR, dR, aR) => (he ? (k === 1 ? 'ראשית' : 'משנית') : (k === 1 ? 'PRIMARY' : 'SECONDARY')) +
+                  ': i=' + (iR*RAD).toFixed(1) + '\u00b0 D=' + (dR*RAD).toFixed(1) + '\u00b0 \u2192 ' + aR.toFixed(1) + '\u00b0';
+    const secNote = he ? 'המשנית חלשה פי כמה (בערך פי 2 עד 8) וסדר צבעיה הפוך.'
+                       : 'The secondary is several times fainter (roughly 2 to 8 times), with its colours reversed.';
+    const notesFor = narrow => advancedMode
+      ? (narrow ? [dShort(1, I_DES, D_MIN, RAINBOW_DEG), dShort(2, I_DES_SEC, D_MIN_SEC, RAINBOW_DEG_SEC), secNote]
+                : [dPrim, dSec, (he ? 'שתי קרניים שונות בגובהים שונים על אותה טיפה. ' : 'Two different rays at different heights on the same droplet. ') + secNote])
+      : [narrow ? (he ? 'קרן דקארט' : 'Descartes') + ': i=' + (I_DES*RAD).toFixed(1) + '\u00b0 D=' + (D_MIN*RAD).toFixed(1) + '\u00b0 \u2192 ' + RAINBOW_DEG.toFixed(1) + '\u00b0' :
+         (he ? 'קרן דקארט' : 'Descartes ray') + '  i=' + (I_DES*RAD).toFixed(1) + '\u00b0  r=' + (R_DES*RAD).toFixed(1) +
          '\u00b0  D=' + (D_MIN*RAD).toFixed(1) + '\u00b0  \u2192  ' + (he ? 'זווית הקשת ' : 'rainbow angle ') + RAINBOW_DEG.toFixed(1) + '\u00b0',
          he ? 'רק קרניים קרובות לזווית דקארט יוצאות לכיוון הצופה. האחרות מגיעות לצופים בזוויות אחרות.'
             : 'Only rays near the Descartes angle exit toward the observer. The others reach observers at other angles.'];
-    const wrapped = notes.flatMap(m => wrapLines(ctx, m, W - 14));
+    const room = Math.floor((H - 6 - LH * 0.7 - (CY + R + LH * 2.2)) / LH);   // lines that fit under the droplet
+    let wrapped = notesFor(false).flatMap(m => wrapLines(ctx, m, W - 14));
+    if (wrapped.length > room) wrapped = notesFor(true).flatMap(m => wrapLines(ctx, m, W - 14));
     let warn = [];
     if (sunAltDeg >= RAINBOW_DEG) {
       ctx.font = 'bold ' + F(12);
@@ -1240,14 +1273,17 @@ function drawDroplet(sunAltDeg) {
 
     // Labels for primary Descartes ray (yellow highlight)
     ctx.fillStyle = isDark() ? '#ffe080' : '#8a5400'; ctx.font = 'bold ' + F(11);
-    ctx.textAlign = 'center';
-    ctx.fillText(I18N[currentLang].primaryCap, dPrim.eX - 14 * sc, dPrim.eY - LH * 0.55);
-    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 14 * sc, dPrim.eY + LH * 0.5);
+    // primary ends at its entry point, secondary starts at its own: centred on points
+    // ~20 px apart, the two pairs were drawn over each other at the 15px floor
+    ctx.textAlign = 'right';
+    ctx.fillText(I18N[currentLang].primaryCap, dPrim.eX - 6 * sc, dPrim.eY - LH * 0.55);
+    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 6 * sc, dPrim.eY + LH * 0.5);
 
     // Labels for secondary Descartes ray (orange highlight)
     ctx.fillStyle = isDark() ? '#ff8844' : '#a83c00'; ctx.font = 'bold ' + F(11);
-    ctx.fillText(I18N[currentLang].secondaryCap, dSec.eX + 16 * sc, dSec.eY - LH * 0.55);
-    ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 16 * sc, dSec.eY + LH * 0.5);
+    ctx.textAlign = 'left';
+    ctx.fillText(I18N[currentLang].secondaryCap, dSec.eX + 8 * sc, dSec.eY - LH * 0.55);
+    ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 8 * sc, dSec.eY + LH * 0.5);
 
     ctx.textAlign = 'left';
   }
@@ -1342,14 +1378,17 @@ function drawDroplet(sunAltDeg) {
     arrow(ctx, rx, ry, ex2, ey2, isDark() ? '#ffe080' : '#a06a00', 1.5, 7 * Math.max(sc, .7));
     ctx.globalAlpha = 1;
     ctx.fillStyle = P.sunray; ctx.font = F(11);
+    const srTxt = (currentLang === 'he' ? 'קרני שמש (' : 'sun rays (') + sunAltDeg.toFixed(1) + '°)';
+    // keep the rotated caption inside the canvas: at a high Sun its anchor reaches the
+    // top-left corner and the text ran off the top ("(41.0°" was all that showed)
+    const srW = ctx.measureText(srTxt).width, srFs = fontPx(11, sc);
+    const ax = Math.min(Math.max(rx - 6 * sc, 4 + srFs * Math.sin(sunAlt)), W - 4 - srW * Math.cos(sunAlt));
+    const ay = Math.max(ry - 4 * sc, 4 + srW * Math.sin(sunAlt) + srFs * Math.cos(sunAlt));
     ctx.save();
-    ctx.translate(rx - 6 * sc, ry - 4 * sc);
+    ctx.translate(ax, ay);
     ctx.rotate(-sunAlt);
-    if (currentLang === 'he') {
-      ctx.fillText('קרני שמש (' + sunAltDeg.toFixed(1) + '°)', 0, 0);
-    } else {
-      ctx.fillText('sun rays (' + sunAltDeg.toFixed(1) + '°)', 0, 0);
-    }
+    ctx.textAlign = 'left';
+    ctx.fillText(srTxt, 0, 0);
     ctx.restore();
   }
 
@@ -1366,12 +1405,14 @@ function drawDroplet(sunAltDeg) {
   const B = n => H - 6 - n * LH;
   ctx.fillStyle = P.label; ctx.font = F(11);
   const { wrapped, warn } = summary;
-  wrapped.forEach((ln, i) => ctx.fillText(ln, CX, B(wrapped.length - 1 - i)));
+  // centred on the canvas, not on the droplet (CX = 0.46 W): lines wrapped to W − 14
+  // and centred off-middle were clipped at the left edge
+  wrapped.forEach((ln, i) => ctx.fillText(ln, W / 2, B(wrapped.length - 1 - i)));
 
   if (!visible) {
     ctx.fillStyle = P.warn2;
     ctx.font = 'bold ' + F(12);
-    warn.forEach((ln, i, arr) => ctx.fillText(ln, CX, B(wrapped.length + arr.length - i)));
+    warn.forEach((ln, i, arr) => ctx.fillText(ln, W / 2, B(wrapped.length + arr.length - i)));
   }
 
   ctx.textAlign = 'left';
@@ -1388,7 +1429,7 @@ function updateInfo(alt) {
 
   let html = `
     <div class="pill">${t.sunAlt} <strong>${alt.toFixed(1)}°</strong></div>
-    <div class="pill">${t.antiSolar} <strong>−${alt.toFixed(1)}°</strong></div>
+    <div class="pill">${t.antiSolar} <strong>\u200E${alt > 0 ? '−' : ''}${alt.toFixed(1)}°</strong></div>
     <div class="pill">${t.rainbowAngle} <strong>${RAINBOW_DEG.toFixed(1)}°</strong></div>
     <div class="pill ${visible ? 'ok' : 'warn'}">${compact ? (visible ? t.arcTopS + ' <strong>' + topAlt.toFixed(1) + '°</strong>' : t.arcBelowS)
       : (visible ? t.aboveHorizon + ' <strong>' + topAlt.toFixed(1) + '°</strong>' : t.belowHorizon)}</div>
@@ -1442,7 +1483,7 @@ function setLanguage(lang) {
   document.getElementById('alt-label').textContent = t.altLabel;
   document.getElementById('zoom-label').textContent = t.zoomLabel;
   document.getElementById('adv-label').textContent = t.advancedLabel;
-  document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
   document.getElementById('attrText').textContent = t.attrText;
   document.getElementById('footLink').textContent = t.footLink;
   document.getElementById('scene-title').textContent = t.sceneTitle;
@@ -1462,7 +1503,7 @@ function isDark() { return document.body.classList.contains('dark'); }
 function toggleTheme() {
   document.body.classList.toggle('dark');
   document.getElementById('themeBtn').textContent =
-    isDark() ? I18N[currentLang].themeLight : I18N[currentLang].themeDark;
+    isDark() ? I18N[currentLang].themeDark : I18N[currentLang].themeLight;
   render();   // the canvases read the theme, so they must be redrawn
 }
 
@@ -1493,7 +1534,7 @@ function refitTall(canvas, ratio) {
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function fitAll() {
-  refitTall(sceneCanvas, 1.02);   // design 450/560 = 0.80
+  refitTall(sceneCanvas, 1.30);   // design 450/560 = 0.80; 1.30 since the 15px font floor
   refitTall(dropCanvas, 1.20);    // design 450/480 = 0.94
 }
 
