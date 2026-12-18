@@ -48,6 +48,7 @@ section.card{
 .cw{width:100%}
 canvas{width:100%; height:auto; display:block; border-radius:12px; background:var(--canv-bg)}
 .interactive-canvas{touch-action:none}
+#skyCv{touch-action:manipulation}   /* taps only — a swipe on the dome must scroll the page */
 .ctl{display:flex; flex-wrap:wrap; gap:.55rem .9rem; align-items:center; margin:.6rem 0}
 .ctl label{font-size:1.08rem}
 .ctl .val{font-variant-numeric:tabular-nums; min-width:0; font-size:1.08rem; color:var(--accent); font-weight:700}
@@ -132,7 +133,7 @@ html.compact .lthc-dock .ctl.btns button{ padding:.35rem .7rem; }
     <p id="s1intro" style="font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="skyCv" class="interactive-canvas" width="760" height="760"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="skyCv" width="760" height="760"></canvas></div>
         <div class="ctl" data-c="dock">
           <label id="lblAlt"></label>
           <input type="range" id="altSl" min="0" max="70" step="0.5" value="25">
@@ -220,7 +221,7 @@ const T = {
 he: {
   dir:'rtl', lang:'he',
   title:'הילות ושאר קשתות', theme:['🌙 תצוגת מסך','☀️ תצוגת הדפסה'], langBtn:'🌐 English',
-  lead:'כשמעטה דק של ענני נוצה (צירוס) מכסה את השמש, מיליארדי גבישי קרח משושים הופכים לפריזמות ומראות זעירות — והשמיים מתמלאים טבעות, קשתות ו"שמשות" נוספות. הזיזו את השמש, בחרו אילו גבישים מרחפים באוויר, וראו אילו תופעות נולדות.',
+  lead:'כשמעטה דק של ענני נוצה (צירוס) מכסה את השמש, מיליארדי גבישי קרח משושים הופכים למנסרות ולמראות זעירות — והשמיים מתמלאים טבעות, קשתות ו"שמשות" נוספות. הזיזו את השמש, בחרו אילו גבישים מרחפים באוויר, וראו אילו תופעות נולדות.',
   warn:'⚠️ בתצפית אמיתית לעולם אין להביט ישירות בשמש! הסתירו אותה מאחורי בניין, עמוד או אגודל מושט — וההילות יבלטו אף יותר.',
   s1h:'① השמיים המלאים — כיפת שמיים בהדמיית מיליוני גבישים',
   s1intro:'מבט "עין דג" על כל כיפת השמיים: הזנית במרכז, האופק במעגל החיצוני. כל נקודת אור היא קרן שמש אמיתית שחושבה דרך גביש קרח בודד (שבירה תלוית אורך־גל — הצבעים אמיתיים). לחצו על שם של תופעה — או על הנקודה המסמנת אותה — כדי להאיר אותה ולקרוא עליה.',
@@ -246,15 +247,15 @@ he: {
   phenS:{ pc:'המעגל הפרהלי' },   // sky label on a phone, where the full name would leave the dome
   taHigh:'ההילה החוסמת',
   facts:{
-    h22:'<div class="frow"><b>ההילה הנפוצה ביותר בשמיים</b> — טבעת ברדיוס 22° סביב השמש (רוחב יד מתוחה ועוד קצת). נוצרת מגבישים קטנים המסתחררים בכל כיוון: האור נשבר דרך "מנסרת" של 60° בין פאות צדדיות.</div><div class="frow">🔴 אדום בפנים, כחלחל בחוץ — <b>הפוך מקשת גשם</b>. שימו לב: השמיים <b>כהים יותר בתוך הטבעת</b> — אף קרן אינה מוסטת פחות מ־22°.</div><div class="frow">👀 נראית בישראל עשרות פעמים בשנה — רק צריך לזכור להרים את הראש כשיש ענני נוצה. גם הירח יוצר אותה בלילות מלאים!</div>',
+    h22:'<div class="frow"><b>ההילה הנפוצה ביותר בשמיים</b> — טבעת ברדיוס 22° סביב השמש (רוחב יד מתוחה ועוד קצת). נוצרת מגבישים קטנים המסתחררים בכל כיוון: האור נשבר דרך "מנסרת" של 60° בין פאות צדדיות.</div><div class="frow">🔴 אדום בפנים, כחלחל בחוץ — <b>הפוך מקשת גשם</b>. שימו לב: השמיים <b>כהים יותר בתוך הטבעת</b> — אף קרן אינה מוסטת פחות מ־22°.</div><div class="frow">👀 נראית בישראל עשרות פעמים בשנה — רק צריך לזכור להרים את הראש כשיש ענני נוצה. גם הירח יוצר אותה, בעיקר בלילות של ירח מלא!</div>',
     sd:'<div class="frow"><b>שתי "שמשות" צבעוניות</b> משני צידי השמש, בדיוק בגובה השמש, מעט מחוץ להילת 22°. נוצרות מלוחיות המרחפות אופקית — לכן האור מתרכז בשתי נקודות במקום להתפזר על טבעת.</div><div class="frow">ככל שהשמש גבוהה יותר הן מתרחקות ממנה, ומעל ~61° הן נעלמות. הבהירות שלהן יכולה להפתיע — לפעמים רואים אותן אפילו בלי ההילה.</div><div class="frow">👀 חפשו אותן כשהשמש נמוכה — בוקר מוקדם או לפנות ערב, בגובה יד מתוחה מהשמש.</div>',
     ta:'<div class="frow"><b>קשת הנושקת להילה</b> בנקודה העליונה (ולעיתים גם התחתונה). נוצרת ממנסרות שצירן אופקי. צורתה משתנה עם גובה השמש: כשהשמש נמוכה — כנפי V פרושות; כשהשמש גבוהה מ־30° בערך — הכנפיים נסגרות סביב ההילה ל<b>הילה חוסמת</b> סגלגלה.</div><div class="frow">👀 הזיזו את מחוון גובה השמש וראו את הקשת "מתקפלת" — זו אחת הדרכים לזהות אותה מול הילת 22° הרגילה.</div>',
     cza:'<div class="frow"><b>"החיוך שבשמיים"</b> — קשת צבעונית הפוכה שמרכזה בזנית, גבוה מעל השמש. נוצרת כשאור נכנס דרך הבסיס העליון של לוחית ויוצא מפאה צדדית (מנסרת 90°).</div><div class="frow">הצבעים שלה הטהורים ביותר מכל תופעות ההילה — יפה מקשת גשם! קיימת <b>רק כשהשמש נמוכה מ־32°</b>, והיא מזהירה במיוחד סביב 22°.</div><div class="frow">👀 רוב האנשים מעולם לא ראו אותה — כי איש אינו מביט ישר למעלה. עכשיו אתם יודעים.</div>',
     pc:'<div class="frow"><b>מעגל לבן החוצה את השמש</b> ומקיף את כל כיפת השמיים בגובה קבוע — גובה השמש. נוצר מ<b>החזרה</b> (כמו מראה) מפאות אנכיות של גבישים — ולכן הוא לבן ולא צבעוני: החזרה אינה מפרקת את האור לצבעים.</div><div class="frow">👀 בדרך כלל רואים רק קטעים ממנו ליד כלבי השמש; מעגל שלם הוא סימן לתצוגת הילות נדירה בעוצמתה. הביטו גם בצד המרוחק מהשמש!</div>',
-    h46:'<div class="frow"><b>האחות החיוורת והענקית</b> — טבעת ברדיוס 46°, כמעט חצי הדרך לזנית. האור עובר מנסרת של 90°: פאה צדדית ↔ בסיס. רוב הקרניים נכלאות בהחזרה פנימית — ולכן היא חיוורת ונדירה בהרבה מהילת 22°.</div><div class="frow">👀 קל לבלבל אותה עם הקשתות הצדדיות של המנסרות — הן באותו מרחק בערך אך צבען חי יותר.</div>',
+    h46:'<div class="frow"><b>האחות החיוורת והענקית</b> — טבעת ברדיוס 46°, קצת יותר ממחצית הדרך לזנית. האור עובר מנסרת של 90°: פאה צדדית ↔ בסיס. רוב הקרניים נכלאות בהחזרה פנימית — ולכן היא חיוורת ונדירה בהרבה מהילת 22°.</div><div class="frow">👀 קל לבלבל אותה עם הקשתות הצדדיות של המנסרות — הן באותו מרחק בערך אך צבען חי יותר.</div>',
     lat:'<div class="frow"><b>הקשתות הצדדיות</b> (העל־צדדית והתת־צדדית) — קשתות צבעוניות רחבות במרחק ~46° מהשמש, שנוצרות ממנסרות אופקיות דרך מנסרת 90°. העל־צדדית נושקת לקשת הסובבת זניט מלמטה.</div><div class="frow">👀 ברוב "תצפיות הילת 46°" שדווחו אי־פעם נראתה בעצם קשת צדדית — היא בהירה וצבעונית יותר מהילת 46° האמיתית.</div>',
-    cha:'<div class="frow"><b>"קשת האש"</b> — פס צבעוני אופקי נמוך, כ־46° מתחת לשמש, שמצייר קטעי קשת בענני נוצה. נוצרת כשאור נכנס מפאה צדדית של לוחית ויוצא מהבסיס התחתון. קיימת <b>רק כשהשמש גבוהה מ־58°</b>.</div><div class="frow">👀 בישראל זה אפשרי בצהרי הקיץ (מאי–אוגוסט, סביב השעות 11:30–14:30) — הרימו את מחוון השמש מעל 58° וראו אותה מופיעה.</div>',
-    pil:'<div class="frow"><b>עמוד אור</b> — עמוד זוהר המתמשך מעל השמש הנמוכה. אינו שבירה כלל אלא <b>החזרה מבסיסי לוחיות מתנדנדות</b> — מיליוני מראות זעירות שכל אחת מוטה מעט, מורחות את בבואת השמש לפס אנכי.</div><div class="frow">👀 הגדילו את מחוון "ריחוף מתנדנד" והנמיכו את השמש — העמוד יצמח. בלילות קפואים פנסי רחוב יוצרים יער של עמודי אור!</div>',
+    cha:'<div class="frow"><b>"קשת האש"</b> — פס צבעוני אופקי נמוך, כ־46° מתחת לשמש, שמצייר קטעי קשת בענני נוצה. נוצרת כשאור נכנס מפאה צדדית של לוחית ויוצא מהבסיס התחתון. קיימת <b>רק כשהשמש גבוהה מ־58°</b>.</div><div class="frow">👀 בישראל זה אפשרי סביב הצהריים (מסוף מרץ עד סוף ספטמבר; בשיא הקיץ בערך 10:30–15:00 שעון קיץ, ובאביב ובסתיו רק סביב הצהריים) — הרימו את מחוון השמש מעל 58° וראו אותה מופיעה.</div>',
+    pil:'<div class="frow"><b>עמוד אור</b> — עמוד זוהר הנמשך כלפי מעלה מעל השמש הנמוכה. אינו שבירה כלל אלא <b>החזרה מבסיסי לוחיות מתנדנדות</b> — מיליוני מראות זעירות שכל אחת מוטה מעט, מורחות את בבואת השמש לפס אנכי.</div><div class="frow">👀 הגדילו את מחוון "ריחוף מתנדנד" והנמיכו את השמש — העמוד יצמח. בלילות קפואים פנסי רחוב יוצרים יער של עמודי אור!</div>',
   },
   factDefault:'לחצו על תופעה — על השם או הנקודה שלה בשרטוט, או על אחת התוויות כאן למעלה — כדי להאיר אותה בשמיים ולקבל את הסיפור שלה: איך היא נוצרת, מתי מחפשים אותה וכמה היא נדירה.',
   s2h:'② למה דווקא 22°? — מסע במנסרת קרח',
@@ -269,7 +270,7 @@ he: {
   hexLbls:{inc:'קרן פוגעת', out:'קרן יוצאת', dev:'סטייה', prism:'זווית המנסרה', hist:'כמה קרניים יצאו בכל זווית סטייה', curve:'סטייה מול זווית פגיעה', darkIn:'אין אור מתחת לסטייה המזערית!', deg:'°'},
   s3h:'③ להבין ולצפות',
   e1h:'🧊 הגבישים — למה משושים?',
-  e1t:'מולקולות מים מתגבשות בסריג משושה — לכן פתיתי שלג הם תמיד בעלי שישה זרועות, וגבישי ענני הנוצה (בגובה 5–10 ק"מ, בטמפרטורות של ‎−20°‎ עד ‎−50°‎) הם לוחיות ומנסרות משושות זעירות, בגודל עשיריות מילימטר. גביש שנופל לאט מתייצב באוויר כמו עלה נושר — לוחיות אופקית, מנסרות על צידן — וכיוון הריחוף המשותף הזה הוא שהופך פיזור אקראי לקשתות ונקודות ממוקדות.',
+  e1t:'מולקולות מים מתגבשות בסריג משושה — לכן פתיתי שלג הם תמיד בעלי שש זרועות, וגבישי ענני הנוצה (בגובה 5–10 ק״מ, בטמפרטורות של ‎−20°‎ עד ‎−50°‎) הם לוחיות ומנסרות משושות זעירות, בגודל עשיריות מילימטר. גביש שנופל לאט מתייצב באוויר כמו עלה נושר — לוחיות אופקית, מנסרות על צידן — וכיוון הריחוף המשותף הזה הוא שהופך פיזור אקראי לקשתות ונקודות ממוקדות.',
   e2h:'🌙 גם בלילה, וגם בקרה',
   e2t:'הירח יוצר את כל התופעות האלה בדיוק באותה הפיזיקה — הילת 22° סביב ירח מלא היא מחזה שכיח (הצבעים חיוורים כי בלילה העין רגישה פחות לצבע). ובימים קפואים במיוחד, כשהאוויר עצמו מנצנץ ב"אבק יהלומים" של גבישים צפים, ההילות מופיעות סביב פנסים ואפילו סביב פנס הראש שלכם.',
   e3h:'👀 איך מחפשים הילות?',
@@ -318,9 +319,9 @@ en: {
     ta:'<div class="frow"><b>An arc kissing the halo</b> at its top point (and sometimes the bottom). Made by columns with horizontal axes. Its shape changes with sun altitude: with a low sun — spread V-shaped wings; above ~30° the wings close around the halo into an oval <b>circumscribed halo</b>.</div><div class="frow">👀 Drag the sun-altitude slider and watch the arc "fold" — that changing shape is one way to tell it from the plain 22° halo.</div>',
     cza:'<div class="frow"><b>"The smile in the sky"</b> — an upside-down colourful arc centred on the zenith, high above the sun. Formed when light enters a plate\'s top face and exits a side face (a 90° prism).</div><div class="frow">Its colours are the purest of all halo phenomena — better than a rainbow! It exists <b>only when the sun is below 32°</b>, and is most brilliant near 22°.</div><div class="frow">👀 Most people have never seen it — because nobody looks straight up. Now you know.</div>',
     pc:'<div class="frow"><b>A white circle through the sun</b> running right around the sky at constant altitude — the sun\'s altitude. It is a <b>reflection</b> (mirror-like) off vertical crystal faces — which is why it is white, not coloured: reflection does not split light into colours.</div><div class="frow">👀 Usually only fragments show near the sun dogs; a complete circle marks a rare, great display. Check the far side of the sky too!</div>',
-    h46:'<div class="frow"><b>The pale giant sister</b> — a ring of 46° radius, almost halfway to the zenith. The light crosses a 90° prism: side face ↔ base. Most rays are trapped by internal reflection — so it is far fainter and rarer than the 22° halo.</div><div class="frow">👀 Easily confused with the lateral arcs made by columns — they sit at about the same distance but with livelier colours.</div>',
+    h46:'<div class="frow"><b>The pale giant sister</b> — a ring of 46° radius, a little more than halfway to the zenith. The light crosses a 90° prism: side face ↔ base. Most rays are trapped by internal reflection — so it is far fainter and rarer than the 22° halo.</div><div class="frow">👀 Easily confused with the lateral arcs made by columns — they sit at about the same distance but with livelier colours.</div>',
     lat:'<div class="frow"><b>The lateral arcs</b> (supralateral and infralateral) — broad colourful arcs about 46° from the sun, made by horizontal columns through a 90° prism. The supralateral arc touches the circumzenithal arc from below.</div><div class="frow">👀 Most reported "46° halo sightings" were probably really a lateral arc — it is brighter and more colourful than the true 46° halo.</div>',
-    cha:'<div class="frow"><b>The "fire rainbow"</b> — a low horizontal band of colour about 46° below the sun, painting arc fragments onto cirrus clouds. Formed when light enters a plate\'s side face and leaves through the bottom base. Exists <b>only when the sun is above 58°</b>.</div><div class="frow">👀 In Israel that happens around summer midday (May–August, roughly 11:30–14:30) — push the sun slider above 58° and watch it appear.</div>',
+    cha:'<div class="frow"><b>The "fire rainbow"</b> — a low horizontal band of colour about 46° below the sun, painting arc fragments onto cirrus clouds. Formed when light enters a plate\'s side face and leaves through the bottom base. Exists <b>only when the sun is above 58°</b>.</div><div class="frow">👀 In Israel that happens around midday (late March to late September; in midsummer roughly 10:30–15:00 summer time, near the equinoxes only around noon) — push the sun slider above 58° and watch it appear.</div>',
     pil:'<div class="frow"><b>A sun pillar</b> — a glowing column stretching above the low sun. Not refraction at all but <b>reflection off the bases of wobbling plates</b> — millions of tiny mirrors, each tilted slightly, smear the sun\'s image into a vertical streak.</div><div class="frow">👀 Raise the "wobbly drift" slider and lower the sun — the pillar grows. On freezing nights, street lamps grow a whole forest of light pillars!</div>',
   },
   factDefault:'Click a phenomenon — its name or its dot on the sky, or one of the chips above — to highlight it and get its story: how it forms, when to hunt for it, and how rare it is.',
@@ -825,7 +826,13 @@ function drawSkyFrame(){
     ctx.fillText(txt, x, y);
   };
   plate(t().zenith, cx + 34*k, cy - 12*k);
-  plate(t().horizon, cx, cy + R - 14*k);
+  // the bottom of the rim (azimuth 0) is where a low Sun sits: below 15° the word moves
+  // to the far rim (a little off azimuth 180°, clear of the parhelic-circle label's
+  // leader), where it covered the Sun and the foot of the sun pillar
+  if (sunAlt < 15){
+    const hx = ctx.measureText(t().horizon).width/2 + 16, hr = R - 14*k;   // plate's near edge ~11 px off centre
+    plate(t().horizon, cx - hx, cy - Math.sqrt(hr*hr - hx*hx));
+  } else plate(t().horizon, cx, cy + R - 14*k);
   ctx.restore();
 
   if (showLabels) placeLabels();
@@ -1322,7 +1329,8 @@ function skyPick(src){
   }
 }
 skyCv.addEventListener('click', e => skyPick(e));
-skyCv.addEventListener('touchstart', e => { e.preventDefault(); skyPick(e.touches[0]); }, { passive:false });
+// taps only: click fires without delay under touch-action:manipulation, and a swipe that
+// starts on the dome scrolls the page (the touchstart + preventDefault made it a trap)
 
 /* prism canvas drag → incidence angle */
 let prDrag = false;
