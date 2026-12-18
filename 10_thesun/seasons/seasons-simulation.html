@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seasons Simulation - Look Toward Heaven</title>
+    <title>סימולציית עונות השנה — הבט נא השמיימה</title>
     <style>
         * {
             margin: 0;
@@ -167,6 +167,7 @@
             height: auto;
             display: block;
             max-width: 100%;
+            margin-inline: auto;   /* fitCanvasDPR caps it at its design width — centre the surplus */
         }
 
         body.dark-mode canvas {
@@ -380,7 +381,7 @@
                     <button class="en-btn" onclick="setLanguage('en')">English</button>
                     <button class="active he-btn" onclick="setLanguage('he')">עברית</button>
                 </div>
-                <button class="secondary" id="darkModeBtn" data-c="sys" onclick="toggleDarkMode()">☀️ תצוגת הדפסה</button>
+                <button class="secondary" id="darkModeBtn" data-c="sys" onclick="toggleDarkMode()">🌙 תצוגת מסך</button>
             </div>
         </header>
 
@@ -420,7 +421,7 @@
                         <div class="control-group" data-c="more">
                             <label class="en">Animation Speed:</label>
                             <label class="he">מהירות אנימציה:</label>
-                            <input type="range" id="speedSlider" min="0" max="2" step="0.1" value="0.5">
+                            <input type="range" id="speedSlider" min="0.1" max="2" step="0.1" value="0.5">
                         </div>
 
                         <div class="buttons-group" data-c="dock">
@@ -433,7 +434,7 @@
                         <div class="control-group" data-c="dock">
                             <label class="en" for="latitudeSlider">Observer Latitude:</label>
                             <label class="he" for="latitudeSlider">קו רוחב של הצופה:</label>
-                            <input type="range" id="latitudeSlider" min="-90" max="90" step="5" value="32">
+                            <input type="range" id="latitudeSlider" min="-90" max="90" step="1" value="32">
                         </div>
 
                         <div class="control-group" data-c="more">
@@ -475,7 +476,7 @@
                     </div>
                     <div class="info-row">
                         <span class="info-label en">Noon Altitude:</span>
-                        <span class="info-label he">גובה צהרים:</span>
+                        <span class="info-label he">גובה צהריים:</span>
                         <span class="info-value" id="noonAltitude">58.44°</span>
                     </div>
                     <div class="info-row">
@@ -490,7 +491,7 @@
                     </div>
                     <div class="info-row">
                         <span class="info-label en">Tilt Effect:</span>
-                        <span class="info-label he">השפעת הנטיה:</span>
+                        <span class="info-label he">השפעת הנטייה:</span>
                         <span class="info-value" id="tiltEffect">47.32°</span>
                     </div>
                 </div>
@@ -519,18 +520,18 @@
             </div>
 
             <div class="he">
-                <p><strong>23.44°</strong> של כדור הארץ סביב ציר הסיבוב שלו ביחס למישור המסלול שלו סביב השמש הוא הגורם לעונות. הנטיה הזו היא המפתח להבנת השינויים העונתיים בטמפרטורה ובכמות אור השמש.</p>
+                <p>נטיית ציר הסיבוב של כדור הארץ ב־<strong>23.44°</strong> ביחס למישור מסלולו סביב השמש היא הגורמת לעונות. הנטייה הזו היא המפתח להבנת השינויים העונתיים בטמפרטורה ובכמות אור השמש.</p>
 
-                <p><strong>המבט על המסלול:</strong> מציג את מיקום כדור הארץ בתנועתו השנתית סביב השמש עם הנטיה של ציר הסיבוב מודגמת. ההמיספירה הצפונית נוטה לעבר השמש בקיץ (היפוך הקיץ) ורחוקה ממנה בחורף (היפוך החורף). במהלך יום השוויון, ציר כדור הארץ מאונך לקרני השמש.</p>
+                <p><strong>המבט על המסלול:</strong> מציג את מיקום כדור הארץ בתנועתו השנתית סביב השמש עם הנטייה של ציר הסיבוב מודגמת. חצי הכדור הצפוני נוטה לעבר השמש בקיץ (היפוך הקיץ) ונוטה הרחק ממנה בחורף (היפוך החורף). במהלך יום השוויון, ציר כדור הארץ מאונך לקרני השמש.</p>
 
                 <p><strong>תצפית המתבונן:</strong> מדגימה כיצד זווית הגובה של השמש משתנה לאורך השנה בקו רוחב מסוים. שמש גבוהה יותר בצהריים פירושה קרניים ישירות יותר, עוצמה גבוהה יותר וימים ארוכים יותר - זה הקיץ. שמש נמוכה יותר פירושה קרניים חלשות יותר, ימים קצרים יותר - זה החורף.</p>
 
-                <p><strong>ארבע נקודות קריטיות:</strong></p>
+                <p><strong>ארבע נקודות מפתח:</strong></p>
                 <ul style="margin: 1rem 0 1rem 2rem;">
                     <li><strong>יום השוויון של האביב (20 במרץ):</strong> השמש ישירות מעל קו המשווה; יום ולילה שווים בכל מקום</li>
-                    <li><strong>היפוך הקיץ (20-21 ביוני):</strong> ההמיספירה הצפונית נוטה לעבר השמש; הימים הארוכים ביותר בצפון</li>
+                    <li><strong>היפוך הקיץ (20-21 ביוני):</strong> חצי הכדור הצפוני נוטה לעבר השמש; הימים הארוכים ביותר בצפון</li>
                     <li><strong>יום השוויון של הסתיו (22-23 בספטמבר):</strong> השמש חוזרת אל מעל קו המשווה; יום ולילה שווים שוב, בדרך אל חורף הצפון</li>
-                    <li><strong>היפוך החורף (21-22 בדצמבר):</strong> ההמיספירה הצפונית רחוקה מהשמש; הימים הקצרים ביותר בצפון</li>
+                    <li><strong>היפוך החורף (21-22 בדצמבר):</strong> חצי הכדור הצפוני נוטה הרחק מהשמש; הימים הקצרים ביותר בצפון</li>
                 </ul>
             </div>
         </div>
@@ -544,7 +545,7 @@
             <div class="he">
                 <p>סימולציית עונות אינטראקטיבית מ<strong>הבט נא השמיימה</strong> - מדריך אסטרונומיה בעברית</p>
                 <p>חישובים אסטרונומיים המבוססים על אלגוריתמים סטנדרטיים של מיקום השמש ומכניקת מסלול.</p>
-                <p><a href="https://github.com/astroganti/lookTowardHeaven" style="color: var(--accent-color);">מחסן GitHub</a></p>
+                <p><a href="https://github.com/astroganti/lookTowardHeaven" style="color: var(--accent-color);">מאגר GitHub</a></p>
             </div>
         </div>
     </div>
@@ -575,7 +576,9 @@
 
             updateDateInput();
             fitAllCanvases();
-            updateSimulation();
+            // setLanguage also writes the Hebrew preset-location names and the title, which were
+            // only applied after a language toggle; it ends with updateSimulation()
+            setLanguage(document.body.classList.contains('en') ? 'en' : 'he');
             animationLoop();
         }
 
@@ -594,13 +597,14 @@
                 document.querySelector('.he-btn').classList.add('active');
             }
             updateThemeBtn();
-            const LOC_HE = { '': '-- בחרו מיקום --', '32': '🇮🇱 תל אביב (32°N)', '40': '🇺🇸 ניו יורק (40°N)',
-                             '51': '🇬🇧 לונדון (51°N)', '78': '🏔️ לונגיירביין (78°N)', '0': '🌍 קו המשווה (0°)',
-                             '-33': '🇦🇺 סידני (33°S)' };
+            const LOC_HE = { '': '-- בחרו מיקום --', '32': '🇮🇱 תל אביב (32° צפון)', '40': '🇺🇸 ניו יורק (40° צפון)',
+                             '51': '🇬🇧 לונדון (51° צפון)', '78': '🏔️ לונגיירביין (78° צפון)', '0': '🌍 קו המשווה (0°)',
+                             '-33': '🇦🇺 סידני (33° דרום)' };
             document.querySelectorAll('#locationSelect option').forEach(o => {
                 if (!o.dataset.en) o.dataset.en = o.textContent;
                 o.textContent = lang === 'he' ? LOC_HE[o.value] : o.dataset.en;
             });
+            document.title = lang === 'he' ? 'סימולציית עונות השנה — הבט נא השמיימה' : 'Seasons Simulation - Look Toward Heaven';
             updateSimulation();   // canvas labels are drawn in the current language
         }
 
@@ -608,9 +612,9 @@
         function updateThemeBtn() {
             const he = document.body.classList.contains('he');
             const dark = document.body.classList.contains('dark-mode');
-            document.getElementById('darkModeBtn').textContent = dark
-                ? (he ? '☀️ תצוגת הדפסה' : '☀️ Light mode')
-                : (he ? '🌙 תצוגת מסך' : '🌙 Dark mode');
+            document.getElementById('darkModeBtn').textContent = dark   // names the CURRENT mode (house rule)
+                ? (he ? '🌙 תצוגת מסך' : '🌙 Dark mode')
+                : (he ? '☀️ תצוגת הדפסה' : '☀️ Light mode');
         }
 
         function toggleDarkMode() {
@@ -800,7 +804,7 @@
                 ctx.stroke();
             }
             ctx.fillStyle = isDark ? '#FDB813' : '#cc8800';
-            ctx.font = 'bold 13px sans-serif';
+            ctx.font = 'bold 15px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(document.body.classList.contains('he') ? 'שמש' : 'Sun', cx, cy + 32);
 
@@ -813,6 +817,18 @@
                 { day: 172, angle: 0,             dec:  ECLIPTIC_TILT, enLabel: 'Summer Solstice', heLabel: 'היפוך הקיץ',   date: 'Jun 21', color: '#eab308' },
                 { day: 266, angle: Math.PI / 2,   dec: 0,              enLabel: 'Autumn Equinox',  heLabel: 'שוויון הסתיו', date: 'Sep 22', color: '#f97316' },
             ];
+            // Hebrew dates, and the southern hemisphere's seasons: there June is the WINTER
+            // solstice and March the AUTUMN equinox — swap name + colour (each season keeps its colour)
+            const HE_DATE = { 355: '21 בדצמבר', 79: '20 במרץ', 172: '21 ביוני', 266: '22 בספטמבר' };
+            const SWAP = { 355: 172, 172: 355, 79: 266, 266: 79 };
+            const byDay = Object.fromEntries(phases.map(ph => [ph.day, { ...ph }]));
+            phases.forEach(ph => {
+                ph.heDate = HE_DATE[ph.day];
+                if (currentLatitude < 0) {
+                    const o = byDay[SWAP[ph.day]];
+                    ph.enLabel = o.enLabel; ph.heLabel = o.heLabel; ph.color = o.color;
+                }
+            });
 
             phases.forEach(phase => {
                 // y is flipped (canvas y grows downward) so the four dates run
@@ -867,7 +883,7 @@
                 // N label
                 const nLabel = earthToScreen(ex, ey, 0, -(R + 10), AXIS_TILT);
                 ctx.fillStyle = '#22c55e';
-                ctx.font = 'bold 12px sans-serif';
+                ctx.font = 'bold 15px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('N', nLabel.x, nLabel.y);
                 ctx.globalAlpha = 1;
@@ -918,11 +934,8 @@
                 // ── Labels ──
                 const isHe = document.body.classList.contains('he');
                 const mainLabel = isHe ? phase.heLabel : phase.enLabel;
-                // The declination model is a sine approximation whose zeros fall on
-                // days 82 and 265, not on the calendar equinoxes — feeding it day 79
-                // and day 266 gave the two equinoxes noon altitudes 1.4 deg apart
-                // when the whole point is that they are equal (90 - |lat|). Each
-                // cardinal point carries its defining declination instead.
+                // Each cardinal point carries its defining declination (0 / ±23.44), so the
+                // two equinoxes show exactly 90 − |lat| (the calendar day is a few hours off).
                 const decl = phase.dec !== undefined ? phase.dec : calculateSolarDeclination(phase.day);
                 const alt  = calculateNoonAltitude(currentLatitude, decl);
 
@@ -942,12 +955,22 @@
                 }
 
                 let lbx = ex, lby = ey;
-                if (phase.angle === 0)             { lbx = ex + R + 58; lby = ey; }
-                else if (phase.angle === Math.PI)  { lbx = ex - R - 58; lby = ey; }
+                // solstice Earths: the block beside the Earth when it fits between the Earth and the
+                // canvas edge, else below it (clamping it into the edge used to slide the 15px English
+                // "Summer Solstice" onto the Earth disc)
+                const altLabel0 = isHe ? `גובה צהריים: ${alt.toFixed(1)}°` : `noon: ${alt.toFixed(1)}°`;
+                ctx.font = 'bold 15px sans-serif';
+                const blockW = Math.max(ctx.measureText(mainLabel).width, ctx.measureText(altLabel0).width);
+                const sideRoom = phase.angle === 0 ? W - (ex + R + 10) : ex - R - 10;
+                if (phase.angle === 0 || phase.angle === Math.PI) {
+                    const sgn = phase.angle === 0 ? 1 : -1;
+                    if (blockW + 4 <= sideRoom) { lbx = ex + sgn * (R + 10 + blockW / 2); lby = ey; }
+                    else                        { lbx = ex;                              lby = ey + R + 20; }
+                }
                 // equinox Earths: label on the far side from the Sun, so the
                 // three lines never sit on top of the observer's dashed sun-ray
                 else if (ey > cy)                  { lbx = ex;           lby = ey + R + 20; }
-                else                               { lbx = ex;           lby = ey - R - 30; }
+                else                               { lbx = ex;           lby = ey - R - 40; }
 
                 ctx.textAlign = 'center';
                 // solstice Earths sit at the ellipse extremes — clamp each line
@@ -957,16 +980,17 @@
                     const half = ctx.measureText(txt).width / 2 + 4;
                     return Math.max(half, Math.min(W - half, lbx));
                 };
-                ctx.font = 'bold 14px sans-serif';
+                ctx.font = 'bold 15px sans-serif';
                 ctx.fillStyle = phase.color;
                 ctx.fillText(mainLabel, clampX(mainLabel), lby);
-                ctx.font = '12px sans-serif';
+                ctx.font = '15px sans-serif';
                 ctx.fillStyle = isDark ? '#ccc' : '#444';
-                ctx.fillText(phase.date, clampX(phase.date), lby + 14);
-                ctx.font = 'bold 13px sans-serif';
+                const dateTxt = isHe ? phase.heDate : phase.date;
+                ctx.fillText(dateTxt, clampX(dateTxt), lby + 17);
+                ctx.font = 'bold 15px sans-serif';
                 ctx.fillStyle = isDark ? '#FFD700' : '#cc7700';
                 const altLabel = isHe ? `גובה צהריים: ${alt.toFixed(1)}°` : `noon: ${alt.toFixed(1)}°`;
-                ctx.fillText(altLabel, clampX(altLabel), lby + 27);
+                ctx.fillText(altLabel, clampX(altLabel), lby + 34);
             });
 
             // ── Today's Earth ── it used to be missing: the orbit was static and playing the
@@ -989,8 +1013,13 @@
                 ctx.strokeStyle = isDark ? '#ddd' : '#333'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.moveTo(axS.x, axS.y); ctx.lineTo(axN.x, axN.y); ctx.stroke();
                 // "today" tag on the outer side, away from the Sun
+                // near a solstice/equinox the cardinal Earth's labels sit on the outer side —
+                // put the tag on the inner side (toward the Sun) then, so the two don't overlap
                 const len = Math.hypot(ex - cx, ey - cy) || 1;
-                const tx = ex + (ex - cx) / len * (R + 26), ty = ey + (ey - cy) / len * (R + 20) + 5;
+                const aq = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+                const nearCardinal = Math.min(aq, Math.PI / 2 - aq) < 0.4;   // within ~23 days
+                const dir = nearCardinal ? -1 : 1;
+                const tx = ex + dir * (ex - cx) / len * (R + 26), ty = ey + dir * (ey - cy) / len * (R + 20) + 5;
                 const isHe = document.body.classList.contains('he');
                 ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
                 const tag = isHe ? 'היום' : 'Today';
@@ -1004,14 +1033,19 @@
 
             // ── Footer ─────────────────────────────────────────────────────
             if (narrow) return;   // no room on a phone; the latitude is in the readout
-            const latSym = currentLatitude >= 0 ? '°N' : '°S';
-            const footer = document.body.classList.contains('he')
-                ? `צופה ב־${Math.abs(currentLatitude)}${latSym} — ציר כדור הארץ תמיד מצביע לאותו כיוון`
-                : `Observer at ${Math.abs(currentLatitude)}${latSym}  —  Earth's axis always points the same direction`;
-            ctx.fillStyle = isDark ? '#777' : '#aaa';
-            ctx.font = '12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(footer, W / 2, H - 10);
+            // two lines in the bottom corner on the reading side: centred, the 15px line ran
+            // into the bottom equinox Earth's labels
+            const footHe = document.body.classList.contains('he');
+            const latTxt = Math.abs(currentLatitude) + (footHe ? (currentLatitude >= 0 ? '° צפון' : '° דרום')
+                                                              : (currentLatitude >= 0 ? '°N' : '°S'));
+            const foot = footHe ? [`צופה ב־${latTxt}`, 'ציר כדור הארץ תמיד מצביע לאותו כיוון']
+                                : [`Observer at ${latTxt}`, "Earth's axis always points the same direction"];
+            ctx.fillStyle = isDark ? '#8a8a8a' : '#666';
+            ctx.font = '15px sans-serif';
+            ctx.textAlign = footHe ? 'right' : 'left';
+            const fx = footHe ? W - 10 : 10;
+            ctx.fillText(foot[0], fx, H - 28);
+            ctx.fillText(foot[1], fx, H - 10);
         }
 
         function updateObserverView() {
@@ -1073,7 +1107,7 @@
                 ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + pW, y); ctx.stroke();
                 ctx.fillStyle = isDark ? '#505060' : '#99aacc';
-                ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
+                ctx.font = '15px sans-serif'; ctx.textAlign = 'right';
                 ctx.fillText(alt + '°', mL - 5, y + 4);
             });
             ctx.setLineDash([]);
@@ -1094,7 +1128,7 @@
                 ctx.beginPath(); ctx.moveTo(x, mT); ctx.lineTo(x, horizY); ctx.stroke();
                 ctx.setLineDash([]);
                 ctx.fillStyle = isDark ? '#aaa' : '#445';
-                ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+                ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(label, x, horizY + 18);
             });
 
@@ -1107,11 +1141,16 @@
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(mL, horizY); ctx.lineTo(mL + pW, horizY); ctx.stroke();
             ctx.fillStyle = isDark ? '#556' : '#aab';
-            ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+            ctx.font = '15px sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(isHe ? 'אופק →' : 'Horizon →', mL + 4, horizY - 4);
 
             // ── Sun path arcs ──
-            const dates = [
+            // south of the equator June is winter and March autumn: names and colours follow the season
+            const dates = isSH ? [
+                { day: 79,  color: '#f97316', enLabel: 'Autumn', heLabel: 'סתיו' },
+                { day: 172, color: '#3b82f6', enLabel: 'Winter', heLabel: 'חורף' },
+                { day: 355, color: '#eab308', enLabel: 'Summer', heLabel: 'קיץ'  }
+            ] : [
                 { day: 79,  color: '#22c55e', enLabel: 'Spring', heLabel: 'אביב' },
                 { day: 172, color: '#eab308', enLabel: 'Summer', heLabel: 'קיץ'  },
                 { day: 355, color: '#3b82f6', enLabel: 'Winter', heLabel: 'חורף' }
@@ -1165,7 +1204,7 @@
                     // Label below the below-horizon arc
                     const ly = Math.min(toY(nAlt) + 16, H - mB + 4);
                     const label = isHe ? `${dateInfo.heLabel}: לילה קוטבי` : `${dateInfo.enLabel}: Polar Night`;
-                    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+                    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillStyle = dateInfo.color;
                     ctx.globalAlpha = 0.75;
                     ctx.fillText(label, lx, ly);
@@ -1173,7 +1212,7 @@
                 } else if (nAlt > 2) {
                     // Label above the arc peak
                     const ly = toY(nAlt) - 9;
-                    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+                    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
                     ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)';
                     ctx.lineWidth = 3;
                     ctx.strokeText(isHe ? dateInfo.heLabel : dateInfo.enLabel, lx, ly);
@@ -1188,7 +1227,7 @@
                             if (altitude < minAlt) { minAlt = altitude; minAz = azimuth; }
                         }
                         const mx = toX(minAz), my = toY(minAlt) + 13;
-                        ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+                        ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
                         ctx.fillStyle = dateInfo.color;
                         ctx.globalAlpha = 0.7;
                         ctx.fillText(isHe ? '☀ שמש חצות' : '☀ Midnight Sun', mx, my);
@@ -1231,21 +1270,26 @@
             ctx.translate(13, mT + pH / 2);
             ctx.rotate(-Math.PI / 2);
             ctx.fillStyle = isDark ? '#505060' : '#99aacc';
-            ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
+            ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(isHe ? 'גובה' : 'Altitude', 0, 0);
             ctx.restore();
 
             // ── 0° horizon label ──
             ctx.fillStyle = isDark ? '#505060' : '#99aacc';
-            ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
+            ctx.font = '15px sans-serif'; ctx.textAlign = 'right';
             ctx.fillText('0°', mL - 5, horizY + 4);
         }
 
         function calculateSolarDeclination(dayOfYear) {
-            // Solar declination in degrees
-            const B = (dayOfYear - 1) * 360 / 365;
-            const declination = 23.44 * Math.sin((B - 80.86) * Math.PI / 180);
-            return declination;
+            // Solar declination in degrees at noon of dayOfYear (1 = Jan 1) — the low-precision
+            // ecliptic formula used by analemma.html (~0.01°). The old 23.44·sin((N−1)·360/365 − 80.86)
+            // had its zero on Mar 24, so on the page's own Mar 20 equinox the readout said 56.39°
+            // while the orbit label said 58.0° (at 32°N).
+            const d = dayOfYear - 0.5, D2R = Math.PI / 180;
+            const g = (357.528 + 0.9856003 * d) * D2R;
+            const L = 280.460 + 0.9856474 * d;
+            const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * D2R;
+            return Math.asin(Math.sin(23.4393 * D2R) * Math.sin(lam)) / D2R;
         }
 
         function calculateNoonAltitude(latitude, declination) {
@@ -1302,16 +1346,24 @@
                 seasonName = 'Autumn'; seasonNameHe = 'סתיו';
             }
 
+            // south of the equator the seasons are the other way round
+            if (currentLatitude < 0) {
+                const SW = { Winter: ['Summer', 'קיץ'], Spring: ['Autumn', 'סתיו'], Summer: ['Winter', 'חורף'], Autumn: ['Spring', 'אביב'] };
+                [seasonName, seasonNameHe] = SW[seasonName];
+            }
+            const SH = currentLatitude < 0;
             // Check for exact equinoxes/solstices
             const tolerance = 3;
+            const SPR = ['Spring Equinox', 'יום השוויון של האביב'], AUT = ['Autumn Equinox', 'יום השוויון של הסתיו'];
+            const SUM = ['Summer Solstice', 'היפוך הקיץ'], WIN = ['Winter Solstice', 'היפוך החורף'];
             if (Math.abs(currentDayOfYear - 79) <= tolerance) {
-                seasonName = 'Spring Equinox'; seasonNameHe = 'יום השוויון של האביב';
+                [seasonName, seasonNameHe] = SH ? AUT : SPR;
             } else if (Math.abs(currentDayOfYear - 172) <= tolerance) {
-                seasonName = 'Summer Solstice'; seasonNameHe = 'היפוך הקיץ';
+                [seasonName, seasonNameHe] = SH ? WIN : SUM;
             } else if (Math.abs(currentDayOfYear - 266) <= tolerance) {
-                seasonName = 'Autumn Equinox'; seasonNameHe = 'יום השוויון של הסתיו';
+                [seasonName, seasonNameHe] = SH ? SPR : AUT;
             } else if (Math.abs(currentDayOfYear - 355) <= tolerance) {
-                seasonName = 'Winter Solstice'; seasonNameHe = 'היפוך החורף';
+                [seasonName, seasonNameHe] = SH ? SUM : WIN;
             }
 
             document.getElementById('seasonName').textContent =
@@ -1323,8 +1375,9 @@
             document.getElementById('noonAltitude').textContent = noonAlt.toFixed(2) + '°';
 
             // Summer and winter noon altitudes for observer view
-            const summerDeclination = 23.44;
-            const winterDeclination = -23.44;
+            // the local summer: June in the north, December in the south
+            const summerDeclination = currentLatitude < 0 ? -23.44 : 23.44;
+            const winterDeclination = -summerDeclination;
             const summerAlt = calculateNoonAltitude(currentLatitude, summerDeclination);
             const winterAlt = calculateNoonAltitude(currentLatitude, winterDeclination);
 
