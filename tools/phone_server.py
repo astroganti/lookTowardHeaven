@@ -80,7 +80,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         query = parse_qsl(url.query, keep_blank_values=True)
         given = dict(query).get('t')
         if given is not None:                      # unlock link: set the cookie, drop the token from the URL
-            if not hmac.compare_digest(given, self.token):
+            if not hmac.compare_digest(given.encode(), self.token.encode()):   # bytes: str with non-ASCII raises TypeError
                 return self._page(403, 'הקישור שגוי.', 'Wrong token.')
             rest = urlencode([(k, v) for k, v in query if k != 't'])
             self.send_response(302)
@@ -90,8 +90,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             return False
         jar = cookies.SimpleCookie(self.headers.get('Cookie', ''))
-        if COOKIE not in jar or not hmac.compare_digest(jar[COOKIE].value, self.token):
-            return self._page(403, 'נעול — פתח פעם אחת את קישור הפתיחה (עם ‎?t=‎) בטלפון.',
+        if COOKIE not in jar or not hmac.compare_digest(jar[COOKIE].value.encode(), self.token.encode()):
+            return self._page(403, 'נעול — פתחו פעם אחת את קישור הפתיחה (עם ‎?t=‎) בטלפון.',
                               'Locked — open the unlock link (with ?t=) once on this phone.')
         rel = unquote(url.path).lstrip('/')
         if rel == '':
