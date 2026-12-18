@@ -204,7 +204,7 @@
             color: var(--btn-txt);
             border: none;
             padding: 8px 16px;
-            font-size: 15px;
+            font-size: 18px;
             font-weight: bold;
             border-radius: 16px;
             cursor: pointer;
@@ -301,7 +301,7 @@
             padding-top: 20px;
             border-top: 1px solid var(--sec-bdr);
             font-size: 1.06rem;
-            opacity: .6;
+            color: var(--note);   /* was opacity .6: 3.46:1 text, 2.74:1 link in light mode */
             max-width: 1080px;
             margin-left: auto;
             margin-right: auto;
@@ -500,7 +500,16 @@
         const POLAR_CANVAS_IDS = ['waveCanvas', 'malusCanvas', 'graphCanvas', 'thirdCanvas', 'navCanvas'];
         function fitAllCanvases() { POLAR_CANVAS_IDS.forEach(id => fitCanvasDPR(document.getElementById(id))); }
         fitAllCanvases();
-        window.addEventListener('resize', () => { fitAllCanvases(); if (window.redrawNav) window.redrawNav(); });
+        // Repaint only what can change: the wave scenes animate but pause off screen; Malus
+        // and the graph repaint only on input, theme, language or resize (polarVer bumps).
+        let polarVer = 0;
+        const polarVis = {};
+        const polarIO = ('IntersectionObserver' in window)
+            ? new IntersectionObserver(es => es.forEach(e => { polarVis[e.target.id] = e.isIntersecting; }), { rootMargin: '100px' })
+            : null;
+        if (polarIO) POLAR_CANVAS_IDS.forEach(id => polarIO.observe(document.getElementById(id)));
+        function onScreen(id) { return polarVis[id] !== false; }   // unknown yet = draw
+        window.addEventListener('resize', () => { fitAllCanvases(); polarVer++; if (window.redrawNav) window.redrawNav(); });
 
         'use strict';
 
@@ -535,7 +544,7 @@
                 thirdNote: '⚡ כשהמקטב האמצעי בדיוק ב-45°, כמות האור העוברת היא המרבית!',
 
                 navTitle: 'ניווט ימי עתיק בעזרת קיטוב השמיים',
-                navP1: 'קיטוב השמיים נוצר מפיזור ריילי של אור השמש באטמוספירה, ויוצר דפוס קבוע וצפוי: הקיטוב המרבי נמצא לאורך קשת המרוחקת 90° מהשמש. באופן מפתיע, הדפוס נשאר גלוי גם כשהשמש עצמה מוסתרת מאחורי עננים — משום שהאור המקוטב מגיע מכל חלקי השמיים, לא רק מכיוון השמש. לכל אזור בשמיים קיטוב אופייני משלו, בהתאם לזווית שלו ביחס לשמש.',
+                navP1: 'קיטוב השמיים נוצר מפיזור ריילי של אור השמש באטמוספרה, ויוצר דפוס קבוע וצפוי: הקיטוב המרבי נמצא לאורך קשת המרוחקת 90° מהשמש. באופן מפתיע, הדפוס נשאר גלוי גם כשהשמש עצמה מוסתרת מאחורי עננים — משום שהאור המקוטב מגיע מכל חלקי השמיים, לא רק מכיוון השמש. לכל אזור בשמיים קיטוב אופייני משלו, בהתאם לזווית שלו ביחס לשמש.',
                 navP2: 'גבישי קלציט (CaCO₃), המזוהים עם "אבני השמש" של הוויקינגים, הם גבישים כפולי-שבירה: הם מפצלים כל קרן אור לשתי קרניים מקבילות, המקוטבות בניצב זו לזו. כשמביטים דרך גביש כזה אל אזור אחיד בשמיים ומסובבים אותו, הבהירות של שתי הקרניים מתחלפת. כששתיהן שוות בדיוק בבהירותן, ציר הגביש נמצא בזווית של 45° לכיוון הקיטוב — וכך יודעים בדיוק היכן השמש ביחס לאותו אזור בשמיים. מבדיקה של כמה אזורים שונים יכלו הנווטים לאתר את מיקום השמש גם בעננות כבדה.',
                 navP3: 'יש לכך גם עדויות היסטוריות: "דיסק אונארטוק" שנמצא בגרינלנד (יישוב ויקינגי משנת 1000 לערך) עשוי היה לשמש מתקן הכוונה לאבן שמש, וכתבים נורדיים מימי הביניים (כמו הסאגה Rauðúlfs þáttr מהמאה ה-13) מזכירים "sólarsteinn" — אבן שמש. בשנת 2013 בדקו פיזיקאים את הטכניקה בניסוי והוכיחו שהיא עובדת אפילו כשהשמש נמצאת 6° מתחת לאופק — סביב הזריחה והשקיעה, בדיוק כשניווט לפי השמש עצמה אינו אפשרי. דבורים, נמלים וציפורים נודדות משתמשות באותו טריק בעזרת תאים הרגישים לאור מקוטב באולטרה-סגול (UV).',
                 navNote: 'דרך גביש קלציט (משמאל: שמיים מעוננים עם דפוס הקיטוב) יכלו הנווטים למצוא את השמש על ידי השוואת הבהירות של שתי הקרניים (מימין).',
@@ -592,7 +601,7 @@
                 graphNote: 'Intensity curve: each point shows how much light passes through at that angle',
 
                 thirdTitle: 'The Third Polarizer Paradox',
-                thirdExpl: 'Two perpendicular polarizers (0° and 90°) block all light completely — light from the first cannot pass through the second. But insert a third polarizer in between at 45° — suddenly light passes through again! The secret: the middle polarizer is a "translator." It accepts the vertically-polarized light from the first polarizer and converts it to diagonal (45°), so some of it can pass through the horizontal third polarizer. Think of it like two people speaking different languages — without a translator they cannot communicate at all. But put a bilingual person at 45° between them, and they can partially understand each other! This is the most surprising paradox in polarization: *adding* a filter (which normally blocks light) can actually *increase* the total light that gets through.',
+                thirdExpl: 'Two perpendicular polarizers (0° and 90°) block all light completely — light from the first cannot pass through the second. But insert a third polarizer in between at 45° — suddenly light passes through again! The secret: the middle polarizer is a "translator." It accepts the vertically-polarized light from the first polarizer and converts it to diagonal (45°), so some of it can pass through the horizontal third polarizer. Think of it like two people speaking different languages — without a translator they cannot communicate at all. But put a bilingual person at 45° between them, and they can partially understand each other! This is the most surprising paradox in polarization: adding a filter (which normally blocks light) can actually increase the total light that gets through.',
                 thirdAngleLabel: 'Middle polarizer angle:',
                 thirdNote: '⚡ When the middle polarizer is exactly 45°, it achieves maximum light transmission!',
 
@@ -639,8 +648,9 @@
 
         function toggleTheme() {
             document.body.classList.toggle('dark');
+            polarVer++;
             const t = T[currentLang];
-            document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+            document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;   // names the current mode (house rule)
             if (window.redrawNav) window.redrawNav();   // nav canvas is not rAF-driven
         }
 
@@ -653,9 +663,10 @@
             const t = T[lang];
             document.documentElement.lang = t.lang;
             document.documentElement.dir = t.dir;
+            polarVer++;
 
             document.getElementById('mainTitle').textContent = t.title;
-            document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+            document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;   // names the current mode (house rule)
             document.getElementById('langBtn').textContent = t.langBtn;
 
             document.getElementById('waveTitle').textContent = t.waveTitle;
@@ -724,7 +735,9 @@
                     beam_bright: '#00ff88',
                     beam_dim: 'rgba(0, 255, 136, 0.3)',
                     label: '#e0f7fa',
-                    accent: '#00e5ff'
+                    accent: '#00e5ff',
+                    cloud: '#5b6b7d',
+                    cloud_bdr: '#8fa3b8'
                 };
             } else {
                 return {
@@ -738,7 +751,9 @@
                     beam_bright: '#27ae60',
                     beam_dim: 'rgba(39, 174, 96, 0.25)',
                     label: '#1a252f',
-                    accent: '#3498db'
+                    accent: '#3498db',
+                    cloud: '#d5dbe3',
+                    cloud_bdr: '#9aa7b5'
                 };
             }
         }
@@ -842,7 +857,7 @@
             }
 
             function loop() {
-                draw();
+                if (onScreen('waveCanvas')) draw();   // animated, but paused off screen
                 requestAnimationFrame(loop);
             }
 
@@ -981,8 +996,12 @@
                 ctx.fillText(pctText, barX + barW / 2, centerY);
             }
 
+            let drawnVer = -1;
             function loop() {
-                draw();
+                // repaint while easing toward the slider, or after theme/language/resize
+                if (onScreen('malusCanvas') && (angle !== targetAngle || drawnVer !== polarVer)) {
+                    drawnVer = polarVer; draw();
+                }
                 requestAnimationFrame(loop);
             }
 
@@ -1065,8 +1084,12 @@
                 ctx.fillText('100%', marginX - 8, marginY);
             }
 
+            let drawnVer = -1, drawnVal = null;
             function loop() {
-                draw();
+                // static chart: repaint only when the Malus slider, theme, language or size changes
+                if (onScreen('graphCanvas') && (malusSlider.value !== drawnVal || drawnVer !== polarVer)) {
+                    drawnVer = polarVer; drawnVal = malusSlider.value; draw();
+                }
                 requestAnimationFrame(loop);
             }
 
@@ -1198,7 +1221,7 @@
             }
 
             function loop() {
-                draw();
+                if (onScreen('thirdCanvas')) draw();   // animated, but paused off screen
                 requestAnimationFrame(loop);
             }
 
@@ -1263,11 +1286,11 @@
                 }
 
                 // Cloud hiding the sun
-                ctx.fillStyle = p.sec_bg;
+                ctx.fillStyle = p.cloud;
                 ctx.beginPath();
                 ctx.ellipse(skyX + skyR * 0.34, skyY - skyR * 0.56, skyR * 0.42, skyR * 0.30, 0, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = p.sec_bdr;
+                ctx.strokeStyle = p.cloud_bdr;
                 ctx.lineWidth = 1;
                 ctx.stroke();
 
