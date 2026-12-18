@@ -129,7 +129,7 @@
 
         footer {
             text-align: center; margin-top: 32px; padding-top: 14px;
-            border-top: 1px solid var(--card-bdr); font-size: 0.94rem; opacity: .6;
+            border-top: 1px solid var(--card-bdr); font-size: 1.06rem; color: var(--note);
         }
         footer a { color: var(--accent); }
 
@@ -169,15 +169,15 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
 <header>
     <h1 id="main-title">תנועה אחורית — מאדים</h1>
     <p class="subtitle" id="subtitle">כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור</p>
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     &nbsp;
-    <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()">English</button>
+    <button class="ctrl-btn sec" id="langBtn" onclick="toggleLang()">🌐 English</button>
 </header>
 
 <div id="wrap">
 
     <div id="phase-banner" data-c="readout">
-        <div id="phase-label" class="pro">⟶ תנועה קדימה</div>
+        <div id="phase-label" class="pro">⟵ תנועה קדימה</div>
         <div id="time-info">זמן: 0.00 שנים</div>
     </div>
 
@@ -199,10 +199,10 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
     <div id="controls" data-c="dock">
         <span class="tx-ltr">
           <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()">צעד ◄◄</button>
-          <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ עצור</button>
+          <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
           <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()">►► צעד</button>
         </span>
-        <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more">↺ אתחול</button>
+        <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more">↺ איפוס</button>
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
             <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()">
@@ -224,14 +224,14 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
             <li id="expl-li1"><strong>המודל ההליוצנטרי:</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.</li>
             <li id="expl-li2"><strong>המודל הגאוצנטרי:</strong> אותה תנועה מוסברת בעזרת שני מעגלים — מעגל נושא (דפרנט) ומעגל מגלגל (אפיציקל). הלולאות בולטות!
             המעגל הנושא הוא המעגל הגדול, המעגל המגלגל הוא המעגל הקטן הרוכב עליו.</li>
-            <li id="expl-li3"><strong>פס השמיים:</strong> ציר X = מזרח-מערב; ציר Y = שינוי זווית הסתכלות. הלולאה האדומה היא התנועה האחורית (רטרוגרד).</li>
+            <li id="expl-li3"><strong>פס השמיים:</strong> ציר X = מזרח-מערב (מזרח משמאל, כמו בשמיים כשפונים דרומה); ציר Y = רוחב במלקה (מוגזם לשם הבהירות). הלולאה האדומה היא התנועה האחורית (רטרוגרד).</li>
             <li id="expl-li4"><strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong></li>
         </ul>
         <p id="expl-p3">
             המחזור הסינודי (הזמן בין ניגוד אחד למשנהו) הוא כ־<strong>2.13 שנים</strong>.
             בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית.
             בגלל שהמחזור הסינודי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים),
-            כל לולאה מתחילה בגובה שונה.
+            כל ניגוד קורה בנקודה אחרת במסלולו הנטוי של מאדים — ולכן כל לולאה בגובה ובצורה אחרים.
         </p>
     </div>
 
@@ -252,29 +252,29 @@ const T = {
         subtitle:     'כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור',
         theme_dark:   '🌙 תצוגת מסך',
         theme_light:  '☀️ תצוגת הדפסה',
-        lang_btn:     'English',
-        phase_retro:  '⟵ תנועה אחורית  —  האטה אוטומטית',
-        phase_pro:    '⟶ תנועה קדימה',
-        phase_retro_short: '⟵ תנועה אחורית',
+        lang_btn:     '🌐 English',
+        phase_retro:  '⟶ תנועה אחורית  —  האטה אוטומטית',
+        phase_pro:    '⟵ תנועה קדימה',
+        phase_retro_short: '⟶ תנועה אחורית',
         time_fmt:     (t, pct) => `זמן: ${t} שנים  |  מיקום במחזור: ${pct}%`,
         sec1_title:   'מודל הליוצנטרי מול גאוצנטרי — שני הסברים לאותה תנועה',
         panel_helio:  'מודל הליוצנטרי — השמש במרכז (קופרניקוס)',
         panel_geo:    'מודל גאוצנטרי — כדור הארץ במרכז עם מעגל נושא ומעגל מגלגל (תלמי)',
         sec2_title:   'המסלול הנראה של מאדים על רקע הכוכבים',
-        btn_pause:    '⏸ עצור',
+        btn_pause:    '⏸ השהה',
         btn_play:     '▶ הפעל',
         btn_stepback: 'צעד ◄◄',
         btn_stepfwd:  '►► צעד',
-        btn_reset:    '↺ אתחול',
+        btn_reset:    '↺ איפוס',
         speed_lbl:    'מהירות:',
         expl_title:   'כיצד נוצרת התנועה האחורית?',
         expl_p1:      'כדור הארץ מקיף את השמש תוך <strong>שנה אחת</strong>, בעוד מאדים צריך <strong>1.88 שנים</strong>. כדור הארץ מהיר יותר — ומדי פעם הוא "משיג" את מאדים ועובר אותו.',
         expl_p2:      'בתקופה שבה כדור הארץ עוקף את מאדים, <strong>כיוון ההסתכלות</strong> שלנו אל מאדים מסתובב לכיוון ההפוך — בדיוק כמו שמכונית שאנחנו עוברים אותה בכביש נראית כאילו היא נוסעת לאחור.',
         expl_li1:     '<strong>המודל ההליוצנטרי:</strong> קו ההקרנה הצהוב מראה לאיזה כיוון בשמיים מאדים נראה.',
         expl_li2:     '<strong>המודל הגאוצנטרי:</strong> אותה תנועה מוסברת בעזרת שני מעגלים — מעגל נושא (דפרנט) ומעגל מגלגל (אפיציקל). הלולאות בולטות! המעגל הנושא הוא המעגל הגדול, המעגל המגלגל הוא המעגל הקטן הרוכב עליו.',
-        expl_li3:     '<strong>פס השמיים:</strong> ציר X = מזרח-מערב; ציר Y = שינוי זווית הסתכלות. הלולאה האדומה היא התנועה האחורית (רטרוגרד).',
+        expl_li3:     '<strong>פס השמיים:</strong> ציר X = מזרח-מערב (מזרח משמאל, כמו בשמיים כשפונים דרומה); ציר Y = רוחב במלקה (מוגזם לשם הבהירות). הלולאה האדומה היא התנועה האחורית (רטרוגרד).',
         expl_li4:     '<strong>אדום = תנועה אחורית, כחול = תנועה קדימה.</strong>',
-        expl_p3:      'המחזור הסינודי (הזמן בין ניגוד אחד למשנהו) הוא כ־<strong>2.13 שנים</strong>. בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית. בגלל שהמחזור הסינודי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים), כל לולאה מתחילה בגובה שונה.',
+        expl_p3:      'המחזור הסינודי (הזמן בין ניגוד אחד למשנהו) הוא כ־<strong>2.13 שנים</strong>. בכל מחזור, מאדים מסיים לולאה אחת — הנראית בשלושת הפאנלים בו-זמנית. בגלל שהמחזור הסינודי (2.13 שנים) אינו שווה לתקופת מאדים (1.88 שנים), כל ניגוד קורה בנקודה אחרת במסלולו הנטוי של מאדים — ולכן כל לולאה בגובה ובצורה אחרים.',
         footer_text:  'הבט נא השמיימה — גדי איידלהייט',
         attr_text:    'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
         c_sun:              'שמש',
@@ -283,12 +283,12 @@ const T = {
         c_distant_stars:    'כוכבים רחוקים',
         c_deferent:         'מעגל נושא',
         c_epicycle:         'מעגל מגלגל',
-        c_retro_pill:       '⟵  תנועה אחורית',
-        c_pro_pill:         'תנועה קדימה  ⟶',
-        c_retro_sky:        '⟵ תנועה אחורית',
+        c_retro_pill:       'תנועה אחורית  ⟶',
+        c_pro_pill:         '⟵  תנועה קדימה',
+        c_retro_sky:        'תנועה אחורית ⟶',
         c_east:             'מזרח ◄',
         c_west:             '► מערב',
-        c_ecliptic:         'מישור המלקה',
+        c_ecliptic:         'המלקה',
         c_apparent:         'מיקום מאדים הנראה על רקע הכוכבים',
         c_pro_legend:       'תנועה קדימה',
         c_retro_legend:     'תנועה אחורית',
@@ -298,10 +298,10 @@ const T = {
         subtitle:     "How Earth's motion makes Mars appear to move backward in the sky",
         theme_dark:   '🌙 Dark mode',
         theme_light:  '☀️ Light mode',
-        lang_btn:     'עברית',
-        phase_retro:  '⟵ Retrograde motion — auto-slowing',
-        phase_pro:    '⟶ Prograde motion',
-        phase_retro_short: '⟵ Retrograde motion',
+        lang_btn:     '🌐 עברית',
+        phase_retro:  '⟶ Retrograde motion — auto-slowing',
+        phase_pro:    '⟵ Prograde motion',
+        phase_retro_short: '⟶ Retrograde motion',
         time_fmt:     (t, pct) => `Time: ${t} yr  |  Cycle: ${pct}%`,
         sec1_title:   'Heliocentric vs. Geocentric — two explanations for the same motion',
         panel_helio:  'Heliocentric — Sun at center (Copernicus)',
@@ -318,9 +318,9 @@ const T = {
         expl_p2:      'During the period when Earth overtakes Mars, <strong>our line of sight</strong> to Mars sweeps in the opposite direction — just like a car we pass on the highway appears to move backward relative to us.',
         expl_li1:     '<strong>The heliocentric model:</strong> The yellow projection line shows which direction in the sky Mars appears.',
         expl_li2:     '<strong>The geocentric model:</strong> The same motion is explained using two circles — a deferent and an epicycle. The loops stand out! The deferent is the large circle; the epicycle is the small circle riding on it.',
-        expl_li3:     '<strong>Sky strip:</strong> X-axis = East–West direction; Y-axis = change in viewing angle. The red loop is the retrograde arc.',
+        expl_li3:     '<strong>Sky strip:</strong> X-axis = East–West (east on the left, as in the sky facing south); Y-axis = ecliptic latitude (exaggerated for clarity). The red loop is the retrograde arc.',
         expl_li4:     '<strong>Red = retrograde motion, blue = prograde motion.</strong>',
-        expl_p3:      'The synodic period (time between successive oppositions) is about <strong>2.13 years</strong>. Each cycle, Mars completes one loop — visible simultaneously in all three panels. Because the synodic period (2.13 yr) does not equal Mars\'s orbital period (1.88 yr), each loop begins at a different height.',
+        expl_p3:      'The synodic period (time between successive oppositions) is about <strong>2.13 years</strong>. Each cycle, Mars completes one loop — visible simultaneously in all three panels. Because the synodic period (2.13 yr) does not equal Mars\'s orbital period (1.88 yr), each opposition falls at a different point of Mars\'s tilted orbit — so each loop has a different height and shape.',
         footer_text:  'Look Toward Heaven — Gadi Eidelheit',
         attr_text:    'From the book "Look Toward Heaven" by Gadi Eidelheit',
         c_sun:              'Sun',
@@ -329,11 +329,11 @@ const T = {
         c_distant_stars:    'Distant stars',
         c_deferent:         'Deferent',
         c_epicycle:         'Epicycle',
-        c_retro_pill:       '⟵  Retrograde',
-        c_pro_pill:         'Prograde  ⟶',
-        c_retro_sky:        '⟵ Retrograde',
-        c_east:             'East ◄',
-        c_west:             '► West',
+        c_retro_pill:       'Retrograde  ⟶',
+        c_pro_pill:         '⟵  Prograde',
+        c_retro_sky:        'Retrograde ⟶',
+        c_east:             '◄ East',
+        c_west:             'West ►',
         c_ecliptic:         'Ecliptic',
         c_apparent:         'Apparent position of Mars against background stars',
         c_pro_legend:       'Prograde',
@@ -348,6 +348,8 @@ const T_E = 1.0;
 const T_M = 1.8809;
 const R_E = 1.0;
 const R_M = 1.524;
+const M_INCL = 1.85 * Math.PI/180, M_NODE = 49.6 * Math.PI/180;
+const BETA_MAX = Math.atan2(R_M*Math.sin(M_INCL), R_M - R_E);   // ≈5.4°
 
 // ─── Simulation state ─────────────────────────────────────────────────────────
 let t        = 0;
@@ -455,9 +457,13 @@ function step(dt) {
         prevApparent = raw;
     }
 
-    const yNorm = 0.62 * Math.cos(eAngle - mAngle) + 0.38 * Math.sin(mAngle);
     const gx = Math.cos(mAngle)*R_M - Math.cos(eAngle)*R_E;
     const gy = Math.sin(mAngle)*R_M - Math.sin(eAngle)*R_E;
+    // apparent ecliptic latitude from Mars's real inclination (1.85°) and node
+    // (49.6°, from this model's longitude zero), normalised to the largest value it
+    // can reach (at a close opposition) — the strip's Y axis
+    const z     = R_M * Math.sin(M_INCL) * Math.sin(mAngle - M_NODE);
+    const yNorm = Math.atan2(z, Math.hypot(gx, gy)) / BETA_MAX;
 
     trail.push({ lon, isRetro, yNorm, gx, gy });
     if (trail.length > TRAIL_MAX) trail.shift();
@@ -589,7 +595,7 @@ function drawOrbital() {
     }
     lbl(L.c_earth, ex, ey, earthC);
     lbl(L.c_mars,  mx, my, marsC);
-    octx.fillStyle=starC; octx.font='15px sans-serif'; octx.textAlign='center';
+    octx.fillStyle=dk?starC:'#4a6880'; octx.font='15px sans-serif'; octx.textAlign='center';   // solid text in light mode
     octx.fillText(L.c_distant_stars, cx, cy-bgR+15*k);
 
     phasePill(octx, W, H, dk);
@@ -627,7 +633,7 @@ function drawGeo() {
     gctx.strokeStyle=defC; gctx.lineWidth=1.5;
     gctx.setLineDash([5,6]); gctx.stroke(); gctx.setLineDash([]);
 
-    gctx.fillStyle=defC; gctx.font='15px sans-serif'; gctx.textAlign='center';
+    gctx.fillStyle=lblC; gctx.font='15px sans-serif'; gctx.textAlign='center';   // solid text; defC is the stroke
     gctx.fillText(L.c_deferent, cx, cy - R_M*geoScale + 13*k);
 
     gctx.shadowBlur = 0;
@@ -662,7 +668,7 @@ function drawGeo() {
 
     const eAngleLabel = Math.atan2(epicY-cy, epicX-cx);
     const eLblR = R_E*geoScale + 14*k;
-    gctx.fillStyle=epicC; gctx.font='15px sans-serif'; gctx.textAlign='center';
+    gctx.fillStyle=lblC; gctx.font='15px sans-serif'; gctx.textAlign='center';   // solid text; epicC is the stroke
     // the epicycle rides all the way round the deferent, so its label has to be
     // held inside the canvas or it is half-cut at the left or right edge
     const eHalf = gctx.measureText(L.c_epicycle).width/2 + 4;
@@ -711,8 +717,8 @@ function drawSky() {
 
     if (trail.length < 2) {
         sctx.fillStyle=lblC; sctx.font='15px sans-serif';
-        sctx.textAlign='right'; sctx.fillText(L.c_east, W-10*k, H/2-8*k);
-        sctx.textAlign='left';  sctx.fillText(L.c_west, 10*k, H/2-8*k);
+        sctx.textAlign='left';  sctx.fillText(L.c_east, 10*k, H/2-8*k);
+        sctx.textAlign='right'; sctx.fillText(L.c_west, W-10*k, H/2-8*k);
         return;
     }
 
@@ -725,7 +731,7 @@ function drawSky() {
     if (skyCenter === null) skyCenter = viewCentre;
     skyCenter += (viewCentre - skyCenter)*0.04;
 
-    const lonToX = lon => W/2 + (lon-skyCenter)/skyView*(W/2);
+    const lonToX = lon => W/2 - (lon-skyCenter)/skyView*(W/2);   // east on the LEFT, as in the sky facing south
     const Y_AMP  = H*0.30;
     const lonToY = yn => H/2 - yn*Y_AMP;
 
@@ -792,9 +798,9 @@ function drawSky() {
        top-right where it collided with the big retrograde caption — and it only
        repeated the section heading directly above the canvas, so it is gone. */
     sctx.shadowBlur=0; sctx.fillStyle=lblC; sctx.font='15px sans-serif';
-    sctx.textAlign='right'; sctx.fillText(L.c_east, W-10*k, H-8*k);
-    sctx.textAlign='left';  sctx.fillText(L.c_west, 10*k, H-8*k);
-    sctx.fillStyle=axisC; sctx.font='15px sans-serif';
+    sctx.textAlign='left';  sctx.fillText(L.c_east, 10*k, H-8*k);
+    sctx.textAlign='right'; sctx.fillText(L.c_west, W-10*k, H-8*k);
+    sctx.fillStyle=lblC; sctx.font='15px sans-serif';   // axisC is for the guide line only
     sctx.textAlign='right'; sctx.fillText(L.c_ecliptic, W-8*k, H/2-6);
 
     // Below ~520 px the strip is too short for a legend row that does not
@@ -840,7 +846,7 @@ function applyLang(lang) {
     document.getElementById('subtitle').textContent       = L.subtitle;
     document.getElementById('langBtn').textContent        = L.lang_btn;
     const dk = isDark();
-    document.getElementById('themeBtn').textContent       = dk ? L.theme_light : L.theme_dark;
+    document.getElementById('themeBtn').textContent       = dk ? L.theme_dark : L.theme_light;
     document.getElementById('sec1-title').textContent     = L.sec1_title;
     document.getElementById('panel-helio-lbl').textContent = L.panel_helio;
     document.getElementById('panel-geo-lbl').textContent  = L.panel_geo;
@@ -902,7 +908,7 @@ function toggleTheme() {
     document.body.classList.toggle('dark');
     const L = T[currentLang];
     document.getElementById('themeBtn').textContent =
-        isDark() ? L.theme_light : L.theme_dark;
+        isDark() ? L.theme_dark : L.theme_light;
 }
 
 // ─── Main loop ────────────────────────────────────────────────────────────────
