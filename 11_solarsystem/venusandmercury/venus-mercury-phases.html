@@ -84,7 +84,7 @@
     html.compact .lthc-readout .pstat-row:has(#mercVis), html.compact .lthc-readout .pstat-row:has(#venVis){ display:block; }
     html.compact .lthc-readout .info-strip{ flex:1 1 100%; padding:2px 8px; font-size:1.05rem; border:0; background:none; }
     html.compact .lthc-dock #pauseBtn{ min-height:44px; }
-    html.compact .lthc-dock .speed-wrap{ flex:1 1 180px; min-width:0; border:0; background:none; padding:0; }
+    html.compact .lthc-dock .speed-wrap{ flex:1 1 180px; min-width:0; border:0; background:none; padding:0; flex-wrap:wrap; justify-content:center; }   /* the written-out Hebrew unit drops to its own line */
     html.compact .lthc-dock #speedSlider{ flex:1 1 90px; width:auto; min-width:0; }
     html.compact .lthc-dock #speedDisplay{ font-size:1.05rem; min-width:0; white-space:nowrap; }
     html.compact .lthc-more .speed-presets{ justify-content:center; gap:10px; }
@@ -186,11 +186,11 @@ const T = {
   he: {
     dir:'rtl', lang:'he',
     title:    'מופעי נוגה וכוכב חמה — מרחק זוויתי מרבי מהשמש',
-    subtitle: 'מדוע כוכבים פנימיים לא יכולים להתרחק יותר מדי מהשמש?',
+    subtitle: 'מדוע כוכבי לכת פנימיים לא יכולים להתרחק יותר מדי מהשמש?',
     themeDark: '🌙 תצוגת מסך', themeLight: '☀️ תצוגת הדפסה',
-    pause:'⏸ עצור', resume:'▶ המשך',
-    speedLabel:'מהירות:', langBtn:'🌐 English',
-    presetSlow:'▷ אטי', presetFast:'⚡ מהיר',
+    pause:'⏸ השהה', resume:'▶ המשך',
+    speedLabel:'מהירות:', langBtn:'🌐 English', dps:'ימים לשנייה', yps:'שנים לשנייה',
+    presetSlow:'▷ איטי', presetFast:'⚡ מהיר',
     orrTitle:   'מבט מלמעלה — המסלולים',
     phaseTitle: 'המופעים כפי שהם נראים מכדור הארץ',
     mercury:'כוכב חמה', venus:'נוגה', earth:'כדור הארץ', sun:'שמש',
@@ -204,10 +204,10 @@ const T = {
     maxOf: a => `מרבי \u2066${a}″\u2069`,
     superiorConj:'התקבצות עליונה', inferiorConj:'התקבצות תחתונה',
     full:'מלא', gibbous:'גיבוס (קימור)', quarter:'רבע (חצי מואר)', crescent:'סהר', newPhase:'חדש',
-    footAttr:'מבוסס על מנגנוני מסלול סולאריים — הסימולציה פדגוגית',
-    footLink:'Look Toward Heaven — גדי איידלהייט',
+    footAttr:'סימולציה לימודית: מסלולים מעגליים',
+    footLink:'הבט נא השמיימה — גדי איידלהייט',
     expTitle: 'על הסימולציה',
-    expBody: '<p><strong>כוכב חמה ונוגה הם "כוכבים פנימיים"</strong> — מסלולם סביב השמש נמצא <em>בתוך</em> מסלול כדור הארץ. בגלל מיקומם, הם לעולם אינם נראים רחוק מהשמש בשמים: כוכב חמה (כחול) עד כ־23° מהשמש, ונוגה (כתום) עד כ־46°. <em>הסימולציה משתמשת במסלולים מעגליים, ולכן המרחק הזוויתי המרבי בה קבוע. במציאות המסלולים אליפטיים והמרחק המרבי משתנה ממחזור למחזור — אצל כוכב חמה בין 18° ל־28°, ואצל נוגה בין 45° ל־47°.</em></p><p><strong>הקו המרכזי המקוטע</strong> הוא קו כדור הארץ–שמש. הכוכב הפנימי מתנדנד לאיטו <em>לסירוגין</em> משני צידי קו זה: תחילה הוא מתרחק לצד אחד עד לזווית המרבית שלו (קו המשיק), חוזר, עובר ליד השמש, ממשיך לצד השני עד לזווית המרבית — ואז חוזר שוב. בכל רגע נתון הוא נמצא <em>רק בצד אחד</em>, מזרח או מערב, בתוך הזווית המרבית שלו. <strong>הקווים המקוטעים הצדדיים</strong> (קווי משיק) מראים עד היכן הוא יכול להגיע לכל כיוון — מעבר להם הכוכב לא ייראה לעולם. <strong>סרגל המידה</strong> בפינה התחתונה של המבט מלמעלה הוא 0.5 AU — חצי יחידה אסטרונומית (AU היא המרחק הממוצע בין כדור הארץ לשמש, כ־150 מיליון ק״מ).</p><p><strong>כוכב ערב / כוכב בוקר:</strong> כשהכוכב ממזרח לשמש הוא שוקע אחריה — נראה בשמי הערב במערב. כשהוא ממערב לשמש הוא זורח לפניה — נראה בשמי הבוקר במזרח.</p><p><strong>שינוי גודל הדיסק ומופע האור:</strong> הכוכב נראה גדול יותר כשהוא קרוב לכדור הארץ. בו בזמן, המופע (חלק הדיסק המואר) משתנה — הכוכב נראה "מלא" כשהוא רחוק, מאחורי השמש, וסהר דק כשהוא קרוב מצידנו.</p>',
+    expBody: '<p><strong>כוכב חמה ונוגה הם "כוכבי לכת פנימיים"</strong> — מסלולם סביב השמש נמצא <em>בתוך</em> מסלול כדור הארץ. בגלל מיקומם, הם לעולם אינם נראים רחוק מהשמש בשמים: כוכב חמה (כחול) עד כ־23° מהשמש, ונוגה (כתום) עד כ־46°. <em>הסימולציה משתמשת במסלולים מעגליים, ולכן המרחק הזוויתי המרבי בה קבוע. במציאות המסלולים אליפטיים והמרחק המרבי משתנה ממחזור למחזור — אצל כוכב חמה בין 18° ל־28°, ואצל נוגה בין 45° ל־47°.</em></p><p><strong>הקו המרכזי המקוטע</strong> הוא קו כדור הארץ–שמש. כוכב הלכת הפנימי מתנדנד לאיטו <em>לסירוגין</em> משני צידי קו זה: תחילה הוא מתרחק לצד אחד עד לזווית המרבית שלו (קו המשיק), חוזר, עובר ליד השמש, ממשיך לצד השני עד לזווית המרבית — ואז חוזר שוב. בכל רגע נתון הוא נמצא <em>רק בצד אחד</em>, מזרח או מערב, בתוך הזווית המרבית שלו. <strong>הקווים המקוטעים הצדדיים</strong> (קווי משיק) מראים עד היכן הוא יכול להגיע לכל כיוון — מעבר להם כוכב הלכת לא ייראה לעולם. <strong>סרגל המידה</strong> בפינה התחתונה של המבט מלמעלה הוא 0.5 AU — חצי יחידה אסטרונומית (AU היא המרחק הממוצע בין כדור הארץ לשמש, כ־150 מיליון ק״מ).</p><p><strong>כוכב ערב / כוכב בוקר:</strong> כשכוכב הלכת ממזרח לשמש הוא שוקע אחריה — נראה בשמי הערב במערב. כשהוא ממערב לשמש הוא זורח לפניה — נראה בשמי הבוקר במזרח.</p><p><strong>שינוי גודל הדיסק ומופע האור:</strong> כוכב הלכת נראה גדול יותר כשהוא קרוב לכדור הארץ. בו בזמן, המופע (חלק הדיסק המואר) משתנה — כוכב הלכת נראה "מלא" כשהוא רחוק, מאחורי השמש, וסהר דק כשהוא קרוב מצידנו.</p>',
   },
   en: {
     dir:'ltr', lang:'en',
@@ -215,7 +215,7 @@ const T = {
     subtitle: 'Why can\'t inferior planets stray too far from the Sun?',
     themeDark: '🌙 Dark mode', themeLight: '☀️ Light mode',
     pause:'⏸ Pause', resume:'▶ Resume',
-    speedLabel:'Speed:', langBtn:'🌐 עברית',
+    speedLabel:'Speed:', langBtn:'🌐 עברית', dps:'d/s', yps:'yr/s',
     presetSlow:'▷ Slow', presetFast:'⚡ Fast',
     orrTitle:   'Top View — Orbital Structure',
     phaseTitle: 'Phase Appearance as Seen from Earth',
@@ -230,10 +230,10 @@ const T = {
     maxOf: a => `max ${a}″`,
     superiorConj:'Superior conj.', inferiorConj:'Inferior conj.',
     full:'Full', gibbous:'Gibbous', quarter:'Quarter', crescent:'Crescent', newPhase:'New',
-    footAttr:'Pedagogical simulation based on Solar System orbital mechanics',
+    footAttr:'Teaching model: circular orbits',
     footLink:'Look Toward Heaven — Gadi Eidelheit',
     expTitle: 'About this simulation',
-    expBody: '<p><strong>Mercury and Venus are "inferior planets"</strong> — their orbits lie <em>inside</em> Earth\'s orbit. Because of this, they are never seen far from the Sun: Mercury (blue) can reach at most ~23° from the Sun, and Venus (orange) up to ~46°. <em>This simulation uses circular orbits, so its maximum elongation is a constant. The real orbits are ellipses and the maximum varies from one apparition to the next — 18°–28° for Mercury, 45°–47° for Venus.</em></p><p><strong>The central dashed line</strong> is the Earth–Sun direction. An inferior planet swings <em>alternately</em> to each side of this line: it moves away from it toward one side up to its maximum angle (the tangent line), then swings back, passes close to the Sun, continues to the other side up to its maximum angle — and so on. At any given moment the planet is on <em>one side only</em>, east or west, never exceeding its limit. <strong>The two side dashed lines</strong> (tangent lines) show exactly how far it can go in each direction — the planet is never seen beyond them.</p><p><strong>Evening star / Morning star:</strong> When the planet is east of the Sun it sets after it — visible in the western evening sky. When it is west of the Sun it rises before it — visible in the eastern morning sky.</p><p><strong>Disc size and phase:</strong> The planet appears larger when close to Earth and smaller when far. Its phase also changes — it looks "full" when far away (behind the Sun) and shows a thin crescent when it is close on our side.</p>',
+    expBody: '<p><strong>Mercury and Venus are "inferior planets"</strong> — their orbits lie <em>inside</em> Earth\'s orbit. Because of this, they are never seen far from the Sun: Mercury (blue) can reach at most ~23° from the Sun, and Venus (orange) up to ~46°. <em>This simulation uses circular orbits, so its maximum elongation is a constant. The real orbits are ellipses and the maximum varies from one apparition to the next — 18°–28° for Mercury, 45°–47° for Venus.</em></p><p><strong>The central dashed line</strong> is the Earth–Sun direction. An inferior planet swings <em>alternately</em> to each side of this line: it moves away from it toward one side up to its maximum angle (the tangent line), then swings back, passes close to the Sun, continues to the other side up to its maximum angle — and so on. At any given moment the planet is on <em>one side only</em>, east or west, never exceeding its limit. <strong>The two side dashed lines</strong> (tangent lines) show exactly how far it can go in each direction — the planet is never seen beyond them. <strong>The scale bar</strong> in the bottom corner of the top view is 0.5 AU — half an astronomical unit (the AU is the mean Earth–Sun distance, about 150 million km).</p><p><strong>Evening star / Morning star:</strong> When the planet is east of the Sun it sets after it — visible in the western evening sky. When it is west of the Sun it rises before it — visible in the eastern morning sky.</p><p><strong>Disc size and phase:</strong> The planet appears larger when close to Earth and smaller when far. Its phase also changes — it looks "full" when far away (behind the Sun) and shows a thin crescent when it is close on our side.</p>',
   },
 };
 
@@ -449,7 +449,7 @@ function drawOrrery(pos) {
   ctx.fillStyle = '#FFD700';
   ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2*Math.PI); ctx.fill();
   ctx.font = `bold 15px "Segoe UI",sans-serif`;
-  ctx.fillStyle = '#FFD700'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillStyle = isDark() ? '#FFD700' : '#8a5c00'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(lang.sun, cx, cy + 12);
 
   /* Orbit rings */
@@ -538,8 +538,15 @@ function drawOrrery(pos) {
     ctx.fillStyle = gColor;
     ctx.beginPath(); ctx.arc(px, py, r, 0, 2*Math.PI); ctx.fill();
     ctx.font = `15px "Segoe UI",sans-serif`;
-    ctx.fillStyle = textColor || gColor; ctx.textAlign = 'start'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, px + r + 5, py - 2);
+    ctx.fillStyle = textColor || gColor; ctx.textBaseline = 'middle';
+    // on the side away from the Sun (so "כוכב חמה" stays off the Sun's glow), unless
+    // that runs past the canvas edge (Earth near the right edge was cut to "ור הארץ")
+    const w = ctx.measureText(label).width;
+    let right = px >= cx;
+    if (right && px + r + 5 + w > W - 4) right = false;
+    else if (!right && px - r - 5 - w < 4) right = true;
+    ctx.textAlign = right ? 'left' : 'right';
+    ctx.fillText(label, right ? px + r + 5 : px - r - 5, py - 2);
   }
 
   drawPlanet(pos.merc,  5, MERC.color, lang.mercury,  isDark() ? MERC.color : MERC.textColor);
@@ -584,7 +591,8 @@ function drawPhasePanel(pos) {
 
   /* ── Phase discs ── */
   const mercR  = 55 * k, venR = 72 * k;
-  const discY  = 14 * k + Math.max(15, Math.round(17*k)) + venR;
+  const fTitle = Math.max(15, Math.round(17*k));
+  const discY  = Math.max(14 * k + fTitle, fTitle + 10) + venR;   // title row reserved from the font (at 360 it touched the top)
   const discLx = 0.26 * W, discRx = 0.74 * W;   // mercury left, venus right
 
   // Each planet's disc is scaled against ITS OWN maximum apparent size, so the
@@ -601,12 +609,12 @@ function drawPhasePanel(pos) {
   // Mercury
   drawGlow(ctx, discLx, discY, mercDispR2 * 0.45, MERC.color);
   drawPhaseDisc(ctx, discLx, discY, mercDispR2,
-                pos.mercIllum, MERC.rgb, sunDirAngle(pos.merc));
+                pos.mercIllum, MERC.rgb, pos.mercElong > 0 ? Math.PI : 0);
 
   // Venus
   drawGlow(ctx, discRx, discY, venDispR2 * 0.45, VEN.color);
   drawPhaseDisc(ctx, discRx, discY, venDispR2,
-                pos.venIllum, VEN.rgb, sunDirAngle(pos.ven));
+                pos.venIllum, VEN.rgb, pos.venElong > 0 ? Math.PI : 0);
 
   /* Disc labels */
   ctx.font = `bold ${Math.max(15, Math.round(17*k))}px "Segoe UI",sans-serif`;
@@ -665,7 +673,7 @@ function drawPhasePanel(pos) {
   for (let deg = -50; deg <= 50; deg += 10) {
     const x = elongToX(deg);
     ctx.beginPath(); ctx.moveTo(x, barY - barH/3); ctx.lineTo(x, barY + barH/3); ctx.stroke();
-    ctx.fillStyle = isDark() ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)';
+    ctx.fillStyle = isDark() ? '#9fb0c4' : '#4a5868';
     ctx.font = `${Math.max(15, Math.round(12*k))}px "Segoe UI",sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(Math.abs(deg), x, tickNumY);
@@ -715,7 +723,7 @@ function drawPhasePanel(pos) {
 
   /* ── morning / evening side labels ── */
   ctx.font = `${Math.max(15, Math.round(13*k))}px "Segoe UI",sans-serif`;
-  ctx.fillStyle = isDark() ? 'rgba(255,255,255,.4)' : 'rgba(0,0,0,.4)';
+  ctx.fillStyle = isDark() ? '#9fb0c4' : '#4a5868';
   ctx.textAlign = 'start'; ctx.textBaseline = 'top';
   ctx.fillText(lang.visMorning, barX0, meY);
   ctx.textAlign = 'end';
@@ -723,10 +731,13 @@ function drawPhasePanel(pos) {
 
   /* ── Legend below bar ── side by side when there is room, stacked when not
      (at 360px the two entries are wider than the canvas at the 15px floor) ── */
+  // Hebrew text is laid out RTL (an ltr canvas garbled it: "כוכב חמה (מרחק זוויתי מרבי: 23°("),
+  // strings in logical order, physical 'left'/'right' alignment
+  ctx.direction = currentLang === 'he' ? 'rtl' : 'ltr';
   ctx.font = `${fBase}px "Segoe UI",sans-serif`; ctx.textBaseline = 'top';
   const legY  = meY + fBase + 10;
-  let legM  = `● ${lang.mercury}  (${lang.maxElong(MERC_MAX_ELONG.toFixed(0))})`;
-  let legV  = `${lang.maxElong(VEN_MAX_ELONG.toFixed(0))}  ${lang.venus} ●`;
+  let legM  = `● ${lang.mercury} (${lang.maxElong('\u2066' + MERC_MAX_ELONG.toFixed(0))}\u2069)`;
+  let legV  = `● ${lang.venus} (${lang.maxElong('\u2066' + VEN_MAX_ELONG.toFixed(0))}\u2069)`;
   // a small canvas (phone): even stacked, the long form ran past both edges
   if (Math.max(ctx.measureText(legM).width, ctx.measureText(legV).width) > W - 8) {
     legM = `● ${lang.mercury} ≤ ⁦${MERC_MAX_ELONG.toFixed(0)}°⁩`;
@@ -738,8 +749,8 @@ function drawPhasePanel(pos) {
     ctx.fillStyle = isDark() ? MERC.color : MERC.textColor; ctx.fillText(legM, W/2, legY);
     ctx.fillStyle = isDark() ? VEN.color : VEN.textColor;  ctx.fillText(legV, W/2, legY + fBase + 4);
   } else {
-    ctx.fillStyle = isDark() ? MERC.color : MERC.textColor; ctx.textAlign = 'start'; ctx.fillText(legM, barX0, legY);
-    ctx.fillStyle = isDark() ? VEN.color : VEN.textColor;  ctx.textAlign = 'end';   ctx.fillText(legV, barX1, legY);
+    ctx.fillStyle = isDark() ? MERC.color : MERC.textColor; ctx.textAlign = 'left';  ctx.fillText(legM, barX0, legY);
+    ctx.fillStyle = isDark() ? VEN.color : VEN.textColor;  ctx.textAlign = 'right'; ctx.fillText(legV, barX1, legY);
   }
 
   /* ── Note about the disc scales ── */
@@ -872,8 +883,10 @@ function updateSpeed() {
 }
 function updateSpeedDisplay() {
   const v = speedFactor;
+  const t = T[currentLang];
+  // the multiplier isolated LTR, the unit in the page's language (written out in Hebrew)
   document.getElementById('speedDisplay').textContent =
-    '\u2066' + (v < 1 ? `×${v.toFixed(1)} d/s` : v < 100 ? `×${Math.round(v)} d/s` : `×${(v/365.25).toFixed(0)} yr/s`) + '\u2069';
+    '\u2066×' + (v < 1 ? v.toFixed(1) : v < 100 ? Math.round(v) : (v/365.25).toFixed(0)) + '\u2069 ' + (v < 100 ? t.dps : t.yps);
 }
 
 /* ══════════════════════════════════════════════════════
@@ -886,7 +899,8 @@ function applyLang(lang) {
 
   document.getElementById('mainTitle').textContent   = t.title;
   document.getElementById('mainSub').textContent     = t.subtitle;
-  document.getElementById('themeBtn').textContent    = isDark() ? t.themeLight : t.themeDark;
+  document.title = t.title;
+  document.getElementById('themeBtn').textContent    = isDark() ? t.themeDark : t.themeLight;
   document.getElementById('pauseBtn').textContent    = paused ? t.resume : t.pause;
   document.getElementById('langBtn').textContent     = t.langBtn;
   document.getElementById('speedLabel').textContent  = t.speedLabel;
@@ -900,6 +914,7 @@ function applyLang(lang) {
   document.getElementById('footLink').textContent    = t.footLink;
   document.getElementById('expTitle').textContent    = t.expTitle;
   document.getElementById('expBody').innerHTML       = t.expBody;
+  currentLang = lang; updateSpeedDisplay();
 }
 
 /* ══════════════════════════════════════════════════════
