@@ -201,10 +201,14 @@ var MARKER_R=8;
 function wrapW(){return wrap.clientWidth;}
 function wrapH(){return wrap.clientHeight;}
 
+function fitScale(){ return Math.min(wrapW()/img.naturalWidth, wrapH()/img.naturalHeight, 1); }
+// zoom floor: 0.1, or the fit scale when a big image fits only below 0.1 — otherwise
+// "−" at the fitted view clamped UP to 0.1 and zoomed in
+function minScale(){ return Math.min(0.1, fitScale()); }
+
 function fitView(){
   if(!imgLoaded)return;
-  var sw=wrapW()/img.naturalWidth, sh=wrapH()/img.naturalHeight;
-  scale=Math.min(sw,sh,1);
+  scale=fitScale();
   offX=(wrapW()-img.naturalWidth*scale)/2;
   offY=(wrapH()-img.naturalHeight*scale)/2;
   updateZoomLabel();
@@ -220,7 +224,7 @@ function updateZoomLabel(){
 function zoomBy(delta){
   if(!imgLoaded)return;
   var cx=wrapW()/2, cy=wrapH()/2;
-  var newScale=Math.max(0.1,Math.min(20,scale+delta));
+  var newScale=Math.max(minScale(),Math.min(20,scale+delta));
   offX=cx-(cx-offX)*(newScale/scale);
   offY=cy-(cy-offY)*(newScale/scale);
   scale=newScale;
@@ -228,7 +232,8 @@ function zoomBy(delta){
 }
 
 function zoomAtPoint(cx,cy,delta){
-  var newScale=Math.max(0.1,Math.min(20,scale+delta));
+  if(!imgLoaded)return;
+  var newScale=Math.max(minScale(),Math.min(20,scale+delta));
   offX=cx-(cx-offX)*(newScale/scale);
   offY=cy-(cy-offY)*(newScale/scale);
   scale=newScale;
@@ -244,8 +249,13 @@ function imgToCanvas(ix,iy){
 }
 
 function render(){
-  canvas.width=wrapW(); canvas.height=wrapH();
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // backing store at devicePixelRatio (sharp on retina, for precise point picking);
+  // drawing and mouse maths stay in CSS px via the transform and the pinned CSS size
+  var dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(wrapW()*dpr); canvas.height=Math.round(wrapH()*dpr);
+  canvas.style.width=wrapW()+'px'; canvas.style.height=wrapH()+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,wrapW(),wrapH());
   if(!imgLoaded)return;
   ctx.drawImage(img,offX,offY,img.naturalWidth*scale,img.naturalHeight*scale);
 
@@ -412,7 +422,7 @@ function importCSVFile(inp){
 function importCSVText(){
   var text=document.getElementById('importText').value.trim();
   if(!text){setStatus('Nothing to import');return;}
-  var lines=text.split(/\r?\n/).filter(function(l){return l.trim();});
+  var lines=splitCSVRows(text).filter(function(l){return l.trim();});
   if(lines.length<2){setStatus('CSV seems empty');return;}
   var imported=[],maxId=0;
   for(var i=1;i<lines.length;i++){
@@ -426,6 +436,19 @@ function importCSVText(){
   records=imported;nextId=maxId+1;
   hideModal('importModalBg');renderTable();render();
   setStatus('Imported '+records.length+' record'+(records.length!==1?'s':''));
+}
+
+// split into rows on newlines OUTSIDE quotes, so a quoted value with a newline (which
+// buildCSV writes) survives the round trip
+function splitCSVRows(text){
+  var rows=[],cur='',inQ=false;
+  for(var i=0;i<text.length;i++){
+    var ch=text[i];
+    if(ch==='"'){ if(inQ&&text[i+1]==='"'){cur+='""';i++;continue;} inQ=!inQ; cur+=ch; }
+    else if((ch==='\n'||ch==='\r')&&!inQ){ if(ch==='\r'&&text[i+1]==='\n')i++; rows.push(cur);cur=''; }
+    else cur+=ch;
+  }
+  rows.push(cur);return rows;
 }
 
 function parseCSVLine(line){
