@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>כוכבי לכת — פרק 11</title>
+    <title>מערכת השמש — פרק 11</title>
     <style>
         :root {
             --bg: #ffffff; --text: #2c3e50; --heading: #1a252f;
             --card-bg: #f8f9fa; --card-bdr: #dee2e6;
-            --accent: #3498db; --btn-bg: #2c3e50; --btn-txt: #ffffff;
-            --note: #6c757d;
+            --accent: #1a5fb4; --btn-bg: #2c3e50; --btn-txt: #ffffff;
+            --note: #5c6470;
         }
         body.dark {
             --bg: #0b0f19; --text: #e0f7fa; --heading: #ffffff;
@@ -21,24 +21,26 @@
         body {
             background: var(--bg); color: var(--text);
             font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
-            line-height: 1.65; margin: 0; padding: 20px;
+            line-height: 1.65; margin: 0; padding: 20px; font-size: 1.25rem;
             transition: background-color .4s, color .4s;
         }
         header {
             text-align: center; margin-bottom: 36px;
             padding-bottom: 18px; border-bottom: 2px solid var(--card-bdr);
         }
-        h1 { color: var(--heading); font-size: clamp(1.42rem,4vw,2.36rem); margin: 0 0 14px; }
+        h1 { color: var(--heading); font-size: clamp(1.55rem,4vw,2.36rem); margin: 0 0 14px; }
+        .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
         .ctrl-btn {
             background: var(--btn-bg); color: var(--btn-txt);
-            border: none; padding: 9px 22px; font-size: 17px;
+            border: none; padding: 9px 22px; font-size: 18px;
             font-weight: bold; border-radius: 22px; cursor: pointer;
             transition: all .25s;
         }
         .ctrl-btn:hover { opacity: .88; transform: scale(1.04); }
+        #langBtn { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
         .tool-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
             gap: 18px; max-width: 900px; margin: 0 auto;
         }
         .tool-card {
@@ -49,63 +51,105 @@
         .tool-card:hover { border-color: var(--accent); }
         .tool-card h2 {
             color: var(--accent); margin: 0 0 8px;
-            font-size: clamp(1.12rem,2.5vw,1.36rem);
+            font-size: clamp(1.35rem,2.5vw,1.5rem);
         }
-        .tool-card p { margin: 0 0 14px; font-size: 1.06rem; color: var(--note); }
+        .tool-card p { margin: 0 0 14px; font-size: 1.08rem; color: var(--note); }
         .tool-link {
             display: inline-block; background: var(--accent); color: #fff;
             text-decoration: none; padding: 7px 16px;
-            border-radius: 18px; font-size: 1.06rem; font-weight: 600;
+            border-radius: 18px; font-size: 1.08rem; font-weight: 600;
             transition: opacity .2s;
         }
         body.dark .tool-link { color: var(--btn-txt); }
         .tool-link:hover { opacity: .82; }
         footer {
             text-align: center; margin-top: 40px; padding-top: 14px;
-            border-top: 1px solid var(--card-bdr); font-size: 0.94rem; opacity: .6;
+            border-top: 1px solid var(--card-bdr); font-size: 1.06rem; color: var(--note);
         }
         footer a { color: var(--accent); }
     </style>
 </head>
 <body class="dark">
 <header>
-    <h1>כוכבי לכת — פרק 11</h1>
-    <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה (בהיר)</button>
+    <h1 id="mainTitle">מערכת השמש — פרק 11</h1>
+    <div class="controls">
+        <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+        <button class="ctrl-btn" id="langBtn" onclick="toggleLang()">🌐 English</button>
+    </div>
 </header>
 
-<div class="tool-grid">
-    <div class="tool-card">
-        <h2>מרחקים ותקופות מסלול</h2>
-        <p>
-            אנימציה אינטראקטיבית של מסלולי כוכבי הלכת סביב השמש —
-            כוכבי הלכת הפנימיים (כוכב חמה עד מאדים) וחיצוניים (צדק עד נפטון).
-        </p>
-        <a class="tool-link" href="orbital-periods-distances.html">פתח / Open ◄</a>
-    </div>
-    <div class="tool-card">
-        <h2>המרחק בין כדור הארץ למאדים</h2>
-        <p>
-            סימולציה של המרחק המשתנה בין כדור הארץ למאדים —
-            מסלולים אליפטיים, 59 ניגודים אמיתיים 1950–2070 וזמן מסע האור.
-        </p>
-        <a class="tool-link" href="mars-earth-distance.html">פתח / Open ◄</a>
-    </div>
-    <!-- הוסף כרטיסיות נוספות כאן -->
-</div>
+<div class="tool-grid" id="grid"></div>
 
 <footer>
-    <a href="https://github.com/astroganti/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
+    <a id="footLink" href="https://github.com/astroganti/lookTowardHeaven" target="_blank">הבט נא השמיימה — גדי איידלהייט</a>
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
 <script>
-function toggleTheme() {
-    document.body.classList.toggle('dark');
-    document.getElementById('themeBtn').textContent =
-        document.body.classList.contains('dark')
-            ? '☀️ תצוגת הדפסה (בהיר)'
-            : '🌙 תצוגת מסך (כהה)';
+/* Card names and texts are the pages' own titles and subtitles */
+const CARDS = [
+    { href: 'orbital-periods-distances.html',
+      he: ['מרחקי כוכבי הלכת ותקופות מסלולם', 'אנימציה אינטראקטיבית של מסלולי כוכבי הלכת סביב השמש — כוכבי הלכת הפנימיים (כוכב חמה עד מאדים) והחיצוניים (צדק עד נפטון).'],
+      en: ['Planetary Orbital Periods and Distances', 'An interactive animation of the planets orbiting the Sun — the inner planets (Mercury to Mars) and the outer planets (Jupiter to Neptune).'] },
+    { href: 'mars-earth-distance.html',
+      he: ['המרחק בין כדור הארץ למאדים', 'סימולציה של המרחק המשתנה בין כדור הארץ למאדים — מסלולים אליפטיים, 59 ניגודים אמיתיים 1950–2070 וזמן מסע האור.'],
+      en: ['Earth–Mars Distance', 'The changing distance between Earth and Mars — elliptical orbits, 59 real oppositions 1950–2070, and the light travel time.'] },
+    { href: '../planetarymotion/kepler-laws.html',
+      he: ['חוקי קפלר — שלושת החוקים', 'שלושת חוקי קפלר על תנועת כוכבי הלכת, להדגמה אינטראקטיבית.'],
+      en: ['Kepler’s Laws — all three', 'The three laws of planetary motion, interactive.'] },
+    { href: '../retrogrademotion/retrograde-motion.html',
+      he: ['תנועה אחורית — מאדים', 'כיצד תנועת כדור הארץ גורמת למאדים להיראות כאילו הוא נע לאחור.'],
+      en: ['Retrograde Motion — Mars', 'How Earth’s motion makes Mars appear to move backward in the sky.'] },
+    { href: '../retrogrademotion/retrograde-inner-planet.html',
+      he: ['תנועה אחורית של כוכב לכת פנימי', 'מדוע כוכב חמה ונוגה נראים נעים לאחור דווקא ליד השמש — ולא בקצות התנועה.'],
+      en: ['Retrograde Motion of an Inner Planet', 'Why Mercury and Venus go retrograde near the Sun — not at the ends of their swing.'] },
+    { href: '../venusandmercury/venus-mercury-phases.html',
+      he: ['מופעי נוגה וכוכב חמה — מרחק זוויתי מרבי מהשמש', 'מדוע כוכבי לכת פנימיים לא יכולים להתרחק יותר מדי מהשמש?'],
+      en: ['Venus & Mercury Phases — Maximum Angular Distance from the Sun', 'Why can’t inferior planets stray too far from the Sun?'] },
+    { href: '../venusandmercury/planet-transits.html',
+      he: ['מעברים על פני השמש — כוכב חמה ונוגה', 'לפעמים אפשר לראות כוכב לכת שלם — נקודה שחורה קטנה — חוצה באיטיות את דיסקת השמש.'],
+      en: ['Transits Across the Sun — Mercury & Venus', 'Sometimes you can watch an entire planet — a small black dot — slowly cross the face of the Sun.'] },
+];
+
+const T = {
+    he: { dir: 'rtl', lang: 'he', title: 'מערכת השמש — פרק 11',
+          themeDark: '🌙 תצוגת מסך', themeLight: '☀️ תצוגת הדפסה', langBtn: '🌐 English',
+          open: 'פתחו ◄', footLink: 'הבט נא השמיימה — גדי איידלהייט' },
+    en: { dir: 'ltr', lang: 'en', title: 'The Solar System — Chapter 11',
+          themeDark: '🌙 Dark mode', themeLight: '☀️ Light mode', langBtn: '🌐 עברית',
+          open: 'Open ►', footLink: 'Look Toward Heaven — Gadi Eidelheit' },
+};
+
+let currentLang = 'he';
+
+function isDark() { return document.body.classList.contains('dark'); }
+
+function applyLang(lang) {
+    currentLang = lang;
+    const t = T[lang];
+    document.documentElement.lang = t.lang;
+    document.documentElement.dir  = t.dir;
+    document.title = t.title;
+    document.getElementById('mainTitle').textContent = t.title;
+    document.getElementById('langBtn').textContent   = t.langBtn;
+    document.getElementById('themeBtn').textContent  = isDark() ? t.themeDark : t.themeLight;   // names the CURRENT mode
+    document.getElementById('footLink').textContent  = t.footLink;
+    const grid = document.getElementById('grid');
+    grid.textContent = '';
+    CARDS.forEach(c => {
+        const [name, text] = c[lang];
+        const card = document.createElement('div'); card.className = 'tool-card';
+        const h = document.createElement('h2'); h.textContent = name;
+        const p = document.createElement('p');  p.textContent = text;
+        const a = document.createElement('a');  a.className = 'tool-link'; a.href = c.href; a.textContent = t.open;
+        card.append(h, p, a); grid.appendChild(card);
+    });
 }
+
+function toggleTheme() { document.body.classList.toggle('dark'); applyLang(currentLang); }
+function toggleLang()  { applyLang(currentLang === 'he' ? 'en' : 'he'); }
+
+applyLang(currentLang);
 </script>
 </body>
 </html>
