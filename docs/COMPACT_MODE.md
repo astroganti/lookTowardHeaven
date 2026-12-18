@@ -44,7 +44,7 @@ instead of stacked. Nothing is needed per page for this to *work*; to make it *g
 wide; a stored choice wins); `'off'` would make it opt-in again.
 
 ## Converting a page
-1. In `<head>`, after the page `<style>`: `<link rel="stylesheet" href="../../shared/compact.css?v=7">`
+1. In `<head>`, after the page `<style>`: `<link rel="stylesheet" href="../../shared/compact.css?v=8">`
 2. After all page markup and **immediately before the page's own `<script>`**:
    `<script src="../../shared/compact.js?v=7"></script>` (plain blocking script — the shell
    must exist before the page first measures its canvases). Paths are relative; adjust the
