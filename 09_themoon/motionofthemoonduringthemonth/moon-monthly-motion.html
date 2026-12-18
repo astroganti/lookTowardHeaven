@@ -100,6 +100,11 @@ html.compact #side-lbl{display:none;}
     html.compact body .lthc-stage{flex-direction:column;}
     html.compact body .lthc-stage > *{flex:0 0 auto;}
 }
+/* very short landscape (phone sideways with browser bars): the side strip would be ~80px
+   tall — unreadable — so drop it and give the wheel the whole height */
+@media (orientation:landscape) and (max-height:320px){
+    html.compact body #side-wrap, html.compact body #sideCanvas{display:none;}
+}
 </style>
 <link rel="stylesheet" href="../../shared/compact.css?v=7">
 </head>
@@ -107,9 +112,9 @@ html.compact #side-lbl{display:none;}
 <header>
     <h1 id="ttl">תנועת הירח במהלך החודש</h1>
     <p class="subtitle" id="sub">הירח עובר את כל מזלות גלגל המזלות בחודש אחד — בדיוק כפי שהשמש עושה בשנה שלמה</p>
-    <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     &nbsp;
-    <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
+    <button class="btn sec" id="langBtn" onclick="toggleLang()">🌐 English</button>
 </header>
 
 <div id="wrap">
@@ -142,15 +147,15 @@ html.compact #side-lbl{display:none;}
         <div class="cmp-row">
             <span class="dot-sun"></span><span class="cmp-lbl" id="cmp-sun-lbl">שמש</span>
             <div class="cmp-track"><div class="cmp-fill sun" id="cmp-sun-fill" style="width:0%"></div></div>
-            <span class="cmp-val" id="cmp-sun-val">0.0 מסלולים</span>
+            <span class="cmp-val" id="cmp-sun-val">0.0 הקפות</span>
         </div>
         <div class="cmp-row">
             <span class="dot-moon"></span><span class="cmp-lbl" id="cmp-moon-lbl">ירח</span>
             <div class="cmp-track"><div class="cmp-fill moon" id="cmp-moon-fill" style="width:0%"></div></div>
-            <span class="cmp-val" id="cmp-moon-val">0.0 מסלולים</span>
+            <span class="cmp-val" id="cmp-moon-val">0.0 הקפות</span>
         </div>
         <div style="font-size:1.04rem;color:var(--note);margin-top:6px;" id="cmp-note">
-            הסרגל של הירח מוקטן פי 13 ביחס לסרגל השמש — כדי ששניהם יחד ייראו על המסך
+            כל סרגל מראה כמה מההקפה הנוכחית כבר הושלם
         </div>
     </div>
 
@@ -173,7 +178,7 @@ html.compact #side-lbl{display:none;}
         <p id="ex-p1">השמש נעה לאורך גלגל המזלות — מזל לחודש — ומשלימה סיבוב מלא בכ-<strong>365 ימים</strong>. הירח עושה בדיוק את אותו הדבר, רק פי 13 מהר יותר: הוא מסתובב סביב גלגל המזלות כולו בכ-<strong>27.3 ימים</strong> (חודש סידרי).</p>
         <ul>
             <li id="ex-li1"><strong>אותה הדרך:</strong> גם הירח וגם השמש נעים לאורך <em>אותו</em> המסלול — המלקה (האקליפטיקה) — מסלול השמש המוקרן על כיפת השמיים. 12 קבוצות הכוכבים של גלגל המזלות סמוכות למלקה.</li>
-            <li id="ex-li2"><strong>מהירות שונה לגמרי:</strong> השמש עוברת מזל אחד (30°) בכ-30 ימים. הירח עובר את אותן 30° בכ-2.3 ימים בלבד. עקבות התנועה בגרף ממחישים זאת: עקבת הירח כמעט מקיפה את כל הגלגל בזמן שעקבת השמש כמעט אינה זזה.</li>
+            <li id="ex-li2"><strong>מהירות שונה לגמרי:</strong> השמש עוברת מזל אחד (30°) בכ-30 ימים. הירח עובר את אותן 30° בכ-2.3 ימים בלבד. עקבות התנועה בגלגל ממחישים זאת: עקבת הירח כמעט מקיפה את כל הגלגל בזמן שעקבת השמש כמעט אינה זזה.</li>
             <li id="ex-li3"><strong>החודש הסידרי לעומת החודש הסינודי:</strong> הירח מסיים סיבוב מלא סביב גלגל המזלות ב-27.3 ימים (לעומת הכוכבים). אך בינתיים כדור הארץ עצמו עבר כ-27° לאורך מסלולו, ולכן הירח צריך לרדוף אחרי השמש עוד כ-2.2 ימים נוספים כדי לחזור למופע ירח חדש — ואלו ה-29.5 ימים של החודש הסינודי.</li>
             <li id="ex-li4"><strong>גלגל המזלות ומזלות:</strong> שנים-עשר המזלות שחולקים את המלקה מגדירים גם את המיקום החודשי של הירח וגם את "מזל" השמש בכל חודש בשנה.</li>
         </ul>
@@ -249,19 +254,19 @@ const T = {
 he:{
     ttl:'תנועת הירח במהלך החודש',
     sub:'הירח עובר את כל מזלות גלגל המזלות בחודש אחד — בדיוק כפי שהשמש עושה בשנה שלמה',
-    thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
+    thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'🌐 English',
     sun_title:'השמש', moon_title:'הירח',
     lbl_lon:'אורך במלקה', lbl_con:'מזל', lbl_rate:'מהירות', lbl_phase:'מופע',
     sun_rate:'~1°/יום', moon_rate:'~13°/יום',
     cmp_title:'השוואת מהירויות — מאז תחילת הסימולציה',
     cmp_sun:'שמש', cmp_moon:'ירח',
-    cmp_laps:(n) => `${n.toFixed(1)} מסלולים`,
-    cmp_note:'הסרגל של הירח מוקטן פי 13 ביחס לסרגל השמש — כדי ששניהם יחד ייראו על המסך',
-    play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס', spd:'מהירות:', day_lbl:'יום:',
+    cmp_laps:(n) => `${n.toFixed(1)} הקפות`,
+    cmp_note:'כל סרגל מראה כמה מההקפה הנוכחית כבר הושלם',
+    play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס', spd:'מהירות:', day_lbl:'יום:', day_unit:(d) => `${d} ימים`,
     ex_ttl:'הירח עושה בחודש מה שהשמש עושה בשנה',
     ex_p1:'השמש נעה לאורך גלגל המזלות — מזל לחודש — ומשלימה סיבוב מלא בכ-<strong>365 ימים</strong>. הירח עושה בדיוק את אותו הדבר, רק פי 13 מהר יותר: הוא מסתובב סביב גלגל המזלות כולו בכ-<strong>27.3 ימים</strong> (חודש סידרי).',
     ex_li1:'<strong>אותה הדרך:</strong> גם הירח וגם השמש נעים לאורך <em>אותו</em> המסלול — המלקה (האקליפטיקה) — מסלול השמש המוקרן על כיפת השמיים. 12 קבוצות הכוכבים של גלגל המזלות סמוכות למלקה.',
-    ex_li2:'<strong>מהירות שונה לגמרי:</strong> השמש עוברת מזל אחד (30°) בכ-30 ימים. הירח עובר את אותן 30° בכ-2.3 ימים בלבד. עקבות התנועה בגרף ממחישים זאת: עקבת הירח כמעט מקיפה את כל הגלגל בזמן שעקבת השמש כמעט אינה זזה.',
+    ex_li2:'<strong>מהירות שונה לגמרי:</strong> השמש עוברת מזל אחד (30°) בכ-30 ימים. הירח עובר את אותן 30° בכ-2.3 ימים בלבד. עקבות התנועה בגלגל ממחישים זאת: עקבת הירח כמעט מקיפה את כל הגלגל בזמן שעקבת השמש כמעט אינה זזה.',
     ex_li3:'<strong>החודש הסידרי לעומת הסינודי:</strong> הירח מסיים סיבוב מלא ב-27.3 ימים (לעומת הכוכבים). אך בינתיים כדור הארץ עצמו עבר כ-27° לאורך מסלולו, ולכן הירח צריך לרדוף אחרי השמש עוד כ-2.2 ימים כדי לחזור לירח חדש — ואלו ה-29.5 ימים של החודש הסינודי.',
     ex_li4:'<strong>גלגל המזלות:</strong> שנים-עשר המזלות מגדירים גם את המיקום החודשי של הירח וגם את "מזל" השמש בכל חודש בשנה.',
     foot:'הבט נא השמיימה — גדי איידלהייט',
@@ -271,21 +276,21 @@ he:{
 en:{
     ttl:'The Moon\'s Motion During the Month',
     sub:'The Moon travels the entire zodiac in one month — just as the Sun does in a full year',
-    thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'עברית',
+    thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'🌐 עברית',
     sun_title:'Sun', moon_title:'Moon',
-    lbl_lon:'Ecliptic longitude', lbl_con:'Constellation', lbl_rate:'Speed', lbl_phase:'Phase',
+    lbl_lon:'Ecliptic longitude', lbl_con:'Sign', lbl_rate:'Speed', lbl_phase:'Phase',
     sun_rate:'~1°/day', moon_rate:'~13°/day',
     cmp_title:'Speed comparison — since simulation start',
     cmp_sun:'Sun', cmp_moon:'Moon',
     cmp_laps:(n) => `${n.toFixed(1)} laps`,
-    cmp_note:'The Moon bar is scaled down 13× relative to the Sun bar so both fit on screen',
-    play:'▶ Play', pause:'⏸ Pause', reset:'↺ Reset', spd:'Speed:', day_lbl:'Day:',
+    cmp_note:'Each bar shows how far into its current lap the body is',
+    play:'▶ Play', pause:'⏸ Pause', reset:'↺ Reset', spd:'Speed:', day_lbl:'Day:', day_unit:(d) => `day ${d}`,
     ex_ttl:'The Moon: a fast-forward Sun',
-    ex_p1:'The Sun moves along the zodiac — one constellation per month — completing a full circuit in about <strong>365 days</strong>. The Moon does exactly the same, but 13 times faster: it travels the entire zodiac in about <strong>27.3 days</strong> (the sidereal month).',
+    ex_p1:'The Sun moves along the zodiac — one sign (30°) per month — completing a full circuit in about <strong>365 days</strong>. The Moon does exactly the same, but 13 times faster: it travels the entire zodiac in about <strong>27.3 days</strong> (the sidereal month).',
     ex_li1:'<strong>Same path:</strong> Both the Moon and Sun move along the same track — the <em>ecliptic</em>, the projection of the Earth\'s orbital plane onto the sky. The 12 zodiac constellations border this path.',
-    ex_li2:'<strong>Very different speeds:</strong> The Sun crosses one constellation (30°) in about 30 days. The Moon covers the same 30° in just ~2.3 days. The trails on the wheel make this vivid: the Moon\'s trail nearly encircles the wheel while the Sun\'s trail is just a tiny arc.',
+    ex_li2:'<strong>Very different speeds:</strong> The Sun crosses one sign (30°) in about 30 days. The Moon covers the same 30° in just ~2.3 days. The trails on the wheel make this vivid: the Moon\'s trail nearly encircles the wheel while the Sun\'s trail is just a tiny arc.',
     ex_li3:'<strong>Sidereal vs synodic month:</strong> The Moon completes a full orbit in 27.3 days (relative to the stars). But meanwhile Earth has moved ~27° along its orbit, so the Moon must travel an extra ~2.2 days to "catch up" with the Sun again — producing the 29.5-day synodic month.',
-    ex_li4:'<strong>The Zodiac:</strong> The twelve constellations define both the Moon\'s monthly position and the Sun\'s "sign" for each calendar month.',
+    ex_li4:'<strong>The Zodiac:</strong> The twelve 30° signs define both the Moon\'s monthly position and the Sun\'s "sign" for each calendar month.',
     foot:'Look Toward Heaven — Gadi Eidelheit',
     c_earth:'Earth', c_ecliptic:'Ecliptic',
     trail_moon:'Moon trail (27 days)', trail_sun:'Sun trail (27 days)',
@@ -297,7 +302,7 @@ let lang = 'he';
 let simT = 0;
 let playing = true;
 let speed = 3;
-const DT_BASE = 0.10; // days per frame at speed=1
+const DAYS_PER_SEC = 6; // days per second at speed ×1 (was 0.1 day per 60 Hz frame)
 
 function sunLon(t)  { return (t * SUN_RATE  % 360 + 360) % 360; }
 function moonLon(t) { return (t * MOON_RATE % 360 + 360) % 360; }
@@ -440,7 +445,7 @@ function drawSide() {
     }
 
     // ── Zodiac symbols on the ellipse rim ───────────────────────────────────
-    const sideSymFS = Math.max(9, Math.round(W * 0.022));
+    const sideSymFS = Math.max(15, Math.round(W * 0.022));
     sctx.font = `${sideSymFS}px serif`;
     sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
     ZODIAC.forEach(z => {
@@ -471,7 +476,7 @@ function drawSide() {
     // ── Zodiac labels (4 cardinal positions) ────────────────────────────────
     const cardinals = [0, 90, 180, 270];
     const cardinalZ = cardinals.map(l => ZODIAC[Math.floor(l/30)]);
-    const lblFS = Math.max(10, Math.round(W * 0.020));
+    const lblFS = Math.max(15, Math.round(W * 0.020));
     sctx.font = `${lblFS}px 'Segoe UI', sans-serif`;
 
     cardinals.forEach((lon, i) => {
@@ -503,7 +508,7 @@ function drawSide() {
         sctx.globalAlpha = depthAlpha;
         drawFn(p.x, p.y, baseR * depthScale);
         // Label
-        sctx.font = `bold ${Math.max(10, Math.round(W*0.022))}px sans-serif`;
+        sctx.font = `bold ${Math.max(15, Math.round(W*0.022))}px sans-serif`;
         sctx.fillStyle = labelColor;
         sctx.textBaseline = 'middle';
         const offY = -(baseR * depthScale + Math.max(7, W*0.018));
@@ -557,11 +562,18 @@ function drawSide() {
     }, L.moon_title, dk ? 'rgba(170,210,250,0.85)' : 'rgba(40,80,160,0.85)');
 
     // ── "side view" label ────────────────────────────────────────────────────
-    sctx.font = `${Math.max(10, Math.round(W*0.019))}px sans-serif`;
+    sctx.font = `${Math.max(15, Math.round(W*0.019))}px sans-serif`;
     sctx.fillStyle = dk ? 'rgba(100,140,200,0.45)' : 'rgba(60,100,180,0.40)';
-    sctx.textAlign = lang === 'he' ? 'right' : 'left';
     sctx.textBaseline = 'bottom';
-    sctx.fillText(lang === 'he' ? '← מזרח · מערב →' : '← west · east →', lang === 'he' ? W-6 : 6, H-4);
+    // west at the left edge, east at the right edge, arrows pointing outward. ltr direction:
+    // the canvas inherits rtl, which turned the old one-piece label into "→ מערב · מזרח ←".
+    // Two short pieces in the bottom corners also stay clear of the zodiac symbols at 15px.
+    sctx.direction = 'ltr';
+    sctx.textAlign = 'left';
+    sctx.fillText('← ' + (lang === 'he' ? 'מערב' : 'west'), 6, H-3);
+    sctx.textAlign = 'right';
+    sctx.fillText((lang === 'he' ? 'מזרח' : 'east') + ' →', W-6, H-3);
+    sctx.direction = 'inherit';
 }
 
 // ── deterministic stars ──────────────────────────────────────────────────────
@@ -669,7 +681,7 @@ function draw() {
     }
 
     // Zodiac symbols inside sectors (between Earth and ecliptic ring)
-    const symFS = Math.max(13, Math.round(W * 0.038));
+    const symFS = Math.max(15, Math.round(W * 0.038));
     ctx.font = `${symFS}px serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ZODIAC.forEach(z => {
@@ -700,13 +712,15 @@ function draw() {
 
     // Constellation names
     const L = T[lang];
-    const fontSize = Math.max(10, Math.round(W * 0.028));
+    const fontSize = Math.max(15, Math.round(W * 0.028));
     ctx.font = `${fontSize}px 'Segoe UI', sans-serif`;
     ctx.textBaseline = 'middle';
 
     ZODIAC.forEach((z, i) => {
         const midLon = z.lon + 15;
-        const p = lonXY(midLon, R_lbl, cx, cy);
+        // the name runs radially: pull it in so its outer end stays inside the canvas
+        const nm = lang === 'he' ? z.he : z.en;
+        const p = lonXY(midLon, Math.min(R_lbl, W/2 - 3 - ctx.measureText(nm).width/2), cx, cy);
         ctx.save();
         ctx.translate(p.x, p.y);
         // Rotate label to follow the circle tangentially
@@ -714,7 +728,7 @@ function draw() {
         ctx.rotate(-ang + (midLon > 90 && midLon < 270 ? Math.PI : 0));
         ctx.fillStyle = dk ? 'rgba(160,185,230,0.90)' : 'rgba(40,70,130,0.85)';
         ctx.textAlign = 'center';
-        ctx.fillText(lang === 'he' ? z.he : z.en, 0, 0);
+        ctx.fillText(nm, 0, 0);
         ctx.restore();
     });
 
@@ -773,13 +787,13 @@ function draw() {
 
     // Sun label
     ctx.fillStyle = dk ? 'rgba(255,220,80,0.75)' : 'rgba(180,90,0,0.80)';
-    ctx.font = `bold ${Math.max(11,Math.round(W*0.026))}px sans-serif`;
+    ctx.font = `bold ${Math.max(15,Math.round(W*0.026))}px sans-serif`;
     ctx.textBaseline = 'middle';
     // Place label away from center
     const sOff = sunR + Math.max(10, W*0.022);
     const sDir = Math.atan2(sunP.y - cy, sunP.x - cx);
     ctx.textAlign = sunP.x > cx ? 'left' : 'right';
-    ctx.fillText(L.sun_title, sunP.x + sOff * Math.cos(sDir), sunP.y + sOff * Math.sin(sDir));
+    bodyLabel(L.sun_title, sunP.x + sOff * Math.cos(sDir), sunP.y + sOff * Math.sin(sDir), W, dk);
 
     // --- Moon disc with phase ---
     const moonR = Math.max(7, W * 0.026);
@@ -791,12 +805,12 @@ function draw() {
 
     // Moon label
     ctx.fillStyle = dk ? 'rgba(180,215,250,0.80)' : 'rgba(40,80,160,0.80)';
-    ctx.font = `bold ${Math.max(11,Math.round(W*0.026))}px sans-serif`;
+    ctx.font = `bold ${Math.max(15,Math.round(W*0.026))}px sans-serif`;
     ctx.textBaseline = 'middle';
     const mOff = moonR + Math.max(10, W*0.022);
     const mDir = Math.atan2(moonP.y - cy, moonP.x - cx);
     ctx.textAlign = moonP.x > cx ? 'left' : 'right';
-    ctx.fillText(L.moon_title, moonP.x + mOff * Math.cos(mDir), moonP.y + mOff * Math.sin(mDir));
+    bodyLabel(L.moon_title, moonP.x + mOff * Math.cos(mDir), moonP.y + mOff * Math.sin(mDir), W, dk);
 
     // --- Earth ---
     const earthR = Math.max(5, W * 0.020);
@@ -809,16 +823,31 @@ function draw() {
 
     // Earth label
     ctx.fillStyle = dk ? 'rgba(100,180,240,0.70)' : 'rgba(20,80,160,0.70)';
-    ctx.font = `${Math.max(10,Math.round(W*0.022))}px sans-serif`;
+    ctx.font = `${Math.max(15,Math.round(W*0.022))}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(L.c_earth, cx, cy + earthR + 3);
 
     // --- Day counter inside wheel ---
-    const dayFontSz = Math.max(12, Math.round(W * 0.038));
+    const dayFontSz = Math.max(15, Math.round(W * 0.038));
     ctx.font = `bold ${dayFontSz}px sans-serif`;
     ctx.fillStyle = dk ? 'rgba(180,200,230,0.55)' : 'rgba(60,90,150,0.45)';
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText(`${simT.toFixed(1)} ${L.day_lbl}`, cx, cy - earthR - 6);
+    ctx.fillText(L.day_unit(simT.toFixed(1)), cx, cy - earthR - 6);
+}
+
+// Sun/Moon name on the wheel: kept inside the canvas (it ran off the edge at 15px) and on
+// a small backing plate, since it sits in the ring of sign names
+function bodyLabel(txt, x, y, W, dk) {
+    const w = ctx.measureText(txt).width, h = parseFloat(ctx.font.match(/([0-9.]+)px/)[1]);
+    const left = ctx.textAlign === 'left';
+    const x0 = Math.min(Math.max(left ? x : x - w, 2), W - 2 - w);
+    const y0 = Math.min(Math.max(y, h/2 + 2), W - h/2 - 2);
+    const ink = ctx.fillStyle;
+    ctx.fillStyle = dk ? 'rgba(6,9,26,0.72)' : 'rgba(240,244,248,0.78)';
+    ctx.fillRect(x0 - 3, y0 - h/2 - 2, w + 6, h + 4);
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'left';
+    ctx.fillText(txt, x0, y0);
 }
 
 // ── update info panels ────────────────────────────────────────────────────────
@@ -840,7 +869,7 @@ function updateInfo() {
     // Comparison bars
     const sunLaps  = simT / 365.25;
     const moonLaps = simT / 27.3217;
-    // Moon bar is 13× the Sun's laps for relative comparison
+    // each bar = fraction of the current lap completed (the counts beside them give whole laps)
     const sunPct  = Math.min(100, (sunLaps  % 1) * 100);
     const moonPct = Math.min(100, (moonLaps % 1) * 100);
     document.getElementById('cmp-sun-fill').style.width  = `${sunPct}%`;
@@ -865,7 +894,7 @@ function onSpeed() {
 }
 function toggleTheme() {
     document.body.classList.toggle('dark');
-    document.getElementById('themeBtn').textContent = isDark() ? T[lang].thm_lt : T[lang].thm_dk;
+    document.getElementById('themeBtn').textContent = isDark() ? T[lang].thm_dk : T[lang].thm_lt;   // names the CURRENT mode
 }
 
 // ── language ──────────────────────────────────────────────────────────────────
@@ -878,7 +907,7 @@ function applyLang(l) {
     document.getElementById('ttl').textContent          = L.ttl;
     document.getElementById('sub').textContent          = L.sub;
     document.getElementById('langBtn').textContent      = L.lang;
-    document.getElementById('themeBtn').textContent     = isDark() ? L.thm_lt : L.thm_dk;
+    document.getElementById('themeBtn').textContent     = isDark() ? L.thm_dk : L.thm_lt;
     document.getElementById('sun-card-title').textContent  = L.sun_title;
     document.getElementById('moon-card-title').textContent = L.moon_title;
     document.getElementById('lbl-sun-lon').textContent  = L.lbl_lon;
@@ -910,8 +939,11 @@ function applyLang(l) {
 function toggleLang() { applyLang(lang === 'he' ? 'en' : 'he'); }
 
 // ── main loop ─────────────────────────────────────────────────────────────────
-function loop() {
-    if (playing) simT += DT_BASE * speed;
+let lastTS = null;
+function loop(ts) {
+    // advance by elapsed time, so 60 Hz and 120 Hz screens run at the same speed
+    if (playing && lastTS !== null && ts !== undefined) simT += DAYS_PER_SEC * speed * Math.min((ts - lastTS) / 1000, 0.1);
+    lastTS = ts === undefined ? null : ts;
     draw();
     drawSide();
     updateInfo();
