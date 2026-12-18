@@ -194,6 +194,7 @@ const T_ = {
     ],
     attr:'הבט נא השמיימה · גדי איידלהייט',
     reelBar:{ record:'⏺ הקלט', stop:'⏹ עצור והורד', exit:'✕ יציאה', rec:'⏺ מקליט…' },
+    recNoSupport:'הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.', recFail:'לא ניתן להתחיל הקלטה: ',
     surface:'על פני כדור הארץ',
   },
   en:{ dir:'ltr', lang:'en',
@@ -215,6 +216,7 @@ const T_ = {
     ],
     attr:'Look Toward Heaven · Gadi Eidelheit',
     reelBar:{ record:'⏺ Record', stop:'⏹ Stop & download', exit:'✕ Exit', rec:'⏺ Recording…' },
+    recNoSupport:'This browser cannot record the canvas. Use a screen recorder instead.', recFail:'Could not start recording: ',
     surface:'On Earth’s surface',
   }
 };
@@ -897,6 +899,12 @@ function loop(ts){
   }
   lastTS=ts;
   const cv=activeCanvas();
+  // a paused, unchanged frame is not repainted (saves a phone's battery; the page is
+  // also embedded on the site home page). The scenes depend only on tSec, the language,
+  // the canvas size and which photos have loaded; fitStage() sets needDraw.
+  const key=tSec+'|'+lang+'|'+mode+'|'+cv.width+'x'+cv.height+'|'+Object.keys(IMGS).filter(imgReady).length;
+  if(paused && !recording && !needDraw && key===drawKey){ requestAnimationFrame(loop); return; }
+  drawKey=key; needDraw=false;
   if(mode==='reel'){
     const ctx=cv.getContext('2d'); ctx.setTransform(1,0,0,1,0,0);
     render(ctx,1080,1920,tSec);
@@ -906,6 +914,7 @@ function loop(ts){
   }
   requestAnimationFrame(loop);
 }
+let drawKey='', needDraw=true;
 function onEnd(){ updatePlay(); if(recording) stopRecord(); }
 
 /* ============================================================
@@ -950,11 +959,11 @@ function pickMime(){ const c=['video/webm;codecs=vp9','video/webm;codecs=vp8','v
 function toggleRecord(){ recording?stopRecord():startRecord(); }
 function startRecord(){
   const cv=byId('reelCanvas');
-  if(!cv.captureStream || !window.MediaRecorder){ alert('הדפדפן אינו תומך בהקלטת קנבס. השתמשו בהקלטת מסך.'); return; }
+  if(!cv.captureStream || !window.MediaRecorder){ alert(T_[lang].recNoSupport); return; }
   const stream=cv.captureStream(30);
   const mime=pickMime();
   try{ rec=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:12e6}:{videoBitsPerSecond:12e6}); }
-  catch(e){ alert('לא ניתן להתחיל הקלטה: '+e.message); return; }
+  catch(e){ alert(T_[lang].recFail+e.message); return; }
   chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
   rec.onstop=()=>{ const blob=new Blob(chunks,{type:'video/webm'});
     const url=URL.createObjectURL(blob); const a=document.createElement('a');
@@ -1016,6 +1025,7 @@ function fitCanvasDPR(canvas){
 // so the stage canvas takes a tall frame instead of a thin 16:9 strip
 function fitStage(){
   const sc=byId('stageCanvas');
+  needDraw=true;          // re-fitting clears the bitmap, even at the same size
   fitCanvasDPR(sc);
   if(document.documentElement.classList.contains('compact') && innerHeight>innerWidth && sc.clientWidth){
     // fill the stage's height (between square and 9:16)
