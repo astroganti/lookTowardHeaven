@@ -150,7 +150,7 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
     <a href="saros_solar.html" id="nav-solar">ליקויי חמה — סארוס 145 ←</a>
   </div>
   <div style="margin-top:10px;">
-    <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ תצוגת הדפסה</button>
+    <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     &nbsp;
     <button class="btn sec" id="langBtn" onclick="toggleLang()">English</button>
   </div>
@@ -217,7 +217,7 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
   <!-- Explanation -->
   <div id="expl">
     <h2 id="ex-ttl">מה לראות בסדרת סארוס 122?</h2>
-    <p id="ex-p1">סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שימו לב לאיך מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילת הסדרה הירח עובר רק בשוליים החיצוניים של חצי הצל; לאחר מכן נכנס לצל המלא ועד שהוא עובר ממש במרכז — ואז תהליך הפוך.</p>
+    <p id="ex-p1">סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שימו לב כיצד מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילת הסדרה הירח עובר רק בשוליים החיצוניים של חצי הצל; לאחר מכן הוא נכנס לצל המלא, עד שהוא עובר ממש במרכזו — ואז התהליך מתהפך.</p>
     <ul>
       <li id="ex-li1">22 ליקויים <strong>ראשונים של חצי צל</strong> (1022–1401): הירח עובר בצל החיצוני בלבד — קשה לזהות חזותית.</li>
       <li id="ex-li2">8 ליקויים <strong>חלקיים</strong> (1419–1545): הירח נכנס לצל המלא באופן חלקי.</li>
@@ -335,7 +335,7 @@ he:{
   play:'▶ הפעל', pause:'⏸ השהה', cnt_lbl:'ליקוי', spd_lbl:'מהירות',
   thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
   ex_ttl:'מה לראות בסדרת סארוס 122?',
-  ex_p1:'סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שימו לב לאיך מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילה הירח עובר בשוליים החיצוניים — ובהדרגה נכנס עמוק יותר לצל.',
+  ex_p1:'סדרת סארוס 122 כוללת <strong>74 ליקויי ירח</strong> בין השנים <strong>1022–2338</strong>. שימו לב כיצד מסלול הירח בתוך צל כדור הארץ <em>זוחל</em> בהדרגה: בתחילת הסדרה הירח עובר רק בשוליים החיצוניים של חצי הצל; לאחר מכן הוא נכנס לצל המלא, עד שהוא עובר ממש במרכזו — ואז התהליך מתהפך.',
   ex_li1:'22 ליקויים <strong>ראשונים של חצי צל</strong> (1022–1401): הירח בצל החיצוני בלבד.',
   ex_li2:'8 ליקויים <strong>חלקיים</strong> (1419–1545): כניסה חלקית לצל המלא.',
   ex_li3:'28 ליקויים <strong>מלאים</strong> (1563–2050): הירח עמוק בצל המלא — <em>ירח דמים</em>. שיא גודל הליקוי: 1.84 ב-1707.',
@@ -360,7 +360,7 @@ en:{
   play:'▶ Play', pause:'⏸ Pause', cnt_lbl:'Eclipse', spd_lbl:'Speed',
   thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'עברית',
   ex_ttl:'What to notice in Saros 122',
-  ex_p1:'Saros 122 contains <strong>74 lunar eclipses</strong> spanning <strong>1022–2338</strong>. Watch how the Moon\'s track through Earth\'s shadow <em>gradually shifts</em>: at first just grazing the outer penumbra, then progressively deeper into the umbra.',
+  ex_p1:'Saros 122 contains <strong>74 lunar eclipses</strong> spanning <strong>1022–2338</strong>. Watch how the Moon\'s track through Earth\'s shadow <em>gradually shifts</em>: at first just grazing the outer penumbra, then progressively deeper into the umbra, until it passes right through its centre — and then the reverse.',
   ex_li1:'22 <strong>penumbral</strong> eclipses (1022–1401): Moon in outer shadow only.',
   ex_li2:'8 <strong>partial</strong> eclipses (1419–1545): Moon enters the umbra partially.',
   ex_li3:'28 <strong>total</strong> eclipses (1563–2050): Moon fully immersed — <em>blood moon</em>! Peak magnitude 1.84 in 1707.',
@@ -628,10 +628,11 @@ function updateInfo() {
   const ec = S122[curIdx];
   const [yr,mo,dy, type, gam, umag] = ec;
   const months=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const HE_MONTHS=['','ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
   const typeClass = {N:'penumbral',P:'partial',T:'total'};
 
   document.getElementById('val-n').textContent = `${curIdx+1} / 74`;
-  document.getElementById('val-date').textContent = `${yr} ${months[mo]} ${dy}`;
+  document.getElementById('val-date').textContent = lang === 'he' ? `${dy} ב${HE_MONTHS[mo]} ${yr}` : `${yr} ${months[mo]} ${dy}`;
   document.getElementById('val-type').textContent = L['type_'+type];
   document.getElementById('val-type').className = `val ${typeClass[type]}`;
   document.getElementById('val-gam').textContent = gam.toFixed(4);
@@ -722,7 +723,7 @@ magC.addEventListener('pointercancel', () => chartDrag = false);
 // ── Theme & language ─────────────────────────────────────────────────────────
 function toggleTheme() {
   document.body.classList.toggle('dark');
-  document.getElementById('themeBtn').textContent = isDark() ? T[lang].thm_lt : T[lang].thm_dk;
+  document.getElementById('themeBtn').textContent = isDark() ? T[lang].thm_dk : T[lang].thm_lt;   // the CURRENT mode
   draw();
 }
 
@@ -734,7 +735,7 @@ function applyLang(l) {
   document.title = L.ttl;
   document.getElementById('ttl').textContent = L.ttl;
   document.getElementById('sub').textContent = L.sub;
-  document.getElementById('themeBtn').textContent = isDark()?L.thm_lt:L.thm_dk;
+  document.getElementById('themeBtn').textContent = isDark()?L.thm_dk:L.thm_lt;
   document.getElementById('langBtn').textContent = L.lang;
   document.getElementById('nav').querySelector('a').textContent = L.nav_back;
   document.getElementById('nav-solar').textContent = L.nav_solar;
@@ -762,6 +763,7 @@ function applyLang(l) {
 function toggleLang() { applyLang(lang==='he'?'en':'he'); }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
+applyLang(lang);   // T is the single source of the text — the HTML fallback differed from T.he
 draw();
 </script>
 </body>
