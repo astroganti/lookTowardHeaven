@@ -27,7 +27,7 @@
   button{ font-size:18px; padding:.5rem .9rem; border-radius:.55rem; border:1px solid var(--accent);
     background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; transition:opacity .2s; }
   button.ghostbtn{ background:transparent; color:var(--accent); }
-  button.preset{ background:transparent; color:var(--accent); font-size:1.0rem; padding:.4rem .7rem; }
+  button.preset{ background:transparent; color:var(--accent); font-size:1.06rem; padding:.4rem .7rem; }
   button.preset.active{ background:var(--accent); color:var(--btn-txt); }
   body.dark button.preset.active{ color:#0b1220; }   /* #eaf2ff on the light-blue accent was ~2.3:1 */
   button:hover{ opacity:.88; }
@@ -39,7 +39,7 @@
   .ctl .lab .val{ color:var(--accent2); font-weight:800; font-variant-numeric:tabular-nums; }
   input[type=range]{ width:100%; accent-color:var(--accent); height:1.5em; }
   .presets{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.7rem; align-items:center; }
-  .presets .plab{ font-size:1.0rem; color:var(--note); }
+  .presets .plab{ font-size:1.05rem; color:var(--note); }
 
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
@@ -60,7 +60,7 @@
 
   .explain h2{ font-size:clamp(1.3rem,3vw,1.65rem); margin-bottom:.5rem; }
   .explain p{ margin-bottom:.7rem; } .explain .k{ color:var(--accent); font-weight:600; }
-  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.02rem; text-align:center; }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.05rem; text-align:center; }
   footer a{ color:var(--accent); text-decoration:none; }
 
   /* ---- compact (phone) mode — shared/compact.css builds the shell ---- */
@@ -147,13 +147,14 @@ let lang='he';
 let ageGyr=0.1;                       // current cluster age (Gyr)
 const AGE_LO=0.003, AGE_HI=13;        // 3 Myr .. 13 Gyr
 
-/* real clusters: [name, ageGyr] */
+/* real clusters: [Hebrew name, English name, ageGyr] — Latin catalogue parts are
+   LTR-isolated (in Hebrew a bare Latin run came out "מ״ש Pleiades · M45 · 100") */
 const PRESETS=[
-  ['NGC 2362', 0.005],
-  ['Pleiades · M45', 0.10],
-  ['Praesepe · M44', 0.65],
-  ['M67', 4.0],
-  ['M13 (globular)', 12.0],
+  ['\u2066NGC 2362\u2069',            'NGC 2362',       0.005],
+  ['כימה · \u2066M45\u2069',           'Pleiades · M45', 0.10],
+  ['הכוורת · \u2066M44\u2069',         'Praesepe · M44', 0.65],
+  ['\u2066M67\u2069',                 'M67',            4.0],
+  ['\u2066M13\u2069 (צביר כדורי)',     'M13 (globular)', 12.0],
 ];
 
 /* ===================== main-sequence physics (shared with ch13 star-colours) ===================== */
@@ -241,22 +242,22 @@ const T_={
     title:'צביר פתוח — הגיל לפי צבע הכוכבים',
     sub:'כל הכוכבים בצביר פתוח נולדו יחד. הכוכבים הכחולים והכבדים שורפים את הדלק שלהם ראשונים — כך שצבעו הכולל של הצביר, ונקודת ה"פנייה" בתרשים, מסגירים את גילו.',
     ageLab:'גיל הצביר', presetLab:'צבירים אמיתיים:',
-    h2ap:'הצביר כפי שהוא נראה', apCap:'כל נקודה היא כוכב; הצבע לפי הטמפרטורה, הגודל לפי הבהירות. גרור את מחוון הגיל וצפה בצביר <b>מאדים</b>: הכוכבים הכחולים נעלמים והענקים האדומים מאירים.',
+    h2ap:'הצביר כפי שהוא נראה', apCap:'כל נקודה היא כוכב; הצבע לפי הטמפרטורה, הגודל לפי הבהירות. גררו את מחוון הגיל וצפו בצביר <b>מאדים</b>: הכוכבים הכחולים נעלמים והענקים האדומים מאירים.',
     h2hr:'תרשים הרצשפרונג–ראסל (צבע–בהירות)', hrCap:'ציר X — טמפרטורה/צבע (חם וכחול משמאל), ציר Y — בהירות מוחלטת (בהיר למעלה). הכוכבים יושבים על <b>הסדרה הראשית</b> עד <b>נקודת הפנייה</b> — הכוכב הכחול-ביותר ששרד. ככל שהצביר מזדקן הנקודה גולשת מטה-ימינה — זהו שעון הגיל.',
     kAge:'גיל', kTurn:'נקודת הפנייה', kBluest:'הכוכב הכחול ביותר', kGiants:'ענקים אדומים', kColour:'צבע כולל של הצביר',
-    roGiants1:'{n} כוכבים פנו לענקים', spStar:'מסוג {sp}, ~{t}K, {m}☉',
+    roGiants1:'{n} כוכבים הפכו לענקים', roGiantsOne:'כוכב אחד הפך לענק', spStar:'מסוג \u2066{sp}\u2069, \u2066{t} K\u2069, {m}☉',
     colWords:['כחול-לבן','לבן','צהבהב','כתום-זהוב','אדמדם'],
     stNormal:'צביר רגיל — שילוב של כוכבי סדרה ראשית וענקים מעטים.',
     stYoung:'צביר צעיר מאוד — עדיין מלא כוכבים כחולים בהירים מסוג O/B.',
     stOld:'צביר זקן — רק כוכבים קרירים שרדו; נראה צהוב-כתום.',
-    stGlob:'זקן כמו צביר כדורי — נקודת הפנייה נמוכה מאוד, כמעט רק כוכבי K/M.',
+    stGlob:'זקן כמו צביר כדורי — נקודת הפנייה ירדה לכוכבים דמויי השמש (G), והאור מגיע בעיקר מענקים כתומים.',
     exH:'איך הצבע מגלה את הגיל',
     exP1:'<span class="k">צביר פתוח</span> הוא קבוצת כוכבים שנולדו יחד מאותו ענן — כולם באותו <span class="k">גיל</span> ובאותו מרחק. הכוכבים הכבדים הם החמים, הכחולים והבהירים — אבל גם הבזבזנים: הם מכלים את מימן הליבה שלהם תוך מיליוני שנים בלבד, בעוד כוכב כמו השמש מאריך ימים מיליארדי שנים.',
     exP2:'בתרשים הצבע–בהירות הכוכבים יושבים על <span class="k">הסדרה הראשית</span>. הכוכב הכחול-ביותר שעדיין שורף מימן מסמן את <span class="k">נקודת הפנייה</span> — מעליה הכוכבים כבר "פנו" והפכו ל<span class="k">ענקים אדומים</span> קרירים ובהירים. נקודת הפנייה גולשת במורד הסדרה הראשית עם הגיל, ולכן מיקומה הוא שעון מדויק לגיל הצביר.',
     exP3:'לכן <span class="k">הצבע</span> מספר את הסיפור: צביר צעיר כמו <span class="k">כימה (Pleiades)</span> זוהר בכחול-לבן; צביר זקן כמו <span class="k">M67</span> נראה צהוב-כתום כי כוכביו הכחולים מתו מזמן; וצביר כדורי, הזקן מכולם, מורכב כמעט כולו מכוכבים אדומים-כתומים קרירים.',
     attr:'הבט נא השמיימה — גדי איידלהייט', themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
     cMS:'סדרה ראשית', cGiants:'ענקים אדומים', cTurn:'נקודת פנייה', cSun:'⊙ השמש', cHot:'חם · כחול', cCool:'קריר · אדום',
-    axT:'טמפרטורה', axM:'בהירות מוחלטת (Mv)', yr:'מ״ש', gyr:'מיליארד שנה' },
+    axT:'טמפרטורה', axM:'בהירות מוחלטת (Mv)', yr:'מיליון שנה', gyr:'מיליארד שנה' },
   en:{ dir:'ltr', lang:'en',
     title:'Open Cluster — reading age from star colour',
     sub:'Every star in an open cluster was born together. The massive blue stars burn out first — so the cluster\'s overall colour, and the "turnoff" point on the diagram, betray its age.',
@@ -264,12 +265,12 @@ const T_={
     h2ap:'The cluster as it appears', apCap:'Each dot is a star; colour = temperature, size = brightness. Drag the age slider and watch the cluster <b>redden</b>: the blue stars vanish and red giants light up.',
     h2hr:'Hertzsprung–Russell (colour–magnitude) diagram', hrCap:'X-axis — temperature/colour (hot & blue at left), Y-axis — absolute brightness (bright at top). Stars sit on the <b>main sequence</b> up to the <b>turnoff</b> — the bluest surviving star. As the cluster ages the turnoff slides down-right: that is the age clock.',
     kAge:'Age', kTurn:'Turnoff', kBluest:'Bluest star', kGiants:'Red giants', kColour:'Overall cluster colour',
-    roGiants1:'{n} stars have become giants', spStar:'type {sp}, ~{t}K, {m}☉',
+    roGiants1:'{n} stars have become giants', roGiantsOne:'1 star has become a giant', spStar:'type {sp}, ~{t} K, {m}☉',
     colWords:['blue-white','white','yellowish','golden-orange','reddish'],
     stNormal:'A normal cluster — a mix of main-sequence stars and a few giants.',
     stYoung:'A very young cluster — still full of brilliant blue O/B stars.',
     stOld:'An old cluster — only cool stars survive; it looks yellow-orange.',
-    stGlob:'As old as a globular cluster — the turnoff is very low, almost only K/M stars.',
+    stGlob:'As old as a globular cluster — the turnoff is down at Sun-like G stars, and most of the light comes from orange giants.',
     exH:'How colour reveals age',
     exP1:'An <span class="k">open cluster</span> is a group of stars born together from one cloud — all the same <span class="k">age</span> and distance. The massive stars are the hot, blue, luminous ones — but also the spendthrifts: they exhaust their core hydrogen in just a few million years, while a star like the Sun lasts billions.',
     exP2:'On the colour–magnitude diagram the stars lie along the <span class="k">main sequence</span>. The bluest star still fusing hydrogen marks the <span class="k">turnoff</span> — above it stars have already "turned off" and become cool, luminous <span class="k">red giants</span>. The turnoff slides down the main sequence as the cluster ages, so its position is a precise clock for the cluster\'s age.',
@@ -367,16 +368,15 @@ function buildPresets(){
   const box=document.getElementById('presetBtns'); box.innerHTML='';
   PRESETS.forEach((p,i)=>{
     const b=document.createElement('button'); b.className='preset'; b.dataset.i=i;
-    // the Latin name as its own LTR run — in Hebrew it came out "מ״ש Pleiades · M45 · 100"
-    b.textContent=`\u2066${p[0]}\u2069 · ${fmtAge(p[1])}`;
-    b.onclick=()=>setAge(p[1]);
+    b.textContent=`${lang==='he'?p[0]:p[1]} · ${fmtAge(p[2])}`;
+    b.onclick=()=>setAge(p[2]);
     box.appendChild(b);
   });
   markActivePreset();
 }
 function markActivePreset(){
   document.querySelectorAll('#presetBtns .preset').forEach(b=>{
-    const a=PRESETS[+b.dataset.i][1];
+    const a=PRESETS[+b.dataset.i][2];
     b.classList.toggle('active', Math.abs(Math.log(a)-Math.log(ageGyr))<0.04);
   });
   // phone: the clusters are one scrolling strip — keep the chosen one in view
@@ -548,14 +548,15 @@ function updateReadout(){
   // paragraph direction and rendered detached from its number, in front of the
   // spectral type ("☉B6, ~17202K, 5.5"). Keep the mass and its symbol in one run.
   document.getElementById('roTurn').textContent=
-    t.spStar.replace('{sp}',sp).replace('{t}',Math.round(pto.Teff))
+    // temperature to the nearest 100 K (it was printed to 1 K with a '~')
+    t.spStar.replace('{sp}',sp).replace('{t}',(Math.round(pto.Teff/100)*100).toLocaleString('en-US'))
       .replace('{m}☉','\u2066'+Mto.toFixed(Mto<2?2:1)+'☉\u2069');
   const tc=tempToRGB(pto.Teff); document.getElementById('swTurn').style.color=rgbStr(tc);
   document.getElementById('swTurn').style.background=rgbStr(tc);
   document.getElementById('roBluest').textContent=spClass(pto.Teff)+' — '+colourWordT(pto.Teff);
   // giants count
   let giants=0; for(const s of STARS){ if(starState(s.M, ageGyr).phase==='giant') giants++; }
-  document.getElementById('roGiants').textContent=t.roGiants1.replace('{n}',giants);
+  document.getElementById('roGiants').textContent=giants===1 ? t.roGiantsOne : t.roGiants1.replace('{n}',giants);
   // overall colour (luminosity-weighted mean temperature)
   const Tw=meanTemp(), icR=tempToRGB(Tw);
   document.getElementById('roColour').textContent=colourWordT(Tw);
