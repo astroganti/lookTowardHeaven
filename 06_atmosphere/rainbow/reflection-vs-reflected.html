@@ -17,6 +17,8 @@
             --btn-txt:  #ffffff;
             --canv-bg:  #e8f4f8;
             --note:     #666e77;
+            /* bow colours — the same values getColors() draws with, so the legend matches */
+            --c-primary: #ff4444; --c-reflected: #009999; --c-reflection: #ff9933;
         }
         body.dark {
             --bg:       #0b0f19;
@@ -30,6 +32,7 @@
             --btn-txt:  #0b0f19;
             --canv-bg:  #0a1520;
             --note:     #7fb8d0;
+            --c-primary: #ff6b6b; --c-reflected: #4ecdc4; --c-reflection: #ffd93d;
         }
         * { box-sizing: border-box; }
         body {
@@ -178,13 +181,13 @@
             border-inline-start: 4px solid;
         }
         .info-box.primary {
-            border-inline-start-color: #ff6b6b;
+            border-inline-start-color: var(--c-primary);
         }
         .info-box.reflected {
-            border-inline-start-color: #4ecdc4;
+            border-inline-start-color: var(--c-reflected);
         }
         .info-box.reflection {
-            border-inline-start-color: #ffd93d;
+            border-inline-start-color: var(--c-reflection);
         }
         .info-box h3 {
             margin: 0 0 8px;
@@ -224,9 +227,10 @@
             padding-top: 14px;
             border-top: 1px solid var(--sec-bdr);
             font-size: 1.06rem;
-            opacity: .6;
+            color: var(--note);   /* was opacity .6: 3.47:1 text and 2.74:1 link in print mode */
         }
         footer a { color: var(--accent); text-decoration: none; }
+        #footerLink { unicode-bidi: isolate; }   /* else "GitHub" joins the Latin licence after it */
 
         @media (max-width: 768px) {
             .info-grid { grid-template-columns: 1fr; }
@@ -320,14 +324,14 @@ const T = {
         themeLight: '☀️ תצוגת הדפסה',
         langBtn: '🌐 English',
         lblSunAlt: 'גובה השמש מעל האופק:',
-        lblWindChop: 'הגלים / התנועה בכדור המים:',
-        lblShowReflection: 'הצג קשת משתקפת (בתוך המים)',
-        lblShowRays: 'הצג קרני אור',
+        lblWindChop: 'אדוות וגלים על פני המים:',
+        lblShowReflection: 'הציגו קשת משתקפת (בתוך המים)',
+        lblShowRays: 'הציגו קרני אור',
         legend1: 'קשת ראשית (קשת גשם רגילה)',
-        legend2: 'קשת משתקפת (בחלל המים)',
+        legend2: 'קשת משתקפת (השתקפות במים)',
         legend3: 'קשת השתקפות (מהשמש למים לטיפות)',
         primaryTitle: 'קשת ראשית (Primary Rainbow)',
-        primaryDesc: 'קרני אור מהשמש נכנסות לטיפות הגשם, מוחזרות בתוכן ונפלטות אל העין. זו קשת הגשם הרגילה, בגובה 42° מהנקודה הנגדית לשמש (הנקודה האנטי-סולארית).',
+        primaryDesc: 'קרני אור מהשמש נכנסות לטיפות הגשם, מוחזרות בתוכן ונפלטות אל העין. זו קשת הגשם הרגילה, במרחק זוויתי של 42° מהנקודה הנגדית לשמש (הנקודה האנטי-סולארית).',
         reflectedTitle: 'קשת משתקפת (Reflected Rainbow)',
         reflectedDesc: 'האור של הקשת הראשית משתקף מפני המים (אגם או נהר שקט), ונוצרת תמונת מראה של הקשת הראשית, המופיעה מתחת לקו האופק "בתוך" המים. תמונת המראה היא בדיוק החצי התחתון של אותו מעגל שעליו יושבת קשת ההשתקפות — שתיהן נסובות סביב אותה נקודה, בגובה השמש מעל האופק.',
         reflectionTitle: 'קשת השתקפות (Reflection Rainbow)',
@@ -335,7 +339,7 @@ const T = {
         sunBehind: 'השמש מאחורי הצופה, בגובה',
         noPrimary: 'השמש גבוהה מ־42° — אין קשת ראשית',
         waterLine: 'קו המים / האופק',
-        footer: 'הבט נא השמיימה — גדי איידלהייט',
+        footer: 'קוד המקור ב־GitHub',
         attrText: 'מתוך הספר "הבט נא השמיימה" מאת גדי איידלהייט',
     },
     en: {
@@ -361,7 +365,7 @@ const T = {
         sunBehind: 'Sun behind you, altitude',
         noPrimary: 'Sun above 42° — no primary bow',
         waterLine: 'water line / horizon',
-        footer: 'Look Toward Heaven — Gadi Eidelheit',
+        footer: 'Source code on GitHub',
         attrText: 'From the book "Look Toward Heaven" by Gadi Eidelheit',
     }
 };
@@ -391,22 +395,22 @@ function applyLang(lang) {
     document.title = t.title;
 
     const isDark = document.body.classList.contains('dark');
-    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('themeBtn').textContent = isDark ? t.themeDark : t.themeLight;
     document.getElementById('langBtn').textContent = t.langBtn;
 
     // Legend
     const legend = document.getElementById('legend');
     legend.innerHTML = `
         <div class="legend-item">
-            <div class="legend-color" style="background: #ff6b6b;"></div>
+            <div class="legend-color" style="background: var(--c-primary);"></div>
             <span>${t.legend1}</span>
         </div>
         <div class="legend-item">
-            <div class="legend-color" style="background: #4ecdc4;"></div>
+            <div class="legend-color" style="background: var(--c-reflected);"></div>
             <span>${t.legend2}</span>
         </div>
         <div class="legend-item">
-            <div class="legend-color" style="background: #ffd93d;"></div>
+            <div class="legend-color" style="background: var(--c-reflection);"></div>
             <span>${t.legend3}</span>
         </div>
     `;
@@ -433,7 +437,7 @@ function toggleTheme() {
     document.body.classList.toggle('dark');
     const t = T[currentLang];
     const isDark = document.body.classList.contains('dark');
-    document.getElementById('themeBtn').textContent = isDark ? t.themeLight : t.themeDark;
+    document.getElementById('themeBtn').textContent = isDark ? t.themeDark : t.themeLight;
     updateCanvas();
 }
 
@@ -611,7 +615,7 @@ function drawScene() {
     if (state.chopiness < 30) {
         ctx.strokeStyle = colors.reflection;
         ctx.lineWidth = 7 * k;
-        ctx.globalAlpha = 0.75;
+        ctx.globalAlpha = 0.75 * (1 - state.chopiness / 30);   // fades out like the reflected bow, no jump at 30%
         ctx.beginPath();
         if (h >= BOW_R) {
             ctx.arc(cx, yRefl, rPix, 0, Math.PI * 2);      // clears the horizon entirely
