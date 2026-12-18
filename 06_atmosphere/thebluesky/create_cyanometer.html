@@ -126,6 +126,7 @@
       max-width: 700px; padding-bottom: 8px;
     }
     footer a { color: var(--accent); }
+    #footLink { unicode-bidi: isolate; }   /* else "GitHub" joins the Latin licence after it and jumps to the far end */
 
     /* ── compact (phone) mode — shared/compact.css builds the shell ── */
     html.compact #canvas-wrapper { padding: 8px; }
@@ -241,7 +242,7 @@
       document.title = t.title;
       const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
       set('pageTitle', t.h1);
-      set('themeBtn', isDark() ? t.themeLight : t.themeDark);
+      set('themeBtn', isDark() ? t.themeDark : t.themeLight);
       set('langBtn', t.langBtn);
       set('blurb', t.blurb);
       set('lblOuter', t.lblOuter); set('lblInner', t.lblInner); set('lblSeg', t.lblSeg);
@@ -256,7 +257,7 @@
     function toggleTheme() {
       document.body.classList.toggle('dark');
       document.getElementById('themeBtn').textContent =
-        isDark() ? T[currentLang].themeLight : T[currentLang].themeDark;
+        isDark() ? T[currentLang].themeDark : T[currentLang].themeLight;
     }
 
     const REPO_URL = "https://github.com/astroganti/lookTowardHeaven";
