@@ -75,7 +75,8 @@
     @media(max-width:880px){ #mainWrap{flex-direction:column;} #ctrlCol{flex-basis:auto;width:100%;} }
 
     .cw { background:var(--canv-bg); border-radius:12px 12px 0 0; overflow:hidden; }
-    .cw canvas { width:100%; height:auto; display:block; touch-action:none; cursor:grab; }
+    .cw canvas { width:100%; height:auto; display:block; }
+    #sky { touch-action:none; cursor:grab; }   /* only the sky has pointer handlers; #geo must still scroll the page */
 
     .scene-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
     .scene-btn, .gest-btn {
@@ -321,7 +322,7 @@ const T = {
     stampS:'📌 הטבעה', clearStampsS:'🧹 נקה', rotLblS:'🔄',
     dragHint:'גררו את היד; סובבו אותה כדי ליישר לפי שני כוכבים. "הטבעת עותק" משאירה עותק מקווקו במקום — שימושי לערימת אגרופים מהאופק כלפי מעלה.',
     caption:{
-      dipper:'העגלה הגדולה: אורכה המלא כ־25° — יד פרושה ועוד אגרוף קטן. המרחק בין שני "המצביעים" שבקצה הקערה — 5.4°: שלוש אצבעות.',
+      dipper:'העגלה הגדולה: אורכה המלא כ־25° — יד פרושה ועוד שלוש אצבעות. המרחק בין שני "המצביעים" שבקצה הקערה — 5.4°: שלוש אצבעות.',
       orion:'אוריון: מביטלג׳וז (הכתף האדומה) ועד ריגל (הרגל הכחולה) כ־19° — יד פרושה. חגורת אוריון — פחות מ־3°.',
       moon:'מפתיע? קוטר הירח המלא הוא חצי מעלה בלבד — זרת מושטת מכסה אותו פעמיים! היד נראית כאן ענקית כי שדה הראייה צר.',
       alt:'בישראל כוכב הצפון נמצא בגובה כ־32° — שלושה אגרופים ושתי אצבעות מעל האופק. הגובה הזה שווה בדיוק לקו הרוחב שלכם! נסו לערום אגרופים בעזרת החותמות.' },
@@ -339,7 +340,7 @@ const T = {
     tblTitle:'טבלת עזר — היד כמד־זוויות',
     tblHead:['מחווה','זווית','דוגמה בשמיים'],
     tbl:[
-      ['זרת','1°','פי שניים מקוטר הירח המלא (½°)'],
+      ['זרת','1°','פי שניים מקוטר הירח המלא (\u2066½°\u2069)'],
       ['שלוש אצבעות','5°','המרחק בין כוכבי "המצביעים" בעגלה הגדולה (5.4°)'],
       ['אגרוף','10°','מהאופק עד הזנית — תשעה אגרופים'],
       ['מניפה (מורה עד זרת)','15°','אורך ידית העגלה הגדולה (כ־15°)'],
@@ -373,7 +374,7 @@ const T = {
     stampS:'📌 Stamp', clearStampsS:'🧹 Clear', rotLblS:'🔄',
     dragHint:'Drag the hand; rotate it to line up with two stars. “Stamp a copy” leaves a dashed copy in place — handy for stacking fists up from the horizon.',
     caption:{
-      dipper:'The Big Dipper: its full length is about 25° — a hand span plus a small fist. The gap between the two Pointer stars at the bowl’s edge is 5.4°: three fingers.',
+      dipper:'The Big Dipper: its full length is about 25° — a hand span plus three fingers. The gap between the two Pointer stars at the bowl’s edge is 5.4°: three fingers.',
       orion:'Orion: from Betelgeuse (the red shoulder) to Rigel (the blue foot) is about 19° — a full hand span. Orion’s Belt — under 3°.',
       moon:'Surprised? The full Moon is only half a degree across — an outstretched pinky covers it twice over! The hand looks huge here because the field of view is narrow.',
       alt:'From Israel, Polaris sits about 32° high — three fists and two fingers above the horizon. That altitude equals your latitude exactly! Try stacking fists with the stamps.' },
@@ -602,9 +603,20 @@ function refitSkyTall() {
 }
 function fitAll() { fitCanvasDPR(cv); fitCanvasDPR(gcv); refitGeoTall(); refitSkyTall(); }
 fitAll();
+// compact.js fires a synthetic resize on every sheet open/close, tab switch and language
+// change (and phones fire one when the URL bar hides): keep the hand and the stamps where
+// the student put them, rescaled only if the sky canvas really changed size
+let skySize = { w: +cv.dataset.lw, h: +cv.dataset.lh };
 window.addEventListener('resize', () => {
   fitAll();
-  resetHand(); draw(); onGeoInput();
+  const w = +cv.dataset.lw, h = +cv.dataset.lh;
+  if (w !== skySize.w || h !== skySize.h) {
+    const sx = w / skySize.w, sy = h / skySize.h;
+    hand.x *= sx; hand.y *= sy;
+    for (const s of stamps) { s.x *= sx; s.y *= sy; }
+    skySize = { w, h };
+  }
+  draw(); onGeoInput();
 });
 
 if (!CanvasRenderingContext2D.prototype.roundRect) {
@@ -708,6 +720,7 @@ function drawBracket(c, x1, y1, x2, y2, label, col, opts) {
   c.setLineDash([]);
   if (!opts.keepFont) c.font = (opts.dim ? '15px' : 'bold 17px') + " 'Segoe UI', sans-serif";
   c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.direction = 'ltr';   // labels are numbers + "°"; inherited rtl showed "½°" as "°½"
   if (label) {
     const off = opts.labelOff || 18;
     let mx = (x1+x2)/2 + nx*off*side, my = (y1+y2)/2 + ny*off*side;
