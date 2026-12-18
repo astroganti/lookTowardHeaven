@@ -180,7 +180,7 @@
             border: none;
             border-radius: 12px;
             padding: 4px 12px;
-            font-size: 15px;
+            font-size: 18px;
             cursor: pointer;
             transition: all .2s;
         }
@@ -203,11 +203,13 @@
         .info-item { color: var(--note); }
         .info-value { color: var(--accent); font-weight: bold; }
         #nightfallWarn {
-            color: #ff4444;
+            color: #c0392b;            /* light mode: 5.2:1 on --sec-bg */
             font-weight: bold;
-            animation: blink 1s infinite;
+            animation: blink 1s 3;     /* three blinks when it appears, not forever (WCAG 2.2.2) */
             display: none;
         }
+        body.dark #nightfallWarn { color: #ff4444; }
+        @media (prefers-reduced-motion: reduce) { #nightfallWarn { animation: none; } }
         @keyframes blink { 50% { opacity: 0; } }
 
         /* ── Star legend ── */
@@ -238,7 +240,7 @@
             border: 1.5px solid var(--accent);
             border-radius: 14px;
             padding: 5px 13px;
-            font-size: 15px;
+            font-size: 18px;
             cursor: pointer;
             transition: all .2s;
             white-space: nowrap;
@@ -268,7 +270,7 @@
             border: none;
             border-radius: 18px;
             padding: 8px 18px;
-            font-size: 17px;
+            font-size: 18px;
             font-weight: bold;
             cursor: pointer;
             transition: all .2s;
@@ -537,6 +539,7 @@ const T = {
     sunsAbove: n => `שמשות מעל האופק: ${n}/6`,
     nightfallIn: d => `ימים עד "הלילה" הבא: ${Math.round(d).toLocaleString()}`,
     nightfallWarn: '⚠ "שקיעה" קרובה!',
+    nightfallNow: '🌑 "הלילה" — עכשיו!',
     altLabel:  'גובה (°)',
     timeLabel: 'שעות לאגאש',
     footer:    'הבט נא השמיימה — גדי איידלהייט',
@@ -562,7 +565,7 @@ const T = {
     resetNow:  '⌖ חזרה לזמן נוכחי',
     notFound: 'לא נמצא בטווח',
     foundAt:  t => `נמצא: שנת לאגאש ${(t/480).toFixed(1)}`,
-    moonEclipse: '🌑 ליקוי ירח — שמש אחת בשמיים',
+    moonEclipse: '🌑 הירח מסתיר שמש — שמש אחת בשמיים',
     sunsAboveEclipse: '🌑 ליקוי: 1/6',
     moonName: 'ירח קלגש שתיים',
     moonType: 'ירח בעל צפיפות נמוכה',
@@ -584,7 +587,7 @@ const T = {
 <li><strong>אור יום נצחי.</strong> גם אם המסלולים היו שורדים, ארבע קבוצות הכיוון (עונוס, דובים
 ושני הזוגות) נסחפות זו ביחס לזו בקצבים שונים, ולכן אין שום בחירת מופעים שתמנע מכל
 השמשות להתקבץ בצד אחד של השמיים. בסימולציה זה קורה כ־2% מהזמן — לילות "אסורים"
-שמוסתרים באמצעות רצפת ליקוי הירח, כדי לשמר את הנחת הסיפור.</li>
+שמוסתרים על ידי הירח (ליקוי שמש), כדי לשמר את הנחת הסיפור.</li>
 <li><strong>אקלים.</strong> שמשות שמתקרבות ומתרחקות פירושן שטף קרינה שמשתנה בחדות — עולם
 אמיתי כזה היה נע בין קיפאון לרתיחה, לא שומר על אקלים נוח ויציב לאורך אלפי שנים.</li>
 <li><strong>הירח הנעלם.</strong> קלגש שתיים חייב להיות גדול דיו להסתיר שמש למשך שעות, ועם זאת
@@ -617,6 +620,7 @@ const T = {
     sunsAbove: n => `Suns above horizon: ${n}/6`,
     nightfallIn: d => `Days to next Nightfall: ${Math.round(d).toLocaleString()}`,
     nightfallWarn: '⚠ Nightfall approaching!',
+    nightfallNow: '🌑 Nightfall — now!',
     altLabel:  'Altitude (°)',
     timeLabel: 'Lagash hours',
     footer:    'Look Toward Heaven — Gadi Eidelheit',
@@ -642,7 +646,7 @@ const T = {
     resetNow:  '⌖ Reset to now',
     notFound: 'Not found in range',
     foundAt:  t => `Found: Lagash year ${(t/480).toFixed(1)}`,
-    moonEclipse: '🌑 Moon eclipse — one sun in sky',
+    moonEclipse: '🌑 Eclipse by the moon — one sun in sky',
     sunsAboveEclipse: '🌑 Eclipse: 1/6',
     moonName: 'Kalgash Two',
     moonType: 'low-density gas moon',
@@ -666,8 +670,8 @@ timescales. The simulation simply ignores mutual gravity.</li>
 <li><strong>Perpetual daylight.</strong> Even if the orbits survived, the four direction groups
 (Onos, Dovim and the two pairs) drift relative to one another at different rates, so no choice
 of initial phases can keep the suns from bunching on one side of the sky. In this simulation
-that happens about 2% of the time — "forbidden" nights that are masked by the moon-eclipse
-floor to preserve the story's premise.</li>
+that happens about 2% of the time — "forbidden" nights that are masked by the moon (an
+eclipse of a sun) to preserve the story's premise.</li>
 <li><strong>Climate.</strong> Suns that approach and recede mean a sharply varying radiation
 flux — a real world like this would swing between freezing and roasting rather than keep a
 mild, stable climate for millennia.</li>
@@ -748,6 +752,8 @@ let simTime           = (Date.now() - EPOCH_MS) / DAY_MS;
 let lastTS            = null;
 let moonEclipseActive = false;
 let nightfallStopT    = null;  // auto-pause target set by jumpToNightfall
+let nfDark            = null;  // {t, nominal}: the real dark moment found by jumpToNightfall
+const NF_NOW_WIN      = 0.5;   // days either side of it that count as "now"
 
 /* ════════════════════════════════════════════════
    ORBITAL CALCULATIONS
@@ -1408,6 +1414,7 @@ function jumpToNightfall() {
   const target = tDark !== null ? tDark : nominal;
   alignMoonPhaseAt(target);
   nightfallStopT = target;
+  nfDark = { t: target, nominal };   // the countdown aims at this real dark moment
   simTime = target - 5;
   setPreset(2);   // 5-day approach ≈ 2.5 s, then the loop pauses at darkness
   paused = false;
@@ -1464,12 +1471,22 @@ function updateInfoStrip() {
   const lang  = T[currentLang];
   const cyclesSince = Math.floor((simTime - LAST_NIGHTFALL) / NIGHTFALL_CYCLE);
   const nextNF = LAST_NIGHTFALL + (cyclesSince + 1) * NIGHTFALL_CYCLE;
-  const daysToNF = nextNF - simTime;
+  // once "jump to darkness" has found the real dark moment of a cycle, count down to
+  // it instead of the nominal 2049-year date (they differ by up to ~2400 days)
+  let target = nextNF;
+  if (nfDark) {
+    if (nfDark.nominal === nextNF)
+      target = simTime > nfDark.t + NF_NOW_WIN ? nextNF + NIGHTFALL_CYCLE : nfDark.t;
+    else if (nfDark.nominal === nextNF - NIGHTFALL_CYCLE && simTime <= nfDark.t + NF_NOW_WIN)
+      target = nfDark.t;
+  }
+  const daysToNF = target - simTime;
+  const nfNow = Math.abs(daysToNF) <= NF_NOW_WIN;
 
-  document.getElementById('nightfallLbl').textContent = lang.nightfallIn(daysToNF);
+  document.getElementById('nightfallLbl').textContent = nfNow ? lang.nightfallNow : lang.nightfallIn(daysToNF);
 
   const warn = document.getElementById('nightfallWarn');
-  if (daysToNF < 2 * 480) {  // within 2 Lagash years
+  if (!nfNow && daysToNF < 2 * 480) {  // within 2 Lagash years
     warn.style.display = 'inline';
     warn.textContent = lang.nightfallWarn;
   } else {
@@ -1525,7 +1542,7 @@ function updateSpeedDisplay() {
   let txt;
   if (v < 1)        txt = `×${v.toFixed(1)} d/s`;
   else if (v < 100) txt = `×${Math.round(v)} d/s`;
-  else              txt = `×${Math.round(v/480)} yr/s`;
+  else { const y = v/480; txt = `×${y < 10 ? y.toFixed(1) : Math.round(y)} yr/s`; }
   // whole-string LTR isolate: in an RTL paragraph the number and the Latin unit
   // are two separate runs, and "×10 d/s" comes out as "d/s 10×"
   document.getElementById('speedDisplay').textContent = '⁦' + txt + '⁩';
@@ -1547,7 +1564,7 @@ function applyLang(lang) {
   document.getElementById('attrText').textContent     = t.attr;
 
   const dark = isDark();
-  document.getElementById('themeBtn').textContent  = dark ? t.themeLight : t.themeDark;
+  document.getElementById('themeBtn').textContent  = dark ? t.themeDark : t.themeLight;   // names the current mode (house rule)
   document.getElementById('pauseBtn').textContent  = paused ? tx('resume') : tx('pause');
   document.getElementById('langBtn').textContent   = t.langBtn;
   document.getElementById('speedLabel').textContent = t.speedLabel;
