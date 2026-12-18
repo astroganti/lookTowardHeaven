@@ -753,6 +753,7 @@ function renderTitleCard(ctx,t,W,H,port,k,tl){
   ctx.restore();
 }
 /* caption drawing shared by the intro and the main presentation */
+let capBox=null;   // [top,bottom] of the caption scrim drawn last frame
 function drawCaps(ctx,caps,tt,W,H,port,bf,k){
   for(const [a,b,l1,l2] of caps){
     if(tt<a||tt>b) continue;
@@ -774,6 +775,7 @@ function drawCaps(ctx,caps,tt,W,H,port,bf,k){
     const lift=Math.max(0,bottom-(H-2));
     yT-=lift; yS-=lift;
     ctx.save(); ctx.globalAlpha=Math.max(0,al);
+    capBox=[top-lift, bottom-lift];   // the compass labels skip this band next frame
     ctx.fillStyle='rgba(3,5,8,0.55)';
     ctx.fillRect(0, top-lift, W, (bottom-lift)-(top-lift));
     ctx.textAlign='center';
@@ -988,8 +990,13 @@ function render(t){
     const x=V.X(az); if(x===null) return;
     ctx.beginPath(); ctx.moveTo(x,V.horY); ctx.lineTo(x,V.horY+6*k);
     ctx.strokeStyle='rgba(225,235,225,0.6)'; ctx.stroke();
-    ctx.fillText(lbl,x,V.horY+22*k*lf);
+    // a two-line subtitle on a phone reaches down to the compass: don't print
+    // "צפון-מזרח" under the caption's "בצפון-מזרח"
+    const ly=V.horY+22*k*lf, fs=Math.max(15,16*k*lf);
+    if(capBox && ly>capBox[0] && ly-fs<capBox[1]) return;
+    ctx.fillText(lbl,x,ly);
   });
+  capBox=null;   // drawCaps sets it again later this frame if a caption is showing
 
   const gy=H*0.955;
   car(ctx, W*0.115, gy, k*1.05, clock<19.1 ? smooth(19.1,18.8,clock) : 0);
