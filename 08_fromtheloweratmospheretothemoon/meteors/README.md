@@ -154,7 +154,7 @@ slider range: 1 g at 59 km/s gives +0.02 here vs −0.54 there; 1 mg at 20 km/s 
 
 ---
 
-## ספוראדים מול מטר / Sporadics vs. Shower
+## ספורדיים מול מטר / Sporadics vs. Shower
 
 **File:** `sporadic.html`
 
