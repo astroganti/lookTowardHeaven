@@ -4,8 +4,8 @@ Interactive guide to identifying and understanding constellations visible from I
 
 ## Files
 
-### `constellation-quiz.html` ⭐ NEW
-An interactive quiz game to test and improve constellation identification skills.
+### [`constellationsquiz/index.html`](constellationsquiz/index.html)
+חידון זיהוי קבוצות כוכבים — an interactive quiz game to test and improve constellation identification skills.
 
 **Features:**
 - **Multiple Choice Quiz** — 4 options per question, random constellations
