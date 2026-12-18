@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>תנועה אחורית של כוכב פנימי — כוכב חמה ונוגה</title>
+<title>תנועה אחורית של כוכב לכת פנימי — כוכב חמה ונוגה</title>
 <style>
   :root {
     --bg:#ffffff; --text:#2c3e50; --heading:#1a252f;
@@ -273,15 +273,15 @@ const PLANETS = {
 const T = {
   he: {
     dir:'rtl', lang:'he',
-    title:'תנועה אחורית של כוכב פנימי',
+    title:'תנועה אחורית של כוכב לכת פנימי',
     subtitle:'מדוע כוכב חמה ונוגה נראים נעים לאחור דווקא ליד השמש — ולא בקצות התנועה',
     themeDark:'🌙 תצוגת מסך', themeLight:'☀️ תצוגת הדפסה',
-    langBtn:'English',
+    langBtn:'🌐 English',
     planetMerc:'☿ כוכב חמה', planetVenus:'♀ נוגה',   // shows CURRENT planet; click to switch
     switchTo:p=>`↔ ${p}`,
-    play:'⏸ עצור', pause:'▶ הפעל',
+    play:'⏸ השהה', pause:'▶ הפעל',
     stepBack:'צעד ◄◄', stepFwd:'►► צעד',
-    jump:'⏩ אל התנועה האחורית הבאה', jumpShort:'⏩ לתנועה האחורית', reset:'↺ אתחול',
+    jump:'⏩ אל התנועה האחורית הבאה', jumpShort:'⏩ לתנועה האחורית', reset:'↺ איפוס',
     speedLbl:'מהירות:',
     // status
     sunRelLbl:'ביחס לשמש',
@@ -290,7 +290,7 @@ const T = {
     approaching:'מתקרב אל השמש', receding:'מתרחק מהשמש',
     elongTxt:(d,side)=>`מרחק זוויתי ${side} ${d}°`,
     east:'מזרחי', west:'מערבי',
-    pro:'תנועה קדימה ⟶', retro:'תנועה אחורית ⟵',
+    pro:'תנועה קדימה ⟵', retro:'תנועה אחורית ⟶',
     // events
     ev_gtE:'מרחק זוויתי מזרחי מרבי', ev_gtW:'מרחק זוויתי מערבי מרבי',
     ev_ic:'התקבצות תחתונה', ev_sc:'התקבצות עליונה',
@@ -300,16 +300,16 @@ const T = {
     rateSunLbl:'השמש על רקע הכוכבים', rateSunDesc:'תמיד מזרחה, קצב קבוע',
     rateRelLbl:p=>`${p} ביחס לשמש`, rateRelDesc:'שינוי המרחק הזוויתי',
     rateTotLbl:p=>`${p} על רקע הכוכבים`,
-    perDay:v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(2)}°/יום`,
-    verdictPro:'⟶ תנועה קדימה', verdictRetro:'⟵ תנועה אחורית',
+    perDay:v=>`\u2066${v>=0?'+':'−'}${Math.abs(v).toFixed(2)}°\u2069 ליום`,
+    verdictPro:'⟵ תנועה קדימה', verdictRetro:'⟶ תנועה אחורית',
     // panels
-    orrLbl:'מבט־על — מסלולי כדור הארץ והכוכב סביב השמש',
+    orrLbl:'מבט־על — מסלולי כדור הארץ וכוכב הלכת סביב השמש',
     skyLbl:'המסלול הנראה על רקע הכוכבים (השמש נעה מזרחה בהתמדה)',
     tlLbl:'מחזור סינודי אחד — היכן מתהפך הכיוון',
     // canvas words
     c_sun:'שמש', c_earth:'כדור הארץ', c_stars:'כוכבים רחוקים',
     c_east:'מזרח ◄', c_west:'► מערב', c_ecliptic:'המלקה',
-    c_sunMark:'☀ שמש', c_retro:'⟵ תנועה אחורית', c_toSun:'אל השמש',
+    c_sunMark:'☀ שמש', c_retro:'תנועה אחורית ⟶', c_toSun:'אל השמש',
     tl_evening:'ערב ▸', tl_morning:'◂ בוקר',
     tl_gtE:'מזרח מרבי', tl_gtW:'מערב מרבי', tl_ic:'התקבצות תחתונה', tl_sc:'התקבצות עליונה',
     tl_gtE_s:'מזרח', tl_gtW_s:'מערב', tl_ic_s:'תחתונה', tl_sc_s:'עליונה',
@@ -321,13 +321,13 @@ const T = {
     explBody:`
       <p>כשאנחנו אומרים שכוכב לכת נמצא ב<span class="retro-word">תנועה אחורית (רטרוגרד)</span>, הכוונה
       לתנועה שלו <strong>על רקע הכוכבים הקבועים</strong> — לא ביחס לשמש. זה בדיוק מה שמבלבל
-      אצל כוכב פנימי כמו כוכב חמה או נוגה.</p>
+      אצל כוכב לכת פנימי כמו כוכב חמה או נוגה.</p>
       <p>הכלל פשוט:</p>
       <ul>
-        <li><strong>תנועה על רקע הכוכבים = תנועת השמש (מזרחה, כ־+1°/יום) + תנועת הכוכב ביחס לשמש.</strong></li>
-        <li>ב<strong>מרחק הזוויתי המזרחי המרבי</strong> (כוכב ערב) הכוכב מתחיל לחזור אל השמש.
+        <li><strong>תנועה על רקע הכוכבים = תנועת השמש (מזרחה, כמעלה אחת ליום) + תנועת כוכב הלכת ביחס לשמש.</strong></li>
+        <li>ב<strong>מרחק הזוויתי המזרחי המרבי</strong> (כוכב ערב) כוכב הלכת מתחיל לחזור אל השמש.
         אבל הוא עדיין <span class="pro-word">מתקדם קדימה</span> על רקע הכוכבים — כי החזרה שלו
-        אל השמש איטית יותר מ־1°/יום שהשמש עצמה נעה מזרחה.</li>
+        אל השמש איטית יותר מקצב התנועה של השמש עצמה מזרחה — כמעלה אחת ליום.</li>
         <li>רק כשהוא <strong>צולל אל השמש מהר מספיק</strong> — קרוב ל<strong>התקבצות התחתונה</strong> —
         התנועה המערבית שלו גוברת על תנועת השמש, והוא נראה נע <span class="retro-word">אחורנית</span>.</li>
         <li>הוא נשאר בתנועה אחורית עד <strong>כמה ימים אחרי</strong> ההתקבצות התחתונה, ואז חוזר
@@ -335,9 +335,9 @@ const T = {
       </ul>
       <p>לכן <strong>שתי נקודות העצירה</strong> (שבהן הכיוון מתהפך) אינן בקצות התנועה אלא
       <strong>בין המרחק הזוויתי המרבי לבין ההתקבצות התחתונה</strong> — הקטע האחורי עוטף את
-      ההתקבצות התחתונה, בדיוק כשהכוכב קרוב מאוד לשמש בשמים וקשה לצפייה.</p>
-      <p><strong>לעומת כוכב חיצוני (מאדים):</strong> שם התנועה האחורית קורה ב<strong>ניגוד</strong> —
-      מול השמש, באמצע הלילה. כאן, בכוכב פנימי, היא קורה דווקא <strong>ליד השמש</strong>.</p>
+      ההתקבצות התחתונה, בדיוק כשכוכב הלכת קרוב מאוד לשמש בשמים וקשה לצפייה.</p>
+      <p><strong>לעומת כוכב לכת חיצוני (מאדים):</strong> שם התנועה האחורית קורה ב<strong>ניגוד</strong> —
+      מול השמש, באמצע הלילה. כאן, בכוכב לכת פנימי, היא קורה דווקא <strong>ליד השמש</strong>.</p>
       <p style="color:var(--note);font-size:1.0rem">מודל מסלולים מעגליים ומישוריים; ההיסט האנכי
       בפס השמיים מוגזם מעט (לפי נטיית המסלול האמיתית) כדי שהלולאה תיראה. במציאות אקסצנטריות
       המסלול של כוכב חמה משנה את המרחק הזוויתי המרבי בין כ־18° ל־28°.</p>`,
@@ -347,7 +347,7 @@ const T = {
     title:'Retrograde Motion of an Inner Planet',
     subtitle:'Why Mercury and Venus go retrograde near the Sun — not at the ends of their swing',
     themeDark:'🌙 Dark mode', themeLight:'☀️ Light mode',
-    langBtn:'עברית',
+    langBtn:'🌐 עברית',
     planetMerc:'☿ Mercury', planetVenus:'♀ Venus',
     switchTo:p=>`↔ ${p}`,
     play:'⏸ Pause', pause:'▶ Play',
@@ -360,7 +360,7 @@ const T = {
     approaching:'approaching the Sun', receding:'moving away from the Sun',
     elongTxt:(d,side)=>`Elongation ${d}° ${side}`,
     east:'east', west:'west',
-    pro:'Prograde (direct ⟶)', retro:'Retrograde (backward ⟵)',
+    pro:'Prograde (direct ⟵)', retro:'Retrograde (backward ⟶)',
     ev_gtE:'Greatest eastern elongation', ev_gtW:'Greatest western elongation',
     ev_ic:'Inferior conjunction', ev_sc:'Superior conjunction',
     ev_st:'Stationary point', ev_none:'—',
@@ -369,13 +369,13 @@ const T = {
     rateRelLbl:p=>`${p} relative to Sun`, rateRelDesc:'rate of elongation change',
     rateTotLbl:p=>`${p} against the stars`,
     perDay:v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(2)}°/day`,
-    verdictPro:'⟶ prograde', verdictRetro:'⟵ retrograde',
+    verdictPro:'⟵ prograde', verdictRetro:'⟶ retrograde',
     orrLbl:'Top view — Earth and planet orbiting the Sun',
     skyLbl:'Apparent path against the stars (the Sun drifts steadily east)',
     tlLbl:'One synodic cycle — where the direction reverses',
     c_sun:'Sun', c_earth:'Earth', c_stars:'Distant stars',
     c_east:'◄ East', c_west:'West ►', c_ecliptic:'Ecliptic',
-    c_sunMark:'☀ Sun', c_retro:'⟵ retrograde', c_toSun:'to the Sun',
+    c_sunMark:'☀ Sun', c_retro:'retrograde ⟶', c_toSun:'to the Sun',
     tl_evening:'evening ▸', tl_morning:'◂ morning',
     tl_gtE:'E max elong.', tl_gtW:'W max elong.', tl_ic:'Inferior conj.', tl_sc:'Superior conj.',
     tl_gtE_s:'E-max', tl_gtW_s:'W-max', tl_ic_s:'inf. conj', tl_sc_s:'sup. conj',
@@ -636,7 +636,8 @@ function drawOrrery(){
   // elongation arc at Earth
   const sunA=Math.atan2((cy)-ey,(cx)-ex);
   const plA =Math.atan2(py-ey,px-ex);
-  ctx.beginPath(); ctx.arc(ex,ey,30*k,Math.min(sunA,plA),Math.max(sunA,plA));
+  const dA=wrapPi(plA-sunA);   // short way round — raw atan2 angles wrap at ±π
+  ctx.beginPath(); ctx.arc(ex,ey,30*k,sunA,sunA+dA,dA<0);
   ctx.strokeStyle=pColor; ctx.lineWidth=2.4; ctx.stroke();
 
   // Sun
@@ -661,7 +662,7 @@ function drawOrrery(){
   }
   lbl(L.c_earth, ex, ey, 15*k, 18*k, earthC);
   lbl(currentPlanetName(), px, py, 14*k, 16*k, pColor);
-  ctx.fillStyle=starC; ctx.font='15px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle=dk?starC:'#4a6880'; ctx.font='15px sans-serif'; ctx.textAlign='center';   // solid text colour in light mode
   ctx.fillText(L.c_stars, cx, cy-bgR+16*k);
 }
 
@@ -753,7 +754,7 @@ function drawSky(){
   ctx.fillStyle=lblC; ctx.font='15px sans-serif';
   ctx.textAlign='left';  ctx.fillText(L.c_east, 10*k, H-10*k);
   ctx.textAlign='right'; ctx.fillText(L.c_west, W-10*k, H-10*k);
-  ctx.fillStyle=axisC; ctx.font='15px sans-serif'; ctx.textAlign='right';
+  ctx.fillStyle=lblC; ctx.font='15px sans-serif'; ctx.textAlign='right';   // axisC is for the guide line only
   ctx.fillText(L.c_ecliptic, W-8*k, midY-6*k);   // the planet and the Sun drift left, toward east
 }
 
@@ -769,7 +770,7 @@ function drawTimeline(){
   ctx.clearRect(0,0,W,H); ctx.fillStyle=dk?'#0b1220':'#f2f5fa'; ctx.fillRect(0,0,W,H);
 
   const narrow = W < 560;
-  const fs = narrow ? 12 : 15;
+  const fs = 15;                 // canvas floor; on a phone the short label set is used and labels that don't fit are dropped
   const barY=H*0.52, barH=17*k, x0=54*k, x1=W-54*k, barW=x1-x0;
   const S=EV.S;
   // cycle coordinate u in [0,1), u=0 at greatest EASTERN elongation (evening)
@@ -786,8 +787,10 @@ function drawTimeline(){
   ctx.font=`${fs}px 'Segoe UI',sans-serif`; ctx.textAlign='left'; ctx.textBaseline='middle';
   const legY=Math.max(16*k, fs/2+6), sqr=Math.max(11*k, 8); let lx=x0;   // floors: a phone-width strip
   ctx.fillStyle=hexA(proC,.85); ctx.fillRect(lx,legY-sqr/2,sqr,sqr); lx+=sqr+4*k;
-  const legText=narrow?L.tl_legend_s:L.tl_legend;
-  ctx.fillStyle=noteC; ctx.fillText(legText, lx, legY);
+  let legText=narrow?L.tl_legend_s:L.tl_legend;
+  if(ctx.measureText(legText).width > x1-lx) legText=L.tl_legend_s;
+  ctx.fillStyle=noteC;
+  if(ctx.measureText(legText).width <= W-lx-4) ctx.fillText(legText, lx, legY);
 
   // base prograde bar + retrograde segment
   ctx.fillStyle=hexA(proC,.55); ctx.fillRect(x0,barY-barH/2,barW,barH);
@@ -795,6 +798,7 @@ function drawTimeline(){
   ctx.fillRect(uX(u_enter),barY-barH/2,(u_exit-u_enter)*barW,barH);
 
   // event ticks with labels (above/below stagger, spread events only)
+  const placed={above:[],below:[]};          // label x-extents per row: drop one that would overlap
   function tick(u,label,col,above,align){
     const x=uX(u);
     ctx.strokeStyle=col; ctx.lineWidth=2;
@@ -803,6 +807,11 @@ function drawTimeline(){
     ctx.fillStyle=col; ctx.font=`bold ${fs}px 'Segoe UI',sans-serif`;
     ctx.textAlign=align||'center'; ctx.textBaseline=above?'bottom':'top';
     const tx = align==='left'?x-2*k : align==='right'?x+2*k : x;
+    const w=ctx.measureText(label).width;
+    const a = align==='left'?tx : align==='right'?tx-w : tx-w/2, b=a+w;
+    const row=placed[above?'above':'below'];
+    if(a<2 || b>W-2 || row.some(([p,q])=>a<q+6 && p<b+6)) return;
+    row.push([a,b]);
     ctx.fillText(label, tx, above?barY-barH/2-8*k:barY+barH/2+8*k);
   }
   const stC=dk?'#ffd54a':'#b8860b';
