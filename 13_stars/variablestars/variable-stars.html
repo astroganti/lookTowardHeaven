@@ -93,6 +93,10 @@
     }
     body.light .panel-desc { color: #5a5a86; }
     canvas { display: block; border-radius: 5px; max-width: 100%; height: auto; }
+    /* explicit design widths, so the canvases grow back after the window narrows
+       (fitCanvasDPR caps them at min(100%, design)) */
+    #starC { width: 370px; }
+    #curveC { width: 420px; }
 
     /* ── CONTROLS BAR ── */
     .ctrl-bar {
@@ -192,7 +196,7 @@
 
   <div class="top-bar">
     <button id="langBtn">🌐 English</button>
-    <button id="modeBtn">☀️ תצוגת הדפסה</button>
+    <button id="modeBtn">🌙 תצוגת מסך</button>
   </div>
 
   <div class="star-tabs" data-c="dock">
@@ -298,11 +302,11 @@ const STARS = {
     magBright: 2.12, magFaint: 3.40,
     constHe: 'פרסאוס', constEn: 'Perseus',
     lightCurve: algolMag,
-    descHe: 'אלגול (ראש השטן בערבית) הוא זוג כוכבים הסובבים זה את זה כל 2.87 ימים, כמעט בקו ראייה. בכל מחזור, הכוכב הקר והגדול יותר (K2IV) עובר לפני הכוכב החם והבהיר (B8V) ומכסה חלק ממנו — מה שגורם לירידת בהירות חדה ביותר ממגניטודה אחת. זהו אחד מכוכבי המשתנה הראשונים שנצפו ותועדו, כבר בשנת 1783.',
-    descEn: 'Algol ("Demon\'s Head" in Arabic) is a pair of stars orbiting each other every 2.87 days in a plane nearly aligned with our line of sight. Each cycle the cooler, larger companion (K2IV) passes in front of the hotter, brighter primary (B8V), blocking part of its light and causing a sharp drop of over one magnitude. It was one of the first variable stars recorded, documented in 1783.',
+    descHe: 'אלגול (ראש השטן בערבית) הוא זוג כוכבים הסובבים זה את זה כל 2.87 ימים, כמעט בקו ראייה. בכל מחזור, הכוכב הקר והגדול יותר (K2IV) עובר לפני הכוכב החם והבהיר (B8V) ומכסה חלק ממנו — מה שגורם לירידת בהירות חדה ביותר ממגניטודה אחת. זהו אחד הכוכבים המשתנים הראשונים שתועדו: את מחזורו מדד ג׳ון גודריק ב-1783.',
+    descEn: 'Algol ("Demon\'s Head" in Arabic) is a pair of stars orbiting each other every 2.87 days in a plane nearly aligned with our line of sight. Each cycle the cooler, larger companion (K2IV) passes in front of the hotter, brighter primary (B8V), blocking part of its light and causing a sharp drop of over one magnitude. It was one of the first variable stars recorded; John Goodricke measured its period in 1783.',
     visTtlHe: 'המסלול המקוצר — מבט כמעט מהצד',
     visTtlEn: 'Foreshortened Orbit — Nearly Edge-On View',
-    visDescHe: 'שני הכוכבים מסתובבים ב"מסלול שטוח" כמעט מקו הראייה שלנו. כאשר הכוכב הכתום עובר לפנינו (שלב 0), אנו רואים ירידת בהירות חדה.',
+    visDescHe: 'שני הכוכבים מסתובבים ב"מסלול שטוח" כמעט מקו הראייה שלנו. כאשר הכוכב הכתום עובר לפנינו (פאזה 0), אנו רואים ירידת בהירות חדה.',
     visDescEn: 'The two stars orbit in a plane nearly in our line of sight. When the orange star crosses in front (phase 0), we see the sharp brightness drop.',
   },
   deltacep: {
@@ -312,10 +316,10 @@ const STARS = {
     magBright: 3.48, magFaint: 4.37,
     constHe: 'קפיאוס', constEn: 'Cepheus',
     lightCurve: deltaCepMag,
-    descHe: 'דלתא קפיאוס הוא הכוכב שנתן את שמו למשפחת הצפאידים — כוכבים פועמים מהסוג הנפוץ ביותר. הכוכב מתכווץ ומתרחב כל 5.37 ימים: הוא עולה לבהירותו המרבית במהירות (כ-10% מהמחזור) ואז יורד לאט. עקומת האור הא-סימטרית האופיינית הפכה אותו לאמת מידה לחישוב מרחקים קוסמיים — ה"נר הסטנדרטי" של האסטרונומיה.',
-    descEn: 'Delta Cephei gave its name to the entire class of Cepheid pulsating variables. The star expands and contracts every 5.37 days: it brightens rapidly (roughly 10% of the period) then slowly fades. This characteristic asymmetric light curve made Cepheids the standard candles of cosmology, used to measure distances across the universe.',
-    visTtlHe: 'הכוכב הפולס', visTtlEn: 'The Pulsating Star',
-    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. בהירות המרבית מגיעה כשהכוכב בגודלו המזערי והחם ביותר — לא בנקודת הגודל המרבי. (בפועל שינוי הגודל מפגר מעט אחרי עקומת האור.)',
+    descHe: 'דלתא קפיאוס הוא הכוכב שנתן את שמו למשפחת הצפאידים — כוכבים פועמים מהסוג הנפוץ ביותר. הכוכב מתכווץ ומתרחב כל 5.37 ימים: הוא עולה לבהירותו המרבית במהירות (בכשליש מהמחזור) ואז יורד לאט. הקשר בין משך המחזור של צפאיד לעוצמת הארה שלו (חוק המחזור–עוצמה של הנרייטה ליוויט) הפך את הצפאידים ל"נר הסטנדרטי" למדידת מרחקים קוסמיים.',
+    descEn: 'Delta Cephei gave its name to the entire class of Cepheid pulsating variables. The star expands and contracts every 5.37 days: it brightens rapidly (in about a third of the period) then slowly fades. The link between a Cepheid\'s period and its luminosity (Leavitt\'s period–luminosity law) made Cepheids the standard candles for cosmic distances.',
+    visTtlHe: 'הכוכב הפועם', visTtlEn: 'The Pulsating Star',
+    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. הבהירות המרבית מגיעה כשהכוכב בגודלו המזערי והחם ביותר — לא בנקודת הגודל המרבי. (בפועל שינוי הגודל מפגר מעט אחרי עקומת האור.)',
     visDescEn: 'The star alternately expands and contracts. Maximum brightness comes when the star is at its smallest and hottest — not at its largest size. (In reality the size change lags slightly behind the light curve.)',
   },
   mira: {
@@ -325,9 +329,9 @@ const STARS = {
     magBright: 2.0, magFaint: 10.1,
     constHe: 'לווייתן', constEn: 'Cetus',
     lightCurve: miraMag,
-    descHe: 'מירה ("הנפלאה") היא ענק אדום קדום הנמצא בשלבי הסיום של חייו. כל ~332 יום היא עוברת שינוי בהירות דרמטי של כ-8 מגניטודות — פי 1500 בעוצמת האור! בשיא בהירותה ניתן לראותה בעין בשר, ובמינימום היא נסתרת לחלוטין ממבט עירום. השינוי נגרם בעיקר מפעימות שמשנות את טמפרטורת הפוטוספרה ואת אטימות האטמוספרה.',
+    descHe: 'מירה ("הנפלאה") היא ענק אדום זקן הנמצא בשלבי הסיום של חייו. כל ~332 יום היא עוברת שינוי בהירות דרמטי של כ-8 מגניטודות — פי 1500 בעוצמת האור! בשיא בהירותה ניתן לראותה בעין בשר, ובמינימום אי אפשר לראותה בעין בלתי מזוינת. השינוי נגרם בעיקר מפעימות שמשנות את טמפרטורת הפוטוספרה ואת אטימות האטמוספרה.',
     descEn: 'Mira ("the Wonderful") is an aged red giant nearing the end of its life. Every ~332 days it changes brightness by about 8 magnitudes — a factor of 1500 in light output! At maximum it is easily visible to the naked eye; at minimum it disappears entirely from unaided view. The variation is driven by pulsations that change both the photosphere temperature and the opacity of the overlying atmosphere.',
-    visTtlHe: 'הענק האדום הפולס', visTtlEn: 'The Pulsating Red Giant',
+    visTtlHe: 'הענק האדום הפועם', visTtlEn: 'The Pulsating Red Giant',
     visDescHe: 'מירה מתנפחת ומתקררת עד לאדום עמוק בזמן המינימום, ומתכווצת ומתחממת מעט בזמן המקסימום.',
     visDescEn: 'Mira swells and cools to deep red at minimum, then contracts and warms slightly at maximum — but even at maximum it remains a cool red giant.',
   },
@@ -340,15 +344,15 @@ const I18N = {
     sub:  'אלגול · דלתא קפיאוס · מירה — עקומות אור ומנגנוני השינוי',
     curveTtl: 'עקומת האור',
     curveDesc: 'הגרף מראה את שינוי הבהירות לאורך מחזור אחד. נקודה בהירה מסמנת את המיקום הנוכחי; עקבת הנקודות מראה את המסלול שעברנו.',
-    play: '▶ הפעל', pause: '⏸ עצור',
+    play: '▶ הפעל', pause: '⏸ השהה',
     spd: 'מהירות', reset: '↺',
     slow: 'איטי', normal: 'רגיל', fast: 'מהיר', vfast: 'מהיר מאוד',
     light: '☀️ תצוגת הדפסה', dark: '🌙 תצוגת מסך',
     lblType: 'סוג:', lblPer: 'מחזור:', lblRange: 'טווח:', lblConst: 'קבוצה:',
     phase: 'פאזה', day: 'יום', year: 'שנה',
-    primaryEcl: 'מכסה ראשי', secondaryEcl: 'מכסה משני',
+    primaryEcl: 'ליקוי ראשי', secondaryEcl: 'ליקוי משני',
     expanding: 'מתרחב', contracting: 'מתכווץ',
-    visibleNaked: 'גלוי לעין', binoOnly: 'נדרשת משקפת', cameraOnly: 'מצלמה בלבד',
+    visibleNaked: 'גלוי לעין', binoOnly: 'נדרשת משקפת', cameraOnly: 'נדרש טלסקופ',
     curveAxisX: 'פאזה', curveAxisY: 'מגניטודה',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
     tabAlgol: 'אלגול (β פרסאוס)', tabDcep: 'דלתא קפיאוס', tabMira: 'מירה (ο לווייתן)',
@@ -366,7 +370,7 @@ const I18N = {
     phase: 'Phase', day: 'Day', year: 'Year',
     primaryEcl: 'Primary eclipse', secondaryEcl: 'Secondary eclipse',
     expanding: 'Expanding', contracting: 'Contracting',
-    visibleNaked: 'Naked-eye visible', binoOnly: 'Binoculars needed', cameraOnly: 'Camera only',
+    visibleNaked: 'Naked-eye visible', binoOnly: 'Binoculars needed', cameraOnly: 'Telescope needed',
     curveAxisX: 'Phase', curveAxisY: 'Magnitude',
     attrText: 'Gadi Eidelheit — Look Toward Heaven',
     tabAlgol: 'Algol (β Persei)', tabDcep: 'δ Cephei', tabMira: 'Mira (ο Ceti)',
@@ -487,9 +491,10 @@ function drawAlgol(ctx, ph, w, h, dark) {
 
   // Observer arrow at bottom
   const arrowY = h - 38*k;
-  ctx.fillStyle = dark ? 'rgba(140,150,210,0.5)' : 'rgba(80,90,160,0.5)';
+  ctx.fillStyle = dark ? 'rgba(140,150,210,0.8)' : 'rgba(60,70,150,0.85)';
   ctx.font = '15px Arial'; ctx.textAlign = 'center';
-  ctx.fillText(lang === 'he' ? '← צופה' : 'Observer ←', cx, arrowY);
+  // the panel IS the view from Earth (observer in front of the screen), so no sideways arrow
+  ctx.fillText(lang === 'he' ? 'כך רואים מכדור הארץ' : 'as seen from Earth', cx, arrowY);
 }
 
 // ── DRAW: DELTA CEPHEI ────────────────────────────────────────────────────────
@@ -508,8 +513,9 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   const col = `rgb(${colR},${colG},${colB})`;
   const colHex = '#' + [colR,colG,colB].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('');
 
-  // Phase progress: contracting (0→0.38) or expanding (0.38→1)
-  const isContracting = magNorm < 0.5 && ph > 0.02;
+  // Contracting while it brightens: the drawn radius tracks the magnitude, so the
+  // label follows the SLOPE (keyed on brightness it was wrong half the time)
+  const isContracting = deltaCepMag(ph + 0.002) < deltaCepMag(ph);
 
   // Background
   ctx.fillStyle = dark ? '#03030c' : '#d8d8f0';
@@ -556,8 +562,13 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
 
   // Avg size label
   const lblC = dark ? 'rgba(140,140,200,0.5)' : 'rgba(80,80,160,0.5)';
-  ctx.fillStyle = lblC; ctx.font = '15px Arial';
-  ctx.fillText(lang === 'he' ? '— גודל ממוצע' : '— average size', cx + avgR + 5*k, cy + 3*k);
+  // a short leader from the dashed circle, the text to its right (physical 'left'
+  // anchor: the centred state label above used to leave the text over the star)
+  const lx0 = cx + Math.max(avgR, starR*pulse) + 3*k, lx1 = lx0 + 12*k;
+  ctx.strokeStyle = lblC; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(lx0 - 3*k, cy); ctx.lineTo(lx1, cy); ctx.stroke();
+  ctx.fillStyle = lblC; ctx.font = '15px Arial'; ctx.textAlign = 'left';
+  ctx.fillText(lang === 'he' ? 'גודל ממוצע' : 'average size', lx1 + 3*k, cy + 5*k);
 }
 
 // ── DRAW: MIRA ────────────────────────────────────────────────────────────────
@@ -805,7 +816,7 @@ function applyUI() {
   document.getElementById('curve-ttl').textContent   = t.curveTtl;
   document.getElementById('curve-desc').textContent  = t.curveDesc;
   document.getElementById('playBtn').textContent     = animating ? t.pause : t.play;
-  document.getElementById('modeBtn').textContent     = dark ? t.light : t.dark;
+  document.getElementById('modeBtn').textContent     = dark ? t.dark : t.light;   // names the current mode
   document.getElementById('langBtn').textContent     = lang === 'he' ? '🌐 English' : '🌐 עברית';
   document.getElementById('lbl-type').textContent    = t.lblType;
   document.getElementById('lbl-period').textContent  = t.lblPer;
