@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סיהרא — הירח בכף היד</title>
+<!-- A start screen for Sihara, Netanel Hershkovitz's Moon simulator, which runs from its own address inside a frame
+     (with his permission). Nothing of it loads before the reader presses the button: on a computer it is ~180 MB. -->
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#04060d;color:#eef2fa;font:1.25rem/1.6 "Assistant","Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+#start{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px 16px;
+  background:linear-gradient(rgba(4,6,13,.25),rgba(4,6,13,.45)),url(sihara.jpg) center/cover no-repeat}
+#card{max-width:620px;text-align:center;padding:22px 24px;border-radius:16px;background:rgba(4,6,13,.88)}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.2;margin:0}
+.by{margin:4px 0 16px;color:#b9d4f5}
+p{margin:0 0 14px}
+#go{font-family:inherit;font-weight:700;font-size:1.35rem;line-height:1.2;padding:14px 34px;border:0;border-radius:10px;background:#8fd0ff;color:#04121f;cursor:pointer;margin:6px 0 16px}
+#go:hover{background:#b5e0ff}
+#go:focus-visible,#langBtn:focus-visible,a:focus-visible{outline:3px solid #ffd479;outline-offset:3px}
+.note{display:none;border:1px solid #6d84a6;border-radius:10px;padding:10px 14px;}
+body.desktop .note{display:block}
+a{color:#9fd4ff}
+footer{font-size:1.05rem;color:#c3cbdb;margin-top:18px}
+#langBtn{position:fixed;top:12px;left:12px;font:inherit;font-size:1.125rem;padding:6px 14px;border:1px solid #6d84a6;border-radius:8px;background:rgba(4,6,13,.8);color:#eef2fa;cursor:pointer}
+#sim{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+#wait{position:fixed;top:0;inset-inline:0;padding:10px 16px;text-align:center;background:rgba(4,6,13,.9);z-index:1;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="start">
+  <div id="card">
+    <button id="langBtn" type="button">🌐 English</button>
+    <h1 id="ttl"></h1>
+    <p class="by" id="by"></p>
+    <p id="about"></p>
+    <button id="go" type="button"></button>
+    <p class="note" id="note"></p>
+    <p><a id="full" href="https://sihara.co.il/" target="_blank" rel="noopener"></a></p>
+    <footer><span id="attr"></span> · <a href="https://github.com/astroganti/lookTowardHeaven" target="_blank" rel="noopener">GitHub</a></footer>
+  </div>
+</main>
+<div id="wait" role="status" hidden></div>
+<!-- the start screen's picture, named here so that the publish step and the site's card find it -->
+<link rel="preload" as="image" href="sihara.jpg">
+<script>
+const T = {
+  he: { dir:'rtl', title:'סיהרא — הירח בכף היד', by:'מאת נתנאל הרשקוביץ',
+    about:'ירח תלת־ממדי שאפשר לסובב ולהתקרב אליו: ימות, מכתשים והרים בשמותיהם, מופע הירח בכל תאריך, סיור מודרך וטיסה מעל פני הירח.',
+    go:'להפעלת הסימולטור',
+    note:'במחשב הטעינה יכולה לקחת זמן: נטענות תמונות של הירח ברזולוציה גבוהה, כ־180 מגה־בייט.',
+    wait:'הסימולטור נטען. במחשב זה יכול לקחת זמן, בגלל תמונות הירח ברזולוציה הגבוהה.',
+    full:'לאתר סיהרא', attr:'הסימולטור © נתנאל הרשקוביץ, מוצג כאן ברשותו', btn:'🌐 English' },
+  en: { dir:'ltr', title:'Sihara — the Moon in your hand', by:'by Netanel Hershkovitz',
+    about:'A 3D Moon to turn and zoom: maria, craters and mountains by name, the phase on any date, a guided tour and a flight over the surface. The simulator itself is in Hebrew.',
+    go:'Start the simulator',
+    note:'On a computer, loading can take a while: it downloads high-resolution pictures of the Moon, about 180 MB.',
+    wait:'The simulator is loading. On a computer this can take a while, because of the high-resolution pictures of the Moon.',
+    full:'Open the Sihara website', attr:'Simulator © Netanel Hershkovitz, shown here with his permission', btn:'🌐 עברית' },
+};
+const $ = id => document.getElementById(id);
+let lang = 'he';
+// the same test Sihara uses to choose its phone version, which loads much less
+const phone = matchMedia('(pointer: coarse) and (hover: none)').matches;
+document.body.classList.toggle('desktop', !phone);
+
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = t.dir; document.title = t.title;
+  $('ttl').textContent = t.title;
+  for (const id of ['by', 'about', 'go', 'note', 'full', 'attr', 'wait']) $(id).textContent = t[id];
+  $('langBtn').textContent = t.btn;
+}
+$('langBtn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; applyLang(); });
+$('go').addEventListener('click', () => {
+  const f = document.createElement('iframe');
+  f.id = 'sim'; f.title = T[lang].title; f.allow = 'fullscreen; geolocation; autoplay';
+  f.addEventListener('load', () => { $('wait').hidden = true; f.focus(); });
+  f.src = 'https://sihara.co.il/';
+  $('start').hidden = true; $('wait').hidden = phone;
+  // Sihara has its own loading screen; ours only explains the wait and then clears the way for its buttons
+  setTimeout(() => { $('wait').hidden = true; }, 12000);
+  document.body.append(f);
+});
+applyLang();
+</script>
+</body>
+</html>
