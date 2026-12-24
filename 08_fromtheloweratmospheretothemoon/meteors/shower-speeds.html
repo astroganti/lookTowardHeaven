@@ -432,7 +432,7 @@ const SHOWERS = [
     a: 1.27, e: 0.890, theta: 63.9,
     vStream: 32.8, vRel: 33.2, vImpact: 35.0,
     orbitColor: '#1abc9c', textLight: '#117a65',   // textLight: label ink on the light (print) canvas, ≥4.5:1
-    omega: 220, retrograde: false,
+    omega: 220, retrograde: false, inbound: true,   // meets Earth before its perihelion
   },
   {
     emoji: '🐂', nameHe: 'טאורידים',      nameEn: 'Taurids',
@@ -441,7 +441,7 @@ const SHOWERS = [
     a: 2.22, e: 0.830, theta: 43.5,
     vStream: 37.1, vRel: 25.7, vImpact: 28.0,
     orbitColor: '#e67e22', textLight: '#a2521a',   // textLight: label ink on the light (print) canvas, ≥4.5:1
-    omega: 290, retrograde: false,
+    omega: 154, retrograde: false, inbound: true,   // meets Earth before its perihelion
   },
   {
     emoji: '🐉', nameHe: 'דרקונידים',  nameEn: 'Draconids',
@@ -478,8 +478,8 @@ function toggleTheme() {
 // Sync with parent wrapper (index.html) when embedded
 window.addEventListener('message', e => {
   if (e.source !== window.parent || window.parent === window) return;   // only the tab container (index.html) may restyle us
-  if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); }
-  if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); }
+  if (e.data === 'dark')  { dark = true;  document.body.classList.add('dark');    updateThemeBtn(); updateInfoPanel(); }
+  if (e.data === 'light') { dark = false; document.body.classList.remove('dark'); updateThemeBtn(); updateInfoPanel(); }
   if (typeof e.data === 'string' && e.data.startsWith('lang:')) { const l = e.data.slice(5); if (!Object.hasOwn(T, l)) return; lang = l; applyLang(); }
 });
 
@@ -644,7 +644,7 @@ function getStreamOrbit(s, scale) {
   // r = p/(1 + e*cos(θ)) = 1  →  cos(θ) = (p-1)/e
   let cosTheta = (p - 1) / e;
   cosTheta = Math.max(-1, Math.min(1, cosTheta));
-  const thetaCross = Math.acos(cosTheta); // radians from perihelion
+  const thetaCross = (s.inbound ? -1 : 1) * Math.acos(cosTheta); // radians from perihelion
 
   return { a, e, p: p * scale, thetaCross };
 }
@@ -666,8 +666,8 @@ function orbitVelDir(e, v, omega, retrograde) {
   const phi = Math.atan2(e * Math.sin(v), 1 + e * Math.cos(v));
   // Tangent direction (perpendicular to r, in direction of motion)
   const rAngle = (retrograde ? -v : v) + omega;
-  const tangAngle = rAngle + Math.PI / 2 + phi;
   const sign = retrograde ? -1 : 1;
+  const tangAngle = rAngle + Math.PI / 2 - sign * phi;   // moving outward leans the path away from the Sun
   return { vx: sign * Math.cos(tangAngle), vy: -sign * Math.sin(tangAngle) };
 }
 
