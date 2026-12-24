@@ -8,7 +8,7 @@ Covers **two** book subchapters in one simulation: `summertriangle` (משולש 
 An interactive locator for the two great seasonal asterisms of Israel's sky — the **Summer Triangle** (Vega–Deneb–Altair) and the **Winter Hexagon** (Capella, Aldebaran, Rigel, Sirius, Procyon, Pollux — with Betelgeuse near the centre). Drag the date and time, or play the night / the year, and watch each pattern rise, culminate and set — and see why it belongs to its season.
 
 **מה רואים / What it shows:**
-- **מבט אל כל השמיים מישראל** (זנית במרכז, אופק בשפה) — התבנית הפעילה מודגשת בקווים על רקע שביל החלב וכוכבי הקשר; התבנית השנייה מסומנת בקווים דקים כשהיא מעל האופק. לחיצה על כוכב בוחרת אותו.
+- **מבט אל כל השמיים מישראל** (זניט במרכז, אופק בשפה) — התבנית הפעילה מודגשת בקווים על רקע שביל החלב וכוכבי הקשר; התבנית השנייה מסומנת בקווים דקים כשהיא מעל האופק. לחיצה על כוכב בוחרת אותו.
 - **עקומות גובה במהלך הלילה** — מצהריים עד צהריים למחרת, עקומה בצבע כל כוכב, רקע לילה/דמדומים מחושב מגובה השמש; גרירת הקו האנכי משנה את השעה. כך רואים בדיוק זריחה–שיא–שקיעה של כל כוכב.
 - **כרטיס פרטים לכל כוכב** — קבוצה (שמות עבריים מ־`../constellations-heb.csv`), בהירות, מרחק, סוג ספקטרלי, טמפרטורה, הארה, רדיוס, זמני זריחה/שיא/שקיעה הלילה, ועובדה מעניינת.
 - **הרצת השנה בשעה קבועה** — ממחישה שכל כוכב זורח כ־4 דקות מוקדם יותר מדי לילה, ולכן התבניות מתחלפות עם העונות.
