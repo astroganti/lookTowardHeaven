@@ -116,11 +116,11 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
     <h2 class="sec-title" id="geo-ttl">הסברת הגאומטריה</h2>
     <div id="geo-row">
         <div class="gpanel" data-c-tab="lon" data-label-he="מזרח–מערב: מסלול אליפטי" data-label-en="East–west: elliptical orbit">
-            <div class="glbl" id="lon-panel-lbl">ליברציה אורכית — מסלול אליפטי (מבט מלמעלה)</div>
+            <div class="glbl" id="lon-panel-lbl">ליברציה אורכית — מסלול אליפטי (מבט מלמעלה; האליפסה מוגזמת לשם הבהירות)</div>
             <canvas id="lonCanvas" class="gcanvas" width="480" height="320" data-c="stage"></canvas>
         </div>
         <div class="gpanel" data-c-tab="lat" data-label-he="צפון–דרום: מסלול נטוי" data-label-en="North–south: tilted orbit">
-            <div class="glbl" id="lat-panel-lbl">ליברציה רוחבית — מסלול נטוי (מבט מהצד)</div>
+            <div class="glbl" id="lat-panel-lbl">ליברציה רוחבית — מסלול נטוי (מבט מהצד; הנטייה מוגזמת לשם הבהירות)</div>
             <canvas id="latCanvas" class="gcanvas" width="480" height="320" data-c="stage"></canvas>
         </div>
     </div>
@@ -130,8 +130,8 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap">
             <span id="spd-lbl">מהירות:</span>
-            <input type="range" id="speedSlider" min="1" max="10" value="4" oninput="onSpeed()">
-            <span id="spdVal" dir="ltr">×4</span>
+            <input type="range" id="speedSlider" min="1" max="10" value="2" oninput="onSpeed()">
+            <span id="spdVal" dir="ltr">×2</span>
         </div>
     </div>
 
@@ -182,8 +182,8 @@ he:{
     moon_lbl:'ירח כפי שנראה מכדור הארץ — שימו לב לנדנוד',
     lon_lbl:'ליברציה מזרח–מערב', lat_lbl:'ליברציה צפון–דרום',
     geo_ttl:'הסברת הגאומטריה',
-    lon_panel:'ליברציה אורכית — מסלול אליפטי (מבט מלמעלה)',
-    lat_panel:'ליברציה רוחבית — מסלול נטוי (מבט מהצד)',
+    lon_panel:'ליברציה אורכית — מסלול אליפטי (מבט מלמעלה; האליפסה מוגזמת לשם הבהירות)',
+    lat_panel:'ליברציה רוחבית — מסלול נטוי (מבט מהצד; הנטייה מוגזמת לשם הבהירות)',
     play:'▶ הפעל', pause:'⏸ השהה', reset:'↺ איפוס', spd:'מהירות:',
     ex_ttl:'מדוע הירח "מתנדנד"?',
     ex_p1:'הירח מראה לנו תמיד את אותו הצד — אך לא בדיוק. בשל שתי תנועות נדנוד אנחנו רואים לאורך הזמן כ-<strong>59%</strong> מפני השטח שלו, ולא 50%.',
@@ -204,8 +204,8 @@ en:{
     moon_lbl:'Moon as seen from Earth — notice the rocking motion',
     lon_lbl:'Libration E–W', lat_lbl:'Libration N–S',
     geo_ttl:'Geometry Explained',
-    lon_panel:'Longitude libration — elliptical orbit (top view)',
-    lat_panel:'Latitude libration — inclined orbit (side view)',
+    lon_panel:'Longitude libration — elliptical orbit (top view; ellipse exaggerated for clarity)',
+    lat_panel:'Latitude libration — inclined orbit (side view; tilt exaggerated for clarity)',
     play:'▶ Play', pause:'⏸ Pause', reset:'↺ Reset', spd:'Speed:',
     ex_ttl:'Why does the Moon "rock"?',
     ex_p1:"The Moon always shows us the same face — but not exactly. Due to two rocking motions we can see about <strong>59%</strong> of the lunar surface over time, not just 50%.",
@@ -237,7 +237,7 @@ const DAYS_PER_SEC = 3.6; // days per second at speed ×1 (was 0.06 day per 60 H
 // ── simulation state ─────────────────────────────────────────────────────────
 let simT = 0;
 let playing = true;
-let speed = 4;
+let speed = 2;       // a month in ~4 s; ×4 (under 2 s) was too quick to follow the geometry
 
 function libLon(t) { return A_LON * Math.sin(2 * Math.PI * t / T_LON); }
 function libLat(t) { return A_LAT * Math.sin(2 * Math.PI * t / T_LAT); }
@@ -271,7 +271,7 @@ function resize() {
     fitCanvasDPR(lc);
     fitCanvasDPR(ac);
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => { resize(); lastKey = ''; });   // resizing clears the canvases: repaint even when paused
 resize();
 
 // ── deterministic background stars ──────────────────────────────────────────
@@ -284,13 +284,49 @@ const STARS = Array.from({length:80}, (_,i) => ({
 
 // ── orthographic projection: lunar coords → canvas coords ───────────────────
 function lunarXY(lonDeg, latDeg, llon, llat, cx, cy, R) {
-    const lo = (lonDeg - llon) * DEG;
-    const la = (latDeg - llat) * DEG;
+    const lo = (lonDeg - llon) * DEG, la = latDeg * DEG, b = llat * DEG;
     return {
-        x: cx + R * Math.sin(lo) * Math.cos(la),
-        y: cy - R * Math.sin(la),
-        z: Math.cos(lo) * Math.cos(la)   // >0 = visible (facing Earth)
+        x: cx + R * Math.cos(la) * Math.sin(lo),
+        y: cy - R * (Math.sin(la) * Math.cos(b) - Math.cos(la) * Math.cos(lo) * Math.sin(b)),
+        z: Math.sin(la) * Math.sin(b) + Math.cos(la) * Math.cos(lo) * Math.cos(b)   // >0 = visible (facing Earth)
     };
+}
+
+// ── the photo wrapped on a sphere and turned by the libration ────────────────
+// Sliding the flat photo left an empty dark crescent on the limb that libration uncovers.
+// Ground past the photo's edge (up to 8° of the far side) repeats the photo's rim.
+const warp = { key: '', src: null, n: 0, out: null, octx: null, img: null };
+function turnedMoon(img, dk, rPx, llon, llat) {
+    const n = Math.min(260, Math.max(40, Math.round(rPx)));      // radius of the working copy, px
+    const key = (dk ? 'd' : 'l') + n;
+    if (warp.key !== key) {
+        const c = document.createElement('canvas'); c.width = c.height = 2 * n + 2;
+        const x = c.getContext('2d', { willReadFrequently: true }), s = n / IMG_R;
+        x.imageSmoothingQuality = 'high';
+        x.drawImage(img, n - IMG_CX * s, n - IMG_CY * s, img.naturalWidth * s, img.naturalHeight * s);
+        try { warp.src = x.getImageData(0, 0, c.width, c.width).data; }
+        catch (e) { warp.src = null; }                             // opened as a local file: no pixel access
+        warp.key = key; warp.n = n;
+        warp.out = document.createElement('canvas'); warp.out.width = warp.out.height = 2 * n;
+        warp.octx = warp.out.getContext('2d'); warp.img = warp.octx.createImageData(2 * n, 2 * n);
+    }
+    if (!warp.src) return null;
+    const S = warp.src, D = warp.img.data, w = 2 * n + 2;
+    const sl = Math.sin(llon * DEG), cl = Math.cos(llon * DEG), sb = Math.sin(llat * DEG), cb = Math.cos(llat * DEG);
+    for (let j = 0, o = 0; j < 2 * n; j++) for (let i = 0; i < 2 * n; i++, o += 4) {
+        const X = (i + 0.5 - n) / n, Y = (n - j - 0.5) / n, q = 1 - X * X - Y * Y;
+        if (q <= 0) { D[o + 3] = 0; continue; }
+        const Z = Math.sqrt(q), z1 = Z * cb - Y * sb;
+        let x = X * cl + z1 * sl, y = Y * cb + Z * sb;
+        const h = Math.hypot(x, y), lim = 0.985;
+        if (z1 * cl - X * sl < 0 || h > lim) { x *= lim / h; y *= lim / h; }
+        const u = n + x * n - 0.5, v = n - y * n - 0.5, iu = u | 0, iv = v | 0, fu = u - iu, fv = v - iv;
+        const p = (iv * w + iu) * 4, a = (1 - fu) * (1 - fv), b = fu * (1 - fv), c = (1 - fu) * fv, d = fu * fv;
+        for (let k = 0; k < 3; k++) D[o + k] = S[p + k] * a + S[p + 4 + k] * b + S[p + w * 4 + k] * c + S[p + w * 4 + 4 + k] * d;
+        D[o + 3] = 255;
+    }
+    warp.octx.putImageData(warp.img, 0, 0);
+    return warp.out;
 }
 
 // ── draw Moon face (real LRO photo, shifted by libration) ───────────────────
@@ -322,7 +358,10 @@ function drawMoon() {
     mctx.beginPath(); mctx.arc(cx, cy, R, 0, 2*Math.PI); mctx.clip();
 
     const moonImg = dk ? moonImgDark : moonImgLight;
-    if (imagesReady && moonImg && moonImg.complete) {
+    const ball = imagesReady && moonImg && moonImg.complete
+    ? turnedMoon(moonImg, dk, R * (window.devicePixelRatio || 1), ll, la) : null;
+  if (ball) mctx.drawImage(ball, cx - R, cy - R, 2 * R, 2 * R);
+  else if (imagesReady && moonImg && moonImg.complete) {
         // Scale factor: map the image's Moon radius to the canvas Moon radius
         const s = R / IMG_R;
         const imgW = 1400 * s, imgH = 1400 * s;
@@ -484,8 +523,8 @@ function drawLon() {
     lctx.strokeStyle = '#ffcc00'; lctx.lineWidth = 1.8; lctx.stroke();
 
     // Libration value on arc
-    const midAng = faceDir + libAngle * 0.5;
-    const libDeg = libAngle * 180 / Math.PI;
+    const midAng = faceDir - libAngle * 0.5;   // canvas angles grow clockwise
+    const libDeg = libLon(simT);               // the real value, as on the meter; the drawn angle is exaggerated
     lctx.fillStyle = '#ffcc00';
     lctx.font = `bold ${Math.max(15, Math.round(W*0.038))}px sans-serif`;
     lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
@@ -562,7 +601,9 @@ function drawLat() {
     // For this diagram: x from Earth = dist, y = height above ecliptic
     const dist = orbitLen * 0.62 * (0.85 + 0.15 * Math.cos(D)); // slight eccentricity for visual
     const moonX = cx + dist * Math.cos(inclRad * 0.5); // mostly horizontal
-    const moonAbove = dist * Math.sin(D) * Math.sin(inclRad); // true height
+    // The Moon is SOUTH of the ecliptic when we see over its north pole (positive
+  // latitude libration): from Earth's side of the plane we then look down on its top.
+  const moonAbove = -dist * Math.sin(D) * Math.sin(inclRad);
     const moonY = cy - moonAbove;
 
     // Inclined orbit line (straight line from Earth through orbit)
@@ -617,28 +658,24 @@ function drawLat() {
     actx.beginPath(); actx.arc(moonX, moonY + mR, 2.5*k, 0, 2*Math.PI);
     actx.fillStyle = '#6aacff'; actx.fill();
 
-    // Angle arc at Moon showing how line-of-sight cuts above/below equator
-    const los = Math.atan2(cy - moonY, cx - moonX); // direction toward Earth from Moon
-    const eqDir = 0; // equator is horizontal in our diagram
-    // The "libration" in latitude ≈ angle between LOS and Moon's equatorial plane
+    // The latitude libration is the angle at the Moon between its equator and the direction
+    // to Earth (which is to the left, angle π)
     const latLibDeg = libLat(simT);
-    const arcR = mR * 1.6;
-    // Draw small arc showing the offset
+    const arcR = mR * 1.9;
     if (Math.abs(latLibDeg) > 0.5) {
-        const offset = latLibDeg * DEG;
+        let los = Math.atan2(cy - moonY, cx - moonX);
+        if (los < 0) los += 2 * Math.PI;
+        actx.beginPath(); actx.moveTo(moonX - mR, moonY); actx.lineTo(moonX - arcR * 1.15, moonY);
+        actx.strokeStyle = 'rgba(100,180,255,0.55)'; actx.lineWidth = 1.2; actx.stroke();
         actx.beginPath();
-        actx.arc(moonX, moonY, arcR, los, los - offset, offset > 0);
-        actx.strokeStyle = '#ffcc00'; actx.lineWidth = 1.6; actx.stroke();
-
-        // Value label
-        actx.fillStyle = '#ffcc00';
+        actx.arc(moonX, moonY, arcR, Math.min(los, Math.PI), Math.max(los, Math.PI));
+        actx.strokeStyle = '#ffcc00'; actx.lineWidth = 2; actx.stroke();
+        // the value on the free side of the equator line, away from the line of sight
+        actx.fillStyle = dk ? '#ffcc00' : '#8a6500';
         actx.font = `bold ${Math.max(15, Math.round(W*0.038))}px sans-serif`;
         actx.textAlign = 'center'; actx.textBaseline = 'middle';
-        const angMid = los - offset * 0.5;
         actx.direction = 'ltr';
-        actx.fillText(sgn(latLibDeg),
-            moonX + (arcR + 16*k) * Math.cos(angMid),
-            moonY + (arcR + 16*k) * Math.sin(angMid));
+        actx.fillText(sgn(latLibDeg), moonX - arcR, moonY + (latLibDeg > 0 ? 16 : -14));
         actx.direction = 'inherit';
     }
 
