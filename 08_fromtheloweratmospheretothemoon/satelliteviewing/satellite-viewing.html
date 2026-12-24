@@ -396,7 +396,7 @@ function passEvents(m){
   return {sun,tShadow,litAny,litFrac:nUp?nLit/nUp:0};
 }
 const T0=-210, TEND=300;                            // pass window (s relative to culmination)
-const fmtT=tp=>{ const s=Math.round(21*3600+8*60+1 + (tp+200));  // 21:08:01 at t=-200
+const fmtT=tp=>{ const s=Math.round(21*3600+8*60+1 + (tp+200) + (mSunset-89)*60);  // 21:08:01 at t=-200, 89 min after sunset
   const H=Math.floor(s/3600)%24, M=Math.floor(s/60)%60, S=s%60;
   return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')+':'+String(S).padStart(2,'0'); };
 
@@ -408,8 +408,8 @@ function drawShadow(){
   c.fillStyle='#050810'; c.fillRect(0,0,W,H);
   const t=T[lang];
   const cx=W*0.42, cy=H*0.52;
-  const rE=Math.min(W,H)*0.30, rO=rE*(1+HISS*1.5/RE);   // orbit height ×1.5 exaggeration — keeps the
-                                                        // drawn cylinder test ≈ the true 20° swallow-depression
+  const rE=Math.min(W,H)*0.30, rO=rE*(1+HISS/RE);       // orbit height to scale, so the point overhead
+                                                        // enters the drawn shadow at the true 20.3° (104 min)
   const dep=mSunset*0.1955*D2R;
   /* sun on the left → shadow cylinder to the right */
   c.save();
@@ -733,14 +733,27 @@ let hSat=420;
 const hFromSlider=v=>Math.round(Math.pow(10,Math.log10(300)+(Math.log10(36000)-Math.log10(300))*v/100));
 const sliderFromH=h=>Math.round((Math.log10(h)-Math.log10(300))/(Math.log10(36000)-Math.log10(300))*100);
 const OMEGA_E=7.2921e-5;
+/* a pass straight overhead at latitude 32°, orbit inclined 53° (ISS 51.6°, Starlink 53°,
+   GPS 55°) over the turning Earth. An equatorial orbit was assumed before: it doubled the
+   GPS crossing to 10 hours. */
+const SAT_INC=53*D2R, SAT_LAT=32*D2R;
+let satMemo=null;
 function satNums(h){
-  const r=RE+h, v=Math.sqrt(MU/r), Tp=2*Math.PI*Math.sqrt(r*r*r/MU);
-  const vrel=Math.abs(v-OMEGA_E*r);
-  const skyRate=vrel/h*R2D;                          // deg/s at zenith
-  const gh=Math.acos(RE/r);                          // horizon half-angle
-  const nrel=vrel/r;
-  const cross=nrel>1e-9?2*gh/nrel:Infinity;          // s horizon→horizon
-  return {v,Tp,skyRate,cross};
+  if(satMemo&&satMemo.h===h) return satMemo;
+  const r=RE+h, v=Math.sqrt(MU/r), Tp=2*Math.PI*Math.sqrt(r*r*r/MU), n=v/r;
+  const sA=Math.cos(SAT_INC)/Math.cos(SAT_LAT), cA=Math.sqrt(1-sA*sA);   // heading overhead, from north
+  const vE=v*sA-OMEGA_E*r*Math.cos(SAT_LAT), vN=v*cA;                    // relative to the ground below
+  const skyRate=Math.hypot(vE,vN)/h*R2D;             // deg/s at zenith
+  /* above the horizon while (satellite direction)·(observer's up) > RE/r */
+  const cL=Math.cos(SAT_LAT), sL=Math.sin(SAT_LAT);
+  const up=t=>{                                      // cosine of the ground angle, t s from overhead
+    const cn=Math.cos(n*t), sn=Math.sin(n*t), w=OMEGA_E*t;
+    const x=cL*cn-sL*cA*sn, y=sA*sn, z=sL*cn+cL*cA*sn;
+    return cL*(x*Math.cos(w)+y*Math.sin(w))+sL*z; };
+  const lim=RE/r, dt=Tp/2000;
+  const half=s=>{ let t=0; while(up(s*t)>lim&&t<3*86400) t+=dt; return t; };
+  const cross=half(1)+half(-1);                      // s horizon→horizon
+  return satMemo={h,v,Tp,skyRate,cross};
 }
 let altAnimU=0, altLast=null;
 function setH(v){ hSat=hFromSlider(v); byId('hR').value=v; updateAlt(); }
