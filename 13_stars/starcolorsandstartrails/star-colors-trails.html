@@ -469,8 +469,8 @@ const HR = [
   {he:'קאפלה',          en:'Capella',         sp:'G5III',  T:4940,  Mv:-0.48, dist:43},
   {he:'פולוקס',        en:'Pollux',          sp:'K0III',  T:4865,  Mv:1.09,  dist:34},
   {he:'אלדברן',        en:'Aldebaran',       sp:'K5III',  T:3910,  Mv:-0.63, dist:65},
-  {he:'מירה',          en:'Mira',            sp:'M7III',  T:3150,  Mv:0.9,   dist:420},
-  {he:'ריגל',          en:'Rigel',           sp:'B8Ia',   T:12100, Mv:-7.84, dist:860},
+  {he:'מירה',          en:'Mira',            sp:'M7III',  T:3150,  Mv:0.9,   dist:420, L:8500},
+  {he:'ריגל',          en:'Rigel',           sp:'B8Ia',   T:12100, Mv:-7.0,  dist:860},
   {he:'בלטריקס',       en:'Bellatrix',       sp:'B2III',  T:21700, Mv:-2.72, dist:240},
   {he:'ספיקה',         en:'Spica',           sp:'B1V',    T:25300, Mv:-3.55, dist:250},
   {he:'רגולוס',        en:'Regulus',         sp:'B7V',    T:12460, Mv:-0.52, dist:79},
@@ -480,7 +480,7 @@ const HR = [
   {he:'אלנילאם',       en:'Alnilam',         sp:'B0Ia',   T:27500, Mv:-6.37, dist:1340},
   {he:'קנופוס',        en:'Canopus',         sp:'F0Ib',   T:7400,  Mv:-5.71, dist:310},
   {he:'דנב',           en:'Deneb',           sp:'A2Ia',   T:8525,  Mv:-7.8,  dist:2000},
-  {he:'ביטלג׳וז',      en:'Betelgeuse',      sp:'M1Ia',   T:3500,  Mv:-5.14, dist:700},
+  {he:'ביטלג׳וז',      en:'Betelgeuse',      sp:'M1Ia',   T:3500,  Mv:-6.1,  dist:700},
   {he:'אנטארס',        en:'Antares',         sp:'M1Ib',   T:3400,  Mv:-5.28, dist:550},
   {he:'כוכב ברנרד',    en:"Barnard's Star",  sp:'M4V',    T:3134,  Mv:13.22, dist:5.96},
   {he:'פרוקסימה',      en:'Proxima Cen',     sp:'M5V',    T:2900,  Mv:15.49, dist:4.24},
@@ -628,7 +628,9 @@ class HRDiagram {
       const xf = 1-(Math.log10(s.T)-Math.log10(this.Tlo))/(Math.log10(this.Thi)-Math.log10(this.Tlo));
       const yf = (s.Mv-this.Mlo)/(this.Mhi-this.Mlo);
       const x = l + xf*pw, y = t + yf*ph;
-      const lum = Math.pow(10,(4.83-s.Mv)/2.5);
+      // total luminosity: the visual magnitude alone misses the ultraviolet of hot stars and the
+      // infrared of cool ones. Mira's is given: its light is far redder than the correction allows.
+      const lum = s.L ?? Math.pow(10,(4.74-s.Mv-bolCorr(s.T))/2.5);
       const rad = s.wd ? 3 : Math.max(3, Math.min(11, 2.5+2*Math.log10(lum+1)));
       return {...s, x, y, rad, lum};
     });
