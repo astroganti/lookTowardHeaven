@@ -427,7 +427,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
         </div>
     </div>
 
-    <script src="../../shared/compact.js?v=7"></script>
+    <script src="../../shared/compact.js?v=8"></script>
     <script>
         // Language and Theme Management
         const langBtn = document.getElementById('languageBtn');
@@ -471,14 +471,14 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 step3Desc: 'שני גרעיני הליום-3 (אחד מכל ענף) מתמזגים ויוצרים גרעין הליום-4 יציב, ושני פרוטונים משתחררים וחוזרים למשחק. האנרגיה: כ-\u206612.86 MeV\u2069.',
                 step4: 'סיכום: מ-6 פרוטונים להליום-4',
                 step4Desc: 'כדי ליצור גרעין הליום-4 אחד צריך שני גרעיני הליום-3, ולכן שלבים 1 ו-2 קורים פעמיים. בסך הכול נכנסים 6 פרוטונים: ארבעה בשלב 1 (שני זוגות) ושניים בשלב 2. בשלב 3 נוצר הליום-4, ושני פרוטונים חוזרים למשחק. כלומר, בפועל 4 פרוטונים הפכו לגרעין הליום אחד, ושניים מהם הפכו בדרך לנייטרונים. מסת גרעין ההליום קטנה בכ-0.7% ממסת ארבעת הפרוטונים, וההפרש הופך לאנרגיה: כ-\u206626.7 MeV\u2069 בכל שרשרת (\u20662 × 1.44 + 2 × 5.49 + 12.86\u2069). חלק קטן ממנה, כ-\u20660.5 MeV\u2069, נישא בידי הנוטרינו ובורח מהשמש.',
-                structureDesc: 'השמש מורכבת משכבות שונות. בליבה, בטמפרטורה של 15 מיליון קלווין, מתרחש תהליך ההיתוך. האנרגיה הנוצרת עוברת כקרינה דרך אזור הקרינה, ואז דרך אזור ההסעה כזרימת חומר חם. בפוטוספירה (הפנים הנראים של השמש) הפוטון נפלט אל החלל, ומשם הוא מגיע לכדור הארץ בתוך כ-8 דקות!',
-                photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים באזור הקרינה → 2 שבועות באזור ההסעה → יוצא מהפוטוספירה → 8 דקות לכדור הארץ',
+                structureDesc: 'השמש מורכבת משכבות שונות. בליבה, בטמפרטורה של 15 מיליון קלווין, מתרחש תהליך ההיתוך. האנרגיה הנוצרת עוברת כקרינה דרך אזור הקרינה, ואז דרך אזור ההסעה כזרימת חומר חם. בפוטוספרה (הפנים הנראים של השמש) הפוטון נפלט אל החלל, ומשם הוא מגיע לכדור הארץ בתוך כ-8 דקות!',
+                photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים באזור הקרינה → 2 שבועות באזור ההסעה → יוצא מהפוטוספרה → 8 דקות לכדור הארץ',
                 core: 'ליבה',
                 radiative: 'אזור הקרינה',
                 convection: 'אזור ההסעה',
-                photosphere: 'פוטוספירה',
-                chromosphere: 'כרומוספירה',
-                corona: 'קורונה',
+                photosphere: 'פוטוספרה',
+                chromosphere: 'כרומוספרה',
+                corona: 'קורונה (עטרה)',
                 earth: 'כדור הארץ',
                 pageTitle: 'תהליך ההיתוך בשמש',
                 subtitle: 'שרשרת פרוטון-פרוטון ומבנה השמש',
@@ -975,6 +975,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             structureCtx.fillText(getText('core'), centerX, centerY);
             structureCtx.fillText(getText('radiative'), centerX, centerY - (g.rCore + g.rRad) / 2);
             structureCtx.fillText(getText('convection'), centerX, centerY - (g.rRad + g.rConv) / 2);
+            const viewW = structureCtx.canvas.width / structureCtx.getTransform().a;   // CSS px
             const callouts = [   // [name, mid-radius of its band, horizontal offset of the leader]
                 [getText('corona'),       (g.rChromo + g.rCorona) / 2, 100 * g.k],
                 [getText('chromosphere'), (g.rPhoto + g.rChromo) / 2,   40 * g.k],
@@ -993,7 +994,11 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 structureCtx.beginPath();
                 structureCtx.arc(x, yDot, 3, 0, Math.PI * 2);
                 structureCtx.fill();
-                structureCtx.fillText(name, x, yRow);
+                // on a narrow canvas a long name steps right, clear of the next leader
+                const half = structureCtx.measureText(name).width / 2;
+                const next = callouts[i + 1];
+                const minX = next ? centerX + next[2] + 6 + half : 0;
+                structureCtx.fillText(name, Math.min(Math.max(x, minX), viewW - 4 - half), yRow);
             });
 
             // Draw arrow showing journey path
@@ -1019,7 +1024,8 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             // Label Earth
             structureCtx.fillStyle = theme.fg;
             structureCtx.font = 'bold 15px Arial';
-            structureCtx.fillText(getText('earth'), g.earthX, g.earthY - 12 * g.k - 13);
+            const earthHalf = structureCtx.measureText(getText('earth')).width / 2;
+            structureCtx.fillText(getText('earth'), Math.min(g.earthX, viewW - 4 - earthHalf), g.earthY - 12 * g.k - 13);
         }
 
         // Photon animation with multiple particles
@@ -1165,7 +1171,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             const photonInfo = document.getElementById('photonInfo');
             // Show full journey at once
             const fullJourney = isHebrew ?
-                '1️⃣ ליבה (0 דקות) → 2️⃣ אזור הקרינה (170,000 שנים!) → 3️⃣ אזור ההסעה (2 שבועות) → 4️⃣ פוטוספירה (יציאה) → 5️⃣ כדור הארץ (8 דקות)' :
+                '1️⃣ ליבה (0 דקות) → 2️⃣ אזור הקרינה (170,000 שנים!) → 3️⃣ אזור ההסעה (2 שבועות) → 4️⃣ פוטוספרה (יציאה) → 5️⃣ כדור הארץ (8 דקות)' :
                 '1️⃣ Core (0 min) → 2️⃣ Radiative Zone (170,000 years!) → 3️⃣ Convection Zone (2 weeks) → 4️⃣ Photosphere (escape) → 5️⃣ Earth (8 minutes)';
 
             photonInfo.textContent = fullJourney;

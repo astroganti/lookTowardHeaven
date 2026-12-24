@@ -47,7 +47,7 @@
   var active = tagged && (pref === 'on' || (pref === 'auto' && narrow));
 
   var STR = {
-    he: { info: 'הסבר ומידע נוסף', more: 'בקרות נוספות', full: '🖥 תצוגה מתקדמת',
+    he: { info: 'הסבר ומידע נוסף', more: 'פקדים נוספים', full: '🖥 תצוגה מתקדמת',
           compact: '📱 תצוגה פשוטה', close: 'סגירה', infoBtn: 'הסבר', moreBtn: 'עוד',
           wide: 'מסך מלא לרוחב' },
     en: { info: 'Explanation & more', more: 'More controls', full: '🖥 Advanced view',

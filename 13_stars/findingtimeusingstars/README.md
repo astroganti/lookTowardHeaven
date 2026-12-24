@@ -58,7 +58,7 @@ Ruchbah (δ, 2.68), Segin (ε, 3.38).
 **Reference:** Polaris (α UMi, 1.98).
 
 Hebrew constellation names follow `07_thecelestialsphere/constellations/constellations-heb.csv`:
-Ursa Major = דובה גדולה, Cassiopeia = קאסיופיאה (the Big Dipper asterism itself,
+Ursa Major = דובה גדולה, Cassiopeia = קסיופיאה (the Big Dipper asterism itself,
 not an IAU constellation, is labelled העגלה הגדולה).
 
 ## Educational context

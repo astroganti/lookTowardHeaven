@@ -203,7 +203,7 @@
 
 <header>
   <h1 id="mainTitle">מדוע יש מטרי מטאורים מהירים ואיטיים?</h1>
-  <p class="subtitle" id="mainSubtitle">הכל תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת</p>
+  <p class="subtitle" id="mainSubtitle">הכול תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת</p>
   <div class="controls">
     <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     <button class="ctrl-btn" id="langBtn"  onclick="toggleLang()">🌐 English</button>
@@ -243,23 +243,23 @@
       <div class="gauge-wrap">
         <div class="gauge-label" id="impactLabel">מהירות פגיעה</div>
         <div class="gauge-number" id="impactNum">71</div>
-        <div class="gauge-unit">km/s</div>
+        <div class="gauge-unit" id="gaugeUnit">ק״מ/שנ׳</div>
         <div class="gauge-bar-wrap">
           <div class="gauge-bar" id="gaugeBar"></div>
         </div>
         <div class="gauge-range">
-          <span id="gaugeMin">&#8294;20 km/s&#8297;</span>
-          <span id="gaugeMax">&#8294;72 km/s&#8297;</span>
+          <span id="gaugeMin">20 ק״מ/שנ׳</span>
+          <span id="gaugeMax">72 ק״מ/שנ׳</span>
         </div>
         <div class="speed-tier" id="speedTier"></div>
       </div>
       <div class="info-rows">
         <div class="info-row">
           <span class="info-key" id="kEarth">מהירות כדור הארץ</span>
-          <span class="info-val">&#8294;29.8 km/s&#8297;</span>
+          <span class="info-val" id="vEarthVal">29.8 ק״מ/שנ׳</span>
         </div>
         <div class="info-row">
-          <span class="info-key" id="kStream">מהירות הזרם ב-1 י״א</span>
+          <span class="info-key" id="kStream">מהירות הזרם ב־1 AU</span>
           <span class="info-val" id="vStreamVal">—</span>
         </div>
         <div class="info-row">
@@ -287,15 +287,15 @@
 <div id="explainSection">
   <div class="explain-card">
     <h3 class="exp-title" id="exp1Title">המפגש הקדמי: זרם רטרוגרדי</h3>
-    <p id="exp1Body">כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות ⁦59–71 km/s⁩. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.</p>
+    <p id="exp1Body">כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות ⁦59–71⁩ ק״מ לשנייה. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.</p>
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp2Title">המפגש האחורי: זרם פרוגרדי</h3>
-    <p id="exp2Body">כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (⁦20–28 km/s⁩). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.</p>
+    <p id="exp2Body">כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (⁦20–28⁩ ק״מ לשנייה). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.</p>
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp3Title">מהירות המסלול: מה קובע אותה?</h3>
-    <p id="exp3Body">מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט כלשהו במסלול פרבולי יגיע ל-⁦42 km/s⁩ בנקודת 1 י״א — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (מהירות המילוט, כ־⁦11 km/s⁩), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המילקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.</p>
+    <p id="exp3Body">מהירות הפסולת עצמה במרחק של יחידה אסטרונומית אחת נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט כלשהו במסלול פרבולי יגיע ל־42 ק״מ לשנייה במרחק הזה — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (מהירות המילוט, כ־11 ק״מ לשנייה), שמאיץ כל מטאור עוד מעט ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המלקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.</p>
   </div>
 </div>
 
@@ -307,7 +307,7 @@
 
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
-<script src="../../shared/compact.js?v=7"></script>
+<script src="../../shared/compact.js?v=8"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT
@@ -316,39 +316,39 @@ const T = {
   he: {
     dir:'rtl', lang:'he',
     title: 'מדוע יש מטרי מטאורים מהירים ואיטיים?',
-    subtitle: 'הכל תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת',
+    subtitle: 'הכול תלוי בזווית שבה נתיב כדור הארץ פוגש את זרם הפסולת',
     theme_dark:'🌙 תצוגת מסך', theme_light:'☀️ תצוגת הדפסה',
     lang_btn:'🌐 English',
     impactLabel: 'מהירות פגיעה',
     kEarth:   'מהירות כדור הארץ',
-    kStream:  'מהירות הזרם ב-1 י״א',
+    kStream:  'מהירות הזרם ב־1 AU',
     kAngle:   'זווית מפגש',
     kDirection:'כיוון הזרם',
     kRelV:    'מהירות יחסית',
     kMonth:   'חודש השיא',
     speedLabel:'קצב ההנפשה:',
     daySpeed: 'יום/ש׳',
-    retrograde: 'רטרוגרדי (נגד כדה"א) ↩',
-    prograde:   'פרוגרדי (עם כדה"א) ↪',
+    retrograde: 'רטרוגרדי (נגד כדה״א) ↩',
+    prograde:   'פרוגרדי (עם כדה״א) ↪',
     mixed:      'מוטה חלקית',
     tier0: '🔴 מהיר מאוד',
     tier1: '🟠 מהיר',
     tier2: '🟡 בינוני',
     tier3: '🟢 איטי',
-    earthLbl:  'כדה"א',
+    earthLbl:  'כדה״א',
     streamLbl: 'זרם',
     sunLbl:    'שמש',
     relVLbl:   'מהירות יחסית',
-    arrowEarth:'כדה"א 29.8 km/s',
+    arrowEarth:'כדה״א 29.8 ק״מ/שנ׳',
     velAtCross:'בנקודת החציה',
     pausePlay:'▶ הפעל', pausePause:'⏸ השהה',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
     exp1Title: 'המפגש הקדמי: זרם רטרוגרדי',
-    exp1Body: `כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות ⁦59–71 km/s⁩. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.`,
+    exp1Body: `כאשר זרם הפסולת נע <strong>בכיוון ההפוך</strong> לכדור הארץ, השניים פוגשים זה את זה פנים-אל-פנים — כמו שתי מכוניות הנוסעות בנתיבים מנוגדים. המהירות היחסית היא <strong>סכום</strong> שתי המהירויות. הליאונידים והפרסאידים הם דוגמאות קלאסיות: הפסולת מגיעה ממסלולים מוטים מאוד, בכיוון נגדי לכדור הארץ, ופוגעת בו במהירות ⁦59–71⁩ ק״מ לשנייה. מטאורים מהירים אלה מאירים חזק ומשאירים שובלים ארוכים.`,
     exp2Title: 'המפגש האחורי: זרם פרוגרדי',
-    exp2Body: `כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (⁦20–28 km/s⁩). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.`,
+    exp2Body: `כאשר הפסולת נעה <strong>באותו כיוון</strong> כמו כדור הארץ, כדור הארץ בעצם "מדביק" אותה מאחור. המהירות היחסית היא <strong>ההפרש</strong> בין שתי המהירויות — קטנה הרבה יותר. הטאורידים והדרקונידים הם דוגמאות: הפסולת נעה בכיוון דומה לכדור הארץ, והמפגש איטי (⁦20–28⁩ ק״מ לשנייה). מטאורים אלה לרוב עמומים יותר, אך לפעמים מייצרים כדורי אש איטיים מרהיבים.`,
     exp3Title: 'מהירות המסלול: מה קובע אותה?',
-    exp3Body: `מהירות הפסולת עצמה ב-1 י״א נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט במסלול פרבולי יגיע ל-⁦42 km/s⁩ בנקודת 1 י״א — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (מהירות המילוט, כ־⁦11 km/s⁩), שמאיץ כל מטאור מעט נוסף ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המילקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.`,
+    exp3Body: `מהירות הפסולת עצמה במרחק של יחידה אסטרונומית אחת נקבעת לפי חוק שימור האנרגיה: ככל שהמסלול ארוך יותר (שביט עם מחזור ארוך), הפסולת מגיעה מרחוק יותר ונעה מהר יותר בנקודת החציה. שביט במסלול פרבולי יגיע ל־42 ק״מ לשנייה במרחק הזה — המהירות המרבית לגוף שאינו בורח ממערכת השמש. לזה מתווסף כוח הכבידה של כדור הארץ עצמו (מהירות המילוט, כ־11 ק״מ לשנייה), שמאיץ כל מטאור עוד מעט ברגע כניסתו לאטמוספרה. <strong>הערה על השרטוט:</strong> רוב זווית המפגש נובעת מהנטייה של מסלול הזרם ביחס למישור המלקה — נטייה שיוצאת מהדף ואי אפשר לצייר אותה במבט־על. האליפסה כאן היא סכמה של מקור הפסולת; חצי המהירויות והזווית שביניהם הם הערכים האמיתיים.`,
   },
   en: {
     dir:'ltr', lang:'en',
@@ -456,6 +456,8 @@ const SHOWERS = [
 
 let currentShower = 0;
 let lang = 'he';
+// a speed with its unit, number first in the reading direction of the current language
+const spd = (v, d) => lang === 'he' ? `\u2067${v.toFixed(d)} ק״מ/שנ׳\u2069` : `\u2066${v.toFixed(d)} km/s\u2069`;
 let dark = true;
 let paused = false;
 let simAngle = 0;   // Earth angle (radians)
@@ -494,6 +496,10 @@ function applyLang() {
   document.getElementById('kAngle').textContent       = t.kAngle;
   document.getElementById('kDirection').textContent   = t.kDirection;
   document.getElementById('kRelV').textContent        = t.kRelV;
+  document.getElementById('gaugeUnit').textContent    = lang === 'he' ? 'ק״מ/שנ׳' : 'km/s';
+  document.getElementById('gaugeMin').textContent     = spd(20, 0);
+  document.getElementById('gaugeMax').textContent     = spd(72, 0);
+  document.getElementById('vEarthVal').textContent    = spd(29.8, 1);
   document.getElementById('kMonth').textContent       = t.kMonth;
   document.getElementById('speedLabel').textContent   = t.speedLabel;
   document.getElementById('pauseBtn').textContent     = paused ? t.pausePlay : t.pausePause;
@@ -502,7 +508,7 @@ function applyLang() {
   // preset buttons follow the UI language (they used to stay English forever)
   SHOWERS.forEach((sh, i) => {
     document.getElementById('pb' + i).textContent =
-      `${sh.emoji} ${lang === 'he' ? sh.nameHe : sh.nameEn} — ⁦${sh.vImpact.toFixed(0)} km/s⁩`;
+      `${sh.emoji} ${lang === 'he' ? sh.nameHe : sh.nameEn} — ${spd(sh.vImpact, 0)}`;
   });
   document.getElementById('exp1Title').textContent    = t.exp1Title;
   document.getElementById('exp1Body').innerHTML       = t.exp1Body;
@@ -556,14 +562,14 @@ function updateInfoPanel() {
 
   document.getElementById('speedTier').textContent  = speedTier(s.vImpact);
   document.getElementById('speedTier').style.color  = speedTextColor(s.vImpact);
-  document.getElementById('vStreamVal').textContent = '⁦' + s.vStream.toFixed(1) + ' km/s⁩';
+  document.getElementById('vStreamVal').textContent = spd(s.vStream, 1);
   document.getElementById('angleVal').textContent   = s.theta.toFixed(0) + '°';
   // Direction keyed off the authoritative `retrograde` flag (also used to draw the
   // orbit), so the label can never contradict it — the old `theta > 120` threshold
   // mislabelled the retrograde Perseids (theta 113) as "partly inclined".
   document.getElementById('dirVal').textContent     =
     s.retrograde ? t.retrograde : s.theta > 55 ? t.mixed : t.prograde;
-  document.getElementById('relVVal').textContent    = '⁦' + s.vRel.toFixed(1) + ' km/s⁩';
+  document.getElementById('relVVal').textContent    = spd(s.vRel, 1);
   document.getElementById('monthVal').textContent   = lang === 'he' ? s.monthHe : s.monthEn;
 }
 
@@ -928,8 +934,8 @@ function draw() {
   const sTipX = crossX + sVelDir.vx * sLen, sTipY = crossY + sVelDir.vy * sLen;
   // a small crossing angle (Draconids, 23°) puts the two tips almost on top of
   // each other — arrowLabel() steps the stream label clear of the Earth one
-  arrowLabel('🌍 ' + EV.toFixed(0) + ' km/s', eTipX, eTipY, eCvx, dark ? '#3498db' : '#1c5fa8');
-  arrowLabel('☄ ' + SV.toFixed(0) + ' km/s',
+  arrowLabel('🌍 ' + spd(EV, 0), eTipX, eTipY, eCvx, dark ? '#3498db' : '#1c5fa8');
+  arrowLabel('☄ ' + spd(SV, 0),
              sTipX, sTipY, sVelDir.vx, dark ? s.orbitColor : s.textLight);
 
   // Crossing angle arc — theta by construction, so the arc and its label agree

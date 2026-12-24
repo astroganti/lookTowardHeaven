@@ -224,7 +224,7 @@
       <h3 id="ctrlTitle">גורמים עיקריים</h3>
 
       <div class="slider-row">
-        <label><span id="speedLabel">מהירות כניסה</span><b id="speedVal">59 km/s</b></label>
+        <label><span id="speedLabel">מהירות כניסה</span><b id="speedVal">59 ק״מ לשנייה</b></label>
         <input type="range" id="speedSlider" min="0" max="100" value="78" oninput="updatePreview()">
         <div class="sub-note" id="speedNote"></div>
       </div>
@@ -268,7 +268,7 @@
 <div id="explainSection">
   <div class="explain-card">
     <h3 class="exp-title" id="exp1Title">מהירות — הגורם החזק ביותר</h3>
-    <p id="exp1Body">הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 km/s) בוהק הרבה יותר ממטאור איטי (15 km/s) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.</p>
+    <p id="exp1Body">הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 ק״מ לשנייה) בוהק הרבה יותר ממטאור איטי (15 ק״מ לשנייה) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.</p>
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp2Title">גודל ומסה</h3>
@@ -280,7 +280,7 @@
   </div>
   <div class="explain-card">
     <h3 class="exp-title" id="exp4Title">גורמים משניים</h3>
-    <p id="exp4Body" style="margin-bottom:6px">לגורמים הבאים השפעה קטנה יותר על הבהירות השיא, ולכן הם אינם ניתנים לשינוי כאן:</p>
+    <p id="exp4Body" style="margin-bottom:6px">לגורמים הבאים השפעה קטנה יותר על בהירות השיא, ולכן הם אינם ניתנים לשינוי כאן:</p>
     <ul class="minor-list" id="minorList"></ul>
   </div>
 </div>
@@ -293,7 +293,7 @@
 
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
-<script src="../../shared/compact.js?v=7"></script>
+<script src="../../shared/compact.js?v=8"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  MATERIALS — emission color from ablating elements
@@ -344,7 +344,7 @@ const T = {
     cls_normal:'מטאור רגיל', cls_bright:'מטאור בהיר',
     cls_fireball:'כדור אש', cls_bolide:'בוליד מסנוור',
     // comparison anchors
-    cmp_halfmoon:'חצי ירח', cmp_venus:'כוכב נוגה', cmp_sirius:'סיריוס (הכוכב הבהיר)',
+    cmp_halfmoon:'חצי ירח', cmp_venus:'נוגה', cmp_sirius:'סיריוס (הכוכב הבהיר)',
     cmp_brightstar:'כוכב בהיר', cmp_medstar:'כוכב בינוני', cmp_faint:'כוכב עמום מאוד', cmp_none:'—',
     minor:[
       '<strong>זווית הכניסה</strong> — משנה את אורך המסלול ומשך המטאור, אך מעט את בהירות השיא.',
@@ -353,7 +353,7 @@ const T = {
       '<strong>צפיפות ומבנה הגוף</strong> — משפיעים על קצב ההתאדות במידה מתונה.',
     ],
     exp1Title:'מהירות — הגורם החזק ביותר',
-    exp1Body:`הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 km/s) בוהק הרבה יותר ממטאור איטי (15 km/s) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.`,
+    exp1Body:`הבהירות גדלה בקירוב כמו <strong>המהירות בחזקת שלוש</strong>: האנרגיה הקינטית תלויה בריבוע המהירות, והיעילות שבה אנרגיה זו הופכת לאור גדלה אף היא עם המהירות. לכן מטאור מהיר (70 ק״מ לשנייה) בוהק הרבה יותר ממטאור איטי (15 ק״מ לשנייה) בעל אותה מסה — הכפלת המהירות מגבירה את הבהירות פי שמונה בערך.`,
     exp2Title:'גודל ומסה',
     exp2Body:`הבהירות תלויה ב<strong>מסה באופן ליניארי</strong>: גוף כבד פי עשרה בוהק פי עשרה (גידול של 2.5 מגניטודה). רוב המטאורים הנראים לעין נובעים מגרגרים בגודל גרגר חול עד אפונה. גוף בגודל אגוז או אגרוף כבר יוצר כדור אש במהירות גבוהה, ורק גוף בגודל אשכולית, במהירויות הגבוהות ביותר, יוצר בוליד מסנוור.`,
     exp3Title:'הרכב החומר — צבע',
@@ -541,7 +541,8 @@ function fmtMass(massG){
   if (massG>=1000) return (massG/1000).toFixed(2)+' '+t.kg;
   return massG.toFixed(massG<10?1:0)+' '+t.grams;
 }
-function fmtDiam(cm){   // Latin unit inside RTL text — isolate the whole pair
+function fmtDiam(cm){   // Latin unit — isolate the whole pair
+  if (lang==='he') return cm<1 ? (cm*10).toFixed(1)+' מ״מ' : cm.toFixed(1)+' ס״מ';
   if (cm<1) return '\u2066'+(cm*10).toFixed(1)+' mm\u2069';
   return '\u2066'+cm.toFixed(1)+' cm\u2069';
 }
@@ -554,7 +555,7 @@ function updatePreview() {
   const M = computeMag(massG, v);
 
   // labels
-  document.getElementById('speedVal').textContent = '\u2066'+v.toFixed(0)+' km/s\u2069';
+  document.getElementById('speedVal').textContent = lang==='he' ? v.toFixed(0)+' ק״מ לשנייה' : '\u2066'+v.toFixed(0)+' km/s\u2069';
   document.getElementById('speedNote').textContent =
     v<28 ? t.speedNoteSlow : v>55 ? t.speedNoteFast : t.speedNoteMed;
   document.getElementById('sizeVal').textContent = fmtMass(massG)+' · '+sizeDescriptor(massG);
