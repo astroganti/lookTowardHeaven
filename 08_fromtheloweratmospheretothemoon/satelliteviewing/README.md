@@ -13,7 +13,7 @@ ISS famously "switch off" in mid-sky? One bilingual interactive page.
 ## What the simulation shows
 
 **① The twilight window.** Side view: Earth, sunlight from one side, the shadow
-cylinder on the other, the ISS orbit ring (height exaggerated ×1.5, labelled), and
+cylinder on the other, the ISS orbit ring (height to scale — so the point overhead goes dark at the true 20.3° depression — and labelled), and
 the observer rotating into the night as the "minutes after sunset" slider advances.
 The orbit arcs are coloured sunlit/in-shadow live, with a zenith line showing whether
 the sky overhead is still lit. A verdict chip classifies the moment: sky too bright /
