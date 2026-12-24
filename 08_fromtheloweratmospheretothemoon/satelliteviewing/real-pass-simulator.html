@@ -504,7 +504,7 @@ function draw(){
     c.fillStyle=col;
     c.fillText(txt, W/2, horY-Math.max(20,26*k));
   };
-  if(simT<P.tS-4) cap(t.waitCap,'rgba(200,215,245,0.75)');
+  if(stNow.alt<1&&simT<P.tS) cap(t.waitCap,'rgba(200,215,245,0.75)');
   else if(P.shadow&&simT>P.tE-6&&simT<P.tE+1) cap(t.shadowCap,'rgba(255,170,120,0.95)');
   else if(P.shadow&&simT>=P.tE+1) cap(t.goneCap,'rgba(170,185,215,0.8)');
   else if(!P.shadow&&stNow.alt<2&&simT>P.tM) cap(t.horizonCap,'rgba(170,185,215,0.8)');
@@ -656,16 +656,17 @@ function drawFollow(){
     c.fillStyle=gg; c.fill();
     c.clip();                                        // lit windows stay inside the ground
     c.fillStyle='rgba(255,214,140,'+(0.2+0.3*darkF)+')';
-    for(let i=4;i<horPts.length-4;i+=7){
-      const p=horPts[i];
+    // windows and buildings stand at fixed compass directions: tied to the camera's
+    // azimuth they travelled with the view and changed height as it turned
+    for(let az=Math.ceil((aimAz-102)/14)*14; az<=aimAz+102; az+=14){
+      const p=proj(0,az); if(!p) continue;
       c.fillRect(p.x+3*k,p.y+9*k,2.2*k,2.2*k);
     }
     c.restore();
     /* skyline blocks rising above the curve */
     c.fillStyle='rgba(16,22,32,1)';
-    for(let i=0;i<horPts.length-2;i+=2){
-      const p=horPts[i];
-      const az=aimAz-110+i*2;
+    for(let az=Math.ceil((aimAz-110)/4)*4; az<=aimAz+106; az+=4){
+      const p=proj(0,az); if(!p) continue;
       const seed=Math.abs(Math.sin(Math.round(((az%360)+360)%360)*12.9898)*43758.5)%1;
       const bh=(6+seed*26)*k;
       c.fillRect(p.x-5*k,p.y-bh,10*k,bh+3*k);
@@ -730,7 +731,7 @@ function drawFollow(){
     c.fillStyle=col;
     c.fillText(txt, W/2, H-Math.max(20,28*k));
   };
-  if(simT<P.tS-4) cap(t.waitCap,'rgba(200,215,245,0.8)');
+  if(stNow.alt<1&&simT<P.tS) cap(t.waitCap,'rgba(200,215,245,0.8)');
   else if(P.shadow&&simT>P.tE-6&&simT<P.tE+1) cap(t.shadowCap,'rgba(255,170,120,0.95)');
   else if(P.shadow&&simT>=P.tE+1) cap(t.goneCap,'rgba(170,185,215,0.85)');
   else if(!P.shadow&&stNow.alt<2&&simT>P.tM) cap(t.horizonCap,'rgba(170,185,215,0.85)');
