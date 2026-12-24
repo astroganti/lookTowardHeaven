@@ -472,7 +472,7 @@
                     <div class="info-row">
                         <span class="info-label en">Latitude:</span>
                         <span class="info-label he">קו רוחב:</span>
-                        <span class="info-value"><span id="latValue">32</span>°</span>
+                        <span class="info-value"><bdi dir="ltr"><span id="latValue">32</span>°</bdi></span>
                     </div>
                     <div class="info-row">
                         <span class="info-label en">Noon Altitude:</span>
@@ -815,11 +815,11 @@
                 { day: 355, angle: Math.PI,       dec: -ECLIPTIC_TILT, enLabel: 'Winter Solstice', heLabel: 'היפוך החורף',  date: 'Dec 21', color: '#3b82f6' },
                 { day: 79,  angle: -Math.PI / 2,  dec: 0,              enLabel: 'Spring Equinox',  heLabel: 'שוויון האביב',  date: 'Mar 20', color: '#22c55e' },
                 { day: 172, angle: 0,             dec:  ECLIPTIC_TILT, enLabel: 'Summer Solstice', heLabel: 'היפוך הקיץ',   date: 'Jun 21', color: '#eab308' },
-                { day: 266, angle: Math.PI / 2,   dec: 0,              enLabel: 'Autumn Equinox',  heLabel: 'שוויון הסתיו', date: 'Sep 22', color: '#f97316' },
+                { day: 266, angle: Math.PI / 2,   dec: 0,              enLabel: 'Autumn Equinox',  heLabel: 'שוויון הסתיו', date: 'Sep 22–23', color: '#f97316' },
             ];
             // Hebrew dates, and the southern hemisphere's seasons: there June is the WINTER
             // solstice and March the AUTUMN equinox — swap name + colour (each season keeps its colour)
-            const HE_DATE = { 355: '21 בדצמבר', 79: '20 במרץ', 172: '21 ביוני', 266: '22 בספטמבר' };
+            const HE_DATE = { 355: '21 בדצמבר', 79: '20 במרץ', 172: '21 ביוני', 266: '22–23 בספטמבר' };
             const SWAP = { 355: 172, 172: 355, 79: 266, 266: 79 };
             const byDay = Object.fromEntries(phases.map(ph => [ph.day, { ...ph }]));
             phases.forEach(ph => {
@@ -1065,8 +1065,14 @@
             const pH = H - mT - mB;
             const horizY = mT + pH; // horizon at bottom of plot
 
-            // Azimuth display range: ±130° around transit direction
-            const azRange = 130;
+            // Azimuth display range around the transit direction: ±130°, wider where the Sun goes
+            // further round. In the tropics it can cross the meridian on the other side of the
+            // zenith; past latitude 51° the summer Sun sets beyond ±130°, and near the poles it
+            // circles the whole horizon.
+            const absLat = Math.abs(currentLatitude);
+            const riseAz = Math.acos(Math.min(1, Math.sin(ECLIPTIC_TILT * Math.PI / 180) /
+                Math.max(1e-6, Math.cos(absLat * Math.PI / 180)))) * 180 / Math.PI;   // midsummer sunrise, from the pole's side
+            const azRange = absLat <= ECLIPTIC_TILT ? 180 : Math.min(180, Math.max(130, 186 - riseAz));
             // Transit azimuth: South (180°) for NH, North (0°) for SH
             const transitAz = isSH ? 0 : 180;
 
@@ -1085,6 +1091,27 @@
             }
             function toY(alt) {
                 return horizY - (alt / 90) * pH;
+            }
+            // Where the noon Sun stands: the middle, or (between the tropics, when the Sun passes
+            // beyond the zenith) the opposite compass point, which is both edges of the strip
+            function noonXs(decl) {
+                const beyond = isSH ? decl < currentLatitude : decl > currentLatitude;
+                return beyond && azRange === 180 ? [mL, mL + pW] : [toX(transitAz)];
+            }
+            // One day's path; the pen lifts at the horizon and where the path leaves by one edge
+            // of the strip and comes back by the other
+            function tracePath(decl, belowToo) {
+                let pen = false, px = 0;
+                ctx.beginPath();
+                for (let hour = 0; hour <= 24.001; hour += 0.04) {
+                    const { altitude, azimuth } = calculateSunPosition(currentLatitude, hour, decl);
+                    if ((altitude > 0 || belowToo) && Math.abs(azOff(azimuth)) <= azRange) {
+                        const x = toX(azimuth), y = toY(altitude);
+                        if (!pen || Math.abs(x - px) > pW / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                        pen = true; px = x;
+                    } else pen = false;
+                }
+                ctx.stroke();
             }
 
             // ── Sky gradient background ──
@@ -1119,8 +1146,13 @@
                 ? [{ az: 270, label: isHe ? 'מע' : 'W' }, { az: 0, label: isHe ? 'צ' : 'N' }, { az: 90, label: isHe ? 'מז' : 'E' }]
                 : [{ az: 90,  label: isHe ? 'מז' : 'E' }, { az: 180, label: isHe ? 'ד' : 'S' }, { az: 270, label: isHe ? 'מע' : 'W' }];
 
-            azMarks.forEach(({ az, label }) => {
-                const x = toX(az);
+            if (azRange === 180) {   // the point opposite the transit is at both edges
+                const label = isSH ? (isHe ? 'ד' : 'S') : (isHe ? 'צ' : 'N');
+                azMarks.push({ x: mL, label }, { x: mL + pW, label });
+            }
+
+            azMarks.forEach(({ az, x: edgeX, label }) => {
+                const x = edgeX ?? toX(az);
                 const isCenter = (az === transitAz);
                 ctx.strokeStyle = isCenter ? (isDark ? '#444' : '#aac') : (isDark ? '#252535' : '#c8ddf0');
                 ctx.lineWidth = isCenter ? 1.5 : 1;
@@ -1178,31 +1210,16 @@
                 ctx.lineWidth = isPolarNight ? 1.5 : 2.5;
                 ctx.globalAlpha = isPolarNight ? 0.55 : 1;
                 ctx.setLineDash(isPolarNight ? [7, 5] : []);
-                ctx.beginPath();
-                let penDown = false;
-
-                for (let hour = 0; hour <= 24; hour += 0.08) {
-                    const { altitude, azimuth } = calculateSunPosition(currentLatitude, hour, decl);
-                    const inAzRange = Math.abs(azOff(azimuth)) <= azRange;
-                    // For polar night: draw below-horizon arc (clamped so it doesn't go off canvas)
-                    const y = toY(altitude);
-                    if (inAzRange && y < H - mB + 8) {
-                        const x = toX(azimuth);
-                        if (isPolarNight || altitude > 0) {
-                            if (!penDown) { ctx.moveTo(x, y); penDown = true; }
-                            else ctx.lineTo(x, y);
-                        } else { penDown = false; }
-                    } else { penDown = false; }
-                }
-                ctx.stroke();
+                tracePath(decl, isPolarNight);
                 ctx.setLineDash([]);
                 ctx.globalAlpha = 1;
 
-                const lx = toX(transitAz);
+                const noonX = noonXs(decl), lx = noonX[noonX.length - 1];
+                const atEdge = noonX.length > 1;
 
                 if (isPolarNight) {
-                    // Label below the below-horizon arc
-                    const ly = Math.min(toY(nAlt) + 16, H - mB + 4);
+                    // Label just above the horizon line
+                    const ly = horizY - 7;
                     const label = isHe ? `${dateInfo.heLabel}: לילה קוטבי` : `${dateInfo.enLabel}: Polar Night`;
                     ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillStyle = dateInfo.color;
@@ -1211,8 +1228,8 @@
                     ctx.globalAlpha = 1;
                 } else if (nAlt > 2) {
                     // Label above the arc peak
-                    const ly = toY(nAlt) - 9;
-                    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+                    const ly = Math.max(toY(nAlt) - 9, 14);
+                    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = atEdge ? 'right' : 'center';
                     ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)';
                     ctx.lineWidth = 3;
                     ctx.strokeText(isHe ? dateInfo.heLabel : dateInfo.enLabel, lx, ly);
@@ -1220,14 +1237,10 @@
                     ctx.fillText(isHe ? dateInfo.heLabel : dateInfo.enLabel, lx, ly);
 
                     if (midnightSun) {
-                        // Find and label the midnight minimum
-                        let minAlt = Infinity, minAz = transitAz;
-                        for (let h = 0; h <= 24; h += 0.1) {
-                            const { altitude, azimuth } = calculateSunPosition(currentLatitude, h % 24, decl);
-                            if (altitude < minAlt) { minAlt = altitude; minAz = azimuth; }
-                        }
-                        const mx = toX(minAz), my = toY(minAlt) + 13;
-                        ctx.font = '15px sans-serif'; ctx.textAlign = 'center';
+                        // The midnight minimum is on the pole's side: the edges of the strip
+                        const minAlt = calculateSunPosition(currentLatitude, 0, decl).altitude;
+                        const mx = mL + pW - 4, my = Math.min(toY(minAlt) + 15, horizY - 4);
+                        ctx.font = '15px sans-serif'; ctx.textAlign = 'right';
                         ctx.fillStyle = dateInfo.color;
                         ctx.globalAlpha = 0.7;
                         ctx.fillText(isHe ? '☀ שמש חצות' : '☀ Midnight Sun', mx, my);
@@ -1242,27 +1255,21 @@
             if (curNoonAlt > 0) {
                 ctx.strokeStyle = isDark ? '#ffffff' : '#111111';
                 ctx.lineWidth = 3; ctx.setLineDash([2, 5]);
-                ctx.beginPath();
-                let pen = false;
-                for (let hour = 0; hour <= 24; hour += 0.08) {
-                    const { altitude, azimuth } = calculateSunPosition(currentLatitude, hour, curDecl);
-                    if (altitude > 0 && Math.abs(azOff(azimuth)) <= azRange) {
-                        const x = toX(azimuth), y = toY(altitude);
-                        if (!pen) { ctx.moveTo(x, y); pen = true; } else ctx.lineTo(x, y);
-                    } else pen = false;
-                }
-                ctx.stroke(); ctx.setLineDash([]);
+                tracePath(curDecl, false);
+                ctx.setLineDash([]);
             }
 
             // ── Current date noon sun marker ──
             if (curNoonAlt > 0) {
-                const sx = toX(transitAz), sy = toY(curNoonAlt);
+                const sy = toY(curNoonAlt);
+                noonXs(curDecl).forEach(sx => {
                 const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 11);
                 sg.addColorStop(0, '#FDB813'); sg.addColorStop(1, 'rgba(253,184,19,0)');
                 ctx.fillStyle = sg;
                 ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#FDB813';
                 ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
+                });
             }
 
             // ── Altitude axis label (rotated) ──
@@ -1298,7 +1305,7 @@
                 Math.sin(latitude * Math.PI / 180) * Math.sin(declination * Math.PI / 180) +
                 Math.cos(latitude * Math.PI / 180) * Math.cos(declination * Math.PI / 180)
             ) * 180 / Math.PI;
-            return Math.max(0, altitude);
+            return altitude;   // negative in the polar night: how far below the horizon the noon Sun is
         }
 
         function calculateSunPosition(latitude, hour, declination) {
@@ -1324,9 +1331,6 @@
 
         function updateInfoPanels() {
             // Orbital view info
-            const date = new Date();
-            date.setDate(date.getDate() + currentDayOfYear - Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 1).getTime()) / (1000 * 60 * 60 * 24)));
-
             const isHe = document.body.classList.contains('he');
             document.getElementById('displayDate').textContent =
                 new Date(new Date().getFullYear(), 0, Math.floor(currentDayOfYear)).toLocaleDateString(isHe ? 'he-IL' : 'en-US', { month: isHe ? 'long' : 'short', day: 'numeric' });
@@ -1336,7 +1340,7 @@
             let seasonName = 'Spring';
             let seasonNameHe = 'אביב';
 
-            if (currentDayOfYear < 79) {
+            if (currentDayOfYear < 79 || currentDayOfYear >= 355) {
                 seasonName = 'Winter'; seasonNameHe = 'חורף';
             } else if (currentDayOfYear < 172) {
                 seasonName = 'Spring'; seasonNameHe = 'אביב';
@@ -1369,10 +1373,12 @@
             document.getElementById('seasonName').textContent =
                 document.body.classList.contains('he') ? seasonNameHe : seasonName;
 
+            // the isolate keeps a minus sign on the left of its number in Hebrew
+            const deg = v => `\u2066${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}°\u2069`;
             // Calculate current noon altitude for orbital view
             const declination = calculateSolarDeclination(currentDayOfYear);
             const noonAlt = calculateNoonAltitude(currentLatitude, declination);
-            document.getElementById('noonAltitude').textContent = noonAlt.toFixed(2) + '°';
+            document.getElementById('noonAltitude').textContent = deg(noonAlt);
 
             // Summer and winter noon altitudes for observer view
             // the local summer: June in the north, December in the south
@@ -1381,16 +1387,20 @@
             const summerAlt = calculateNoonAltitude(currentLatitude, summerDeclination);
             const winterAlt = calculateNoonAltitude(currentLatitude, winterDeclination);
 
-            document.getElementById('latValue').textContent = currentLatitude;
-            document.getElementById('summerAlt').textContent = summerAlt.toFixed(2) + '°';
-            document.getElementById('winterAlt').textContent = winterAlt.toFixed(2) + '°';
+            document.getElementById('latValue').textContent = String(currentLatitude).replace('-', '−');
+            document.getElementById('summerAlt').textContent = deg(summerAlt);
+            document.getElementById('winterAlt').textContent = deg(winterAlt);
             document.getElementById('tiltEffect').textContent = (summerAlt - winterAlt).toFixed(2) + '°';
         }
 
-        function animationLoop() {
+        // animationSpeed is in days per 1/60 s: by the clock, so a 120 Hz screen runs the same year
+        let lastFrameTS = null;
+        function animationLoop(ts) {
+            const dt = lastFrameTS === null || ts === undefined ? 0 : Math.min(0.1, (ts - lastFrameTS) / 1000);
+            lastFrameTS = ts ?? null;
             if (isPlaying) {
-                currentDayOfYear += animationSpeed;
-                if (currentDayOfYear > 365) {
+                currentDayOfYear += animationSpeed * 60 * dt;
+                if (currentDayOfYear >= 366) {   // day 365 is the whole of 31 December
                     currentDayOfYear -= 365;
                 }
                 updateSimulation();
