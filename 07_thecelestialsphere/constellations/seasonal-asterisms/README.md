@@ -3,7 +3,7 @@
 Covers **two** book subchapters in one simulation: `summertriangle` (משולש הקיץ) and `winterhexagon` (משושה החורף) — the same locator engine, a season toggle swaps the asterism.
 
 ## seasonal-asterisms.html
-סימולציה אינטראקטיבית: שתי תבניות הכוכבים (אסטריזמים) העונתיות הגדולות של שמי ישראל — **משולש הקיץ** (וגה–דנב–אלטאיר) ו**משושה החורף** (קפלה, אלדברן, ריגל, סיריוס, פרוקיון, פולוקס — ובטלגייז במרכז). גררו תאריך ושעה, או הריצו את הלילה / את השנה, וראו איך כל תבנית זורחת, מגיעה לשיא ושוקעת — ולמה היא שייכת לעונה שלה.
+סימולציה אינטראקטיבית: שתי תבניות הכוכבים (אסטריזמים) העונתיות הגדולות של שמי ישראל — **משולש הקיץ** (וגה–דנב–אלטאיר) ו**משושה החורף** (קאפלה, אלדברן, ריגל, סיריוס, פרוקיון, פולוקס — ובטלגייז במרכז). גררו תאריך ושעה, או הריצו את הלילה / את השנה, וראו איך כל תבנית זורחת, מגיעה לשיא ושוקעת — ולמה היא שייכת לעונה שלה.
 
 An interactive locator for the two great seasonal asterisms of Israel's sky — the **Summer Triangle** (Vega–Deneb–Altair) and the **Winter Hexagon** (Capella, Aldebaran, Rigel, Sirius, Procyon, Pollux — with Betelgeuse near the centre). Drag the date and time, or play the night / the year, and watch each pattern rise, culminate and set — and see why it belongs to its season.
 
