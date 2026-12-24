@@ -166,22 +166,39 @@ function massToProps(M){
   else            L=1.4*Math.pow(20,2.5)*M;  // continuous with the M<20 branch at M=20
   const R=M<1?Math.pow(M,0.8):Math.pow(M,0.57);
   const Teff=5778*Math.pow(L,0.25)/Math.pow(R,0.5);
-  const Mv=4.83-2.5*Math.log10(L);
+  const Mv=4.74-2.5*Math.log10(L)-bolCorr(Teff);   // visual, as on the axis: less than all the light of hot and cool stars
   const life=10*M/L;                  // main-sequence lifetime, Gyr
   return {L,R,Teff,Mv,life};
 }
-/* evolutionary state of a star of mass M at cluster age `age` (Gyr) */
+// Bolometric correction BC_V(Teff). Flower (1996) polynomials with Torres (2010)
+// coefficients for Teff >= 3850 K; below that the polynomial runs away, so use
+// rounded dwarf values from Pecaut & Mamajek (2013), interpolated in log Teff.
+function bolCorr(Teff) {
+  const lt = Math.log10(Teff);
+  if (Teff < 3850) {
+    const tab = [[2400,-5.0],[2600,-4.6],[2900,-3.6],[3100,-2.6],[3500,-1.9],[3850,-1.38]];
+    if (Teff <= tab[0][0]) return tab[0][1];
+    for (let i = 1; i < tab.length; i++) if (Teff <= tab[i][0]) {
+      const a = Math.log10(tab[i-1][0]), b = Math.log10(tab[i][0]);
+      return tab[i-1][1] + (tab[i][1]-tab[i-1][1]) * (lt-a)/(b-a);
+    }
+  }
+  const co = lt < 3.90
+    ? [-0.370510203809015e5, 0.385672629965804e5, -0.150651486316025e5, 0.261724637119416e4, -0.170623810323864e3]
+    : [-0.118115450538963e6, 0.137145973583929e6, -0.636233812100225e5, 0.147412923562646e5, -0.170587278406872e4, 0.788731721804990e2];
+  return co.reduce((sum, c, i) => sum + c * Math.pow(lt, i), 0);
+}
+/* evolutionary state of a star of mass M at cluster age `age` (Gyr); Lv = visible light only, in Suns */
 function starState(M,age){
   const p=massToProps(M);
-  if(p.life>=age) return {phase:'ms', Teff:p.Teff, Mv:p.Mv, L:p.L, M};
+  if(p.life>=age) return {phase:'ms', Teff:p.Teff, Mv:p.Mv, Lv:Math.pow(10,(4.83-p.Mv)/2.5), M};
   const span=0.12*p.life;             // red-giant phase ≈ 12% of MS life
   if(age<=p.life+span){
     const f=(age-p.life)/span;        // 0 (just left MS) .. 1 (RGB tip)
     const Teff=5000-900*f;            // giants cluster near 5000→4100 K (near-vertical RGB)
     const MvTip=-1.6-1.2*Math.log10(M);                 // tip brightness, bounded by mass
     let Mv=p.Mv+(MvTip-p.Mv)*f; Mv=Math.min(Mv,p.Mv-0.2);  // ascend, never fainter than MS
-    const L=Math.pow(10,(4.83-Mv)/2.5);
-    return {phase:'giant', Teff, Mv, L, M};
+    return {phase:'giant', Teff, Mv, Lv:Math.pow(10,(4.83-Mv)/2.5), M};
   }
   return {phase:'dead', M};           // white dwarf / supernova remnant — invisible here
 }
@@ -227,7 +244,8 @@ function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.im
 const N_STARS=520, M_LO=0.30, M_HI=25, IMF_A=2.0;
 let STARS=[];
 function buildStars(){
-  const rnd=mulberry32(20240623); const lo=Math.pow(M_LO,1-IMF_A), hi=Math.pow(M_HI,1-IMF_A);
+  const rnd=mulberry32(20241792);   // a draw with close to the average number of giants at every age (the old one had a single giant at 12 Gyr)
+  const lo=Math.pow(M_LO,1-IMF_A), hi=Math.pow(M_HI,1-IMF_A);
   STARS=[];
   for(let i=0;i<N_STARS;i++){
     const M=Math.pow(lo+rnd()*(hi-lo),1/(1-IMF_A));
@@ -397,10 +415,10 @@ function drawAppearance(){
   for(const s of STARS){
     const st=starState(s.M, ageGyr); if(st.phase==='dead') continue;
     const rgb=tempToRGB(st.Teff);
-    const rad=Math.max(1.1, Math.min(11, 1.0+1.7*Math.pow(st.L,0.16)));
-    vis.push({ x:cx+s.px*R, y:cy+s.py*R, rgb, rad, giant:st.phase==='giant', L:st.L });
+    const rad=Math.max(1.1, Math.min(11, 1.0+1.7*Math.pow(st.Lv,0.16)));
+    vis.push({ x:cx+s.px*R, y:cy+s.py*R, rgb, rad, giant:st.phase==='giant', Lv:st.Lv });
   }
-  vis.sort((a,b)=>a.L-b.L);                 // bright on top
+  vis.sort((a,b)=>a.Lv-b.Lv);                 // bright on top
   c.save(); c.globalCompositeOperation='lighter';
   for(const v of vis){
     const g=c.createRadialGradient(v.x,v.y,0,v.x,v.y,v.rad*3.2);
@@ -477,7 +495,8 @@ function drawHR(){
   // theoretical isochrone (smooth guide) — mass grid ascending, break at dead
   c.strokeStyle=D?'rgba(180,200,255,0.5)':'rgba(60,90,180,0.5)'; c.lineWidth=2;
   c.beginPath(); let pen=false;
-  for(let M=0.3;M<=25;M+=0.05){
+  const Mt=turnoffMass(ageGyr);          // finer steps past the turnoff: the giants of an old cluster span only a few hundredths of a solar mass
+  for(let M=0.3;M<=25;M+=(M>Mt-0.02&&M<Mt*1.06)?Mt*0.001:0.05){
     const st=starState(M, ageGyr); if(st.phase==='dead'){ pen=false; continue; }
     const x=hrX(W,st.Teff), y=hrY(H,st.Mv);
     if(!pen){ c.moveTo(x,y); pen=true; } else c.lineTo(x,y);
@@ -526,7 +545,7 @@ function drawHR(){
 function meanTemp(){     // luminosity-weighted mean temperature of the surviving stars
   let slnT=0,Lt=0;
   for(const s of STARS){ const st=starState(s.M, ageGyr); if(st.phase==='dead') continue;
-    slnT+=Math.log(st.Teff)*st.L; Lt+=st.L; }
+    slnT+=Math.log(st.Teff)*st.Lv; Lt+=st.Lv; }
   return Lt===0?4000:Math.exp(slnT/Lt);
 }
 function colourWordT(T){
