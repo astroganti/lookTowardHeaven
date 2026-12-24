@@ -81,6 +81,7 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [daily-phase-change.html](09_themoon/changingappearance/daily-phase-change.html) | The Moon night to night — why the phase changes ~1% a day near new/full but 10.6% at the quarters, with a change-band overlay, a projected-terminator explainer, and two quizzes on spotting the exact half and the exact full moon |
 | [orange-moon.html](09_themoon/orangemoonandthemoonillusion/orange-moon.html) | The orange Moon near the horizon — atmospheric reddening and the Moon illusion |
 | [moon_size_simulation.html](09_themoon/sizeofthemoon/moon_size_simulation.html) | Orbital simulation of the Moon's changing apparent size |
+| [sihara.html](09_themoon/sihara.html) | Sihara, a 3D Moon simulator by Netanel Hershkovitz, shown from [sihara.co.il](https://sihara.co.il/) with his permission |
 | [moon_features_game.html](09_themoon/surfacefeatures/moon_features_game.html) | Click-to-identify game for craters and maria using real LRO photography |
 | [crater_size_sim.html](09_themoon/surfacefeatures/crater_size_sim.html) | Compares lunar and Earth crater sizes |
 | [librations.html](09_themoon/librations/librations.html) | Animates lunar libration on a real LRO photo, with geometry panels explaining each cause |
