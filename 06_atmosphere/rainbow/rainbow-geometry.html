@@ -455,24 +455,16 @@ const R_DES_SEC = Math.asin(Math.sin(I_DES_SEC) / N_WATER);
 const D_MIN_SEC = 2 * I_DES_SEC - 6 * R_DES_SEC + 2 * Math.PI;
 const RAINBOW_DEG_SEC = D_MIN_SEC * RAD - 180; // ≈ 50.89°
 
-// DISPLAY ANGLES: Exaggerated for visualization clarity
+// DISPLAY ANGLES
 // ────────────────────────────────────────────────────────────────────
-// Physics-accurate angles: Primary = 42°, Secondary = 52° (10° difference)
-// These are too close (only ~35 pixels apart at typical canvas scale),
-// making the arcs visually overlap despite being mathematically separate.
-//
-// Display angles exaggerate the separation for clarity:
-// - Primary drawn at its true 42.1° (it was drawn at 40°, and the 40° was also the
-//   visibility test, so at Sun 41° the scene said "Sun too high" while the pills and
-//   the droplet panel showed a bow 1.1° above the horizon)
-// - Secondary displayed at 58° (accurate labels show "51°")
-// This creates an ~16° visual gap (Alexander's dark band) while keeping
-// all physics explanations, calculations, and ray tracing accurate.
-//
-// The Advanced Mode secondary rainbow is a CONCEPTUAL DEMONSTRATION,
-// not a mathematically precise rendering. See README.md for details.
+// Both bows are drawn at their true angles, which are also the visibility tests:
+// - Primary 42.1° (it was drawn at 40°, so at Sun 41° the scene said "Sun too high"
+//   while the pills and the droplet panel showed a bow 1.1° above the horizon)
+// - Secondary 50.9° (it was drawn at 58°, so for a Sun at 51–58° the scene showed a
+//   secondary bow that the readout said was below the horizon)
+// The 8.8° between them (Alexander's dark band) is about 28 px on the full-size scene.
 const RAINBOW_DEG_DISPLAY = RAINBOW_DEG; // display primary (below)
-const RAINBOW_DEG_SEC_DISPLAY = 58; // display secondary (above)
+const RAINBOW_DEG_SEC_DISPLAY = RAINBOW_DEG_SEC; // display secondary (above)
 
 // ─── Ray Tracing (Primary: 1 internal reflection) ──────────────────────────
 function traceRay(b, cx, cy, R, rayDX, rayDY) {
@@ -995,8 +987,12 @@ function drawScene(sunAltDeg) {
     // high enough that the wrapped last line clears the Sun and its label (Sun ≥ 42°)
     const wy = Math.max(LH * 1.1, H * 0.12);
     ctx.textAlign = 'center';
-    const w1 = currentLang === 'he' ? '☼ השמש גבוהה מדי! ☼' : '☼ Sun too high!  ☼';
-    const w2 = currentLang === 'he' ? ['קשת הגשם היא לחלוטין מתחת לאופק', 'הצופה לא יכול לראות אותה מרמת הקרקע']
+    // advanced mode, Sun at 42–51°: the primary is below the horizon, the secondary is not
+    const secOnly = advancedMode && visible_sec;
+    const w1 = secOnly ? (currentLang === 'he' ? 'הקשת הראשית מתחת לאופק' : 'The primary rainbow is below the horizon')
+             : currentLang === 'he' ? '☼ השמש גבוהה מדי! ☼' : '☼ Sun too high!  ☼';
+    const w2 = secOnly ? [currentLang === 'he' ? 'רק ראש הקשת המשנית נראה מעל האופק' : 'Only the top of the secondary shows above it']
+             : currentLang === 'he' ? ['קשת הגשם היא לחלוטין מתחת לאופק', 'הצופה לא יכול לראות אותה מרמת הקרקע']
                                     : ['Rainbow is entirely BELOW the horizon', 'Observer cannot see it from ground level'];
     const w3 = currentLang === 'he' ? '(כדי לראות קשת כשהשמש גבוהה צריך טיפות מתחת לגובה העיניים — מראש הר, ממטוס או בריסוס של ממטרה)'
                                     : '(To see a rainbow with the sun high you need drops below eye level — from a mountain top, an aircraft, or in a sprinkler\'s spray)';
@@ -1009,7 +1005,7 @@ function drawScene(sunAltDeg) {
     ly += LH * 0.2;
     // a phone-width canvas skips this line: the ground note says the same, and the
     // wrapped lines reached the Sun's label
-    if (!narrow) {
+    if (!narrow && !secOnly) {
       ctx.fillStyle = P.warn3; ctx.font = F(11);
       wrapLines(ctx, w3, W - 16).forEach(ln => { ctx.fillText(ln, W / 2, ly); ly += LH; });
     }
@@ -1076,7 +1072,7 @@ function drawDroplet(sunAltDeg) {
                        : 'The secondary is several times fainter (roughly 2 to 8 times), with its colours reversed.';
     const notesFor = narrow => advancedMode
       ? (narrow ? [dShort(1, I_DES, D_MIN, RAINBOW_DEG), dShort(2, I_DES_SEC, D_MIN_SEC, RAINBOW_DEG_SEC), secNote]
-                : [dPrim, dSec, (he ? 'שתי קרניים שונות בגובהים שונים על אותה טיפה. ' : 'Two different rays at different heights on the same droplet. ') + secNote])
+                : [dPrim, dSec, (he ? 'הקרן הראשית נכנסת בחצי העליון של הטיפה, והמשנית בחצי התחתון. ' : 'The primary ray enters the upper half of the drop, the secondary the lower half. ') + secNote])
       : [narrow ? (he ? 'קרן דקארט' : 'Descartes') + ': i=' + (I_DES*RAD).toFixed(1) + '\u00b0 D=' + (D_MIN*RAD).toFixed(1) + '\u00b0 \u2192 ' + RAINBOW_DEG.toFixed(1) + '\u00b0' :
          (he ? 'קרן דקארט' : 'Descartes ray') + '  i=' + (I_DES*RAD).toFixed(1) + '\u00b0  r=' + (R_DES*RAD).toFixed(1) +
          '\u00b0  D=' + (D_MIN*RAD).toFixed(1) + '\u00b0  \u2192  ' + (he ? 'זווית הקשת ' : 'rainbow angle ') + RAINBOW_DEG.toFixed(1) + '\u00b0',
@@ -1142,11 +1138,17 @@ function drawDroplet(sunAltDeg) {
     ctx.lineWidth = isDes ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(rayOrigX, rayOrigY); ctx.lineTo(eX, eY); ctx.stroke();
 
-    // Secondary incoming rays (only in advanced mode, different impact parameter)
-    if (advancedMode && i === DES_IDX_SEC) {
-      ctx.strokeStyle = isDark() ? 'rgba(255,180,80,0.75)' : 'rgba(190,105,0,0.8)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(rayOrigX, rayOrigY); ctx.lineTo(eX, eY); ctx.stroke();
+    // Secondary incoming rays (advanced mode): they enter the LOWER half of the drop.
+    // After two reflections only those leave downward, toward the observer.
+    if (advancedMode) {
+      const secDes = i === DES_IDX_SEC, by = -b;
+      ctx.strokeStyle = secDes ? (isDark() ? 'rgba(255,180,80,0.75)' : 'rgba(190,105,0,0.8)')
+                               : (isDark() ? 'rgba(255,180,80,0.14)' : 'rgba(190,105,0,0.16)');
+      ctx.lineWidth = secDes ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(CX + by * perpX - IN_LEN * rayDX, CY + by * perpY - IN_LEN * rayDY);
+      ctx.lineTo(CX + by * perpX + t_e * rayDX, CY + by * perpY + t_e * rayDY);
+      ctx.stroke();
     }
   }
 
@@ -1184,15 +1186,15 @@ function drawDroplet(sunAltDeg) {
   }
 
   // Secondary rays (advanced mode)
+  const traces_sec = [];
   if (advancedMode) {
-    const traces_sec = [];
     for (let i = 0; i < IMPACT_PARAMS.length; i++) {
-      const b = IMPACT_PARAMS[i] * R;
+      const b = -IMPACT_PARAMS[i] * R;   // lower half, see the incoming rays above
       const tr = traceRaySecondary(b, CX, CY, R, rayDX, rayDY);
       traces_sec.push(tr);
       if (!tr) continue;
 
-      const isDes = (i === DES_IDX);
+      const isDes = (i === DES_IDX_SEC);
       const alpha = isDes ? 0.75 : 0.15;
       const lw = isDes ? 1.8 : 1;
       const internalColor = isDes ? (isDark() ? '#8ecaef' : '#2b7fa8') : (isDark() ? 'rgba(100,180,220,0.3)' : 'rgba(40,110,150,0.3)');
@@ -1267,9 +1269,9 @@ function drawDroplet(sunAltDeg) {
   }
 
   // In advanced mode: show labels for BOTH PRIMARY and SECONDARY Descartes rays
-  if (advancedMode && traces[DES_IDX] && traces[DES_IDX_SEC]) {
+  if (advancedMode && traces[DES_IDX] && traces_sec[DES_IDX_SEC]) {
     const dPrim = traces[DES_IDX];
-    const dSec = traces[DES_IDX_SEC];
+    const dSec = traces_sec[DES_IDX_SEC];
 
     // Labels for primary Descartes ray (yellow highlight)
     ctx.fillStyle = isDark() ? '#ffe080' : '#8a5400'; ctx.font = 'bold ' + F(11);

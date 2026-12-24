@@ -182,16 +182,11 @@ Other things fixed in the same pass, worth knowing before editing:
 Verified: no document overflow at 1280 / 390 / 360 px across both languages and both
 themes, and no console errors.
 
-### ⚠️ Advanced Mode: Display Accuracy Note
+### Advanced Mode: display accuracy
 
-**Important**: The Advanced Mode visualization uses **exaggerated angular separation** for demonstration purposes:
-- **Primary rainbow** is displayed at 40° (physically accurate: 42.08°)
-- **Secondary rainbow** is displayed at 58° (physically accurate: 50.89°)
-- This exaggeration makes the gap between rainbows visually obvious
-
-**Why?** The true ~9° angular difference (42° vs 51°) is difficult to perceive on screen because:
-- The small pixel difference at typical canvas scales makes the arcs appear to overlap
-- The exaggerated display (18° gap) clarifies that these are two distinct phenomena
+Both bows are drawn at their true angles (primary 42.08°, secondary 50.89°), and the same
+angles decide whether each one is above the horizon. The secondary's rays enter the lower
+half of the droplet: after two reflections only those leave downward, toward the observer.
 
 **All physics explanations remain accurate:**
 - The info panel and the on-canvas labels are generated from the computed constants, so
