@@ -180,7 +180,12 @@ function eq2hor(raDeg,decDeg,latDeg,lstDeg){
   const yh=-Math.cos(d)*Math.sin(H);
   return { alt:alt*R2D, az:((Math.atan2(yh,xh)*R2D)%360+360)%360 };
 }
-function sunLon(doy){ return (((doy-79.5)/365.25*360)%360+360)%360; }   // 0° at vernal equinox (~Mar 20)
+// The Sun's ecliptic longitude in the evening of day doy (0 = 1 January), low-precision almanac
+// formula for the late 2020s. A uniform motion ran up to 3° ahead by September.
+function sunLon(doy){
+  const d=doy+0.7, L=280.66+0.9856474*d, g=(357.28+0.9856003*d)*Math.PI/180;
+  return ((L+1.915*Math.sin(g)+0.020*Math.sin(2*g))%360+360)%360;
+}
 function sunRADec(lamDeg){ const l=lamDeg*D2R;
   return { ra:((Math.atan2(Math.cos(EPS)*Math.sin(l),Math.cos(l))*R2D)%360+360)%360,
            dec:Math.asin(Math.sin(EPS)*Math.sin(l))*R2D }; }
@@ -238,7 +243,7 @@ const T_={
     latLbl:'קו רוחב:', dateLbl:'תאריך:', whenLbl:'שעת הצפייה:', bortleLbl:'זיהום אור (סולם בורטל):',
     bortleLblS:'זיהום אור:', whenPresetsS:[['🌆 ערב',true],['🌅 בוקר',false]], roVNoNightS:'אין חשכה אסטרונומית',   // phone
     latPresets:[['ישראל 32°',32],['קו המשווה 0°',0],['אטקמה 24° דרום',-24],['סקוטלנד 57°',57]],
-    datePresets:[['שוויון אביב',79],['היפוך קיץ',172],['שוויון סתיו',265],['היפוך חורף',355]],
+    datePresets:[['שוויון אביב',78],['היפוך קיץ',171],['שוויון סתיו',265],['היפוך חורף',354]],
     whenPresets:[['🌆 ערב (אחרי שקיעה)',true],['🌅 בוקר (לפני זריחה)',false]],
     bortlePresets:[['1 — חשוך',1],['4 — כפר',4],['6 — פרבר',6],['9 — עיר',9]],
     skyCap:'<b>מבט אל כל השמיים</b> (זניט במרכז, אופק בשפה; צפון למעלה, מזרח משמאל). הקו המקווקו הוא <b>המלקה</b>; הקונוס החיוור, בגוון שמנת, לאורכה הוא <b>אור הזודיאק</b>, הבוקע מנקודת השמש שמתחת לאופק. הקשת הלבנה־כחלחלה הבהירה בהרבה היא <b>שביל החלב</b> — שימו לב שהוא חוצה את המלקה בזווית.',
@@ -263,7 +268,7 @@ const T_={
     latLbl:'Latitude:', dateLbl:'Date:', whenLbl:'Time of viewing:', bortleLbl:'Light pollution (Bortle):',
     bortleLblS:'Light pollution:', whenPresetsS:[['🌆 Evening',true],['🌅 Morning',false]], roVNoNightS:'no astronomical night',   // phone
     latPresets:[['Israel 32°',32],['Equator 0°',0],['Atacama −24°',-24],['Scotland 57°',57]],
-    datePresets:[['Vernal eq',79],['Summer sol',172],['Autumn eq',265],['Winter sol',355]],
+    datePresets:[['Vernal eq',78],['Summer sol',171],['Autumn eq',265],['Winter sol',354]],
     whenPresets:[['🌆 Evening (after dusk)',true],['🌅 Morning (before dawn)',false]],
     bortlePresets:[['1 — dark',1],['4 — rural',4],['6 — suburb',6],['9 — city',9]],
     skyCap:'<b>The whole sky</b> (zenith at centre, horizon at the rim; north up, east left). The dashed line is the <b>ecliptic</b>; the faint cream cone along it is the <b>zodiacal light</b>, rising from the Sun\'s point below the horizon. The much brighter bluish-white arc is the <b>Milky Way</b> — note that it crosses the ecliptic at an angle.',
@@ -609,7 +614,7 @@ function refresh(){
   let v;
   if(g.noNight) v=document.documentElement.classList.contains('compact')?t.roVNoNightS:t.roVNoNight;   // Sun never reaches −18°: no true astronomical darkness
   else if(!ca) v=t.roVNo;
-  else if(bortle>=6) v=t.roVNeed;
+  else if(bortle>=5) v=t.roVNeed;   // the same limit as the 'gone' in the light-pollution line below
   // from 32°N the ecliptic angle runs 35°…81°: with 'ok' at 33° the flat season the
   // text calls swallowed by the horizon (~37°) was rated 'visible — moderate'
   else if(ca.angle>=60) v=t.roVGood;
