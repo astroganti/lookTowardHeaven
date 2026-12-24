@@ -611,6 +611,26 @@ function ringAnchor(h, d, pPref, minAlt){
   }
   return gcOffset(h, d, 0);
 }
+/* Where the lateral arcs are brightest, [sun altitude, arc altitude, azimuth offset] —
+   measured like SD_TAB, from this page's own ray tracer (columns, 90° path). Up to a sun
+   at 27° the supralateral arc above the sun is the bright one; it is gone by 32°, and the
+   infralateral arcs low on both sides remain, meeting under the sun above ~63°. A fixed
+   point 47° from the sun was right only below ~20°, and above 31° pointed at empty sky. */
+const LAT_UP  = [[0,16,47],[5,23,46],[10,27,47],[15,42,45],[20,57,40],[25,70,24],[27,73,24]];
+const LAT_LOW = [[27,11,47],[35,11,45],[40,14,45],[45,15,44],[50,17,43],[55,18,40],[60,17,28],[64,17,0],[70,23,0]];
+function latAnchor(h){
+  const tab = h <= 27 ? LAT_UP : LAT_LOW;
+  for (let i = 1; i < tab.length; i++) if (h <= tab[i][0]){
+    const [h0,a0,z0] = tab[i-1], [h1,a1,z1] = tab[i], f = (h - h0)/(h1 - h0);
+    return [a0 + (a1 - a0)*f, z0 + (z1 - z0)*f];
+  }
+  return tab[tab.length-1].slice(1);
+}
+/* circumhorizontal arc: in at the side face, out at the bottom one — sin²(alt) = 1 − (n² − sin²h) */
+function chaAlt(h){
+  const c = N_MID*N_MID - Math.sin(h*D2R)**2;     // cos²(altitude of the arc)
+  return c >= 1 ? null : Math.acos(Math.sqrt(c))*R2D;
+}
 function czaAlt(h){
   const sr1 = Math.cos(h*D2R)/N_MID;               // sin r1
   const cr1 = Math.sqrt(1 - sr1*sr1);
@@ -804,12 +824,13 @@ function drawSkyFrame(){
     req('pc', sunAlt, 180, 'in');
     const cza = czaAlt(sunAlt);
     if (cza !== null) req('cza', cza, 0, cza > 80 ? 'side' : 'in');
-    if (sunAlt > 57.8) req('cha', Math.max(2, sunAlt - 46.5), 0, 'out');
+    const cha = chaAlt(sunAlt);
+    if (cha !== null) req('cha', Math.max(2, cha), 0, 'out');
     if (tiltSig > 3.5 && sunAlt < 20) req('pil', sunAlt + 11, 0, 'side');
   }
   if (pops.column){
     req('ta', Math.min(87, sunAlt + 22), 0, 'in');
-    const gl = ringAnchor(sunAlt, 47, 55); req('lat', gl[0], gl[1], 'out');
+    const gl = latAnchor(sunAlt); req('lat', gl[0], gl[1], 'out');
   }
   // zenith / horizon words — drawn BEFORE the labels so a label plate covers them cleanly
   // instead of showing through. The dome stays dark in BOTH themes, so these cannot use
@@ -1299,7 +1320,7 @@ function updateInc(){
 
 function setAlt(v){
   sunAlt = +v; byId('altSl').value = sunAlt;
-  byId('altVal').textContent = '‎' + sunAlt.toFixed(0) + '°';
+  byId('altVal').textContent = '‎' + sunAlt.toFixed(sunAlt % 1 ? 1 : 0) + '°';   // the slider moves by half degrees
   clearAcc();
 }
 function setSig(v){
@@ -1362,7 +1383,7 @@ function applyLang(lang){
   byId('s1intro').textContent = tt.s1intro;
   byId('lblAlt').textContent = tt.lblAlt;
   byId('lblSig').textContent = tt.lblSig;
-  byId('altVal').textContent = '‎' + sunAlt.toFixed(0) + '°';
+  byId('altVal').textContent = '‎' + sunAlt.toFixed(sunAlt % 1 ? 1 : 0) + '°';
   byId('sigVal').textContent = '‎' + tiltSig.toFixed(1) + '°';
   byId('sigHint').textContent = tiltSig < 3 ? tt.sigHint[0] : tt.sigHint[1];
   byId('pauseBtn').textContent = tt.pause[paused ? 1 : 0];
