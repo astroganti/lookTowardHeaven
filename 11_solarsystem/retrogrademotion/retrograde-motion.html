@@ -366,7 +366,6 @@ const trail = [];   // {lon, isRetro, yNorm, gx, gy}
 let prevApparent  = null;
 let isRetro       = false;
 let wasRetro      = false;
-let dLon          = 0;
 let retroStartLon = null;
 let retroEndLon   = null;
 
@@ -421,7 +420,7 @@ const RING_STARS = (() => {
 const SKY_STARS = (() => {
     const a = [];
     for (let i = 0; i < 110; i++)
-        a.push({ lon:(Math.random()-0.5)*Math.PI*8, yFrac:0.08+Math.random()*0.84, r:0.6+Math.random()*1.5 });
+        a.push({ lon:Math.random()*Math.PI*2, yFrac:0.08+Math.random()*0.84, r:0.6+Math.random()*1.5 });
     return a;
 })();
 
@@ -449,9 +448,8 @@ function step(dt) {
         while (diff >  Math.PI) diff -= 2*Math.PI;
         while (diff < -Math.PI) diff += 2*Math.PI;
         lon = trail[trail.length-1].lon + diff;
-        dLon = dLon*0.88 + diff*0.12;
         wasRetro = isRetro;
-        isRetro  = dLon < -1e-6;
+        isRetro  = diff < 0;   // the exact sign: a smoothed one coloured the loop up to 20 days late at high speed
         if ( isRetro && !wasRetro) retroStartLon = lon;
         if (!isRetro &&  wasRetro) retroEndLon   = lon;
         prevApparent = raw;
@@ -747,7 +745,9 @@ function drawSky() {
     const lonToY = yn => H/2 - yn*Y_AMP;
 
     SKY_STARS.forEach(s => {
-        const sx = lonToX(s.lon);
+        // the same stars every time Mars comes round: they were spread over four turns only,
+        // and the strip was left empty after about four years
+        const sx = lonToX(s.lon + 2*Math.PI*Math.round((skyCenter - s.lon)/(2*Math.PI)));
         if (sx<-5||sx>W+5) return;
         sctx.beginPath(); sctx.arc(sx, s.yFrac*H, s.r, 0, Math.PI*2);
         sctx.fillStyle=starC; sctx.fill();
@@ -773,7 +773,10 @@ function drawSky() {
     sctx.beginPath(); sctx.arc(marsX,marsY,Math.max(5,8*k),0,Math.PI*2); sctx.fillStyle=marsC; sctx.fill();
 
     if (trail.length>40) {
-        const prev=trail[Math.max(0,trail.length-40)];
+        // only points moving the present way, or the arrow contradicts the banner after a turn
+        let j=trail.length-1;
+        while (j>trail.length-40 && trail[j].isRetro===isRetro) j--;
+        const prev=trail[j];
         const dx=marsX-lonToX(prev.lon), dy=marsY-lonToY(prev.yNorm??0);
         const dl=Math.hypot(dx,dy);
         if (dl>0.5) {
@@ -906,7 +909,7 @@ function resetSim() {
 }
 function rebuildTo(target) {
     trail.length=0; prevApparent=null; isRetro=false; wasRetro=false;
-    dLon=0; retroStartLon=null; retroEndLon=null; skyView=1.65; skyCenter=null;
+    retroStartLon=null; retroEndLon=null; skyView=1.65; skyCenter=null;
     t=0; eAngle=Math.PI; mAngle=0;
     const chunk=DT_BASE*10;
     while (t < target-1e-9) step(Math.min(chunk, target-t));
