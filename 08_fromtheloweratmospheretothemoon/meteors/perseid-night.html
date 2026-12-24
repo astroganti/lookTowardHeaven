@@ -1079,11 +1079,11 @@ function togglePlay(){ paused=!paused; if(!paused&&tSec>=TOTAL) restart(); updat
 function updatePlay(){ const s=paused?T_[lang].play:T_[lang].pause;
   byId('playBtn').textContent=s; byId('playBtn2').textContent=s; }
 function restart(){ tSec=0; count=0; meteors=[]; lastSpawnT=-1; paused=false; updatePlay(); }
-function onScrub(v){ tSec=v/1000*TOTAL; meteors=[]; lastSpawnT=-1; }
+function onScrub(v){ tSec=v/1000*TOTAL; meteors=[]; lastSpawnT=-1; count=0; }   // the count is for the part watched
 function stepStage(d){
   let i=STAGES.findIndex((s,j)=>tSec>=s && (j===STAGES.length-1||tSec<STAGES[j+1]));
   i=Math.max(0,Math.min(STAGES.length-1,i+d));
-  tSec=STAGES[i]+0.01; meteors=[]; lastSpawnT=-1;
+  tSec=STAGES[i]+0.01; meteors=[]; lastSpawnT=-1; count=0;
   byId('scrub').value=tSec/TOTAL*1000;
 }
 function goFullscreen(){ (cv.requestFullscreen||cv.webkitRequestFullscreen).call(cv); }
