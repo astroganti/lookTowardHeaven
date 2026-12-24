@@ -323,6 +323,7 @@ he: {
   obsA:'צופה א', obsB:'צופה ב', lat:'קו רוחב',
   halZoom:'שני המסלולים בהגדלה',
   chordSep:'היסט בין המסלולים', durDiff:'הפרש משך המעבר', baseline:'מרחק צפון–דרום בין הצופים',
+  halSame:'שני הצופים באותו קו רוחב: שני המסלולים מתלכדים, ואין הפרש למדוד. הרחיקו אותם זה מזה צפונה ודרומה.',
   halResult:(dt)=>`מהפרש של ${LRM+dt} דקות, בשיטת האלי, חילצו האסטרונומים את פרלקסת השמש (8.79″) — ומכאן: <span class="bignum">מרחק השמש ≈ 149,600,000 ק״מ</span>`,
   earthBig:'כדור הארץ (מוגדל)', venusPt:'נוגה', minutes:'דקות',
   hist:[
@@ -403,6 +404,7 @@ en: {
   obsA:'Observer A', obsB:'Observer B', lat:'latitude',
   halZoom:'the two tracks, magnified',
   chordSep:'Track separation', durDiff:'Duration difference', baseline:'North–south observer baseline',
+  halSame:'Both observers are at the same latitude: the two tracks coincide and there is no difference to time. Move them apart, north and south.',
   halResult:(dt)=>`From a difference of ${dt} minutes, Halley’s method let astronomers extract the solar parallax (8.79″) — and so: <span class="bignum">Sun distance ≈ 149,600,000 km</span>`,
   earthBig:'Earth (enlarged)', venusPt:'Venus', minutes:'min',
   hist:[
@@ -581,7 +583,7 @@ function halPreset(a,b){ latA=a; latB=b; refreshHal(); mark('hal'); }
 // real 1769 chord geometry (row TRV[3]): y=+602.8″N, Re=sunSD+plSD, half-duration 3.167h
 const HAL={ y:602.8, Re:945.3+28.87, halfDur:3.167 };
 function halCalc(){
-  const s=22.6;                                           // arcsec chord shift per Earth-radius of baseline
+  const s=21.8;                                           // arcsec chord shift per Earth-radius of baseline (3 June 1769)
   const shA=-s*Math.sin(latA*D2R), shB=-s*Math.sin(latB*D2R);
   const dSep=Math.abs(shA-shB);
   const L=Math.sqrt(HAL.Re*HAL.Re-HAL.y*HAL.y);
@@ -1186,7 +1188,7 @@ function refreshHal(){
     `${t().baseline}: <b>${LRM}${Math.round(c.base).toLocaleString()}</b> ${currentLang==='he'?'ק״מ':'km'} · `+
     `${t().chordSep}: <b>${LRM}${c.dSep.toFixed(1)}″</b> · `+
     `${t().durDiff}: <b>${LRM}${c.dT.toFixed(1)}</b> ${t().minutes}<br>`+
-    t().halResult(c.dT.toFixed(1));
+    (c.dT<0.05 ? t().halSame : t().halResult(c.dT.toFixed(1)));
 }
 /* ============================ LANGUAGE =================================== */
 function applyLang(lang){
