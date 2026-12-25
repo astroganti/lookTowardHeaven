@@ -302,7 +302,7 @@ let lang = 'he';
 let simT = 0;
 let playing = true;
 let speed = 3;
-const DAYS_PER_SEC = 6; // days per second at speed ×1 (was 0.1 day per 60 Hz frame)
+const DAYS_PER_SEC = 2; // days per second at speed ×1: a month in ~4.5 s at the default ×3 (at 6 it flew by in 1.5 s)
 
 function sunLon(t)  { return (t * SUN_RATE  % 360 + 360) % 360; }
 function moonLon(t) { return (t * MOON_RATE % 360 + 360) % 360; }
