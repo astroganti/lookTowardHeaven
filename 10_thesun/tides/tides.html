@@ -287,6 +287,7 @@ const RIVERS={
 const RIVER_ORDER=['thames','severn','qiantang','amazon','fundy','telaviv'];
 /* Thames profile: km from the open sea (Sheerness) -> spring range (m) */
 const THAMES_PTS=[[0,5.2],[30,6.0],[60,6.3],[70,6.6],[88,5.0],[100,0.6]];
+const LONDON_KM=70;                // rLevel(thames) is the level at London Bridge, as in the harbour scene
 const THAMES_SPEED=53;            // tide-wave speed up the river, km/h (→ ~1:20 lag to London)
 function thamesShape(x){
   for(let i=1;i<THAMES_PTS.length;i++){
@@ -341,7 +342,7 @@ he:{ dir:'rtl', lang:'he',
   exP1:'<span class="k">כוח הגאות הוא הפרש:</span> הירח מושך את הצד הקרוב של כדור הארץ חזק יותר מאשר את מרכזו, ואת הצד הרחוק — חלש יותר. התוצאה: המים נמתחים לשתי בליטות, אחת מול הירח ואחת בצד הנגדי. כדור הארץ מסתובב דרך שתי הבליטות — ולכן כמעט בכל חוף יש <span class="k">שתי גאויות ושני שפלים ביממה</span>, בהפרש של כ־12 שעות ו־25 דקות (הירח בינתיים התקדם, ולכן הגאות מאחרת כ־50 דקות מיום ליום — בדיוק כמו זריחת הירח).',
   exP2:'<span class="k">ומה עם השמש?</span> גם לשמש יש כוח גאות — כמחצית (46%) מזה של הירח. כשהירח והשמש באותו קו — בירח חדש <em>וגם</em> בירח מלא — הבליטות מצטרפות ונוצרת <span class="k">גאות שיא</span>; כשהם בזווית ישרה (רבעים) הן מתקזזות חלקית — <span class="k">גאות מתה</span>. בים האמיתי השיא מפגר יום־יומיים אחרי הירח המלא (למים לוקח זמן להגיב); הדגם כאן מיושר ומיידי.',
   exH2:'למה בישראל לא רואים את זה?',
-  exP3:'הים התיכון מחובר לאוקיינוס רק דרך מצר גיברלטר הצר, ולגל הגאות אין מקום ולא זמן להתפתח בו — ההפרש אצלנו סנטימטרים בודדים. <span class="k">באוקיינוסים הפתוחים</span> הגאות בלב ים היא כחצי מטר, אבל <span class="k">המדפים והשפכים מגבירים אותה</span>: כששפך נהר מתצר כמו משפך, אותה כמות מים נדחסת לרוחב הולך וקטן — והטווח מזנק למטרים רבים. במפרץ פאנדי מצטרפת גם תהודה, והתוצאה היא שיא עולמי של ~16 מ׳.',
+  exP3:'הים התיכון מחובר לאוקיינוס רק דרך מצר גיברלטר הצר, ולגל הגאות אין מקום ולא זמן להתפתח בו — ההפרש אצלנו מגיע לכל היותר לכ־40 ס״מ. <span class="k">באוקיינוסים הפתוחים</span> הגאות בלב ים היא כחצי מטר, אבל <span class="k">המדפים והשפכים מגבירים אותה</span>: כששפך נהר מתצר כמו משפך, אותה כמות מים נדחסת לרוחב הולך וקטן — והטווח מזנק למטרים רבים. במפרץ פאנדי מצטרפת גם תהודה, והתוצאה היא שיא עולמי של ~16 מ׳.',
   exP4:'<span class="k">נחשול גאות (bore):</span> כשהטווח גדול והנהר רדוד ומתצר, חזית הגאות מתחדדת לגל יחיד שמטפס במעלה הזרם נגד הכיוון — הסוורן, הצ׳יאנטאנג והפורורוקה של האמזונס הם המפורסמים שבהם.',
   exH3:'התמזה — נהר שנושם פעמיים ביום',
   exP5:'לונדון יושבת 70 ק״מ מהים הפתוח, ובכל זאת הנהר בלב העיר עולה ויורד כ־7 מטרים פעמיים ביממה. גל הגאות נכנס מהשפך ומטפס במעלה הנהר בכ־50 קמ״ש: שיא הגאות מגיע לגשר לונדון כשעה ועשרים דקות אחרי הים, ולריצ׳מונד עוד אחריו — עד <span class="k">סכר טדינגטון</span>, קו הקץ של הגאות, 99 ק״מ מהים.',
@@ -393,7 +394,7 @@ en:{ dir:'ltr', lang:'en',
   exP1:'<span class="k">The tidal force is a difference:</span> the Moon pulls Earth’s near side harder than Earth’s centre, and the far side more weakly. The water stretches into two bulges — one facing the Moon, one opposite it. Earth rotates through both, so nearly every coast gets <span class="k">two highs and two lows a day</span>, about 12 h 25 min apart (the Moon has meanwhile moved on, so each day’s tides — like moonrise — run ~50 minutes later).',
   exP2:'<span class="k">And the Sun?</span> The Sun raises tides too — about half (46%) the Moon’s. When Moon and Sun line up — at new moon <em>and</em> at full moon — the bulges add: <span class="k">spring tides</span>. At right angles (the quarters) they partly cancel: <span class="k">neap tides</span>. On real coasts the peak lags the full moon by a day or two (water takes time to respond); the model here is idealised and instant.',
   exH2:'Why do we never see it in Israel?',
-  exP3:'The Mediterranean connects to the ocean only through the narrow Strait of Gibraltar, and the tidal wave has neither room nor time to develop — our range is a few centimetres. <span class="k">In the open oceans</span> the mid-sea tide is about half a metre, but <span class="k">shelves and estuaries amplify it</span>: when a river mouth narrows like a funnel, the same water is squeezed into an ever-smaller width — and the range leaps to many metres. In the Bay of Fundy resonance joins in, producing the world record of ~16 m.',
+  exP3:'The Mediterranean connects to the ocean only through the narrow Strait of Gibraltar, and the tidal wave has neither room nor time to develop — our range is about 40 cm at most. <span class="k">In the open oceans</span> the mid-sea tide is about half a metre, but <span class="k">shelves and estuaries amplify it</span>: when a river mouth narrows like a funnel, the same water is squeezed into an ever-smaller width — and the range leaps to many metres. In the Bay of Fundy resonance joins in, producing the world record of ~16 m.',
   exP4:'<span class="k">A tidal bore:</span> when the range is large and the river shallow and narrowing, the front of the flood steepens into a single wave that runs upstream against the current — the Severn, the Qiantang and the Amazon’s pororoca are the famous ones.',
   exH3:'The Thames — a river that breathes twice a day',
   exP5:'London lies 70 km from the open sea, yet the river in the heart of the city rises and falls ~7 metres twice a day. The tidal wave enters the estuary and climbs the river at ~50 km/h: high water reaches London Bridge about 1 h 20 min after the sea, and Richmond later still — up to <span class="k">Teddington Lock</span>, the tidal limit, 99 km from the sea.',
@@ -819,7 +820,7 @@ function drawThames(){
   const surf=[];
   for(let i=0;i<=220;i++){
     const km=i/220*105;
-    surf.push([xf(km), yf(thamesShape(km)*rLevel(rv,t-km/THAMES_SPEED))]);
+    surf.push([xf(km), yf(thamesShape(km)*rLevel(rv,t-(km-LONDON_KM)/THAMES_SPEED))]);
   }
   // river bed
   const yBed=y1;
