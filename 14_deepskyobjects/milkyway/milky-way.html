@@ -489,7 +489,7 @@ function refresh(){
   const cpt=document.documentElement.classList.contains('compact');
   document.getElementById('roGC').innerHTML=(gh.alt>0?(cpt&&t.roGCUpS||t.roGCUp):(cpt&&t.roGCDownS||t.roGCDown))
     .replace('{a}°','\u2066'+(gh.alt<0?'\u2212':'')+Math.abs(gh.alt).toFixed(0)+'°\u2069');
-  const mw=(cpt&&t.roMWS||t.roMW)[ bortle<=2?3 : bortle<=4?2 : bortle<=6?1 : 0 ];
+  const mw=(cpt&&t.roMWS||t.roMW)[ bortle<=2?3 : bortle<=4?2 : bortle<=6 && gh.alt>0?1 : 0 ];   // 5-6: only the core survives, so nothing is left once it has set
   document.getElementById('roMW').textContent='🌌 '+mw;
 }
 

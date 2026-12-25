@@ -1090,7 +1090,7 @@ function drawSkyChart() {
   /* Grid */
   ctx.strokeStyle = pal('grid');
   ctx.lineWidth = 1;
-  for (let alt = -20; alt <= 90; alt += 30) {
+  for (let alt = 0; alt <= 90; alt += 30) {
     const y = altToY(alt);
     ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + cW, y); ctx.stroke();
   }
@@ -1136,7 +1136,7 @@ function drawSkyChart() {
   ctx.save();
   ctx.beginPath(); ctx.rect(mL, mT - 2, cW, cH + 4); ctx.clip();
   for (const key of SUN_KEYS) {
-    ctx.strokeStyle = SUN_COLORS[key];
+    ctx.strokeStyle = sunTextColor(key);   // the white suns' own colour vanishes on the light theme
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let i = 0; i <= STEPS; i++) {
@@ -1192,7 +1192,7 @@ function drawSkyChart() {
       if (alts[key] < 0) continue;
       const sx = pos[key].x - lag.x, sy = pos[key].y - lag.y;
       const sunDir = Math.atan2(sy, sx);
-      let diff = Math.abs(((sunDir - moonDir + Math.PI) % (2 * Math.PI)) - Math.PI);
+      let diff = Math.abs(Math.atan2(Math.sin(sunDir - moonDir), Math.cos(sunDir - moonDir)));
       diff = diff * 180 / Math.PI;
       if (diff < bestDiff) { bestDiff = diff; moonTransitKey = key; }
     }
@@ -1267,7 +1267,7 @@ function drawSkyChart() {
   }
   ctx.textAlign = 'end';
   ctx.textBaseline = 'middle';
-  for (let alt = -20; alt <= 90; alt += 30) {
+  for (let alt = 0; alt <= 90; alt += 30) {
     ctx.fillText(alt + '°', mL - 5, altToY(alt));
   }
 

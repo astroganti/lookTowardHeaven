@@ -468,12 +468,12 @@ function drawSolar(ctx,cx,cy,scale,t){
   ctx.save();
   // orbits
   ctx.strokeStyle='rgba(150,170,210,0.28)'; ctx.lineWidth=1;
-  for(const p of PLANETS){ ctx.beginPath(); ctx.arc(cx,cy,p.r*scale,0,6.2832); ctx.stroke(); }
+  for(const p of PLANETS){ ctx.beginPath(); ctx.ellipse(cx,cy,p.r*scale,p.r*scale*0.62,0,0,6.2832); ctx.stroke(); }   // same tilt as the planets below
   // sun (glow + real photo if available)
   const g=ctx.createRadialGradient(cx,cy,1,cx,cy,scale*0.09);
   g.addColorStop(0,'#fff4d6'); g.addColorStop(0.5,'#ffcb47'); g.addColorStop(1,'rgba(255,150,40,0)');
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,scale*0.09,0,6.2832); ctx.fill();
-  if(imgReady('sun')) drawCircleImg(ctx,'sun',cx,cy,scale*0.035,t*0.02);
+  if(imgReady('sun')) drawCircleImg(ctx,'sun',cx,cy,scale*0.035,0);
   else { ctx.fillStyle='#ffdd66'; ctx.beginPath(); ctx.arc(cx,cy,scale*0.03,0,6.2832); ctx.fill(); }
   // planets
   // −sin: the planets circle counterclockwise, the way the solar system runs when
@@ -541,7 +541,7 @@ function scene_earth(ctx,W,H,lp,t,k){
   // ground hills
   const gy=H*(0.86 - lp*0.02);
   ctx.fillStyle='#04060b'; ctx.beginPath(); ctx.moveTo(0,gy);
-  for(let x=0;x<=W;x+=W/40){ ctx.lineTo(x, gy - Math.sin(x/W*3.1+1)*H*0.02 - H*0.01); }
+  for(let x=0;x<W+1;x+=W/40){ ctx.lineTo(x, gy - Math.sin(x/W*3.1+1)*H*0.02 - H*0.01); }
   ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
   // person on the hill, slowly receding
   const ph=H*(0.14 - lp*0.05);
@@ -553,13 +553,9 @@ function scene_lowatm(ctx,W,H,lp,t,k){
   vgrad(ctx,W,H, lp>0.6?'#0a1f4d':top, '#bcdcff', 0, H*0.9);
   // faint stars appearing at top as we rise
   if(lp>0.35) drawStars(ctx,W,H,STARS,t,k,0.4, (lp-0.35)/0.65*0.8);
-  // sun glow
-  const sg=ctx.createRadialGradient(W*0.82,H*0.2,4,W*0.82,H*0.2,W*0.4);
-  sg.addColorStop(0,'rgba(255,250,220,0.9)'); sg.addColorStop(1,'rgba(255,250,220,0)');
-  ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
-  // rainbow arc
+  // rainbow arc: red on the OUTSIDE. No Sun in this view — a rainbow stands opposite it
   ctx.save(); ctx.lineWidth=Math.max(3,W*0.006); ctx.globalAlpha=0.55;
-  const rc=['#e0554b','#e0994b','#e0d24b','#5bb45b','#4b7fe0','#7a4be0'];
+  const rc=['#7a4be0','#4b7fe0','#5bb45b','#e0d24b','#e0994b','#e0554b'];
   rc.forEach((c,i)=>{ ctx.strokeStyle=c; ctx.beginPath();
     ctx.arc(W*0.22,H*1.0, W*0.30 + i*W*0.012, Math.PI*1.12, Math.PI*1.88); ctx.stroke(); });
   ctx.restore();
@@ -575,7 +571,7 @@ function scene_lowatm(ctx,W,H,lp,t,k){
   // ground receding
   const gy=H*(0.9 + lp*0.12);
   ctx.fillStyle='#3a6b3a'; ctx.beginPath(); ctx.moveTo(0,gy);
-  for(let x=0;x<=W;x+=W/30){ ctx.lineTo(x, gy - Math.sin(x/W*4)*H*0.015); }
+  for(let x=0;x<W+1;x+=W/30){ ctx.lineTo(x, gy - Math.sin(x/W*4)*H*0.015); }
   ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
 }
 function puff(ctx,x,y,r,k){
@@ -621,7 +617,7 @@ function scene_moon(ctx,W,H,lp,t,k){
   const mn=Math.min(W,H);
   // Earth shrinking on one side
   const ex=W*0.26, ey=H*0.34, er=mn*(0.20-lp*0.05);
-  if(imgReady('earth')){ drawCircleImg(ctx,'earth',ex,ey,er,t*0.03); rimGlow(ctx,ex,ey,er); }
+  if(imgReady('earth')){ drawCircleImg(ctx,'earth',ex,ey,er,0); rimGlow(ctx,ex,ey,er); }
   else drawEarth(ctx,ex,ey,er,t*0.05);
   // Moon prominent, drifting closer
   const mx=W*0.66, my=H*0.62, mr=mn*(0.16+lp*0.05);
@@ -632,11 +628,11 @@ function scene_sun(ctx,W,H,lp,t,k){
   vgrad(ctx,W,H,'#050208','#0a0512');
   drawStars(ctx,W,H,STARS2,t,k,1,0.7);
   const mn=Math.min(W,H), sx=W*0.42, sy=H*0.5, sr=mn*0.24;
-  if(imgReady('sun')){ sunGlow(ctx,sx,sy,sr,t); drawCircleImg(ctx,'sun',sx,sy,sr,t*0.02); }
+  if(imgReady('sun')){ sunGlow(ctx,sx,sy,sr,t); drawCircleImg(ctx,'sun',sx,sy,sr,0); }
   else drawSun(ctx,sx,sy,sr,t);
   // tiny distant Earth
   const ex=W*0.82, ey=H*0.72, er=mn*0.03;
-  if(imgReady('earth')) drawCircleImg(ctx,'earth',ex,ey,er,t*0.1);
+  if(imgReady('earth')) drawCircleImg(ctx,'earth',ex,ey,er,0);
   else drawEarth(ctx,ex,ey,er,t*0.1);
 }
 // warm corona/glow + rays behind the Sun photo
@@ -670,9 +666,9 @@ const BIG_DIPPER = { he:'העגלה הגדולה', en:'Big Dipper', aspect:1.86,
           {x:0.000,y:1.000,mag:1.9}, {x:0.160,y:0.500,mag:3.9,tiny:true} ],
   links:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] };   // Dubhe(0)+Merak(1) = the pointers
 const CASSIOPEIA = { he:'קסיופיאה', en:'Cassiopeia', aspect:1.85,
-  // Caph β · Schedar α · Gamma γ · Ruchbah δ · Segin ε  — the classic "W"
-  stars:[ {x:0.000,y:0.634,mag:2.3,col:'#fff0dc'}, {x:0.298,y:1.000,mag:2.2,col:'#ffe2c0'},
-          {x:0.452,y:0.414,mag:2.2}, {x:0.728,y:0.481,mag:2.7}, {x:1.000,y:0.000,mag:3.4} ],
+  // Caph β · Schedar α · Gamma γ · Ruchbah δ · Segin ε  — the classic "W", north up, east LEFT
+  stars:[ {x:1.000,y:0.634,mag:2.3,col:'#fff0dc'}, {x:0.702,y:1.000,mag:2.2,col:'#ffe2c0'},
+          {x:0.548,y:0.414,mag:2.2}, {x:0.272,y:0.481,mag:2.7}, {x:0.000,y:0.000,mag:3.4} ],
   links:[[0,1],[1,2],[2,3],[3,4]] };
 function mapPt(box,s){ return [box.x+s.x*box.w, box.y+s.y*box.h]; }
 function starR(mag,k){ return Math.max(1.6*k, k*(1.9 + (3.4-mag)*0.95)); }
@@ -1065,6 +1061,9 @@ function initEvents(){
   sc.addEventListener('click', ()=>togglePlay());
   window.addEventListener('resize', fitStage);
   window.addEventListener('keydown', e=>{
+    // a focused control keeps its own keys
+    const tag=e.target.tagName;
+    if(((tag==='INPUT'||tag==='SELECT') && e.key!=='Escape') || (tag==='BUTTON' && e.code==='Space')) return;
     if(e.code==='Space'){ e.preventDefault(); togglePlay(); }
     else if(e.key==='r'||e.key==='R'){ restart(); }
     else if(e.key==='Escape' && mode==='reel'){ exitReel(); }

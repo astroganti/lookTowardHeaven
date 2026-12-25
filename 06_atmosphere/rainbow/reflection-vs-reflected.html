@@ -326,7 +326,8 @@ const T = {
         lblSunAlt: 'גובה השמש מעל האופק:',
         lblWindChop: 'אדוות וגלים על פני המים:',
         lblShowReflection: 'הציגו קשת משתקפת (בתוך המים)',
-        lblShowRays: 'הציגו קרני אור',
+        lblShowRays: 'הציגו את מסלולי האור (מבט מהצד)',
+    observer: 'הצופה', water: 'מים', sunlight: 'אור השמש',
         legend1: 'קשת ראשית (קשת גשם רגילה)',
         legend2: 'קשת משתקפת (השתקפות במים)',
         legend3: 'קשת השתקפות (מהשמש למים לטיפות)',
@@ -335,7 +336,7 @@ const T = {
         reflectedTitle: 'קשת משתקפת (Reflected Rainbow)',
         reflectedDesc: 'האור של הקשת הראשית משתקף מפני המים (אגם או נהר שקט), ונוצרת תמונת מראה של הקשת הראשית, המופיעה מתחת לקו האופק "בתוך" המים. תמונת המראה היא בדיוק החלק התחתון של אותו מעגל שעליו יושבת קשת ההשתקפות — שתיהן נסובות סביב אותה נקודה, בגובה השמש מעל האופק.',
         reflectionTitle: 'קשת השתקפות (Reflection Rainbow)',
-        reflectionDesc: 'קרני אור מהשמש משתקפות תחילה מפני המים השקטים, ורק אחר כך נכנסות לטיפות הגשם. מרכז הקשת הזו נמצא <strong>מעל</strong> האופק, בגובה השמש — ולכן היא נפגשת עם הקשת הראשית בדיוק על קו המים, ומטפסת גבוה יותר בשמיים. כשהשמש גבוהה מ־42° הקשת הראשית נעלמת לגמרי, וקשת ההשתקפות היא היחידה שנשארת.',
+        reflectionDesc: 'קרני אור מהשמש משתקפות תחילה מפני המים השקטים, ורק אחר כך נכנסות לטיפות הגשם. מרכז הקשת הזו נמצא <strong>מעל</strong> האופק, בגובה השמש — ולכן היא נפגשת עם הקשת הראשית בדיוק על קו המים, ומטפסת גבוה יותר בשמיים. כשהשמש גבוהה מ־42° הקשת הראשית נעלמת לגמרי, וקשת ההשתקפות היא היחידה שנשארת. אבל בטבע המים הם מראה טובה רק כשהשמש נמוכה: הם מחזירים כשליש מהאור כשהשמש בגובה 10°, ורק כ־3% בגובה 42°. לכן קשתות השתקפות נראות בעיקר סמוך לזריחה ולשקיעה.',
         sunBehind: 'השמש מאחורי הצופה, בגובה',
         noPrimary: 'השמש גבוהה מ־42° — אין קשת ראשית',
         waterLine: 'קו המים / האופק',
@@ -352,7 +353,8 @@ const T = {
         lblSunAlt: 'Sun altitude above horizon:',
         lblWindChop: 'Water ripples / choppiness:',
         lblShowReflection: 'Show reflected rainbow (in water)',
-        lblShowRays: 'Show light rays',
+        lblShowRays: 'Show the light paths (side view)',
+    observer: 'observer', water: 'water', sunlight: 'sunlight',
         legend1: 'Primary rainbow (normal)',
         legend2: 'Reflected rainbow (mirrored)',
         legend3: 'Reflection rainbow (sun→water→drops)',
@@ -361,7 +363,7 @@ const T = {
         reflectedTitle: 'Reflected Rainbow',
         reflectedDesc: 'Light from the primary rainbow reflects off calm water (lake or river), giving a mirror image of the primary below the water line. That mirror image is exactly the lower part of the same circle the reflection bow sits on — both are centred on the same point, one Sun-altitude above the horizon.',
         reflectionTitle: 'Reflection Rainbow',
-        reflectionDesc: 'Sunlight reflects off smooth water first, then enters the raindrops. This bow is centred <strong>above</strong> the horizon, at the Sun\'s altitude — so it meets the primary exactly on the water line and climbs higher into the sky. Above a Sun altitude of 42° the primary is gone altogether and the reflection bow is the only one left.',
+        reflectionDesc: 'Sunlight reflects off smooth water first, then enters the raindrops. This bow is centred <strong>above</strong> the horizon, at the Sun\'s altitude — so it meets the primary exactly on the water line and climbs higher into the sky. Above a Sun altitude of 42° the primary is gone altogether and the reflection bow is the only one left. In nature, though, water is a good mirror only when the Sun is low: it reflects about a third of the light when the Sun is 10° up, but only about 3% at 42°. So real reflection bows are seen mostly near sunrise and sunset.',
         sunBehind: 'Sun behind you, altitude',
         noPrimary: 'Sun above 42° — no primary bow',
         waterLine: 'water line / horizon',
@@ -551,6 +553,7 @@ function drawScene() {
     const h = state.sunAlt;
 
     ctx.clearRect(0, 0, W, H);
+  if (state.showRays) { drawSideView(ctx, W, H, h, colors, k); return; }
 
     // degrees -> pixels. The window is sized to hold whatever the geometry
     // needs: the reflection bow reaches h + 42 deg up, the mirrored bow
@@ -640,8 +643,7 @@ function drawScene() {
     dot(ctx, cx, yPrim, 4 * k, colors.primary);
     dot(ctx, cx, yRefl, 4 * k, colors.reflection);
 
-    if (state.showRays) drawRays(ctx, cx, horizon, yPrim, yRefl, rPix, colors, k);
-
+  
     // Ripples: they blur the water mirror, which is what kills the two
     // water-borne bows at high choppiness.
     ctx.strokeStyle = isDark() ? 'rgba(160,210,255,0.35)' : 'rgba(255,255,255,0.45)';
@@ -724,24 +726,95 @@ function drawSceneLabels(ctx, W, H, horizon, h, primaryVisible, colors, k) {
     ctx.textBaseline = 'alphabetic';
 }
 
-/* Schematic light paths: straight to the drops for the primary, off the water
-   first for the reflection bow. */
-function drawRays(ctx, cx, horizon, yPrim, yRefl, rPix, colors, k) {
-    ctx.save();
-    ctx.strokeStyle = colors.ray;
-    ctx.lineWidth = 2 * k;
-    ctx.setLineDash([7 * k, 5 * k]);
+/* The light paths, seen from the side: the Sun is far off to the left, the rain to the
+   right, and every angle is the real one. At each drop the light turns back at 42° to its
+   incoming direction:
+     primary          sun → drop → eye              the drop is 42 − h above eye level
+     reflection bow   sun → water → drop → eye      the drop is 42 + h above eye level (the top
+                                                    of the bow); h − 42, its lowest point, once h ≥ 42
+     reflected bow    sun → drop → water → eye      seen 42 − h below eye level */
+function drawSideView(ctx, W, H, h, colors, k) {
+  const t = T[currentLang], D = Math.PI / 180, dark = isDark();
+  const f = Math.max(15, Math.round(16 * k));
+  const hz = H * 0.80, ex = W * 0.45, d = (BOW_R - h) * D, hr = h * D;
+  let g = ctx.createLinearGradient(0, 0, 0, hz);
+  g.addColorStop(0, dark ? '#0a1520' : '#cfe8f7'); g.addColorStop(1, dark ? '#1a3a4a' : '#eaf5fb');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+  ctx.fillStyle = dark ? '#0d2540' : '#4da6c7'; ctx.fillRect(0, hz, W, H - hz);
 
-    // observer at the centre of the horizon line
-    const ox = cx, oy = horizon;
-    [[yPrim, -1], [yRefl, 1]].forEach(([yc, side]) => {
-        for (const a of [Math.PI * 0.85, Math.PI * 1.15]) {
-            const px = cx + Math.cos(a) * rPix, py = yc + Math.sin(a) * rPix;
-            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, py); ctx.stroke();
-        }
-    });
-    ctx.restore();
-    dot(ctx, cx, horizon, 5 * k, colors.text);
+  // the eye is low enough that the point where the reflected bow bounces stays in the frame
+  const eh = d > 0 ? Math.min(0.10 * H, 0.42 * W * Math.tan(d)) : 0.10 * H;
+  const ey = hz - eh, top = 0.10 * H;
+  // a point at distance L from (x, y), at angle a above the horizontal, to the right
+  const go = (x, y, a, L) => [x + L * Math.cos(a), y - L * Math.sin(a)];
+  // where the sunlight that reaches (x, y) came from: up and to the left, at the Sun's altitude
+  const fromSun = (x, y) => go(x, y, Math.PI - hr, 2 * W);
+  const paths = [];
+  if (d > 0) {
+    const L = Math.min(0.40 * W / Math.cos(d), (ey - top) / Math.sin(d));
+    const P = go(ex, ey, d, L);
+    paths.push({ col: colors.primary, pts: [fromSun(...P), P, [ex, ey]], drop: P });
+    if (state.showReflection && state.chopiness < 50) {
+      const wx = ex + eh / Math.tan(d);
+      const Q = go(wx, hz, d, Math.min(0.55 * (W * 0.95 - wx) / Math.cos(d), (hz - top) / Math.sin(d)));
+      paths.push({ col: colors.reflected, pts: [fromSun(...Q), Q, [wx, hz], [ex, ey]], drop: Q });
+    }
+  }
+  if (state.chopiness < 30) {
+    let Q;
+    if (d > 0) {
+      const a = (BOW_R + h) * D;
+      // as high as fits, with the bounce off the water still inside the frame when possible
+      const fit = (0.41 * W - eh / Math.tan(hr)) / (Math.sin(a) / Math.tan(hr) - Math.cos(a));
+      Q = go(ex, ey, a, Math.min((ey - top) / Math.sin(a), Math.max(fit, 0.10 * W)));
+    } else {
+      Q = go(ex, ey, -d, 0.38 * W / Math.cos(d));
+    }
+    const wx = Q[0] - (hz - Q[1]) / Math.tan(hr);
+    paths.push({ col: colors.reflection, pts: [fromSun(wx, hz), [wx, hz], Q, [ex, ey]], drop: Q });
+  }
+
+  ctx.lineJoin = 'round';
+  for (const { col, pts, drop } of paths) {
+    ctx.strokeStyle = ctx.fillStyle = col;
+    ctx.lineWidth = Math.max(2, 3 * k);
+    ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+    // an arrowhead in the middle of the visible part of every leg
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], a = Math.atan2(y1 - y0, x1 - x0);
+      let u = 0;
+      if (x0 < 0) u = Math.max(u, -x0 / (x1 - x0));
+      if (y0 < 0) u = Math.max(u, -y0 / (y1 - y0));
+      if (u >= 1) continue;
+      const m = (1 + u) / 2, s = Math.max(6, 9 * k);
+      const mx = x0 + (x1 - x0) * m + s * 0.5 * Math.cos(a), my = y0 + (y1 - y0) * m + s * 0.5 * Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(mx, my);
+      ctx.lineTo(mx - s * Math.cos(a - 0.45), my - s * Math.sin(a - 0.45));
+      ctx.lineTo(mx - s * Math.cos(a + 0.45), my - s * Math.sin(a + 0.45));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(drop[0], drop[1], Math.max(4, 7 * k), 0, Math.PI * 2);
+    ctx.fillStyle = dark ? '#9fd8ff' : '#dff3ff'; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // the observer's eye
+  dot(ctx, ex, ey, Math.max(4, 6 * k), colors.text);
+  ctx.strokeStyle = colors.text; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex, hz); ctx.stroke();
+
+  ctx.font = f + 'px Segoe UI'; ctx.fillStyle = dark ? colors.text : '#0b1a24';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(t.observer, ex, hz + 5);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText(t.water, W - 10, H - 6);
+  ctx.fillStyle = colors.text;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  ctx.fillText(t.sunlight + ' · ' + h + '°', W - 10, 8);
+  if (d <= 0) {
+    ctx.fillStyle = colors.primary;
+    ctx.fillText(t.noPrimary, W - 10, 8 + f + 6);
+  }
 }
 
 applyLang('he');

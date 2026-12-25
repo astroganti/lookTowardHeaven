@@ -72,6 +72,9 @@ Open in browser: `crater_size_sim.html`
   the switch (the complex branch lands ~1.7 km *below* the simple one at the
   Moon's transition) and a readout that jumps downwards as the impactor grows
   reads as a bug. All four presets sit far from that band.
+- **Final depth** comes from measured craters: Moon (Pike 1977)
+  `min(0.196·D^1.01, 1.044·D^0.301)`, Earth `min(0.2·D, 0.4·D^0.3)`, D in km. The old
+  rule made large craters about twice too deep.
 - The central-peak test in the cross-section view uses the same `Dc`, so the
   drawing and the arithmetic cannot disagree about what "complex" means.
 - **Presets carry the measured crater diameter** (`real`), shown as its own row.

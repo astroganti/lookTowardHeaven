@@ -83,7 +83,7 @@ Interactive visualization teaching the concept of a **radiant point** in meteor 
 
 **Features:**
 - Eastern sky view with Gemini constellation at ~30° elevation
-- Animated meteors radiating from the Geminids radiant near Castor
+- Animated meteors radiating from the Geminids radiant near Castor: short, slow-looking streaks near it, longer and faster ones farther out
 - Manual and automatic meteor spawning
 - Speed control, dark/light theme, bilingual (he/en)
 

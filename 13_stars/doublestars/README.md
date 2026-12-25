@@ -11,22 +11,22 @@ Interactive simulation for observing binary and multiple star systems through a 
 ### Mizar & Alcor
 - Three-level multiple system in Ursa Major
 - Naked-eye pair: Mizar + Alcor (708″ separation)
-- Telescope pair: Mizar A + Mizar B (14.4″ separation)
+- Telescope pair: Mizar A + Mizar B (14.4″ separation); Alcor is drawn at its real position angle, 71°
 - Different zoom levels reveal each pair
 
 ### Albireo (β Cygni)
 - Showpiece color-contrast double at the foot of Cygnus
-- Gold (K3 giant) + blue-green (B9 dwarf) pair, 34.3″ separation
+- Gold (K3 giant) + blue (B8 dwarf) pair, 34.4″ separation
 - No orbital solution — chance alignment or very wide orbit
 
 ### Castor (α Geminorum)
-- Visual binary with full orbital solution, period ≈ 446 years
+- Visual binary with full orbital solution, period ≈ 445 years
 - Kepler equation solver + Thiele-Innes sky-projection
 - Year slider 1800–2200 with animation; orbit diagram with arcsec rings
 
 ### 61 Cygni
 - First star with measured parallax (Bessel, 1838)
-- Visual binary, period ≈ 659 years
+- Visual binary, period ≈ 678 years
 - Year slider + animated orbit diagram
 
 ## Features

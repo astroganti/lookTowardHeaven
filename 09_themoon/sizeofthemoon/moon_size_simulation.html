@@ -425,7 +425,7 @@
                 speedLabel: "2× Speed",
                 infoTitle: "About This Simulation",
                 infoP1: "<strong>The Elliptical Orbit:</strong> The Moon orbits Earth in a true elliptical path with an eccentricity of about 0.0549. The orbit panel shows it with colored axes: the <span style='color: #d32f2f;'>red horizontal line</span> shows the semi-major axis (384,400 km), and the <span style='color: #00897b;'>teal vertical line</span> shows the semi-minor axis (383,800 km). Although these values are different, the eccentricity is so small that the real orbit appears nearly circular to the eye—the semi-minor axis is 99.85% of the semi-major axis. <strong>For educational visibility, the orbit shape in this visualization is exaggerated, but all distance and size calculations use the real orbital parameters.</strong>",
-                infoP2: "<strong>Distance Variation:</strong> The Moon's distance from Earth varies between about 356,500 km at perigee (closest point) and 406,700 km at apogee (farthest point)—a difference of about 50,200 km or 14%.",
+                infoP2: "<strong>Distance Variation:</strong> The Moon's distance from Earth varies between about 356,500 km at perigee (closest point) and 406,700 km at apogee (farthest point)—a difference of about 50,200 km or 14%. These are the extremes: the shape of the orbit changes a little from month to month. The simulation moves the Moon along the average orbit, so its distance runs from about 363,300 to 405,500 km.",
                 infoP3: "<strong>Apparent Size Change:</strong> Because of this distance variation, the Moon's apparent size as seen from Earth changes noticeably. At perigee, the Moon appears about 14% larger than at apogee. The angular size ranges from about 29.4 arcminutes at apogee to 33.5 arcminutes at perigee, with an average of about 31.1 arcminutes. The Moon panel shows it using actual lunar imagery, scaled to show its apparent size at each orbital position.",
                 warningText: "<strong>⚠ Important Note:</strong> These size changes are extremely difficult to detect with the naked eye! The apparent size variation of 14% is subtle and easily masked by atmospheric conditions, psychological factors, and the Moon's brightness. This simulation exaggerates the size differences for educational purposes. In reality, careful measurements are needed to appreciate the full range of the Moon's apparent diameter.",
                 credit: "Moon image credit: NASA/GSFC/Arizona State University",
@@ -455,7 +455,7 @@
                 speedLabel: "2× מהירות",
                 infoTitle: "על סימולציה זו",
                 infoP1: "<strong>המסלול האליפטי:</strong> הירח נע סביב כדור הארץ במסלול אליפטי, באקסצנטריות של כ-0.0549. לוח המסלול מציג אותו עם צירים צבועים: הקו האדום האופקי מציג את חצי הציר הגדול (384,400 ק״מ), והקו התכול האנכי מציג את חצי הציר הקטן (383,800 ק״מ). אף שהערכים שונים, האקסצנטריות קטנה כל כך שהמסלול האמיתי נראה לעין כמעט מעגלי – חצי הציר הקטן הוא 99.85% מחצי הציר הגדול. <strong>לשם ההמחשה, צורת המסלול בסימולציה זו מוגזמת, אך כל חישובי המרחק והגודל נעשים לפי נתוני המסלול האמיתיים.</strong>",
-                infoP2: "<strong>שינוי המרחק:</strong> מרחק הירח מכדור הארץ משתנה בין כ-356,500 ק״מ בפריגיאה (הנקודה הקרובה) לכ-406,700 ק״מ באפוגיאה (הנקודה הרחוקה) – הפרש של כ-50,200 ק״מ או 14%.",
+                infoP2: "<strong>שינוי המרחק:</strong> מרחק הירח מכדור הארץ משתנה בין כ-356,500 ק״מ בפריגיאה (הנקודה הקרובה) לכ-406,700 ק״מ באפוגיאה (הנקודה הרחוקה) – הפרש של כ-50,200 ק״מ או 14%. אלה ערכי הקיצון: צורת המסלול משתנה מעט מחודש לחודש. בסימולציה הירח נע במסלול הממוצע, ולכן מרחקו נע בין כ-363,300 ל-405,500 ק״מ.",
                 infoP3: "<strong>שינוי הגודל הנראה:</strong> בגלל השינוי במרחק, גם גודלו של הירח כפי שהוא נראה מכדור הארץ משתנה באופן ניכר. בפריגיאה הירח נראה גדול בכ-14% מאשר באפוגיאה. הגודל הזוויתי נע בין כ-29.4 דקות קשת באפוגיאה לכ-33.5 דקות קשת בפריגיאה, ובממוצע כ-31.1 דקות קשת. לוח הירח מציג תמונה אמיתית של הירח, בקנה מידה שמשקף את גודלו הנראה בכל נקודה במסלול.",
                 warningText: "<strong>⚠ הערה חשובה:</strong> קשה מאוד להבחין בשינויים האלה בגודל הירח בעין בלתי מזוינת! השינוי של 14% בגודל עדין, ותנאי האטמוספרה, גורמים פסיכולוגיים ובהירות הירח מסתירים אותו בקלות. הסימולציה מגזימה בהפרשי הגודל לשם ההמחשה. במציאות, נדרשות מדידות קפדניות כדי לראות את הטווח המלא של הקוטר הנראה של הירח.",
                 credit: "קרדיט תמונת הירח: NASA/GSFC/Arizona State University",
@@ -521,7 +521,7 @@
         const PERIGEE = SEMI_MAJOR_AXIS * (1 - ECCENTRICITY);   // mean-ellipse; used for marker positions
         const APOGEE = SEMI_MAJOR_AXIS * (1 + ECCENTRICITY);
         // Real extreme perigee/apogee over the orbit's 18.6-yr cycle (e varies) — these
-        // are the well-known values the info text and the 14% / 29.4'–34.1' facts use.
+        // are the well-known values the info text and the 14% / 29.4'–33.5' facts use.
         // Shown on the perigee/apogee labels so the canvas agrees with the body text
         // (a·(1±e) with the mean e would read 363,296 / 405,504 and contradict it).
         const PERIGEE_LABEL_KM = 356500;
@@ -977,13 +977,13 @@
             draw();
         }
 
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark-mode');
+        if (localStorage.getItem('moonsize-theme') === 'light') {   // page-specific key; the page opens dark
+            document.body.classList.remove('dark-mode');
         }
 
         document.body.addEventListener('click', function(e) {
             if (e.target.classList.contains('theme-toggle')) {
-                localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+                localStorage.setItem('moonsize-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
             }
         });
     </script>

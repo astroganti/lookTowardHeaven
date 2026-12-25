@@ -409,7 +409,7 @@
             </div>
 
             <ul>
-                <li><code>D<sub>tc</sub></code> <strong>(Transient Crater):</strong> The initial crater diameter. Gravity then collapses the steep walls inward. For a <em>simple</em> bowl that widens the rim by about 25%; past the simple-to-complex transition (3.2 km on Earth, ~18.7 km on the Moon) the collapse runs away and the rim ends up far wider — Chicxulub's transient bowl of ~75 km became a ~180 km ring.</li>
+                <li><code>D<sub>tc</sub></code> <strong>(Transient Crater):</strong> The initial crater diameter. Gravity then collapses the steep walls inward. For a <em>simple</em> bowl that widens the rim by about 25%; past the simple-to-complex transition (3.2 km on Earth, ~18.7 km on the Moon) the collapse runs away and the rim ends up far wider — Chicxulub's transient bowl, estimated at about 100 km, became a crater ~180 km wide.</li>
                 <li><code>d</code> & <code>v</code> <strong>(Diameter & Velocity):</strong> The size (m) and speed (m/s) of the incoming asteroid.</li>
                 <li><code>g</code> <strong>(Surface Gravity):</strong> The gravitational pull of the target body. Earth's gravity (9.81 m/s&sup2;) is six times stronger than the Moon's (1.62 m/s&sup2;). Higher gravity actively fights the blast, resulting in smaller craters for the exact same impactor.</li>
                 <li><code>&rho;<sub>i</sub> / &rho;<sub>t</sub></code> <strong>(Density Ratio):</strong> The density of the impactor compared to the target crust. Iron asteroids (&sim;8000 kg/m&sup3;) punch much harder than icy comets (&sim;1000 kg/m&sup3;).</li>
@@ -439,7 +439,7 @@
             </div>
 
             <ul>
-                <li><code dir="ltr">D<sub>tc</sub></code> <strong>(מכתש זמני):</strong> קוטר המכתש הראשוני. כוח המשיכה מפיל את הקירות התלולים פנימה: במכתש <em>פשוט</em> זה מרחיב את השפה בכ-25%, אך מעל לקוטר שבו מכתש פשוט הופך למורכב (3.2 ק״מ בכדור הארץ, כ-18.7 ק״מ בירח) הקריסה גדולה בהרבה — הקערה הזמנית של צ'יקשולוב, כ-75 ק״מ, הפכה לטבעת של כ-180 ק״מ.</li>
+                <li><code dir="ltr">D<sub>tc</sub></code> <strong>(מכתש זמני):</strong> קוטר המכתש הראשוני. כוח המשיכה מפיל את הקירות התלולים פנימה: במכתש <em>פשוט</em> זה מרחיב את השפה בכ-25%, אך מעל לקוטר שבו מכתש פשוט הופך למורכב (3.2 ק״מ בכדור הארץ, כ-18.7 ק״מ בירח) הקריסה גדולה בהרבה — הקערה הזמנית של צ'יקשולוב, כ-100 ק״מ לפי ההערכות, הפכה למכתש ברוחב של כ-180 ק״מ.</li>
                 <li><code dir="ltr">d</code> ו- <code dir="ltr">v</code> <strong>(קוטר ומהירות):</strong> הגודל (במטרים) והמהירות (מטר/שנייה) של האסטרואיד הפוגע.</li>
                 <li><code dir="ltr">g</code> <strong>(כוח משיכה):</strong> המשיכה הכבידתית של גוף המטרה. כוח המשיכה של כדור הארץ (9.81) חזק פי שישה מזה של הירח (1.62). כוח משיכה חזק יותר נאבק בהדף הפיצוץ, וכתוצאה מכך נוצרים מכתשים קטנים יותר עבור אותו פוגע בדיוק.</li>
                 <li><code dir="ltr">&rho;<sub>i</sub> / &rho;<sub>t</sub></code> <strong>(יחס צפיפות):</strong> צפיפות הפוגע בהשוואה לקרום המטרה. אסטרואידים מברזל יוצרים פגיעה חזקה בהרבה משביטי קרח קלים.</li>
@@ -902,9 +902,12 @@
             const r_transient = (transient_km / 2) * pixelsPerKm;
             const r_final = (final_km / 2) * pixelsPerKm;
 
-            // Simplified Depths: Transient is ~1/3 of D. Final is shallower.
+            // Transient is ~1/3 of D. Final depth from measured craters: Moon — Pike (1977),
+    // Earth — Collins et al. (2005); the smaller of the simple and complex rules, so it is continuous.
             const depth_transient = (transient_km / 2.8) * pixelsPerKm; 
-            const depth_final = Math.min(final_km / 5, Math.pow(final_km, 0.4) * 1.5) * pixelsPerKm;
+            const depth_final = (inpBody.value === 'moon'
+     ? Math.min(0.196 * Math.pow(final_km, 1.01), 1.044 * Math.pow(final_km, 0.301))
+     : Math.min(0.2 * final_km, 0.4 * Math.pow(final_km, 0.3))) * pixelsPerKm;
 
             // Draw Ground / Surface Line
             ctx.beginPath(); ctx.moveTo(0, surfaceY); ctx.lineTo((+canvas.dataset.lw), surfaceY);

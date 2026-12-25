@@ -289,12 +289,12 @@ const DOUBLES = {
     distHe: '83 שנות אור', distEn: '83 ly',
     constHe: 'הדובה הגדולה', constEn: 'Ursa Major',
     hasOrbit: false,
-    // Full field at zoom 1, so the half-field is 900" — Alcor sits at 707",
+    // Full field at zoom 1, so the half-field is 900" — Alcor sits at 709",
     // comfortably inside. (At 820 the half-field was 410" and Alcor, the whole
     // point of this card, fell outside the eyepiece at every zoom.)
     baseField: 1800, defaultZoom: 1,
-    descHe: 'מיזאר (ζ Ursae Majoris) ואלקור הם זוג הנראה לעין בשר בידית העגלה הגדולה. אלקור נמצא כ-12 דקות קשת ממיזאר — מבחן ראייה עתיק וידוע. בעזרת טלסקופ קטן ניתן לפצל את מיזאר לשני רכיבים: מיזאר A ומיזאר B, המופרדים בכ-14.4 שניות קשת. ביחד, המערכת כוללת לפחות 6 כוכבים — כל "רכיב" הוא עצמו כפול ספקטרוסקופי.',
-    descEn: 'Mizar (ζ UMa) and Alcor are naked-eye companions in the handle of the Big Dipper, separated by about 12 arcminutes — a traditional eyesight test. A small telescope splits Mizar into two components (A & B) at ~14.4", slowly shifting in position angle. The full system contains at least six stars, each resolved pair being a spectroscopic binary.',
+    descHe: 'מיזאר (ζ Ursae Majoris) ואלקור הם זוג הנראה לעין בשר בידית העגלה הגדולה. אלקור נמצא כ-12 דקות קשת ממיזאר — מבחן ראייה עתיק וידוע. בעזרת טלסקופ קטן ניתן לפצל את מיזאר לשני רכיבים: מיזאר A ומיזאר B, המופרדים בכ-14.4 שניות קשת. ביחד, המערכת כוללת לפחות 6 כוכבים: מיזאר A ומיזאר B הם כל אחד כפול ספקטרוסקופי צמוד, וגם לאלקור יש בן לוויה חיוור.',
+    descEn: 'Mizar (ζ UMa) and Alcor are naked-eye companions in the handle of the Big Dipper, separated by about 12 arcminutes — a traditional eyesight test. A small telescope splits Mizar into two components (A & B) at ~14.4", slowly shifting in position angle. The full system contains at least six stars: Mizar A and Mizar B are each a close spectroscopic binary, and Alcor has a faint companion of its own.',
     eyeTtlHe: 'עינית — מיזאר ואלקור', eyeTtlEn: 'Eyepiece — Mizar & Alcor',
     eyeDescHe: 'הגדלה נמוכה מראה את מיזאר ואלקור; הגדלה גבוהה (8×) מפצלת את מיזאר A ו-B.',
     eyeDescEn: 'Low zoom shows Mizar & Alcor; zoom 8× splits Mizar A & B.',
@@ -302,7 +302,7 @@ const DOUBLES = {
       { nameHe:'מיזאר A', nameEn:'Mizar A', mag:2.27, sp:'A2V', dE:0,    dN:0    },
       // offsets are ρ·sin(PA) east, ρ·cos(PA) north
       { nameHe:'מיזאר B', nameEn:'Mizar B', mag:3.95, sp:'A1V', dE:  6.8, dN:-12.7 }, // 14.4" PA 152°
-      { nameHe:'אלקור',  nameEn:'Alcor',   mag:3.99, sp:'A5V', dE:612.6, dN:353.7 }, // 707" PA 60°
+      { nameHe:'אלקור',  nameEn:'Alcor',   mag:3.99, sp:'A5V', dE:671.3, dN:227.0 }, // 708.6" PA 71.3° (J2000 positions)
     ],
     magsStr: '2.3 + 4.0 + 4.0',
     sepHe:   '14.4″ (AB) · 11.8′ (אלקור)', sepEn: '14.4″ (AB) · 11.8′ (Alcor)',
@@ -314,8 +314,8 @@ const DOUBLES = {
     constHe: 'ברבור', constEn: 'Cygnus',
     hasOrbit: false,
     baseField: 140, defaultZoom: 1,
-    descHe: 'אלבירו (β ברבור) נחשב לאחד הזוגות הצבעוניים היפים ביותר בשמיים. הרכיב הבהיר (A) הוא ענק כתום-זהוב (K3II, מגניטודה 3.1), ואחיו (B) — כוכב כחול צעיר (B8Ve, מגניטודה 5.1). ההפרש הצבעוני נגרם מהפרש טמפרטורות: ~4300K לעומת ~11500K. עדיין לא ידוע בוודאות אם זהו זוג פיזי אמיתי או צמד אופטי מקרי בלבד.',
-    descEn: 'Albireo (β Cygni) is considered one of the finest colour-contrast doubles in the sky. The bright primary (A) is a warm golden-orange giant (K3II, mag 3.1); its companion (B) is a hot blue star (B8Ve, mag 5.1). The colour difference reflects their temperature contrast: ~4300 K vs ~11500 K. Whether the pair is a true gravitational binary or a chance optical alignment is still debated.',
+    descHe: 'אלבירו (β ברבור) נחשב לאחד הזוגות הצבעוניים היפים ביותר בשמיים. הרכיב הבהיר (A) הוא ענק כתום-זהוב (K3II, מגניטודה 3.1), ואחיו (B) — כוכב כחול צעיר (B8Ve, מגניטודה 5.1). ההפרש הצבעוני נגרם מהפרש טמפרטורות: ~4300K לעומת ~13,000K. עדיין לא ידוע בוודאות אם זהו זוג פיזי אמיתי או צמד אופטי מקרי בלבד.',
+    descEn: 'Albireo (β Cygni) is considered one of the finest colour-contrast doubles in the sky. The bright primary (A) is a warm golden-orange giant (K3II, mag 3.1); its companion (B) is a hot blue star (B8Ve, mag 5.1). The colour difference reflects their temperature contrast: ~4300 K vs ~13,000 K. Whether the pair is a true gravitational binary or a chance optical alignment is still debated.',
     eyeTtlHe: 'עינית — אלבירו', eyeTtlEn: 'Eyepiece — Albireo',
     eyeDescHe: 'ניגוד הצבעים כתום–כחול הוא מהיפים ביותר לטלסקופ. הפרדה: 34.4 שניות קשת, זווית מיקום 54°.',
     eyeDescEn: 'The orange–blue colour contrast is among the finest telescopic showpieces. Separation 34.4″, PA 54°.',

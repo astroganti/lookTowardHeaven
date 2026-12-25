@@ -13,7 +13,7 @@ browser, no server needed.
 | Star | Type | Period | Range | Why it varies |
 |------|------|--------|-------|---------------|
 | **Algol** (β Persei) | Eclipsing binary | 2.867 d | 2.12 – 3.40 | The cooler K2IV companion passes in front of the hot B8V primary |
-| **δ Cephei** | Cepheid | 5.366 d | 3.48 – 4.37 | The star itself pulsates; brightest near minimum radius, when it is hottest |
+| **δ Cephei** | Cepheid | 5.366 d | 3.48 – 4.37 | The star itself pulsates; brightest shortly after minimum radius, when it is hottest and expanding |
 | **Mira** (ο Ceti) | Long-period variable | 332 d | 2.0 – 10.1 | A dying red giant pulsating through ~8 magnitudes — a factor of 1500 in light |
 
 Algol's orbit is drawn nearly edge-on with the two orbital radii in roughly their
@@ -36,9 +36,10 @@ readout.
 
 The light curves are analytic fits, not observations: sampled at 20,000 points
 they reach 2.120–3.400, 3.481–4.372 and 2.001–10.100 against the declared ranges
-above. The pulsating stars tie radius directly to magnitude, so they come out at
-their smallest exactly at maximum light; in reality the size change lags the
-light curve slightly.
+above. δ Cephei's radius has its own curve: smallest at phase 0.9, just before
+maximum light, and largest at phase 0.4, while it is already fading. Mira's drawn
+radius simply follows its magnitude. Both size changes are exaggerated so that they
+can be seen (δ Cephei's is really about 10%).
 
 Bilingual (Hebrew default), dark and light themes.
 

@@ -319,8 +319,8 @@ const STARS = {
     descHe: 'דלתא קפאוס הוא הכוכב שנתן את שמו למשפחת הקפאידים — סוג מפורסם של כוכבים פועמים. הכוכב מתכווץ ומתרחב כל 5.37 ימים: הוא עולה לבהירותו המרבית במהירות (בכשליש מהמחזור) ואז יורד לאט. הקשר בין משך המחזור של קפאיד לעוצמת ההארה שלו (חוק המחזור–עוצמה של הנרייטה ליוויט) הפך את הקפאידים ל"נר הסטנדרטי" למדידת מרחקים קוסמיים.',
     descEn: 'Delta Cephei gave its name to the entire class of Cepheid pulsating variables. The star expands and contracts every 5.37 days: it brightens rapidly (in about a third of the period) then slowly fades. The link between a Cepheid\'s period and its luminosity (Leavitt\'s period–luminosity law) made Cepheids the standard candles for cosmic distances.',
     visTtlHe: 'הכוכב הפועם', visTtlEn: 'The Pulsating Star',
-    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. הבהירות המרבית מגיעה כשהכוכב קטן וחם ביותר — לא בנקודת הגודל המרבי. (בפועל שינוי הגודל מפגר מעט אחרי עקומת האור.)',
-    visDescEn: 'The star alternately expands and contracts. Maximum brightness comes when the star is at its smallest and hottest — not at its largest size. (In reality the size change lags slightly behind the light curve.)',
+    visDescHe: 'הכוכב מתנפח ומתכווץ לסירוגין. הוא בהיר ביותר כשהוא חם ביותר — מעט אחרי שהיה בגודלו המזערי, בזמן שהוא מתרחב במהירות — ולא בגודלו המרבי, שמגיע כעבור כיומיים, כשהוא כבר דועך. (שינוי הגודל מוגזם כאן: במציאות הוא כ־10%.)',
+    visDescEn: 'The star alternately expands and contracts. It is brightest when it is hottest — shortly after its smallest size, while it is expanding fast — and not at its largest size, which comes about two days later, when it is already fading. (The size change is exaggerated here: in reality it is about 10%.)',
   },
   mira: {
     nameHe: 'מירה (ο לווייתן)', nameEn: 'Mira (ο Ceti)',
@@ -332,8 +332,8 @@ const STARS = {
     descHe: 'מירה ("הנפלאה") היא ענק אדום זקן הנמצא בשלבי הסיום של חייו. כל ~332 יום היא עוברת שינוי בהירות דרמטי של כ-8 מגניטודות — פי 1500 בעוצמת האור! בשיא בהירותה ניתן לראותה בעין בשר, ובמינימום אי אפשר לראותה בעין בלתי מזוינת. השינוי נגרם בעיקר מפעימות שמשנות את טמפרטורת הפוטוספרה ואת אטימות האטמוספרה.',
     descEn: 'Mira ("the Wonderful") is an aged red giant nearing the end of its life. Every ~332 days it changes brightness by about 8 magnitudes — a factor of 1500 in light output! At maximum it is easily visible to the naked eye; at minimum it disappears entirely from unaided view. The variation is driven by pulsations that change both the photosphere temperature and the opacity of the overlying atmosphere.',
     visTtlHe: 'הענק האדום הפועם', visTtlEn: 'The Pulsating Red Giant',
-    visDescHe: 'מירה מתנפחת ומתקררת עד לאדום עמוק בזמן המינימום, ומתכווצת ומתחממת מעט בזמן המקסימום.',
-    visDescEn: 'Mira swells and cools to deep red at minimum, then contracts and warms slightly at maximum — but even at maximum it remains a cool red giant.',
+    visDescHe: 'מירה מתנפחת ומתקררת עד לאדום עמוק בזמן המינימום, ומתכווצת ומתחממת מעט בזמן המקסימום — אבל גם אז היא נשארת ענק אדום וקריר. (שינוי הגודל מוגזם.)',
+    visDescEn: 'Mira swells and cools to deep red at minimum, then contracts and warms slightly at maximum — but even at maximum it remains a cool red giant. (The size change is exaggerated.)',
   },
 };
 
@@ -504,8 +504,10 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   const mag = deltaCepMag(ph);
   const magNorm = clamp((mag - 3.48) / (4.37 - 3.48), 0, 1); // 0=max brightness, 1=min
 
-  // Radius: smaller at max brightness (contracting to hottest), larger at min
-  const starR = lerp(26, 42, magNorm) * k;
+  // Radius: it does NOT follow the brightness. The star is smallest about a tenth of a cycle
+  // BEFORE maximum light, passes maximum light while expanding fast, and is largest near
+  // phase 0.4, when it is already fading. Swing exaggerated (really about 10% in all).
+  const starR = (34 - 8 * Math.cos(2 * Math.PI * (ph - 0.9))) * k;
   // Color: F5 white at max → G3 yellowish at min
   const colR = Math.round(lerp(248, 255, magNorm));
   const colG = Math.round(lerp(247, 235, magNorm));
@@ -513,9 +515,7 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   const col = `rgb(${colR},${colG},${colB})`;
   const colHex = '#' + [colR,colG,colB].map(v=>clamp(v,0,255).toString(16).padStart(2,'0')).join('');
 
-  // Contracting while it brightens: the drawn radius tracks the magnitude, so the
-  // label follows the SLOPE (keyed on brightness it was wrong half the time)
-  const isContracting = deltaCepMag(ph + 0.002) < deltaCepMag(ph);
+  const isContracting = Math.sin(2 * Math.PI * (ph - 0.9)) < 0;   // slope of the radius above
 
   // Background
   ctx.fillStyle = dark ? '#03030c' : '#d8d8f0';
@@ -548,10 +548,9 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   }
 
   // Star body
-  const pulse = 1 + 0.025 * Math.sin(Date.now() / 1200);
-  const bg = ctx.createRadialGradient(cx - starR*0.35, cy - starR*0.35, 0, cx, cy, starR*pulse);
+  const bg = ctx.createRadialGradient(cx - starR*0.35, cy - starR*0.35, 0, cx, cy, starR);
   bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.25, col); bg.addColorStop(1, hexAlpha(colHex, 0.8));
-  ctx.beginPath(); ctx.arc(cx, cy, starR*pulse, 0, Math.PI*2);
+  ctx.beginPath(); ctx.arc(cx, cy, starR, 0, Math.PI*2);
   ctx.fillStyle = bg; ctx.fill();
 
   // State label
@@ -564,7 +563,7 @@ function drawDeltaCep(ctx, ph, w, h, dark) {
   const lblC = dark ? 'rgba(140,140,200,0.5)' : 'rgba(80,80,160,0.5)';
   // a short leader from the dashed circle, the text to its right (physical 'left'
   // anchor: the centred state label above used to leave the text over the star)
-  const lx0 = cx + Math.max(avgR, starR*pulse) + 3*k, lx1 = lx0 + 12*k;
+  const lx0 = cx + Math.max(avgR, starR) + 3*k, lx1 = lx0 + 12*k;
   ctx.strokeStyle = lblC; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(lx0 - 3*k, cy); ctx.lineTo(lx1, cy); ctx.stroke();
   ctx.fillStyle = lblC; ctx.font = '15px Arial'; ctx.textAlign = 'left';
@@ -875,17 +874,6 @@ window.addEventListener('load', () => {
       applyUI();
     });
   });
-
-  // Draw loop even when paused — but only δ Cephei's star canvas has a
-  // time-based pulse. Algol and Mira are pure functions of the phase, and the
-  // light curve never moves on its own, so redrawing all of it at 60 fps while
-  // the user reads the page was wasted work.
-  function idleLoop() {
-    if (!animating && currentStar === 'deltacep')
-      drawDeltaCep(sCtx, phase, +starCanvas.dataset.lw, +starCanvas.dataset.lh, dark);
-    requestAnimationFrame(idleLoop);
-  }
-  requestAnimationFrame(idleLoop);
 });
 </script>
 </body>
