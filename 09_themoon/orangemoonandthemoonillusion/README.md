@@ -13,7 +13,7 @@ This subchapter explains two related phenomena:
 
 ### 🌕 Orange Moon Simulation (`orange-moon.html`)
 
-A bilingual, animated simulation showing the Moon rising over 120 simulated minutes (0° → 50° altitude) and the corresponding atmospheric path length.
+A bilingual, animated simulation showing the Moon rising over 240 simulated minutes (0° → 46° altitude) and the corresponding atmospheric path length.
 
 #### Panel 1 — Moon Rising (Sky View)
 
@@ -21,7 +21,7 @@ A bilingual, animated simulation showing the Moon rising over 120 simulated minu
 - The **Moon disc** changes colour continuously as it rises — from deep red at the horizon to yellow-white at altitude
 - Colour is computed using a **Rayleigh scattering model**: blue and green wavelengths are extinguished faster than red as airmass increases
 - The current **altitude** is shown as a label next to the Moon, with a dashed vertical reference line to the horizon
-- **Two-phase rise**: the first 60 minutes show the main colour transition (0° → 25°); after 60 minutes the horizon line drops smoothly to give visual room as the Moon climbs to 50°
+- **Two-phase rise**: the first 120 minutes show the main colour transition (0° → 24°); after that the horizon line drops smoothly to give visual room as the Moon climbs to 46°
 - **Circular atmosphere inset** (bottom-left of sky panel): a small Earth + atmosphere diagram showing the current ray path through the atmosphere. A checkbox toggles a dashed zenith reference line (labeled 1×) alongside the coloured ray
 - **Simulation note**: In reality the Moon rises at an oblique angle to the horizon (not vertically). The simulation shows a vertical rise for clarity
 
@@ -38,7 +38,7 @@ A bilingual, animated simulation showing the Moon rising over 120 simulated minu
 
 | Feature | Description |
 |---------|------------|
-| **Time slider** | Drag to any moment in the 120-minute rise |
+| **Time slider** | Drag to any moment in the 240-minute rise |
 | **Animation** | Play / Pause / Reset with adjustable speed (0.5× – 6×) |
 | **Zenith line** | Checkbox to show/hide the zenith reference in the atmosphere inset |
 | **Info panel** | Live readout of time, altitude, airmass, and colour name |
@@ -48,7 +48,7 @@ A bilingual, animated simulation showing the Moon rising over 120 simulated minu
 
 #### Physics Model
 
-- **Altitude**: two-phase linear rise — 0° → 25° in the first 60 minutes, then 25° → 50° in the next 60 minutes (~25°/hr, typical for mid-latitudes)
+- **Altitude**: two-phase linear rise — 0° → 24° in the first 120 minutes, then 24° → 46° in the next 120 minutes (~12°/hr, typical for mid-latitudes)
 - **Airmass**: Kasten–Young (1989) formula — accurate from zenith down to the horizon:
   `AM = 1 / [sin(h) + 0.50572 × (h + 6.07995)^{−1.6364}]`
 - **Moon colour**: differential Rayleigh extinction relative to red (700 nm):
