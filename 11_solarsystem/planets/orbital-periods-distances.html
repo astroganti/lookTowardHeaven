@@ -534,6 +534,7 @@ function togglePres() {
 function toggleSync() {
     sync.on = !sync.on;
     sync.t  = 0;
+    if (sync.on) setPaused(['inner','outer'], paused.inner && paused.outer);   // one clock: both run or both stop
     const btn = document.getElementById('syncBtn');
     const t   = T[currentLang];
     btn.textContent = sync.on ? t.syncOn : t.syncOff;
@@ -541,11 +542,13 @@ function toggleSync() {
     refreshNotes();
 }
 
-function togglePause(w) {
-    paused[w] = !paused[w];
-    document.getElementById(w + 'PauseBtn').textContent =
-        paused[w] ? T[currentLang].resume : T[currentLang].pause;
+function setPaused(ws, on) {
+    ws.forEach(w => {
+        paused[w] = on;
+        document.getElementById(w + 'PauseBtn').textContent = on ? T[currentLang].resume : T[currentLang].pause;
+    });
 }
+function togglePause(w) { setPaused(sync.on ? ['inner','outer'] : [w], !paused[w]); }
 
 function toggleLang() {
     currentLang = currentLang === 'he' ? 'en' : 'he';
