@@ -471,7 +471,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 step3Desc: 'שני גרעיני הליום-3 (אחד מכל ענף) מתמזגים ויוצרים גרעין הליום-4 יציב, ושני פרוטונים משתחררים וחוזרים למשחק. האנרגיה: כ-\u206612.86 MeV\u2069.',
                 step4: 'סיכום: מ-6 פרוטונים להליום-4',
                 step4Desc: 'כדי ליצור גרעין הליום-4 אחד צריך שני גרעיני הליום-3, ולכן שלבים 1 ו-2 קורים פעמיים. בסך הכול נכנסים 6 פרוטונים: ארבעה בשלב 1 (שני זוגות) ושניים בשלב 2. בשלב 3 נוצר הליום-4, ושני פרוטונים חוזרים למשחק. כלומר, בפועל 4 פרוטונים הפכו לגרעין הליום אחד, ושניים מהם הפכו בדרך לנייטרונים. מסת גרעין ההליום קטנה בכ-0.7% ממסת ארבעת הפרוטונים, וההפרש הופך לאנרגיה: כ-\u206626.7 MeV\u2069 בכל שרשרת (\u20662 × 1.44 + 2 × 5.49 + 12.86\u2069). חלק קטן ממנה, כ-\u20660.5 MeV\u2069, נישא בידי הנוטרינו ובורח מהשמש.',
-                structureDesc: 'השמש מורכבת משכבות שונות. בליבה, בטמפרטורה של 15 מיליון קלווין, מתרחש תהליך ההיתוך. האנרגיה הנוצרת עוברת כקרינה דרך אזור הקרינה, ואז דרך אזור ההסעה כזרימת חומר חם. בפוטוספרה (הפנים הנראים של השמש) הפוטון נפלט אל החלל, ומשם הוא מגיע לכדור הארץ בתוך כ-8 דקות!',
+                structureDesc: 'השמש מורכבת משכבות שונות. בליבה, בטמפרטורה של 15 מיליון קלווין, מתרחש תהליך ההיתוך. האנרגיה הנוצרת עוברת כקרינה דרך אזור הקרינה, ואז דרך אזור ההסעה כזרימת חומר חם. בפוטוספרה (הפנים הנראים של השמש) הפוטון נפלט אל החלל, ומשם הוא מגיע לכדור הארץ בתוך כ-8 דקות! בדרך החוצה מתוך השמש האור נבלע ונפלט מחדש אינספור פעמים, ולכן מי שעושה את המסע הארוך היא בעצם האנרגיה, ולא אותו פוטון עצמו.',
                 photonJourney: 'פוטון יוצא מהליבה → נוסע 170,000 שנים באזור הקרינה → 2 שבועות באזור ההסעה → יוצא מהפוטוספרה → 8 דקות לכדור הארץ',
                 core: 'ליבה',
                 radiative: 'אזור הקרינה',
@@ -513,7 +513,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 step3Desc: 'Two helium-3 nuclei (one from each branch) fuse into a stable helium-4 nucleus, and two protons are set free and go back into play. Energy released: about 12.86 MeV.',
                 step4: 'Summary: from 6 protons to helium-4',
                 step4Desc: 'Making one helium-4 nucleus takes two helium-3 nuclei, so steps 1 and 2 each happen twice. In all, 6 protons go in: four in step 1 (two pairs) and two in step 2. Step 3 makes helium-4 and sets two protons free to go back into play. So in the end 4 protons became one helium nucleus, two of them turning into neutrons along the way. The helium nucleus is about 0.7% lighter than the four protons, and that missing mass becomes energy: about 26.7 MeV per chain (2 × 1.44 + 2 × 5.49 + 12.86). A small part, about 0.5 MeV, is carried off by the neutrinos, which escape the Sun.',
-                structureDesc: 'The Sun consists of different layers. In the core, at 15 million Kelvin, fusion occurs. The energy produced travels as radiation through the radiative zone, then through the convection zone as hot matter flows. At the photosphere (visible surface), photons escape to space. From space, a photon reaches Earth in about 8 minutes!',
+                structureDesc: 'The Sun consists of different layers. In the core, at 15 million Kelvin, fusion occurs. The energy produced travels as radiation through the radiative zone, then through the convection zone as hot matter flows. At the photosphere (visible surface), photons escape to space. From space, a photon reaches Earth in about 8 minutes! On the way out through the Sun light is absorbed and re-emitted countless times, so it is really the energy that makes the long journey, not one and the same photon.',
                 photonJourney: 'Photon leaves core → travels 170,000 years through radiation → 2 weeks in convection → escapes photosphere → 8 minutes to Earth',
                 core: 'Core',
                 radiative: 'Radiative Zone',
@@ -1043,18 +1043,24 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
 
             photons = [];
             photonFrameCount = 0;
+            let lastTS = null;
 
-            function updatePhotons() {
+            function updatePhotons(ts) {
                 if (!photonAnimating) return;
+                // steps of 1/60 s, so the speed is the same on every display
+                const f = lastTS === null || ts === undefined ? 1 : Math.min((ts - lastTS) / 1000, 0.1) * 60;
+                if (ts !== undefined) lastTS = ts;
 
                 drawStructure();
-                photonFrameCount++;
+                const before = Math.floor(photonFrameCount / 15);
+        photonFrameCount += f;
 
                 // Add new photons at intervals
-                if (photonFrameCount % 15 === 0 && photons.length < 8) {
+                if (Math.floor(photonFrameCount / 15) > before && photons.length < 8) {
                     photons.push({
                         progress: 0,
                         phase: 0,
+                        ang: Math.random() * Math.PI * 2,   // where it leaves the core
                         color: photonColors[photons.length % photonColors.length],
                         x: 0,
                         y: 0
@@ -1068,7 +1074,14 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                 // Update and draw all photons
                 for (let i = photons.length - 1; i >= 0; i--) {
                     const photon = photons[i];
-                    photon.progress += 0.015;
+                    photon.progress += 0.015 * f;
+          // inside the Sun it staggers about (a random walk) while slowly working outwards,
+          // and drifts towards the side that faces the Earth
+          const stagger = () => {
+            const home = Math.atan2(Math.sin(-0.5 - photon.ang), Math.cos(-0.5 - photon.ang));
+            photon.ang += (Math.random() - 0.5) * 0.35 * Math.sqrt(f) + home * 0.05 * f;
+            return photon.ang;
+          };
 
                     let shouldRemove = false;
 
@@ -1086,7 +1099,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                         const maxR = g.rRad;
                         const t = Math.min(photon.progress, 1);
                         const r = g.rCore + (maxR - g.rCore) * t;
-                        const angle = Math.random() * Math.PI * 2;
+                        const angle = stagger();
                         photon.x = centerX + Math.cos(angle) * r;
                         photon.y = centerY + Math.sin(angle) * r;
                         if (photon.progress >= 1) {
@@ -1098,7 +1111,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                         const maxR = g.rConv;
                         const t = Math.min(photon.progress, 1);
                         const r = g.rRad + (maxR - g.rRad) * t;
-                        const angle = Math.random() * Math.PI * 2;
+                        const angle = stagger();
                         photon.x = centerX + Math.cos(angle) * r;
                         photon.y = centerY + Math.sin(angle) * r;
                         if (photon.progress >= 1) {
@@ -1110,7 +1123,7 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                         const maxR = g.rPhoto;
                         const t = Math.min(photon.progress, 1);
                         const r = g.rConv + (maxR - g.rConv) * t;
-                        const angle = -0.5; // Upper right, toward Earth
+                        const angle = photon.ang; // it leaves wherever its wandering brought it out
                         photon.x = centerX + Math.cos(angle) * r;
                         photon.y = centerY + Math.sin(angle) * r;
                         if (photon.progress >= 1) {
@@ -1119,8 +1132,8 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
                         }
                     } else if (photon.phase === 4) {
                         // Travel from sun surface to Earth
-                        const exitX = centerX + Math.cos(-0.5) * g.rPhoto;
-                        const exitY = centerY + Math.sin(-0.5) * g.rPhoto;
+                        const exitX = centerX + Math.cos(photon.ang) * g.rPhoto;
+                        const exitY = centerY + Math.sin(photon.ang) * g.rPhoto;
                         const earthX = g.earthX;
                         const earthY = g.earthY;
 
