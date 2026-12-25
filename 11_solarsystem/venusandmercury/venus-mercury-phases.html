@@ -253,7 +253,7 @@ const EARTH= { a:1.000, T:365.25, phase0:0.0000, rgb:[80,170,255],  color:'#50AA
 const MERC_MAX_ELONG = Math.asin(MERC.a) * 180 / Math.PI;  // ≈ 22.8°
 const VEN_MAX_ELONG  = Math.asin(VEN.a)  * 180 / Math.PI;  // ≈ 46.3°
 
-const EPOCH_MS = Date.UTC(2000, 0, 1);
+const EPOCH_MS = Date.UTC(2000, 0, 1, 12);   // J2000.0 is noon
 const DAY_MS   = 86400000;
 
 /* ══════════════════════════════════════════════════════
@@ -609,12 +609,12 @@ function drawPhasePanel(pos) {
   // Mercury
   drawGlow(ctx, discLx, discY, mercDispR2 * 0.45, MERC.color);
   drawPhaseDisc(ctx, discLx, discY, mercDispR2,
-                pos.mercIllum, MERC.rgb, pos.mercElong > 0 ? Math.PI : 0);
+                pos.mercIllum, MERC.rgb, pos.mercElong > 0 ? 0 : Math.PI);   // the lit side faces the Sun: evening (east) → right
 
   // Venus
   drawGlow(ctx, discRx, discY, venDispR2 * 0.45, VEN.color);
   drawPhaseDisc(ctx, discRx, discY, venDispR2,
-                pos.venIllum, VEN.rgb, pos.venElong > 0 ? Math.PI : 0);
+                pos.venIllum, VEN.rgb, pos.venElong > 0 ? 0 : Math.PI);
 
   /* Disc labels */
   ctx.font = `bold ${Math.max(15, Math.round(17*k))}px "Segoe UI",sans-serif`;
@@ -650,21 +650,21 @@ function drawPhasePanel(pos) {
   const barW  = barX1 - barX0;
   const RANGE = 50;  // ° each side
 
-  function elongToX(eDeg) { return barX0 + (eDeg + RANGE) / (2 * RANGE) * barW; }
+  function elongToX(eDeg) { return barX0 + (RANGE - eDeg) / (2 * RANGE) * barW; }   // east on the left, as in the sky
   const sunX = elongToX(0);
 
   // Bar background
   ctx.fillStyle = isDark() ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)';
   ctx.fillRect(barX0, barY - barH/2, barW, barH);
 
-  // West/East labels
+  // East/West labels — east on the LEFT, as an observer facing the Sun (and the top view) has it
   ctx.font = `${fBase}px "Segoe UI",sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = pal('text');
   ctx.textAlign = 'start';
-  ctx.fillText(`← ${lang.west}`, barX0, weY);
+  ctx.fillText(`← ${lang.east}`, barX0, weY);
   ctx.textAlign = 'end';
-  ctx.fillText(`${lang.east} →`, barX1, weY);
+  ctx.fillText(`${lang.west} →`, barX1, weY);
 
   // Tick marks every 10°
   const tickNumY = barY + barH/2 + 4;
@@ -707,7 +707,7 @@ function drawPhasePanel(pos) {
   // Constrained zone shading (between planet's max elongation lines)
   ctx.fillStyle = `rgba(255,165,0,${isDark()?.05:.04})`;
   const mx = elongToX(MERC_MAX_ELONG);
-  ctx.fillRect(elongToX(-MERC_MAX_ELONG), barY - barH/2, mx - elongToX(-MERC_MAX_ELONG), barH);
+  ctx.fillRect(mx, barY - barH/2, elongToX(-MERC_MAX_ELONG) - mx, barH);
 
   // Mercury dot on bar
   const mercX = elongToX(Math.max(-RANGE, Math.min(RANGE, pos.mercElong)));
@@ -725,9 +725,9 @@ function drawPhasePanel(pos) {
   ctx.font = `${Math.max(15, Math.round(13*k))}px "Segoe UI",sans-serif`;
   ctx.fillStyle = isDark() ? '#9fb0c4' : '#4a5868';
   ctx.textAlign = 'start'; ctx.textBaseline = 'top';
-  ctx.fillText(lang.visMorning, barX0, meY);
+  ctx.fillText(lang.visEvening, barX0, meY);
   ctx.textAlign = 'end';
-  ctx.fillText(lang.visEvening, barX1, meY);
+  ctx.fillText(lang.visMorning, barX1, meY);
 
   /* ── Legend below bar ── side by side when there is room, stacked when not
      (at 360px the two entries are wider than the canvas at the 15px floor) ── */
@@ -886,7 +886,7 @@ function updateSpeedDisplay() {
   const t = T[currentLang];
   // the multiplier isolated LTR, the unit in the page's language (written out in Hebrew)
   document.getElementById('speedDisplay').textContent =
-    '\u2066×' + (v < 1 ? v.toFixed(1) : v < 100 ? Math.round(v) : (v/365.25).toFixed(0)) + '\u2069 ' + (v < 100 ? t.dps : t.yps);
+    '\u2066×' + (v < 1 ? v.toFixed(1) : v < 100 ? Math.round(v) : (v/365.25).toFixed(v < 3652 ? 1 : 0)) + '\u2069 ' + (v < 100 ? t.dps : t.yps);
 }
 
 /* ══════════════════════════════════════════════════════
