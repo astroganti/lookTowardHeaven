@@ -330,7 +330,7 @@ const T = {
         אל השמש איטית יותר מקצב התנועה של השמש עצמה מזרחה — כמעלה אחת ליום.</li>
         <li>רק כשהוא <strong>צולל אל השמש מהר מספיק</strong> — קרוב ל<strong>התקבצות התחתונה</strong> —
         התנועה המערבית שלו גוברת על תנועת השמש, והוא נראה נע <span class="retro-word">אחורנית</span>.</li>
-        <li>הוא נשאר בתנועה אחורית עד <strong>כמה ימים אחרי</strong> ההתקבצות התחתונה, ואז חוזר
+        <li>הוא נשאר בתנועה אחורית גם <strong>אחרי</strong> ההתקבצות התחתונה — עוד כ־11 ימים אצל כוכב חמה וכשלושה שבועות אצל נוגה — ואז חוזר
         <span class="pro-word">קדימה</span> — עדיין לפני שהגיע למרחק הזוויתי המערבי המרבי (כוכב בוקר).</li>
       </ul>
       <p>לכן <strong>שתי נקודות העצירה</strong> (שבהן הכיוון מתהפך) אינן בקצות התנועה אלא
@@ -396,7 +396,7 @@ const T = {
         <li>Only when it <strong>dives toward the Sun fast enough</strong> — near
         <strong>inferior conjunction</strong> — does its westward motion beat the Sun’s, and it
         appears to move <span class="retro-word">backward</span>.</li>
-        <li>It stays retrograde until <strong>a few days after</strong> inferior conjunction, then
+        <li>It stays retrograde <strong>past</strong> inferior conjunction — about 11 days more for Mercury, about three weeks for Venus — then
         turns <span class="pro-word">prograde</span> again — still before reaching greatest western
         elongation (morning star).</li>
       </ul>
@@ -428,7 +428,7 @@ let speedFactor = 10;         // days / sec, from slider
 const TRAIL_MAX = 5000;
 let trail = [];               // {t, lon, sunLon, beta, isRetro, elong, dist}
 let prevSunRaw=null, unwLon=0, unwSun=0;
-let dLonSmooth=0, isRetro=false, wasRetro=false;
+let isRetro=false;
 
 /* sky-strip view smoothing */
 let skyCenter=null, skyView=null;
@@ -502,17 +502,14 @@ function pushSample(t) {
   prevSunRaw=s.sunLon;
   unwLon = unwSun + elongRad;
 
-  if (trail.length){
-    const dl = unwLon - trail[trail.length-1].lon;
-    dLonSmooth = dLonSmooth*0.85 + dl*0.15;
-    wasRetro=isRetro; isRetro = dLonSmooth < -1e-9;
-  }
+  // from the rate itself: a smoothed step turned the trail's colour up to 4 days late
+  isRetro = rates(t).starRate < 0;
   trail.push({ t, lon:unwLon, sunLon:unwSun, beta:s.beta, isRetro, elong:s.elong, dist:s.dist });
   if (trail.length>TRAIL_MAX) trail.shift();
 }
 
 function resetTrailState(){ trail=[]; prevSunRaw=null; unwLon=0; unwSun=0;
-  dLonSmooth=0; isRetro=false; wasRetro=false; skyCenter=null; skyView=null; }
+  isRetro=false; skyCenter=null; skyView=null; }
 
 function rebuildTo(target){
   resetTrailState();
@@ -566,8 +563,8 @@ function isDark(){ return document.body.classList.contains('dark'); }
 function cssVar(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
 
 /* ── fixed background stars (in longitude, for the sky strip) ── */
-const SKY_STARS=(()=>{ const a=[]; for(let i=0;i<220;i++)
-  a.push({ lon:(Math.random()-0.5)*Math.PI*10, yFrac:0.06+Math.random()*0.88, r:0.6+Math.random()*1.6 });
+const SKY_STARS=(()=>{ const a=[]; for(let i=0;i<44;i++)       // one full turn of the sky; the strip shows the copy nearest its centre
+  a.push({ lon:Math.random()*Math.PI*2, yFrac:0.06+Math.random()*0.88, r:0.6+Math.random()*1.6 });
   return a; })();
 const RING_STARS=(()=>{ const a=[]; for(let i=0;i<30;i++)
   a.push({ a:(i/30)*Math.PI*2+0.05, j:(Math.random()-0.5)*0.05 }); return a; })();
@@ -699,7 +696,7 @@ function drawSky(){
   ctx.beginPath(); ctx.moveTo(0,midY); ctx.lineTo(W,midY); ctx.strokeStyle=axisC; ctx.lineWidth=1; ctx.stroke();
 
   // stars
-  SKY_STARS.forEach(s=>{ const x=lonToX(s.lon); if(x<-5||x>W+5)return;
+  SKY_STARS.forEach(s=>{ const x=lonToX(s.lon + 2*Math.PI*Math.round((skyCenter-s.lon)/(2*Math.PI))); if(x<-5||x>W+5)return;
     ctx.beginPath(); ctx.arc(x, s.yFrac*H, s.r,0,7); ctx.fillStyle=starC; ctx.fill(); });
 
   // planet trail
@@ -923,7 +920,8 @@ function jumpToRetro(){
   playing=false; document.getElementById('playBtn').textContent=T[currentLang].pause;
   // next onset of retrograde = next (multiple of S) + c2 - S  i.e. c2 within the cycle before an IC
   const nextIC=Math.ceil((simTime+EV.S*0.001)/EV.S)*EV.S;
-  const target=nextIC - (EV.S - EV.c2) - EV.S*0.02;   // just before entering retrograde
+  let target=nextIC - (EV.S - EV.c2) - EV.S*0.02;     // just before entering retrograde
+  if(target <= simTime+1e-6) target+=EV.S;            // already in it (or just jumped here): the one after
   rebuildTo(Math.max(0,target));
 }
 function resetSim(){ initPlanet(P.key); playing=true; document.getElementById('playBtn').textContent=T[currentLang].play; }

@@ -520,7 +520,7 @@ const T = {
     earthSunKey: 'Earth ↔ Sun',
     marsSunKey: 'Mars ↔ Sun',
     nextOppKey: 'Next opposition',
-    nearestOppKey: 'Closest opposition',
+    nearestOppKey: 'Closest opposition (1950–2070)',
     speedLabel: 'Speed:',
     tlTitle: 'Mars Oppositions 1950–2070 — click an opposition to jump to that date',
     pausePlay: '▶ Play', pausePause: '⏸ Pause',
@@ -641,7 +641,9 @@ const MARS = {
   e: 0.09340065,
   w: 336.04084,     // longitude of perihelion (deg)
   L0: 355.45332,    // mean longitude at J2000 (deg)
-  n: 0.52403840     // deg/day
+  n: 0.52403840,    // deg/day
+  i: 1.84969,       // inclination to the ecliptic (deg)
+  node: 49.55954    // longitude of the ascending node (deg)
 };
 
 const J2000 = 2451545.0; // JD of J2000.0 (2000-Jan-1.5)
@@ -678,14 +680,17 @@ function getPlanetPos(planet, jd) {
   );
   const r = planet.a * (1 - planet.e * Math.cos(E));
   const lon = v + planet.w * Math.PI / 180;
-  return { x: r * Math.cos(lon), y: r * Math.sin(lon), r };
+  // height above the ecliptic: only a few million km, but it is most of the difference between a
+  // flat model (55.52) and the real closest approach of 2003 (55.76 million km)
+  const inc = (planet.i || 0) * Math.PI / 180, node = (planet.node || 0) * Math.PI / 180;
+  const c = r * Math.cos(lon - node), s = r * Math.sin(lon - node), sp = s * Math.cos(inc);
+  return { x: c * Math.cos(node) - sp * Math.sin(node), y: c * Math.sin(node) + sp * Math.cos(node), z: s * Math.sin(inc), r };
 }
 
 function getDistance(jd) {
   const e = getPlanetPos(EARTH, jd);
   const m = getPlanetPos(MARS,  jd);
-  const dx = m.x - e.x, dy = m.y - e.y;
-  return Math.sqrt(dx * dx + dy * dy); // AU
+  return Math.hypot(m.x - e.x, m.y - e.y, m.z - e.z); // AU
 }
 
 // ══════════════════════════════════════════════════════════
@@ -743,13 +748,13 @@ const OPPOSITIONS_RAW = [
   [2048,  6,  3],
   [2050,  8, 14],
   [2052, 10, 28],
-  [2054, 12, 18],
+  [2054, 12, 17],
   [2057,  1, 24],
   [2059,  2, 27],
   [2061,  4,  2],
-  [2063,  5, 15],
-  [2065,  7, 14],
-  [2067, 10,  3],
+  [2063,  5, 14],
+  [2065,  7, 13],
+  [2067, 10,  2],
   [2069, 11, 30],
 ];
 
@@ -902,8 +907,7 @@ function drawOrrery() {
   const mx = cx + mp.x * scale;
   const my = cy - mp.y * scale;
 
-  const dx = mp.x - ep.x, dy = mp.y - ep.y;
-  const distAU = Math.sqrt(dx*dx + dy*dy);
+  const distAU = Math.hypot(mp.x - ep.x, mp.y - ep.y, mp.z - ep.z);
   const distMkm = distAU * AU_KM / 1e6;
 
   // Distance line
@@ -1217,8 +1221,7 @@ tlCanvas.addEventListener('click', function(e) {
 function updateInfo() {
   const ep = getPlanetPos(EARTH, simJD);
   const mp = getPlanetPos(MARS,  simJD);
-  const dx = mp.x - ep.x, dy = mp.y - ep.y;
-  const distAU = Math.sqrt(dx*dx + dy*dy);
+  const distAU = Math.hypot(mp.x - ep.x, mp.y - ep.y, mp.z - ep.z);
   const distMkm = distAU * AU_KM / 1e6;
 
   // Distance display
@@ -1264,7 +1267,7 @@ function updateInfo() {
     badge.innerHTML = `<span class="opp-badge">${t.oppBadge}</span>`;
   } else if (elong > 140) {
     badge.innerHTML = `<span class="opp-badge" style="background:var(--note)">${t.oppCloseBadge}</span>`;
-  } else if (elong < 15) {
+  } else if (elong < 5) {          // "behind the Sun": 15° lasted about 80 days
     badge.innerHTML = `<span class="conj-badge">${t.conjBadge}</span>`;
   } else if (elong < 35) {
     badge.innerHTML = `<span class="conj-badge">${t.conjCloseBadge}</span>`;

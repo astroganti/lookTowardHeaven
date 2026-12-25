@@ -69,6 +69,8 @@ elements); opposition dates from published astronomical tables / NASA.
   peak elongation: 45 of the 57 entries matched the published date to under a
   day, and the other 12 were wrong by 3–12 days (1952, 1988, 1999 and every
   entry from 2052 on). All corrected; every entry is now within 0.7 d. Model
-  distances match published values to ~0.3% (2003: 55.52 vs 55.76 Mkm).
+  distances include the tilt of Mars's orbit (1.85°) and match an ephemeris
+  to 0.3 Mkm at worst (2003: 55.80 vs 55.76). Second audit, December 2026, against an ephemeris:
+  2054, 2063, 2065 and 2067 were one day late; all 57 dates now match (UT).
 - Canvas drawing must stay parametric on `dataset.lw`: the star field was
   written in 500px design units and lost 11 of its 19 stars at 390px.

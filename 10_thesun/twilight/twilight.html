@@ -536,8 +536,8 @@ function drawEve(){
   const xT=m=> x0+(m/durMin)*w;
   const yA=a=> ybot-(a-yLo)/(yHi-yLo)*ph;
   // sky band strips
-  c.fillStyle=BAND.day;   c.fillRect(x0,yA(yHi),w,yA(0)-yA(yHi));
-  c.fillStyle=BAND.civil; c.fillRect(x0,yA(0),w,yA(-6)-yA(0));
+  c.fillStyle=BAND.day;   c.fillRect(x0,yA(yHi),w,yA(SUNSET_ALT)-yA(yHi));   // the bands meet at sunset (−0.833°), where civil twilight starts
+  c.fillStyle=BAND.civil; c.fillRect(x0,yA(SUNSET_ALT),w,yA(-6)-yA(SUNSET_ALT));
   c.fillStyle=BAND.naut;  c.fillRect(x0,yA(-6),w,yA(yLo)-yA(-6));
   // altitude grid + labels
   c.save(); c.direction='ltr'; c.textAlign='end'; c.font='15px sans-serif';
