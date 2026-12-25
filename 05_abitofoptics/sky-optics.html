@@ -418,17 +418,17 @@
             <path d="M 360,200 A 50,50 0 0,1 326.0,186.6" class="d-ang"/>
 
             <!-- Zone labels -->
-            <text id="svg2ThinLbl"  x="650" y="95"  text-anchor="middle" font-size="14" class="d-lbl">אוויר דליל</text>
-            <text id="svg2ThinSub"  x="650" y="116"  text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור גבוהה)</text>
-            <text id="svg2DenseLbl" x="650" y="215" text-anchor="middle" font-size="14" class="d-lbl">אוויר צפוף יותר</text>
-            <text id="svg2DenseSub" x="650" y="234" text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור נמוכה)</text>
+            <text id="svg2ThinLbl"  x="680" y="103"  text-anchor="middle" font-size="14" class="d-lbl">אוויר דליל</text>
+            <text id="svg2ThinSub"  x="680" y="128"  text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור גבוהה)</text>
+            <text id="svg2DenseLbl" x="680" y="215" text-anchor="middle" font-size="14" class="d-lbl">אוויר צפוף יותר</text>
+            <text id="svg2DenseSub" x="680" y="240" text-anchor="middle" font-size="12" class="d-lbl">(מהירות האור נמוכה)</text>
 
             <!-- Angle labels -->
             <text x="407" y="98"  font-size="15" class="d-grn">θ₁</text>
             <text x="320" y="228" font-size="15" class="d-grn">θ₂</text>
 
             <!-- "Normal" label -->
-            <text id="svg2Normal" x="378" y="24" font-size="12" class="d-lbl" opacity=".7">האנך</text>
+            <text id="svg2Normal" x="372" y="24" font-size="12" class="d-lbl d-tag">האנך</text>
 
             <!-- Star above + apparent position note -->
             <text x="600" y="26" font-size="20" class="d-lbl d-tag">★</text>
@@ -436,8 +436,8 @@
             <text id="svg2RealPos" x="646" y="52" font-size="12" class="d-acc d-tag" style="font-style:italic">(מיקום אמיתי)</text>
 
             <!-- Ghost star = apparent position -->
-            <text x="492" y="26" font-size="16" class="d-acc" opacity=".5" text-anchor="middle">★</text>
-            <text id="svg2AppPos" x="460" y="48" font-size="12" class="d-acc" opacity=".6" text-anchor="middle">מיקום נראה</text>
+            <text x="492" y="26" font-size="16" class="d-acc" opacity=".75" text-anchor="middle">★</text>
+            <text id="svg2AppPos" x="460" y="48" font-size="12" class="d-acc" text-anchor="middle">מיקום נראה</text>
 
             <!-- Arrow showing apparent-vs-real -->
             <line x1="498" y1="28" x2="558" y2="28" stroke="#3498db" stroke-width="1.5"
@@ -601,7 +601,7 @@ const T = {
     s4Title:'4. עקיפה (Diffraction)',
     s4Body:'עקיפה מתרחשת כאשר גלי אור סוטים מתנועה בקו ישר ומתפשטים במרחב בעת מעבר דרך פתחים צרים או סביב מכשולים שגודלם דומה לאורך הגל של האור. באטמוספרה, עקיפת אור השמש או הירח סביב טיפות מים זעירות או גבישי קרח יוצרת עטרות (Coronas) — טבעות צבעוניות מסביב למקור האור.',
     cvObstacle:'מכשול', cvPlanar:'גלים מישוריים (מקבילים)',
-    cvCircular1:'גלים מעגליים', cvCircular2:'(עקיפה)', cvSlit:'↑ פתח ↑',
+    cvCircular1:'גלים מעגליים', cvCircular2:'(עקיפה)', cvSlit:'→ פתח',
 
     s5Title:'5. התאבכות (Interference)',
     s5Body:'כאשר שני גלי אור או יותר חופפים במרחב, הם מתחברים ויוצרים תבנית חדשה. מפגש של שיאי גלים יוצר "התאבכות בונה" המגבירה את עוצמת האור, ומפגש של שיא ושפל יוצר "התאבכות הורסת" המבטלת אותו. תופעה זו יוצרת עננים זוהרים (Iridescent clouds): צבעי פסטל מרהיבים הנוצרים בעננים דקים.',
@@ -643,12 +643,12 @@ const T = {
     s4Title:'4. Diffraction',
     s4Body:'Diffraction occurs when light waves deviate from straight-line travel and spread out in space when passing through narrow openings or around obstacles whose size is comparable to the wavelength of the light. In the atmosphere, diffraction of sunlight or moonlight around tiny water droplets or ice crystals creates coronas — coloured rings around the light source.',
     cvObstacle:'Obstacle', cvPlanar:'Planar (parallel) waves',
-    cvCircular1:'Circular waves', cvCircular2:'(diffraction)', cvSlit:'↑ slit ↑',
+    cvCircular1:'Circular waves', cvCircular2:'(diffraction)', cvSlit:'slit →',
 
     s5Title:'5. Interference',
     s5Body:'When two or more light waves overlap in space, they combine to create a new pattern. Where wave peaks meet, "constructive interference" occurs, increasing the light\'s intensity, and where a peak meets a trough, "destructive interference" occurs, cancelling it out. This phenomenon creates iridescent clouds: striking pastel colors that form in thin clouds.',
     cvSource1:'S1', cvSource2:'S2',
-    cvConstructive:'Bright ← constructive', cvDestructive:'Dark ← destructive',
+    cvConstructive:'Bright → constructive', cvDestructive:'Dark → destructive',
   },
 };
 
@@ -733,11 +733,10 @@ function fitCanvasDPR(canvas) {
     // width attribute, so getAttribute would return device pixels on later calls
     if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
     const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh;
-    const lW  = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+    const lW  = Math.max(1, Math.round(canvas.clientWidth || aw));   // fills its frame; all geometry scales with it
     const lH  = Math.round(lW * ah / aw);
     canvas.dataset.lw = lW; canvas.dataset.lh = lH;
     canvas.width  = lW * dpr; canvas.height = lH * dpr;
-    canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';   // display cap ≤ design width, still shrinks with the container
     canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
@@ -756,6 +755,19 @@ function centreText(ctx, text, cx, y, W, pad) {
     ctx.fillText(text, x, y);
 }
 
+const CV_FONT = '15px "Segoe UI", system-ui, -apple-system, Arial, sans-serif';
+
+/* A label on a plate, for places where waves or the barrier run behind it.
+   x is the label's left / centre / right edge, by align; the plate stays inside the canvas. */
+function plateText(ctx, text, x, y, W, align, colour, plate) {
+    const w = ctx.measureText(text).width + 10;
+    const l = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+    const x0 = Math.max(0, Math.min(l, W - w));
+    ctx.globalAlpha = 0.85; ctx.fillStyle = plate; ctx.fillRect(x0, y - 15, w, 21); ctx.globalAlpha = 1;
+    ctx.fillStyle = colour; ctx.textAlign = 'center';
+    ctx.fillText(text, x0 + w / 2, y);
+}
+
 /* ─── Colour palette (canvas) ────────────────────────── */
 function pal() {
     const dk = isDark();
@@ -767,8 +779,8 @@ function pal() {
         waveOut:  dk ? 'rgba(0,229,255,'  : 'rgba(52,152,219,',
         dot:      dk ? '#ffffff'           : '#1a252f',
         label:    dk ? '#e0f7fa'           : '#2c3e50',
-        warm:     dk ? '#ffd700'           : '#e67e22',
-        cool:     dk ? '#00e5ff'           : '#3498db',
+        warmText: dk ? '#ffd700'           : '#9a4a00',
+        coolText: dk ? '#00e5ff'           : '#1c5f96',
     };
 }
 
@@ -780,7 +792,7 @@ function pal() {
     const ctx = cv.getContext('2d');
     const DESIGN_W = 800, DESIGN_H = 300; // geometry below is tuned at this design size
     fitCanvasDPR(cv);
-    window.addEventListener('resize', () => fitCanvasDPR(cv));
+    new ResizeObserver(() => fitCanvasDPR(cv)).observe(cv);   // window, tab, pair view and full screen
 
     let phase = 0;
 
@@ -819,11 +831,6 @@ function pal() {
         ctx.fillRect(BX - 9*k, SB,   18*k, H - SB);
         ctx.strokeRect(BX - 9*k, SB,  18*k, H - SB);
 
-        /* slit label */
-        ctx.fillStyle   = p.label;
-        ctx.font        = '15px Segoe UI';
-        centreText(ctx, t.cvObstacle, BX, H - 8*k, W);
-
         /* diffracted circular waves */
         const maxR = W - BX + 30 * k;
         ctx.lineWidth = 2;
@@ -836,19 +843,14 @@ function pal() {
             ctx.stroke();
         }
 
-        /* labels */
-        ctx.fillStyle = p.warm;
-        ctx.font = '15px Segoe UI';
-        centreText(ctx, t.cvPlanar, 108 * k, H - 8*k, W);
-
-        ctx.fillStyle = p.cool;
-        centreText(ctx, t.cvCircular1, 545 * k, 32 * k, W);
-        centreText(ctx, t.cvCircular2, 545 * k, 32 * k + 18, W); // fixed line-height gap — font size isn't scaled by k
-
-        /* slit marker */
-        ctx.fillStyle   = p.cool;
-        ctx.font        = '15px Segoe UI';
-        centreText(ctx, t.cvSlit, BX, SB + 22*k, W);
+        /* labels: the obstacle's name on the upper block, so on a phone it is clear of the plane waves' label;
+           the slit's name beside the opening, on the side the light comes from */
+        ctx.font = CV_FONT;
+        plateText(ctx, t.cvObstacle, BX, 20, W, 'center', p.label, p.bg);
+        plateText(ctx, t.cvSlit, BX - 14 * k, SCY + 5, W, 'right', p.label, p.bg);
+        plateText(ctx, t.cvPlanar, 108 * k, H - 9, W, 'center', p.warmText, p.bg);
+        plateText(ctx, t.cvCircular1, 545 * k, 28, W, 'center', p.coolText, p.bg);
+        plateText(ctx, t.cvCircular2, 545 * k, 48, W, 'center', p.coolText, p.bg);
     }
 
     let last = null;   // time-based: the same speed on every display
@@ -865,7 +867,7 @@ function pal() {
     const ctx = cv.getContext('2d');
     const DESIGN_W = 800, DESIGN_H = 300; // physics + source positions below are tuned at this design size
     fitCanvasDPR(cv);
-    window.addEventListener('resize', () => fitCanvasDPR(cv));
+    new ResizeObserver(() => fitCanvasDPR(cv)).observe(cv);   // window, tab, pair view and full screen
 
     /* off-screen low-res buffer — physics is always computed at fixed 1/3-scale
        of the DESIGN size, then stretched to whatever the current display size is */
@@ -922,7 +924,7 @@ function pal() {
         oct.putImageData(img, 0, 0);
 
         /* upscale to main canvas (stretches the fixed-design-space buffer to fit) */
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
         ctx.drawImage(off, 0, 0, IW, IH, 0, 0, W, H);
 
         /* source dots — S1/S2 are design-space, so scale by k to match the stretch above */
@@ -934,21 +936,20 @@ function pal() {
         });
 
         /* labels */
-        ctx.font = '15px Segoe UI';
-        ctx.textAlign = 'right';
-        ctx.fillStyle = p.label;
-        ctx.fillText(t.cvSource1, S1.x*k - 10*k, S1.y*k + 4*k);
-        ctx.fillText(t.cvSource2, S2.x*k - 10*k, S2.y*k + 4*k);
+        ctx.font = CV_FONT;
+        plateText(ctx, t.cvSource1, (S1.x + 12) * k, S1.y * k + 5, W, 'left', p.label, p.bg);
+        plateText(ctx, t.cvSource2, (S2.x + 12) * k, S2.y * k + 5, W, 'left', p.label, p.bg);
 
         // a plate behind the two captions: the pattern under them is bright and dark by turns
         const pw = Math.max(ctx.measureText(t.cvConstructive).width, ctx.measureText(t.cvDestructive).width) + 16;
+        const capY = Math.max(28 * k, 19);   // on a phone the first line must not touch the top edge
         const px0 = Math.min(Math.max(520 * k - pw / 2, 0), Math.max(0, W - pw));
-        ctx.globalAlpha = 0.82; ctx.fillStyle = p.bg; ctx.fillRect(px0, 28 * k - 16, pw, 43); ctx.globalAlpha = 1;
+        ctx.globalAlpha = 0.82; ctx.fillStyle = p.bg; ctx.fillRect(px0, capY - 16, pw, 43); ctx.globalAlpha = 1;
 
-        ctx.fillStyle = dark ? p.warm : '#9a4a00';
-        centreText(ctx, t.cvConstructive, 520 * k, 28 * k, W);
-        ctx.fillStyle = dark ? p.cool : '#1c5f96';
-        centreText(ctx, t.cvDestructive,  520 * k, 28 * k + 20, W); // fixed line-height gap — font size isn't scaled by k
+        ctx.fillStyle = p.warmText;
+        centreText(ctx, t.cvConstructive, 520 * k, capY, W);
+        ctx.fillStyle = p.coolText;
+        centreText(ctx, t.cvDestructive,  520 * k, capY + 20, W); // fixed line-height gap — font size isn't scaled by k
     }
 
     let last = null;
