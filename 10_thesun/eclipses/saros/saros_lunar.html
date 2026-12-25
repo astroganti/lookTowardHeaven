@@ -615,9 +615,14 @@ function drawMag() {
   mctx.font=`${Math.max(15,Math.round(W*0.016))}px sans-serif`;
   mctx.textBaseline='top';
   const last = N-1, ticks = [0,10,20,30,40,50,60,70].filter(i => last-i >= 8).concat([last]);
+  // on a narrow strip the first years would run into each other: skip a label that has no room
+  let freeFrom = -Infinity;
   ticks.forEach(i => {
     const x = padL + i/(N-1)*cW;
     mctx.textAlign = i===0 ? 'left' : i===last ? 'right' : 'center';
+    const half = mctx.measureText(S122[i][0]).width / 2;
+    if (i !== last && x - half < freeFrom) return;
+    freeFrom = (i===0 ? padL + 2 * half : x + half) + 8;
     mctx.fillText(S122[i][0], i===0 ? padL : i===last ? W-padR : x, H-padB+2);
   });
 }
@@ -693,7 +698,7 @@ timelineC.addEventListener('click', e => {
   const my = (e.clientY - rect.top) * (lh / rect.height);
   const N = S122.length;
   const rowH = (lh - 20) / N;
-  const idx = Math.round((my - 10) / rowH);
+  const idx = Math.floor((my - 10) / rowH);   // row i spans 10+i·rowH … 10+(i+1)·rowH
   if (idx >= 0 && idx < N) {
     curIdx = idx;
     if (playing) togglePlay();
