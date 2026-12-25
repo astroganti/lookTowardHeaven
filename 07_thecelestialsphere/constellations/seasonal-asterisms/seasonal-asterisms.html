@@ -239,8 +239,8 @@ function mwBright(l){
   return 0.42+bulge+cyg+car;
 }
 
-/* Israel DST (approx): early April .. late October -> UTC+3, else UTC+2 */
-function tzOf(doy){ return (doy>=87 && doy<=298) ? 3 : 2; }
+/* Israel DST in 2026: 27 March (day 86) to 25 October (day 298) -> UTC+3, else UTC+2 */
+function tzOf(doy){ return (doy>=86 && doy<298) ? 3 : 2; }
 /* days since J2000.0 for 2026 day-of-year at local hour tl */
 function daysJ2000(doy,tl){
   const ut=tl-tzOf(doy);
@@ -284,7 +284,7 @@ const STAR={
   rigel:     {ra: 78.634, dec: -8.202, mag:0.13,  col:'#a8c0ff', he:'ריגל',        en:'Rigel',
               conHe:'אוריון',   conEn:'Orion',       dist:860,  spec:'B8Ia',       temp:12100, lum:'~120,000',rad:'79'},
   betelgeuse:{ra: 88.793, dec:  7.407, mag:0.50,  col:'#ff9a5e', he:'ביטלג׳וז',   en:'Betelgeuse',
-              conHe:'אוריון',   conEn:'Orion',       dist:550,  spec:'M1–2Ia',     temp:3600,  lum:'~100,000',rad:'~900'},
+              conHe:'אוריון',   conEn:'Orion',       dist:700,  spec:'M1–2Ia',     temp:3600,  lum:'~100,000',rad:'~900'},
 };
 const ASTER={
   summer:{ stars:['vega','deneb','altair'], lines:[['vega','deneb'],['deneb','altair'],['altair','vega']],
