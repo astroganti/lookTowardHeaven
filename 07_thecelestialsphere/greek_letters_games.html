@@ -557,9 +557,9 @@ html.compact #subtitle { display:none; }
   // Flashcard Game State
   let fcIndex = 0, fcCorrect = 0, fcTotal = 0, fcShuffled = [], fcAnswered = false, fcFeedbackState = null;
   // Quiz Game State
-  let qIndex = 0, qScore = 0, qStreak = 0, qLocked = false;
+  let qIndex = 0, qScore = 0, qStreak = 0, qLocked = false, qDeck = [], qTimer = null;
   // Memory Game State
-  let memoryCards = [], memoryFlipped = [], memoryMatches = 0, memoryMoves = 0, memoryTime = 0, memoryTimer = null;
+  let memoryCards = [], memoryFlipped = [], memoryMatches = 0, memoryMoves = 0, memoryTime = 0, memoryTimer = null, memoryFlipBack = null;
 
   // Language strings
   const strings = {
@@ -593,7 +593,7 @@ html.compact #subtitle { display:none; }
       mReset: 'New Game',
       mWon: '🎉 You won!',
       progLevel: 'Level {n}: Learn ({c} Letters)',
-      progInstruction: 'Match the Greek letters with their names',
+      progInstruction: 'Find the names of the letters shown here among the names below',
       progReset: 'Reset Progress',
       progComplete: '🎉 All levels complete! You have learned every Greek letter.',
       themeDark: '🌙 Dark mode',
@@ -630,7 +630,7 @@ html.compact #subtitle { display:none; }
       mReset: 'משחק חדש',
       mWon: '🎉 ניצחתם!',
       progLevel: 'שלב {n}: למידה ({c} אותיות)',
-      progInstruction: 'התאימו את האותיות היווניות לשמותיהן',
+      progInstruction: 'מצאו בין השמות שלמטה את שמות האותיות המוצגות כאן',
       progReset: 'איפוס התקדמות',
       progComplete: '🎉 סיימתם את כל השלבים! למדתם את כל האותיות היווניות.',
       themeDark: '🌙 תצוגת מסך',
@@ -705,6 +705,7 @@ html.compact #subtitle { display:none; }
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById('nav-' + game).classList.add('active');
 
+    clearTimeout(qTimer); clearTimeout(memoryFlipBack); clearTimeout(progTimer); clearInterval(memoryTimer);
     if (game === 'flashcard') initFlashcard();
     else if (game === 'quiz') initQuiz();
     else if (game === 'memory') initMemory();
@@ -814,7 +815,9 @@ html.compact #subtitle { display:none; }
 
   function initQuiz() {
     if (!document.getElementById('q-letter')) buildQuizShell();
+    clearTimeout(qTimer);   // an answer given just before a restart must not advance the new quiz
     qIndex = 0; qScore = 0; qStreak = 0;
+    qDeck = getShuffled(greekAlphabet).slice(0, 10);   // ten different letters
     document.getElementById('q-finish-btn').style.display = 'none';
     nextQuiz();
   }
@@ -823,7 +826,7 @@ html.compact #subtitle { display:none; }
     if (qIndex >= 10) { showQuizResults(); return; }
 
     qLocked = false;
-    const current = greekAlphabet[Math.floor(Math.random() * greekAlphabet.length)];
+    const current = qDeck[qIndex];
     document.getElementById('q-letter').textContent = current.letter;
     document.getElementById('q-prompt').textContent = strings[currentLanguage].qPrompt;
 
@@ -840,9 +843,14 @@ html.compact #subtitle { display:none; }
         if (qLocked) return;              // one answer per question: extra clicks in the 800 ms pause do nothing
         qLocked = true;
         if (item.letter === current.letter) { qScore++; qStreak++; btn.classList.add('correct'); }
-        else { qStreak = 0; btn.classList.add('incorrect'); }
+        else {
+          qStreak = 0; btn.classList.add('incorrect');
+          const right = [...container.children].find(b => b.dataset.letter === current.letter);
+          if (right) right.classList.add('correct');
+        }
         document.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
-        setTimeout(() => { qIndex++; nextQuiz(); }, 800);
+        updateQuizStats();
+        qTimer = setTimeout(() => { qIndex++; nextQuiz(); }, item.letter === current.letter ? 800 : 2000);   // time to read the right answer
       };
       container.appendChild(btn);
     });
@@ -899,6 +907,7 @@ html.compact #subtitle { display:none; }
   }
 
   function initMemory() {
+    clearTimeout(memoryFlipBack);
     memoryCards = []; memoryFlipped = []; memoryMatches = 0; memoryMoves = 0; memoryTime = 0;
 
     const selected = getRandomItems(greekAlphabet, 12);
@@ -957,7 +966,7 @@ html.compact #subtitle { display:none; }
       const [idx1, idx2] = memoryFlipped;
       const match = memoryCards[idx1].data.letter === memoryCards[idx2].data.letter;
 
-      setTimeout(() => {
+      memoryFlipBack = setTimeout(() => {
         if (match) {
           document.querySelector(`[data-index="${idx1}"]`).classList.add('matched');
           document.querySelector(`[data-index="${idx2}"]`).classList.add('matched');
@@ -985,7 +994,7 @@ html.compact #subtitle { display:none; }
   function resetMemory() { initMemory(); }
 
   // ===== PROGRESSIVE GAME =====
-  let progressiveLevel = 1, progressiveCorrect = 0, progressiveTotal = 0, progressiveShown = false;
+  let progressiveLevel = 1, progressiveCorrect = 0, progressiveTotal = 0, progressiveShown = false, progressiveNeed = 5, progTimer = null;
 
   function progLevelText() {
     const start = (progressiveLevel - 1) * 5, end = Math.min(start + 5, greekAlphabet.length);
@@ -1005,6 +1014,7 @@ html.compact #subtitle { display:none; }
     const letters = greekAlphabet.slice(start, end);
 
     progressiveShown = true;
+    progressiveCorrect = 0; progressiveTotal = 0; progressiveNeed = letters.length;
     document.getElementById('prog-level').textContent = progLevelText();
 
     const container = document.getElementById('prog-game-container');
@@ -1067,17 +1077,18 @@ html.compact #subtitle { display:none; }
     }
     progressiveLevel++;
     localStorage.setItem('greekProgressLevel', progressiveLevel);
-    setTimeout(renderProgressive, 900);
+    progTimer = setTimeout(renderProgressive, 900);
   }
 
   function updateProgressBar() {
-    const percent = progressiveTotal > 0 ? Math.round((progressiveCorrect / progressiveTotal) * 100) : 0;
+    const percent = Math.round(progressiveCorrect / progressiveNeed * 100);   // how much of this level is done
     const bar = document.getElementById('prog-bar');
     bar.style.width = percent + '%';
     bar.textContent = percent + '%';
   }
 
   function resetProgressive() {
+    clearTimeout(progTimer);
     localStorage.removeItem('greekProgressLevel');
     progressiveLevel = 1;
     initProgressive();

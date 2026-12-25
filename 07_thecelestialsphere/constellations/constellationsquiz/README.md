@@ -21,8 +21,9 @@ An interactive web-based quiz game to test and improve constellation identificat
 ### Constellation Filtering
 Choose which constellations to quiz on:
 - **All** — All 88 IAU official constellations
-- **Northern** — Constellations primarily above the celestial equator
-- **Southern** — Constellations primarily below the celestial equator
+- **Northern** — Constellations above the celestial equator
+- **Southern** — Constellations below the celestial equator
+  (a constellation with at least a fifth of its area on each side is in both groups)
 - **Visible from Israel** — Constellations that rise well above the horizon from Israel (31.8°N)
 - **Visible from Australia** — The same rule from 33°S
 

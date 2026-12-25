@@ -375,7 +375,7 @@ he:{
   gamma_lbl:'ערך גמה לאורך הסדרה — מדידת מרכזיות הליקוי',
   leg_p:'חלקי', leg_a:'טבעתי', leg_h:'היברידי', leg_t:'מלא (גודל הנקודה = משך השלב המלא)',
   lbl_n:'ליקוי מס׳', lbl_date:'תאריך', lbl_type:'סוג', lbl_loc:'מיקום',
-  lbl_dur:'משך השלב המלא', lbl_mag:'גודל הליקוי', lbl_gam:'גמה', lbl_exel:'קבוצת אקסליגמוס',
+  lbl_dur:'משך השלב המלא', lbl_dur_A:'משך השלב הטבעתי', lbl_mag:'גודל הליקוי', lbl_gam:'גמה', lbl_exel:'קבוצת אקסליגמוס',
   type_P:'חלקי', type_A:'טבעתי', type_H:'היברידי', type_T:'מלא',
   play:'▶ הפעל', pause:'⏸ השהה', cnt_lbl:'ליקוי', spd_lbl:'מהירות',
   thm_dk:'🌙 תצוגת מסך', thm_lt:'☀️ תצוגת הדפסה', lang:'English',
@@ -385,7 +385,7 @@ he:{
   ex_li2:'ב־1891 – הליקוי הטבעתי הראשון, ב־1909 – ליקוי היברידי, ומ־1927 – <strong>ליקויים מלאים</strong>.',
   ex_li3:'ב-<strong>1999</strong> חצה את אירופה; ב-<strong>2017</strong> "הליקוי האמריקאי הגדול" — ב-<strong>2035</strong> יהיה מעל סין/יפן.',
   ex_li4:'משך השלב המלא <strong>גדל בהדרגה</strong> ויגיע לשיא של 7:12 דק׳ ב-2522.',
-  ex_li5:'קו הרוחב <strong>זז דרומה</strong> ממחזור למחזור — מהקוטב הצפוני (1639) לדרומי (3009).',
+  ex_li5:'לאורך הסדרה נקודת הליקוי המרבי <strong>נודדת דרומה</strong> — מהאזור הארקטי (1639) לאזור האנטארקטי (3009), אבל לא ברצף: עונות השנה מזיזות אותה, ובין 2233 ל־2432 היא דווקא חוזרת צפונה. ערך הגמה, לעומת זאת, יורד בכל ליקוי.',
   nasa_lbl:'מפת הליקוי — NASA', nasa_unavail:'אין מפה זמינה לתאריך זה',
   foot:'הבט נא השמיימה — גדי איידלהייט',
   foot_src:'נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל',
@@ -403,7 +403,7 @@ en:{
   gamma_lbl:'Gamma value across the series — measures how central each eclipse is',
   leg_p:'Partial', leg_a:'Annular', leg_h:'Hybrid', leg_t:'Total (dot size = duration of totality)',
   lbl_n:'Eclipse #', lbl_date:'Date', lbl_type:'Type', lbl_loc:'Location',
-  lbl_dur:'Duration of totality', lbl_mag:'Magnitude', lbl_gam:'Gamma', lbl_exel:'Exeligmos group',
+  lbl_dur:'Duration of totality', lbl_dur_A:'Duration of annularity', lbl_mag:'Magnitude', lbl_gam:'Gamma', lbl_exel:'Exeligmos group',
   type_P:'Partial', type_A:'Annular', type_H:'Hybrid', type_T:'Total',
   play:'▶ Play', pause:'⏸ Pause', cnt_lbl:'Eclipse', spd_lbl:'Speed',
   thm_dk:'🌙 Dark mode', thm_lt:'☀️ Light mode', lang:'עברית',
@@ -413,7 +413,7 @@ en:{
   ex_li2:'In 1891 the first annular, in 1909 hybrid, and from 1927 <strong>total eclipses</strong>.',
   ex_li3:'The <strong>1999</strong> eclipse crossed Europe; <strong>2017</strong> "Great American Eclipse" — next in series: <strong>2035</strong> over China/Japan.',
   ex_li4:'Duration of totality <strong>grows gradually</strong>, peaking at 7m 12s in 2522.',
-  ex_li5:'The latitude <strong>drifts southward</strong> each cycle — from North Pole (1639) to South Pole (3009).',
+  ex_li5:'Over the whole series the point of greatest eclipse <strong>drifts southward</strong> — from the Arctic (1639) to the Antarctic (3009) — but not steadily: the changing season moves it too, and between 2233 and 2432 it goes back north. Gamma, on the other hand, falls at every eclipse.',
   nasa_lbl:'Eclipse map — NASA', nasa_unavail:'No map available for this date',
   foot:'Look Toward Heaven — Gadi Eidelheit',
   foot_src:'Data: NASA Eclipse (Fred Espenak) · Map: NASA Blue Marble, public domain',
@@ -705,18 +705,17 @@ function drawGamma() {
   // pinned last one is dropped.
   gctx.textBaseline='top';
   const last = N-1, ticks = [0,10,20,30,40,50,60,70].filter(i => last-i >= 8).concat([last]);
+  // on a narrow strip the first years would run into each other: skip a label that has no room
+  let freeFrom = -Infinity;
   ticks.forEach(i => {
     const x = padL + i/(N-1)*cW;
     gctx.textAlign = i===0 ? 'left' : i===last ? 'right' : 'center';
+    const half = gctx.measureText(S145[i][0]).width / 2;
+    if (i !== last && x - half < freeFrom) return;
+    freeFrom = (i===0 ? padL + 2 * half : x + half) + 8;
     gctx.fillText(S145[i][0], i===0 ? padL : i===last ? W-padR : x, H-padB+2);
   });
 
-  // Gamma label
-  gctx.save(); gctx.translate(8, H/2); gctx.rotate(-Math.PI/2);
-  gctx.fillStyle=dk?'rgba(160,180,220,0.45)':'rgba(60,80,140,0.40)';
-  gctx.font=`${Math.max(15,Math.round(W*0.017))}px sans-serif`;
-  gctx.textAlign='center'; gctx.textBaseline='middle';
-  gctx.fillText('γ', 0, 0); gctx.restore();
 }
 
 // ── NASA eclipse map GIF URL ──────────────────────────────────────────────────
@@ -748,6 +747,7 @@ function updateInfo() {
   document.getElementById('val-type').textContent = L['type_'+type];
   document.getElementById('val-type').className = `val ${typeClass[type]}`;
   document.getElementById('val-loc').textContent = L.loc(lat,lon);
+  document.getElementById('lbl-dur').textContent = type === 'A' ? L.lbl_dur_A : L.lbl_dur;
   document.getElementById('val-dur').textContent = L.dur_s(dur);
   document.getElementById('val-mag').textContent = mag.toFixed(4);
   document.getElementById('val-gam').textContent = gam.toFixed(4);

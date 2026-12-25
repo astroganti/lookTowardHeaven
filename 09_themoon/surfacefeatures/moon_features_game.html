@@ -829,11 +829,16 @@
             // Exact match
             if (user === correct) return true;
 
+            // The name of another feature, or closer to it than to this one, is a mistake and not a
+            // typo: "Montes Alpes" sounds like "Montes Apenninus", and "Vega" is two letters from "Vieta"
+            const dist = levenshteinDistance(user, correct);
+            if (features.some(f => f.name.toLowerCase() !== correct && levenshteinDistance(user, f.name.toLowerCase()) < dist)) return false;
+
             // Soundex match
             if (soundex(user) === soundex(correct)) return true;
 
-            // Edit distance <= 2 (handles minor typos)
-            if (levenshteinDistance(user, correct) <= 2) return true;
+            // Edit distance (handles minor typos): two letters, or one in a short name
+            if (dist <= (correct.length > 5 ? 2 : 1)) return true;
 
             return false;
         }
@@ -851,7 +856,7 @@
 9,426,658,Reinhold,hard
 10,386,698,Lansberg,hard
 11,531,292,Mare Imbrium,easy
-12,401,198,Sinus Iridum,medium
+12,437,203,Sinus Iridum,medium
 13,847,205,Eudoxus,medium
 14,825,158,Aristoteles,easy
 15,927,201,Burg,medium
@@ -896,7 +901,7 @@
 54,1009,1198,Janssen,hard
 55,1061,1153,Metius,hard
 56,1109,1116,Rheita,medium
-57,1191,1116,Vega,hard
+57,1191,1116,Furnerius,hard
 58,960,1257,Vlacq,hard
 59,916,1265,Hommel,hard
 60,919,1239,Pitiscus,hard
@@ -931,7 +936,7 @@
 89,749,1157,Stofler,medium
 90,823,1168,Maurolycus,medium
 91,771,1239,Cuvier,medium
-92,745,1220,Licetus,hard
+92,752,1212,Licetus,hard
 93,845,1243,Baco,hard
 95,856,931,Geber,medium
 96,834,949,Abenezra,hard
@@ -963,7 +968,7 @@
 124,462,586,Copernicus,easy
 125,1210,631,Taruntius,medium
 126,1322,614,Firmicus,medium
-127,655,1349,Moretus,medium
+127,675,1358,Moretus,medium
 128,446,1345,Bailly,medium
 129,542,1308,Scheiner,hard
 130,519,1176,Wilhelm,hard
@@ -1068,6 +1073,7 @@
         // ========== GAME LOGIC ==========
         function startGame() {
             score = 0;
+            document.getElementById('score').textContent = score;
             currentQuestionIndex = 0;
             answered = false;
 
@@ -1503,6 +1509,7 @@
             document.documentElement.lang = currentLang;
             document.documentElement.dir = currentLang === 'he' ? 'rtl' : 'ltr';
             const t = translations[currentLang];
+            document.title = t.title;
 
             // Mode selection screen
             const modeTitle = document.getElementById('modeTitle');

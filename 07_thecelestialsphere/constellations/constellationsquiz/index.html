@@ -429,7 +429,7 @@
                 <div id="endScreen" class="end-screen hidden">
                     <h2 data-en="Quiz Complete!" data-he="החידון הושלם!">Quiz Complete!</h2>
                     <div class="score-display" id="finalScore">0 / 0</div>
-                    <p data-en="Great job! Try again to improve your score." data-he="עבודה מצוינת! נסו שוב כדי לשפר את הציון.">Great job! Try again to improve your score.</p>
+                    <p id="endMessage" data-en="Great job! Try again to improve your score." data-he="עבודה מצוינת! נסו שוב כדי לשפר את הציון.">Great job! Try again to improve your score.</p>
                     <button class="restart-btn" id="restartBtn" data-en="Restart Quiz" data-he="התחילו מחדש">Restart Quiz</button>
                 </div>
             </div>
@@ -483,6 +483,8 @@
         // with astropy's get_constellation on a 0.5° grid (commit cf2a3ca had set every
         // australia flag to true; Antlia, Caelum, Microscopium, CrA, Centaurus, Grus, Vela
         // and Camelopardalis had been marked invisible from Israel).
+        // "hemisphere": "equatorial" = at least a fifth of the area on each side of the celestial
+        // equator (IAU boundaries); such a constellation is in both the northern and the southern deck.
         const constellationData = [
     {"name": "Andromeda", "hebrew": "אנדרומדה", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Antlia", "hebrew": "משאבת המים", "hemisphere": "southern", "israel": true, "australia": true},
@@ -498,13 +500,13 @@
     {"name": "Cancer", "hebrew": "סרטן", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Canes_Venatici", "hebrew": "כלבי ציד", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Canis_Major", "hebrew": "כלב גדול", "hemisphere": "southern", "israel": true, "australia": true},
-    {"name": "Canis_Minor", "hebrew": "כלב קטן", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Canis_Minor", "hebrew": "כלב קטן", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Capricornus", "hebrew": "גדי", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Carina", "hebrew": "שדרית הספינה", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Cassiopeia", "hebrew": "קסיופיאה", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Centaurus", "hebrew": "קנטאור", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Cepheus", "hebrew": "קפאוס", "hemisphere": "northern", "israel": true, "australia": false},
-    {"name": "Cetus", "hebrew": "לווייתן", "hemisphere": "southern", "israel": true, "australia": true},
+    {"name": "Cetus", "hebrew": "לווייתן", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Chamaeleon", "hebrew": "זיקית", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Circinus", "hebrew": "מחוגה", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Columba", "hebrew": "יונה", "hemisphere": "southern", "israel": true, "australia": true},
@@ -515,7 +517,7 @@
     {"name": "Crater", "hebrew": "גביע", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Crux", "hebrew": "הצלב הדרומי", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Cygnus", "hebrew": "ברבור", "hemisphere": "northern", "israel": true, "australia": true},
-    {"name": "Delphinus", "hebrew": "דולפין", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Delphinus", "hebrew": "דולפין", "hemisphere": "northern", "israel": true, "australia": true},
     {"name": "Dorado", "hebrew": "דג זהב", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Draco", "hebrew": "דרקון", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Equuleus", "hebrew": "סוסון", "hemisphere": "northern", "israel": true, "australia": true},
@@ -558,7 +560,7 @@
     {"name": "Sagittarius", "hebrew": "קשת", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Scorpius", "hebrew": "עקרב", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Sculptor", "hebrew": "הפסל", "hemisphere": "southern", "israel": true, "australia": true},
-    {"name": "Scutum", "hebrew": "מגן", "hemisphere": "equatorial", "israel": true, "australia": true},
+    {"name": "Scutum", "hebrew": "מגן", "hemisphere": "southern", "israel": true, "australia": true},
     {"name": "Serpens_Caput", "hebrew": "ראש הנחש", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Serpens_Cauda", "hebrew": "זנב הנחש", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Sextans", "hebrew": "סקסטנט", "hemisphere": "equatorial", "israel": true, "australia": true},
@@ -570,7 +572,7 @@
     {"name": "Ursa_Major", "hebrew": "הדובה הגדולה", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Ursa_Minor", "hebrew": "הדובה הקטנה", "hemisphere": "northern", "israel": true, "australia": false},
     {"name": "Vela", "hebrew": "מפרשית", "hemisphere": "southern", "israel": true, "australia": true},
-    {"name": "Virgo", "hebrew": "בתולה", "hemisphere": "northern", "israel": true, "australia": true},
+    {"name": "Virgo", "hebrew": "בתולה", "hemisphere": "equatorial", "israel": true, "australia": true},
     {"name": "Volans", "hebrew": "דג מעופף", "hemisphere": "southern", "israel": false, "australia": true},
     {"name": "Vulpecula", "hebrew": "שועלון", "hemisphere": "northern", "israel": true, "australia": true}
         ];
@@ -695,6 +697,11 @@
             });
 
             updateConstellationCount();
+            // a question on screen follows the language too
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.textContent = displayName(state.constellations.find(c => c.name === b.dataset.name));
+            });
+            if (state.answered) showFeedback();
         }
 
         function updateThemeButton() {
@@ -790,12 +797,26 @@
                 const btn = document.createElement('button');
                 btn.className = 'option-btn';
                 // Display name in current language
-                btn.textContent = state.currentLanguage === 'he' ? option.hebrew : option.name;
+                btn.dataset.name = option.name;
+                btn.textContent = displayName(option);
                 btn.addEventListener('click', () => selectAnswer(btn, option, correctAnswer));
                 optionsContainer.appendChild(btn);
             });
 
             updateProgress();
+        }
+
+        // Constellation name in the current language ("Canes_Venatici" is the image's file name)
+        function displayName(c) {
+            return state.currentLanguage === 'he' ? c.hebrew : c.name.replace(/_/g, ' ').replace('Bootes', 'Boötes');
+        }
+
+        function showFeedback() {
+            const en = state.currentLanguage === 'en', { isCorrect, correct } = state.lastAnswer;
+            feedbackMessage.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+            feedbackMessage.textContent = isCorrect
+                ? (en ? '✓ Correct!' : '✓ נכון!')
+                : (en ? `✗ Incorrect. The answer is ${displayName(correct)}.` : `✗ לא נכון. התשובה הנכונה היא ${displayName(correct)}.`);
         }
 
         // Select Answer
@@ -815,23 +836,18 @@
                 if (state.streak > state.maxStreak) {
                     state.maxStreak = state.streak;
                 }
-                feedbackMessage.className = 'feedback correct';
-                feedbackMessage.textContent = state.currentLanguage === 'en' ? '✓ Correct!' : '✓ נכון!';
             } else {
                 btn.classList.add('incorrect');
-                const correctAnswer = state.currentLanguage === 'he' ? correct.hebrew : correct.name;
                 const correctBtn = Array.from(optionBtns).find(b => {
-                    return b.textContent === correctAnswer;
+                    return b.dataset.name === correct.name;
                 });
                 if (correctBtn) correctBtn.classList.add('correct');
                 state.streak = 0;
-                feedbackMessage.className = 'feedback incorrect';
-                feedbackMessage.textContent = state.currentLanguage === 'en'
-                    ? `✗ Incorrect. The answer is ${correct.name}.`
-                    : `✗ לא נכון. התשובה הנכונה היא ${correct.hebrew}.`;
             }
 
             state.totalAnswered++;
+            state.lastAnswer = { isCorrect, correct };
+            showFeedback();
             feedbackMessage.classList.remove('hidden');
             updateProgress();
         }
@@ -842,10 +858,8 @@
             questionCounter.textContent = `${state.totalAnswered} / ${state.quizConstellations.length}`;
             streakDisplay.textContent = state.streak;
 
-            if (state.totalAnswered > 0) {
-                const percentage = Math.round((state.score / state.totalAnswered) * 100);
-                document.getElementById('scorePercentage').textContent = `${percentage}%`;
-            }
+            const percentage = state.totalAnswered > 0 ? Math.round((state.score / state.totalAnswered) * 100) : 0;
+            document.getElementById('scorePercentage').textContent = `${percentage}%`;
         }
 
         // Next Question
@@ -859,7 +873,15 @@
             state.quizActive = false;
             quizContent.classList.add('hidden');
             endScreen.classList.remove('hidden');
-            finalScore.textContent = `${state.score} / ${state.totalAnswered}`;
+            state.answered = false;
+            const total = state.quizConstellations.length, share = state.score / total;   // a skipped question counts as missed
+            finalScore.textContent = `${state.score} / ${total}`;
+            const msg = document.getElementById('endMessage');
+            const [en, he] = share === 1 ? ['Perfect! You recognized every one.', 'מושלם! זיהיתם את כולן.']
+                : share >= 0.7 ? ['Great job! Try again to improve your score.', 'עבודה מצוינת! נסו שוב כדי לשפר את הציון.']
+                : ['Keep practising: every round shows other constellations.', 'המשיכו להתאמן: בכל סיבוב מופיעות קבוצות אחרות.'];
+            msg.setAttribute('data-en', en); msg.setAttribute('data-he', he);
+            msg.textContent = state.currentLanguage === 'en' ? en : he;
         }
 
         // Initialize

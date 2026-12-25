@@ -6,12 +6,12 @@
 Interactive identification game for lunar surface features. Players select a game mode and difficulty level, then identify 10 random features shown on a zoomable moon map.
 
 **Game Modes:**
-- **Type the Name** — Type feature names with fuzzy spelling support (Soundex + edit distance tolerates typos)
+- **Type the Name** — Type feature names with fuzzy spelling support (Soundex + edit distance tolerates typos; a name closer to another feature is wrong)
 - **Multiple Choice** — Select the correct answer from 4 options
 
 **Difficulty Levels:**
 - **Easy** — 25 major features (maria, iconic craters visible to naked eye)
-- **Medium** — 70 features (easy + well-known amateur astronomy targets)
+- **Medium** — 75 features (easy + well-known amateur astronomy targets)
 - **Hard** — All 128 features (complete catalog including obscure craters)
 
 **Features:**
