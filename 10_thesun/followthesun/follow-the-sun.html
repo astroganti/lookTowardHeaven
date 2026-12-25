@@ -544,7 +544,7 @@ function updateReadout(){
   const t=T[lang];
   if(!PATH||PATH.polar==='night'){ byId('readout').innerHTML=''; byId('answer').innerHTML='🌑 '+t.polarNight; return; }
   const cur=PATH.pts[idxAt()];
-  const hh=Math.floor(cur.solarHour), mm=Math.round((cur.solarHour-hh)*60);
+  const tm=Math.round(cur.solarHour*60), hh=Math.floor(tm/60), mm=tm%60;   // whole minutes first, or 5:59.6 printed "05:60"
   const walked=(PATH.dist*tFrac).toFixed(1);
   const lrm='‎';
   byId('readout').innerHTML=
@@ -673,7 +673,8 @@ function applyLang(){
   byId('riddle').innerHTML=t.riddle;
   byId('hCtl').textContent=t.hCtl; byId('lPreset').textContent=t.lPreset;
   byId('lLat').textContent=t.lLat;
-  byId('lPace').innerHTML=t.lPace+'<span class="val" id="paceVal"></span>';   // recompute() below fills paceVal byId('lLon').textContent=t.lLon; byId('lDate').textContent=t.lDate;
+  byId('lPace').innerHTML=t.lPace+'<span class="val" id="paceVal"></span>';   // recompute() below fills paceVal
+  byId('lLon').textContent=t.lLon; byId('lDate').textContent=t.lDate;
   byId('clickHint').textContent=t.clickHint;
   byId('hMap').textContent=t.hMap; byId('mapNote').textContent=t.mapNote;
   byId('lSpeed').innerHTML=t.lSpeed+'<span id="spdVal">'+t.speeds[speedIdx]+'</span>';
@@ -706,27 +707,27 @@ function toggleTheme(){
 const EXPL={
 he:`<p><b>הפלא:</b> לא משנה מהו הקצב, מסתבר שבסוף היום אתם נמצאים כמעט תמיד <b>בדיוק על קו צפון־דרום</b> שעובר דרך נקודת ההתחלה — הסטייה מזרח־מערב מתאפסת לחלוטין.</p>
 <p><b>למה?</b> השמש נעה בשמיים באופן סימטרי סביב הצהריים: מה שהיא עושה בבוקר, היא עושה בתמונת ראי אחר הצהריים. בבוקר האזימוט שלה נוטה מזרחה, אחר הצהריים בדיוק באותה מידה מערבה. לכן כל צעד מזרחה שאתם עושים לפני הצהריים מבוטל בצעד מערבה זהה אחריו — ורק הרכיב הצפון־דרומי מצטבר לאורך כל היום.</p>
-<p>בחצי הכדור הצפוני השמש נמצאת ברוב היום בחלק הדרומי של השמיים, ולכן ההיסט נטו הוא <b>דרומה</b>. בחצי הכדור הדרומי — צפונה.</p>
-<p><b>המרחק תלוי בגובה השמש:</b> ככל שהשמש גבוהה יותר (בקיץ, בקווי רוחב נמוכים), כך היא ״מושכת״ פחות לכיוון דרום — ותצעדו פחות. נסו את תל אביב בהיפוך הקיץ מול יום השוויון: אותו מיקום, פער עצום במרחק!</p>
+<p>מצפון לחוג הסרטן השמש נמצאת בצהריים תמיד בדרום, ולכן ההיסט נטו הוא כמעט תמיד <b>דרומה</b>. בחצי הכדור הדרומי — צפונה. היוצא מן הכלל הוא היפוך הקיץ: מדרום לקו רוחב 30° בערך (נסו 29.5°, אילת) ההיסט קטן, ופונה דווקא צפונה.</p>
+<p><b>המרחק תלוי בעונה:</b> בחורף השמש זורחת מדרום למזרח ושוקעת מדרום למערב, ולכן אתם מתקדמים דרומה כל היום. בקיץ היא זורחת מצפון למזרח ושוקעת מצפון למערב: בבוקר ולפנות ערב אתם מתקדמים מעט צפונה, וזה מקזז כמעט את כל הדרך דרומה שעשיתם סביב הצהריים. נסו את תל אביב בהיפוך הקיץ מול יום השוויון: אותו מיקום, פער עצום במרחק!</p>
 <p><b>מקרים מיוחדים:</b> על קו המשווה ביום השוויון השמש עוברת בדיוק דרך הזניט — אתם צועדים מזרחה כל הבוקר ומערבה כל אחר הצהריים, וחוזרים <b>בדיוק לנקודת ההתחלה</b>. בשמש חצות (מצפון לחוג הקוטב בקיץ) ה״יום״ נמשך 24 שעות, אתם משלימים לולאה שלמה — ואפשר אפילו לסיים בצפון.</p>
 <p class="note">זהו מודל אידיאלי: הזנחנו את השינוי הקטן בנטיית השמש במהלך היום, שבירה אטמוספרית, וכמובן מבנים והרים. בקרקע מישורית ובקצב קבוע — התוצאה מדויקת להפליא.</p>`,
 en:`<p><b>The wonder:</b> whatever your pace, at the end of the day you land almost always <b>exactly on the north–south line</b> through your starting point — the east–west drift cancels completely.</p>
 <p><b>Why?</b> The Sun moves across the sky symmetrically about noon: whatever it does in the morning, it mirrors in the afternoon. In the morning its azimuth leans east; in the afternoon, by the same amount, west. So every step east you take before noon is undone by an equal step west after noon — and only the north–south part accumulates all day.</p>
-<p>In the northern hemisphere the Sun spends most of the day in the southern sky, so the net displacement is <b>southward</b>. In the southern hemisphere — northward.</p>
-<p><b>Distance depends on the Sun’s height:</b> the higher the Sun (summer, low latitudes), the less it “pulls” you south — the shorter the net walk. Compare Tel Aviv at the June solstice vs. the equinox: same place, hugely different distance!</p>
+<p>North of the Tropic of Cancer the noon Sun is always in the south, so the net displacement is almost always <b>southward</b>. In the southern hemisphere — northward. The exception is the June solstice: south of about latitude 30° (try 29.5°, Eilat) the displacement is small, and points north.</p>
+<p><b>Distance depends on the season:</b> in winter the Sun rises south of east and sets south of west, so you drift south all day long. In summer it rises north of east and sets north of west: in the early morning and late afternoon you drift a little north, and that cancels almost all of the southward walk around noon. Compare Tel Aviv at the June solstice vs. the equinox: same place, hugely different distance!</p>
 <p><b>Special cases:</b> on the equator at equinox the Sun passes straight through the zenith — you walk due east all morning and due west all afternoon, returning <b>exactly to your start</b>. Under the midnight sun (above the Arctic Circle in summer) the “day” is 24 hours, you trace a full loop — and can even finish to the north.</p>
 <p class="note">This is an idealised model: we ignore the small change in the Sun’s declination during the day, atmospheric refraction, and of course buildings and hills. On level ground at a steady pace, the result is remarkably exact.</p>`
 };
 const TRY={
 he:`<table><tr><th>נסו</th><th>מה תראו</th></tr>
-<tr><td>תל אביב · היפוך קיץ</td><td>רק ~2 ק״מ דרומה — השמש גבוהה מדי כדי למשוך אתכם רחוק</td></tr>
+<tr><td>תל אביב · היפוך קיץ</td><td>רק ~2 ק״מ דרומה — ההליכה צפונה בבוקר ובערב מקזזת כמעט את כל ההליכה דרומה בצהריים</td></tr>
 <tr><td>תל אביב · יום השוויון</td><td>~30 ק״מ דרומה — פער ענק לעומת הקיץ</td></tr>
 <tr><td>קו המשווה · יום השוויון</td><td>חוזרים כמעט בדיוק להתחלה</td></tr>
 <tr><td>סידני · יוני</td><td>ההיסט הוא צפונה (חצי כדור דרומי)</td></tr>
 <tr><td>טרומסה · יוני</td><td>שמש חצות: לולאה של 24 שעות, מסתיימת בצפון</td></tr>
 <tr><td>טרומסה · דצמבר</td><td>השמש לא זורחת — אין מסלול</td></tr></table>`,
 en:`<table><tr><th>Try</th><th>What you’ll see</th></tr>
-<tr><td>Tel Aviv · Jun solstice</td><td>only ~2 km south — the Sun is too high to pull you far</td></tr>
+<tr><td>Tel Aviv · Jun solstice</td><td>only ~2 km south — walking north in the morning and evening cancels almost all of the southward walk at midday</td></tr>
 <tr><td>Tel Aviv · equinox</td><td>~30 km south — a huge jump from summer</td></tr>
 <tr><td>Equator · equinox</td><td>return almost exactly to the start</td></tr>
 <tr><td>Sydney · June</td><td>the net displacement is northward (southern hemisphere)</td></tr>
