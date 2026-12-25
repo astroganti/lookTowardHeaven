@@ -16,7 +16,7 @@ An interactive visualization of two distinct rainbow phenomena that occur at cal
 - Primary rainbow at 42° from antisolar point
 - Reflected rainbow (mirror image in water) — visible when water is calm
 - Reflection rainbow (requires very calm water, rare in nature)
-- Optional light ray diagrams showing the different optical paths
+- Optional side view (same checkbox place as the old "light rays") that draws the three optical paths at their real angles: sun→drop→eye, sun→drop→water→eye, sun→water→drop→eye
 - Water ripple effect to show how choppiness destroys the reflection rainbow
 
 **The geometry — do not touch this without re-deriving it.** Every bow is a
@@ -50,7 +50,7 @@ the canvas, not drawn on it — three lines of it covered a third of a 308 px sk
 - **Sun Altitude Slider** — 5° to 65° to explore how the rainbows change position
 - **Water Choppiness Slider** — 0–100% to show how waves destroy the reflected/reflection rainbows
 - **Toggle Reflected Rainbow** — Enable/disable to see its impact
-- **Toggle Light Rays** — Show the optical paths of the different rainbow types
+- **Show the light paths (side view)** — Replace the front view by a side view of the three optical paths
 - **Language Toggle** — English and Hebrew (עברית)
 
 **Physics Explained:**
