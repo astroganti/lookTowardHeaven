@@ -313,7 +313,7 @@ const T = {
     gestS:{ pinky:'זרת 1°', three:'3 אצבעות 5°', fist:'אגרוף 10°', spread:'מניפה 15°', span:'יד פרושה 20°' },
     gestNote:{
       pinky:'הזרת מכסה שני ירחים מלאים זה לצד זה.',
-      three:'בדיוק המרחק בין שני "המצביעים" בעגלה הגדולה.',
+      three:'כמעט בדיוק המרחק בין שני "המצביעים" בעגלה הגדולה.',
       fist:'מהאופק עד הזניט — תשעה אגרופים בדיוק.',
       spread:'בערך אורך הידית של העגלה הגדולה.',
       span:'כמעט המרחק מביטלג׳וז עד ריגל באוריון.' },
@@ -325,7 +325,7 @@ const T = {
       dipper:'העגלה הגדולה: אורכה המלא כ־25° — יד פרושה ועוד שלוש אצבעות. המרחק בין שני "המצביעים" שבקצה הקערה — 5.4°: שלוש אצבעות.',
       orion:'אוריון: מביטלג׳וז (הכתף האדומה) ועד ריגל (הרגל הכחולה) כ־19° — יד פרושה. חגורת אוריון — פחות מ־3°.',
       moon:'מפתיע? קוטר הירח המלא הוא חצי מעלה בלבד — זרת מושטת מכסה אותו פעמיים! היד נראית כאן ענקית כי שדה הראייה צר.',
-      alt:'בישראל כוכב הצפון נמצא בגובה כ־32° — שלושה אגרופים ושתי אצבעות מעל האופק. הגובה הזה שווה בדיוק לקו הרוחב שלכם! נסו לערום אגרופים בעזרת החותמות.' },
+      alt:'בישראל כוכב הצפון נמצא בגובה כ־32° — שלושה אגרופים ושתי אצבעות מעל האופק. הגובה הזה שווה כמעט בדיוק לקו הרוחב שלכם! נסו לערום אגרופים בעזרת החותמות.' },
     altBottom:'תחתית היד', altTop:'קצה היד',
     howTitle:'איך מודדים נכון?',
     howBody:'<b>1.</b> יישרו את הזרוע עד הסוף — מרפק נעול.<br><b>2.</b> עצמו עין אחת.<br><b>3.</b> השוו את היד למרחק שבין שני כוכבים.<br><b>4.</b> למרחקים גדולים — ערמו אגרוף על אגרוף.',
@@ -365,7 +365,7 @@ const T = {
     gestS:{ pinky:'Pinky 1°', three:'3 fingers 5°', fist:'Fist 10°', spread:'Index–pinky 15°', span:'Hand span 20°' },
     gestNote:{
       pinky:'A pinky covers two full Moons side by side.',
-      three:'Exactly the gap between the Big Dipper’s Pointer stars.',
+      three:'Almost exactly the gap between the Big Dipper’s Pointer stars.',
       fist:'Horizon to zenith — exactly nine fists.',
       spread:'About the length of the Big Dipper’s handle.',
       span:'Nearly the distance from Betelgeuse to Rigel in Orion.' },
@@ -377,7 +377,7 @@ const T = {
       dipper:'The Big Dipper: its full length is about 25° — a hand span plus three fingers. The gap between the two Pointer stars at the bowl’s edge is 5.4°: three fingers.',
       orion:'Orion: from Betelgeuse (the red shoulder) to Rigel (the blue foot) is about 19° — a full hand span. Orion’s Belt — under 3°.',
       moon:'Surprised? The full Moon is only half a degree across — an outstretched pinky covers it twice over! The hand looks huge here because the field of view is narrow.',
-      alt:'From Israel, Polaris sits about 32° high — three fists and two fingers above the horizon. That altitude equals your latitude exactly! Try stacking fists with the stamps.' },
+      alt:'From Israel, Polaris sits about 32° high — three fists and two fingers above the horizon. That altitude equals your latitude, almost exactly! Try stacking fists with the stamps.' },
     altBottom:'Hand bottom', altTop:'Hand top',
     howTitle:'How to measure correctly',
     howBody:'<b>1.</b> Straighten your arm fully — lock the elbow.<br><b>2.</b> Close one eye.<br><b>3.</b> Compare your hand to the gap between two stars.<br><b>4.</b> For large distances — stack fist upon fist.',
@@ -1092,7 +1092,7 @@ function applyLang(lang) {
   document.getElementById('title').textContent    = t.title;
   document.getElementById('subtitle').textContent = t.subtitle;
   document.getElementById('langBtn').textContent  = t.langBtn;
-  document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;   // names the current mode
   document.getElementById('gestTitle').textContent = t.gestTitle;
   const cS = k => document.documentElement.classList.contains('compact') && t[k + 'S'] !== undefined ? t[k + 'S'] : t[k];
   document.getElementById('stampBtn').textContent  = cS('stamp');
@@ -1128,7 +1128,7 @@ function toggleLang() {
 function toggleTheme() {
   document.body.classList.toggle('dark');
   const t = T[currentLang];
-  document.getElementById('themeBtn').textContent = isDark() ? t.themeLight : t.themeDark;
+  document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
   onGeoInput();
   draw();
 }
