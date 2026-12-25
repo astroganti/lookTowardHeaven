@@ -57,10 +57,19 @@ Light polarization simulation.
   box. At 390 px the wave canvas is 350×131 against an 800×280 design and the
   nav canvas 316×116 against 600×220; the fan of unpolarized waves used to be
   drawn above the top edge, the labels landed on the polarizer, and the sky-dome
-  arrows sprawled outside the dome. The fan length is capped to the box height
-  (it rotates about its own centre, so a 90° wave is as tall as it is long), the
+  arrows sprawled outside the dome. The wave height is capped to the box, the
   dome's contents are measured off the dome radius, and the crystal captions are
   clamped inside the edges.
+- **Light always travels left to right; only its oscillation turns** (December
+  2026). `drawLight()` and `drawFilter()` use one slanted projection. Before, the
+  whole wave was rotated in the picture plane, so at 90° the light left straight
+  up. The slanted view makes one direction (about 107°) look flat, so the small
+  head-on circles (`drawHeadOn()`) carry the true direction and size.
+- **In the three-filter demo each stretch shows the light that has left the filter
+  before it.** It used to be one filter ahead: the light turned before it reached
+  the middle filter.
+- The lines in the sky dome are drawn **across the direction to the hidden Sun**,
+  not around the dome's centre.
 - The dome is drawn as the **upper** half circle, so the polarization arrows are
   spread over 18°–158° only. The old −140°…140° spread put half of them below
   the dome's base line.
