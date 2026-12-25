@@ -44,12 +44,13 @@ An interactive bilingual simulation exploring the Moon's apparent size changes a
 - **Perigee distance:** 356,500 km
 - **Apogee distance:** 406,700 km
 - **Distance variation:** ~50,200 km (14%)
+- These are the extremes over the years; the animated Moon follows the mean ellipse, 363,296–405,504 km
 
 ### Apparent Size Range
 
-- **At perigee:** ~34.1 arcminutes
+- **At perigee:** ~33.5 arcminutes
 - **At apogee:** ~29.4 arcminutes
-- **Average:** ~31.8 arcminutes
+- **Average:** ~31.1 arcminutes
 - **Variation:** ~14% larger at perigee than apogee
 
 ### Important Note
