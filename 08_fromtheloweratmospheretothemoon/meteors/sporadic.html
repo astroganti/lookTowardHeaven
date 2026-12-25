@@ -135,7 +135,7 @@ const T = {
     sporadic_left: 'ספורדיים',
     sporadic_right: 'מטר מטאורים',
     expl_title: 'מה ההבדל?',
-    expl_body: 'מטאורים ספורדיים מגיעים מכיוונים אקראיים ואינם קשורים למקור משותף. מטאורי מטר (shower) נראים כאילו הם יוצאים מנקודה אחת בשמיים — נקודת הקרינה (רדיאנט) — משום שכולם מקורם באותו גוף-אם מהחלל החיצון. בצד שמאל — מטאורים ספורדיים, בצד ימין — מטר.',
+    expl_body: 'מטאורים ספורדיים מגיעים מכיוונים אקראיים ואינם קשורים למקור משותף. מטאורי מטר (shower) נראים כאילו הם יוצאים מנקודה אחת בשמיים — נקודת הקרינה (רדיאנט) — משום שכולם מקורם באותו גוף־אם ולכן הם מגיעים במסלולים מקבילים, והפרספקטיבה גורמת להם להיראות מתפזרים מנקודה אחת, כמו פסי רכבת. ליד הרדיאנט הפסים קצרים, ורחוק ממנו הם ארוכים. בצד שמאל — מטאורים ספורדיים, בצד ימין — מטר.',
     attrText: 'גדי איידלהייט — הבט נא השמיימה',
   },
   en: {
@@ -147,7 +147,7 @@ const T = {
     sporadic_left: 'Sporadics',
     sporadic_right: 'Meteor shower',
     expl_title: "What's the difference?",
-    expl_body: 'Sporadic meteors arrive from random directions with no common source. Shower meteors radiate from a single point in the sky—the radiant—because they all originated from the same parent body in space. On the left, see sporadics; on the right, a shower.',
+    expl_body: 'Sporadic meteors arrive from random directions with no common source. Shower meteors radiate from a single point in the sky—the radiant—because they all come from the same parent body and so arrive on parallel paths, and perspective makes parallel paths seem to spread from one point, like railway tracks. Near the radiant the streaks are short, and far from it they are long. On the left, see sporadics; on the right, a shower.',
     attrText: 'Gadi Eidelheit — Look Toward Heaven',
   },
 };
@@ -225,13 +225,16 @@ class Meteor {
       const radiant = { x: 525 * k, y: 150 * k };   // logical coords
       this.startX = radiant.x; this.startY = radiant.y;
       this.angle = Math.random() * Math.PI * 2;
+      // a shower meteor can light up at any distance from the radiant; its streak grows with that distance
+      const from = Math.random() * 120, len = 14 + from * 0.9;
+      this.invisibleDist = from * k; this.riseDist = len * 0.35 * k; this.fadeDist = len * 0.65 * k;
     } else {
       this.startX = Math.random() * 350 * k;
       this.startY = Math.random() * 300 * k;
       this.angle = Math.random() * Math.PI * 2;
     }
-    this.speed = (180 + Math.random() * 120) * k;
-    this.distanceTraveled = 0;
+    this.speed = isShower ? (this.riseDist + this.fadeDist) / (0.35 + Math.random() * 0.35) : (180 + Math.random() * 120) * k;
+    this.distanceTraveled = isShower ? this.invisibleDist : 0;
   }
   update(dt) {
     const moveDist = this.speed * (dt / 1000);
