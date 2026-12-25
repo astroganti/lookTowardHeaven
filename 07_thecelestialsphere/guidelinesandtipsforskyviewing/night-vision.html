@@ -800,7 +800,7 @@
         }
 
         // Add twinkle effect
-        const twinkleOffset = Math.sin(Date.now() / 1000 + star.twinkle) * 0.08;
+        const twinkleOffset = Math.sin(Date.now() / 1000 + star.twinkle) * 0.08 * baseVisibility;   // a star below the limit stays invisible
         const alpha = Math.max(0, Math.min(1, baseVisibility * 0.85 + twinkleOffset));
 
         if (alpha > 0.01) {
