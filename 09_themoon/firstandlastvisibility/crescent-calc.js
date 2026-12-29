@@ -294,15 +294,19 @@ function evaluate(jdn, place, morning) {
   const q = geo(s0 + dir * 20 / 1440);
   out.or = dir * wrap(q.moon.lon - q.sun.lon); out.lat = q.moon.lat; out.moonLon = q.moon.lon; out.sunLon = q.sun.lon;
   if (at.moon.alt <= 0) { out.none = 'early'; return out; }                     // the Moon is down before the Sun
+  const mid = noon + dir * 0.5;                                                  // the middle of the night, when the Sun is lowest
+  const end = crossing(t => sunAlt(t) + 0.8333, mid, noon + dir);               // the other end of the night
   let a = s0, b = s0;
   const f = t => moonAt(t).alt;
-  while (f(b) > 0 && Math.abs(b - s0) < 0.45) { a = b; b += dir * 0.02; }
-  const m0 = f(b) > 0 ? b : crossing(f, a, b);
+  while (f(b) > 0 && dir * (end - b) > 0) { a = b; b += dir * 0.02; }
+  const m0 = f(b) > 0 ? end : crossing(f, a, b);
   out.lag = Math.abs(m0 - s0) * 1440; out.kr = out.lag / 4;
   const limb = t => { const m = moonAt(t); return m.alt + 0.5667 + asin(MOON_R / m.dist); };
-  let c = m0; while (limb(c) > 0 && Math.abs(c - m0) < 0.1) c += dir * 0.005;
-  out.moonJD = crossing(limb, m0, c); out.moonSetAz = moonAt(out.moonJD).az;
+  let c = m0; while (limb(c) > 0 && dir * (end - c) > 0) c += dir * 0.005;
+  out.noSet = limb(c) > 0;                                                      // far north or south: up all night, so moonJD is the end of the night
+  out.moonJD = out.noSet ? end : crossing(limb, m0, c); out.moonSetAz = moonAt(out.moonJD).az;
   out.best = out.sunJD + dir * 0.6 * out.lag / 1440;                            // the society's reference moment
+  if (dir * (out.best - mid) > 0) out.best = mid;                               // but never after the darkest moment of the night
   const k = sky(out.best, place), d0 = k.altApp - k.sun.alt;
   out.sky = k;
   out.dalt = d0 - (k.sd - k.width / 2) / 60 * Math.min(1, d0 / k.elong);        // to the middle of the lit crescent
@@ -339,7 +343,7 @@ function lunation(k, place, rule, last) {
     if (r.none === 'nosun' && i < 0) continue;
     res.days.push(r);
     const v = verdict(r, rule);
-    if (v === 'marginal' && (last || !res.marginal)) res.marginal = res.marginal || r;
+    if (v === 'marginal' && !res.marginal) res.marginal = r;
     if (v === 'optical' && !res.marginal) res.optical = r;
     if (v === 'likely' || v === 'visible') { res.sure = r; break; }
   }
