@@ -86,7 +86,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_response(302)
             self.send_header('Location', url.path + ('?' + rest if rest else ''))
             self.send_header('Set-Cookie', f'{COOKIE}={self.token}; Max-Age=31536000; '
-                                           'Path=/; HttpOnly; SameSite=Strict')
+                                           'Path=/; HttpOnly; SameSite=Lax')   # Strict locked out links tapped in another app or site
             self.end_headers()
             return False
         jar = cookies.SimpleCookie(self.headers.get('Cookie', ''))
