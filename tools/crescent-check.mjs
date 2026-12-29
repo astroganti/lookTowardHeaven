@@ -174,6 +174,17 @@ console.log('— searches —');
   }
   const north = C.evaluate(jdn('2027-06-05'), { lat: 69.6, lon: 18.9 });
   ok(north.none === 'nosun', 'Tromsø in June: the Sun does not set');
+  /* far north and south: a moonset is a real one, or the Moon is up all night */
+  let up = 0;
+  for (const lat of [31.8, 60, 63, 64, 66, 68, -64]) for (let k = C.lunationAfter(jdn('2024-01-01')), e = k + 62; k < e; k++) for (const last of [false, true]) {
+    const p = { lat, lon: 0 };
+    for (const d of C.lunation(k, p, 'society', last).days) if (!d.none) {
+      if (d.noSet) { up++; ok(Math.abs(lat) > 61, `lat ${lat}, ${iso(d)}: up all night only in the far north or south`); }
+      else ok(Math.abs(C.sky(d.moonJD, p).altApp) < 1, `lat ${lat}, ${iso(d)}: the Moon is on the horizon at its set or rise`);
+      ok(C.sky(d.best, p).sun.alt < 0, `lat ${lat}, ${iso(d)}: the best time is at night`);
+    }
+  }
+  ok(up > 20, 'nights with the Moon up all night are found');
 }
 
 if (process.argv.includes('--stats')) {
