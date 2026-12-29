@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הסהר הראשון והאחרון — מתי ייראה הירח החדש?</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#f5f4ef; --text:#1c2230; --accent:#1b5fa8; --btn-bg:#1b5fa8; --btn-txt:#fff;
+    --sec-bg:#fff; --sec-bdr:#d6d3c8; --note:#5b6170; --canv-bg:#fff; --glow:#c8741a;
+    --v-visible:#1d7a46; --v-likely:#2a7d8c; --v-marginal:#a85f00; --v-optical:#6a55a8; --v-none:#6b7079;
+  }
+  body.dark{
+    --bg:#0e1420; --text:#e9ecf2; --accent:#7db8f0; --btn-bg:#234f7d; --btn-txt:#eef5ff;
+    --sec-bg:#161e2d; --sec-bdr:#2b384d; --note:#a5b1c3; --canv-bg:#0a1020; --glow:#f2a65a;
+    --v-visible:#5fd394; --v-likely:#63c6d6; --v-marginal:#ffbf5c; --v-optical:#b9a5f5; --v-none:#a3abb8;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; font-size:1.27rem; padding:1.1rem; }
+  .wrap{ max-width:1100px; margin:0 auto; }
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  h1{ font-size:clamp(1.55rem,4vw,2.3rem); line-height:1.2; }
+  h2{ font-size:clamp(1.35rem,3vw,1.65rem); line-height:1.25; margin-bottom:.6rem; }
+  h3{ font-size:1.27rem; margin:1rem 0 .3rem; }
+  .sub{ color:var(--note); font-size:1.08rem; margin-top:.25rem; max-width:64ch; }
+  .top-btns{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  button,select,input{ font:inherit; font-size:18px; }
+  button{ padding:.5rem .9rem; border-radius:.55rem; border:1px solid var(--accent); background:var(--btn-bg); color:var(--btn-txt); cursor:pointer; }
+  button.ghostbtn{ background:transparent; color:var(--accent); }
+  button:hover{ opacity:.88; }
+  :focus-visible{ outline:3px solid var(--glow); outline-offset:2px; }
+  select,input[type=number]{ padding:.45rem .5rem; border-radius:.5rem; border:1px solid var(--sec-bdr); background:var(--bg); color:var(--text); min-width:0; max-width:100%; }
+  .panel{ background:var(--sec-bg); border:1px solid var(--sec-bdr); border-radius:.8rem; padding:1rem 1.15rem; margin-bottom:1.1rem; }
+  .row{ display:flex; gap:.6rem 1.2rem; align-items:center; flex-wrap:wrap; }
+  .fld{ display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; min-width:0; }
+  .fld > .l{ font-size:1.05rem; font-weight:600; color:var(--note); }
+  #dDay{ width:4.4rem; } #dYear{ width:5.6rem; } #pLat,#pLon{ width:6.6rem; }
+  .seg{ display:inline-flex; flex-wrap:wrap; }
+  .seg button{ background:transparent; color:var(--accent); border-radius:0; border-inline-end-width:0; }
+  .seg button:first-child{ border-start-start-radius:.55rem; border-end-start-radius:.55rem; }
+  .seg button:last-child{ border-start-end-radius:.55rem; border-end-end-radius:.55rem; border-inline-end-width:1px; }
+  .seg button[aria-pressed=true]{ background:var(--btn-bg); color:var(--btn-txt); }
+  .tx-ltr{ display:inline-flex; flex-wrap:nowrap; justify-content:center; align-items:center; gap:.5rem; direction:ltr; max-width:100%; }
+  .tx-ltr > *{ unicode-bidi:plaintext; }
+  #geoMsg{ color:var(--v-marginal); font-size:1.05rem; }
+
+  /* the answer */
+  .answer{ border-inline-start:6px solid var(--vc,var(--accent)); }
+  .a-kick{ color:var(--note); font-size:1.08rem; }
+  .a-line{ display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .9rem; }
+  .a-date{ font-size:clamp(1.45rem,3.6vw,2.1rem); font-weight:700; line-height:1.25; }
+  .badge{ display:inline-block; font-weight:700; font-size:1.12rem; padding:.12rem .7rem; border-radius:.5rem; color:var(--vc); border:2px solid var(--vc); white-space:nowrap; }
+  .v-visible{ --vc:var(--v-visible); } .v-likely{ --vc:var(--v-likely); } .v-marginal{ --vc:var(--v-marginal); }
+  .v-optical{ --vc:var(--v-optical); } .v-none{ --vc:var(--v-none); }
+  .a-why{ margin-top:.3rem; } .a-then{ margin-top:.3rem; font-weight:600; }
+  .a-times{ display:flex; flex-wrap:wrap; gap:.1rem 1.4rem; margin-top:.5rem; font-size:1.12rem; }
+  .a-times b{ font-variant-numeric:tabular-nums; }
+  .n{ direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .notes{ list-style:none; margin-top:.6rem; color:var(--note); font-size:1.05rem; }
+  .notes li{ border-top:1px solid var(--sec-bdr); padding:.3rem 0; }
+  .chips{ display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.8rem; }
+  .chip{ background:transparent; color:var(--text); border:1px solid var(--sec-bdr); border-radius:.6rem; padding:.3rem .7rem; font-size:18px; line-height:1.3; text-align:start; }
+  .chip small{ display:block; font-size:1.05rem; color:var(--vc); font-weight:700; }
+  .chip[aria-pressed=true]{ border:2px solid var(--accent); }
+
+  .cw{ width:100%; }
+  #skyCanvas{ width:100%; height:auto; display:block; margin-inline:auto; background:var(--canv-bg); border:1px solid var(--sec-bdr); border-radius:.6rem; }
+  .slide{ display:flex; gap:.4rem .9rem; align-items:center; flex-wrap:wrap; margin-top:.8rem; }
+  .slide input{ flex:1 1 200px; min-width:0; accent-color:var(--accent); direction:ltr; }
+  #tLbl{ font-weight:700; font-size:1.12rem; }
+  #where{ margin-top:.6rem; }
+
+  .scroll{ overflow-x:auto; }
+  table{ border-collapse:collapse; width:100%; font-size:1.12rem; }
+  th,td{ text-align:start; padding:.4rem .6rem; border-bottom:1px solid var(--sec-bdr); vertical-align:top; }
+  thead th{ color:var(--note); font-size:1.08rem; }
+  td .d{ color:var(--note); font-size:1.08rem; }
+  .cellbtn{ display:block; width:100%; background:transparent; border:0; color:var(--text); text-align:start; padding:.15rem 0; font-size:1.12rem; line-height:1.35; }
+  .cellbtn .m{ color:var(--vc); font-weight:700; }
+  .yhead{ display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; margin-bottom:.6rem; }
+  #yLbl{ font-weight:700; font-size:1.27rem; min-width:6ch; text-align:center; display:inline-block; }
+  .explain p,.explain ul{ margin-bottom:.7rem; max-width:78ch; } .explain ul{ margin-inline-start:1.3rem; }
+  .explain a, footer a{ color:var(--accent); }
+  footer{ margin-top:1.4rem; padding-top:.8rem; border-top:1px solid var(--sec-bdr); color:var(--note); font-size:1.05rem; text-align:center; }
+  .hidden{ display:none !important; }
+  @media (max-width:720px){ body{ padding:.75rem; } .panel{ padding:.8rem; } }
+
+  /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
+  html.compact .lthc-readout .answer{ flex:1 1 100%; padding:.35rem .6rem; text-align:start; font-size:1.08rem; }
+  html.compact .answer .a-date{ font-size:1.2rem; } html.compact .answer .badge{ font-size:1.05rem; padding:0 .5rem; }
+  html.compact .answer .a-kick{ font-size:1.05rem; } html.compact .answer .a-times{ font-size:1.05rem; margin-top:.1rem; gap:0 .8rem; }
+  html.compact .answer .notes, html.compact .answer .a-why, html.compact .answer .best-x{ display:none; }
+  html.compact .answer .a-line{ row-gap:.3rem; }
+  html.compact body.dark .lthc-tab.lthc-on{ color:#0e1420; }
+  html.compact .answer .a-then{ margin-top:0; font-weight:400; }
+  html.compact .lthc-stage .stagepanel{ flex:1 1 auto; min-height:0; overflow:auto; border:1px solid var(--sec-bdr); border-radius:.6rem; padding:.4rem .6rem; background:var(--sec-bg); }
+  html.compact .lthc-dock .nav{ flex:1 1 100%; justify-content:center; flex-wrap:nowrap; gap:.5rem; }
+  html.compact .lthc-dock .nav button{ padding:.4rem .6rem; font-size:18px; }
+  html.compact .lthc-dock .nav .tx-ltr button .w, html.compact:lang(en) .lthc-dock .seg .w{ display:none; }
+  html.compact .lthc-dock .seg{ flex-wrap:nowrap; } html.compact .lthc-dock .seg button{ white-space:nowrap; }
+  html.compact .lthc-dock .slide{ flex:1 1 100%; flex-wrap:nowrap; }
+  html.compact .lthc-dock .slide input{ flex:1 1 80px; } html.compact #tLbl{ font-size:1.05rem; white-space:nowrap; }
+  html.compact .lthc-dock .slide button{ padding:.3rem .6rem; }
+  html.compact .lthc-more .setup{ border:0; padding:0; background:transparent; }
+  @media (orientation:landscape) and (max-height:500px){
+    html.compact .lthc-stage .stagepanel{ height:100%; }
+    html.compact .lthc-readout .answer{ font-size:1.05rem; line-height:1.15; padding:.15rem .5rem; }
+    html.compact .answer .a-line{ row-gap:.1rem; } html.compact .answer .badge{ line-height:1.15; } html.compact .lthc-dock .slide input{ min-height:28px; }
+    html.compact .answer .a-kick{ display:none; } html.compact .answer .a-date{ font-size:1.08rem; }
+    html.compact .lthc-dock .slide button, html.compact .lthc-dock .seg .w{ display:none; }
+  }
+  @media print{
+    body, body.dark{ --bg:#fff; --text:#000; --sec-bg:#fff; --sec-bdr:#bbb; --note:#333; --accent:#000;
+      --v-visible:#000; --v-likely:#000; --v-marginal:#000; --v-optical:#000; --v-none:#000; font-size:12pt; padding:0; }
+    .top-btns,.setup,.nav,.slide,.noprint,.lthc-fab{ display:none !important; }
+    .panel{ border:0; padding:0; } tr{ break-inside:avoid; } h2,h3{ break-after:avoid; }
+  }
+</style>
+<link rel="stylesheet" href="../../shared/compact.css?v=8">
+</head>
+<body class="dark" data-c-landscape>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl">הסהר הראשון והאחרון</h1>
+      <div class="sub" id="subttl"></div>
+    </div>
+    <div class="top-btns">
+      <button id="langBtn" class="ghostbtn" onclick="toggleLang()">🌐 English</button>
+      <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
+    </div>
+  </header>
+
+  <div class="panel setup" data-c="more">
+    <div class="row">
+      <div class="fld"><span class="l" id="lDate"></span>
+        <input type="number" id="dDay" min="1" max="31" onchange="onDate()">
+        <select id="dMonth" onchange="onDate()"></select>
+        <input type="number" id="dYear" min="1" max="3000" onchange="onDate()">
+        <select id="dEra" onchange="onDate()"></select>
+        <button class="ghostbtn" id="todayBtn" onclick="goToday()"></button>
+      </div>
+      <div class="fld"><label class="l" id="lPlace" for="place"></label><select id="place" onchange="onPlace()"></select></div>
+      <div class="fld hidden" id="manual">
+        <label class="l" id="lLat" for="pLat"></label><input type="number" id="pLat" step="0.01" min="-90" max="90" onchange="onManual()">
+        <label class="l" id="lLon" for="pLon"></label><input type="number" id="pLon" step="0.01" min="-180" max="180" onchange="onManual()">
+        <label class="l" id="lTz" for="pTz"></label><select id="pTz" onchange="onManual()"></select>
+      </div>
+      <div class="fld"><label class="l" id="lRule" for="rule"></label><select id="rule" onchange="onRule()"></select></div>
+    </div>
+    <div id="geoMsg" role="status"></div>
+  </div>
+
+  <div class="row nav" data-c="dock" style="margin-bottom:1.1rem">
+    <span class="tx-ltr">
+      <button class="ghostbtn" id="prevBtn" onclick="stepMonth(-1)"></button>
+      <button class="ghostbtn" id="nextBtn" onclick="stepMonth(1)"></button>
+    </span>
+    <span class="seg" role="group">
+      <button id="mFirst" onclick="setMode(false)"></button><button id="mLast" onclick="setMode(true)"></button>
+    </span>
+  </div>
+
+  <div class="panel answer" id="answer" data-c="readout" aria-live="polite"></div>
+
+  <section class="panel" data-c-tab="sky" data-label-he="בשמיים" data-label-en="In the sky">
+    <h2 id="hSky"></h2>
+    <div class="chips" id="chips"></div>
+    <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1000" height="540"></canvas></div>
+    <div class="slide" data-c="dock">
+      <span id="tLbl"></span>
+      <input type="range" id="tRange" min="0" max="1000" step="1" oninput="onTime()">
+      <button class="ghostbtn" id="bestBtn" onclick="toBest()"></button>
+    </div>
+    <p id="where"></p>
+  </section>
+
+  <section class="panel" data-c-tab="num" data-label-he="נתונים" data-label-en="Numbers">
+    <h2 id="hNum"></h2>
+    <div class="stagepanel scroll" data-c="stage" data-c-panel id="numbers"></div>
+  </section>
+
+  <section class="panel" data-c-tab="year" data-label-he="כל השנה" data-label-en="Year">
+    <h2 id="hYear"></h2>
+    <div class="stagepanel" data-c="stage" data-c-panel>
+      <div class="yhead">
+        <span class="tx-ltr noprint"><button class="ghostbtn" id="yPrev" onclick="stepYear(-1)">◀</button><span id="yLbl"></span><button class="ghostbtn" id="yNext" onclick="stepYear(1)">▶</button></span>
+        <button class="ghostbtn noprint" id="printBtn" onclick="window.print()"></button>
+        <span id="yCap"></span>
+      </div>
+      <div class="scroll" id="yearTbl"></div>
+    </div>
+  </section>
+
+  <section class="panel explain" id="explain"></section>
+
+  <footer>
+    <span id="attrText"></span> &nbsp;·&nbsp;
+    <a id="footLink" href="https://github.com/astroganti/lookTowardHeaven" target="_blank" rel="noopener">github.com/astroganti/lookTowardHeaven</a>
+    &nbsp;·&nbsp; CC BY-NC 4.0
+  </footer>
+</div>
+
+<script src="crescent-calc.js"></script>
+<script src="../../shared/compact.js?v=8"></script>
+<script>
+/* ============================================================
+   הסהר הראשון והאחרון — First and Last Crescent
+   When can the new crescent next be seen from here, and when is
+   the old Moon last seen? All calculations: crescent-calc.js.
+   URL options: ?lang=en &theme=light &d=2027-02-07 &last=1
+                &rule=society|full|short &place=eilat | &lat= &lon= &tz=
+   ============================================================ */
+const C = CrescentCalc, byId = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+const MIN_Y = -999, MAX_Y = 3000;                       // astronomical years: −999 = 1000 BCE
+
+const PLACES = [
+  ['jerusalem', 'ירושלים', 'Jerusalem', 31.778, 35.235], ['maale', 'מעלה אדומים', "Ma'ale Adumim", 31.777, 35.300],
+  ['telaviv', 'תל אביב', 'Tel Aviv', 32.080, 34.780], ['haifa', 'חיפה', 'Haifa', 32.800, 34.990],
+  ['safed', 'צפת', 'Safed', 32.970, 35.500], ['katzrin', 'קצרין', 'Katzrin', 32.990, 35.690],
+  ['beersheva', 'באר שבע', "Be'er Sheva", 31.250, 34.790], ['ramon', 'מצפה רמון', 'Mitzpe Ramon', 30.610, 34.800],
+  ['eilat', 'אילת', 'Eilat', 29.560, 34.950]];
+
+const T = {
+  he:{ dir:'rtl', lang:'he', title:'הסהר הראשון והאחרון — מתי ייראה הירח החדש?', h1:'הסהר הראשון והאחרון',
+    sub:'מתי אפשר לראות לראשונה את סהר הירח החדש, ומתי רואים לאחרונה את הירח הישן? בחרו תאריך, מקום ושיטה.',
+    langBtn:'🌐 English', dark:'🌙 תצוגת מסך', light:'☀️ תצוגת הדפסה',
+    date:'החל מתאריך', today:'היום', place:'מקום', rule:'לפי', lat:'רוחב', lon:'אורך', tz:'שעון',
+    here:'📍 המיקום שלי', manual:'הזנת קואורדינטות…', hereName:'המיקום שלי', manualName:'המקום שהוזן',
+    locating:'מאתרים את המיקום…', noGeo:'לא התקבל מיקום מהדפדפן. אפשר להזין קואורדינטות.',
+    era:['לספירה','לפני הספירה'], bce:' לפנה"ס', julian:' (יוליאני)',
+    months:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
+    days:['יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת','יום ראשון'],
+    rules:{ society:'האגודה לצפייה בירח החדש', full:'הרמב"ם, פרק י"ז', short:'הרמב"ם, הכלל המקוצר' },
+    prev:'<span class="w">חודש קודם</span> ◀', next:'▶ <span class="w">חודש הבא</span>', prevA:'חודש קודם', nextA:'חודש הבא', first:'<span class="w">סהר </span>ראשון', last:'<span class="w">סהר </span>אחרון',
+    v:{ visible:'ייראה', likely:'סביר שייראה', marginal:'גבולי', optical:'רק במשקפת או בטלסקופ', none:'לא ייראה' },
+    kFirst:'הסהר הראשון', kLast:'הסהר האחרון', ofMonth:'חודש', eve:'בערב', morn:'לפני הזריחה', orL:'אור ל',
+    socSays:v=>`לפי האגודה, הסהר בערב הזה: ${v}`, kSoc:'האגודה<span class="best-x"> לצפייה בירח החדש</span>',
+    clear:'בתנאי שהשמיים בהירים.', thenFirst:'אם לא ייראה אז:', thenLast:'הבוקר הבטוח האחרון:', optNote:'במשקפת או בטלסקופ אפשר לנסות גם ב־',
+    whySoc:e=>`קלות הראייה <span class="n">${e}</span>, בתוך התחום הגבולי (<span class="n">−0.2</span> עד <span class="n">0.5</span>). ייתכן שייראה וייתכן שלא.`,
+    whyRam:(seen,a,b)=>`לפי החישוב ${seen?'ייראה':'לא ייראה'}, אבל שינוי של מעלה אחת הופך את התוצאה (אורך ראשון <span class="n">${a}</span>, קשת הראייה <span class="n">${b}</span>).`,
+    sunset:'שקיעה', sunrise:'זריחה', best:'הזמן הטוב ביותר', moonset:'שקיעת הירח', moonrise:'זריחת הירח', conj:'המולד האסטרונומי',
+    nothing:'לא נמצא סהר שאפשר לראות מהמקום הזה בחודשים הקרובים לתאריך.', nosun:'במקום ובתאריך האלה השמש אינה זורחת ושוקעת כרגיל, ולכן אין כאן חישוב.',
+    range:'ההדמיה מחשבת משנת 1000 לפני הספירה ועד שנת 3000.', badDate:'התאריך אינו קיים.',
+    nRamLast:'הרמב"ם נתן כללים לראיית הסהר הראשון בלבד. לכן הסהר האחרון מחושב תמיד לפי האגודה.',
+    nRamPlace:'הרמב"ם קבע את הגבולות האלה לארץ ישראל (ירושלים וסביבותיה). במקום שנבחר הם אינם מחייבים.',
+    nDT:(m,d)=>`קצב הסיבוב של כדור הארץ בתקופה זו אינו ידוע במדויק (ΔT). אי־הוודאות היא כ־<span class="n">±${m}</span> דקות: שעת המולד זזה בהתאם, ומקום הירח בשמיים בכ־<span class="n">${d}°</span>. מקרה גבולי עשוי להתהפך.`,
+    nLMT:'השעות הן שעון מקומי ממוצע, כי באותה תקופה לא היה שעון אחיד.',
+    nTz:z=>`השעות הן לפי השעון של <span class="n">${z}</span>.`, nSkip:'בחודשים שלפניו לא נמצא מהמקום הזה סהר שאפשר לראות.',
+    nJul:'התאריך הלועזי הוא לפי הלוח היוליאני, שנהג עד אוקטובר 1582.',
+    nHeb:'התאריך העברי מחושב לאחור לפי הלוח הקבוע של היום. באותם ימים החודש נקבע לפי הראייה, ולכן התאריך שנהג בפועל עשוי להיות שונה.',
+    hSky:'היכן לחפש', hNum:'נתונים לצופים מתקדמים', hYear:'טבלה לשנה שלמה', bestBtn:'לזמן הטוב ביותר',
+    printBtn:'🖨 הדפסה', az:'אזימוט', west:'מערב', sw:'דרום־מערב', nw:'צפון־מערב', east:'מזרח', se:'דרום־מזרח', ne:'צפון־מזרח', north:'צפון', south:'דרום',
+    sunHereE:'השמש שוקעת כאן', sunHereM:'השמש זורחת כאן', moonHereE:'הירח שוקע כאן', moonHereM:'הירח זורח כאן', moon:'הירח', binoc:'במשקפת',
+    planets:{ venus:'נוגה', mercury:'כוכב חמה', jupiter:'צדק' }, noMoon:'הירח שוקע לפני השמש, ואין מה לחפש בערב הזה.', noMoonM:'הירח זורח אחרי השמש, ואין מה לחפש בבוקר הזה.',
+    left:'משמאל', right:'מימין', above:'מעל', below:'מתחת',
+    whereTxt:(t,alt,altH,az,azH,side,ev)=>`בשעה <b class="n">${t}</b> חפשו את הסהר בגובה <b class="n">${alt}</b> מעל האופק (${altH}), <b class="n">${az}</b> ${side} למקום ${ev?'השקיעה':'הזריחה'} (${azH}).`,
+    whereSame:'מעל המקום של', planetTxt:(p,a,s,b,u)=>`${p}: <span class="n">${a}</span> ${s} לירח ו־<span class="n">${b}</span> ${u}.`, up:'מעליו', down:'מתחתיו',
+    hand:'מידות היד, בזרוע מתוחה: אצבע <span class="n">2°</span>, אגרוף <span class="n">10°</span>, זרת <span class="n">20°</span>.',
+    unit:{ f:['אצבע אחת','חצי אצבע','אצבעות'], i:['אגרוף אחד','חצי אגרוף','אגרופים'], s:['זרת אחת','חצי זרת','זרתות'] },
+    num:{ or:'אורך ראשון', kr:'קשת ראייה (שהייה חלקי 4)', sum:'אורך ראשון + קשת ראייה', lag:'שהייה, בין שקיעת השמש לשקיעת הירח', lagM:'שהייה, בין זריחת הירח לזריחת השמש', ill:'אחוז תאורה (בסוגריים: ממרכז כדור הארץ)',
+      dist:'מרחק הירח מהצופה', dalt:'הפרש רומים בין הסהר לשמש', width:'עובי הסהר', ease:'קלות הראייה', lat:'רוחב הירח', age:'גיל הירח', ageM:'זמן עד המולד', min:'דקות', km:'ק"מ', h:'שעות', n:'צפון', s:'דרום' },
+    threeH:'שלוש השיטות לערב הזה', r17:'שלבי החישוב של הרמב"ם', steps:['אורך ראשון','אורך שני','אורך שלישי','אורך רביעי','רוחב ראשון','רוחב שני','קשת הראייה'],
+    capOn:'הירח בחצי שמתחילת גדי עד סוף תאומים: עד 9° לא ייראה, מעל 15° ודאי ייראה.', capOff:'הירח בחצי שמתחילת סרטן עד סוף קשת: עד 10° לא ייראה, מעל 24° ודאי ייראה.',
+    yMonth:'חודש', yFirst:'סהר ראשון (בערב)', yLast:'סהר אחרון (בבוקר)', yConj:'מולד', yCap:(p,r)=>`${p} · ${r}`, orSure:'ודאי:', attr:'הבט נא השמיימה · גדי איידלהייט · ד"ר רוי הופמן · האגודה הישראלית לצפייה בירח החדש',
+  },
+  en:{ dir:'ltr', lang:'en', title:'First and Last Crescent — When Will the New Moon Be Seen?', h1:'First and Last Crescent',
+    sub:'When can the thin crescent of the new Moon first be seen, and when is the old Moon last seen? Choose a date, a place and a rule.',
+    langBtn:'🌐 עברית', dark:'🌙 Dark mode', light:'☀️ Light mode',
+    date:'From', today:'Today', place:'Place', rule:'Rule', lat:'Latitude', lon:'Longitude', tz:'Clock',
+    here:'📍 My location', manual:'Enter coordinates…', hereName:'My location', manualName:'Entered place',
+    locating:'Finding your location…', noGeo:'The browser gave no location. You can enter coordinates instead.',
+    era:['CE','BCE'], bce:' BCE', julian:' (Julian)',
+    months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+    rules:{ society:'New Moon Society', full:'Rambam, chapter 17', short:'Rambam, short form' },
+    prev:'◀ <span class="w">Previous month</span>', next:'<span class="w">Next month</span> ▶', prevA:'Previous month', nextA:'Next month', first:'First<span class="w"> crescent</span>', last:'Last<span class="w"> crescent</span>',
+    v:{ visible:'Visible', likely:'Likely visible', marginal:'Marginal', optical:'Binoculars or telescope only', none:'Not visible' },
+    kFirst:'First crescent', kLast:'Last crescent', ofMonth:'', eve:'evening', morn:'before sunrise', orL:'',
+    socSays:v=>`By the society\'s score, this evening is: ${v}`, kSoc:'New Moon Society',
+    clear:'Provided the sky is clear.', thenFirst:'If it is not seen then:', thenLast:'Last certain morning:', optNote:'With binoculars or a telescope, you can also try on ',
+    whySoc:e=>`Ease of visibility <span class="n">${e}</span>, inside the marginal range (<span class="n">−0.2</span> to <span class="n">0.5</span>). It may or may not be seen.`,
+    whyRam:(seen,a,b)=>`The calculation says it is ${seen?'seen':'not seen'}, but a change of one degree reverses that (first longitude <span class="n">${a}</span>, arc of vision <span class="n">${b}</span>).`,
+    sunset:'Sunset', sunrise:'Sunrise', best:'Best time', moonset:'Moonset', moonrise:'Moonrise', conj:'Conjunction',
+    nothing:'No crescent can be seen from this place in the months around this date.', nosun:'At this place and date the Sun does not rise and set as usual, so there is nothing to calculate.',
+    range:'The simulation covers 1000 BCE to 3000 CE.', badDate:'There is no such date.',
+    nRamLast:'The Rambam gave rules for the first crescent only, so the last crescent always uses the society\'s score.',
+    nRamPlace:'The Rambam set these limits for the Land of Israel (Jerusalem and its surroundings). They are not binding for the place you chose.',
+    nDT:(m,d)=>`The Earth's rotation in this period is not known exactly (ΔT). The uncertainty is about <span class="n">±${m}</span> minutes: the time of conjunction shifts by that much, and the Moon's place in the sky by about <span class="n">${d}°</span>. A marginal case may tip either way.`,
+    nLMT:'Times are local mean time, because there was no standard time in that period.',
+    nTz:z=>`Times are by the clock of <span class="n">${z}</span>.`, nSkip:'No visible crescent was found from this place in the months before it.',
+    nJul:'Dates are in the Julian calendar, which was used until October 1582.', nHeb:'',
+    hSky:'Where to look', hNum:'Numbers for advanced observers', hYear:'Table for a whole year', bestBtn:'Best time',
+    printBtn:'🖨 Print', az:'Azimuth', west:'West', sw:'Southwest', nw:'Northwest', east:'East', se:'Southeast', ne:'Northeast', north:'North', south:'South',
+    sunHereE:'The Sun sets here', sunHereM:'The Sun rises here', moonHereE:'The Moon sets here', moonHereM:'The Moon rises here', moon:'The Moon', binoc:'In binoculars',
+    planets:{ venus:'Venus', mercury:'Mercury', jupiter:'Jupiter' }, noMoon:'The Moon sets before the Sun, so there is nothing to look for this evening.', noMoonM:'The Moon rises after the Sun, so there is nothing to look for this morning.',
+    left:'left', right:'right', above:'above', below:'below',
+    whereTxt:(t,alt,altH,az,azH,side,ev)=>`At <b class="n">${t}</b>, look for the crescent <b class="n">${alt}</b> above the horizon (${altH}), <b class="n">${az}</b> to the ${side} of the ${ev?'sunset':'sunrise'} point (${azH}).`,
+    planetTxt:(p,a,s,b,u)=>`${p}: <span class="n">${a}</span> to the ${s} of the Moon and <span class="n">${b}</span> ${u} it.`, up:'above', down:'below',
+    hand:'Hand measures at arm\'s length: finger <span class="n">2°</span>, fist <span class="n">10°</span>, span <span class="n">20°</span>.',
+    unit:{ f:['1 finger','½ a finger','fingers'], i:['1 fist','½ a fist','fists'], s:['1 span','½ a span','spans'] },
+    num:{ or:'First longitude (orech rishon)', kr:'Arc of vision (lag ÷ 4)', sum:'First longitude + arc of vision', lag:'Lag, sunset to moonset', lagM:'Lag, moonrise to sunrise', ill:'Illumination (in brackets: from the Earth\'s centre)',
+      dist:'Distance to the Moon', dalt:'Altitude difference, crescent to Sun', width:'Crescent width', ease:'Ease of visibility', lat:'Moon\'s ecliptic latitude', age:'Age of the Moon', ageM:'Time to conjunction', min:'minutes', km:'km', h:'hours', n:'north', s:'south' },
+    threeH:'The three rules for this evening', r17:'The Rambam\'s steps', steps:['First longitude','Second longitude','Third longitude','Fourth longitude','First latitude','Second latitude','Arc of vision'],
+    capOn:'The Moon is in the half from Capricorn to the end of Gemini: up to 9° it is not seen, above 15° it certainly is.', capOff:'The Moon is in the half from Cancer to the end of Sagittarius: up to 10° it is not seen, above 24° it certainly is.',
+    yMonth:'Conjunction', yFirst:'First crescent (evening)', yLast:'Last crescent (morning)', yConj:'Conjunction', yCap:(p,r)=>`${p} · ${r}`, orSure:'Certain:', attr:'Look Toward Heaven · Gadi Eidelheit · Dr. Roy Hoffman · The Israeli New Moon Society',
+  }
+};
+
+const EXPLAIN = {
+he:`<h2>איך מחושבת הראייה?</h2>
+<p>במולד הירח קרוב מאוד לשמש ואי אפשר לראות אותו. יום או יומיים אחר כך הוא מתרחק ממנה מספיק, ומיד אחרי השקיעה מופיע במערב סהר דקיק למשך זמן קצר. בסוף החודש קורה ההפך: הסהר האחרון נראה במזרח לפני הזריחה. הראייה תלויה בעיקר בשני דברים: כמה גבוה הסהר מעל השמש, וכמה הוא עבה.</p>
+<h3>לפי האגודה הישראלית לצפייה בירח החדש</h3>
+<p>המדריך השנתי של ד"ר רוי הופמן נותן לכל ערב ציון של "קלות הראייה". ההדמיה מחשבת את הציון מהפרש הרומים ומעובי הסהר, בנוסחה שהותאמה לטבלאות שפורסמו במדריכים לשנים תשפ"ב–תשפ"ז.</p>
+<ul><li>מתחת ל־<span class="n">−0.7</span>: לא ייראה.</li><li><span class="n">−0.7</span> עד <span class="n">−0.2</span>: רק במשקפת או בטלסקופ.</li><li><span class="n">−0.2</span> עד <span class="n">0.5</span>: גבולי.</li><li><span class="n">0.5</span> עד <span class="n">1</span>: סביר שייראה.</li><li>מעל <span class="n">1</span>: ייראה, אלא אם יהיה מעונן.</li></ul>
+<h3>לפי הרמב"ם</h3>
+<p>בהלכות קידוש החודש, פרק י"ז, הרמב"ם מחשב "אורך ראשון" (המרחק במלקה בין הירח לשמש, כשליש שעה אחרי השקיעה) ו"קשת ראייה", ומשווה אותם לטבלת גבולות. כאן השלבים והגבולות הם שלו, אבל מקומות השמש והירח מחושבים באסטרונומיה של ימינו. <b>הכלל המקוצר</b> הוא זה שמופיע במדריך האגודה: אורך ראשון גדול מ־<span class="n">9°</span>, והסכום שלו עם קשת הראייה גדול מ־<span class="n">22°</span>. שתי הדרכים אינן נותנות תמיד אותה תשובה.</p>
+<p>בשיטות הרמב"ם "גבולי" פירושו שהזזה של אחד הנתונים במעלה אחת הופכת את ההכרעה. גם הרמב"ם כותב (פרק י"ח) שסמוך לגבולות הראייה תלויה במקום הצופה ובצלילות האוויר.</p>
+<h3>עצות לתצפית</h3>
+<ul><li>בחרו מקום פתוח, שבו האופק בכיוון התצפית נמוך מ־<span class="n">3°</span> ואין בו הרבה תאורה.</li><li>התחילו לחפש כחמש דקות לפני הזמן הצפוי, והמשיכו עד שהירח שוקע.</li><li>משקפת עוזרת למצוא את הסהר מוקדם יותר. אל תכוונו אותה לעבר השמש: חכו עד אחרי השקיעה, ובבוקר הפסיקו לפני הזריחה.</li><li>ראיתם? הסיטו את המבט והחזירו אותו, כדי לוודא שזה אכן הירח.</li></ul>
+<p>ראיתם את הסהר? שלחו דיווח לאגודה: <a href="mailto:moonsocil@gmail.com">moonsocil@gmail.com</a>. מדריכים ודיווחים: <a href="https://moonsocil.blogspot.com/" target="_blank" rel="noopener">אתר האגודה</a>.</p>
+<h3>קרדיטים</h3>
+<ul>
+<li><b>ד"ר רוי הופמן</b>: ציון "קלות הראייה", המדריכים השנתיים ועצות התצפית.</li>
+<li><b>גדי איידלהייט</b>: ההדמיה, מתוך הספר "הבט נא השמיימה".</li>
+<li><b>קהילת הצופים של האגודה הישראלית לצפייה בירח החדש</b>: התצפיות והדיווחים לאורך השנים.</li>
+</ul>
+<h3>חשוב לדעת</h3>
+<p>החישוב מניח שמיים בהירים ואופק פתוח בגובה פני הים. הדף נועד ללימוד ולתצפית בלבד: הלוח העברי נקבע לפי חישוב, ואין בכוונתנו לשנות אותו. בגרסה העברית תאריך של ערב הוא תאריך היום שמסתיים בו, כמו במדריך האגודה.</p>`,
+en:`<h2>How is visibility calculated?</h2>
+<p>At conjunction the Moon is too close to the Sun to be seen. A day or two later it has moved far enough away, and a very thin crescent appears in the west for a short time after sunset. At the end of the month the reverse happens: the last crescent is seen in the east before sunrise. Two things matter most: how high the crescent stands above the Sun, and how thick it is.</p>
+<h3>The Israeli New Moon Society</h3>
+<p>Dr. Roy Hoffman's annual guide gives each evening an "ease of visibility" score. The simulation calculates it from the altitude difference and the crescent's width, with a formula fitted to the tables published in the 5782–5787 guides.</p>
+<ul><li>Below <span class="n">−0.7</span>: not visible.</li><li><span class="n">−0.7</span> to <span class="n">−0.2</span>: binoculars or telescope only.</li><li><span class="n">−0.2</span> to <span class="n">0.5</span>: marginal.</li><li><span class="n">0.5</span> to <span class="n">1</span>: likely visible.</li><li>Above <span class="n">1</span>: visible unless it is cloudy.</li></ul>
+<h3>The Rambam (Maimonides)</h3>
+<p>In chapter 17 of the Laws of Sanctifying the Month, the Rambam calculates a "first longitude" (the distance along the ecliptic between Moon and Sun, about a third of an hour after sunset) and an "arc of vision", and compares them with a table of limits. The steps and limits here are his; the positions of the Sun and Moon come from modern astronomy. The <b>short form</b> is the one printed in the society's guide: first longitude above <span class="n">9°</span>, and its sum with the arc of vision above <span class="n">22°</span>. The two do not always agree.</p>
+<p>For the Rambam's rules, "marginal" means that moving one of the values by one degree reverses the result. The Rambam himself writes (chapter 18) that near the limits, sighting depends on the observer's place and the clearness of the air.</p>
+<h3>Observing tips</h3>
+<ul><li>Choose an open place where the horizon in that direction is lower than <span class="n">3°</span>, without much artificial light.</li><li>Start looking about five minutes before the expected time, and continue until the Moon sets.</li><li>Binoculars help you find the crescent earlier. Never point them near the Sun: wait until after sunset, and in the morning stop before sunrise.</li><li>Seen it? Look away and back again, to be sure it really is the Moon.</li></ul>
+<p>Report your sighting to the society: <a href="mailto:moonsocil@gmail.com">moonsocil@gmail.com</a>. Guides and reports: <a href="https://moonsocil.blogspot.com/" target="_blank" rel="noopener">the society's site</a>.</p>
+<h3>Credits</h3>
+<ul>
+<li><b>Dr. Roy Hoffman</b>: the ease of visibility score, the annual guides and the observing advice.</li>
+<li><b>Gadi Eidelheit</b>: the simulation, part of the book "Look Toward Heaven".</li>
+<li><b>The observers of the Israeli New Moon Society</b>: their sightings and reports over the years.</li>
+</ul>
+<h3>Please note</h3>
+<p>The calculation assumes a clear sky and an open horizon at sea level. This page is for study and observation only: the Hebrew calendar is fixed by calculation, and nothing here is meant to change it.</p>`
+};
+
+/* ---------- state ---------- */
+let lang = 'he', last = false, rule = 'society', place = null, startJdn = 0, isToday = true, L = null, day = null, tFrac = null, yearNo = null, viewCache = null;
+const t_ = () => T[lang], he = () => lang === 'he';
+const num = (x, d = 1) => (x < 0 && +x.toFixed(d) !== 0 ? '−' : '') + Math.abs(x).toFixed(d);
+const deg = (x, d = 1) => num(x, d) + '°';
+const half = x => { const h = Math.round(Math.abs(x) * 2) / 2; return (Math.floor(h) || h === 0 ? Math.floor(h) : '') + (h % 1 ? '½' : '') + '°'; };
+const dms = x => { const m = Math.round(Math.abs(x) * 60); return (x < 0 ? '−' : '') + Math.floor(m / 60) + '°' + String(m % 60).padStart(2, '0') + '′'; };
+const N = s => `<span class="n">${s}</span>`;
+const tm = jd => { const c = C.clock(jd, place.tz, place.lon); return c.h + ':' + String(c.min).padStart(2, '0'); };
+const nowJD = () => Date.now() / 864e5 + 2440587.5;
+
+function civil(jdn, short) {
+  const c = C.civilFromJdn(jdn), bce = c.y <= 0, y = bce ? 1 - c.y : c.y, t = t_();
+  return he() ? `<span class="n">${c.d}.${c.m}.${y}</span>${bce ? t.bce : ''}` : `${c.d} ${short ? t.months[c.m - 1].slice(0, 3) : t.months[c.m - 1]} ${y}${bce ? t.bce : ''}`;
+}
+const weekday = jdn => t_().days[((jdn % 7) + 7) % 7];
+const longDate = jdn => he() ? `${weekday(jdn)}, ${C.hebrewText(jdn)} · ${civil(jdn)}` : `${weekday(jdn)}, ${civil(jdn)}`;
+const shortDate = jdn => he() ? `${C.hebrewText(jdn, true)} · ${civil(jdn)}` : civil(jdn, true);
+const part = r => r.morning ? t_().morn : t_().eve + (he() ? ` (${t_().orL}${C.hebrewText(r.jdn + 1, true)})` : '');
+const verdict = r => r.none ? 'none' : C.verdict(r, rule);
+const badge = v => `<span class="badge v-${v}">${t_().v[v]}</span>`;
+
+/* ---------- searching ---------- */
+const primary = l => l.marginal || l.sure;
+function show(l) {
+  L = l; const p = primary(l); day = p || l.days[l.days.length - 1] || null;
+  tFrac = null; viewCache = null; render();
+}
+function search() {
+  let l = C.find(startJdn, place, rule, last);
+  if (isToday && primary(l)) {                          // today's crescent has already set (or the Sun is up): move on
+    const key = last ? primary(l) : (l.sure || l.marginal);
+    if (key.jdn === startJdn && nowJD() > (last ? key.sunJD : key.moonJD)) l = C.find(startJdn + 1, place, rule, last);
+  }
+  l.skipped = l.k - C.lunationAfter(startJdn) > 1;
+  show(l);
+}
+function stepMonth(d) {
+  const l = C.lunation(L.k + d, place, rule, last), c = C.civilFromJdn(Math.round(l.conjJD));
+  if (c.y < MIN_Y || c.y > MAX_Y) return;
+  isToday = false; show(l);
+  startJdn = (day || { jdn: Math.round(l.conjJD) }).jdn; dateFields();
+}
+function setMode(m) {                                   // keep the same lunar month: its last crescent precedes the next conjunction
+  if (m === last) return;
+  last = m;
+  if (isToday) search(); else { show(C.lunation(L.k + (m ? 1 : -1), place, rule, last)); if (day) { startJdn = day.jdn; dateFields(); } }
+}
+function redo() { if (isToday) search(); else show(C.lunation(L.k, place, rule, last)); }
+
+/* ---------- controls ---------- */
+function dateFields() {
+  const c = C.civilFromJdn(startJdn), bce = c.y <= 0;
+  byId('dDay').value = c.d; byId('dMonth').value = c.m; byId('dYear').value = bce ? 1 - c.y : c.y; byId('dEra').value = bce ? 1 : 0;
+}
+function msg(s) { byId('geoMsg').textContent = s || ''; }
+function onDate() {
+  const d = +byId('dDay').value, m = +byId('dMonth').value, n = +byId('dYear').value, y = byId('dEra').value === '1' ? 1 - n : n;
+  if (!Number.isInteger(n) || n < 1 || y < MIN_Y || y > MAX_Y) { msg(t_().range); return; }
+  const j = C.jdnFromCivil(y, m, d), c = C.civilFromJdn(j);
+  if (!Number.isInteger(d) || c.d !== d || c.m !== m) { msg(t_().badDate); return; }
+  msg(); startJdn = j; isToday = false; search();
+}
+const todayJdn = () => C.clock(nowJD(), place.tz, place.lon).jdn;
+function goToday() { msg(); isToday = true; startJdn = todayJdn(); yearKey = yearOf = ''; dateFields(); search(); }
+function onRule() { rule = byId('rule').value; redo(); }
+const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+function setCity(id) { const p = PLACES.find(x => x[0] === id) || PLACES[0]; place = { id: p[0], lat: p[3], lon: p[4], tz: 'Asia/Jerusalem' }; }
+function onPlace() {
+  const v = byId('place').value; msg();
+  byId('manual').classList.toggle('hidden', v !== 'manual');
+  if (v === 'here') {
+    const fail = () => { msg(t_().noGeo); byId('place').value = place.id; byId('manual').classList.toggle('hidden', place.id !== 'manual'); };
+    if (!navigator.geolocation) { fail(); return; }
+    msg(t_().locating);
+    navigator.geolocation.getCurrentPosition(p => { msg(); place = { id: 'here', lat: p.coords.latitude, lon: p.coords.longitude, tz: browserTz }; redo(); },
+      fail, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    return;
+  }
+  if (v === 'manual') { byId('pLat').value = place.lat.toFixed(2); byId('pLon').value = place.lon.toFixed(2); byId('pTz').value = place.tz; onManual(); return; }
+  setCity(v); redo();
+}
+function onManual() {
+  const la = parseFloat(byId('pLat').value), lo = parseFloat(byId('pLon').value);
+  if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) return;
+  place = { id: 'manual', lat: Math.max(-89.9, Math.min(89.9, la)), lon: lo, tz: byId('pTz').value || browserTz }; redo();
+}
+function placeName() {
+  const p = PLACES.find(x => x[0] === place.id);
+  return p ? p[he() ? 1 : 2] : (place.id === 'here' ? t_().hereName : t_().manualName) + ` ${N(place.lat.toFixed(2) + '°, ' + place.lon.toFixed(2) + '°')}`;
+}
+
+/* ---------- the answer ---------- */
+function monthName() {                                  // Hebrew month the crescent opens (or closes)
+  const r = primary(L); if (!r || !he()) return '';
+  const h = C.hebrewFromJdn(r.jdn + (last ? -6 : 6)); return `<span class="best-x">${t_().ofMonth} </span>${C.hebMonthName(h.y, h.m)} ${C.hebYearText(h.y)} · `;
+}
+function why(r) {
+  const t = t_(), v = verdict(r);
+  if (v !== 'marginal') return v === 'visible' || v === 'likely' ? t.clear : '';
+  if (rule === 'society' || last) return t.whySoc(num(r.ease));
+  const q = r[rule]; return t.whyRam(q.seen, deg(q.or), deg(rule === 'full' ? q.arc : q.kr));
+}
+function notes(jdn) {
+  const t = t_(), out = [], c = C.civilFromJdn(jdn), y = c.y, s = C.deltaTSigma(y);
+  if (rule !== 'society' && last) out.push(t.nRamLast);
+  else if (rule !== 'society' && !(place.lat >= 29 && place.lat <= 35 && place.lon >= 34 && place.lon <= 37)) out.push(t.nRamPlace);
+  if (s > 60) out.push(t.nDT(Math.round(s / 60), (s / 3600 * 0.51).toFixed(2)));
+  if (L.skipped) out.push(t.nSkip);
+  if (y < 1900) out.push(t.nLMT); else if (place.id === 'manual' || place.id === 'here') out.push(t.nTz(place.tz.replace(/_/g, ' ')));
+  if (c.julian) out.push(t.nJul);
+  if (he() && y < 359) out.push(t.nHeb);
+  return out.length ? `<ul class="notes">${out.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+}
+function renderAnswer() {
+  const t = t_(), box = byId('answer'), p = primary(L), kick = `<div class="a-kick"><span class="best-x">${last ? t.kLast : t.kFirst} · </span>${monthName()}${placeName()} · ${last || rule === 'society' ? t.kSoc : t.rules[rule]}</div>`;
+  if (!p) {
+    box.className = 'panel answer v-none';
+    box.innerHTML = kick + `<p>${L.days.some(d => d.none === 'nosun') ? t.nosun : t.nothing}</p>` + notes(Math.round(L.conjJD)); return;
+  }
+  const v = verdict(p); box.className = 'panel answer v-' + v;
+  let h = kick + `<div class="a-line"><span class="a-date">${longDate(p.jdn)}</span>${badge(v)}<span class="best-x">${part(p)}</span></div>`;
+  const w = why(p); if (w) h += `<p class="a-why">${w}</p>`;
+  const rank = ['none', 'optical', 'marginal', 'likely', 'visible'], soc = rank.indexOf(p.society);
+  if (rule !== 'society' && !last && soc < 3 && soc < rank.indexOf(v)) h += `<p class="a-why">${t.socSays(badge(p.society))}</p>`;
+  if (L.marginal && L.sure) h += `<div class="a-line a-then"><span>${last ? t.thenLast : t.thenFirst} ${shortDate(L.sure.jdn)}</span>${badge(verdict(L.sure))}</div>`;
+  if (L.optical) h += `<p class="a-why">${t.optNote}${shortDate(L.optical.jdn)}.</p>`;
+  h += `<div class="a-times">${times(p)}<span class="best-x">${t.conj} <b>${shortDate(C.clock(L.conjJD, place.tz, place.lon).jdn)}, ${N(tm(L.conjJD))}</b></span></div>`;
+  box.innerHTML = h + notes(p.jdn);
+}
+function times(r) {
+  const t = t_(), a = r.morning ? [[t.moonrise, r.moonJD], [t.best, r.best], [t.sunrise, r.sunJD]] : [[t.sunset, r.sunJD], [t.best, r.best], [t.moonset, r.moonJD]];
+  return a.map(([l, j]) => `<span>${l} <b>${N(tm(j))}</b></span>`).join('');
+}
+function renderChips() {
+  const ds = L.days.filter(d => d.none !== 'nosun').sort((a, b) => a.jdn - b.jdn);
+  byId('chips').innerHTML = ds.map(d => { const v = verdict(d); return `<button class="chip v-${v}" aria-pressed="${d === day}" data-j="${d.jdn}">${weekday(d.jdn)} ${civil(d.jdn, true)}<small>${t_().v[v]}</small></button>`; }).join('');
+  byId('chips').querySelectorAll('button').forEach(b => { b.onclick = () => { day = L.days.find(d => d.jdn === +b.dataset.j); tFrac = null; viewCache = null; renderDay(); renderChips(); }; });
+}
+
+/* ---------- picture: where to look ---------- */
+const cv = byId('skyCanvas'), ctx = cv.getContext('2d');
+function fitCanvasDPR(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
+  const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh, lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
+  const tall = lW < 620 || document.documentElement.classList.contains('compact');
+  const lH = Math.round(lW * (tall ? 0.92 : ah / aw));
+  canvas.dataset.lw = lW; canvas.dataset.lh = lH; canvas.width = lW * dpr; canvas.height = lH * dpr;
+  canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const wrap = x => ((x + 180) % 360 + 360) % 360 - 180;
+function span(r) {                                      // the times the slider covers
+  const pad = 10 / 1440; return r.morning ? [r.moonJD, r.sunJD + pad] : [r.sunJD - pad, r.moonJD];
+}
+function timeNow() { const [a, b] = span(day); return tFrac === null ? day.best : a + (b - a) * tFrac; }
+function view() {                                       // path of the Moon and the part of the sky to draw
+  if (viewCache) return viewCache;
+  const path = [], a = Math.min(day.sunJD, day.moonJD), b = Math.max(day.sunJD, day.moonJD);
+  for (let i = 0; i <= 24; i++) { const s = C.sky(a + (b - a) * i / 24, place); path.push([wrap(s.moon.az - day.sunAz), s.altApp]); }
+  const moon = C.sky(day.sunJD, place), el = { venus: 6, mercury: 11, jupiter: 11 }, near = [];
+  const pl = C.planets(day.sunJD, place);                // at sunset: a planet that sets first still helps early on
+  for (const n of Object.keys(pl)) {
+    const p = pl[n], away = Math.hypot(wrap(p.az - moon.sun.az) * Math.cos(p.alt * Math.PI / 180), p.alt - moon.sun.alt);
+    const dx = wrap(p.az - moon.moon.az), dy = p.altApp - moon.altApp;
+    if (p.altApp > 2 && away > el[n] && Math.abs(dx) < 32 && Math.abs(dy) < 28) near.push({ n, x: wrap(p.az - day.sunAz), y: p.altApp });
+  }
+  const xs = path.map(p => p[0]).concat(0, near.map(p => p.x)), ys = path.map(p => p[1]).concat(near.map(p => p.y));
+  return viewCache = { path, near, x0: Math.min(...xs), x1: Math.max(...xs), y1: Math.max(12, ...ys) };
+}
+function mix(a, b, k) { return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',') + ')'; }
+function crescent(c, x, y, R, k, limb, lit, dark) {     // k = lit part of the diameter, limb = direction of the bright side, clockwise from up
+  c.save(); c.translate(x, y);
+  if (dark) { c.beginPath(); c.arc(0, 0, R, 0, 7); c.fillStyle = dark; c.fill(); }
+  c.rotate((limb - 90) * Math.PI / 180);
+  c.beginPath(); c.arc(0, 0, R, -Math.PI / 2, Math.PI / 2);
+  for (let i = 0; i <= 40; i++) { const f = Math.PI / 2 - Math.PI * i / 40; c.lineTo(R * (1 - 2 * k) * Math.cos(f), R * Math.sin(f)); }
+  c.closePath(); c.fillStyle = lit; c.fill(); c.restore();
+}
+function text(s, x, y, o = {}) {
+  ctx.font = `${o.w || 400} ${o.s || 16}px -apple-system,'Segoe UI',Roboto,Arial,sans-serif`; ctx.direction = he() && !o.num ? 'rtl' : 'ltr';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const W = +cv.dataset.lw, w = ctx.measureText(s).width, cx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x));
+  if (o.halo) { ctx.lineWidth = 4; ctx.strokeStyle = o.halo; ctx.lineJoin = 'round'; ctx.strokeText(s, cx, y); }
+  ctx.fillStyle = o.c; ctx.fillText(s, cx, y); return [cx - w / 2, cx + w / 2];
+}
+const LRM = '\u200e';
+let printing = false;                                   // paper gets the light picture, whatever the screen shows
+function draw() {
+  const W = +cv.dataset.lw, H = +cv.dataset.lh, dark = !printing && document.body.classList.contains('dark'), t = t_(); if (!W) return;
+  const ink = dark ? '#eef2f8' : '#111', soft = dark ? '#b9c4d4' : '#444', ground = 92, hy = H - ground;
+  ctx.clearRect(0, 0, W, H);
+  if (!day || day.none) {
+    ctx.fillStyle = dark ? '#0a1020' : '#fff'; ctx.fillRect(0, 0, W, H);
+    const s = day && day.none === 'early' ? (day.morning ? t.noMoonM : t.noMoon) : t.nosun, words = s.split(' '), lines = ['']; ctx.font = '18px Arial';
+    words.forEach(w => { const l = lines[lines.length - 1]; if (ctx.measureText(l + ' ' + w).width > W - 40) lines.push(w); else lines[lines.length - 1] = (l + ' ' + w).trim(); });
+    lines.forEach((l, i) => text(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * 26, { c: ink, s: 18 })); return;
+  }
+  const v = view(), jd = timeNow(), s = C.sky(jd, place), alt = s.altApp, top = W < 620 ? 62 : 74;
+  const ppd = Math.min((W - (W < 620 ? 90 : 220)) / Math.max(14, v.x1 - v.x0), (hy - top) / v.y1, W / 34), mid = (v.x0 + v.x1) / 2;
+  const X = a => W / 2 + (a - mid) * ppd, Y = a => hy - a * ppd;
+  /* sky */
+  if (dark) {
+    const k = Math.max(0, Math.min(1, (s.sun.alt + 14) / 14)), g = ctx.createLinearGradient(0, 0, 0, hy);
+    g.addColorStop(0, mix([7, 12, 28], [38, 74, 124], k)); g.addColorStop(.6, mix([12, 20, 42], [96, 122, 158], k)); g.addColorStop(1, mix([32, 34, 56], [226, 142, 84], k));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy); ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, hy, W, ground);
+  } else { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
+  const halo = dark ? 'rgba(10,16,30,.75)' : '#fff';
+  /* height scale */
+  for (let a = 5; Y(a) > 16; a += 5) { ctx.lineWidth = 1; ctx.strokeStyle = dark ? 'rgba(255,255,255,.16)' : '#ddd'; ctx.beginPath(); ctx.moveTo(0, Y(a)); ctx.lineTo(W, Y(a)); ctx.stroke(); if (a % 10 === 0 || ppd > 14) text(a + '°', W - 20, Y(a), { c: soft, s: 15, halo }); }
+  /* horizon and azimuth */
+  ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(W, hy); ctx.stroke();
+  const names = { 0: t.north, 45: t.ne, 90: t.east, 135: t.se, 180: t.south, 225: t.sw, 270: t.west, 315: t.nw };
+  const a0 = day.sunAz + mid - W / 2 / ppd, a1 = day.sunAz + mid + W / 2 / ppd, step = ppd * 10 < 70 ? 10 : 5;
+  const taken = [];
+  const put = (str, x, y, o) => { ctx.font = `${o.w || 400} ${o.s || 16}px Arial`; const w = ctx.measureText(str).width / 2 + 6; if (x - w < 0 || x + w > W || taken.some(q => q[2] === y && x + w > q[0] && x - w < q[1])) return; taken.push([x - w, x + w, y]); text(str, x, y, o); };
+  for (let a = Math.ceil(a0 / 45) * 45; a <= a1; a += 45) put(names[((a % 360) + 360) % 360], X(a - day.sunAz), hy + 19, { c: ink, s: 16, w: 700 });
+  for (let a = Math.ceil(a0 / step) * step; a <= a1; a += step) {
+    const x = X(a - day.sunAz); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(x, hy + 7); ctx.stroke();
+    if (a % 45) put((((a % 360) + 360) % 360) + '°', x, hy + 19, { c: soft, s: 15 });
+  }
+  /* where the Sun and the Moon meet the horizon */
+  const m = day.morning, sx = X(0), mx = X(wrap(day.moonSetAz - day.sunAz)), sunC = dark ? '#ffcf6b' : '#b06a00', moonC = dark ? '#dfe8f5' : '#1b5fa8';
+  text(`${m ? t.sunHereM : t.sunHereE} ${LRM}${tm(day.sunJD)}`, sx, hy + 45, { c: sunC, s: 16, w: 600 });
+  text(`${m ? t.moonHereM : t.moonHereE} ${LRM}${tm(day.moonJD)}`, mx, hy + 71, { c: moonC, s: 16, w: 600 });
+  ctx.strokeStyle = moonC; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx, hy - 5); ctx.lineTo(mx, hy + 5); ctx.stroke();
+  const sunY = s.sun.alt > -0.9 ? Y(Math.max(0, s.sun.alt + 0.5)) : hy, sunX = s.sun.alt > -0.9 ? X(wrap(s.sun.az - day.sunAz)) : sx;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hy); ctx.clip(); ctx.beginPath(); ctx.arc(sunX, sunY, 11, 0, 7);
+  if (dark) { ctx.fillStyle = s.sun.alt > -0.9 ? '#ffd873' : 'rgba(255,190,90,.55)'; ctx.fill(); } else { ctx.strokeStyle = sunC; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.strokeStyle = sunC; ctx.lineWidth = 2;
+  for (let i = 1; i < 8; i++) { const a = Math.PI + i * Math.PI / 8; ctx.beginPath(); ctx.moveTo(sunX + 15 * Math.cos(a), sunY + 15 * Math.sin(a)); ctx.lineTo(sunX + 21 * Math.cos(a), sunY + 21 * Math.sin(a)); ctx.stroke(); }
+  ctx.restore();
+  /* the Moon's path */
+  ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = dark ? 'rgba(230,238,250,.7)' : '#333'; ctx.beginPath();
+  v.path.forEach((p, i) => { const y = Math.min(hy, Y(p[1])); i ? ctx.lineTo(X(p[0]), y) : ctx.moveTo(X(p[0]), y); }); ctx.stroke(); ctx.setLineDash([]);
+  /* planets */
+  const mX = X(wrap(s.moon.az - day.sunAz)), mY = Y(alt), pls = C.planets(jd, place);
+  v.near.forEach(p => {
+    const q = pls[p.n]; if (q.altApp < 0) return;
+    const x = X(wrap(q.az - day.sunAz)), y = Y(q.altApp);
+    ctx.beginPath(); ctx.arc(x, y, p.n === 'mercury' ? 3.5 : 5, 0, 7); ctx.fillStyle = ink; ctx.fill();
+    const close = Math.abs(x - mX) < 60 && Math.abs(y - mY) < 44; text(t.planets[p.n], x, y + (close && y > mY ? 20 : -18), { c: ink, s: 16, halo });
+  });
+  /* the Moon (drawn larger than life so its tilt can be seen) */
+  const k = s.illum / 100, R = W < 620 ? 14 : 17;
+  if (mY < hy + R) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hy); ctx.clip();
+    crescent(ctx, mX, mY, R, Math.max(k, .07), s.limb, dark ? '#fffbe8' : '#111', null); ctx.restore();
+    const lines = [`${t.moon} ${LRM}${tm(jd)}`, half(Math.max(0, alt))];
+    const ly = mY - R - 32 < 14 ? mY + R + 14 : mY - R - 32;
+    text(lines[0], mX, ly, { c: ink, s: 16, w: 700, halo }); text(lines[1], mX, ly + 19, { c: ink, s: 16, halo, num: 1 });
+  }
+  /* true proportions, as binoculars show it */
+  const r = W < 620 ? 30 : 48, bx = mX > W / 2 ? r + 18 : W - r - 44, by = r + 14;
+  ctx.beginPath(); ctx.arc(bx, by, r + 8, 0, 7); ctx.fillStyle = dark ? 'rgba(6,10,20,.8)' : '#fff'; ctx.fill(); ctx.strokeStyle = soft; ctx.lineWidth = 1.5; ctx.stroke();
+  crescent(ctx, bx, by, r * .8, k, s.limb, dark ? '#fffbe8' : '#111', dark ? '#232b3b' : '#ececec');
+  text(t.binoc, bx, by + r + 21, { c: soft, s: 15, halo });
+}
+/* hand measures, as in the society's guide: finger 2°, fist 10°, span 20° */
+function hand(d) {
+  const [u, size, st] = d < 8 ? ['f', 2, 2] : d < 18 ? ['i', 10, 4] : ['s', 20, 4], q = Math.max(1 / st, Math.round(d / size * st) / st), n = t_().unit[u];
+  if (q === 1) return n[0]; if (q === .5) return n[1];
+  const fr = { 0: '', .25: '¼', .5: '½', .75: '¾' }[q % 1]; return `${N((Math.floor(q) || '') + fr)} ${n[2]}`;
+}
+function renderTime() {
+  const ok = day && !day.none; byId('tRange').disabled = byId('bestBtn').disabled = !ok; byId('tLbl').innerHTML = ''; byId('where').innerHTML = '';
+  if (ok) {
+    const [a, b] = span(day), jd = timeNow(), s = C.sky(jd, place), t = t_(), dA = wrap(s.moon.az - day.sunAz);
+    byId('tRange').value = Math.round((jd - a) / (b - a) * 1000); byId('tLbl').innerHTML = N(tm(jd));
+    if (s.altApp > 0) {
+      let h = t.whereTxt(tm(jd), half(s.altApp), hand(s.altApp), half(dA), hand(Math.abs(dA)), dA < 0 ? t.left : t.right, !day.morning);
+      const pl = C.planets(jd, place);
+      view().near.forEach(p => { const q = pl[p.n], dx = wrap(q.az - s.moon.az), dy = q.altApp - s.altApp; if (q.altApp > 0) h += ' ' + t.planetTxt(t.planets[p.n], half(dx), dx < 0 ? t.left : t.right, half(dy), dy > 0 ? t.up : t.down); });
+      byId('where').innerHTML = h + `<br><span style="color:var(--note);font-size:1.05rem">${t.hand}</span>`;
+    }
+  }
+  draw();
+}
+function onTime() { tFrac = byId('tRange').value / 1000; renderTime(); }
+function toBest() { tFrac = null; renderTime(); }
+
+/* ---------- numbers ---------- */
+function renderNumbers() {
+  const t = t_(), q = t.num, r = day, box = byId('numbers');
+  if (!r || r.none) { box.innerHTML = `<p>${r && r.none === 'early' ? (r.morning ? t.noMoonM : t.noMoon) : t.nosun}</p>`; return; }
+  const row = (a, b) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
+  const lagS = Math.round(r.lag * 60), age = Math.abs(r.sunJD - L.conjJD) * 24;
+  let h = `<p><b>${longDate(r.jdn)}</b> · ${part(r)}</p><table><tbody>` +
+    row(q.ease, `${N(num(r.ease, 2))} ${badge(r.society)}`) + row(q.dalt, N(dms(r.dalt))) + row(q.width, N(Math.round(r.width) + '″')) +
+    row(q.or, N(dms(r.or))) + row(q.kr, N(dms(r.kr))) + row(q.sum, N(dms(r.or + r.kr))) +
+    row(r.morning ? q.lagM : q.lag, `${N(Math.floor(lagS / 60) + ':' + String(lagS % 60).padStart(2, '0'))} ${q.min}`) +
+    row(q.ill, N(`${r.illumTopo.toFixed(2)} (${r.illumGeo.toFixed(2)})%`)) + row(r.morning ? q.ageM : q.age, `${N(age.toFixed(1))} ${q.h}`) +
+    row(q.dist, `${N(Math.round(r.dist).toLocaleString('en-US'))} ${q.km}`) + row(q.lat, `${N(dms(Math.abs(r.lat)))} ${r.lat < 0 ? q.s : q.n}`) + '</tbody></table>';
+  if (!r.morning) {
+    const f = r.full, st = [f.or, f.or2, f.or3, f.or4, f.lat, f.lat2, f.arc];
+    h += `<h3>${t.threeH}</h3><table><tbody>${['society', 'full', 'short'].map(x => row(t.rules[x], badge(C.verdict(r, x)))).join('')}</tbody></table>` +
+      `<h3>${t.r17}</h3><p>${f.cap ? t.capOn : t.capOff}</p><table><tbody>${st.map((x, i) => row(t.steps[i], i === 4 || i === 5 ? `${N(dms(Math.abs(x)))} ${x < 0 ? q.s : q.n}` : N(dms(x)))).join('')}</tbody></table>`;
+  }
+  box.innerHTML = h;
+}
+
+/* ---------- a whole year ---------- */
+function yearOfDay() { const j = day ? day.jdn : Math.round(L.conjJD); return he() ? C.hebrewFromJdn(j + (last ? -6 : 6)).y : C.civilFromJdn(j).y; }
+function cell(l) {
+  const p = primary(l), t = t_(); if (!p) return '—';
+  const v = C.verdict(p, l.last ? 'society' : rule);
+  let h = `${weekday(p.jdn)}, ${shortDate(p.jdn)} <span class="m">${t.v[v]}</span>`;
+  if (l.marginal && l.sure) h += `<br><span class="d">${t.orSure} ${shortDate(l.sure.jdn)}</span>`;
+  return `<button class="cellbtn v-${v}" data-k="${l.k}" data-l="${l.last ? 1 : 0}">${h}</button>`;
+}
+function renderYear() {
+  if (yearNo === null) yearNo = yearOfDay();
+  const t = t_(), rows = [], y = yearNo;
+  if (he()) for (let m = 1; m <= 13; m++) {
+    if (m === 6 && !C.hebLeap(y)) continue;
+    const k = C.lunationAfter(C.jdnFromHebrew(y, m, 1) - 15); rows.push([C.hebMonthName(y, m), k, k + 1]);
+  } else for (let k = C.lunationAfter(C.jdnFromCivil(y, 1, 1)), e = C.jdnFromCivil(y + 1, 1, 1); C.conjunction(k) < e - 0.5; k++) {
+    const c = C.clock(C.conjunction(k), place.tz, place.lon); rows.push([`${civil(c.jdn, true)}, ${N(tm(C.conjunction(k)))}`, k, k]);
+  }
+  byId('yLbl').textContent = he() ? C.hebYearText(y) : y <= 0 ? (1 - y) + ' BCE' : y;
+  byId('yCap').innerHTML = t.yCap(placeName(), t.rules[rule]);
+  const F = k => `<td>${cell(C.lunation(k, place, rule, false))}</td>`, A = k => `<td>${cell(C.lunation(k, place, rule, true))}</td>`;
+  byId('yearTbl').innerHTML = `<table><thead><tr><th>${t.yMonth}</th>${he() ? `<th>${t.yFirst}</th><th>${t.yLast}</th>` : `<th>${t.yLast}</th><th>${t.yFirst}</th>`}</tr></thead><tbody>` +
+    rows.map(([n, f, l]) => `<tr><th scope="row">${n}</th>${he() ? F(f) + A(l) : A(l) + F(f)}</tr>`).join('') + '</tbody></table>';
+  byId('yearTbl').querySelectorAll('.cellbtn').forEach(b => { b.onclick = () => {
+    last = b.dataset.l === '1'; isToday = false; show(C.lunation(+b.dataset.k, place, rule, last)); startJdn = day.jdn; dateFields();
+    const tab = document.querySelector('.lthc-tab'); if (tab) tab.click(); else byId('answer').scrollIntoView({ block: 'start' });
+  }; });
+}
+function stepYear(d) {
+  const y = yearNo + d, c = he() ? C.civilFromJdn(C.hebNewYear(y)).y : y;
+  if (c < MIN_Y || c >= MAX_Y) return; yearNo = y; renderYear();
+}
+
+/* ---------- render, language, theme ---------- */
+function renderDay() { renderTime(); renderNumbers(); }
+let yearKey = '', yearOf = '';
+function render() {
+  byId('mFirst').setAttribute('aria-pressed', !last); byId('mLast').setAttribute('aria-pressed', last);
+  renderAnswer(); renderChips(); renderDay();
+  const y = yearOfDay(), key = [lang, rule, place.lat, place.lon, place.tz, y].join();   // the table is the slow part: only when it changes
+  if (yearOf !== lang + y) { yearOf = lang + y; yearNo = y; }                           // a year picked with the arrows survives a change of rule or place
+  if (key !== yearKey) { yearKey = key; renderYear(); }
+}
+function options(id, list, val) { byId(id).innerHTML = list.map(([v, s]) => `<option value="${v}">${s}</option>`).join(''); byId(id).value = val; }
+function applyLang(l) {
+  lang = l; const t = t_(), set = (id, s) => { byId(id).textContent = s; };
+  document.documentElement.lang = t.lang; document.documentElement.dir = t.dir; document.title = t.title;
+  set('ttl', t.h1); set('subttl', t.sub); set('langBtn', t.langBtn); themeText();
+  set('lDate', t.date); set('lPlace', t.place); set('lRule', t.rule); set('lLat', t.lat); set('lLon', t.lon); set('lTz', t.tz); set('todayBtn', t.today);
+  options('dMonth', t.months.map((m, i) => [i + 1, m])); options('dEra', t.era.map((m, i) => [i, m])); dateFields();
+  options('place', PLACES.map(p => [p[0], p[he() ? 1 : 2]]).concat([['here', t.here], ['manual', t.manual]]), place.id);
+  options('rule', Object.entries(t.rules), rule);
+  byId('prevBtn').innerHTML = t.prev; byId('nextBtn').innerHTML = t.next; byId('prevBtn').setAttribute('aria-label', t.prevA); byId('nextBtn').setAttribute('aria-label', t.nextA);
+  byId('yPrev').setAttribute('aria-label', '−1'); byId('yNext').setAttribute('aria-label', '+1'); byId('tRange').setAttribute('aria-label', t.hSky);
+  byId('mFirst').innerHTML = t.first; byId('mLast').innerHTML = t.last; set('hSky', t.hSky); set('hNum', t.hNum); set('hYear', t.hYear); set('bestBtn', t.bestBtn); set('printBtn', t.printBtn);
+  byId('explain').innerHTML = EXPLAIN[l]; set('attrText', t.attr); msg();
+  if (L) render();
+}
+function toggleLang() { applyLang(lang === 'he' ? 'en' : 'he'); }
+function themeText() { byId('themeBtn').textContent = document.body.classList.contains('dark') ? t_().dark : t_().light; }
+function toggleTheme() { document.body.classList.toggle('dark'); themeText(); draw(); }
+
+function init() {
+  const tzs = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [];
+  options('pTz', [...new Set([browserTz, 'Asia/Jerusalem', 'UTC', ...tzs])].map(z => [z, z]), browserTz);
+  setCity(Q.get('place') || 'jerusalem');
+  const la = parseFloat(Q.get('lat')), lo = parseFloat(Q.get('lon'));
+  if (Math.abs(la) <= 89.9 && Math.abs(lo) <= 180) { place = { id: 'manual', lat: la, lon: lo, tz: tzs.includes(Q.get('tz')) ? Q.get('tz') : browserTz }; byId('pLat').value = la; byId('pLon').value = lo; byId('manual').classList.remove('hidden'); }
+  if (T.he.rules[Q.get('rule')]) rule = Q.get('rule');
+  last = Q.get('last') === '1';
+  if (Q.get('theme') === 'light') document.body.classList.remove('dark');
+  startJdn = todayJdn();
+  const d = /^(-?\d{1,4})-(\d{1,2})-(\d{1,2})$/.exec(Q.get('d') || '');
+  if (d && +d[1] >= MIN_Y && +d[1] <= MAX_Y && +d[2] >= 1 && +d[2] <= 12) { startJdn = C.jdnFromCivil(+d[1], +d[2], +d[3]); isToday = false; }
+  fitCanvasDPR(cv);
+  applyLang(Q.get('lang') === 'en' ? 'en' : 'he');
+  search();
+}
+window.addEventListener('resize', () => { fitCanvasDPR(cv); draw(); });
+window.addEventListener('beforeprint', () => { printing = true; fitCanvasDPR(cv); draw(); });
+window.addEventListener('afterprint', () => { printing = false; fitCanvasDPR(cv); draw(); });
+init();
+</script>
+</body>
+</html>

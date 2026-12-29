@@ -87,6 +87,7 @@ The book website (shamayma.co.il) builds its list of chapters and simulations fr
 | [librations.html](09_themoon/librations/librations.html) | Animates lunar libration on a real LRO photo, with geometry panels explaining each cause |
 | [moon-monthly-motion.html](09_themoon/motionofthemoonduringthemonth/moon-monthly-motion.html) | Zodiac wheel + side view of the Moon racing the full ecliptic in 27 days |
 | [moon-path-around-sun.html](09_themoon/motionofthemoonduringthemonth/moon-path-around-sun.html) | The Moon's true year-long path around the Sun — a gentle 13-scallop wave (always concave to the Sun), never loops; exaggeration slider shows loops only appear if the Moon were ~29× faster; toggle Earth's own smooth orbit to compare wave vs circle |
+| [first-last-crescent.html](09_themoon/firstandlastvisibility/first-last-crescent.html) | First and last crescent — when the new Moon is first seen and the old Moon last seen, by the New Moon Society's score or the Rambam's rules |
 | [moon-month-horizon.html](09_themoon/motionofthemoonduringthemonth/moon-month-horizon.html) | The Moon from night to night — a full lunar month on the observer's horizon, one snapshot a day |
 
 ### Ch 10 — The Sun
