@@ -4,7 +4,7 @@
    Check with:  node tools/crescent-check.mjs
 
    Sources
-     Moon      Meeus, Astronomical Algorithms (2nd ed.), ch. 47 (≈10″)
+     Moon      Meeus, Astronomical Algorithms (2nd ed.), ch. 47 (≈10″ in modern times, about 1′ at 1000 BCE)
      Sun       Meeus ch. 25 (≈0.01°) · nutation ch. 22 · sidereal time ch. 12
      ΔT        Espenak & Meeus polynomials (NASA) · its uncertainty: Huber
      Planets   Standish, JPL approximate elements, 3000 BC – AD 3000
@@ -285,7 +285,7 @@ function crossing(f, a, b) {                            // f changes sign betwee
 function dayShift(jd, place) {
   if (Math.abs(place.lon) < 140 || !place.tz) return 0;
   const c = clock(jd, place.tz, place.lon), ahead = (c.jdn - 0.5 + (c.h + c.min / 60) / 24 - jd) * 24 - place.lon / 15;
-  return ahead > 18 ? 1 : ahead < -18 ? -1 : 0;
+  return ahead > 22.5 ? 1 : ahead < -20 ? -1 : 0;           // narrow limits, so that a clock of another country does not count as a date line
 }
 function evaluate(jdn, place, morning) {
   const noon = jdn - place.lon / 360 - dayShift(jdn, place), dir = morning ? -1 : 1, out = { jdn, morning: !!morning, place, none: null, society: 'none', full: { cls: 'none' }, short: { cls: 'none' } };
@@ -344,7 +344,7 @@ function lunationAfter(jdn) {                           // first conjunction at 
 function lunation(k, place, rule, last) {
   const conjJD = conjunction(k), dir = last ? -1 : 1, n0 = Math.round(conjJD + place.lon / 360 + dayShift(conjJD, place));
   const res = { k, conjJD, last: !!last, sure: null, marginal: null, optical: null, days: [] };
-  for (let i = -1; i < 9; i++) {
+  for (let i = -1; i < 9; i++) {                          // later than this the Moon is past half: no longer a crescent
     const r = evaluate(n0 + dir * i, place, last);
     if (!r.none && dir * (r.sunGeo - conjJD) < 0) continue;                     // still on the other side of conjunction
     if (r.none === 'nosun' && i < 0) continue;
