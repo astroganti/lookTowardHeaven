@@ -116,7 +116,7 @@
       </div>
       <div class="ctl">
         <label id="lDate">תאריך</label>
-        <input type="date" id="dateIn" value="2026-06-21" onchange="recompute()">
+        <input type="date" id="dateIn" value="2026-06-21" onchange="recompute()" onblur="if(!this.value)this.value=lastDate">
       </div>
     </div>
     <div class="ctlrow">
@@ -266,6 +266,7 @@ function julianDay(y,m,d){                       // JD at 0h UT, Gregorian
 // The old -23.44*cos(2pi/365*(N+10)) (Cooper) is ~0.9 deg off at the equinoxes,
 // which put the equator-at-equinox case 3.4 km from the start instead of 0.3 —
 // contradicting the page's own explanation. Meeus low-precision is exact to ~0.01 deg.
+let lastDate='2026-06-21';     // a cleared or half-typed date is '' : keep the last whole one
 function declOf(str){
   const [y,m,d]=str.split('-').map(Number);
   const T=(julianDay(y,m,d)+0.5-2451545.0)/36525;
@@ -291,7 +292,7 @@ let tFrac=0, playing=false, speedIdx=1, lastTS=null;
 const REVEAL=0.999;         // day complete → reveal the answer
 
 function computePath(){
-  const phi=lat*D2R, dlt=declOf(byId('dateIn').value), alt0=-0.833*D2R;
+  const phi=lat*D2R, dlt=declOf(lastDate=byId('dateIn').value||lastDate), alt0=-0.833*D2R;
   const cosH0=(Math.sin(alt0)-Math.sin(phi)*Math.sin(dlt))/(Math.cos(phi)*Math.cos(dlt));
   let polar=null, H0;
   if(cosH0<-1){ polar='day'; H0=180; }

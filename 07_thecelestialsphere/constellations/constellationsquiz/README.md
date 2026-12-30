@@ -31,7 +31,7 @@ Choose which constellations to quiz on:
 
 1. Select which constellation group to quiz on (top of page)
 2. Click "Start Quiz" to begin
-3. View the constellation image and select the correct name from 4 options
+3. View the chart (the asked constellation is highlighted) and select the correct name from 4 options
 4. Get instant feedback on your answer
 5. Click "Next" to continue to the next constellation
 6. View your final score and restart to play again
@@ -40,7 +40,7 @@ Choose which constellations to quiz on:
 
 - **`index.html`** — Main quiz application (no dependencies)
 - **`constellations.json`** — A copy of the constellation list built into `index.html` (the quiz reads its own inline copy; keep the two in sync)
-- **`images/`** — 88 constellation star pattern images (derived from Stellarium)
+- **`images/`**, **`images-dark/`** — 89 star charts (star-charter, Dominic Ford; Serpens has two)
 
 ## Data Structure (constellations.json)
 
@@ -80,7 +80,7 @@ Each constellation entry contains:
 ## Attribution
 
 **Star Field Images:**
-- Derived from Stellarium project constellation graphics
+- Charts and figure lines: star-charter by Dominic Ford (https://github.com/dcf21/star-charter)
 - Star Chart: https://github.com/dcf21/star-charter
 
 **Constellation Data:**

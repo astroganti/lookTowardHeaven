@@ -332,7 +332,7 @@ function viewOf(canvas){
   const W=+canvas.dataset.lw, H=+canvas.dataset.lh, m=Math.max(30,Math.min(58,W*0.085));
   let maxR=0; traj.pts.forEach(p=>{const r=Math.hypot(p.x,p.y); if(r>maxR)maxR=r;});
   maxR=Math.max(maxR, DMOON)*1.07;
-  const Rpx=Math.min(W,H)/2 - m;
+  const Rpx = Math.max(12, Math.min(W,H)/2 - m);   // a tiny window must not give a negative radius
   const s=Rpx/maxR, cx=W/2, cy=H/2 + (current==='wsb'?14:0);
   return {W,H,cx,cy,s,maxR};
 }
@@ -474,7 +474,7 @@ function drawMap(){
       const mdx=mx-V.cx, mdy=my-V.cy;
       const [ux,uy]=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>[a*Math.SQRT1_2,b*Math.SQRT1_2])
         .sort((p,q)=>(p[0]*mdx+p[1]*mdy)-(q[0]*mdx+q[1]*mdy))[0];
-      const R=Math.min(DMOON*V.s*1.04, Math.min(V.W,V.H)/2-8), ox=V.cx+ux*R, oy=V.cy+uy*R;
+      const R=Math.max(8, Math.min(DMOON*V.s*1.04, Math.min(V.W,V.H)/2-8)), ox=V.cx+ux*R, oy=V.cy+uy*R;
       const b=placeLabel(c, lab, ox, oy, V.cx, V.cy, V, placed, ink);
       c.strokeStyle=ink; c.lineWidth=1; c.globalAlpha=.6; c.setLineDash([3,3]);
       c.beginPath(); c.moveTo(x,y); c.lineTo(ox,oy); c.lineTo(b.ccx,b.ccy - (b.ccy>oy?b.r.h/2:-b.r.h/2)); c.stroke();

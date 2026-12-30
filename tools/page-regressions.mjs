@@ -50,6 +50,21 @@ const jobs = [
     const lum = await p.evaluate(async ([b, x, y]) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const c = k.getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(x, y, 1, 1).data[0]; }, [png.toString('base64'), Math.round(box.x + 8), Math.round(box.y + 8)]);
     ok(lum > 200, `crater page, light mode: the panel is light (${lum})`);
   },
+  async () => { for (const lang of ['he', 'en']) for (const w of [770, 800, 860]) {
+    const p = await open('11_solarsystem/planets/mars-earth-distance.html', w, 1000); if (lang === 'en') await p.locator('button', { hasText: 'English' }).first().click(); await p.waitForTimeout(200);
+    const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(o <= 0, `Mars distance ${lang} ${w}px: no sideways scrolling (${o})`); } },
+  async () => {
+    const p = await open('10_thesun/followthesun/follow-the-sun.html'); await p.fill('#dateIn', ''); await p.dispatchEvent('#dateIn', 'change'); await p.waitForTimeout(400);
+    ok(!p.errs.length, `Follow the Sun, date cleared: no error (${p.errs[0]})`); await p.focus('#dateIn'); await p.locator('#dateIn').blur(); ok(await p.inputValue('#dateIn') === '2026-06-21', 'Follow the Sun: the last date comes back');
+  },
+  async () => { for (const u of ['interplanetary-transfer', 'moon-trajectories']) for (const [w, h] of [[320, 240], [240, 200]]) {
+    const p = await open(`99_extramaterial/${u}.html`, w, h); await p.waitForTimeout(500); ok(p.alive && !p.errs.length, `${u} ${w}x${h}: no error (${p.errs[0]})`); } },
+  async () => {                                         // the marked figure lies on lines drawn in the chart, for every constellation
+    const p = await open('07_thecelestialsphere/constellations/constellationsquiz/index.html'); await p.click('#startBtn'); await p.waitForTimeout(300);
+    ok(await p.locator('#figureMark polyline').count() > 0, 'constellation quiz: the asked figure is marked');
+    const r = await p.evaluate(() => { const i = document.querySelector('#constellationImage').getBoundingClientRect(), m = document.querySelector('#figureMark')?.getBoundingClientRect(); return m ? Math.abs(i.width - m.width) + Math.abs(i.top - m.top) + Math.abs(i.height - m.height) : 99; });
+    ok(r < 1, `constellation quiz: the mark covers the chart exactly (${r})`);
+  },
 ];
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`);
