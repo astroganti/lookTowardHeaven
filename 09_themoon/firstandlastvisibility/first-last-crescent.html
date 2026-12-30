@@ -81,6 +81,7 @@
   .cellbtn{ display:block; width:100%; background:transparent; border:0; color:var(--text); text-align:start; padding:.15rem 0; font-size:1.12rem; line-height:1.35; }
   .cellbtn .m{ color:var(--vc); font-weight:700; }
   .yhead{ display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; margin-bottom:.6rem; }
+  .yp{ display:none; }
   #yLbl{ font-weight:700; font-size:1.27rem; min-width:6ch; text-align:center; display:inline-block; }
   .explain p,.explain ul{ margin-bottom:.7rem; max-width:78ch; } .explain ul{ margin-inline-start:1.3rem; }
   .explain a, footer a{ color:var(--accent); }
@@ -106,7 +107,7 @@
   html.compact .lthc-dock .seg{ flex-wrap:nowrap; } html.compact .lthc-dock .seg button{ white-space:nowrap; }
   html.compact .lthc-dock .slide{ flex:1 1 100%; flex-wrap:nowrap; }
   html.compact .lthc-dock .slide input{ flex:1 1 80px; } html.compact #tLbl{ font-size:1.05rem; white-space:nowrap; }
-  html.compact .lthc-dock .slide button{ padding:.3rem .6rem; }
+  html.compact .lthc-dock .slide button{ padding:.3rem .5rem; white-space:nowrap; }
   html.compact .lthc-dock .buy{ flex:1 1 100%; margin:0; padding:0; border:0; background:transparent; } html.compact .buy > span{ display:none; }
   html.compact .buy a{ flex:1 1 100%; min-width:0; font-size:18px; padding:.3rem .3rem; white-space:normal; } html.compact .buy .bi{ display:none; }
   html.compact .lthc-more .setup{ border:0; padding:0; background:transparent; }
@@ -117,6 +118,11 @@
     html.compact .answer .a-kick{ display:none; } html.compact .answer .a-date{ font-size:1.08rem; }
     html.compact .lthc-dock .slide button, html.compact .lthc-dock .seg .w, html.compact .buy .bn{ display:none; } html.compact .buy .bi{ display:inline; }
   }
+  @media (orientation:portrait) and (max-height:700px){           /* smaller phones: a compact answer leaves room for the picture */
+    html.compact .answer .a-kick, html.compact .answer .a-then .badge{ display:none; }
+    html.compact .lthc-readout .answer{ line-height:1.3; padding:.2rem .6rem; } html.compact .answer .a-line{ gap:0 .5rem; }
+    html.compact .answer .a-date{ font-size:1.1rem; } html.compact .answer .badge{ line-height:1.2; }
+  }
   @media (orientation:portrait) and (max-height:620px){           /* short phones: room for the picture */
     html.compact .answer .a-kick, html.compact .answer .a-times > :not(:nth-child(2)){ display:none; }
     html.compact .lthc-readout .answer{ line-height:1.3; padding:.2rem .6rem; }
@@ -125,13 +131,13 @@
     html.compact .lthc-dock .buy{ flex:1 0 auto; } html.compact .lthc-dock .slide{ flex:100 1 0; min-width:0; }
     html.compact .buy .bl{ display:none; } html.compact .buy .bs{ display:inline; }
   }
-  @media (orientation:landscape) and (max-height:340px) and (max-width:700px){   /* the picture already gives both setting times */
-    html.compact .answer .a-times > :not(:nth-child(2)){ display:none; }
+  @media (orientation:landscape) and (max-height:400px){   /* the picture already gives both setting times */
+    html.compact .answer .a-times > :not(:nth-child(2)), html.compact .answer .a-then .badge{ display:none; }
   }
   @media print{
     body, body.dark{ --bg:#fff; --text:#000; --sec-bg:#fff; --sec-bdr:#bbb; --note:#333; --accent:#000;
       --v-visible:#000; --v-likely:#000; --v-marginal:#000; --v-optical:#000; --v-none:#000; font-size:12pt; padding:0; }
-    .top-btns,.setup,.nav,.slide,.noprint,.lthc-fab{ display:none !important; }
+    .top-btns,.setup,.nav,.slide,.noprint,.lthc-fab,.lthc-tabs,.lthc-bar{ display:none !important; } .yp{ display:inline; }
     .panel{ border:0; padding:0; } tr{ break-inside:avoid; } h2,h3{ break-after:avoid; }
   }
 </style>
@@ -260,8 +266,8 @@ const T = {
     v:{ visible:'ייראה', likely:'סביר שייראה', marginal:'גבולי', optical:'רק במשקפת או בטלסקופ', none:'לא ייראה' },
     kFirst:'הסהר הראשון', kLast:'הסהר האחרון', ofMonth:'חודש', eve:'בערב', morn:'לפני הזריחה', orL:'אור ל',
     socSays:v=>`לפי האגודה, הסהר בערב הזה: ${v}`, kSoc:'האגודה<span class="best-x"> לצפייה בירח החדש</span>',
-    clear:'בתנאי שהשמיים בהירים.', thenFirst:'אם לא ייראה אז:', thenLast:'הבוקר הבטוח האחרון:', optNote:'במשקפת או בטלסקופ אפשר לנסות גם ב־',
-    whySoc:e=>`קלות הראייה <span class="n">${e}</span>, בתוך התחום הגבולי (<span class="n">−0.2</span> עד <span class="n">0.5</span>). ייתכן שייראה וייתכן שלא.`,
+    clear:'בתנאי שהשמיים בהירים.', thenFirst:'אם לא ייראה אז:', thenLast:'הבוקר הבטוח האחרון:', wasMarg:d=>`הראייה הייתה גבולית כבר ב־${d}.`, optNote:'במשקפת או בטלסקופ אפשר לנסות גם ב־',
+    whySoc:e=>`קלות הראייה <span class="n">${e}</span>, בתוך התחום הגבולי (<span class="n">0</span> עד <span class="n">0.5</span>). ייתכן שייראה וייתכן שלא.`,
     whyRam:(seen,a,b)=>`לפי החישוב ${seen?'ייראה':'לא ייראה'}, אבל שינוי של מעלה אחת הופך את התוצאה (אורך ראשון <span class="n">${a}</span>, קשת הראייה <span class="n">${b}</span>).`,
     sunset:'שקיעה', sunrise:'זריחה', best:'הזמן הטוב ביותר', moonset:'שקיעת הירח', moonrise:'זריחת הירח', conj:'המולד האסטרונומי',
     nothing:'לא נמצא סהר שאפשר לראות מהמקום הזה בחודשים הקרובים לתאריך.', nosun:'במקום ובתאריך האלה השמש אינה זורחת ושוקעת כרגיל, ולכן אין כאן חישוב.',
@@ -288,7 +294,7 @@ const T = {
       dist:'מרחק הירח מהצופה', dalt:'הפרש רומים בין הסהר לשמש', width:'עובי הסהר', ease:'קלות הראייה', lat:'רוחב הירח', age:'גיל הירח', ageM:'זמן עד המולד', min:'דקות', km:'ק"מ', h:'שעות', n:'צפון', s:'דרום' },
     threeH:'שלוש השיטות לערב הזה', r17:'שלבי החישוב של הרמב"ם', steps:['אורך ראשון','אורך שני','אורך שלישי','אורך רביעי','רוחב ראשון','רוחב שני','קשת הראייה'],
     capOn:'הירח בחצי שמתחילת גדי עד סוף תאומים: עד 9° לא ייראה, מעל 15° ודאי ייראה.', capOff:'הירח בחצי שמתחילת סרטן עד סוף קשת: עד 10° לא ייראה, מעל 24° ודאי ייראה.',
-    yMonth:'חודש', yFirst:'סהר ראשון (בערב)', yLast:'סהר אחרון (בבוקר)', yConj:'מולד', yCap:(p,r)=>`${p} · ${r}`, orSure:'ודאי:', buyTxt:'ההדמיה היא חלק מהספר <b>"הבט נא השמיימה"</b>, אסטרונומיה ללא טלסקופ.', buyBtn:'<span class="bl"><span class="bi">📖 </span>לרכישת הספר<span class="bn"> "הבט נא השמיימה"</span></span><span class="bs">לרכישה</span>', attr:'הבט נא השמיימה · גדי איידלהייט · ד"ר רוי הופמן · האגודה הישראלית לצפייה בירח החדש',
+    yMonth:'חודש', yFirst:'סהר ראשון (בערב)', yLast:'סהר אחרון (בבוקר)', yConj:'מולד', yCap:(p,r,y)=>`<b class="yp">${y} · </b>${p} · ${r}`, orSure:'ודאי:', buyTxt:'ההדמיה היא חלק מהספר <b>"הבט נא השמיימה"</b>, אסטרונומיה ללא טלסקופ.', buyBtn:'<span class="bl"><span class="bi">📖 </span>לרכישת הספר<span class="bn"> "הבט נא השמיימה"</span></span><span class="bs">לרכישה</span>', attr:'הבט נא השמיימה · גדי איידלהייט · ד"ר רוי הופמן · האגודה הישראלית לצפייה בירח החדש',
   },
   en:{ dir:'ltr', lang:'en', title:'First and Last Crescent — When Will the New Moon Be Seen?', h1:'First and Last Crescent',
     sub:'When can the thin crescent of the new Moon first be seen, and when is the old Moon last seen? Choose a date, a place and a rule.',
@@ -304,8 +310,8 @@ const T = {
     v:{ visible:'Visible', likely:'Likely visible', marginal:'Marginal', optical:'Binoculars or telescope only', none:'Not visible' },
     kFirst:'First crescent', kLast:'Last crescent', ofMonth:'', eve:'evening', morn:'before sunrise', orL:'',
     socSays:v=>`By the society\'s score, this evening is: ${v}`, kSoc:'New Moon Society',
-    clear:'Provided the sky is clear.', thenFirst:'If it is not seen then:', thenLast:'Last certain morning:', optNote:'With binoculars or a telescope, you can also try on ',
-    whySoc:e=>`Ease of visibility <span class="n">${e}</span>, inside the marginal range (<span class="n">−0.2</span> to <span class="n">0.5</span>). It may or may not be seen.`,
+    clear:'Provided the sky is clear.', thenFirst:'If it is not seen then:', thenLast:'Last certain morning:', wasMarg:d=>`It was already marginal on ${d}.`, optNote:'With binoculars or a telescope, you can also try on ',
+    whySoc:e=>`Ease of visibility <span class="n">${e}</span>, inside the marginal range (<span class="n">0</span> to <span class="n">0.5</span>). It may or may not be seen.`,
     whyRam:(seen,a,b)=>`The calculation says it is ${seen?'seen':'not seen'}, but a change of one degree reverses that (first longitude <span class="n">${a}</span>, arc of vision <span class="n">${b}</span>).`,
     sunset:'Sunset', sunrise:'Sunrise', best:'Best time', moonset:'Moonset', moonrise:'Moonrise', conj:'Conjunction',
     nothing:'No crescent can be seen from this place in the months around this date.', nosun:'At this place and date the Sun does not rise and set as usual, so there is nothing to calculate.',
@@ -331,7 +337,7 @@ const T = {
       dist:'Distance to the Moon', dalt:'Altitude difference, crescent to Sun', width:'Crescent width', ease:'Ease of visibility', lat:'Moon\'s ecliptic latitude', age:'Age of the Moon', ageM:'Time to conjunction', min:'minutes', km:'km', h:'hours', n:'north', s:'south' },
     threeH:'The three rules for this evening', r17:'The Rambam\'s steps', steps:['First longitude','Second longitude','Third longitude','Fourth longitude','First latitude','Second latitude','Arc of vision'],
     capOn:'The Moon is in the half from Capricorn to the end of Gemini: up to 9° it is not seen, above 15° it certainly is.', capOff:'The Moon is in the half from Cancer to the end of Sagittarius: up to 10° it is not seen, above 24° it certainly is.',
-    yMonth:'Conjunction', yFirst:'First crescent (evening)', yLast:'Last crescent (morning)', yConj:'Conjunction', yCap:(p,r)=>`${p} · ${r}`, orSure:'Certain:', buyTxt:'This simulation is part of the Hebrew book <b>"Look Toward Heaven"</b>, astronomy without a telescope.', buyBtn:'<span class="bl"><span class="bi">📖 </span>Buy <span class="bi">the book</span><span class="bn">"Look Toward Heaven"</span></span><span class="bs">Buy</span>', attr:'Look Toward Heaven · Gadi Eidelheit · Dr. Roy Hoffman · The Israeli New Moon Society',
+    yMonth:'Conjunction', yFirst:'First crescent (evening)', yLast:'Last crescent (morning)', yConj:'Conjunction', yCap:(p,r,y)=>`<b class="yp">${y} · </b>${p} · ${r}`, orSure:'Certain:', buyTxt:'This simulation is part of the Hebrew book <b>"Look Toward Heaven"</b>, astronomy without a telescope.', buyBtn:'<span class="bl"><span class="bi">📖 </span>Buy <span class="bi">the book</span><span class="bn">"Look Toward Heaven"</span></span><span class="bs">Buy</span>', attr:'Look Toward Heaven · Gadi Eidelheit · Dr. Roy Hoffman · The Israeli New Moon Society',
   }
 };
 
@@ -340,7 +346,7 @@ he:`<h2>איך מחושבת הראייה?</h2>
 <p>במולד הירח קרוב מאוד לשמש ואי אפשר לראות אותו. יום או יומיים אחר כך הוא מתרחק ממנה מספיק, ומיד אחרי השקיעה מופיע במערב סהר דקיק למשך זמן קצר. בסוף החודש קורה ההפך: הסהר האחרון נראה במזרח לפני הזריחה. הראייה תלויה בעיקר בשני דברים: כמה גבוה הסהר מעל השמש, וכמה הוא עבה.</p>
 <h3>לפי האגודה הישראלית לצפייה בירח החדש</h3>
 <p>המדריך השנתי של ד"ר רוי הופמן נותן לכל ערב ציון של "קלות הראייה". ההדמיה מחשבת את הציון מהפרש הרומים ומעובי הסהר, בנוסחה שהותאמה לטבלאות שפורסמו במדריכים לשנים תשפ"ב–תשפ"ז.</p>
-<ul><li>מתחת ל־<span class="n">−0.7</span>: לא ייראה.</li><li><span class="n">−0.7</span> עד <span class="n">−0.2</span>: רק במשקפת או בטלסקופ.</li><li><span class="n">−0.2</span> עד <span class="n">0.5</span>: גבולי.</li><li><span class="n">0.5</span> עד <span class="n">1</span>: סביר שייראה.</li><li>מעל <span class="n">1</span>: ייראה, אלא אם יהיה מעונן.</li></ul>
+<ul><li>מתחת ל־<span class="n">−0.7</span>: לא ייראה.</li><li><span class="n">−0.7</span> עד <span class="n">0</span>: רק במשקפת או בטלסקופ.</li><li><span class="n">0</span> עד <span class="n">0.5</span>: גבולי.</li><li><span class="n">0.5</span> עד <span class="n">1</span>: סביר שייראה.</li><li>מעל <span class="n">1</span>: ייראה, אלא אם יהיה מעונן.</li></ul>
 <h3>לפי הרמב"ם</h3>
 <p>בהלכות קידוש החודש, פרק י"ז, הרמב"ם מחשב "אורך ראשון" (המרחק במלקה בין הירח לשמש, כשליש שעה אחרי השקיעה) ו"קשת ראייה", ומשווה אותם לטבלת גבולות. כאן השלבים והגבולות הם שלו, אבל מקומות השמש והירח מחושבים באסטרונומיה של ימינו. <b>הכלל המקוצר</b> הוא זה שמופיע במדריך האגודה: אורך ראשון גדול מ־<span class="n">9°</span>, והסכום שלו עם קשת הראייה גדול מ־<span class="n">22°</span>. שתי הדרכים אינן נותנות תמיד אותה תשובה.</p>
 <p>בשיטות הרמב"ם "גבולי" פירושו שהזזה של אחד הנתונים במעלה אחת הופכת את ההכרעה. גם הרמב"ם כותב (פרק י"ח) שסמוך לגבולות הראייה תלויה במקום הצופה ובצלילות האוויר.</p>
@@ -359,7 +365,7 @@ en:`<h2>How is visibility calculated?</h2>
 <p>At conjunction the Moon is too close to the Sun to be seen. A day or two later it has moved far enough away, and a very thin crescent appears in the west for a short time after sunset. At the end of the month the reverse happens: the last crescent is seen in the east before sunrise. Two things matter most: how high the crescent stands above the Sun, and how thick it is.</p>
 <h3>The Israeli New Moon Society</h3>
 <p>Dr. Roy Hoffman's annual guide gives each evening an "ease of visibility" score. The simulation calculates it from the altitude difference and the crescent's width, with a formula fitted to the tables published in the 5782–5787 guides.</p>
-<ul><li>Below <span class="n">−0.7</span>: not visible.</li><li><span class="n">−0.7</span> to <span class="n">−0.2</span>: binoculars or telescope only.</li><li><span class="n">−0.2</span> to <span class="n">0.5</span>: marginal.</li><li><span class="n">0.5</span> to <span class="n">1</span>: likely visible.</li><li>Above <span class="n">1</span>: visible unless it is cloudy.</li></ul>
+<ul><li>Below <span class="n">−0.7</span>: not visible.</li><li><span class="n">−0.7</span> to <span class="n">0</span>: binoculars or telescope only.</li><li><span class="n">0</span> to <span class="n">0.5</span>: marginal.</li><li><span class="n">0.5</span> to <span class="n">1</span>: likely visible.</li><li>Above <span class="n">1</span>: visible unless it is cloudy.</li></ul>
 <h3>The Rambam (Maimonides)</h3>
 <p>In chapter 17 of the Laws of Sanctifying the Month, the Rambam calculates a "first longitude" (the distance along the ecliptic between Moon and Sun, about a third of an hour after sunset) and an "arc of vision", and compares them with a table of limits. The steps and limits here are his; the positions of the Sun and Moon come from modern astronomy. The <b>short form</b> is the one printed in the society's guide: first longitude above <span class="n">9°</span>, and its sum with the arc of vision above <span class="n">22°</span>. The two do not always agree.</p>
 <p>For the Rambam's rules, "marginal" means that moving one of the values by one degree reverses the result. The Rambam himself writes (chapter 18) that near the limits, sighting depends on the observer's place and the clearness of the air.</p>
@@ -399,16 +405,19 @@ const verdict = r => r.none ? 'none' : C.verdict(r, rule);
 const badge = v => `<span class="badge v-${v}">${t_().v[v]}</span>`;
 
 /* ---------- searching ---------- */
-const primary = l => l.marginal || l.sure;
+/* l.from: the first evening asked about. A marginal evening before it has passed, so the certain one leads */
+const passed = l => !l.last && !!l.marginal && !!l.sure && l.from > l.marginal.jdn;
+const primary = l => passed(l) ? l.sure : l.marginal || l.sure;
 function show(l) {
   L = l; const p = primary(l); day = p || l.days[l.days.length - 1] || null;
   tFrac = null; viewCache = null; render();
 }
 function search() {
-  let l = C.find(startJdn, place, rule, last);
+  let l = C.find(startJdn, place, rule, last); l.from = startJdn;
   if (isToday && primary(l)) {                          // today's crescent has already set (or the Sun is up): move on
     const key = last ? primary(l) : (l.sure || l.marginal);
     if (key.jdn === startJdn && nowJD() > (last ? key.sunJD : key.moonJD)) l = C.find(startJdn + 1, place, rule, last);
+    l.from = !last && l.marginal && l.marginal.jdn === startJdn && nowJD() > l.marginal.moonJD ? startJdn + 1 : startJdn;
   }
   l.skipped = l.k - C.lunationAfter(startJdn) > 1;
   show(l);
@@ -424,7 +433,7 @@ function setMode(m) {                                   // keep the same lunar m
   last = m;
   if (isToday) search(); else { show(C.lunation(L.k + (m ? 1 : -1), place, rule, last)); if (day) { startJdn = day.jdn; dateFields(); } }
 }
-function redo() { if (isToday) search(); else show(C.lunation(L.k, place, rule, last)); }
+function redo() { if (isToday) { search(); return; } const l = C.lunation(L.k, place, rule, last); l.from = L.from; show(l); }
 
 /* ---------- controls ---------- */
 function dateFields() {
@@ -509,8 +518,9 @@ function renderAnswer() {
   const w = why(p); if (w) h += `<p class="a-why">${w}</p>`;
   const rank = ['none', 'optical', 'marginal', 'likely', 'visible'], soc = rank.indexOf(p.society);
   if (rule !== 'society' && !last && soc < 3 && soc < rank.indexOf(v)) h += `<p class="a-why">${t.socSays(badge(p.society))}</p>`;
-  if (L.marginal && L.sure) h += `<div class="a-line a-then"><span>${last ? t.thenLast : t.thenFirst} ${shortDate(L.sure.jdn)}</span>${badge(verdict(L.sure))}</div>`;
-  if (L.optical) h += `<p class="a-why">${t.optNote}${shortDate(L.optical.jdn)}.</p>`;
+  if (passed(L)) h += `<p class="a-why">${t.wasMarg(shortDate(L.marginal.jdn))}</p>`;
+  else if (L.marginal && L.sure) h += `<div class="a-line a-then"><span>${last ? t.thenLast : t.thenFirst} ${shortDate(L.sure.jdn)}</span>${badge(verdict(L.sure))}</div>`;
+  if (L.optical && !(!last && L.from > L.optical.jdn)) h += `<p class="a-why">${t.optNote}${shortDate(L.optical.jdn)}.</p>`;
   h += `<div class="a-times">${times(p)}<span class="best-x">${t.conj} <b>${shortDate(C.clock(L.conjJD, place.tz, place.lon).jdn)}, ${N(tm(L.conjJD))}</b></span></div>`;
   box.innerHTML = h + notes(p.jdn);
 }
@@ -531,7 +541,8 @@ function fitCanvasDPR(canvas) {
   if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
   const aw = +canvas.dataset.dw, ah = +canvas.dataset.dh, lW = Math.max(1, Math.min(aw, Math.round(canvas.clientWidth || aw)));
   const tall = lW < 620 || document.documentElement.classList.contains('compact');
-  const lH = Math.round(lW * (tall ? 0.92 : ah / aw));
+  const stage = canvas.closest('.lthc-stage'), room = stage ? stage.clientHeight - 8 : 0;      // on a phone: what is left for the picture
+  const lH = Math.round(room > 0 ? Math.min(lW * 0.92, Math.max(lW * 0.42, room)) : lW * (tall ? 0.92 : ah / aw));
   canvas.dataset.lw = lW; canvas.dataset.lh = lH; canvas.width = lW * dpr; canvas.height = lH * dpr;
   canvas.style.maxWidth = 'min(100%, ' + aw + 'px)';
   canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -626,11 +637,12 @@ function draw() {
   v.path.forEach((p, i) => { const y = Math.min(hy, Y(p[1])); i ? ctx.lineTo(X(p[0]), y) : ctx.moveTo(X(p[0]), y); }); ctx.stroke(); ctx.setLineDash([]);
   /* planets */
   const mX = X(wrap(s.moon.az - day.sunAz)), mY = Y(alt), pls = C.planets(jd, place);
+  const names2 = []; let moonBox = [mX - 18, mX + 18, mY - 18, mY + 18], textBox = null;
   v.near.forEach(p => {
     const q = pls[p.n]; if (q.altApp < 0) return;
     const x = X(wrap(q.az - day.sunAz)), y = Y(q.altApp);
     ctx.beginPath(); ctx.arc(x, y, p.n === 'mercury' ? 3.5 : 5, 0, 7); ctx.fillStyle = ink; ctx.fill();
-    const close = Math.abs(x - mX) < 60 && Math.abs(y - mY) < 44; if (!tiny) text(t.planets[p.n], x, y + (close && y > mY ? 20 : -18), { c: ink, s: 16, halo });
+names2.push([t.planets[p.n], x, y]);
   });
   /* the Moon (drawn larger than life so its tilt can be seen) */
   const low = hy < 190, r = low ? 18 : W < 620 ? 30 : 48, bx = mX > W / 2 ? r + 18 : W - r - 44, by = r + 14;   // the binocular view; small on a low canvas
@@ -643,9 +655,16 @@ function draw() {
     const ly = mY - R - 32 < 14 ? mY + R + 14 : mY - R - 32;
     ctx.font = "700 16px -apple-system,'Segoe UI',Roboto,Arial,sans-serif"; const lw = ctx.measureText(lines[0]).width / 2 + 4;
     const lx = !low ? mX : bx < W / 2 ? Math.max(mX, bx + r + 12 + lw) : Math.min(mX, bx - r - 12 - lw);          // clear of the binocular view
+    textBox = [lx - lw - 4, lx + lw + 4, ly - 11, ly + 30];
     text(lines[0], lx, ly, { c: ink, s: 16, w: 700, halo }); text(lines[1], lx, ly + 19, { c: ink, s: 16, halo, num: 1 });
   }
   if (tiny) return;
+  names2.forEach(([n, x, y]) => {
+    ctx.font = "16px -apple-system,'Segoe UI',Roboto,Arial,sans-serif"; const w = ctx.measureText(n).width / 2;
+    const hit = (cx, cy, q) => q && cx + w > q[0] && cx - w < q[1] && cy + 10 > q[2] && cy - 10 < q[3], eye = [bx - r - 10, bx + r + 10, 0, by + r + 32];
+    const spot = [[x, y - 18], [x, y + 20], [x + w + 12, y], [x - w - 12, y]].find(([cx, cy]) => cx - w > 4 && cx + w < W - 34 && cy > 10 && cy < hy - 10 && ![moonBox, textBox, eye].some(q => hit(cx, cy, q)));
+    if (spot) text(n, spot[0], spot[1], { c: ink, s: 16, halo });
+  });
   /* true proportions, as binoculars show it */
   ctx.beginPath(); ctx.arc(bx, by, r + 8, 0, 7); ctx.fillStyle = dark ? 'rgba(6,10,20,.8)' : '#fff'; ctx.fill(); ctx.strokeStyle = soft; ctx.lineWidth = 1.5; ctx.stroke();
   crescent(ctx, bx, by, r * .8, k, s.limb, dark ? '#fffbe8' : '#111', dark ? '#232b3b' : '#ececec');
@@ -715,7 +734,7 @@ function renderYear() {
     if (c.jdn >= C.jdnFromCivil(y, 1, 1)) rows.push([`${civil(c.jdn, true)}, ${N(tm(C.conjunction(k)))}`, k, k]);
   }
   byId('yLbl').textContent = he() ? C.hebYearText(y) : y <= 0 ? (1 - y) + ' BCE' : y;
-  byId('yCap').innerHTML = t.yCap(placeName(), t.rules[rule]);
+  byId('yCap').innerHTML = t.yCap(placeName(), t.rules[rule], byId('yLbl').textContent);
   const F = k => `<td>${cell(C.lunation(k, place, rule, false))}</td>`, A = k => `<td>${cell(C.lunation(k, place, rule, true))}</td>`;
   byId('yearTbl').innerHTML = `<table><thead><tr><th>${t.yMonth}</th>${he() ? `<th>${t.yFirst}</th><th>${t.yLast}</th>` : `<th>${t.yLast}</th><th>${t.yFirst}</th>`}</tr></thead><tbody>` +
     rows.map(([n, f, l]) => `<tr><th scope="row">${n}</th>${he() ? F(f) + A(l) : A(l) + F(f)}</tr>`).join('') + '</tbody></table>';
@@ -768,7 +787,7 @@ function init() {
     const la = readCoord('pLat', 90), lo = readCoord('pLon', 180); linkPlace = la === null || lo === null;
     if (!linkPlace) { place = { id: 'manual', lat: nearPole(la), lon: lo, tz: tzs.concat('UTC').includes(Q.get('tz')) ? Q.get('tz') : browserTz }; byId('manual').classList.remove('hidden'); }
   }
-  if (T.he.rules[Q.get('rule')]) rule = Q.get('rule');
+  if (Object.keys(T.he.rules).includes(Q.get('rule'))) rule = Q.get('rule');
   last = Q.get('last') === '1';
   if (Q.get('theme') === 'light') document.body.classList.remove('dark');
   startJdn = todayJdn();

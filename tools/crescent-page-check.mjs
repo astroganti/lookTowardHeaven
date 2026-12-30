@@ -70,15 +70,34 @@ job(async () => {                                       // a fault in the link i
   }
   const p = await open('?compact=0&lang=en&lat=64&lon=0&tz=UTC'); ok(await p.inputValue('#pTz') === 'UTC' || (await p.textContent('.notes')).includes('UTC'), 'UTC clock from the link'); await p.close();
 });
+job(async () => {                                       // the headline never answers with an evening that has passed
+  for (const lang of ['he', 'en']) {
+    let p = await open(`?compact=0&lang=${lang}&d=2027-02-08`); ok(/8\.2\.2027|8 February 2027/.test(await p.textContent('.a-date')), `${lang}: from 8 Feb 2027 the answer is the 8th`); await p.close();
+    p = await open(`?compact=0&lang=${lang}&d=2027-02-07`); ok(/ 7\.2\.2027|7\.2\.2027|7 February 2027/.test(await p.textContent('.a-date')), `${lang}: from 7 Feb the marginal 7th leads`); await p.close();
+  }
+  for (const [iso, want] of [['2027-02-07T09:00:00Z', '7 February'], ['2027-02-07T18:00:00Z', '8 February'], ['2027-02-08T10:00:00Z', '8 February'], ['2027-02-08T20:00:00Z', '9 March']]) {
+    const p = await browser.newPage({ viewport: { width: 1100, height: 900 } }); await p.clock.setFixedTime(new Date(iso));
+    await p.goto(pathToFileURL(page0).href + '?compact=0&lang=en', { timeout: 10000 }); await p.waitForTimeout(150); const t = await p.textContent('.a-date'); ok(t.includes(want), `today at ${iso}: ${want}, got ${t}`); await p.close();
+  }
+  const p = await open('?compact=0&lang=en&rule=toString'); ok((await kick(p)).includes('New Moon Society') && !(await p.$('.v-none.answer')), 'an unknown rule falls back to the default');
+  await p.emulateMedia({ media: 'print' }); ok(await p.isVisible('.yp') && /\d{4}/.test(await p.innerText('.yp')), 'the printed table says which year'); await p.close();
+});
+job(async () => {                                       // phones: a picture big enough to use
+  for (const lang of ['he', 'en']) for (const d of ['2027-01-01', '2027-02-07']) for (const [w, h, mw, mh] of [[320, 568, 230, 95], [360, 640, 300, 200], [375, 667, 300, 220], [390, 844, 340, 300], [780, 360, 300, 280]]) {
+    const p = await open(`?compact=1&lang=${lang}&d=${d}`, [w, h]); const [a, b] = await p.evaluate(() => { const c = document.getElementById('skyCanvas'); return [c.clientWidth, c.clientHeight]; });
+    ok(a >= mw && b >= mh, `${lang} ${d} phone ${w}x${h}: picture ${a}x${b}`);
+    ok(await p.evaluate(() => { const r = document.getElementById('buyBtn').getBoundingClientRect(); return r.bottom <= innerHeight; }), `${lang} ${d} phone ${w}x${h}: buy button on the screen`); await p.close();
+  }
+});
 job(async () => {                                       // very short screens: every label inside the picture, none on top of another
-  for (const lang of ['he', 'en']) for (const last of [0, 1]) for (const size of [[360, 500], [360, 480], [320, 480], [480, 240], [780, 240]]) {
+  for (const lang of ['he', 'en']) for (const last of [0, 1]) for (const size of [[360, 500], [360, 480], [320, 480], [480, 240], [780, 240], [360, 640], [390, 844]]) for (const d of ['2026-12-29', '2027-02-07']) {
     const p = await browser.newPage({ viewport: { width: size[0], height: size[1] } });
     await p.addInitScript(() => { window.__t = []; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { const w = this.measureText(s).width; window.__t.push([s, x - w / 2, x + w / 2, y]); return f.apply(this, arguments); }; });
-    await p.goto(pathToFileURL(page0).href + `?compact=1&lang=${lang}&last=${last}&d=2026-12-29`, { timeout: 10000 }); await p.waitForTimeout(150);
+    await p.goto(pathToFileURL(page0).href + `?compact=1&lang=${lang}&last=${last}&d=${d}`, { timeout: 10000 }); await p.waitForTimeout(150);
     const r = await p.evaluate(() => { const c = document.getElementById('skyCanvas'); window.__t = []; draw(); const W = +c.dataset.lw, H = +c.dataset.lh, t = window.__t, out = [];
       t.forEach((a, i) => { if (a[1] < 0 || a[2] > W || a[3] < 8 || a[3] > H - 8) out.push('outside: ' + a[0]); for (const b of t.slice(i + 1)) if (Math.abs(a[3] - b[3]) < 14 && a[1] < b[2] && b[1] < a[2]) out.push(`overlap: ${a[0]} / ${b[0]}`); });
       return [`${W}x${H}`, out]; });
-    ok(!r[1].length, `${lang} last=${last} screen ${size} picture ${r[0]}: ${r[1].join('; ')}`); await p.close();
+    ok(!r[1].length, `${lang} ${d} last=${last} screen ${size} picture ${r[0]}: ${r[1].join('; ')}`); await p.close();
   }
 });
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));

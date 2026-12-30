@@ -458,7 +458,7 @@ function drawMoonFace() {
     const cx = W / 2, cy = H / 2;
     // 0.40W on a roomy canvas, but never so large that the disc runs into the
     // two caption lines pinned to the bottom edge (it did at 360 px)
-    const R  = Math.min(W * 0.40, H / 2 - 50);   // 50 = the two caption lines + a gap
+    const R  = Math.max(8, Math.min(W * 0.40, H / 2 - 50));   // 50 = the two caption lines + a gap
     const k = W / 500;
     const dk = isDark();
     const L  = T[currentLang];
