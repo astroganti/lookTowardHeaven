@@ -66,6 +66,8 @@ A comprehensive bilingual (English / Hebrew) interactive simulation demonstratin
    - Horizon line clearly marks ground level
    - Rainbow arc appears at 42° from the anti-solar point (the direction opposite the sun)
    - When sun altitude > 42°, the rainbow sinks below the horizon and becomes invisible
+   - The Sun can go down to 5° below the horizon: the bow turns red, fades, rises slightly past a semicircle, and loses its feet to the Earth's shadow; almost nothing is left below about 4.7°
+   - "Tiny drops" shows the white fogbow of mist, which a low Sun reddens too
    - Educational note about deep pits: if your local horizon is higher (e.g., at the rim of a deep pit), you could see the rainbow even when the sun is high
 
 2. **Water Droplet (Right Panel)** — Shows how light interacts with a single spherical water droplet
@@ -76,7 +78,7 @@ A comprehensive bilingual (English / Hebrew) interactive simulation demonstratin
    - Shows internal reflection inside the droplet
    - Observer direction changes dynamically as sun altitude changes, showing the geometry of why different rays reach different observers
 
-3. **Explanation Panel (Below)** — Four comprehensive sections:
+3. **Explanation Panel (Below)** — Five sections (the fifth: a low Sun, and after sunset):
    - How the scene geometry works
    - How the single-droplet physics works and why the Descartes ray is special
    - Why millions of water droplets are needed for a bright, visible rainbow

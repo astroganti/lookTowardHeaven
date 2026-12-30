@@ -255,7 +255,7 @@
   html.compact .lthc-dock .slider-wrap { flex:1 1 100%; min-width:0; flex-wrap:nowrap; padding:4px 12px; gap:10px; }
   html.compact .lthc-dock #alt-slider { display:block; flex:1 1 0; width:auto; min-height:0; height:4px; margin:15px 0; }
   html.compact .lthc-dock #alt-display { min-width:0; white-space:nowrap; }
-  html.compact .lthc-dock #advanced-btn { min-height:44px; }
+  html.compact .lthc-dock #advanced-btn, html.compact .lthc-dock #tiny-btn { min-height:44px; }
   html.compact .lthc-readout .info-strip { flex:1 1 100%; min-width:0; margin:0; gap:6px; flex-wrap:nowrap; }
   html.compact .lthc-readout .pill { padding:3px 10px; white-space:nowrap; }
   /* keep the verdict pill (arc above / below the horizon) and the secondary one */
@@ -281,7 +281,7 @@
 <div class="toolbar" data-c="dock">
   <div class="slider-wrap">
     <label id="alt-label">SUN ALTITUDE</label>
-    <input type="range" id="alt-slider" min="0" max="90" step="0.5" value="20">
+    <input type="range" id="alt-slider" min="-5" max="90" step="0.5" value="20">
     <span id="alt-display">20°</span>
   </div>
   <div class="zoom-wrap">
@@ -293,6 +293,7 @@
   <button id="advanced-btn" class="zbtn" title="Show secondary rainbow (2 internal reflections)">
     <span id="adv-label">ADVANCED MODE</span>
   </button>
+  <button id="tiny-btn" class="zbtn" aria-pressed="false"><span id="tiny-label">TINY DROPS</span></button>
 </div>
 
 <div class="info-strip" id="info-strip" data-c="readout"></div>
@@ -333,6 +334,7 @@ const I18N = {
     altLabel: 'SUN ALTITUDE',
     zoomLabel: 'ZOOM',
     advancedLabel: 'ADVANCED MODE',
+    tinyLabel: 'TINY DROPS', litPill: 'Sunlit drops: above', litShade: 'the rain is in the Earth\'s shadow', km: 'km',
     sceneTitle: 'Scene — observer, sun & rainbow arc',
     dropTitle: 'Water droplet — ray paths',
     expTitle: 'How This Simulation Works',
@@ -378,6 +380,14 @@ const I18N = {
     <p><strong>Fixed Angle:</strong> The 42° rainbow angle is determined purely by the refractive index of water and the geometry of one internal reflection. It's the same whether the sun is low or high — only your viewing geometry changes.</p>
     <p><strong>Your Horizon Matters:</strong> What you can see depends on your local horizon (and whether there are raindrops below your eye level), not on the physics of the rainbow itself.</p>
     <p><strong>The Secondary Rainbow:</strong> Enable Advanced Mode to see it! A second, fainter arc beyond the primary rainbow, created by TWO internal reflections instead of one. The secondary rainbow appears at ~51° from the anti-solar point, and its colors are reversed (red on the inside instead of the outside).</p>`,
+
+    expSection5: 'A Low Sun, and After Sunset',
+    expText5: `<p><strong>The colours change:</strong> The lower the Sun, the more air its light has to cross. Blue and green are scattered out on the way, so the rainbow loses them first. With the Sun about 2° up, a rainbow can already be almost entirely red.</p>
+    <p><strong>The Sun can be below your horizon:</strong> Drops high in the air still see the Sun after it has set for you. The lit drops are above about 100 m when the Sun is 1° below the horizon, 1 km at 2°, 3.5 km at 3° and 7 km at 4°. The feet of the bow go dark first, so the arc seems to hang in the air.</p>
+    <p><strong>How far below?</strong> Usually no more than about 3°: higher up, the drops are often frozen, and ice makes no rainbow. A red bow in Botswana in January 2020 was followed until 19 minutes after sunset, with the Sun nearly 5° below the horizon. That is exceptional, and the slider ends there.</p>
+    <p><strong>More than half a circle:</strong> When the Sun is below the horizon, the anti-solar point is above it. The bow is then slightly more than a semicircle, and its top is higher than 42°.</p>
+    <p><strong>Why it can look white or colourless:</strong> There are two different reasons. After sunset the bow is so faint against a sky that is still bright that its red may look like a pale pink or grey. And in mist, with drops smaller than about 0.05 mm, each colour spreads so widely that the colours overlap: this is the white <strong>fogbow</strong>, wider than a rainbow and slightly smaller. The "Tiny drops" button shows it. A low Sun reddens it too.</p>
+    <p><strong>What is approximate here:</strong> The heights are for clear air and rain up to 10 km away. The colours follow the loss of light in the air; the brightness is only illustrative.</p>`,
   },
 
   he: {
@@ -386,6 +396,7 @@ const I18N = {
     altLabel: 'גובה השמש',
     zoomLabel: 'זום',
     advancedLabel: 'מצב מתקדם',
+    tinyLabel: 'טיפות זעירות', litPill: 'טיפות מוארות: מעל', litShade: 'הגשם בצל כדור הארץ', km: 'ק״מ',
     sceneTitle: 'נוף — צופה, שמש וקשת גשם',
     dropTitle: 'טיפת מים — מסלולי קרניים',
     expTitle: 'כיצד עובדת סימולציה זו',
@@ -431,11 +442,20 @@ const I18N = {
     <p><strong>זווית קבועה:</strong> זווית הקשת של 42° נקבעת על ידי מקדם השבירה של מים והגאומטריה של החזרה פנימית אחת בלבד. היא זהה בין אם השמש נמוכה או גבוהה — רק גאומטריית הצפייה שלכם משתנה.</p>
     <p><strong>האופק שלכם חשוב:</strong> מה שאתם יכולים לראות תלוי באופק המקומי שלכם (והאם יש טיפות גשם מתחת לגובה עיניכם), לא בפיזיקה של קשת הגשם עצמה.</p>
     <p><strong>הקשת המשנית:</strong> הפעילו את המצב המתקדם כדי לראות אותה! קשת שנייה, חלשה יותר, מעבר לקשת הראשית, שנוצרת משתי החזרות פנימיות במקום אחת. הקשת המשנית מופיעה בכ-51° מהנקודה הנגדית לשמש, וסדר הצבעים שלה הפוך: <strong>אדום בפנים ולא בחוץ</strong>.</p>`,
+
+    expSection5: 'שמש נמוכה, ואחרי השקיעה',
+    expText5: `<p><strong>הצבעים משתנים:</strong> ככל שהשמש נמוכה יותר, אורה עובר דרך ארוכה יותר באוויר. הכחול והירוק מתפזרים בדרך, ולכן הם הראשונים שנעלמים מהקשת. כשהשמש בגובה של כ־2°, הקשת יכולה כבר להיות כמעט כולה אדומה.</p>
+    <p><strong>השמש יכולה להיות מתחת לאופק שלכם:</strong> טיפות הנמצאות גבוה באוויר עדיין מוארות בשמש אחרי ששקעה עבורכם. הטיפות המוארות נמצאות מעל כ־100 מטר כשהשמש 1° מתחת לאופק, מעל ק״מ אחד ב־2°, מעל 3.5 ק״מ ב־3° ומעל 7 ק״מ ב־4°. רגלי הקשת מחשיכות ראשונות, ולכן הקשת נראית כתלויה באוויר.</p>
+    <p><strong>עד כמה מתחת לאופק?</strong> בדרך כלל לא יותר מכ־3°: גבוה יותר הטיפות לרוב קפואות, וקרח אינו יוצר קשת גשם. בבוטסואנה, בינואר 2020, נצפתה קשת אדומה עד 19 דקות אחרי השקיעה, כשהשמש הייתה כמעט 5° מתחת לאופק. זה מקרה חריג, ושם מסתיים המחוון.</p>
+    <p><strong>יותר מחצי מעגל:</strong> כשהשמש מתחת לאופק, הנקודה הנגדית לשמש נמצאת מעליו. הקשת היא אז מעט יותר מחצי מעגל, וראשה גבוה מ־42°.</p>
+    <p><strong>למה היא עשויה להיראות לבנה או חסרת צבע:</strong> יש לכך שתי סיבות שונות. אחרי השקיעה הקשת חלשה מאוד על רקע שמיים שעדיין בהירים, ולכן האדום שלה עשוי להיראות ורוד חיוור או אפור. ובערפל, כשהטיפות קטנות מכ־0.05 מ״מ, כל צבע מתפשט עד שהצבעים חופפים זה את זה: זו <strong>קשת ערפל</strong> לבנה, רחבה יותר מקשת גשם ומעט קטנה ממנה. הכפתור "טיפות זעירות" מציג אותה. שמש נמוכה מאדימה גם אותה.</p>
+    <p><strong>מה מקורב כאן:</strong> הגבהים חושבו לאוויר נקי ולגשם במרחק של עד 10 ק״מ. הצבעים נקבעים לפי אובדן האור באוויר; הבהירות להמחשה בלבד.</p>`,
   }
 };
 
 let currentLang = 'en';
 let advancedMode = false;
+let tinyDrops = false;
 
 // ─── Constants ────────────────────────────────────────────────────────────
 const N_WATER = 1.3330;
@@ -465,6 +485,37 @@ const RAINBOW_DEG_SEC = D_MIN_SEC * RAD - 180; // ≈ 50.89°
 // The 8.8° between them (Alexander's dark band) is about 28 px on the full-size scene.
 const RAINBOW_DEG_DISPLAY = RAINBOW_DEG; // display primary (below)
 const RAINBOW_DEG_SEC_DISPLAY = RAINBOW_DEG_SEC; // display secondary (above)
+
+// ─── Low Sun ──────────────────────────────────────────────────────────────
+const lerpT = (tab, x) => {                     // linear interpolation in rows [x, a, b, …], x rising
+  if (x <= tab[0][0]) return tab[0].slice(1);
+  for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) {
+    const p = tab[i - 1], q = tab[i], f = (x - p[0]) / (q[0] - p[0]);
+    return p.slice(1).map((v, k) => v + (q[k + 1] - v) * f);
+  }
+  return tab[tab.length - 1].slice(1);
+};
+// Sunlight left after the air, relative to red (650 nm), at 600, 570, 530 and 470 nm:
+// Rayleigh scattering, ozone and a light haze along the slant path.
+const SUNLIGHT = [
+  [-5, 0.106, 0.038, 0.008, 0.000], [-2, 0.106, 0.038, 0.008, 0.000], [-1, 0.156, 0.066, 0.019, 0.001],
+  [0, 0.231, 0.117, 0.044, 0.002], [1, 0.362, 0.226, 0.115, 0.016], [2, 0.472, 0.333, 0.202, 0.046],
+  [3, 0.490, 0.385, 0.291, 0.103], [5, 0.616, 0.523, 0.431, 0.214], [10, 0.769, 0.703, 0.634, 0.433],
+  [20, 0.872, 0.833, 0.789, 0.647], [40, 0.930, 0.907, 0.881, 0.792]];
+// strength of [red, orange, yellow, green, blue] as drawn; the power stands for the eye's compression
+const bandLight = alt => { const t = lerpT(SUNLIGHT, alt), d = lerpT(SUNLIGHT, 20); return [1, ...t.map((v, i) => Math.min(1, Math.pow(v / d[i], 0.6)))]; };
+// brightness of the whole bow: illustrative only
+const bowDim = alt => lerpT([[-5, 0.12], [-3.5, 0.24], [-2, 0.4], [0, 0.62], [3, 0.85], [10, 1]], alt)[0];
+// Height (km) above which drops 10 km from the observer are still in sunlight. The ray that
+// grazes the ground was traced through a standard atmosphere (0.6° of bending on each side).
+const RAIN_KM = 10;
+const litKm = alt => lerpT([[0.6, 0], [1, 0.1], [1.5, 0.5], [2, 1.2], [2.5, 2.1], [3, 3.4], [3.5, 5.1], [4, 7.1], [4.5, 9.5], [5, 12.4]], -alt)[0];
+const litElev = alt => Math.atan2(litKm(alt), RAIN_KM) * RAD;     // its height in the sky, degrees
+// Tiny drops (radius 25 µm): Airy theory puts the maximum 1.73/(2πa/λ)^⅔ rad ≈ 2.3° inside the Descartes angle
+const FOG_DEG = RAINBOW_DEG - 1.73 / Math.pow(2 * Math.PI * 25 / 0.55, 2 / 3) * RAD;
+const bowDeg = () => tinyDrops ? FOG_DEG : RAINBOW_DEG;
+const inShade = alt => alt < 0 && litElev(alt) >= bowDeg() - alt;  // no lit drop left on the bow
+const fmtA = (v, n = 1) => { const a = Math.abs(v).toFixed(n); return '\u2066' + (v < 0 && +a ? '−' : '') + a + '°\u2069'; };
 
 // ─── Ray Tracing (Primary: 1 internal reflection) ──────────────────────────
 function traceRay(b, cx, cy, R, rayDX, rayDY) {
@@ -709,11 +760,22 @@ function drawScene(sunAltDeg) {
   ctx.clearRect(0, 0, W, H);
 
   const sunAlt = sunAltDeg * DEG;
-  const visible = sunAltDeg < RAINBOW_DEG_DISPLAY;
+  const BOW = bowDeg();
+  const shade = inShade(sunAltDeg);
+  const visible = sunAltDeg < BOW;
+  const light = bandLight(sunAltDeg), dim = bowDim(sunAltDeg);
+  const eLit = sunAltDeg < 0 ? litElev(sunAltDeg) : 0;
 
   const sg = ctx.createLinearGradient(0, 0, 0, H * 0.64);
   sg.addColorStop(0, P.skyTop); sg.addColorStop(1, P.skyBot);
   ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.64);
+
+  if (sunAltDeg < 10) {                        // the glow of sunset on the Sun's side
+    const gx = W * 0.1, k = Math.min(1, (10 - sunAltDeg) / 9) * (sunAltDeg < 0 ? 1 + sunAltDeg / 9 : 1);
+    const gl = ctx.createRadialGradient(gx, H * 0.64, 0, gx, H * 0.64, W * 0.42);
+    gl.addColorStop(0, `rgba(255,120,40,${0.42 * k})`); gl.addColorStop(1, 'rgba(255,110,60,0)');
+    ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H * 0.64);
+  }
 
   const gg = ctx.createLinearGradient(0, H * 0.64, 0, H);
   gg.addColorStop(0, P.grdTop); gg.addColorStop(1, P.grdBot);
@@ -741,7 +803,10 @@ function drawScene(sunAltDeg) {
   ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(W, HY); ctx.stroke();
   ctx.fillStyle = P.horizTx; ctx.font = 'bold ' + F(13);
   ctx.textAlign = 'left';
-  ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, HY + 18 * Math.max(sc, .8));
+  const hzTxt = currentLang === 'he' ? 'קו האופק' : 'HORIZON', hzW = ctx.measureText(hzTxt).width;
+  // a low Sun sits where the label usually is: beside it, or at the right end once it has set
+  const hzX = sunAltDeg < 0 ? W - hzW - 8 : sunAltDeg < 3 ? Math.min(OX - REACH + 16 * sc, OX - 44 * Math.max(sc, .8) - hzW) : 8;
+  ctx.fillText(hzTxt, hzX, HY + 18 * Math.max(sc, .8));
   ctx.strokeStyle = P.horiz; ctx.lineWidth = 2;
   for (let x = 0; x < W; x += 40 * sc) {
     ctx.beginPath();
@@ -754,17 +819,20 @@ function drawScene(sunAltDeg) {
 
   const SX = OX - REACH, SY = altY(sunAltDeg);      // on the panel's own height scale
 
+  ctx.save();
+  if (sunAltDeg < 0) ctx.globalAlpha = 0.45;        // under the ground: only its place is shown
   const sunG = ctx.createRadialGradient(SX, SY, 0, SX, SY, 30 * sc);
   sunG.addColorStop(0, 'rgba(255,230,100,0.95)');
   sunG.addColorStop(0.35, 'rgba(255,200,50,0.35)');
   sunG.addColorStop(1, 'rgba(255,180,0,0)');
   ctx.fillStyle = sunG;
   ctx.beginPath(); ctx.arc(SX, SY, 30 * sc, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff8c0';
+  ctx.fillStyle = sunAltDeg < 4 ? '#ff9a50' : '#fff8c0';
   ctx.beginPath(); ctx.arc(SX, SY, 8 * sc, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 
   ctx.fillStyle = P.accent; ctx.font = F(12);
-  ctx.fillText('☉ ' + sunAltDeg.toFixed(1) + '°', SX - 18 * sc, SY - 16 * sc);
+  ctx.fillText('\u2066☉ ' + fmtA(sunAltDeg) + '\u2069', SX - 18 * sc, Math.min(SY, HY) - 16 * sc);
 
   ctx.strokeStyle = P.aslDim;
   ctx.lineWidth = 1; ctx.setLineDash([4, 7]);
@@ -780,13 +848,13 @@ function drawScene(sunAltDeg) {
   ctx.moveTo(asPX - 5 * sc, asPY); ctx.lineTo(asPX + 5 * sc, asPY);
   ctx.moveTo(asPX, asPY - 5 * sc); ctx.lineTo(asPX, asPY + 5 * sc);
   ctx.stroke();
-  if (asPY < HY + (H - HY) * 0.45) {                  // lower than this it would run into the note
+  if (asPY < HY + (H - HY) * 0.45 && eLit <= 4) {                  // lower than this it would run into the note
     ctx.fillStyle = P.aslTxt; ctx.font = F(11);
     const asTxt = currentLang === 'he' ? 'הנקודה הנגדית לשמש' : 'anti-solar', asW = ctx.measureText(asTxt).width;
-    ctx.fillText(asTxt, Math.min(asPX + 7 * sc, W - asW - 4), asPX + 7 * sc + asW > W - 4 || asPY < HY + 8 ? asPY + 17 * Math.max(sc, .8) : asPY + 3);
+    ctx.fillText(asTxt, Math.min(asPX + 7 * sc, W - asW - 4), sunAltDeg < 0 ? asPY - 9 * Math.max(sc, .8) : asPX + 7 * sc + asW > W - 4 || asPY < HY + 8 ? asPY + 17 * Math.max(sc, .8) : asPY + 3);
   }
 
-  const RW = RAINBOW_DEG_DISPLAY * PPD;
+  const RW = BOW * PPD;
   const rcx = asPX, rcy = asPY;
 
   const bands = [
@@ -797,19 +865,37 @@ function drawScene(sunAltDeg) {
     { color: '#0088ff', dr: -1.4 },
   ];
 
-  const visible_sec = sunAltDeg < RAINBOW_DEG_SEC_DISPLAY; // secondary appears at higher sun angles
+  const visible_sec = !tinyDrops && !shade && sunAltDeg < RAINBOW_DEG_SEC_DISPLAY; // secondary appears at higher sun angles
+
+  // One arc of the bow. A whole circle: the clip at the horizon leaves the visible part, which is
+  // more than half of it once the Sun is below the horizon. Drops in the Earth's shadow are left out.
+  const bowArc = (rgb, radius, lw, alpha) => {
+    if (alpha < 0.012) return;
+    let st = `rgb(${rgb})`;
+    if (eLit > 0.5) {
+      st = ctx.createLinearGradient(0, altY(eLit + 6), 0, altY(eLit));
+      st.addColorStop(0, `rgba(${rgb},1)`); st.addColorStop(1, `rgba(${rgb},0)`);
+    }
+    ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.globalAlpha = alpha;
+    ctx.beginPath(); ctx.arc(rcx, rcy, radius, 0, 2 * Math.PI); ctx.stroke();
+  };
+  const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',');
 
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, W, HY + 1); ctx.clip();
 
   // Primary rainbow
-  if (visible) {
-    for (const b of bands) {
-      ctx.strokeStyle = b.color; ctx.lineWidth = 3.8 * Math.max(sc, 0.7); ctx.globalAlpha = P.bandA;
-      ctx.beginPath();
-      ctx.arc(rcx, rcy, RW + b.dr * PPD, -Math.PI, 0);
-      ctx.stroke();
+  if (visible && !shade && tinyDrops) {
+    if (!isDark()) bowArc('80,105,140', RW, 8 * PPD, 0.3 * dim);      // a darker ground, or white is lost on the pale sky
+    // the fogbow: broad and white, a trace of red outside and blue inside, reddened by a low Sun
+    for (let d = -3; d <= 3; d += 0.5) {
+      const w = Math.exp(-d * d / 3.2), e = d / 3;
+      const c = [255, 250 - 25 * Math.max(0, e), 250 - 55 * Math.max(0, e)], in_ = Math.max(0, -e);
+      const rgb = [c[0] - 45 * in_, c[1] - 15 * in_, c[2] + 5 * in_].map((v, i) => Math.round(v * [1, light[3], light[4]][i]));
+      bowArc(rgb.join(','), RW + d * PPD, 0.55 * PPD, 0.8 * P.bandA * w * dim);
     }
+  } else if (visible && !shade) {
+    bands.forEach((b, i) => bowArc(rgbOf(b.color), RW + b.dr * PPD, 3.8 * Math.max(sc, 0.7), P.bandA * light[i] * dim));
   }
 
   // Secondary rainbow (in advanced mode) - wider, fainter, reversed colors
@@ -822,23 +908,13 @@ function drawScene(sunAltDeg) {
       { color: '#44cc00', dr: +0.3 },
       { color: '#0088ff', dr: +1.4 }, // blue on outside (reversed from primary)
     ];
-    for (const b of bands_rev) {
-      ctx.strokeStyle = b.color; ctx.lineWidth = 2.8 * Math.max(sc, 0.7); ctx.globalAlpha = P.bandA2;
-      ctx.beginPath();
-      ctx.arc(rcx, rcy, RW_SEC + b.dr * PPD, -Math.PI, 0);
-      ctx.stroke();
-    }
+    bands_rev.forEach((b, i) => bowArc(rgbOf(b.color), RW_SEC + b.dr * PPD, 2.8 * Math.max(sc, 0.7), P.bandA2 * light[i] * dim));
 
     // Highlight Alexander's dark band (gap between primary and secondary)
     if (visible) {
       const gapInner = RW + 0.9 * PPD; // outer edge of primary
       const gapOuter = RW_SEC - 1.4 * PPD; // inner edge of secondary
-      ctx.strokeStyle = isDark() ? 'rgba(100, 120, 150, 0.3)' : 'rgba(70, 85, 105, 0.32)';
-      ctx.lineWidth = Math.max(2.5, (gapOuter - gapInner) * 0.8);
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath();
-      ctx.arc(rcx, rcy, (gapInner + gapOuter) / 2, -Math.PI, 0);
-      ctx.stroke();
+      bowArc(isDark() ? '100,120,150' : '70,85,105', (gapInner + gapOuter) / 2, Math.max(2.5, (gapOuter - gapInner) * 0.8), 0.14 * dim);
     }
   }
 
@@ -856,8 +932,16 @@ function drawScene(sunAltDeg) {
     ctx.globalAlpha = 1; ctx.restore();
   }
 
-  const topAlt = RAINBOW_DEG_DISPLAY - sunAltDeg;
-  if (visible && topAlt > 0.5) {
+  const topAlt = BOW - sunAltDeg;
+  if (eLit > 4 && !shade) {                    // how high the Earth's shadow reaches on the rain
+    const y = altY(eLit), x = rcx - RW * 0.92;
+    ctx.strokeStyle = P.aslTxt; ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(Math.min(W, rcx + RW * 1.1), y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = P.aslTxt; ctx.font = F(11); ctx.textAlign = 'center';
+    ctx.fillText(currentLang === 'he' ? 'מתחת לקו: גשם בצל' : 'below: rain in shadow', rcx, y + LH * 0.95);
+    ctx.textAlign = 'left';
+  }
+  if (visible && !shade && topAlt > 0.5) {
     const topY = altY(topAlt);
     ctx.strokeStyle = 'rgba(246,166,35,0.35)'; ctx.lineWidth = 1;
     ctx.setLineDash([2, 5]);
@@ -865,7 +949,7 @@ function drawScene(sunAltDeg) {
     ctx.setLineDash([]);
     ctx.fillStyle = P.accent; ctx.font = F(11);
     // the number is the real top altitude (42.1° − Sun)
-    const topTxt = (currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + (RAINBOW_DEG - sunAltDeg).toFixed(1) + '°';
+    const topTxt = (currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + topAlt.toFixed(1) + '°';
     ctx.fillText(topTxt, Math.min(rcx + 73 * sc, W - 4 - ctx.measureText(topTxt).width), topY + 3);
   }
 
@@ -876,11 +960,18 @@ function drawScene(sunAltDeg) {
   // word-wrap to the canvas width — the fixed 2-line layout overflowed on phones,
   // and 9px was below the 15px-ish canvas-label minimum (12px is the floor here
   // because the note must fit the ground strip even when wrapped)
-  const noteMsgs = currentLang === 'he'
+  const he_ = currentLang === 'he', kmTxt = litKm(sunAltDeg).toFixed(1);
+  const lowMsgs = sunAltDeg > 5 ? null : shade
+    ? [he_ ? 'כל הגשם שעל מסלול הקשת כבר בצל כדור הארץ, ולכן אין קשת.' : 'All the rain along the bow is now in the Earth\'s shadow, so there is no rainbow.']
+    : sunAltDeg <= -1
+    ? [he_ ? `השמש כבר שקעה עבורכם, אבל טיפות מעל כ־${kmTxt} ק״מ עדיין מוארות באור אדום. הקשת חלשה מאוד, ועשויה להיראות חיוורת וכמעט חסרת צבע.`
+           : `The Sun has set for you, but drops above about ${kmTxt} km are still lit, by red light. The bow is very faint and may look pale, almost colourless.`]
+    : [he_ ? 'השמש נמוכה: אורה עובר הרבה אוויר, הכחול והירוק מתפזרים בדרך, והקשת מאדימה.' : 'The Sun is low: its light crosses a lot of air, blue and green are scattered out, and the bow turns red.'];
+  const noteMsgs = lowMsgs || (currentLang === 'he'
     ? ['הערה: זווית הקשת (42° מהנקודה הנגדית לשמש) קבועה בפיזיקה.',
        'מה שמשתנה הוא מה שמתחת לגובה העיניים: מראש הר או ממטוס יש טיפות גם מתחת לאופק, ואפשר לראות קשת גם כשהשמש גבוהה מ־42°.']
     : ['NOTE: The rainbow angle (42° from anti-solar point) is fixed by physics.',
-       'What changes is what lies below your eye level: from a mountain top or an aircraft there are drops below the horizon too, so a rainbow can be seen even with the sun above 42°.'];
+       'What changes is what lies below your eye level: from a mountain top or an aircraft there are drops below the horizon too, so a rainbow can be seen even with the sun above 42°.']);
   // when the full note does not fit the ground strip under the observer's label, only
   // the short form of the second sentence: at the 15px floor the full note ran up out
   // of the strip and over the observer (on phones, and in English on the desktop)
@@ -889,11 +980,11 @@ function drawScene(sunAltDeg) {
   const noteShort = [currentLang === 'he' ? 'מראש הר או ממטוס יש טיפות גם מתחת לאופק, ואפשר לראות קשת גם כשהשמש גבוהה מ־42°.'
                             : 'From a mountain top or an aircraft there are drops below the horizon, so a rainbow can be seen even with the sun above 42°.'];
   let noteLines = noteMsgs.flatMap(msg => wrapLines(ctx, msg, W - 12));
-  if (noteLines.length > noteRoom) noteLines = noteShort.flatMap(msg => wrapLines(ctx, msg, W - 12));
+  if (noteLines.length > noteRoom && !lowMsgs) noteLines = noteShort.flatMap(msg => wrapLines(ctx, msg, W - 12));
   noteLines.forEach((ln, i) => ctx.fillText(ln, W / 2, H - 6 - (noteLines.length - 1 - i) * LH));
   ctx.restore();
 
-  const dropAlt = visible ? Math.max(3, (topAlt) * 0.55) : 0;
+  const dropAlt = visible && !shade ? Math.max(3, eLit + (topAlt - eLit) * 0.55) : 0;
   if (dropAlt > 0 && sunAltDeg < 88) {
     const DX = rcx + 15 * sc, DY = altY(dropAlt);
     const IL = 55 * sc;
@@ -918,20 +1009,22 @@ function drawScene(sunAltDeg) {
   ctx.setLineDash([2, 4]);
   ctx.beginPath();
   const asAngleCanvas = sunAlt;
-  const rbRad = RAINBOW_DEG_DISPLAY * DEG;
+  const rbRad = BOW * DEG;
   const a1 = asAngleCanvas - rbRad;
   const a2 = asAngleCanvas + rbRad;
   const clipA1 = Math.max(-Math.PI, a1);
   const clipA2 = Math.min(0, a2);
-  if (clipA1 < clipA2) {
+  if (!shade && clipA1 < clipA2) {
     ctx.arc(OX, OY, arcR, clipA1, clipA2);
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  if (topAlt > 5) {
+  if (topAlt > 5 && !shade) {
     const midA = (clipA1 + clipA2) / 2;
     ctx.fillStyle = P.accent; ctx.font = F(11); ctx.textAlign = 'center';
-    ctx.fillText(RAINBOW_DEG.toFixed(0) + '° (' + I18N[currentLang].primary + ')', OX + 6 * sc, OY - 46 * Math.max(sc, .7));      // above the observer, clear of the bow
+    const priTxt = BOW.toFixed(0) + '° (' + (tinyDrops ? (currentLang === 'he' ? 'קשת ערפל' : 'fogbow') : I18N[currentLang].primary) + ')';
+    // above the observer, clear of the bow (which reaches further to the left when the Sun is low)
+    ctx.fillText(priTxt, Math.min(OX + 6 * sc, rcx - RW - 8 * sc - ctx.measureText(priTxt).width / 2), OY - 46 * Math.max(sc, .7));
     ctx.textAlign = 'left';
   }
 
@@ -957,7 +1050,7 @@ function drawScene(sunAltDeg) {
   ctx.strokeStyle = P.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
   ctx.setLineDash([2, 4]);
   ctx.beginPath();
-  ctx.arc(OX, OY, 40 * sc, -(Math.PI + sunAlt), -Math.PI);
+  if (sunAlt > 0) ctx.arc(OX, OY, 40 * sc, -(Math.PI + sunAlt), -Math.PI);
   ctx.stroke();
   ctx.setLineDash([]); ctx.globalAlpha = 1;
   if (sunAltDeg > 3) {
@@ -1378,12 +1471,12 @@ function drawDroplet(sunAltDeg) {
     arrow(ctx, rx, ry, ex2, ey2, isDark() ? '#ffe080' : '#a06a00', 1.5, 7 * Math.max(sc, .7));
     ctx.globalAlpha = 1;
     ctx.fillStyle = P.sunray; ctx.font = F(11);
-    const srTxt = (currentLang === 'he' ? 'קרני שמש (' : 'sun rays (') + sunAltDeg.toFixed(1) + '°)';
+    const srTxt = (currentLang === 'he' ? 'קרני שמש (' : 'sun rays (') + fmtA(sunAltDeg) + ')';
     // keep the rotated caption inside the canvas: at a high Sun its anchor reaches the
     // top-left corner and the text ran off the top ("(41.0°" was all that showed)
     const srW = ctx.measureText(srTxt).width, srFs = fontPx(11, sc);
     const ax = Math.min(Math.max(rx - 6 * sc, 4 + srFs * Math.sin(sunAlt)), W - 4 - srW * Math.cos(sunAlt));
-    const ay = Math.max(ry - 4 * sc, 4 + srW * Math.sin(sunAlt) + srFs * Math.cos(sunAlt));
+    const ay = Math.max(ry - 4 * sc, 4 + srW * Math.sin(sunAlt) + srFs * Math.cos(sunAlt)) + (sunAlt < 0 ? srW * Math.sin(sunAlt) : 0);
     ctx.save();
     ctx.translate(ax, ay);
     ctx.rotate(-sunAlt);
@@ -1420,23 +1513,27 @@ function drawDroplet(sunAltDeg) {
 
 // ─── Update Info ──────────────────────────────────────────────────────────
 function updateInfo(alt) {
-  const topAlt = RAINBOW_DEG - alt;
+  const topAlt = bowDeg() - alt, shade = inShade(alt);
   const topAlt_sec = RAINBOW_DEG_SEC - alt;
-  const visible = alt < RAINBOW_DEG;
-  const visible_sec = alt < RAINBOW_DEG_SEC;
+  const visible = alt < bowDeg() && !shade;
+  const below = shade ? I18N[currentLang].litShade : null;
   const t = I18N[currentLang];
   const compact = document.documentElement.classList.contains('compact');
+  const lit = alt <= -1 && !shade && !compact;      // on a phone the note in the picture says it
 
   let html = `
-    <div class="pill">${t.sunAlt} <strong>${alt.toFixed(1)}°</strong></div>
-    <div class="pill">${t.antiSolar} <strong>\u200E${alt > 0 ? '−' : ''}${alt.toFixed(1)}°</strong></div>
-    <div class="pill">${t.rainbowAngle} <strong>${RAINBOW_DEG.toFixed(1)}°</strong></div>
-    <div class="pill ${visible ? 'ok' : 'warn'}">${compact ? (visible ? t.arcTopS + ' <strong>' + topAlt.toFixed(1) + '°</strong>' : t.arcBelowS)
-      : (visible ? t.aboveHorizon + ' <strong>' + topAlt.toFixed(1) + '°</strong>' : t.belowHorizon)}</div>
+    <div class="pill">${t.sunAlt} <strong>${fmtA(alt)}</strong></div>
+    <div class="pill">${t.antiSolar} <strong>${fmtA(-alt)}</strong></div>
+    <div class="pill">${t.rainbowAngle} <strong>${bowDeg().toFixed(1)}°</strong></div>
+    <div class="pill ${visible ? 'ok' : 'warn'}">${compact ? (visible ? t.arcTopS + ' <strong>' + topAlt.toFixed(1) + '°</strong>' : below || t.arcBelowS)
+      : (visible ? t.aboveHorizon + ' <strong>' + topAlt.toFixed(1) + '°</strong>' : below || t.belowHorizon)}</div>
     <div class="pill">${t.descartes}: i=<strong>${(I_DES*RAD).toFixed(1)}°</strong>  r=<strong>${(R_DES*RAD).toFixed(1)}°</strong>  D=<strong>${(D_MIN*RAD).toFixed(1)}°</strong></div>
   `;
 
-  if (advancedMode) {
+  if (lit) html += `
+    <div class="pill">${t.litPill} <strong>${litKm(alt).toFixed(1)}</strong> ${t.km}</div>`;
+
+  if (advancedMode && !tinyDrops && !shade) {
     html += `
     <div class="pill" style="border-color: #8866ff; color: #aa88ff;">${t.secondaryCap}: ${topAlt_sec > 0 ? '<strong>' + topAlt_sec.toFixed(1) + '°</strong> ' + t.aboveHorizon : t.belowHorizon}</div>
     `;
@@ -1465,6 +1562,10 @@ function updateExplanation() {
       <h3>${t.expSection4}</h3>
       ${t.expText4}
     </div>
+    <div class="explanation-section">
+      <h3>${t.expSection5}</h3>
+      ${t.expText5}
+    </div>
   `;
   document.getElementById('explanation-content').innerHTML = html;
 }
@@ -1483,6 +1584,7 @@ function setLanguage(lang) {
   document.getElementById('alt-label').textContent = t.altLabel;
   document.getElementById('zoom-label').textContent = t.zoomLabel;
   document.getElementById('adv-label').textContent = t.advancedLabel;
+  document.getElementById('tiny-label').textContent = t.tinyLabel;
   document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;
   document.getElementById('attrText').textContent = t.attrText;
   document.getElementById('footLink').textContent = t.footLink;
@@ -1513,7 +1615,7 @@ const altDisp = document.getElementById('alt-display');
 
 function render() {
   const v = parseFloat(slider.value);
-  altDisp.textContent = v.toFixed(1) + '°';
+  altDisp.textContent = fmtA(v);
   drawScene(v);
   drawDroplet(v);
   updateInfo(v);
@@ -1565,6 +1667,13 @@ document.querySelectorAll('.zoom-wrap .zbtn').forEach(btn => {
 document.getElementById('advanced-btn').addEventListener('click', () => {
   advancedMode = !advancedMode;
   document.getElementById('advanced-btn').classList.toggle('active', advancedMode);
+  render();
+});
+
+document.getElementById('tiny-btn').addEventListener('click', e => {
+  tinyDrops = !tinyDrops;
+  e.currentTarget.classList.toggle('active', tinyDrops);
+  e.currentTarget.setAttribute('aria-pressed', tinyDrops);
   render();
 });
 
