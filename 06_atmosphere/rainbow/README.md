@@ -78,7 +78,7 @@ A comprehensive bilingual (English / Hebrew) interactive simulation demonstratin
    - Shows internal reflection inside the droplet
    - Observer direction changes dynamically as sun altitude changes, showing the geometry of why different rays reach different observers
 
-3. **Explanation Panel (Below)** — Five sections (the fifth: a low Sun, and after sunset):
+3. **Explanation Panel (Below)** — Five sections (the fifth: a low Sun, around sunrise and sunset):
    - How the scene geometry works
    - How the single-droplet physics works and why the Descartes ray is special
    - Why millions of water droplets are needed for a bright, visible rainbow
