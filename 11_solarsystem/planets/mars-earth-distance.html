@@ -96,12 +96,18 @@
       gap: 20px;
       align-items: flex-start;
     }
-    #orreryCol { flex: 0 0 auto; width: min(100%, 500px); }
-    #infoCol   { flex: 1; min-width: 200px; }
+    #orreryCol { flex: 0 1 500px; min-width: 0; }   /* gives way on a tablet, where the info rows need their full width */
+    #infoCol   { flex: 1; min-width: min-content; }
 
     @media (max-width: 760px) {
       #mainWrap { flex-direction: column; }
-      #orreryCol { width: 100%; }
+      #orreryCol { flex: none; width: 100%; }
+      #infoCol { min-width: 0; }
+    }
+
+    @media (min-width: 761px) and (max-width: 1000px) {
+      #infoCol { min-width: 370px; }
+      #infoCol .info-key { white-space: normal; }
     }
 
     /* ── Canvas ── */

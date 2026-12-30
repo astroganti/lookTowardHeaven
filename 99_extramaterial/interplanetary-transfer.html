@@ -263,7 +263,7 @@ function fitCanvasDPR(canvas){
 function viewOf(cv){
   const W = +cv.dataset.lw, H = +cv.dataset.lh, m = Math.max(30, Math.min(60, W*0.09));
   const maxR = tr.ra * 1.14;
-  const Rpx = Math.min(W,H)/2 - m;
+  const Rpx = Math.max(12, Math.min(W,H)/2 - m);   // a tiny window must not give a negative radius
   return { W, H, cx:W/2, cy:H/2, s:Rpx/maxR, maxR };
 }
 
