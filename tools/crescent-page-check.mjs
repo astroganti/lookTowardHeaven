@@ -80,7 +80,7 @@ job(async () => {                                       // the headline never an
     await p.goto(pathToFileURL(page0).href + '?compact=0&lang=en', { timeout: 10000 }); await p.waitForTimeout(150); const t = await p.textContent('.a-date'); ok(t.includes(want), `today at ${iso}: ${want}, got ${t}`); await p.close();
   }
   const p = await open('?compact=0&lang=en&rule=toString'); ok((await kick(p)).includes('New Moon Society') && !(await p.$('.v-none.answer')), 'an unknown rule falls back to the default');
-  await p.emulateMedia({ media: 'print' }); ok(await p.isVisible('.yp') && /\d{4}/.test(await p.innerText('.yp')), 'the printed table says which year'); await p.close();
+  await p.close();
 });
 job(async () => {                                       // phones: a picture big enough to use
   for (const lang of ['he', 'en']) for (const d of ['2027-01-01', '2027-02-07']) for (const [w, h, mw, mh] of [[320, 568, 230, 95], [360, 640, 300, 200], [375, 667, 300, 220], [390, 844, 340, 300], [780, 360, 300, 280]]) {
@@ -99,6 +99,62 @@ job(async () => {                                       // very short screens: e
       return [`${W}x${H}`, out]; });
     ok(!r[1].length, `${lang} ${d} last=${last} screen ${size} picture ${r[0]}: ${r[1].join('; ')}`); await p.close();
   }
+});
+job(async () => {                                       // changing the place or the rule
+  let p = await open('?compact=0&lang=en&d=2025-08-25&rule=full'); await p.selectOption('#rule', 'society'); ok((await p.textContent('.a-date')).includes('25 August 2025'), 'a new rule asks again from the chosen date');
+  await p.click('#nextBtn'); const d = await p.textContent('.a-date'); await p.selectOption('#place', 'eilat'); ok((await p.textContent('.a-date')).slice(-14) === d.slice(-14), 'a month reached with the arrows is kept'); await p.close();
+  for (const [id, z, want] of [['newyork', 'America/New York', /1[67]:\d\d/], ['sydney', 'Australia/Sydney', /(19|20):\d\d/], ['london', 'Europe/London', /(16|17):\d\d/]]) {
+    p = await open('?compact=0&lang=en&d=2027-02-01'); await p.selectOption('#place', id); ok(want.test(await p.textContent('.a-times span')) && (await p.textContent('.notes')).includes(z) && !(await p.$('.a-clk')), `${id}: sunset by its own clock`); await p.close();
+  }
+  p = await open('?compact=0&lang=en'); ok(await p.evaluate(() => CITIES.every(c => { setCity(c[0]); return place.id === c[0] && !clockOff(2461443.5) && !clockOff(2461623.5); })) && await p.evaluate(() => new Set(CITIES.map(c => c[0])).size === CITIES.length), 'every city has a clock that fits its longitude'); await p.close();
+  p = await open('?compact=0&lang=en&d=2027-02-01&lat=34.05&lon=-118.24&tz=Asia/Jerusalem'); ok(await p.$('.a-clk') && /\(8 Feb\)/.test(await p.textContent('.a-times')), 'a clock that does not fit is said, and times on another date carry it'); await p.close();
+  p = await open('?compact=0&lang=en&d=2027-01-08&lat=-36.85&lon=174.76&tz=America/Los_Angeles'); ok((await p.textContent('.a-date')).includes('Saturday, 9 January'), 'a foreign clock does not move the date in Auckland'); await p.close();
+  for (const z of ['Europe/Kyiv', 'Asia/Kolkata', 'Australia/Sydney']) { p = await open(`?compact=0&lang=en&lat=10&lon=30&tz=${z}`); ok(await p.inputValue('#pTz') === z && (await p.textContent('.notes')).includes(z), `${z}: the clock in the link is used and shown`); await p.close(); }
+});
+job(async () => {                                       // my location
+  const c = await browser.newContext({ viewport: { width: 1100, height: 900 }, timezoneId: 'America/Los_Angeles' }), p = await c.newPage(); await p.clock.setFixedTime(new Date('2027-02-08T00:00:00Z'));
+  await p.goto(pathToFileURL(page0).href + '?compact=0&lang=en'); await p.evaluate(() => { navigator.geolocation.getCurrentPosition = (f, e) => { window.__f = f; window.__e = e; }; });
+  await p.selectOption('#place', 'here'); ok((await msg(p)).includes('Jerusalem'), 'while waiting: says whose results are shown');
+  await p.evaluate(() => __f({ coords: { latitude: 34.05, longitude: -118.24 } })); ok(await date(p) === '2027-2-7' && (await p.textContent('.a-date')).includes('7 February'), 'today is the day of the new place');
+  const said = new Set(); for (const code of [1, 2, 3]) { await p.selectOption('#place', 'eilat'); await p.selectOption('#place', 'here'); await p.evaluate(n => __e({ code: n }), code); said.add(await msg(p)); ok(await p.inputValue('#place') === 'eilat', `location error ${code}: back to Eilat`); } ok(said.size === 3, 'each failure says why');
+  await p.selectOption('#place', 'here'); await p.selectOption('#place', 'haifa'); await p.evaluate(() => __f({ coords: { latitude: 1, longitude: 1 } })); ok((await kick(p)).includes('Haifa') && await p.inputValue('#place') === 'haifa', 'a late location is ignored'); await c.close();
+});
+job(async () => {                                       // on a phone the place is in sight and can be changed from there
+  for (const lang of ['he', 'en']) for (const size of [[320, 568], [360, 640], [390, 844], [780, 360]]) {
+    const p = await open(`?compact=1&lang=${lang}&d=2027-02-07`, size), at = `${lang} phone ${size}`; await p.click('.plc'); await p.waitForTimeout(80); ok(await p.isVisible('#place'), `${at}: the place button opens the list`);
+    await p.selectOption('#place', 'eilat'); await p.waitForTimeout(80); ok(!(await p.isVisible('#place')) && (await p.textContent('.plc')).includes(lang === 'he' ? 'אילת' : 'Eilat'), `${at}: and closes with the new place`);
+    ok(await p.evaluate(() => { const o = [...document.querySelectorAll('.lthc-dock button, .lthc-dock input, .lthc-dock span')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()); return o.every(r => r.left >= 0 && r.right <= innerWidth); }), `${at}: no control over the edge`); await p.close();
+  }
+});
+job(async () => {                                       // phone: the coming Hebrew day and the notes are within reach
+  for (const size of [[320, 568], [360, 640], [390, 844], [780, 360]]) {
+    let p = await open('?compact=1&d=2027-02-07', size); ok(await p.isVisible('.cx') && (await p.textContent('.cx')).includes("אור לא' באדר"), `phone ${size}: says which day begins`); ok(!(await p.getByText('ⓘ').count()), `phone ${size}: no notes button without notes`); await p.close();
+    for (const lang of ['he', 'en']) { p = await open(`?compact=1&lang=${lang}&d=1178-04-20&place=london&rule=full`, size); ok(!(await p.isVisible('#cNotes')), `${lang} phone ${size}: notes closed at first`);
+      await p.getByText('ⓘ').first().click(); await p.waitForTimeout(80); ok(await p.isVisible('#cNotes') && await p.$$eval('#cNotes li', a => a.length) >= 3 && await p.evaluate(() => document.getElementById('cNotes').getBoundingClientRect().top < innerHeight - 60), `${lang} phone ${size}: the button opens the notes`); await p.close(); }
+  }
+  const p = await open('?compact=0&d=1178-04-20&rule=full'); ok(!(await p.isVisible('#cNotes')) && !(await p.isVisible('.cx')), 'full page: nothing said twice'); await p.close();
+});
+job(async () => {                                       // a page left open
+  const at = async (from, to, q = '') => { const p = await browser.newPage(); await p.clock.setFixedTime(new Date(from)); await p.goto(pathToFileURL(page0).href + '?compact=0&lang=en' + q); await p.waitForTimeout(100);
+    await p.clock.setFixedTime(new Date(to)); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); const r = [await date(p), await p.textContent('.a-date')]; await p.close(); return r; };
+  let r = await at('2027-02-07T09:00:00Z', '2027-02-10T09:00:00Z'); ok(r[0] === '2027-2-10' && r[1].includes('9 March'), `three days later: ${r}`);
+  r = await at('2027-02-07T09:00:00Z', '2027-02-07T18:00:00Z'); ok(r[1].includes('8 February'), `after moonset the same evening: ${r}`);
+  r = await at('2027-02-07T09:00:00Z', '2027-02-10T09:00:00Z', '&d=2027-02-07'); ok(r[0] === '2027-2-7' && r[1].includes('7 February'), `a chosen date stays: ${r}`);
+});
+job(async () => {                                       // paper: one page for each evening, the same from the phone view, never blank
+  const pages = async (p, format) => ((await p.pdf({ format, printBackground: false })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  await Promise.all([['d=2027-02-07', 2], ['d=2027-01-09', 1], ['d=2027-02-07&place=newyork', 1], ['d=2027-02-07&last=1&place=sydney', 1], ['d=2027-02-07&rule=full', 2], ['d=1178-04-20&rule=full', null], ['d=2026-06-10&lat=64&lon=0&tz=UTC', null]].flatMap(([q, want]) => ['he', 'en'].map(async lang => {
+    for (const compact of [0, 1]) {
+      const p = await open(`?compact=${compact}&lang=${lang}&${q}`, compact ? [390, 844] : [1100, 900]), at = `${lang} ${q} compact=${compact}`; await p.evaluate(() => { window.print = () => {}; buildSheet(); });
+      const n = await p.evaluate(() => document.querySelectorAll('.sh-day').length); if (want) ok(n === want, `${at}: ${want} evenings, got ${n}`);
+      for (const f of ['A4', 'Letter']) { const g = await pages(p, f); ok(want ? g === n : g >= n && g <= n + 1, `${at} ${f}: ${g} pages for ${n} evenings`); }
+      ok(await p.evaluate(() => [...document.querySelectorAll('#sheet canvas')].every(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 90) ink++; return ink > 2000 && d[(10 * c.width + 10) * 4] > 200; })), `${at}: the picture is drawn, on white`);
+      await p.emulateMedia({ media: 'print' }); ok(await p.isVisible('#sheet') && !(await p.$$eval('.wrap, .lthc-shell', a => a.some(x => x.getClientRects().length))), `${at}: only the sheet is printed`); await p.emulateMedia({ media: null });
+      ok(!(await p.isVisible('#sheet')), `${at}: the sheet is not on the screen`);
+      if (!compact) { await p.evaluate(() => printSheet('year')); const s = await p.textContent('#sheet'); ok(await pages(p, 'A4') === 1 && s.includes(await p.textContent('#yLbl')) && await p.$$eval('#sheet tbody tr', a => a.length) >= 12, `${at}: the year on one page, with its name`); }
+      await p.close();
+    }
+  })));
 });
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
 await browser.close();

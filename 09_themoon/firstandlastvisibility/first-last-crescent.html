@@ -44,7 +44,7 @@
   .tx-ltr{ display:inline-flex; flex-wrap:nowrap; justify-content:center; align-items:center; gap:.5rem; direction:ltr; max-width:100%; }
   .tx-ltr > *{ unicode-bidi:plaintext; }
   #geoMsg{ color:var(--v-marginal); font-size:1.05rem; }
-  .answer .a-link{ color:var(--v-marginal); margin:0 0 .3rem; font-size:1.05rem; }
+  .answer .a-link, .answer .a-clk{ color:var(--v-marginal); margin:0 0 .3rem; font-size:1.05rem; }
   #manual input[aria-invalid="true"]{ outline:2px solid var(--v-marginal); }
 
   /* the answer */
@@ -90,6 +90,7 @@
   .buy a{ display:inline-block; background:#ffc21a; color:#1b1300; font-weight:700; font-size:1.27rem; line-height:1.3; padding:.55rem 1.4rem; white-space:nowrap; border-radius:.6rem; text-decoration:none; text-align:center; }
   .buy a:hover{ background:#ffd35c; } .buy .bs, html:not(.compact) .buy .bn{ display:none; }
   .hidden{ display:none !important; }
+  .plc, .cx, #cNotes, #sheet{ display:none; }
   @media (max-width:720px){ body{ padding:.75rem; } .panel{ padding:.8rem; } .buy{ flex-wrap:wrap; } .buy a{ flex:1 1 100%; } }
 
   /* compact (smartphone) mode — see docs/COMPACT_MODE.md */
@@ -106,15 +107,18 @@
   html.compact .lthc-dock .nav .tx-ltr button .w, html.compact:lang(en) .lthc-dock .seg .w{ display:none; }
   html.compact .lthc-dock .seg{ flex-wrap:nowrap; } html.compact .lthc-dock .seg button{ white-space:nowrap; }
   html.compact .lthc-dock .slide{ flex:1 1 100%; flex-wrap:nowrap; }
-  html.compact .lthc-dock .slide input{ flex:1 1 80px; } html.compact #tLbl{ font-size:1.05rem; white-space:nowrap; }
+  html.compact .lthc-dock .slide input{ flex:1 1 60px; min-width:0; width:60px; } html.compact #tLbl{ font-size:1.05rem; white-space:nowrap; }
   html.compact .lthc-dock .slide button{ padding:.3rem .5rem; white-space:nowrap; }
   html.compact .lthc-dock .buy{ flex:1 1 100%; margin:0; padding:0; border:0; background:transparent; } html.compact .buy > span{ display:none; }
   html.compact .buy a{ flex:1 1 100%; min-width:0; font-size:18px; padding:.3rem .3rem; white-space:normal; } html.compact .buy .bi{ display:none; }
+  html.compact .plc{ display:inline-block; background:transparent; color:var(--accent); border:1px solid var(--accent); border-radius:.5rem; padding:0 .5rem; min-height:30px; font-size:1.05rem; line-height:1.3; }
+  html.compact .kp, html.compact #shBtn .w{ display:none; } html.compact .cx{ display:inline; } html.compact #cNotes.on{ display:block; }
+  @media (max-width:385px){ html.compact .lthc-dock .seg .w{ display:none; } }
   html.compact .lthc-more .setup{ border:0; padding:0; background:transparent; }
   @media (orientation:landscape) and (max-height:500px){
     html.compact .lthc-stage .stagepanel{ height:100%; }
     html.compact .lthc-readout .answer{ font-size:1.05rem; line-height:1.15; padding:.15rem .5rem; }
-    html.compact .answer .a-line{ row-gap:.1rem; } html.compact .answer .badge{ line-height:1.15; } html.compact .lthc-dock .slide input{ min-height:28px; }
+    html.compact .answer .a-line{ row-gap:.1rem; } html.compact .answer .badge{ line-height:1.15; } html.compact .plc{ min-height:0; line-height:1.15; } html.compact .lthc-dock .slide input{ min-height:28px; }
     html.compact .answer .a-kick{ display:none; } html.compact .answer .a-date{ font-size:1.08rem; }
     html.compact .lthc-dock .slide button, html.compact .lthc-dock .seg .w, html.compact .buy .bn{ display:none; } html.compact .buy .bi{ display:inline; }
   }
@@ -124,21 +128,34 @@
     html.compact .answer .a-date{ font-size:1.1rem; } html.compact .answer .badge{ line-height:1.2; }
   }
   @media (orientation:portrait) and (max-height:620px){           /* short phones: room for the picture */
-    html.compact .answer .a-kick, html.compact .answer .a-times > :not(:nth-child(2)){ display:none; }
-    html.compact .lthc-readout .answer{ line-height:1.3; padding:.2rem .6rem; }
+    html.compact .answer .a-kick, html.compact .answer .a-times > :not(:nth-child(2)):not(.cx){ display:none; }
+    html.compact .lthc-readout .answer{ line-height:1.3; padding:.2rem .6rem; } html.compact .plc{ min-height:0; line-height:1.2; }
   }
   @media (orientation:landscape) and (max-height:340px){          /* no room for a row of its own: next to the time slider */
     html.compact .lthc-dock .buy{ flex:1 0 auto; } html.compact .lthc-dock .slide{ flex:100 1 0; min-width:0; }
     html.compact .buy .bl{ display:none; } html.compact .buy .bs{ display:inline; }
   }
   @media (orientation:landscape) and (max-height:400px){   /* the picture already gives both setting times */
-    html.compact .answer .a-times > :not(:nth-child(2)), html.compact .answer .a-then .badge{ display:none; }
+    html.compact .answer .a-times > :not(:nth-child(2)):not(.cx), html.compact .answer .a-then .badge{ display:none; }
   }
+  /* paper: only #sheet, which buildSheet() fills, so the full page and the phone view print the same */
   @media print{
+    @page{ margin:9mm 11mm; }
+    html, html.compact, html.compact body, body{ height:auto !important; overflow:visible !important; }
     body, body.dark{ --bg:#fff; --text:#000; --sec-bg:#fff; --sec-bdr:#bbb; --note:#333; --accent:#000;
-      --v-visible:#000; --v-likely:#000; --v-marginal:#000; --v-optical:#000; --v-none:#000; font-size:12pt; padding:0; }
-    .top-btns,.setup,.nav,.slide,.noprint,.lthc-fab,.lthc-tabs,.lthc-bar{ display:none !important; } .yp{ display:inline; }
-    .panel{ border:0; padding:0; } tr{ break-inside:avoid; } h2,h3{ break-after:avoid; }
+      --v-visible:#000; --v-likely:#000; --v-marginal:#000; --v-optical:#000; --v-none:#000; background:#fff; color:#000; font-size:11.5pt; line-height:1.35; padding:0; }
+    body > *:not(#sheet){ display:none !important; }
+    #sheet{ display:block; }
+    #sheet h1{ font-size:17pt; } #sheet h2{ font-size:14pt; margin:0 0 1mm; } #sheet h3{ font-size:12pt; margin:2.5mm 0 .5mm; } #sheet h2, #sheet h3{ break-after:avoid; }
+    #sheet .sh-place{ font-size:12.5pt; margin-bottom:1mm; } #sheet .sh-head{ display:flex; gap:0 6mm; align-items:baseline; flex-wrap:wrap; }
+    #sheet .a-date{ font-size:15pt; } #sheet .badge{ font-size:11.5pt; border-width:1.5px; padding:0 2mm; }
+    #sheet .a-kick, #sheet .notes, #sheet .a-times, #sheet .a-link, #sheet .a-clk{ font-size:11.5pt; color:#000; margin-top:1mm; } #sheet .notes li{ padding:.6mm 0; }
+    #sheet canvas{ display:block; width:700px; height:250px; margin:2mm auto; break-inside:avoid; }
+    #sheet .sh-day + .sh-day{ break-before:page; } #sheet .kp, #sheet .plc, #sheet .cx, #sheet .sh-num .badge{ display:none; }
+    #sheet .sh-steps th, #sheet .sh-steps td{ text-align:center; font-size:10.5pt; }
+    #sheet .sh-cols{ display:grid; grid-template-columns:1fr 1fr; gap:0 7mm; align-items:start; }
+    #sheet table{ font-size:11pt; line-height:1.28; } #sheet th, #sheet td{ padding:.35mm 1mm; font-weight:400; } #sheet .sh-num td{ white-space:nowrap; } #sheet thead th, #sheet tr.on td{ font-weight:700; } #sheet tr{ break-inside:avoid; } #sheet td .d, #sheet thead th{ font-size:11pt; color:#000; }
+    #sheet .cellbtn{ font-size:11pt; padding:0; color:#000; } #sheet .sh-foot{ margin-top:2mm; padding-top:1mm; border-top:1px solid #999; font-size:10.5pt; line-height:1.25; }
   }
 </style>
 <link rel="stylesheet" href="../../shared/compact.css?v=8">
@@ -155,6 +172,8 @@
       <button id="themeBtn" onclick="toggleTheme()">🌙 תצוגת מסך</button>
     </div>
   </header>
+
+  <section class="panel" id="cNotes"></section>
 
   <div class="panel setup" data-c="more">
     <div class="row">
@@ -184,6 +203,7 @@
     <span class="seg" role="group">
       <button id="mFirst" onclick="setMode(false)"></button><button id="mLast" onclick="setMode(true)"></button>
     </span>
+    <button class="ghostbtn" id="shBtn" onclick="printSheet('day')"></button>
   </div>
 
   <div class="panel answer" id="answer" data-c="readout" aria-live="polite"></div>
@@ -215,7 +235,7 @@
     <div class="stagepanel" data-c="stage" data-c-panel>
       <div class="yhead">
         <span class="tx-ltr noprint"><button class="ghostbtn" id="yPrev" onclick="stepYear(-1)">◀</button><span id="yLbl"></span><button class="ghostbtn" id="yNext" onclick="stepYear(1)">▶</button></span>
-        <button class="ghostbtn noprint" id="printBtn" onclick="window.print()"></button>
+        <button class="ghostbtn noprint" id="printBtn" onclick="printSheet('year')"></button>
         <span id="yCap"></span>
       </div>
       <div class="scroll" id="yearTbl"></div>
@@ -230,6 +250,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 </div>
+<div id="sheet" data-c="keep"></div>
 
 <script src="crescent-calc.js"></script>
 <script src="../../shared/compact.js?v=8"></script>
@@ -250,6 +271,19 @@ const PLACES = [
   ['safed', 'צפת', 'Safed', 32.970, 35.500], ['katzrin', 'קצרין', 'Katzrin', 32.990, 35.690],
   ['beersheva', 'באר שבע', "Be'er Sheva", 31.250, 34.790], ['ramon', 'מצפה רמון', 'Mitzpe Ramon', 30.610, 34.800],
   ['eilat', 'אילת', 'Eilat', 29.560, 34.950]];
+const ABROAD = [
+  ['newyork', 'ניו יורק', 'New York', 40.71, -74.01, 'America/New_York'], ['miami', 'מיאמי', 'Miami', 25.76, -80.19, 'America/New_York'],
+  ['chicago', "שיקגו", 'Chicago', 41.88, -87.63, 'America/Chicago'], ['losangeles', "לוס אנג'לס", 'Los Angeles', 34.05, -118.24, 'America/Los_Angeles'],
+  ['toronto', 'טורונטו', 'Toronto', 43.65, -79.38, 'America/Toronto'], ['montreal', 'מונטריאול', 'Montreal', 45.50, -73.57, 'America/Toronto'],
+  ['mexico', 'מקסיקו סיטי', 'Mexico City', 19.43, -99.13, 'America/Mexico_City'], ['saopaulo', 'סאו פאולו', 'São Paulo', -23.55, -46.63, 'America/Sao_Paulo'],
+  ['buenosaires', 'בואנוס איירס', 'Buenos Aires', -34.60, -58.38, 'America/Buenos_Aires'],
+  ['london', 'לונדון', 'London', 51.51, -0.13, 'Europe/London'], ['manchester', "מנצ'סטר", 'Manchester', 53.48, -2.24, 'Europe/London'],
+  ['paris', 'פריז', 'Paris', 48.86, 2.35, 'Europe/Paris'], ['antwerp', 'אנטוורפן', 'Antwerp', 51.22, 4.40, 'Europe/Brussels'],
+  ['berlin', 'ברלין', 'Berlin', 52.52, 13.41, 'Europe/Berlin'], ['rome', 'רומא', 'Rome', 41.90, 12.50, 'Europe/Rome'],
+  ['kyiv', 'קייב', 'Kyiv', 50.45, 30.52, 'Europe/Kiev'], ['moscow', 'מוסקבה', 'Moscow', 55.76, 37.62, 'Europe/Moscow'],
+  ['istanbul', 'איסטנבול', 'Istanbul', 41.01, 28.98, 'Europe/Istanbul'], ['johannesburg', 'יוהנסבורג', 'Johannesburg', -26.20, 28.05, 'Africa/Johannesburg'],
+  ['melbourne', 'מלבורן', 'Melbourne', -37.81, 144.96, 'Australia/Melbourne'], ['sydney', 'סידני', 'Sydney', -33.87, 151.21, 'Australia/Sydney']];
+const CITIES = PLACES.concat(ABROAD);
 
 const T = {
   he:{ dir:'rtl', lang:'he', title:'הסהר הראשון והאחרון — מתי ייראה הירח החדש?', h1:'הסהר הראשון והאחרון',
@@ -257,7 +291,12 @@ const T = {
     langBtn:'🌐 English', dark:'🌙 תצוגת מסך', light:'☀️ תצוגת הדפסה',
     date:'החל מתאריך', today:'היום', place:'מקום', rule:'לפי', lat:'רוחב', lon:'אורך', tz:'שעון',
     here:'📍 המיקום שלי', manual:'הזנת קואורדינטות…', hereName:'המיקום שלי', manualName:'המקום שהוזן',
-    locating:'מאתרים את המיקום…', noGeo:'לא התקבל מיקום מהדפדפן. אפשר להזין קואורדינטות.',
+    locating:p=>`מאתרים את המיקום… אם הדפדפן מבקש רשות, אשרו אותה. בינתיים מוצגות התוצאות עבור ${p}.`,
+    noGeo:['לא התקבל מיקום מהדפדפן. אפשר לבחור עיר או להזין קואורדינטות.','הדפדפן לא קיבל רשות להשתמש במיקום. אפשר לאשר זאת בהגדרות הדפדפן, לבחור עיר או להזין קואורדינטות.','המכשיר לא הצליח לאתר את המיקום. אפשר לבחור עיר או להזין קואורדינטות.','איתור המיקום נמשך זמן רב מדי. אפשר לנסות שוב, לבחור עיר או להזין קואורדינטות.'],
+    inIsrael:'ישראל', abroad:'בעולם', other:'מקום אחר', placeBtn:p=>`שינוי המקום, עכשיו: ${p}`,
+    clkOff:z=>`השעות הן לפי השעון של <span class="n">${z}</span>, שאינו מתאים לקו האורך של המקום. את השעון בוחרים ליד הקואורדינטות.`,
+    shBtn:'🖨 <span class="w">דף להדפסה</span>', shTip:'דף להדפסה עם המפה וכל הנתונים, שימושי לשבת ולחג',
+    notesBtn:'הערות', pos:'מקום הירח לפי השעה', pTime:'שעה', pAlt:'גובה', pSide:m=>m?'ביחס לזריחה':'ביחס לשקיעה', open:'החישוב מניח שמיים בהירים ואופק פתוח בגובה פני הים.',
     era:['לספירה','לפני הספירה'], bce:' לפנה"ס', julian:' (יוליאני)',
     months:['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'],
     days:['יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת','יום ראשון'],
@@ -282,7 +321,7 @@ const T = {
     nJul:'התאריך הלועזי הוא לפי הלוח היוליאני, שנהג עד אוקטובר 1582.',
     nHeb:'התאריך העברי מחושב לאחור לפי הלוח הקבוע של היום. באותם ימים החודש נקבע לפי הראייה, ולכן התאריך שנהג בפועל עשוי להיות שונה.',
     hSky:'היכן לחפש', hNum:'נתונים לצופים מתקדמים', hYear:'טבלה לשנה שלמה', bestBtn:'לזמן הטוב ביותר',
-    printBtn:'🖨 הדפסה', az:'אזימוט', west:'מערב', sw:'דרום־מערב', nw:'צפון־מערב', east:'מזרח', se:'דרום־מזרח', ne:'צפון־מזרח', north:'צפון', south:'דרום',
+    printBtn:'🖨 הדפסת הטבלה', az:'אזימוט', west:'מערב', sw:'דרום־מערב', nw:'צפון־מערב', east:'מזרח', se:'דרום־מזרח', ne:'צפון־מזרח', north:'צפון', south:'דרום',
     sunHereE:'השמש שוקעת כאן', sunHereM:'השמש זורחת כאן', moonHereE:'הירח שוקע כאן', moonHereM:'הירח זורח כאן', moon:'הירח', binoc:'במשקפת',
     planets:{ venus:'נוגה', mercury:'כוכב חמה', jupiter:'צדק' }, noMoon:'הירח שוקע לפני השמש, ואין מה לחפש בערב הזה.', noMoonM:'הירח זורח אחרי השמש, ואין מה לחפש בבוקר הזה.',
     left:'משמאל', right:'מימין', above:'מעל', below:'מתחת',
@@ -292,7 +331,7 @@ const T = {
     unit:{ f:['אצבע אחת','חצי אצבע','אצבעות'], i:['אגרוף אחד','חצי אגרוף','אגרופים'], s:['זרת אחת','חצי זרת','זרתות'] },
     num:{ or:'אורך ראשון', kr:'קשת ראייה (שהייה חלקי 4)', sum:'אורך ראשון + קשת ראייה', lag:'שהייה, בין שקיעת השמש לשקיעת הירח', lagM:'שהייה, בין זריחת הירח לזריחת השמש', ill:'אחוז תאורה (בסוגריים: ממרכז כדור הארץ)',
       dist:'מרחק הירח מהצופה', dalt:'הפרש רומים בין הסהר לשמש', width:'עובי הסהר', ease:'קלות הראייה', lat:'רוחב הירח', age:'גיל הירח', ageM:'זמן עד המולד', min:'דקות', km:'ק"מ', h:'שעות', n:'צפון', s:'דרום' },
-    threeH:'שלוש השיטות לערב הזה', r17:'שלבי החישוב של הרמב"ם', steps:['אורך ראשון','אורך שני','אורך שלישי','אורך רביעי','רוחב ראשון','רוחב שני','קשת הראייה'],
+    threeH:'שלוש השיטות לערב הזה', r17:'שלבי החישוב של הרמב"ם', steps:['אורך ראשון','אורך שני','אורך שלישי','אורך רביעי','רוחב ראשון','רוחב שני','קשת הראייה (רמב"ם)'],
     capOn:'הירח בחצי שמתחילת גדי עד סוף תאומים: עד 9° לא ייראה, מעל 15° ודאי ייראה.', capOff:'הירח בחצי שמתחילת סרטן עד סוף קשת: עד 10° לא ייראה, מעל 24° ודאי ייראה.',
     yMonth:'חודש', yFirst:'סהר ראשון (בערב)', yLast:'סהר אחרון (בבוקר)', yConj:'מולד', yCap:(p,r,y)=>`<b class="yp">${y} · </b>${p} · ${r}`, orSure:'ודאי:', buyTxt:'ההדמיה היא חלק מהספר <b>"הבט נא השמיימה"</b>, אסטרונומיה ללא טלסקופ.', buyBtn:'<span class="bl"><span class="bi">📖 </span>לרכישת הספר<span class="bn"> "הבט נא השמיימה"</span></span><span class="bs">לרכישה</span>', attr:'הבט נא השמיימה · גדי איידלהייט · ד"ר רוי הופמן · האגודה הישראלית לצפייה בירח החדש',
   },
@@ -301,7 +340,12 @@ const T = {
     langBtn:'🌐 עברית', dark:'🌙 Dark mode', light:'☀️ Light mode',
     date:'From', today:'Today', place:'Place', rule:'Rule', lat:'Latitude', lon:'Longitude', tz:'Clock',
     here:'📍 My location', manual:'Enter coordinates…', hereName:'My location', manualName:'Entered place',
-    locating:'Finding your location…', noGeo:'The browser gave no location. You can enter coordinates instead.',
+    locating:p=>`Finding your location… If the browser asks for permission, allow it. Until then the results are for ${p}.`,
+    noGeo:['The browser gave no location. You can choose a city or enter coordinates.','The browser was not allowed to use your location. You can allow it in the browser settings, choose a city or enter coordinates.','The device could not find its location. You can choose a city or enter coordinates.','Finding the location took too long. You can try again, choose a city or enter coordinates.'],
+    inIsrael:'Israel', abroad:'Around the world', other:'Another place', placeBtn:p=>`Change the place, now: ${p}`,
+    clkOff:z=>`Times are by the clock of <span class="n">${z}</span>, which does not fit this longitude. The clock is chosen next to the coordinates.`,
+    shBtn:'🖨 <span class="w">Page to print</span>', shTip:'A page to print, with the map and all the details',
+    notesBtn:'Notes', pos:'Where the Moon is, by the clock', pTime:'Time', pAlt:'Height', pSide:m=>m?'From sunrise point':'From sunset point', open:'The calculation assumes a clear sky and an open horizon at sea level.',
     era:['CE','BCE'], bce:' BCE', julian:' (Julian)',
     months:['January','February','March','April','May','June','July','August','September','October','November','December'],
     days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
@@ -325,7 +369,7 @@ const T = {
     nTz:z=>`Times are by the clock of <span class="n">${z}</span>.`, nSkip:'No visible crescent was found from this place in the months before it.',
     nJul:'Dates are in the Julian calendar, which was used until October 1582.', nHeb:'',
     hSky:'Where to look', hNum:'Numbers for advanced observers', hYear:'Table for a whole year', bestBtn:'Best time',
-    printBtn:'🖨 Print', az:'Azimuth', west:'West', sw:'Southwest', nw:'Northwest', east:'East', se:'Southeast', ne:'Northeast', north:'North', south:'South',
+    printBtn:'🖨 Print the table', az:'Azimuth', west:'West', sw:'Southwest', nw:'Northwest', east:'East', se:'Southeast', ne:'Northeast', north:'North', south:'South',
     sunHereE:'The Sun sets here', sunHereM:'The Sun rises here', moonHereE:'The Moon sets here', moonHereM:'The Moon rises here', moon:'The Moon', binoc:'In binoculars',
     planets:{ venus:'Venus', mercury:'Mercury', jupiter:'Jupiter' }, noMoon:'The Moon sets before the Sun, so there is nothing to look for this evening.', noMoonM:'The Moon rises after the Sun, so there is nothing to look for this morning.',
     left:'left', right:'right', above:'above', below:'below',
@@ -335,7 +379,7 @@ const T = {
     unit:{ f:['1 finger','½ a finger','fingers'], i:['1 fist','½ a fist','fists'], s:['1 span','½ a span','spans'] },
     num:{ or:'First longitude (orech rishon)', kr:'Arc of vision (lag ÷ 4)', sum:'First longitude + arc of vision', lag:'Lag, sunset to moonset', lagM:'Lag, moonrise to sunrise', ill:'Illumination (in brackets: from the Earth\'s centre)',
       dist:'Distance to the Moon', dalt:'Altitude difference, crescent to Sun', width:'Crescent width', ease:'Ease of visibility', lat:'Moon\'s ecliptic latitude', age:'Age of the Moon', ageM:'Time to conjunction', min:'minutes', km:'km', h:'hours', n:'north', s:'south' },
-    threeH:'The three rules for this evening', r17:'The Rambam\'s steps', steps:['First longitude','Second longitude','Third longitude','Fourth longitude','First latitude','Second latitude','Arc of vision'],
+    threeH:'The three rules for this evening', r17:'The Rambam\'s steps', steps:['First longitude','Second longitude','Third longitude','Fourth longitude','First latitude','Second latitude','Arc of vision (Rambam)'],
     capOn:'The Moon is in the half from Capricorn to the end of Gemini: up to 9° it is not seen, above 15° it certainly is.', capOff:'The Moon is in the half from Cancer to the end of Sagittarius: up to 10° it is not seen, above 24° it certainly is.',
     yMonth:'Conjunction', yFirst:'First crescent (evening)', yLast:'Last crescent (morning)', yConj:'Conjunction', yCap:(p,r,y)=>`<b class="yp">${y} · </b>${p} · ${r}`, orSure:'Certain:', buyTxt:'This simulation is part of the Hebrew book <b>"Look Toward Heaven"</b>, astronomy without a telescope.', buyBtn:'<span class="bl"><span class="bi">📖 </span>Buy <span class="bi">the book</span><span class="bn">"Look Toward Heaven"</span></span><span class="bs">Buy</span>', attr:'Look Toward Heaven · Gadi Eidelheit · Dr. Roy Hoffman · The Israeli New Moon Society',
   }
@@ -351,7 +395,7 @@ he:`<h2>איך מחושבת הראייה?</h2>
 <p>בהלכות קידוש החודש, פרק י"ז, הרמב"ם מחשב "אורך ראשון" (המרחק במלקה בין הירח לשמש, כשליש שעה אחרי השקיעה) ו"קשת ראייה", ומשווה אותם לטבלת גבולות. כאן השלבים והגבולות הם שלו, אבל מקומות השמש והירח מחושבים באסטרונומיה של ימינו. <b>הכלל המקוצר</b> הוא זה שמופיע במדריך האגודה: אורך ראשון גדול מ־<span class="n">9°</span>, והסכום שלו עם קשת הראייה גדול מ־<span class="n">22°</span>. שתי הדרכים אינן נותנות תמיד אותה תשובה.</p>
 <p>בשיטות הרמב"ם "גבולי" פירושו שהזזה של אחד הנתונים במעלה אחת הופכת את ההכרעה. גם הרמב"ם כותב (פרק י"ח) שסמוך לגבולות הראייה תלויה במקום הצופה ובצלילות האוויר.</p>
 <h3>עצות לתצפית</h3>
-<ul><li>בחרו מקום פתוח, שבו האופק בכיוון התצפית נמוך מ־<span class="n">3°</span> ואין בו הרבה תאורה.</li><li>התחילו לחפש כחמש דקות לפני הזמן הצפוי, והמשיכו עד שהירח שוקע.</li><li>משקפת עוזרת למצוא את הסהר מוקדם יותר. אל תכוונו אותה לעבר השמש: חכו עד אחרי השקיעה, ובבוקר הפסיקו לפני הזריחה.</li><li>ראיתם? הסיטו את המבט והחזירו אותו, כדי לוודא שזה אכן הירח.</li></ul>
+<ul><li>בחרו מקום פתוח, שבו האופק בכיוון התצפית נמוך מ־<span class="n">3°</span> ואין בו הרבה תאורה.</li><li>התחילו לחפש כחמש דקות לפני הזמן הצפוי, והמשיכו בערב עד שהירח שוקע, ובבוקר עד שהשמיים בהירים מדי.</li><li>משקפת עוזרת למצוא את הסהר מוקדם יותר. אל תכוונו אותה לעבר השמש: חכו עד אחרי השקיעה, ובבוקר הפסיקו לפני הזריחה.</li><li>ראיתם? הסיטו את המבט והחזירו אותו, כדי לוודא שזה אכן הירח.</li></ul>
 <p>ראיתם את הסהר? שלחו דיווח לאגודה: <a href="mailto:moonsocil@gmail.com">moonsocil@gmail.com</a>. מדריכים ודיווחים: <a href="https://moonsocil.blogspot.com/" target="_blank" rel="noopener">אתר האגודה</a>.</p>
 <h3>קרדיטים</h3>
 <ul>
@@ -370,7 +414,7 @@ en:`<h2>How is visibility calculated?</h2>
 <p>In chapter 17 of the Laws of Sanctifying the Month, the Rambam calculates a "first longitude" (the distance along the ecliptic between Moon and Sun, about a third of an hour after sunset) and an "arc of vision", and compares them with a table of limits. The steps and limits here are his; the positions of the Sun and Moon come from modern astronomy. The <b>short form</b> is the one printed in the society's guide: first longitude above <span class="n">9°</span>, and its sum with the arc of vision above <span class="n">22°</span>. The two do not always agree.</p>
 <p>For the Rambam's rules, "marginal" means that moving one of the values by one degree reverses the result. The Rambam himself writes (chapter 18) that near the limits, sighting depends on the observer's place and the clearness of the air.</p>
 <h3>Observing tips</h3>
-<ul><li>Choose an open place where the horizon in that direction is lower than <span class="n">3°</span>, without much artificial light.</li><li>Start looking about five minutes before the expected time, and continue until the Moon sets.</li><li>Binoculars help you find the crescent earlier. Never point them near the Sun: wait until after sunset, and in the morning stop before sunrise.</li><li>Seen it? Look away and back again, to be sure it really is the Moon.</li></ul>
+<ul><li>Choose an open place where the horizon in that direction is lower than <span class="n">3°</span>, without much artificial light.</li><li>Start looking about five minutes before the expected time. In the evening continue until the Moon sets, in the morning until the sky is too bright.</li><li>Binoculars help you find the crescent earlier. Never point them near the Sun: wait until after sunset, and in the morning stop before sunrise.</li><li>Seen it? Look away and back again, to be sure it really is the Moon.</li></ul>
 <p>Report your sighting to the society: <a href="mailto:moonsocil@gmail.com">moonsocil@gmail.com</a>. Guides and reports: <a href="https://moonsocil.blogspot.com/" target="_blank" rel="noopener">the society's site</a>.</p>
 <h3>Credits</h3>
 <ul>
@@ -383,7 +427,7 @@ en:`<h2>How is visibility calculated?</h2>
 };
 
 /* ---------- state ---------- */
-let lang = 'he', last = false, rule = 'society', place = null, startJdn = 0, isToday = true, L = null, day = null, tFrac = null, yearNo = null, viewCache = null;
+let lang = 'he', last = false, rule = 'society', place = null, startJdn = 0, isToday = true, byDate = true, L = null, day = null, tFrac = null, yearNo = null, viewCache = null;
 const t_ = () => T[lang], he = () => lang === 'he';
 const num = (x, d = 1) => (x < 0 && +x.toFixed(d) !== 0 ? '−' : '') + Math.abs(x).toFixed(d);
 const deg = (x, d = 1) => num(x, d) + '°';
@@ -391,6 +435,8 @@ const half = x => { const h = Math.round(Math.abs(x) * 2) / 2; return (Math.floo
 const dms = x => { const m = Math.round(Math.abs(x) * 60); return (x < 0 ? '−' : '') + Math.floor(m / 60) + '°' + String(m % 60).padStart(2, '0') + '′'; };
 const N = s => `<span class="n">${s}</span>`;
 const tm = jd => { const c = C.clock(jd, place.tz, place.lon); return c.h + ':' + String(c.min).padStart(2, '0'); };
+/* a time that falls on another date than the evening it belongs to says so */
+const tmd = (jd, jdn) => { const c = C.clock(jd, place.tz, place.lon); if (c.jdn === jdn) return tm(jd); const d = C.civilFromJdn(c.jdn); return `${tm(jd)} (${he() ? d.d + '.' + d.m : d.d + ' ' + t_().months[d.m - 1].slice(0, 3)})`; };
 const nowJD = () => Date.now() / 864e5 + 2440587.5;
 
 function civil(jdn, short) {
@@ -413,7 +459,7 @@ function show(l) {
   tFrac = null; viewCache = null; render();
 }
 function search() {
-  let l = C.find(startJdn, place, rule, last); l.from = startJdn;
+  askedAt = nowJD(); let l = C.find(startJdn, place, rule, last); l.from = startJdn;
   if (isToday && primary(l)) {                          // today's crescent has already set (or the Sun is up): move on
     const key = last ? primary(l) : (l.sure || l.marginal);
     if (key.jdn === startJdn && nowJD() > (last ? key.sunJD : key.moonJD)) l = C.find(startJdn + 1, place, rule, last);
@@ -422,18 +468,30 @@ function search() {
   l.skipped = l.k - C.lunationAfter(startJdn) > 1;
   show(l);
 }
+/* a page left open: when the day changes, or the crescent on show has set, "today" is asked again */
+let askedAt = 0;
+function refresh() {
+  if (!isToday || !L || document.hidden || (document.activeElement && document.activeElement.closest('.setup'))) return;      // not while a setting is being changed
+  const now = nowJD(), j = todayJdn(), over = [L.marginal, L.sure].some(r => r && [r.sunJD, r.moonJD].some(e => askedAt < e && now >= e));
+  if (j === startJdn && !over) return;
+  startJdn = j; dateFields(); search();
+}
 function stepMonth(d) {
   const l = C.lunation(L.k + d, place, rule, last), c = C.civilFromJdn(Math.round(l.conjJD));
   if (c.y < MIN_Y || c.y > MAX_Y) return;
-  isToday = false; show(l);
+  isToday = byDate = false; show(l);
   startJdn = (day || { jdn: Math.round(l.conjJD) }).jdn; dateFields();
 }
 function setMode(m) {                                   // keep the same lunar month: its last crescent precedes the next conjunction
   if (m === last) return;
   last = m;
-  if (isToday) search(); else { show(C.lunation(L.k + (m ? 1 : -1), place, rule, last)); if (day) { startJdn = day.jdn; dateFields(); } }
+  if (isToday) search(); else { byDate = false; show(C.lunation(L.k + (m ? 1 : -1), place, rule, last)); if (day) { startJdn = day.jdn; dateFields(); } }
 }
-function redo() { if (isToday) { search(); return; } const l = C.lunation(L.k, place, rule, last); l.from = L.from; show(l); }
+/* after a change of rule or place: ask again from the chosen date; only a month reached with the arrows or the table is kept */
+function redo() {
+  if (isToday && startJdn !== todayJdn()) { startJdn = todayJdn(); dateFields(); }          // it may be another day there
+  if (byDate) { search(); return; } const l = C.lunation(L.k, place, rule, last); l.from = L.from; show(l);
+}
 
 /* ---------- controls ---------- */
 function dateFields() {
@@ -446,33 +504,42 @@ function msg(s) {                                       // while the typed coord
   const on = !byId('manual').classList.contains('hidden'), bad = [['pLat', 90], ['pLon', 180]].filter(([id, max]) => {
     const b = on && readCoord(id, max) === null; byId(id).setAttribute('aria-invalid', b); return b; });
   linkMsg = ''; const l = document.querySelector('.a-link'); if (l) l.remove();
-  byId('geoMsg').textContent = s || (bad.length ? t_().badPlace(placeName().replace(/<[^>]+>/g, '')) : '');
+  byId('geoMsg').textContent = s || (bad.length ? t_().badPlace(plainPlace()) : '');
 }
 function onDate() {
   const d = +byId('dDay').value, m = +byId('dMonth').value, n = +byId('dYear').value, y = byId('dEra').value === '1' ? 1 - n : n;
   if (!Number.isInteger(n) || n < 1 || y < MIN_Y || y > MAX_Y) { msg(t_().range); return; }
   const j = C.jdnFromCivil(y, m, d), c = C.civilFromJdn(j);
   if (!Number.isInteger(d) || c.d !== d || c.m !== m) { msg(t_().badDate); return; }
-  msg(); startJdn = j; isToday = false; search();
+  msg(); startJdn = j; isToday = false; byDate = true; search();
 }
 const todayJdn = () => C.clock(nowJD(), place.tz, place.lon).jdn;
-function goToday() { msg(); isToday = true; startJdn = todayJdn(); yearKey = yearOf = ''; dateFields(); search(); }
+function goToday() { msg(); isToday = byDate = true; startJdn = todayJdn(); yearKey = yearOf = ''; dateFields(); search(); }
 function onRule() { rule = byId('rule').value; redo(); }
 const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-function setCity(id) { const p = PLACES.find(x => x[0] === id) || PLACES[0]; place = { id: p[0], lat: p[3], lon: p[4], tz: 'Asia/Jerusalem' }; }
+function setCity(id) { const p = CITIES.find(x => x[0] === id) || PLACES[0]; place = { id: p[0], lat: p[3], lon: p[4], tz: p[5] || 'Asia/Jerusalem' }; }
+function useTz(z) {                                     // any zone name the browser understands, also those its own list spells differently
+  try { new Intl.DateTimeFormat('en', { timeZone: z }); } catch { return false; }
+  const s = byId('pTz'); if (![...s.options].some(o => o.value === z)) s.add(new Option(z, z)); s.value = z; return true;
+}
+let geoAsk = 0, pillOpen = false;
+const plainPlace = () => placeName().replace(/<[^>]+>/g, '');
+const lthc = sel => { const b = document.querySelectorAll(sel); if (b.length) b[b.length - 1].click(); };
+function openPlace() { lthc('.lthc-bar .lthc-ib'); pillOpen = true; byId('place').focus(); }                    // the phone view: the place is in the ⋯ sheet
+function placeDone() { if (pillOpen) lthc('.lthc-more.lthc-open .lthc-sheet-head .lthc-ib'); pillOpen = false; }  // opened just for the place: back to the answer
 function onPlace() {
-  const v = byId('place').value;
+  const v = byId('place').value, ask = ++geoAsk;         // an answer about the location that comes after another choice is ignored
   byId('manual').classList.toggle('hidden', v !== 'manual'); if (v !== 'manual') msg();
   if (v === 'here') {
-    const fail = () => { msg(t_().noGeo); byId('place').value = place.id; byId('manual').classList.toggle('hidden', place.id !== 'manual'); };
+    const fail = e => { if (ask !== geoAsk) return; msg(t_().noGeo[(e && e.code) || 0]); byId('place').value = place.id; byId('manual').classList.toggle('hidden', place.id !== 'manual'); };
     if (!navigator.geolocation) { fail(); return; }
-    msg(t_().locating);
-    navigator.geolocation.getCurrentPosition(p => { msg(); place = { id: 'here', lat: p.coords.latitude, lon: p.coords.longitude, tz: browserTz }; redo(); },
+    msg(t_().locating(plainPlace()));
+    navigator.geolocation.getCurrentPosition(p => { if (ask !== geoAsk) return; msg(); place = { id: 'here', lat: nearPole(p.coords.latitude), lon: p.coords.longitude, tz: browserTz }; redo(); placeDone(); },
       fail, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     return;
   }
-  if (v === 'manual') { byId('pLat').value = place.lat.toFixed(2); byId('pLon').value = place.lon.toFixed(2); byId('pTz').value = place.tz; onManual(); return; }
-  setCity(v); redo();
+  if (v === 'manual') { byId('pLat').value = place.lat.toFixed(2); byId('pLon').value = place.lon.toFixed(2); useTz(place.tz); onManual(); return; }
+  setCity(v); redo(); placeDone();
 }
 const nearPole = la => Math.max(-89.9, Math.min(89.9, la));   // at the pole itself there is no south to measure from
 function onManual() {
@@ -481,7 +548,7 @@ function onManual() {
   place = { id: 'manual', lat: nearPole(la), lon: lo, tz: byId('pTz').value || browserTz }; redo();
 }
 function placeName() {
-  const p = PLACES.find(x => x[0] === place.id);
+  const p = CITIES.find(x => x[0] === place.id);
   return p ? p[he() ? 1 : 2] : (place.id === 'here' ? t_().hereName : t_().manualName) + ` ${N(place.lat.toFixed(2) + '°, ' + place.lon.toFixed(2) + '°')}`;
 }
 
@@ -502,31 +569,38 @@ function notes(jdn) {
   else if (rule !== 'society' && !(place.lat >= 29 && place.lat <= 35 && place.lon >= 34 && place.lon <= 37)) out.push(t.nRamPlace);
   if (s > 60) out.push(t.nDT(Math.round(s / 60), (s / 3600 * 0.51).toFixed(2)));
   if (L.skipped) out.push(t.nSkip);
-  if (y < 1900) out.push(t.nLMT); else if (place.id === 'manual' || place.id === 'here') out.push(t.nTz(place.tz.replace(/_/g, ' ')));
+  if (y < 1900) out.push(t.nLMT); else if (place.tz !== 'Asia/Jerusalem' || place.id === 'manual' || place.id === 'here') out.push(t.nTz(place.tz.replace(/_/g, ' ')));
   if (c.julian) out.push(t.nJul);
   if (he() && y < 359) out.push(t.nHeb);
   return out.length ? `<ul class="notes">${out.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
 }
+/* hours between the chosen clock and the Sun's time at the longitude; no real zone reaches 4 */
+const clockOff = jd => { if (C.yearOf(jd) < 1900) return false; const c = C.clock(jd, place.tz, place.lon), h = c.h + c.min / 60 - ((jd + 0.5) % 1) * 24 - place.lon / 15; return Math.abs(wrap(h * 15)) > 60; };
+const placeBtn = () => { const c = CITIES.find(x => x[0] === place.id), n = c ? c[he() ? 1 : 2] : place.id === 'here' ? t_().hereName : t_().manualName; return `<button class="plc" onclick="openPlace()" aria-label="${t_().placeBtn(n).replace(/"/g, '&quot;')}">${n.includes('📍') ? '' : '📍 '}${n} ▾</button>`; };
+/* the phone view has no room for the notes: a button in the answer opens them at the top of the ℹ️ sheet */
+const noteBtn = list => list ? `<button class="plc" onclick="lthc('.lthc-bar .lthc-ib[aria-label]:nth-last-child(2)')">ⓘ ${t_().notesBtn}</button>` : '';
+function phoneNotes(html) { byId('cNotes').innerHTML = `<h2>${t_().notesBtn}</h2>` + html; byId('cNotes').classList.toggle('on', !!html); }
 function renderAnswer() {
-  const t = t_(), box = byId('answer'), p = primary(L), kick = (linkMsg ? `<p class="a-link" role="status">${linkMsg}</p>` : '') + `<div class="a-kick"><span class="best-x">${last ? t.kLast : t.kFirst} · </span>${monthName()}${placeName()} · ${last || rule === 'society' ? t.kSoc : t.rules[rule]}</div>`;
+  const t = t_(), box = byId('answer'), p = primary(L), kick = (linkMsg ? `<p class="a-link" role="status">${linkMsg}</p>` : '') + `<div class="a-kick"><span class="best-x">${last ? t.kLast : t.kFirst} · </span>${monthName()}<span class="kp">${placeName()} · </span>${last || rule === 'society' ? t.kSoc : t.rules[rule]}</div>` + (clockOff(p ? p.sunJD : L.conjJD) ? `<p class="a-clk">${t.clkOff(place.tz.replace(/_/g, ' '))}</p>` : '');
   if (!p) {
     box.className = 'panel answer v-none';
-    box.innerHTML = kick + `<p>${L.days.some(d => d.none === 'nosun') ? t.nosun : t.nothing}</p>` + notes(Math.round(L.conjJD)); return;
+    const list = notes(Math.round(L.conjJD)); phoneNotes(list);
+    box.innerHTML = kick + `<div class="a-line">${placeBtn()}${noteBtn(list)}</div><p>${L.days.some(d => d.none === 'nosun') ? t.nosun : t.nothing}</p>` + list; return;
   }
-  const v = verdict(p); box.className = 'panel answer v-' + v;
-  let h = kick + `<div class="a-line"><span class="a-date">${longDate(p.jdn)}</span>${badge(v)}<span class="best-x">${part(p)}</span></div>`;
+  const v = verdict(p), list = notes(p.jdn); box.className = 'panel answer v-' + v;
+  let h = kick + `<div class="a-line"><span class="a-date">${longDate(p.jdn)}</span>${badge(v)}${placeBtn()}${noteBtn(list)}<span class="best-x">${part(p)}</span></div>`;
   const w = why(p); if (w) h += `<p class="a-why">${w}</p>`;
   const rank = ['none', 'optical', 'marginal', 'likely', 'visible'], soc = rank.indexOf(p.society);
   if (rule !== 'society' && !last && soc < 3 && soc < rank.indexOf(v)) h += `<p class="a-why">${t.socSays(badge(p.society))}</p>`;
   if (passed(L)) h += `<p class="a-why">${t.wasMarg(shortDate(L.marginal.jdn))}</p>`;
   else if (L.marginal && L.sure) h += `<div class="a-line a-then"><span>${last ? t.thenLast : t.thenFirst} ${shortDate(L.sure.jdn)}</span>${badge(verdict(L.sure))}</div>`;
   if (L.optical && !(!last && L.from > L.optical.jdn)) h += `<p class="a-why">${t.optNote}${shortDate(L.optical.jdn)}.</p>`;
-  h += `<div class="a-times">${times(p)}<span class="best-x">${t.conj} <b>${shortDate(C.clock(L.conjJD, place.tz, place.lon).jdn)}, ${N(tm(L.conjJD))}</b></span></div>`;
-  box.innerHTML = h + notes(p.jdn);
+  h += `<div class="a-times">${times(p)}<span class="cx">${p.morning || !he() ? part(p) : t.orL + C.hebrewText(p.jdn + 1, true)}</span><span class="best-x">${t.conj} <b>${civil(C.clock(L.conjJD, place.tz, place.lon).jdn, true)}, ${N(tm(L.conjJD))}</b></span></div>`;
+  phoneNotes(list && (w ? `<p>${w}</p>` : '') + list); box.innerHTML = h + list;
 }
 function times(r) {
   const t = t_(), a = r.morning ? [[t.moonrise, r.moonJD], [t.best, r.best], [t.sunrise, r.sunJD]] : [[t.sunset, r.sunJD], [t.best, r.best], [t.moonset, r.moonJD]];
-  return a.map(([l, j]) => j === r.moonJD && r.noSet ? `<span><b>${t.upAll}</b></span>` : `<span>${l} <b>${N(tm(j))}</b></span>`).join('');
+  return a.map(([l, j]) => j === r.moonJD && r.noSet ? `<span><b>${t.upAll}</b></span>` : `<span>${l} <b>${N(tmd(j, r.jdn))}</b></span>`).join('');
 }
 function renderChips() {
   const ds = L.days.filter(d => d.none !== 'nosun').sort((a, b) => a.jdn - b.jdn);
@@ -535,7 +609,7 @@ function renderChips() {
 }
 
 /* ---------- picture: where to look ---------- */
-const cv = byId('skyCanvas'), ctx = cv.getContext('2d');
+let cv = byId('skyCanvas'), ctx = cv.getContext('2d');   // let: picture() draws the printed one with the same code
 function fitCanvasDPR(canvas) {
   const dpr = window.devicePixelRatio || 1;
   if (!canvas.dataset.dw) { canvas.dataset.dw = canvas.getAttribute('width'); canvas.dataset.dh = canvas.getAttribute('height'); }
@@ -652,9 +726,11 @@ names2.push([t.planets[p.n], x, y]);
     crescent(ctx, mX, mY, R, Math.max(k, .07), s.limb, dark ? '#fffbe8' : '#111', null); ctx.restore();
     if (tiny) { text(`${t.moon} ${LRM}${tm(jd)}`, W / 2, 13, { c: ink, s: 16, w: 700, halo }); return; }
     const lines = [`${t.moon} ${LRM}${tm(jd)}`, half(Math.max(0, alt))];
-    const ly = mY - R - 32 < 14 ? mY + R + 14 : mY - R - 32;
+    let ly = mY - R - 32 < 14 ? mY + R + 14 : mY - R - 32;
     ctx.font = "700 16px -apple-system,'Segoe UI',Roboto,Arial,sans-serif"; const lw = ctx.measureText(lines[0]).width / 2 + 4;
-    const lx = !low ? mX : bx < W / 2 ? Math.max(mX, bx + r + 12 + lw) : Math.min(mX, bx - r - 12 - lw);          // clear of the binocular view
+    let lx = !low ? mX : bx < W / 2 ? Math.max(mX, bx + r + 12 + lw) : Math.min(mX, bx - r - 12 - lw);          // clear of the binocular view
+    const covers = (x, y) => names2.some(q => Math.abs(q[1] - x) < lw + 9 && q[2] > y - 16 && q[2] < y + 35);              // the label must not hide a planet
+    if (covers(lx, ly)) { const o = [[mX + R + 12 + lw, mY - 10], [mX - R - 12 - lw, mY - 10]].find(([x, y]) => x - lw > 6 && x + lw < W - 40 && y + 30 < hy && !covers(x, y) && !(Math.abs(x - bx) < lw + r + 12 && y - 11 < by + r + 32)); if (o) [lx, ly] = o; }
     textBox = [lx - lw - 4, lx + lw + 4, ly - 11, ly + 30];
     text(lines[0], lx, ly, { c: ink, s: 16, w: 700, halo }); text(lines[1], lx, ly + 19, { c: ink, s: 16, halo, num: 1 });
   }
@@ -695,23 +771,73 @@ function toBest() { tFrac = null; renderTime(); }
 
 /* ---------- numbers ---------- */
 function renderNumbers() {
-  const t = t_(), q = t.num, r = day, box = byId('numbers');
-  if (!r || r.none) { box.innerHTML = `<p>${r && r.none === 'early' ? (r.morning ? t.noMoonM : t.noMoon) : t.nosun}</p>`; return; }
+  const r = day; if (!r || r.none) { byId('numbers').innerHTML = `<p>${noneText(r)}</p>`; return; }
+  const n = numberTables(r); byId('numbers').innerHTML = `<p><b>${longDate(r.jdn)}</b> · ${part(r)}</p>` + n.main + n.rules + n.steps;
+}
+const noneText = r => r && r.none === 'early' ? (r.morning ? t_().noMoonM : t_().noMoon) : t_().nosun;
+function numberTables(r) {
+  const t = t_(), q = t.num, out = { main: '', rules: '', steps: '', across: '' };
   const row = (a, b) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
-  const lagS = Math.round(r.lag * 60), age = Math.abs(r.sunJD - L.conjJD) * 24;
-  let h = `<p><b>${longDate(r.jdn)}</b> · ${part(r)}</p><table><tbody>` +
+  const age = Math.abs(r.sunJD - L.conjJD) * 24;
+  out.main = '<table><tbody>' +
     row(q.ease, `${N(num(r.ease, 2))} ${badge(r.society)}`) + row(q.dalt, N(dms(r.dalt))) + row(q.width, N(Math.round(r.width) + '″')) +
     row(q.or, N(dms(r.or))) + (r.noSet ? '' : row(q.kr, N(dms(r.kr))) + row(q.sum, N(dms(r.or + r.kr)))) +
-    row(r.morning ? q.lagM : q.lag, r.noSet ? t.upAll : `${N(Math.floor(lagS / 60) + ':' + String(lagS % 60).padStart(2, '0'))} ${q.min}`) +
+    row(r.morning ? q.lagM : q.lag, r.noSet ? t.upAll : `${N(r.lag.toFixed(1))} ${q.min}`) +
     row(q.ill, N(`${r.illumTopo.toFixed(2)} (${r.illumGeo.toFixed(2)})%`)) + row(r.morning ? q.ageM : q.age, `${N(age.toFixed(1))} ${q.h}`) +
     row(q.dist, `${N(Math.round(r.dist).toLocaleString('en-US'))} ${q.km}`) + row(q.lat, `${N(dms(Math.abs(r.lat)))} ${r.lat < 0 ? q.s : q.n}`) + '</tbody></table>';
   if (!r.morning) {
     const f = r.full, st = [f.or, f.or2, f.or3, f.or4, f.lat, f.lat2, f.arc];
-    h += `<h3>${t.threeH}</h3><table><tbody>${['society', 'full', 'short'].map(x => row(t.rules[x], badge(C.verdict(r, x)))).join('')}</tbody></table>` +
-      `<h3>${t.r17}</h3><p>${f.cap ? t.capOn : t.capOff}</p><table><tbody>${st.map((x, i) => row(t.steps[i], i === 4 || i === 5 ? `${N(dms(Math.abs(x)))} ${x < 0 ? q.s : q.n}` : N(dms(x)))).join('')}</tbody></table>`;
+    out.rules = `<h3>${t.threeH}</h3><table><tbody>${['society', 'full', 'short'].map(x => row(t.rules[x], badge(C.verdict(r, x)))).join('')}</tbody></table>`;
+    const vals = st.map((x, i) => i === 4 || i === 5 ? `${N(dms(Math.abs(x)))} ${x < 0 ? q.s : q.n}` : N(dms(x))), top = `<h3>${t.r17}</h3><p>${f.cap ? t.capOn : t.capOff}</p>`;
+    out.steps = top + `<table><tbody>${vals.map((x, i) => row(t.steps[i], x)).join('')}</tbody></table>`;
+    out.across = top + `<table class="sh-steps"><thead><tr>${t.steps.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody><tr>${vals.map(x => `<td>${x}</td>`).join('')}</tr></tbody></table>`;   // on paper: one row
   }
-  box.innerHTML = h;
+  return out;
 }
+
+/* ---------- a page to print: for Shabbat and festivals, or to take outside ---------- */
+let sheetKind = 'day';
+function picture(r, w, h) {                             // the sky picture of any day on a canvas of its own, in the light colours
+  const keep = [cv, ctx, day, tFrac, viewCache], z = 2.5;
+  try {
+    cv = document.createElement('canvas'); cv.width = w * z; cv.height = h * z; cv.dataset.lw = w; cv.dataset.lh = h; ctx = cv.getContext('2d'); ctx.scale(z, z);
+    if (r !== day) tFrac = null;                        // the day on the screen keeps the time chosen with the slider
+    day = r; viewCache = null; printing = true; draw();
+    ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.strokeRect(.5, .5, w - 1, h - 1); return cv;                        // the frame is part of the picture: Chrome prints a canvas slightly smaller than its box
+  } finally { printing = false; [cv, ctx, day, tFrac, viewCache] = keep; }
+}
+function positions(r) {                                 // instead of the slider: height and direction at round times
+  const t = t_(), a = Math.min(r.sunJD, r.moonJD), b = Math.max(r.sunJD, r.moonJD), step = [5, 10, 15, 20, 30, 60, 120].find(m => (b - a) * 1440 / m <= 8) || 180;
+  const c = C.clock(a, place.tz, place.lon), list = [r.best];
+  for (let j = a + (step - (c.h * 60 + c.min) % step) / 1440; j < b; j += step / 1440) if (Math.abs(j - r.best) * 1440 > step * .3) list.push(j);
+  return `<h3>${t.pos}</h3><table><thead><tr><th>${t.pTime}</th><th>${t.pAlt}</th><th>${t.pSide(r.morning)}</th><th>${t.az}</th></tr></thead><tbody>` + list.sort((x, y) => x - y).map(j => {
+    const s = C.sky(j, place), d = wrap(s.moon.az - r.sunAz); if (s.altApp < 0) return '';
+    return `<tr${j === r.best ? ' class="on"' : ''}><td>${N(tmd(j, r.jdn))}</td><td>${N(half(s.altApp))}</td><td>${N(half(d))} ${Math.abs(d) < .25 ? '' : d < 0 ? t.left : t.right}</td><td>${N(Math.round(((s.moon.az % 360) + 360) % 360) + '°')}</td></tr>`; }).join('') + '</tbody></table>';
+}
+function whereText(r, jd) {
+  const t = t_(), s = C.sky(jd, place), d = wrap(s.moon.az - r.sunAz);
+  return s.altApp > 0 ? t.whereTxt(tm(jd), half(s.altApp), hand(s.altApp), half(d), hand(Math.abs(d)), d < 0 ? t.left : t.right, !r.morning) : '';
+}
+function buildSheet() {
+  const t = t_(), box = byId('sheet'), city = CITIES.some(x => x[0] === place.id), at = city ? ` (${N(num(place.lat, 2) + '°, ' + num(place.lon, 2) + '°')})` : '';
+  const foot = `<p class="sh-foot">${t.open} ${t.attr} · <span class="n">sims.shamayma.co.il</span></p>`, head = `<div class="sh-head"><h1>${t.h1}</h1><p class="sh-place"><b>${placeName()}</b>${at}</p></div>`;
+  if (sheetKind === 'year') {
+    const p = primary(L); box.innerHTML = head + `<h2>${t.hYear}: ${byId('yLbl').textContent} · ${t.rules[rule]}</h2>` + byId('yearTbl').innerHTML + notes(p ? p.jdn : Math.round(L.conjJD)) + foot; return;
+  }
+  /* a marginal evening and the certain one after it: a page for each, because on Shabbat one cannot come back for the second */
+  const p = primary(L), pair = [p, L.sure].filter((r, i, a) => r && a.indexOf(r) === i).sort((x, y) => x.jdn - y.jdn), days = !day || pair.includes(day) ? pair : [day];
+  box.innerHTML = head + (days.length ? '' : byId('answer').innerHTML);
+  days.forEach((r, i) => {
+    const el = document.createElement('section'), v = verdict(r); el.className = 'sh-day'; box.appendChild(el);
+    el.innerHTML = r === p ? byId('answer').innerHTML : `${i ? `<p class="sh-place"><b>${placeName()}</b>${at}</p>` : ''}<div class="a-line"><span class="a-date">${longDate(r.jdn)}</span>${badge(v)}<span>${part(r)}</span></div>` + (r.none ? `<p>${noneText(r)}</p>` : `<div class="a-times">${times(r)}</div>`);
+    if (r.none) return;
+    el.appendChild(picture(r, 840, 300));
+    const n = numberTables(r), jd = r === day ? timeNow() : r.best;
+    el.insertAdjacentHTML('beforeend', `<p>${whereText(r, jd)} ${t.hand}</p><div class="sh-cols"><div>${positions(r)}${n.rules}</div><div class="sh-num"><h3>${t.hNum}</h3>${n.main}</div></div>` + n.across);
+  });
+  box.insertAdjacentHTML('beforeend', foot);
+}
+function printSheet(kind) { sheetKind = kind; buildSheet(); window.print(); }
 
 /* ---------- a whole year ---------- */
 function yearOfDay() { const j = day ? day.jdn : Math.round(L.conjJD); return he() ? C.hebrewFromJdn(j + (last ? -6 : 6)).y : C.civilFromJdn(j).y; }
@@ -739,7 +865,7 @@ function renderYear() {
   byId('yearTbl').innerHTML = `<table><thead><tr><th>${t.yMonth}</th>${he() ? `<th>${t.yFirst}</th><th>${t.yLast}</th>` : `<th>${t.yLast}</th><th>${t.yFirst}</th>`}</tr></thead><tbody>` +
     rows.map(([n, f, l]) => `<tr><th scope="row">${n}</th>${he() ? F(f) + A(l) : A(l) + F(f)}</tr>`).join('') + '</tbody></table>';
   byId('yearTbl').querySelectorAll('.cellbtn').forEach(b => { b.onclick = () => {
-    last = b.dataset.l === '1'; isToday = false; show(C.lunation(+b.dataset.k, place, rule, last)); startJdn = day.jdn; dateFields();
+    last = b.dataset.l === '1'; isToday = byDate = false; show(C.lunation(+b.dataset.k, place, rule, last)); startJdn = day.jdn; dateFields();
     const tab = document.querySelector('.lthc-tab'); if (tab) tab.click(); else byId('answer').scrollIntoView({ block: 'start' });
   }; });
 }
@@ -765,11 +891,13 @@ function applyLang(l) {
   set('ttl', t.h1); set('subttl', t.sub); set('langBtn', t.langBtn); themeText();
   set('lDate', t.date); set('lPlace', t.place); set('lRule', t.rule); set('lLat', t.lat); set('lLon', t.lon); set('lTz', t.tz); set('todayBtn', t.today);
   options('dMonth', t.months.map((m, i) => [i + 1, m])); options('dEra', t.era.map((m, i) => [i, m])); dateFields();
-  options('place', PLACES.map(p => [p[0], p[he() ? 1 : 2]]).concat([['here', t.here], ['manual', t.manual]]), place.id);
+  const grp = (n, l) => `<optgroup label="${n}">${l.map(([v, x]) => `<option value="${v}">${x}</option>`).join('')}</optgroup>`, names = l => l.map(p => [p[0], p[he() ? 1 : 2]]);
+  byId('place').innerHTML = grp(t.inIsrael, names(PLACES)) + grp(t.other, [['here', t.here], ['manual', t.manual]]) + grp(t.abroad, names(ABROAD).sort((a, b) => a[1].localeCompare(b[1], lang)));
+  byId('place').value = place.id;
   options('rule', Object.entries(t.rules), rule);
   byId('prevBtn').innerHTML = t.prev; byId('nextBtn').innerHTML = t.next; byId('prevBtn').setAttribute('aria-label', t.prevA); byId('nextBtn').setAttribute('aria-label', t.nextA);
   byId('yPrev').setAttribute('aria-label', '−1'); byId('yNext').setAttribute('aria-label', '+1'); byId('tRange').setAttribute('aria-label', t.hSky);
-  byId('mFirst').innerHTML = t.first; byId('mLast').innerHTML = t.last; set('hSky', t.hSky); set('hNum', t.hNum); set('hYear', t.hYear); set('bestBtn', t.bestBtn); set('printBtn', t.printBtn);
+  byId('mFirst').innerHTML = t.first; byId('mLast').innerHTML = t.last; set('hSky', t.hSky); set('hNum', t.hNum); set('hYear', t.hYear); set('bestBtn', t.bestBtn); set('printBtn', t.printBtn); byId('shBtn').innerHTML = t.shBtn; byId('shBtn').title = t.shTip; byId('shBtn').setAttribute('aria-label', t.shTip);
   byId('explain').innerHTML = EXPLAIN[l]; set('attrText', t.attr); byId('buyTxt').innerHTML = t.buyTxt; byId('buyBtn').innerHTML = t.buyBtn; byId('buyBtn').setAttribute('aria-label', he() ? 'לרכישת הספר הבט נא השמיימה' : 'Buy the book Look Toward Heaven'); msg();
   if (L) render();
 }
@@ -785,7 +913,7 @@ function init() {
   if (Q.has('lat') || Q.has('lon')) {
     byId('pLat').value = Q.get('lat'); byId('pLon').value = Q.get('lon');
     const la = readCoord('pLat', 90), lo = readCoord('pLon', 180); linkPlace = la === null || lo === null;
-    if (!linkPlace) { place = { id: 'manual', lat: nearPole(la), lon: lo, tz: tzs.concat('UTC').includes(Q.get('tz')) ? Q.get('tz') : browserTz }; byId('manual').classList.remove('hidden'); }
+    if (!linkPlace) { place = { id: 'manual', lat: nearPole(la), lon: lo, tz: Q.get('tz') && useTz(Q.get('tz')) ? Q.get('tz') : browserTz }; byId('manual').classList.remove('hidden'); }
   }
   if (Object.keys(T.he.rules).includes(Q.get('rule'))) rule = Q.get('rule');
   last = Q.get('last') === '1';
@@ -799,11 +927,12 @@ function init() {
   fitCanvasDPR(cv);
   applyLang(Q.get('lang') === 'en' ? 'en' : 'he');
   search();
-  if (linkPlace || linkDate) { const m = [linkPlace && t_().linkPlace(placeName().replace(/<[^>]+>/g, '')), linkDate && t_().linkDate].filter(Boolean).join(' '); msg(m); linkMsg = m; renderAnswer(); }
+  if (linkPlace || linkDate) { const m = [linkPlace && t_().linkPlace(plainPlace()), linkDate && t_().linkDate].filter(Boolean).join(' '); msg(m); linkMsg = m; renderAnswer(); }
 }
 window.addEventListener('resize', () => { fitCanvasDPR(cv); draw(); });
-window.addEventListener('beforeprint', () => { printing = true; fitCanvasDPR(cv); draw(); });
-window.addEventListener('afterprint', () => { printing = false; fitCanvasDPR(cv); draw(); });
+document.addEventListener('visibilitychange', refresh); window.addEventListener('pageshow', refresh); window.addEventListener('focus', refresh); setInterval(refresh, 60000);
+window.addEventListener('beforeprint', buildSheet);       // also for Ctrl+P
+window.addEventListener('afterprint', () => { sheetKind = 'day'; });
 init();
 </script>
 </body>
