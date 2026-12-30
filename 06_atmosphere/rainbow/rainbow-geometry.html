@@ -711,17 +711,19 @@ function drawScene(sunAltDeg) {
   const sunAlt = sunAltDeg * DEG;
   const visible = sunAltDeg < RAINBOW_DEG_DISPLAY;
 
-  const sg = ctx.createLinearGradient(0, 0, 0, H * 0.73);
+  const sg = ctx.createLinearGradient(0, 0, 0, H * 0.64);
   sg.addColorStop(0, P.skyTop); sg.addColorStop(1, P.skyBot);
-  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.73);
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.64);
 
-  const gg = ctx.createLinearGradient(0, H * 0.73, 0, H);
+  const gg = ctx.createLinearGradient(0, H * 0.64, 0, H);
   gg.addColorStop(0, P.grdTop); gg.addColorStop(1, P.grdBot);
-  ctx.fillStyle = gg; ctx.fillRect(0, H * 0.73, W, H * 0.27);
+  ctx.fillStyle = gg; ctx.fillRect(0, H * 0.64, W, H * 0.36);
 
-  const HY = H * 0.73;
-  const OX = W * 0.48, OY = HY;
-  const PPD = (H * 0.68) / 90;
+  const HY = H * 0.64;
+  const OX = W * 0.42, OY = HY;
+  const PPD = Math.min((H * 0.60) / 90, W * 0.005);   // the second limit keeps the whole bow in a narrow panel
+  // the Sun and the anti-solar point: equally far on either side of the observer, so the line between them runs through the eye
+  const REACH = Math.min(PPD * 180 / Math.PI, W * 0.36);
 
   ctx.setLineDash([2, 7]);
   for (let a = 10; a <= 90; a += 10) {
@@ -739,7 +741,7 @@ function drawScene(sunAltDeg) {
   ctx.beginPath(); ctx.moveTo(0, HY); ctx.lineTo(W, HY); ctx.stroke();
   ctx.fillStyle = P.horizTx; ctx.font = 'bold ' + F(13);
   ctx.textAlign = 'left';
-  ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, HY - 6);
+  ctx.fillText(currentLang === 'he' ? 'קו האופק' : 'HORIZON', 8, HY + 18 * Math.max(sc, .8));
   ctx.strokeStyle = P.horiz; ctx.lineWidth = 2;
   for (let x = 0; x < W; x += 40 * sc) {
     ctx.beginPath();
@@ -750,9 +752,7 @@ function drawScene(sunAltDeg) {
 
   const altY = a => HY - a * PPD;
 
-  const SUN_R = 150 * sc;
-  const SX = OX - SUN_R * Math.cos(sunAlt);
-  const SY = HY - SUN_R * Math.sin(sunAlt);
+  const SX = OX - REACH, SY = altY(sunAltDeg);      // on the panel's own height scale
 
   const sunG = ctx.createRadialGradient(SX, SY, 0, SX, SY, 30 * sc);
   sunG.addColorStop(0, 'rgba(255,230,100,0.95)');
@@ -766,30 +766,28 @@ function drawScene(sunAltDeg) {
   ctx.fillStyle = P.accent; ctx.font = F(12);
   ctx.fillText('☉ ' + sunAltDeg.toFixed(1) + '°', SX - 18 * sc, SY - 16 * sc);
 
-  const axEnd = 200 * sc;
   ctx.strokeStyle = P.aslDim;
   ctx.lineWidth = 1; ctx.setLineDash([4, 7]);
   ctx.beginPath();
-  ctx.moveTo(OX, OY);
-  ctx.lineTo(OX + axEnd * Math.cos(sunAlt), OY + axEnd * Math.sin(sunAlt));
+  ctx.moveTo(SX, SY);
+  ctx.lineTo(OX + REACH, altY(-sunAltDeg));
   ctx.stroke();
   ctx.setLineDash([]);
 
-  const asPX = OX + 70 * sc * Math.cos(sunAlt);
-  const asPY = OY + 70 * sc * Math.sin(sunAlt);
+  const asPX = OX + REACH, asPY = altY(-sunAltDeg);   // the centre of the bow
   ctx.strokeStyle = P.asl; ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(asPX - 5 * sc, asPY); ctx.lineTo(asPX + 5 * sc, asPY);
   ctx.moveTo(asPX, asPY - 5 * sc); ctx.lineTo(asPX, asPY + 5 * sc);
   ctx.stroke();
-  if (asPY < H - LH * 1.4) {
+  if (asPY < HY + (H - HY) * 0.45) {                  // lower than this it would run into the note
     ctx.fillStyle = P.aslTxt; ctx.font = F(11);
-    ctx.fillText(currentLang === 'he' ? 'הנקודה הנגדית לשמש' : 'anti-solar', asPX + 7 * sc, asPY + 3);
+    const asTxt = currentLang === 'he' ? 'הנקודה הנגדית לשמש' : 'anti-solar', asW = ctx.measureText(asTxt).width;
+    ctx.fillText(asTxt, Math.min(asPX + 7 * sc, W - asW - 4), asPX + 7 * sc + asW > W - 4 || asPY < HY + 8 ? asPY + 17 * Math.max(sc, .8) : asPY + 3);
   }
 
   const RW = RAINBOW_DEG_DISPLAY * PPD;
-  const rcx = OX + 80 * sc;
-  const rcy = HY + sunAltDeg * PPD;
+  const rcx = asPX, rcy = asPY;
 
   const bands = [
     { color: '#ff2200', dr: +0.9 },
@@ -887,7 +885,7 @@ function drawScene(sunAltDeg) {
   // the short form of the second sentence: at the 15px floor the full note ran up out
   // of the strip and over the observer (on phones, and in English on the desktop)
   const narrow = W < 450;
-  const noteRoom = Math.floor((H - HY - LH * 2) / LH);
+  const noteRoom = Math.floor((H - HY) * 0.5 / LH);      // the upper half belongs to the anti-solar point
   const noteShort = [currentLang === 'he' ? 'מראש הר או ממטוס יש טיפות גם מתחת לאופק, ואפשר לראות קשת גם כשהשמש גבוהה מ־42°.'
                             : 'From a mountain top or an aircraft there are drops below the horizon, so a rainbow can be seen even with the sun above 42°.'];
   let noteLines = noteMsgs.flatMap(msg => wrapLines(ctx, msg, W - 12));
@@ -933,7 +931,7 @@ function drawScene(sunAltDeg) {
   if (topAlt > 5) {
     const midA = (clipA1 + clipA2) / 2;
     ctx.fillStyle = P.accent; ctx.font = F(11); ctx.textAlign = 'center';
-    ctx.fillText(RAINBOW_DEG.toFixed(0) + '° (' + I18N[currentLang].primary + ')', OX + (arcR + 16 * sc) * Math.cos(midA), OY + (arcR + 16 * sc) * Math.sin(midA) + 3);
+    ctx.fillText(RAINBOW_DEG.toFixed(0) + '° (' + I18N[currentLang].primary + ')', OX + 6 * sc, OY - 46 * Math.max(sc, .7));      // above the observer, clear of the bow
     ctx.textAlign = 'left';
   }
 
@@ -950,7 +948,7 @@ function drawScene(sunAltDeg) {
         const midA_sec = (clipA1_sec + clipA2_sec) / 2;
         ctx.fillStyle = isDark() ? 'rgba(200,150,100,0.9)' : 'rgba(120,70,20,0.9)';
         ctx.font = F(11); ctx.textAlign = 'center';
-        ctx.fillText(RAINBOW_DEG_SEC.toFixed(0) + '° (' + I18N[currentLang].secondary + ')', OX + (arcR + 52 * sc) * Math.cos(midA_sec), OY + (arcR + 52 * sc) * Math.sin(midA_sec) + 3);
+        ctx.fillText(RAINBOW_DEG_SEC.toFixed(0) + '° (' + I18N[currentLang].secondary + ')', OX + 6 * sc, OY - 66 * Math.max(sc, .7));
         ctx.textAlign = 'left';
       }
     }

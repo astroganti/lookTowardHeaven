@@ -49,7 +49,7 @@ const GUIDE = `
 2027-10-02 18:03 33:22 8.05 14:39 155 1.9`.trim().split('\n').map(l => l.split(' '));
 
 const jdn = s => { const [y, m, d] = s.split('-').map(Number); return C.jdnFromCivil(y, m, d); };
-const band = e => e < -0.7 ? 'none' : e < -0.2 ? 'optical' : e < 0.5 ? 'marginal' : e < 1 ? 'likely' : 'visible';
+const band = e => e < -0.7 ? 'none' : e < 0 ? 'optical' : e < 0.5 ? 'marginal' : e < 1 ? 'likely' : 'visible';
 
 console.log('— guide 5787, Jerusalem —');
 for (const [date, kr, or, ill, dalt, w, ease, old] of GUIDE) {
@@ -57,11 +57,11 @@ for (const [date, kr, or, ill, dalt, w, ease, old] of GUIDE) {
   near(r.kr, dm(kr), 0.15, `${date} arc of vision (lag ÷ 4)`);
   near(r.or, dm(or), 0.05, `${date} first longitude`);
   near(r.illumTopo, +ill, 1.1, `${date} illumination %`);        // the guide's column runs up to 1 point off the real elongation; see ASTROPY
-  near(r.dalt, dm(dalt), 0.3, `${date} altitude difference`);
+  near(r.dalt, dm(dalt), 0.2, `${date} altitude difference`);
   near(r.ease, e, e < 1.1 ? 0.1 : 0.2, `${date} Ease`);
   const mine = r.society, theirs = band(e);
   if (mine !== theirs) {
-    const edge = [-0.7, -0.2, 0.5, 1].some(b => Math.abs(e - b) < 0.051);
+    const edge = [-0.7, 0, 0.5, 1].some(b => Math.abs(e - b) < 0.051);
     if (edge) console.log(`  edge: ${date} guide ${ease} (${theirs}), here ${r.ease.toFixed(2)} (${mine})`);
     ok(edge, `${date} band: guide ${theirs}, here ${mine}`);
   }
@@ -83,7 +83,7 @@ for (const line of fs.readFileSync(path.join(here, 'crescent-guides.txt'), 'utf8
   const q = worst[y] = worst[y] || { hard: 0, all: 0 }, err = Math.abs(r.ease - e);
   q.all = Math.max(q.all, err); if (Math.abs(e) <= 1) q.hard = Math.max(q.hard, err);
   if (r.society !== band(e)) {
-    const edge = [-0.7, -0.2, 0.5, 1].some(b => Math.abs(e - b) < 0.051);
+    const edge = [-0.7, 0, 0.5, 1].some(b => Math.abs(e - b) < 0.051);
     if (edge) console.log(`  edge: ${name} guide ${ease} (${band(e)}), here ${r.ease.toFixed(2)} (${r.society})`);
     ok(edge, `${name} band: guide ${ease} ${band(e)}, here ${r.ease.toFixed(2)} ${r.society}`);
   }
@@ -184,6 +184,12 @@ console.log('— searches —');
       ok(C.sky(d.best, p).sun.alt < 0, `lat ${lat}, ${iso(d)}: the best time is at night`);
     }
   }
+  /* civil date west of the date line but on the far side's calendar */
+  for (const [name, p] of [['Apia', { lat: -13.83, lon: -171.76, tz: 'Pacific/Apia' }], ['Kiritimati', { lat: 1.87, lon: -157.4, tz: 'Pacific/Kiritimati' }], ['Chatham', { lat: -43.95, lon: -176.56, tz: 'Pacific/Chatham' }],
+    ['Honolulu', { lat: 21.3, lon: -157.86, tz: 'Pacific/Honolulu' }], ['Pago Pago', { lat: -14.28, lon: -170.7, tz: 'Pacific/Pago_Pago' }], ['Auckland', { lat: -36.85, lon: 174.76, tz: 'Pacific/Auckland' }], ['Suva', { lat: -18.14, lon: 178.44, tz: 'Pacific/Fiji' }], ['Honolulu, Israeli clock', { lat: 21.3, lon: -157.86, tz: 'Asia/Jerusalem' }]])
+    for (let k = C.lunationAfter(jdn('2026-01-01')), e = k + 25; k < e; k++) for (const last of [false, true]) { const L = C.lunation(k, p, 'society', last);
+      ok(L.sure, `${name}: a certain crescent in month ${k}`);
+      if (L.sure && !name.includes('clock')) ok(C.clock(L.sure.sunJD, p.tz, p.lon).jdn === L.sure.jdn, `${name}, ${iso(L.sure)}: the date is the local one`); }
   ok(up > 20, 'nights with the Moon up all night are found');
 }
 

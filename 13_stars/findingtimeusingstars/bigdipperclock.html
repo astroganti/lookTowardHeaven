@@ -570,6 +570,7 @@ function updateVisualization(){
   lstDisplay.textContent=formatSiderealTime(getLocalSiderealTime(state.currentTime,state.location.longitude));
 }
 function onDateTimeChange(){
+  if(dateInput.value&&+dateInput.value.split('-')[0]<1000) return;   // a year still being typed (2, 20, 202)
   anim.pause(); state.currentTime=getDateFromInputs();
   state.baseTime=new Date(state.currentTime); state.rotationOffset=0;
   anim.setTime(state.currentTime); updateVisualization(); updatePlayPauseButton();

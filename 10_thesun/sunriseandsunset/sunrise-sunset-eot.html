@@ -192,9 +192,9 @@ const T = 365.2422, EPS = 23.44*Math.PI/180, D2R = Math.PI/180, R2D = 180/Math.P
    came out a day late (perihelion 4 printed "Jan 5" under a preset button reading
    "~Jan 4"). D_VE is the day of zero MEAN longitude; the true λ is +1.87° there, so
    the old value of 79 put the model's own equinox on Mar 18 and its solstice 2.2 days
-   before the drawn line. 80.876 solves λ(79) = 0 → the model's seasons land on
-   Mar 20 / Jun 20 / Sep 22 / Dec 21 (verified against the real 2026 dates). */
-const D_VE = 80.876;
+   before the drawn line. 81.486 solves λ(79.61) = 0, the real equinox of 2026
+   (20 Mar 14:46 UT; day 79.0 = 0:00 on Mar 20) → the solstices fall on Jun 21 and Dec 21. */
+const D_VE = 81.486;
 const TODAY_PERI = 4, TODAY_ECC = 0.0167;
 const MONTH_START = [1,32,60,91,121,152,182,213,244,274,305,335];
 const MONTH_DAYS  = [31,28,31,30,31,30,31,31,30,31,30,31];
@@ -223,14 +223,16 @@ function dayCalc(d, dPeri, e){
 function sunTimes(d, dPeri, e, phiDeg){
   const c = dayCalc(d, dPeri, e);
   const phi = phiDeg*D2R;
-  let cosH = -Math.tan(phi)*Math.tan(c.dec);
+  // rise and set as seen: the Sun's upper edge on the horizon, with refraction (centre at −0.833°)
+  let cosH = (Math.sin(-0.833*D2R) - Math.sin(phi)*Math.sin(c.dec)) / (Math.cos(phi)*Math.cos(c.dec));
+  const rank = -cosH;                          // orders the days by length even while the Sun does not set or rise
   let polar = 0;
   if (cosH < -1){ cosH = -1; polar = 1; }      // never sets (polar day)
   else if (cosH > 1){ cosH = 1; polar = -1; }  // never rises (polar night)
   const H0 = Math.acos(cosH);
   const half = H0*12/Math.PI;
   const noon = 12 - c.eot/60;
-  return { sunrise:noon-half, sunset:noon+half, daylen:2*half, polar,
+  return { sunrise:noon-half, sunset:noon+half, daylen:2*half, rank, polar,
            eot:c.eot, eotObl:c.eotObl, eotEcc:c.eotEcc, dec:c.dec };
 }
 
@@ -239,6 +241,7 @@ function sampleYear(dPeri, e, phiDeg){
   const N = 3650, arr = [];   // d = 1 … 366, step 0.1
   const ex = { erSet:[1e9,0], laSet:[-1e9,0], erRise:[1e9,0], laRise:[-1e9,0],
                eMin:[1e9,0], eMax:[-1e9,0], dMax:[-1e9,0], dMin:[1e9,0] };
+  let rMax = -Infinity, rMin = Infinity;
   for (let i=0;i<=N;i++){
     const d = 1 + i/10;
     const s = sunTimes(d, dPeri, e, phiDeg);
@@ -251,8 +254,8 @@ function sampleYear(dPeri, e, phiDeg){
     }
     if (s.eot    < ex.eMin[0]) ex.eMin = [s.eot, d];
     if (s.eot    > ex.eMax[0]) ex.eMax = [s.eot, d];
-    if (s.daylen > ex.dMax[0]) ex.dMax = [s.daylen, d];
-    if (s.daylen < ex.dMin[0]) ex.dMin = [s.daylen, d];
+    if (s.rank > rMax){ rMax = s.rank; ex.dMax = [s.daylen, d]; }
+    if (s.rank < rMin){ rMin = s.rank; ex.dMin = [s.daylen, d]; }
   }
   return { arr, ex };
 }
@@ -515,7 +518,7 @@ function drawEoT(cv, cur, today){
   drawSeasonLines(c, x0, w, ytop, ybot, P);
   c.strokeStyle=P.grid; c.fillStyle=P.note; c.font='15px sans-serif';
   let step = m>40?20:(m>20?10:5);
-  while ((ybot-ytop) / (2*m/step) < 16) step *= 2;      // keep ≥16px between labels
+  while (step < 2*m && (ybot-ytop) / (2*m/step) < 16) step *= 2;      // keep ≥16px between labels
   c.save(); c.textAlign='end'; c.direction='ltr';
   for (let v=-m; v<=m; v+=step){
     const y=yFor(v);

@@ -10,7 +10,7 @@
      Planets   Standish, JPL approximate elements, 3000 BC – AD 3000
      Society   Roy Hoffman's Ease score. The guide prints its values and bands but
                not a formula; EASE below is a fit to 146 rows of the 5782–5787 guides
-               (largest error 0.06, about the rounding of the table).
+               (root mean square error 0.05; at most 0.10 up to Ease 1.2, 0.18 above it).
      Rambam    Hilchot Kiddush HaChodesh ch. 17, starting from modern Sun and Moon
                positions; the short form is the one printed in the guide.
 
@@ -242,9 +242,9 @@ function planets(jd, place) {
 }
 
 /* ── rules ─────────────────────────────────────────────────────────────────── */
-const EASE = [0.1446, 0.9602, -1.6975];                 // altitude difference (°), √width (′), constant
+const EASE = [0.1436, 0.9612, -1.6815];                 // altitude difference (°), √width (′), constant
 const ease = (dalt, width) => EASE[0] * dalt + EASE[1] * Math.sqrt(Math.max(0, width)) + EASE[2];
-const societyBand = e => e < -0.7 ? 'none' : e < -0.2 ? 'optical' : e < 0.5 ? 'marginal' : e < 1 ? 'likely' : 'visible';
+const societyBand = e => e < -0.7 ? 'none' : e < 0 ? 'optical' : e < 0.5 ? 'marginal' : e < 1 ? 'likely' : 'visible';
 
 /* Rambam, Kiddush HaChodesh 17. Tables run Aries … Pisces, minutes of arc (17:5, 17:8) and fractions (17:12) */
 const R_LON = [59, 60, 58, 52, 43, 37, 34, 34, 36, 44, 53, 58], R_LAT = [9, 10, 16, 27, 38, 44, 46, 45, 44, 36, 27, 12];
@@ -280,8 +280,15 @@ function crossing(f, a, b) {                            // f changes sign betwee
   for (let i = 0; i < 26; i++) { const c = (a + b) / 2; if ((f(c) > 0) === s) a = c; else b = c; }
   return (a + b) / 2;
 }
+/* Samoa, Tonga, the Line Islands: west of 180° but on the date of the far side, so the
+   civil date there runs a day ahead of the one the longitude gives */
+function dayShift(jd, place) {
+  if (Math.abs(place.lon) < 140 || !place.tz) return 0;
+  const c = clock(jd, place.tz, place.lon), ahead = (c.jdn - 0.5 + (c.h + c.min / 60) / 24 - jd) * 24 - place.lon / 15;
+  return ahead > 18 ? 1 : ahead < -18 ? -1 : 0;
+}
 function evaluate(jdn, place, morning) {
-  const noon = jdn - place.lon / 360, dir = morning ? -1 : 1, out = { jdn, morning: !!morning, place, none: null, society: 'none', full: { cls: 'none' }, short: { cls: 'none' } };
+  const noon = jdn - place.lon / 360 - dayShift(jdn, place), dir = morning ? -1 : 1, out = { jdn, morning: !!morning, place, none: null, society: 'none', full: { cls: 'none' }, short: { cls: 'none' } };
   const sunAlt = t => { const g = geo(t); return topo(g.sun, g, place).alt; };
   const moonAt = t => { const g = geo(t); return topo(g.moon, g, place); };
   if (sunAlt(noon) < 0 || sunAlt(noon + dir * 0.5) > -0.9) { out.none = 'nosun'; return out; }
@@ -305,7 +312,7 @@ function evaluate(jdn, place, morning) {
   let c = m0; while (limb(c) > 0 && dir * (end - c) > 0) c += dir * 0.005;
   out.noSet = limb(c) > 0;                                                      // far north or south: up all night, so moonJD is the end of the night
   out.moonJD = out.noSet ? end : crossing(limb, m0, c); out.moonSetAz = moonAt(out.moonJD).az;
-  out.best = out.sunJD + dir * 0.6 * out.lag / 1440;                            // the society's reference moment
+  out.best = s0 + dir * 0.6 * out.lag / 1440;                                   // the society's reference moment, from geometric sunset
   if (dir * (out.best - mid) > 0) out.best = mid;                               // but never after the darkest moment of the night
   const k = sky(out.best, place), d0 = k.altApp - k.sun.alt;
   out.sky = k;
@@ -335,7 +342,7 @@ function lunationAfter(jdn) {                           // first conjunction at 
 }
 /* the evenings after (or mornings before) one conjunction, until the crescent is no longer in doubt */
 function lunation(k, place, rule, last) {
-  const conjJD = conjunction(k), dir = last ? -1 : 1, n0 = Math.round(conjJD + place.lon / 360);
+  const conjJD = conjunction(k), dir = last ? -1 : 1, n0 = Math.round(conjJD + place.lon / 360 + dayShift(conjJD, place));
   const res = { k, conjJD, last: !!last, sure: null, marginal: null, optical: null, days: [] };
   for (let i = -1; i < 9; i++) {
     const r = evaluate(n0 + dir * i, place, last);

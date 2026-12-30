@@ -555,6 +555,8 @@
         const ECLIPTIC_TILT = 23.44; // degrees
         let isPlaying = false;
         let currentDayOfYear = 79; // Start at spring equinox
+        let shownYear = new Date().getFullYear();   // the year of the chosen date (leap years have a day 366)
+        const daysInYear = y => Math.round((new Date(y + 1, 0, 1) - new Date(y, 0, 1)) / 864e5);
         let animationSpeed = 0.5;
         let currentLatitude = 32; // Default: Tel Aviv
 
@@ -652,7 +654,8 @@
         document.getElementById('dateInput')?.addEventListener('change', (e) => {
             // parse as a LOCAL date: new Date('YYYY-MM-DD') is UTC midnight, a day early west of Greenwich
             const [y, m, d] = e.target.value.split('-').map(Number);
-            if (!y) return;
+            if (!(y >= 1000)) return;       // empty, or a year still being typed
+            shownYear = y;
             const date = new Date(y, m - 1, d);
             const startOfYear = new Date(date.getFullYear(), 0, 1);
             currentDayOfYear = Math.round((date - startOfYear) / (1000 * 60 * 60 * 24)) + 1;   // round: DST
@@ -669,8 +672,7 @@
         });
 
         function updateDateInput() {
-            const year = new Date().getFullYear();
-            const date = new Date(year, 0, 1);
+            const date = new Date(shownYear, 0, 1);
             date.setDate(date.getDate() + Math.floor(currentDayOfYear) - 1);
             // the LOCAL date as text: valueAsDate goes through UTC and showed the day before east of Greenwich
             const pad = n => String(n).padStart(2, '0');
@@ -1333,7 +1335,7 @@
             // Orbital view info
             const isHe = document.body.classList.contains('he');
             document.getElementById('displayDate').textContent =
-                new Date(new Date().getFullYear(), 0, Math.floor(currentDayOfYear)).toLocaleDateString(isHe ? 'he-IL' : 'en-US', { month: isHe ? 'long' : 'short', day: 'numeric' });
+                new Date(shownYear, 0, Math.floor(currentDayOfYear)).toLocaleDateString(isHe ? 'he-IL' : 'en-US', { month: isHe ? 'long' : 'short', day: 'numeric' });
             document.getElementById('dayOfYear').textContent = Math.floor(currentDayOfYear);
 
             // Determine season
@@ -1400,8 +1402,8 @@
             lastFrameTS = ts ?? null;
             if (isPlaying) {
                 currentDayOfYear += animationSpeed * 60 * dt;
-                if (currentDayOfYear >= 366) {   // day 365 is the whole of 31 December
-                    currentDayOfYear -= 365;
+                if (currentDayOfYear >= daysInYear(shownYear) + 1) {   // the last day is the whole of 31 December
+                    currentDayOfYear -= daysInYear(shownYear);
                 }
                 updateSimulation();
             }
