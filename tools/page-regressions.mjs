@@ -65,6 +65,17 @@ const jobs = [
     const r = await p.evaluate(() => { const i = document.querySelector('#constellationImage').getBoundingClientRect(), m = document.querySelector('#figureMark')?.getBoundingClientRect(); return m ? Math.abs(i.width - m.width) + Math.abs(i.top - m.top) + Math.abs(i.height - m.height) : 99; });
     ok(r < 1, `constellation quiz: the mark covers the chart exactly (${r})`);
   },
+  async () => {                                         // the rainbow at a low Sun: colours go blue first, the bow rises past a semicircle, then into shadow
+    const p = await open('06_atmosphere/rainbow/rainbow-geometry.html'); ok(await p.getAttribute('#alt-slider', 'min') === '-5', 'rainbow: the Sun can go below the horizon');
+    const at = async v => { await p.evaluate(v => { const s = document.getElementById('alt-slider'); s.value = v; s.dispatchEvent(new Event('input')); }, v); return (await p.innerText('#info-strip')).replace(/[\u2066\u2069]/g, ''); };
+    // colour at the top of the bow and lowest painted point of it, read from the picture
+    const px = () => p.evaluate(() => { const c = document.getElementById('scene'), k = c.width / +c.dataset.lw, g = c.getContext('2d'), W = +c.dataset.lw, H = +c.dataset.lh, D = Math.min(H * .6 / 90, W * .005), R = Math.min(D * 180 / Math.PI, W * .36), a = +document.getElementById('alt-slider').value, X = W * .42 + R, Y = H * .64 + a * D;
+      const m = [0, 0, 0]; for (let d = -2.4; d <= 1.4; d += .1) { const q = g.getImageData(Math.round((X - 12) * k), Math.round((Y - (42.1 + d) * D) * k), 1, 1).data; for (let i = 0; i < 3; i++) m[i] = Math.max(m[i], q[i]); } return m; });
+    await at(20); const day = await px(); await at(0); const set = await px(); const t3 = await at(-3), low = await px(); const t5 = await at(-5);
+    ok(day[2] > 150 && set[2] < 90 && set[0] > 100 && set[0] > 1.5 * set[1], `rainbow: blue by day, red at sunset (${day} / ${set})`);
+    ok(low[0] > low[1] + 15 && low[0] < set[0], `rainbow: fainter and red 3° below (${low})`);
+    ok(/45\.1°/.test(t3) && /3\.4/.test(t3), 'rainbow, Sun at −3°: top at 45.1°, drops lit above 3.4 km'); ok(/בצל/.test(t5), 'rainbow, Sun at −5°: the rain is in shadow'); ok(!p.errs.length, 'rainbow: no error ' + p.errs[0]);
+  },
 ];
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`);
