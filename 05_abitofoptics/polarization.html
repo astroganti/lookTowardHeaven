@@ -357,7 +357,7 @@
         @media (orientation:landscape) and (max-height:500px){ html.compact body .lthc-tab{ padding:2px 1px; font-size:16px; } html.compact body .lthc-tabs{ gap:2px; } }
         html.compact .lthc-readout .c-note{ font-size:15px !important; margin:0 !important; text-align:center; }
     </style>
-    <link rel="stylesheet" href="../shared/compact.css?v=8">
+    <link rel="stylesheet" href="../shared/compact.css?v=9">
 </head>
 <body class="dark">
     <header>
@@ -481,7 +481,7 @@
         &nbsp;·&nbsp; CC BY-NC 4.0
     </footer>
 
-    <script src="../shared/compact.js?v=8"></script>
+    <script src="../shared/compact.js?v=9"></script>
     <script>
         // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
         // (capped at the design width) so canvas labels stay legible on phones.
@@ -509,7 +509,11 @@
             : null;
         if (polarIO) POLAR_CANVAS_IDS.forEach(id => polarIO.observe(document.getElementById(id)));
         function onScreen(id) { return polarVis[id] !== false; }   // unknown yet = draw
-        window.addEventListener('resize', () => { fitAllCanvases(); polarVer++; if (window.redrawNav) window.redrawNav(); });
+        // Theme, language and size changes repaint every canvas at once, also those off screen:
+        // otherwise a printout or a fast scroll shows the old colours or an empty box.
+        const polarDraws = [];
+        function repaintAll() { polarVer++; polarDraws.forEach(d => d()); if (window.redrawNav) window.redrawNav(); }
+        window.addEventListener('resize', () => { fitAllCanvases(); repaintAll(); });
 
         'use strict';
 
@@ -648,15 +652,15 @@
 
         function toggleTheme() {
             document.body.classList.toggle('dark');
-            polarVer++;
             const t = T[currentLang];
             document.getElementById('themeBtn').textContent = isDark() ? t.themeDark : t.themeLight;   // names the current mode (house rule)
-            if (window.redrawNav) window.redrawNav();   // nav canvas is not rAF-driven
+            repaintAll();
         }
 
         function toggleLang() {
             currentLang = currentLang === 'he' ? 'en' : 'he';
             applyLang(currentLang);
+            repaintAll();
         }
 
         function applyLang(lang) {
@@ -903,6 +907,7 @@
                 readout.textContent = '0°';
             };
 
+            polarDraws.push(draw);
             loop();
         })();
 
@@ -1043,6 +1048,7 @@
                 readout.textContent = `${Math.round(targetAngle)}° → ${intensityPct}%`;
             };
 
+            polarDraws.push(draw);
             loop();
         })();
 
@@ -1124,6 +1130,7 @@
                 requestAnimationFrame(loop);
             }
 
+            polarDraws.push(draw);
             loop();
         })();
 
@@ -1231,6 +1238,7 @@
                 readout.textContent = `${Math.round(angle)}° → ${intensityPct}%`;
             };
 
+            polarDraws.push(draw);
             loop();
         })();
 

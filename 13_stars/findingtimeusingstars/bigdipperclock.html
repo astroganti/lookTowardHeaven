@@ -138,7 +138,7 @@ html[dir=rtl].compact .lthc-dock #stepBackward{ order:3; } html[dir=rtl].compact
 html.compact .lthc-more .control-group{ margin:0; padding:0; border:0; }
 html.compact .lthc-more .slider-container{ margin:0; }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark">
 <div class="container">
@@ -183,7 +183,7 @@ html.compact .lthc-more .slider-container{ margin:0; }
         <h3 id="h3loc">מיקום הצופה</h3>
         <div style="margin-bottom:10px;">
           <label for="locationInput" id="lblCoord">קואורדינטות (קו רוחב, קו אורך)</label>
-          <input type="text" id="locationInput" placeholder="32.0853, 34.7818">
+          <input type="text" id="locationInput" dir="ltr" placeholder="32.0853, 34.7818">
         </div>
         <button id="gpsButton" class="button-full button-primary">השתמשו במיקום ה-GPS</button>
         <div class="info-display">
@@ -258,7 +258,7 @@ html.compact .lthc-more .slider-container{ margin:0; }
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 /* ===== inline data (was data/stars.json + constellations.json) ===== */
 const STARS = [
@@ -558,7 +558,7 @@ function getDateFromInputs(){
 }
 function updateLocationDisplay(){
   if(!state.location) return;
-  const name=state.location.isDefault ? L.defaultLoc : state.location.name;
+  const name=state.location.isDefault ? L.defaultLoc : '\u2066'+state.location.name+'\u2069';   // coordinates: latitude first, in Hebrew too
   locationNameDisplay.textContent=name;
   locationInput.value=`${state.location.latitude.toFixed(4)}, ${state.location.longitude.toFixed(4)}`;
 }

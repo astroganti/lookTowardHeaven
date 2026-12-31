@@ -261,7 +261,7 @@
   /* keep the verdict pill (arc above / below the horizon) and the secondary one */
   html.compact .lthc-readout .pill:nth-child(-n+3), html.compact .lthc-readout .pill:nth-child(5) { display:none; }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark">
 
@@ -324,7 +324,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 // ─── Translations ────────────────────────────────────────────────────────────
 const I18N = {
@@ -950,7 +950,7 @@ function drawScene(sunAltDeg) {
     ctx.fillStyle = P.accent; ctx.font = F(11);
     // the number is the real top altitude (42.1° − Sun)
     const topTxt = (currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + topAlt.toFixed(1) + '°';
-    ctx.fillText(topTxt, Math.min(rcx + 73 * sc, W - 4 - ctx.measureText(topTxt).width), topY + 3);
+    haloText(ctx, topTxt, Math.min(rcx + 73 * sc, W - 4 - ctx.measureText(topTxt).width), topY + 3, isDark() ? '#0b1322' : '#ffffff');
   }
 
   ctx.save();
@@ -1115,6 +1115,12 @@ const dCtx = dropCanvas.getContext('2d');
 const IMPACT_PARAMS = [0.25, 0.45, 0.62, 0.75, 0.8608, 0.92, 0.9502];
 const DES_IDX = 4;
 const DES_IDX_SEC = 6;
+
+// text with an outline in the background colour, for labels that rays pass behind
+function haloText(ctx, txt, x, y, bg) {
+  ctx.save(); ctx.strokeStyle = bg; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(txt, x, y); ctx.restore();
+  ctx.fillText(txt, x, y);
+}
 
 function drawDroplet(sunAltDeg) {
   const ctx = dCtx;
@@ -1343,7 +1349,7 @@ function drawDroplet(sunAltDeg) {
     angleArc(ctx, eX, eY, 16 * sc, inNormAngle_e, rfAngle, P.rayInt);
     const ra = (inNormAngle_e + rfAngle) / 2;
     ctx.fillStyle = P.rayInt;
-    ctx.fillText('r=' + (R_DES*RAD).toFixed(1) + '°', eX + 32*sc*Math.cos(ra), eY + 32*sc*Math.sin(ra) + 3);
+    haloText(ctx, 'r=' + (R_DES*RAD).toFixed(1) + '°', eX + 32*sc*Math.cos(ra), eY + 32*sc*Math.sin(ra) + 3, P.dropBg);
 
     const backOutAngle = vecAngle(bn_x, bn_y);
     const rfAngleBack = vecAngle(rfX, rfY);
@@ -1369,14 +1375,14 @@ function drawDroplet(sunAltDeg) {
     // primary ends at its entry point, secondary starts at its own: centred on points
     // ~20 px apart, the two pairs were drawn over each other at the 15px floor
     ctx.textAlign = 'right';
-    ctx.fillText(I18N[currentLang].primaryCap, dPrim.eX - 6 * sc, dPrim.eY - LH * 0.55);
-    ctx.fillText('i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 6 * sc, dPrim.eY + LH * 0.5);
+    haloText(ctx, I18N[currentLang].primaryCap, dPrim.eX - 6 * sc, dPrim.eY - LH * 0.55, P.dropBg);
+    haloText(ctx, 'i=' + (I_DES*RAD).toFixed(1) + '°', dPrim.eX - 6 * sc, dPrim.eY + LH * 0.5, P.dropBg);
 
     // Labels for secondary Descartes ray (orange highlight)
     ctx.fillStyle = isDark() ? '#ff8844' : '#a83c00'; ctx.font = 'bold ' + F(11);
     ctx.textAlign = 'left';
-    ctx.fillText(I18N[currentLang].secondaryCap, dSec.eX + 8 * sc, dSec.eY - LH * 0.55);
-    ctx.fillText('i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 8 * sc, dSec.eY + LH * 0.5);
+    haloText(ctx, I18N[currentLang].secondaryCap, dSec.eX + 8 * sc, dSec.eY - LH * 0.55, P.dropBg);
+    haloText(ctx, 'i=' + (I_DES_SEC*RAD).toFixed(1) + '°', dSec.eX + 8 * sc, dSec.eY + LH * 0.5, P.dropBg);
 
     ctx.textAlign = 'left';
   }
@@ -1440,7 +1446,7 @@ function drawDroplet(sunAltDeg) {
     ctx.font = F(11);
     const hitsExit = Math.abs(altX - obsEndX) < (altW + exW) / 2 + 4 &&
                      altY > obsEndY - LH * 1.6 && altY < obsEndY + LH * 1.6;
-    if (!hitsExit) ctx.fillText(altTxt, altX, altY);
+    if (!hitsExit) haloText(ctx, altTxt, altX, altY, P.dropBg);
     ctx.textAlign = 'left';
 
     ctx.strokeStyle = P.viewLine; ctx.lineWidth = 1.3;
@@ -1451,7 +1457,7 @@ function drawDroplet(sunAltDeg) {
     ctx.fillStyle = P.exitTxt; ctx.font = 'bold ' + F(11);
     ctx.textAlign = 'center';
     const ex = currentLang === 'he' ? ['האור יוצא לכיוון', 'הצופה'] : ['light exits toward', 'observer direction'];
-    ex.forEach((ln, i) => ctx.fillText(ln, obsEndX, obsEndY - LH * 0.5 + i * LH));
+    ex.forEach((ln, i) => haloText(ctx, ln, obsEndX, obsEndY - LH * 0.5 + i * LH, P.dropBg));
     ctx.textAlign = 'left';
   }
 

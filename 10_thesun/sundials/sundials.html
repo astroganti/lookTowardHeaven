@@ -91,7 +91,7 @@
     html.compact #roType { display:none; }   /* the highlighted tab already says which dial */
   }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark">
 
@@ -154,7 +154,7 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 'use strict';
 const D2R=Math.PI/180, R2D=180/Math.PI;
@@ -202,7 +202,7 @@ const T = {
     timeVal:m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`,
     roType:s=>`שעון: <b>${s}</b>`,
     roSolar:m=>`שעת שמש: <b>${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}</b>`,
-    roSun:(a,az)=>`שמש: גובה <b>${a.toFixed(0)}°</b> · אזימוט <b>${az.toFixed(0)}°</b>`,
+    roSun:(a,az)=>`שמש: גובה <b>\u2066${a.toFixed(0)}°\u2069</b> · אזימוט <b>${az.toFixed(0)}°</b>`,
     roEot:(e)=>`משוואת הזמן: <b>\u2066${e>=0?'+':'−'}${Math.abs(e).toFixed(0)}\u2069 דק׳</b>`,
     shadeSun:'☀ השמש מאירה את השעון', shadeShade:'השעון בצל או לילה',
     typeNames:['שעון שמש משווני','שעון שמש אופקי','שעון שמש אנכי','שעון שמש אנלמטי'],

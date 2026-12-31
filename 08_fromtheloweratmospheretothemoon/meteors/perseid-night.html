@@ -100,7 +100,7 @@ html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:
 .tx-ltr > *{unicode-bidi:plaintext;}
 .ctrl-more{ display:contents; }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark" data-c-landscape>
 <div class="wrap">
@@ -164,7 +164,7 @@ html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:
 </div>
 
 <script src="perseid-stars.js"></script>
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 'use strict';
 /* ============ astronomy (Israel, night of Aug 12→13, 2026) ============ */
@@ -793,8 +793,8 @@ const cv=byId('stage');
 /* draw queued sky labels without overlaps: each takes the first of its candidate
    baselines (centre-aligned) whose box clears every label already placed and the
    radiant ring; a label with no free spot is skipped */
-function placeSkyLabels(ctx, list, k){
-  const boxes=[], pad=3*k;
+function placeSkyLabels(ctx, list, k, reserved){
+  const boxes=reserved.slice(), pad=3*k;
   list.forEach(L=>{ if(L.ring) boxes.push(L.ring); });
   list.sort((a,b)=>a.pri-b.pri);
   ctx.textAlign='center';
@@ -965,7 +965,10 @@ function render(t){
       ring:[rx-15*k,ry-15*k,rx+15*k,ry+15*k],
       at:[[rx,ry-22*k*lf],[rx,ry+19*k+fs],[rx,ry-22*k*lf-fs*1.2],[rx,ry+19*k+fs*2.2]]});
   }
-  placeSkyLabels(ctx, skyLbls, k);
+  /* the read-outs at the top left and the clock at the top right keep their places */
+  ctx.font='600 '+Math.max(15,17*k*bf)+'px sans-serif';
+  const chipW=Math.max(...[tl.chipRad+'00°',tl.chipRate+'000'+tl.chipRateU,tl.chipCount+'000'].map(s=>ctx.measureText(s).width));
+  placeSkyLabels(ctx, skyLbls, k, [[0,0,18*k+chipW+6*k,topOff+Math.max(26,34*k*bf)+2*Math.max(22,26*k*bf)+6*k],[W-18*k-Math.max(110,170*k*bf),0,W,topOff+Math.max(48,62*k*bf)+6*k]]);
 
   /* ---- meteors (spawn while playing, draw always) ---- */
   if(!paused && stF>0.3 && rx!==null){
