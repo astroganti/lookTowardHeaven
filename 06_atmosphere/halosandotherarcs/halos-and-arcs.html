@@ -1374,6 +1374,7 @@ function applyLang(lang){
   currentLang = lang;
   const tt = T[lang];
   document.documentElement.lang = tt.lang;
+  document.title = tt.lang === 'en' ? 'Halos and Other Arcs' : 'הילות ושאר קשתות — Halos and Other Arcs';
   document.documentElement.dir = tt.dir;
   byId('title').textContent = tt.title;
   byId('langBtn').textContent = tt.langBtn;

@@ -539,7 +539,7 @@
                 malusTitle: 'דוגמה 2: חוק מאלוס',
                 malusAngleLabel: 'זווית בין המקטבים:',
                 malusNote: 'עוצמה = I₀ × cos²(θ)',
-                malusExpl: 'בצד שמאל: שני מקטבים — הראשון (החיצוני) קבוע בכיוון אופקי, והשני (הפנימי) ניתן לסיבוב. בצד ימין: רצועה המייצגת את האור העובר דרך שני המקטבים. כשהמקטבים מקבילים (0°) האור עובר במלואו (100%); ככל שהזווית ביניהם גדלה, האור נחלש לפי הנוסחה I = I₀·cos²(θ); וכשהם ניצבים זה לזה (90°) כמעט שלא עובר אור (0%).',
+                malusExpl: 'בצד שמאל: שני מקטבים — הראשון (החיצוני) קבוע בכיוון אנכי, והשני (הפנימי) ניתן לסיבוב. בצד ימין: רצועה המייצגת את האור העובר דרך שני המקטבים. כשהמקטבים מקבילים (0°) האור עובר במלואו (100%); ככל שהזווית ביניהם גדלה, האור נחלש לפי הנוסחה I = I₀·cos²(θ); וכשהם ניצבים זה לזה (90°) כמעט שלא עובר אור (0%).',
                 graphNote: 'עקומת עוצמה: כל נקודה מראה כמה אור עובר בזווית נתונה',
 
                 thirdTitle: 'פרדוקס המקטב השלישי',
@@ -601,7 +601,7 @@
                 malusTitle: 'Demo 2: Malus\'s Law',
                 malusAngleLabel: 'Angle between polarizers:',
                 malusNote: 'Intensity = I₀ × cos²(θ)',
-                malusExpl: 'On the left: two polarizers — the first (outer disc) is fixed horizontally, and the second (inner disc) can rotate. On the right: a bar representing light passing through both polarizers. When aligned (0°), light passes fully (100%). As the angle increases, light weakens following the formula I = I₀·cos²(θ). At 90° (perpendicular), almost no light passes through (0%).',
+                malusExpl: 'On the left: two polarizers — the first (outer disc) is fixed vertically, and the second (inner disc) can rotate. On the right: a bar representing light passing through both polarizers. When aligned (0°), light passes fully (100%). As the angle increases, light weakens following the formula I = I₀·cos²(θ). At 90° (perpendicular), almost no light passes through (0%).',
                 graphNote: 'Intensity curve: each point shows how much light passes through at that angle',
 
                 thirdTitle: 'The Third Polarizer Paradox',
@@ -666,6 +666,7 @@
         function applyLang(lang) {
             const t = T[lang];
             document.documentElement.lang = t.lang;
+            document.title = t.lang === 'en' ? 'Light Polarization' : 'קיטוב האור';
             document.documentElement.dir = t.dir;
             polarVer++;
 
@@ -934,7 +935,7 @@
                 // Draw transmission axis (bold double-headed arrow)
                 ctx.strokeStyle = p.disc_lines;
                 ctx.lineWidth = 3;
-                const axisAngle = lineAngle * Math.PI / 180;
+                const axisAngle = (lineAngle - 90) * Math.PI / 180;   // 0° is vertical, as in the other demos
                 const arrowLen = r * 0.7;
                 const x1 = x + Math.cos(axisAngle) * arrowLen;
                 const y1 = y + Math.sin(axisAngle) * arrowLen;
@@ -984,14 +985,14 @@
                 const k = Math.min(W / 700, H / 400);
                 // LEFT: Two discs
                 const discY = centerY - 40 * k;
-                drawDisc(centerX / 2, discY, 80 * k, 0, false);          // Outer: fixed horizontal
+                drawDisc(centerX / 2, discY, 80 * k, 0, false);          // Outer: fixed, vertical
                 drawDisc(centerX / 2, discY, 60 * k, angle, true);       // Inner: rotatable
 
                 // Angle arc
                 ctx.strokeStyle = p.accent;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(centerX / 2, discY, 40 * k, 0, angle * Math.PI / 180);
+                ctx.arc(centerX / 2, discY, 40 * k, -Math.PI / 2, (angle - 90) * Math.PI / 180);
                 ctx.stroke();
 
                 // RIGHT: Intensity bar

@@ -756,7 +756,8 @@ function satNums(h){
   return satMemo={h,v,Tp,skyRate,cross};
 }
 let altAnimU=0, altLast=null;
-function setH(v){ hSat=hFromSlider(v); byId('hR').value=v; updateAlt(); }
+function setH(v){ hSat=hFromSlider(v); if(Math.abs(hSat-35786)<250) hSat=35786;   // the end of the slider is the geostationary height
+  byId('hR').value=v; updateAlt(); }
 function setHkm(h){ hSat=h; byId('hR').value=sliderFromH(h); updateAlt(); }
 function updateAlt(){
   const t=T[lang], n=satNums(hSat);
@@ -838,6 +839,7 @@ function renderCards(){
 function applyLang(l){
   lang=l; const t=T[l];
   document.documentElement.lang=t.lang; document.documentElement.dir=t.dir;
+  document.title = t.lang === 'en' ? 'Watching Satellites' : 'צפייה בלוויינים — Watching Satellites';
   byId('ttl').textContent=t.title; byId('subttl').textContent=t.sub;
   byId('langBtn').textContent=t.langBtn;
   byId('themeBtn').textContent=isDark()?t.themeDark:t.themeLight;

@@ -169,6 +169,7 @@ window.addEventListener('message', e => {
 function applyLang() {
   const t = T[lang];
   document.documentElement.lang = t.lang;
+  document.title = t.lang === 'en' ? 'Sporadics vs. Shower' : 'ספורדיים מול מטר מטאורים';
   document.documentElement.dir  = t.dir;
   document.getElementById('title').textContent    = t.title;
   document.getElementById('subtitle').textContent = t.subtitle;

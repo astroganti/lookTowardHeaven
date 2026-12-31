@@ -973,9 +973,11 @@ html.compact .lthc-dock .panel-controls button { padding:.4rem .8rem; white-spac
             structureCtx.font = 'bold 15px Arial';
             structureCtx.textAlign = 'center';
             structureCtx.textBaseline = 'middle';
+            structureCtx.fillStyle = '#1a1a1a';   // dark ink on the bright inner layers, in both themes
             structureCtx.fillText(getText('core'), centerX, centerY);
             structureCtx.fillText(getText('radiative'), centerX, centerY - (g.rCore + g.rRad) / 2);
             structureCtx.fillText(getText('convection'), centerX, centerY - (g.rRad + g.rConv) / 2);
+            structureCtx.fillStyle = theme.fg;
             const viewW = structureCtx.canvas.width / structureCtx.getTransform().a;   // CSS px
             const callouts = [   // [name, mid-radius of its band, horizontal offset of the leader]
                 [getText('corona'),       (g.rChromo + g.rCorona) / 2, 100 * g.k],
