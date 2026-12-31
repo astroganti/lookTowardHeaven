@@ -197,6 +197,7 @@ window.addEventListener('message', e => {
 function applyLang() {
   const t = T[lang];
   document.documentElement.lang = t.lang;
+  document.title = t.lang === 'en' ? 'Scale — Size & Brightness' : 'קנה מידה — גודל וזוהר של מטאורים';
   document.documentElement.dir  = t.dir;
   document.getElementById('title').textContent     = t.title;
   document.getElementById('subtitle').textContent  = t.subtitle;

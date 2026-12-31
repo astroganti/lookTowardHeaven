@@ -818,6 +818,7 @@ function applyLang(lang){
   currentLang = lang;
   const t = T[lang];
   document.documentElement.lang = t.lang;
+  document.title = t.lang === 'en' ? 'Constellations on the Ecliptic — 13 Constellations, 12 Signs' : 'קבוצות הכוכבים על המלקה — 13 קבוצות, 12 מזלות';
   document.documentElement.dir = t.dir;
   byId('ttl').textContent = t.title;
   byId('subttl').textContent = t.sub;

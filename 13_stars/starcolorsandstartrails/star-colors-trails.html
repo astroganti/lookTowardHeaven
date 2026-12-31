@@ -1328,6 +1328,7 @@ window.addEventListener('load', () => {
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = lang === 'he' ? 'en' : 'he';
     document.documentElement.lang = lang;
+    document.title = lang === 'en' ? 'Star Colors & Star Trails | Look Toward Heaven' : 'צבעי כוכבים ושבילי כוכבים | Look Toward Heaven';
     document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
     hr.setLang(lang); tr.setLang(lang); ms.setLang(lang);
     applyUI();

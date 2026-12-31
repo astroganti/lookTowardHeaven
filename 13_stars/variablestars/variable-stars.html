@@ -842,6 +842,7 @@ window.addEventListener('load', () => {
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = lang === 'he' ? 'en' : 'he';
     document.documentElement.lang = lang;
+    document.title = lang === 'en' ? 'Variable Stars | Look Toward Heaven' : 'כוכבים משתנים | Look Toward Heaven';
     document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
     applyUI(); drawAll();
   });

@@ -1554,6 +1554,7 @@ function updateSpeedDisplay() {
 function applyLang(lang) {
   const t = T[lang];
   document.documentElement.lang = t.lang;
+  document.title = t.lang === 'en' ? 'Nightfall — The Six-Sun System of Lagash' : 'שקיעה — מערכת לאגאש בת שש השמשות';
   document.documentElement.dir  = t.dir;
 
   document.getElementById('mainTitle').textContent    = t.title;

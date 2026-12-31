@@ -652,6 +652,7 @@ html.compact #subtitle { display:none; }
     currentLanguage = lang;
     document.documentElement.classList.toggle('he', lang === 'he');
     document.documentElement.lang = lang;
+    document.title = lang === 'en' ? 'Greek Letters Learning Suite' : 'Greek Letters Learning Suite / האותיות היווניות — משחקי לימוד';
     document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.lang === lang);

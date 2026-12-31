@@ -209,6 +209,7 @@ function updateThemeBtn(){ document.getElementById('themeBtn').textContent = dar
 function applyLang() {
   const t = T[lang];
   document.documentElement.lang = t.lang;
+  document.title = t.lang === 'en' ? 'Geminids — Meteor Radiant' : 'ג׳מינידים — נקודת הקרינה';
   document.documentElement.dir  = t.dir;
   document.getElementById('title').textContent     = t.title;
   document.getElementById('subtitle').textContent  = t.subtitle;

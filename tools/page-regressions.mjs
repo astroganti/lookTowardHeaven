@@ -124,6 +124,19 @@ const jobs = [
     const p = await open('13_stars/findingtimeusingstars/bigdipperclock.html'); ok(await p.evaluate(() => getComputedStyle(document.getElementById('locationInput')).direction) === 'ltr', 'Big Dipper clock: coordinates, latitude first');
     const q = await open('09_themoon/surfacefeatures/crater_size_sim.html'); ok(await q.evaluate(() => ['valDiameter', 'resFinal'].every(i => getComputedStyle(document.getElementById(i)).direction === document.documentElement.dir || document.documentElement.dir !== 'rtl')), 'crater page: Hebrew unit after its number');
   },
+  async () => {                                         // English mode: no Hebrew in the browser tab
+    const M = '08_fromtheloweratmospheretothemoon/', P = ['03_introduction/nightfall', '05_abitofoptics/polarization', '07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations', M + 'meteors/meteors', M + 'meteors/scale', M + 'meteors/sporadic', M + 'meteors/terminology', M + 'meteors/index', '06_atmosphere/halosandotherarcs/halos-and-arcs', '07_thecelestialsphere/constellations/constellationsquiz/index', '07_thecelestialsphere/greek_alphabet', '07_thecelestialsphere/greek_letters_games', M + 'satelliteviewing/real-pass-simulator', M + 'satelliteviewing/satellite-viewing', '09_themoon/changingappearance/daily-phase-change', '13_stars/doublestars/double-stars', '13_stars/starcolorsandstartrails/star-colors-trails', '13_stars/variablestars/variable-stars'];
+    for (const u of P) { const p = await open(u + '.html'), he = await p.title(); await p.locator('button', { hasText: /English|^\s*EN\s*$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(100); const en = await p.title();
+      ok(/[א-ת]/.test(he) && en && !/[א-ת]/.test(en), `${u}: tab title in English (${en})`); await p.context().close(); }
+  },
+  async () => {
+    const p = await open('07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html'), t = () => p.textContent('#startButton'), a = await t(); await p.click('#startButton'); await p.waitForTimeout(300); const b = await t(), run = await p.evaluate(() => state.autoPlay);
+    await p.click('#startButton'); await p.waitForTimeout(200); ok(/הפעל/.test(a) && /השהה/.test(b) && run && /הפעל/.test(await t()) && !await p.evaluate(() => state.autoPlay), `night vision: the button plays and pauses (${a} / ${b})`);
+  },
+  async () => {
+    const p = await open('08_fromtheloweratmospheretothemoon/satelliteviewing/satellite-viewing.html'), h = await p.evaluate(() => { setH(+byId('hR').max); return hSat; }); ok(h === 35786, `satellites: the slider ends at the geostationary height (${h})`);
+    const q = await open('11_solarsystem/venusandmercury/planet-transits.html'), x = await q.evaluate(() => { const w = document.createTreeWalker(byId('pairCard'), 4); let t; while (t = w.nextNode()) { const i = t.data.indexOf('½'); if (i > 0) { const at = j => { const r = document.createRange(); r.setStart(t, j); r.setEnd(t, j + 1); return r.getBoundingClientRect().left; }; return at(i) - at(i - 1); } } }); ok(x > 0, 'planet transits: the ½ stands to the right of 121');
+  },
 ];
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`);

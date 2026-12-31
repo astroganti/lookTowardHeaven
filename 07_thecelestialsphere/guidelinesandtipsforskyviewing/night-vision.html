@@ -565,7 +565,7 @@
         lightPanelTitle: 'אור אדום לעומת אור לבן',
         controlsTitle: 'שליטה בהדמיה',
         timeLabel: 'זמן בחושך:',
-        startButton: '▶ הפעל',
+        startButton: '▶ הפעל', pauseButton: '⏸ השהה',
         flashLevelLabel: 'חשיפה לאור (% שאבדו):',
         infoTitle: 'התאמה לחושך',
         phase1: 'שלב 1: מדוכים מסתגלים (0–5 דקות)\nהמדוכים מתחילים להסתגל לחושך. בשלב זה, רוב הראייה עדיין תלויה במדוכים.',
@@ -587,7 +587,7 @@
         lightPanelTitle: 'Red vs White Light',
         controlsTitle: 'Controls',
         timeLabel: 'Time in Dark:',
-        startButton: '▶ Start',
+        startButton: '▶ Start', pauseButton: '⏸ Pause',
         flashLevelLabel: 'Light Exposure (% lost):',
         infoTitle: 'Dark Adaptation',
         phase1: 'Phase 1: Cones Adapting (0–5 min)\nYour cone cells begin adjusting to darkness. At this stage, most of your light vision still depends on cones.',
@@ -1453,12 +1453,20 @@
       drawLightCanvas();
     });
 
-    // Start button - begin the simulation at 60× speed
+    // the button names what a press will do; the flash buttons, the slider and the end of the run stop it too
+    let playShown = null;
+    (function syncPlay() {
+      const txt = translations[currentLang][state.autoPlay ? 'pauseButton' : 'startButton'];
+      if (txt !== playShown) document.getElementById('startButton').textContent = playShown = txt;
+      requestAnimationFrame(syncPlay);
+    })();
+
+    // Start button - begin or pause the simulation at 60× speed
     document.getElementById('startButton').addEventListener('click', () => {
-      if (!state.autoPlay) {
-        state.autoPlay = true;
-        state.lastFrameTime = Date.now();
-      }
+      if (state.autoPlay) { state.autoPlay = false; return; }
+      if (state.timeInDark >= 30) { document.getElementById('timeSlider').value = 0; updateSlider(); }   // finished: from the start
+      state.autoPlay = true;
+      state.lastFrameTime = Date.now();
     });
 
     // Flash buttons - lose percentage of adaptation

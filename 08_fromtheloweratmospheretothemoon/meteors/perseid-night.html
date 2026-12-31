@@ -871,7 +871,7 @@ function render(t){
       ctx.strokeStyle='rgba(190,205,235,'+(bw[1]*mwF)+')';
       ctx.lineWidth=bw[0]*2.4*k; ctx.lineCap='round';
       ctx.beginPath(); let pen=false;
-      for(let l=25;l<=175;l+=4){
+      for(let l=0;l<=360;l+=4){                // the whole circle: it used to stop at 175°, in the middle of the sky
         const e=gal2eq(l,0), h=eq2hor(e.ra,e.dec,clock);
         const x=V.X(h.az);
         if(x===null||h.alt<-6){ pen=false; continue; }
