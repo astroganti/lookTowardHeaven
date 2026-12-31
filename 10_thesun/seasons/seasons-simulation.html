@@ -368,7 +368,7 @@
             html.compact .lthc-readout .info-panel { grid-template-columns: 1fr; }
         }
     </style>
-    <link rel="stylesheet" href="../../shared/compact.css?v=8">
+    <link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="he dark-mode">
     <div class="container">
@@ -490,9 +490,9 @@
                         <span class="info-value" id="winterAlt">35.12°</span>
                     </div>
                     <div class="info-row">
-                        <span class="info-label en">Tilt Effect:</span>
-                        <span class="info-label he">השפעת הנטייה:</span>
-                        <span class="info-value" id="tiltEffect">47.32°</span>
+                        <span class="info-label en">Yearly Noon Shift:</span>
+                        <span class="info-label he">תזוזה שנתית בצהריים:</span>
+                        <span class="info-value" id="tiltEffect">46.88°</span>
                     </div>
                 </div>
             </div>
@@ -550,7 +550,7 @@
         </div>
     </div>
 
-    <script src="../../shared/compact.js?v=8"></script>
+    <script src="../../shared/compact.js?v=9"></script>
     <script>
         const ECLIPTIC_TILT = 23.44; // degrees
         let isPlaying = false;
@@ -1392,7 +1392,8 @@
             document.getElementById('latValue').textContent = String(currentLatitude).replace('-', '−');
             document.getElementById('summerAlt').textContent = deg(summerAlt);
             document.getElementById('winterAlt').textContent = deg(winterAlt);
-            document.getElementById('tiltEffect').textContent = (summerAlt - winterAlt).toFixed(2) + '°';
+            document.getElementById('tiltEffect').textContent =
+                deg(Math.abs(summerDeclination - winterDeclination));   // how far the noon Sun moves; in the tropics it crosses the zenith, so subtracting altitudes is wrong
         }
 
         // animationSpeed is in days per 1/60 s: by the clock, so a 120 Hz screen runs the same year

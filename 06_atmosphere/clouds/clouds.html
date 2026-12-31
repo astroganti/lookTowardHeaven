@@ -51,6 +51,7 @@ canvas{width:100%; height:auto; display:block; border-radius:12px; background:va
 .ctl label{font-size:1.08rem; white-space:nowrap}
 .ctl .val{font-variant-numeric:tabular-nums; min-width:0; font-size:1.08rem; color:var(--accent); font-weight:700}
 input[type=range]{width:100%; max-width:230px; min-width:0; accent-color:var(--accent)}
+#tempSl{max-width:210px}   /* leaves room for "−55.5°C" beside it on a phone */
 .chips{display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0}
 .etlabel{width:100%; font-size:1.02rem; color:var(--note); margin:.35rem 0 .1rem; font-weight:700}
 .chip{
@@ -111,7 +112,7 @@ html.compact .lthc-readout .badge{ font-size:1rem; }
 html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
 @media (orientation:landscape) and (max-height:500px){ html.compact .lthc-readout .facts{ height:2.8em; } }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -206,7 +207,7 @@ html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 'use strict';
 const TAU = Math.PI*2, D2R = Math.PI/180, R2D = 180/Math.PI;
@@ -1116,7 +1117,7 @@ function drawJet(){
 }
 function updateContrail(){
   const tt=t();
-  byId('tempSlVal').textContent='‎'+ambT.toFixed(0)+'°C';
+  byId('tempSlVal').textContent='‎'+ambT.toFixed(1)+'°C';
   byId('humVal').textContent=ambRH.toFixed(0)+'%';
   const st=contrailState();
   const v=tt.verdicts[st.key];

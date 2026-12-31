@@ -91,7 +91,7 @@
   html.compact .lthc-readout .verdict{ font-size:1.05rem; line-height:1.3; height:2.6em; overflow:hidden; margin:0; }
   html.compact .lthc-readout #roReal{ font-size:1.02rem; margin:2px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -174,33 +174,33 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 'use strict';
 /* ================= data ================= */
 /* Ecliptic longitudes (J2000, deg) where the ecliptic enters each IAU constellation.
    Hebrew names from 07_thecelestialsphere/constellations/constellations-heb.csv (single source of truth). */
 const CONSTS = [
-  { en:'Aries',        he:'טלה',        abbr:'Ari', lon: 29.09, sign:0  },
-  { en:'Taurus',       he:'שור',        abbr:'Tau', lon: 53.47, sign:1  },
-  { en:'Gemini',       he:'תאומים',     abbr:'Gem', lon: 90.43, sign:2  },
-  { en:'Cancer',       he:'סרטן',       abbr:'Cnc', lon:118.26, sign:3  },
-  { en:'Leo',          he:'אריה',       abbr:'Leo', lon:138.18, sign:4  },
-  { en:'Virgo',        he:'בתולה',      abbr:'Vir', lon:174.15, sign:5  },
-  { en:'Libra',        he:'מאזניים',    abbr:'Lib', lon:217.80, sign:6  },
-  { en:'Scorpius',     he:'עקרב',       abbr:'Sco', lon:241.14, sign:7  },
-  { en:'Ophiuchus',    he:'נושא הנחש',  abbr:'Oph', lon:247.73, sign:-1 },
-  { en:'Sagittarius',  he:'קשת',        abbr:'Sgr', lon:266.60, sign:8  },
-  { en:'Capricornus',  he:'גדי',        abbr:'Cap', lon:299.71, sign:9  },
-  { en:'Aquarius',     he:'דלי',        abbr:'Aqr', lon:327.87, sign:10 },
-  { en:'Pisces',       he:'דגים',       abbr:'Psc', lon:351.57, sign:11 },
+  { en:'Aries',        he:'טלה',        abbr:'Ari', lon: 28.69, sign:0  },
+  { en:'Taurus',       he:'שור',        abbr:'Tau', lon: 53.42, sign:1  },
+  { en:'Gemini',       he:'תאומים',     abbr:'Gem', lon: 90.14, sign:2  },
+  { en:'Cancer',       he:'סרטן',       abbr:'Cnc', lon:117.99, sign:3  },
+  { en:'Leo',          he:'אריה',       abbr:'Leo', lon:138.04, sign:4  },
+  { en:'Virgo',        he:'בתולה',      abbr:'Vir', lon:173.85, sign:5  },
+  { en:'Libra',        he:'מאזניים',    abbr:'Lib', lon:217.81, sign:6  },
+  { en:'Scorpius',     he:'עקרב',       abbr:'Sco', lon:241.04, sign:7  },
+  { en:'Ophiuchus',    he:'נושא הנחש',  abbr:'Oph', lon:247.64, sign:-1 },
+  { en:'Sagittarius',  he:'קשת',        abbr:'Sgr', lon:266.24, sign:8  },
+  { en:'Capricornus',  he:'גדי',        abbr:'Cap', lon:299.66, sign:9  },
+  { en:'Aquarius',     he:'דלי',        abbr:'Aqr', lon:327.49, sign:10 },
+  { en:'Pisces',       he:'דגים',       abbr:'Psc', lon:351.65, sign:11 },
 ];
 const OPH = 8;               // index of Ophiuchus in CONSTS
 const SIGN_GLYPHS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
 const SIGN_HE = ['טלה','שור','תאומים','סרטן','אריה','בתולה','מאזניים','עקרב','קשת','גדי','דלי','דגים'];
 const SIGN_EN = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpius','Sagittarius','Capricornus','Aquarius','Pisces'];
 const PREC_RATE = 50.29/3600;          // deg/yr, general precession in longitude
-const ALIGN_YEAR = Math.round(2000 - CONSTS[0].lon / PREC_RATE);  // sign Aries start == constellation Aries start (~year -82)
+const ALIGN_YEAR = Math.round(2000 - CONSTS[0].lon / PREC_RATE);  // sign Aries start == constellation Aries start (~year -54)
 
 /* ================= i18n ================= */
 const T = {
@@ -471,7 +471,7 @@ function drawWheel(){
      ran over them */
   if (narrow) for (let k = 0; k < 12; k++)
     placed.push({ x: px((RI1+RI2)/2, k*30+15), y: py((RI1+RI2)/2, k*30+15), w: 8, glyph: true });
-  let ophMid = null;                                      // narrow: Ophiuchus found no room in the ring
+  let ophMid = null;                                      // narrow: Ophiuchus is named outside the ring
   for (let i = 0; i < 13; i++){
     const l0 = norm360(CONSTS[i].lon + sh), l1 = norm360(CONSTS[(i+1)%13].lon + sh);
     const span = norm360(l1 - l0);
@@ -488,6 +488,7 @@ function drawWheel(){
     if (narrow){
       /* two staggered lanes; skip a name rather than overlap (strip + table carry all names) */
       let done = false;
+      if (i===OPH){ ophMid = mid; continue; }             // too long for its 19° arc: named below the wheel
       const tries = currentLang === 'en' ? [name, CONSTS[i].abbr] : [name];
       for (const nm of tries){
         const wn = ctx.measureText(nm).width;
@@ -499,7 +500,6 @@ function drawWheel(){
         }
         if (done) break;
       }
-      if (!done && i===OPH) ophMid = mid;
     } else {
       const rmid = laneR[0], arcPx = span*D2R*rmid;
       if (arcPx > w + 10){

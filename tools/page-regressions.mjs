@@ -94,6 +94,36 @@ const jobs = [
   async () => {                                         // the planets index and the Mars page give the same number of oppositions
     const p = await open('11_solarsystem/planets/index.html'), t = await p.content(); ok(/57 ניגודים/.test(t) && /57 real oppositions/.test(t), 'planets index: 57 oppositions');
   },
+  async () => {                                         // where the Sun crosses into each constellation (IAU borders, J2000), the same on both pages
+    const want = { Ari: 28.69, Tau: 53.42, Gem: 90.14, Cnc: 117.99, Leo: 138.04, Vir: 173.85, Lib: 217.81, Sco: 241.04, Oph: 247.64, Sgr: 266.24, Cap: 299.66, Aqr: 327.49, Psc: 351.65 };
+    for (const u of ['07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations.html', '10_thesun/thesunspathduringtheyear/sun-in-constellations.html']) {
+      const p = await open(u), r = await p.evaluate(() => CONSTS.map(c => [c.abbr, c.lon])); ok(r.length === 13 && r.every(([a, l]) => Math.abs(want[a] - l) < .02), `${u}: constellation borders`); }
+  },
+  async () => {                                         // the discs touch exactly at the first and last contact, in every transit
+    const p = await open('11_solarsystem/venusandmercury/planet-transits.html');
+    const r = await p.evaluate(() => Math.max(...[...TRV, ...TRM].flatMap(r => [Math.hypot(r[8], r[9]), Math.hypot(r[12], r[13])].map(d => Math.abs(d - r[14] - r[15])))));
+    ok(r < .3, `planet transits: contacts on the limb (off by ${r.toFixed(1)}″)`);
+  },
+  async () => {
+    const p = await open('10_thesun/seasons/seasons-simulation.html'); await p.evaluate(() => { currentLatitude = 0; updateInfoPanels(); });
+    ok(/46\.88/.test(await p.textContent('#tiltEffect')), 'seasons at the Equator: the noon Sun moves 46.88° in a year');
+  },
+  async () => {                                         // canvases further down the page follow the theme and the size without scrolling to them
+    const p = await open('05_abitofoptics/polarization.html?compact=0'), lum = () => p.evaluate(() => ['malusCanvas', 'graphCanvas', 'thirdCanvas'].map(i => { const c = document.getElementById(i), q = c.getContext('2d').getImageData(3, 3, 1, 1).data; return q[3] ? q[0] + q[1] + q[2] : -1; }));
+    await p.waitForTimeout(300); await p.evaluate(() => toggleTheme()); await p.waitForTimeout(200); const a = await lum(); ok(a.every(v => v > 600), `polarization, light mode: all pictures light (${a})`);
+    await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(300); const b = await lum(); ok(b.every(v => v > 600), `polarization, resized: no empty picture (${b})`);
+  },
+  async () => { for (const u of ['11_solarsystem/venusandmercury/planet-transits.html', '12_farbeyondthesun/beyond-the-sun.html']) {   // the chosen tab can be read
+    const p = await open(u + '?compact=1', 390, 844), r = await p.evaluate(() => { const e = document.querySelector('.lthc-tab.lthc-on'); if (!e) return 0; const s = getComputedStyle(e), L = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, a = L(s.color), b = L(s.backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); });
+    ok(r >= 4.5, `${u}: chosen tab contrast ${r.toFixed(2)}`); } },
+  async () => {
+    const p = await open('07_thecelestialsphere/greek_letters_games.html'); await p.evaluate(() => { showTabSafe: { const b = [...document.querySelectorAll('button')].find(b => /initQuiz|quiz/i.test(b.getAttribute('onclick') || '')); if (b) b.click(); } });
+    ok(await p.textContent('#q-progress') === '1/10', 'Greek letters quiz: the first question is 1/10');
+  },
+  async () => {                                         // coordinates and units are in reading order in Hebrew
+    const p = await open('13_stars/findingtimeusingstars/bigdipperclock.html'); ok(await p.evaluate(() => getComputedStyle(document.getElementById('locationInput')).direction) === 'ltr', 'Big Dipper clock: coordinates, latitude first');
+    const q = await open('09_themoon/surfacefeatures/crater_size_sim.html'); ok(await q.evaluate(() => ['valDiameter', 'resFinal'].every(i => getComputedStyle(document.getElementById(i)).direction === document.documentElement.dir || document.documentElement.dir !== 'rtl')), 'crater page: Hebrew unit after its number');
+  },
 ];
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`);

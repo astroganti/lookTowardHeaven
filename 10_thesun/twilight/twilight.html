@@ -94,7 +94,7 @@
   /* sideways the side column is short: the date presets go (the date slider does the same job) */
   @media (orientation:landscape) and (max-height:500px){ html.compact .lthc-dock #datePresets{ display:none; } }
 </style>
-<link rel="stylesheet" href="../../shared/compact.css?v=8">
+<link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body class="dark">
 <div class="wrap">
@@ -171,7 +171,7 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 /* ===================== constants & physics ===================== */
 const T = 365.2422, EPS = 23.44*Math.PI/180, D2R = Math.PI/180, R2D = 180/Math.PI;
@@ -550,7 +550,7 @@ function drawEve(){
   c.save(); c.direction='ltr'; c.textAlign='center'; c.font='15px sans-serif'; c.fillStyle=P.note;
   for(let i=0;i<=4;i++){ const m=i/4*durMin; const x=xT(m);
     c.strokeStyle='rgba(150,150,150,.12)'; c.beginPath(); c.moveTo(x,ytop); c.lineTo(x,ybot); c.stroke();
-    c.fillStyle=P.note; c.fillText(Math.round(m)+'′',x,ybot+18); }
+    c.fillStyle=P.note; c.fillText(Math.round(m),x,ybot+18); }
   c.restore();
   c.fillStyle=P.note; c.font='15px sans-serif'; c.textAlign='center'; c.fillText(t.p3.afterSunset, x0+w/2, H-5);
   // descent curve
@@ -601,7 +601,7 @@ function drawCivYear(){
   // y grid (minutes)
   c.save(); c.direction='ltr'; c.textAlign='end'; c.font='15px sans-serif';
   const ystep = yHi>120?30:(yHi>60?20:10);
-  for(let m=0;m<=yHi;m+=ystep){ const y=yFor(m); c.strokeStyle='rgba(150,150,150,.16)'; c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke(); c.fillStyle=P.note; c.fillText(m+'′',x0-6,y+4); }
+  for(let m=0;m<=yHi;m+=ystep){ const y=yFor(m); c.strokeStyle='rgba(150,150,150,.16)'; c.beginPath(); c.moveTo(x0,y); c.lineTo(x0+w,y); c.stroke(); c.fillStyle=P.note; c.fillText(m,x0-6,y+4); }
   c.restore();
   // month axis
   c.textAlign='center'; c.font='15px sans-serif';

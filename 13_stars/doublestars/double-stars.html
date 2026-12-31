@@ -148,7 +148,7 @@
     html.compact .lthc-dock .year-ctrl > div { margin-top:0 !important; margin-inline-start:auto; }
     html.compact .lthc-dock select { min-height:40px; font-size:1.1rem; }
   </style>
-  <link rel="stylesheet" href="../../shared/compact.css?v=8">
+  <link rel="stylesheet" href="../../shared/compact.css?v=9">
 </head>
 <body data-c-landscape>
   <header>
@@ -219,7 +219,7 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
-<script src="../../shared/compact.js?v=8"></script>
+<script src="../../shared/compact.js?v=9"></script>
 <script>
 // ── UTILITIES ────────────────────────────────────────────────────────────────
 function hexAlpha(hex, a) {
@@ -371,7 +371,7 @@ const DOUBLES = {
     eyeDescEn: 'Two orange dwarfs (K5V, K7V), among the nearest stars visible to the naked eye; both look clearly orange in a telescope.',
     components: [
       { nameHe:'61 ברבור A', nameEn:'61 Cyg A', mag:5.21, sp:'K', dE:0, dN:0 },
-      { nameHe:'61 ברבור B', nameEn:'61 Cyg B', mag:6.03, sp:'M', dE:0, dN:0 }, // updated per year
+      { nameHe:'61 ברבור B', nameEn:'61 Cyg B', mag:6.03, sp:'K', dE:0, dN:0 }, // updated per year
     ],
     magsStr: '5.2 + 6.0',
     sepHe:   '~32″ (2024) · זווית מיקום ~154°', sepEn: '~32″ (2024) · PA ~154°',
@@ -615,7 +615,8 @@ function drawOrbit() {
   // Grid circles
   oCtx.strokeStyle = D?'rgba(80,80,130,0.25)':'rgba(140,140,200,0.35)';
   oCtx.lineWidth = 0.5;
-  for (const as of [5,10,15,20,25].filter(v=>v<=halfAs)) {
+  const ringStep = 5*scale < 34 ? 10 : 5;            // far apart enough for the labels
+  for (let as = ringStep; as <= halfAs; as += ringStep) {
     oCtx.beginPath(); oCtx.arc(cx,cy,as*scale,0,Math.PI*2); oCtx.stroke();
     oCtx.fillStyle = D?'rgba(100,100,160,0.45)':'rgba(80,80,140,0.5)';
     oCtx.font='15px Arial'; oCtx.textAlign='left';
