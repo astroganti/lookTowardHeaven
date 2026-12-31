@@ -193,11 +193,11 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
   <div class="grid2">
     <div class="col orr" data-c-tab="orr" data-label-he="מבט־על" data-label-en="Top view">
       <div class="panel-lbl" id="orrLbl"></div>
-      <div class="cw" data-c="stage"><canvas id="orrCanvas" width="560" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="orrCanvas" width="560" height="560" data-a-he="מבט מלמעלה על המסלולים" data-a-en="The orbits from above"></canvas></div>
     </div>
     <div class="col sky" data-c-tab="sky" data-label-he="על רקע הכוכבים" data-label-en="Against the stars">
       <div class="panel-lbl" id="skyLbl"></div>
-      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="640" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="640" height="560" data-a-he="כוכב הלכת כפי שנראה בשמיים" data-a-en="The planet as seen in the sky"></canvas></div>
     </div>
   </div>
 
@@ -212,7 +212,7 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
 
   <div class="tlwrap">
     <div class="panel-lbl" id="tlLbl"></div>
-    <div class="cw tl" data-c="stage"><canvas id="tlCanvas" width="900" height="210" data-c-strip></canvas></div>
+    <div class="cw tl" data-c="stage"><canvas id="tlCanvas" width="900" height="210" data-c-strip data-a-he="ציר הזמן של מחזור אחד" data-a-en="Timeline of one cycle"></canvas></div>
   </div>
 
   <div id="controls" data-c="dock">
@@ -225,7 +225,7 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
     <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more"></button>
     <div class="speed-wrap" data-c="more">
       <span id="speedLblText"></span>
-      <input type="range" id="speedSlider" min="0" max="100" value="45" oninput="onSpeed()">
+      <input type="range" id="speedSlider" min="0" max="100" value="45" oninput="onSpeed()" aria-labelledby="speedLblText">
       <span id="speedLbl" dir="ltr"></span>
     </div>
   </div>
@@ -242,7 +242,8 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 

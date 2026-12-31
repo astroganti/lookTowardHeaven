@@ -487,25 +487,25 @@
       <!-- Panel 1: Night Sky -->
       <div class="panel" data-c-tab="sky" data-label-he="השמיים" data-label-en="Sky">
         <h2 id="skyPanelTitle">Night Sky</h2>
-        <canvas data-c="stage" id="skyCanvas" width="400" height="400"></canvas>
+        <canvas data-c="stage" id="skyCanvas" width="400" height="400" data-a-he="השמיים כפי שהעין רואה אותם" data-a-en="The sky as the eye sees it"></canvas>
       </div>
 
       <!-- Panel 2: Retina Cross-section -->
       <div class="panel" data-c-tab="retina" data-label-he="הרשתית" data-label-en="Retina">
         <h2 id="retinaPanelTitle">Your Retina</h2>
-        <canvas data-c="stage" id="retinaCanvas" width="400" height="300"></canvas>
+        <canvas data-c="stage" id="retinaCanvas" width="400" height="300" data-a-he="קנים ומדוכים ברשתית" data-a-en="Rods and cones in the retina"></canvas>
       </div>
 
       <!-- Panel 3: Dark Adaptation Curve -->
       <div class="panel" data-c-tab="curve" data-label-he="העקומה" data-label-en="Curve">
         <h2 id="curvePanelTitle">Dark Adaptation Curve</h2>
-        <canvas data-c="stage" id="curveCanvas" width="400" height="280"></canvas>
+        <canvas data-c="stage" id="curveCanvas" width="400" height="280" data-a-he="רגישות העין לאורך זמן בחושך" data-a-en="Sensitivity of the eye over time in the dark"></canvas>
       </div>
 
       <!-- Panel 4: Red vs White Light -->
       <div class="panel" data-c-tab="light" data-label-he="אור אדום" data-label-en="Red light">
         <h2 id="lightPanelTitle">Red vs White Light</h2>
-        <canvas data-c="stage" id="lightCanvas" width="400" height="280"></canvas>
+        <canvas data-c="stage" id="lightCanvas" width="400" height="280" data-a-he="אור אדום לעומת אור לבן" data-a-en="Red light compared with white light"></canvas>
       </div>
     </div>
 
@@ -516,7 +516,7 @@
       <div class="c-read" id="cRead" data-c="readout"></div>
 
       <div class="slider-group" data-c="dock">
-        <label class="slider-label" id="timeLabel">Time in Dark:</label>
+        <label class="slider-label" id="timeLabel" for="timeSlider">Time in Dark:</label>
         <input type="range" id="timeSlider" min="0" max="30" value="0" step="0.1">
         <span class="slider-value" id="timeValue">0 min</span>
       </div>
@@ -553,7 +553,8 @@
     · CC BY-NC 4.0 · Gadi Eidelheit
   </footer>
 
-  <script src="../../shared/compact.js?v=9"></script>
+  <script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
   <script>
     // Translations
     const translations = {

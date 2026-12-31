@@ -125,12 +125,12 @@
     </div>
     <div class="ctrls">
       <div class="ctrl">
-        <label id="sizeLbl">גודל זוויתי מוצג: <span class="val" id="sizeVal"></span></label>
+        <label id="sizeLbl" for="sizeSlider">גודל זוויתי מוצג: <span class="val" id="sizeVal"></span></label>
         <input type="range" id="sizeSlider" min="0" max="1000" step="1" value="700" oninput="onSize(this.value)">
         <div class="presets" id="sizePresets"></div>
       </div>
       <div class="ctrl">
-        <label id="bortleLbl">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
+        <label id="bortleLbl" for="bortleSlider">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
         <input type="range" id="bortleSlider" min="1" max="9" step="1" value="4" oninput="onBortle(this.value)">
         <div class="presets" id="bortlePresets"></div>
       </div>
@@ -139,7 +139,7 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage" data-c-tab="demo" data-label-he="ההדגמה" data-label-en="Demo"><canvas id="demoCanvas" width="580" height="440"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="demo" data-label-he="ההדגמה" data-label-en="Demo"><canvas id="demoCanvas" width="580" height="440" data-a-he="הגלקסיה מול רקע השמיים" data-a-en="The galaxy against the sky background" aria-describedby="demoCap"></canvas></div>
       <div class="cap" id="demoCap"></div>
     </div>
     <div class="sidecol">
@@ -162,7 +162,7 @@
 
   <div class="panel">
     <h2 id="chartH" style="font-size:clamp(1.2rem,3vw,1.5rem); margin-bottom:.4rem;"></h2>
-    <div class="cw" data-c="stage" data-c-tab="chart" data-label-he="השוואה" data-label-en="Comparison"><canvas id="chartCanvas" width="1080" height="360"></canvas></div>
+    <div class="cw" data-c="stage" data-c-tab="chart" data-label-he="השוואה" data-label-en="Comparison"><canvas id="chartCanvas" width="1080" height="360" data-a-he="בהירות כוללת ובהירות שטח" data-a-en="Total and surface brightness" aria-describedby="chartCap"></canvas></div>
     <div class="cap" id="chartCap"></div>
   </div>
 
@@ -181,7 +181,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script src="m31-img.js"></script>
 <script>
 /* ===================== constants ===================== */

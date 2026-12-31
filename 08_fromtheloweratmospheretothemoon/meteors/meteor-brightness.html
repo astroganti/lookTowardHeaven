@@ -207,7 +207,7 @@
   <!-- Sky canvas -->
   <div id="skyCol">
     <div class="cw" data-c="stage">
-      <canvas id="sky" width="600" height="420"></canvas>
+      <canvas id="sky" width="600" height="420" data-a-he="מטאור חוצה את השמיים" data-a-en="A meteor crossing the sky"></canvas>
     </div>
     <div class="canv-ctrl">
       <button class="launch-btn" id="launchBtn" data-c="dock" onclick="launchOne()">☄️ שגרו מטאור</button>
@@ -224,18 +224,18 @@
       <h3 id="ctrlTitle">גורמים עיקריים</h3>
 
       <div class="slider-row">
-        <label><span id="speedLabel">מהירות כניסה</span><b id="speedVal">59 ק״מ לשנייה</b></label>
+        <label for="speedSlider"><span id="speedLabel">מהירות כניסה</span><b id="speedVal">59 ק״מ לשנייה</b></label>
         <input type="range" id="speedSlider" min="0" max="100" value="78" oninput="updatePreview()">
         <div class="sub-note" id="speedNote"></div>
       </div>
 
       <div class="slider-row">
-        <label><span id="sizeLabel">מסה / גודל</span><b id="sizeVal">1 גרם</b></label>
+        <label for="sizeSlider"><span id="sizeLabel">מסה / גודל</span><b id="sizeVal">1 גרם</b></label>
         <input type="range" id="sizeSlider" min="0" max="100" value="50" oninput="updatePreview()">
       </div>
 
       <div class="slider-row">
-        <label><span id="matLabel">הרכב החומר (צבע)</span></label>
+        <label for="matSelect"><span id="matLabel">הרכב החומר (צבע)</span></label>
         <select id="matSelect" onchange="updatePreview()"></select>
         <div class="sub-note" id="matNote"></div>
       </div>
@@ -293,7 +293,8 @@
 
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  MATERIALS — emission color from ablating elements

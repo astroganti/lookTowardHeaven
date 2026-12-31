@@ -438,7 +438,7 @@ html.compact #subtitle { display:none; }
         <div style="font-family: var(--greek-font); font-size: 4.72rem; color: var(--accent-text); margin: 20px 0;" id="fc-letter">α</div>
         <p style="color: var(--text-muted); margin-bottom: 20px;" id="fc-instruction" data-i18n="fcInstruction">Click buttons to reveal Greek letter name</p>
         <div class="cards-grid" id="fc-options"></div>
-        <div class="fc-feedback" id="fc-feedback"></div>
+        <div class="fc-feedback" id="fc-feedback" role="status"></div>
         <button class="btn" onclick="nextFlashcard()" style="margin-top: 14px;" id="fc-next-btn" data-i18n="fcNext">Next →</button>
       </div>
     </section>
@@ -520,7 +520,8 @@ html.compact #subtitle { display:none; }
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../shared/compact.js?v=9"></script>
+<script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=1"></script>
 <script>
   // Greek Alphabet Data — Hebrew name (he) + English name (en) of each Greek letter
   const greekAlphabet = [
@@ -575,7 +576,7 @@ html.compact #subtitle { display:none; }
       fcCorrectLabel: 'Correct',
       fcAccuracyLabel: 'Accuracy',
       fcNext: 'Next →',
-      fcRight: '✓ Correct!',
+      fcRight: '✓ Correct!', saidRight: 'Correct', saidWrong: 'Not this one',
       fcWrong: '✗ Wrong — the answer is: {name}',
       qPrompt: 'What is this letter?',
       qProgressLabel: 'Progress',
@@ -612,7 +613,7 @@ html.compact #subtitle { display:none; }
       fcCorrectLabel: 'נכון',
       fcAccuracyLabel: 'דיוק',
       fcNext: '← הבא',
-      fcRight: '✓ נכון!',
+      fcRight: '✓ נכון!', saidRight: 'נכון', saidWrong: 'לא נכון',
       fcWrong: '✗ טעות — התשובה הנכונה: {name}',
       qPrompt: 'מהי האות הזו?',
       qProgressLabel: 'התקדמות',
@@ -755,6 +756,7 @@ html.compact #subtitle { display:none; }
     options.forEach(item => {
       const card = document.createElement('div');
       card.className = 'card name-card';
+      card.tabIndex = 0; card.setAttribute('role', 'button');
       card.dataset.letter = item.letter;
       card.innerHTML = nameHTML(item);
       card.onclick = () => {
@@ -844,7 +846,8 @@ html.compact #subtitle { display:none; }
         if (qLocked) return;              // one answer per question: extra clicks in the 800 ms pause do nothing
         qLocked = true;
         if (item.letter === current.letter) { qScore++; qStreak++; btn.classList.add('correct'); }
-        else {
+        LTHSay(item.letter === current.letter ? strings[currentLanguage].fcRight : strings[currentLanguage].fcWrong.replace('{name}', currentLanguage === 'he' ? `${current.he} (${current.en})` : current.en));
+        if (item.letter !== current.letter) {
           qStreak = 0; btn.classList.add('incorrect');
           const right = [...container.children].find(b => b.dataset.letter === current.letter);
           if (right) right.classList.add('correct');
@@ -926,6 +929,7 @@ html.compact #subtitle { display:none; }
     memoryCards.forEach((card, idx) => {
       const el = document.createElement('div');
       el.className = 'memory-card';
+      el.tabIndex = 0; el.setAttribute('role', 'button');
       el.dataset.index = idx;
       el.textContent = '?';
       el.onclick = () => flipMemoryCard(idx, el);
@@ -1050,6 +1054,7 @@ html.compact #subtitle { display:none; }
       btn.onclick = () => {
         if (btn.classList.contains('disabled')) return;
         progressiveTotal++;
+        LTHSay(strings[currentLanguage][correctLetters.has(item.letter) ? 'saidRight' : 'saidWrong']);
         if (correctLetters.has(item.letter)) {
           btn.classList.add('correct', 'disabled');
           progressiveCorrect++;

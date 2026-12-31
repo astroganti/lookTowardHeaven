@@ -125,21 +125,21 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
   <h2 id="s1Title"></h2>
   <div class="row" data-c="dock">
     <span class="tx-ltr">
-      <button id="prevBtn" onclick="stepTransit(-1)">‹</button>
-      <select id="trSel" onchange="selTransit(this.value)"></select>
-      <button id="nextBtn" onclick="stepTransit(1)">›</button>
+      <button id="prevBtn" onclick="stepTransit(-1)" data-a-he="המעבר הקודם" data-a-en="Previous transit">‹</button>
+      <select id="trSel" onchange="selTransit(this.value)" data-a-he="בחירת מעבר" data-a-en="Choose a transit"></select>
+      <button id="nextBtn" onclick="stepTransit(1)" data-a-he="המעבר הבא" data-a-en="Next transit">›</button>
     </span>
     <button id="playBtn1" onclick="togglePlay1()">▶</button>
-    <span class="spd-grp" data-c="more"><label id="spd1Lbl"></label>
+    <span class="spd-grp" data-c="more"><label id="spd1Lbl" for="spd1"></label>
     <input type="range" id="spd1" min="0" max="100" value="35"></span>
   </div>
   <div class="row" data-c="dock">
-    <label id="timeLbl"></label>
+    <label id="timeLbl" for="timeSl"></label>
     <input type="range" id="timeSl" min="0" max="1000" value="0" style="max-width:520px; flex:1 1 260px;">
   </div>
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas" data-a-he="המעבר על פני השמש" data-a-en="The transit across the Sun" aria-describedby="discNote"></canvas></div>
       <p class="note" id="discNote"></p>
     </div>
     <div class="sidecol">
@@ -161,20 +161,20 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
     <button id="pMer" onclick="setModelPlanet('mercury')"></button>
     <button id="playBtn2" onclick="togglePlay2()">▶</button>
     <button id="nextICBtn" onclick="jumpNextIC()"></button>
-    <span class="spd-grp" data-c="more"><label id="spd2Lbl"></label>
+    <span class="spd-grp" data-c="more"><label id="spd2Lbl" for="spd2"></label>
     <input type="range" id="spd2" min="0" max="100" value="55"></span>
   </div>
-  <div class="cw" data-c="stage"><canvas id="cvOrr" width="900" height="470"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvOrr" width="900" height="470" data-a-he="המסלולים וקו הקשרים" data-a-en="The orbits and the line of nodes"></canvas></div>
   <div class="card" id="icStatus" data-c="readout"></div>
   </div>
   <div class="tabwrap" data-c-tab="miss" data-label-he="החטאות" data-label-en="Near misses">
   <h3 id="missTitle"></h3>
   <p class="note" id="missIntro"></p>
-  <div class="cw" data-c="stage"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas" data-a-he="ההתקבצויות התחתונות לאורך השנים" data-a-en="Inferior conjunctions over the years"></canvas></div>
   </div>
   <div class="grid2" style="margin-top:.8rem" data-c-tab="pairs" data-label-he="זוגות" data-label-en="Pairs">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="cvPair" width="560" height="420"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="cvPair" width="560" height="420" data-a-he="זוג המעברים של נוגה" data-a-en="The pair of Venus transits"></canvas></div>
     </div>
     <div class="sidecol">
       <div class="card" id="pairCard" data-c="readout"></div>
@@ -186,7 +186,7 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
 <section class="panel" id="sec3" data-c-tab="time" data-label-he="ציר הזמן" data-label-en="Timeline">
   <h2 id="s3Title"></h2>
   <p class="note" id="s3Intro"></p>
-  <div class="cw" data-c="stage"><canvas id="cvTime" width="960" height="300" class="interactive-canvas"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvTime" width="960" height="300" class="interactive-canvas" data-a-he="ציר הזמן של המעברים" data-a-en="Timeline of transits"></canvas></div>
   <div class="card" id="s3Hook" data-c="readout"></div>
 </section>
 
@@ -199,7 +199,7 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
     <button id="poleBtn" onclick="halPreset(65,0)"></button>
     <label class="note" id="dragHint"></label>
   </div>
-  <div class="cw" data-c="stage"><canvas id="cvHal" width="960" height="540" class="interactive-canvas"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvHal" width="960" height="540" class="interactive-canvas" data-a-he="שני צופים והמעבר על השמש" data-a-en="Two observers and the transit"></canvas></div>
   <div class="card" id="halCard" data-c="readout"></div>
   <div class="cards" id="histCards"></div>
 </section>
@@ -211,7 +211,8 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
 </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 /* ============================== REAL DATA ==================================
@@ -552,6 +553,7 @@ function syncPlayBtns(){
   byId('playBtn2').textContent=s2play?t().pause:t().play;
 }
 byId('spd1').addEventListener('input',e=>{ s1speed=Math.pow(10,e.target.value/50-1); }); // 0.1–10 h/s
+LTHValue('timeSl',()=>hToClock(s1h));
 byId('timeSl').addEventListener('input',e=>{
   const[h0,h1]=hRange(); s1h=h0+(h1-h0)*e.target.value/1000; s1play=false; syncPlayBtns(); mark('disc');
 });
@@ -1255,6 +1257,11 @@ function cvPos(cv,src){
   cv.addEventListener('pointerup',()=>drag=false);
 })();
 // ② click miss chart to jump
+LTHKeys(byId('cvMiss'),(dx,dy)=>{           // previous / next inferior conjunction
+  const d=Math.sign(dx+dy); if(!d) return false;
+  const ics=ICS[mPlanet], i=ics.indexOf(nearestIC().ic)+d;
+  if(ics[i]){ dJ2000=ics[i].Tc*36525; s2play=false; syncPlayBtns(); mark('orr','miss'); refreshICStatus(); }
+},{he:'החיצים במקלדת עוברים בין ההתקבצויות', en:'The arrow keys go from one conjunction to the next'});
 byId('cvMiss').addEventListener('pointerdown',e=>{
   const cv=byId('cvMiss'), p=cvPos(cv,e);
   if(!MISS_GEO) return;

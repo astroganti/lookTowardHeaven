@@ -301,14 +301,14 @@
     <div class="panel" data-c-tab="hr" data-label-he="H-R" data-label-en="H-R">
       <h2 id="hr-ttl">דיאגרמת הרצשפרונג–ראסל</h2>
       <p class="panel-desc" id="hr-desc">הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחצו על כוכב לפרטיו.</p>
-      <canvas id="hrC" width="420" height="420" data-c="stage"></canvas>
+      <canvas id="hrC" width="420" height="420" data-c="stage" data-a-he="דיאגרמת הרצשפרונג–ראסל" data-a-en="Hertzsprung–Russell diagram"></canvas>
       <div class="info-box" id="hrInfo" data-c="readout"><div class="dim" id="hrHint">לחצו על כוכב לפרטים</div></div>
     </div>
 
     <div class="panel" data-c-tab="trails" data-label-he="שבילים" data-label-en="Trails">
       <h2 id="tr-ttl">שבילי כוכבים</h2>
       <p class="panel-desc" id="tr-desc">בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני משרטטים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולאריס מציירים קשתות קצרות, הרחוקים — ארוכות.</p>
-      <canvas id="trC" width="420" height="420" data-c="stage"></canvas>
+      <canvas id="trC" width="420" height="420" data-c="stage" data-a-he="שבילי כוכבים סביב הקוטב" data-a-en="Star trails around the pole"></canvas>
       <div class="info-box" id="trInfo" data-c="readout">
         <div class="dim" id="lstDisp">זמן כוכבים מקומי: --:--</div>
       </div>
@@ -343,7 +343,7 @@
       <div class="ms-col ctrl" data-c="dock">
         <div class="ms-mass-lbl" id="ms-mass-lbl">מסה (יחידות מסת השמש):</div>
         <div class="ms-mass-display"><span id="ms-mass-num">1.00</span> M<sub>☉</sub></div>
-        <input type="range" id="msSlider" min="0" max="1000" value="382" step="1">
+        <input type="range" id="msSlider" min="0" max="1000" value="382" step="1" aria-labelledby="ms-mass-lbl">
         <div class="ms-sp-badge" id="ms-sp-badge">G2V</div>
         <div class="ms-presets" id="ms-presets">
           <button data-mass="0.12" id="pre-prox">פרוקסימה</button>
@@ -355,7 +355,7 @@
       </div>
 
       <!-- star canvas -->
-      <canvas id="msC" width="340" height="230" data-c="stage"></canvas>
+      <canvas id="msC" width="340" height="230" data-c="stage" data-a-he="הכוכב שלכם ליד השמש" data-a-en="Your star beside the Sun"></canvas>
 
       <!-- properties column -->
       <div class="ms-col props" data-c="readout">
@@ -390,7 +390,8 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
   </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 // ── I18N ────────────────────────────────────────────────────────────────────
 const T = {
@@ -654,6 +655,12 @@ class HRDiagram {
       this.selected = h===this.selected ? null : h; this.hovered=h;
       this.draw(); this._info();
     };
+    LTHKeys(this.c, (dx, dy) => {           // from star to star, hot to cool
+      const d = Math.sign(dx + dy); if (!d) return false;
+      const s = [...this.stars].sort((a, b) => a.x - b.x), n = s.length;
+      const i = this.selected ? s.findIndex(o => o.x === this.selected.x && o.y === this.selected.y) : (d > 0 ? -1 : n);
+      this.selected = s[(i + d + n) % n]; this.draw(); this._info();
+    }, { he: 'החיצים במקלדת עוברים מכוכב לכוכב', en: 'The arrow keys go from star to star' });
     this.c.addEventListener('mousemove', move);
     this.c.addEventListener('click', pick);
     this.c.addEventListener('mouseleave', () => { this.hovered=null; this.c.style.cursor='default'; this.draw(); });

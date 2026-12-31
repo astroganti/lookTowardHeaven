@@ -109,7 +109,7 @@
   <div class="panel" data-c="dock">
     <div class="ctrls">
       <div class="ctrl">
-        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <label id="dateLbl" for="dateSlider">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="0" max="364" step="1" value="0" oninput="onDateSlider(this.value)">
         <div class="btnrow" style="margin-top:.45rem">
           <button id="playBtn" onclick="togglePlay()">▶ הפעל</button>
@@ -117,11 +117,11 @@
         </div>
       </div>
       <div class="ctrl" data-c="more">
-        <label id="speedLbl">מהירות: <span class="val" id="speedVal"></span></label>
+        <label id="speedLbl" for="speedSlider">מהירות: <span class="val" id="speedVal"></span></label>
         <input type="range" id="speedSlider" min="0" max="100" step="1" value="50" oninput="onSpeed(this.value)">
       </div>
       <div class="ctrl">
-        <label id="epochLbl">שנת הצפייה (נקיפה): <span class="val" id="epochVal"></span></label>
+        <label id="epochLbl" for="epochSlider">שנת הצפייה (נקיפה): <span class="val" id="epochVal"></span></label>
         <input type="range" id="epochSlider" min="-600" max="6000" step="1" value="2000" oninput="onEpoch(this.value)">
         <div class="presets" id="epochPresets"></div>
       </div>
@@ -130,7 +130,7 @@
 
   <div class="grid2">
     <div class="skycol" data-c-tab="wheel" data-label-he="גלגל המלקה" data-label-en="The wheel">
-      <div class="cw" data-c="stage"><canvas id="wheelCanvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="wheelCanvas" width="680" height="680" data-a-he="גלגל המלקה" data-a-en="Ecliptic wheel" aria-describedby="wheelCap"></canvas></div>
       <div class="cap" id="wheelCap"></div>
     </div>
     <div class="sidecol">
@@ -148,7 +148,7 @@
   </div>
 
   <div class="panel" data-c-tab="strip" data-label-he="השנה כרצועה" data-label-en="The year">
-    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1120" height="250" data-c-strip></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1120" height="250" data-c-strip data-a-he="השנה כרצועה" data-a-en="The year as a strip" aria-describedby="stripCap"></canvas></div>
     <div class="cap" id="stripCap"></div>
   </div>
 
@@ -174,7 +174,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 /* ================= data ================= */

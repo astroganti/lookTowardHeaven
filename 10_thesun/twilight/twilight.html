@@ -112,12 +112,12 @@
   <div class="panel">
     <div class="ctrls" data-c="dock">
       <div class="ctrl">
-        <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
+        <label id="latLbl" for="latSlider">קו רוחב: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-90" max="90" step="1" value="32" oninput="onLat(this.value)">
         <div class="presets" id="latPresets"></div>
       </div>
       <div class="ctrl">
-        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <label id="dateLbl" for="dateSlider">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="1" max="365" step="1" value="172" oninput="onDate(this.value)">
         <div class="presets" id="datePresets"></div>
       </div>
@@ -126,12 +126,12 @@
 
   <div data-c-tab="year" data-label-he="השנה" data-label-en="The year">
     <div class="legend" id="legend" data-c="readout"></div>
-    <div class="cw" data-c="stage"><canvas id="yearCanvas" width="1100" height="430"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="yearCanvas" width="1100" height="430" data-a-he="אור וחושך לאורך השנה" data-a-en="Light and dark through the year" aria-describedby="yearCap"></canvas></div>
     <div class="cap" id="yearCap"></div>
   </div>
 
   <div data-c-tab="day" data-label-he="היממה" data-label-en="The day">
-    <div class="cw" data-c="stage"><canvas id="dayCanvas" width="1100" height="360"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="dayCanvas" width="1100" height="360" data-a-he="גובה השמש לאורך היממה" data-a-en="Height of the Sun through the day" aria-describedby="dayCap"></canvas></div>
     <div class="cap" id="dayCap"></div>
   </div>
 
@@ -140,11 +140,11 @@
     <div class="p3val" id="p3Val"></div>
     <div class="duo">
       <div>
-        <div class="cw" data-c="stage"><canvas id="eveCanvas" width="540" height="340"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="eveCanvas" width="540" height="340" data-a-he="מהשקיעה עד סוף הדמדומים האזרחיים" data-a-en="From sunset to the end of civil twilight" aria-describedby="eveCap"></canvas></div>
         <div class="cap" id="eveCap"></div>
       </div>
       <div>
-        <div class="cw" data-c="stage"><canvas id="civYearCanvas" width="540" height="340"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="civYearCanvas" width="540" height="340" data-a-he="אורך הדמדומים האזרחיים לאורך השנה" data-a-en="Length of civil twilight through the year" aria-describedby="civCap"></canvas></div>
         <div class="cap" id="civCap"></div>
       </div>
     </div>
@@ -171,7 +171,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 /* ===================== constants & physics ===================== */
 const T = 365.2422, EPS = 23.44*Math.PI/180, D2R = Math.PI/180, R2D = 180/Math.PI;

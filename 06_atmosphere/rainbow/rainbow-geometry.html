@@ -281,7 +281,7 @@
 
 <div class="toolbar" data-c="dock">
   <div class="slider-wrap">
-    <label id="alt-label">SUN ALTITUDE</label>
+    <label id="alt-label" for="alt-slider">SUN ALTITUDE</label>
     <input type="range" id="alt-slider" min="-5" max="90" step="0.5" value="20">
     <span id="alt-display">20°</span>
   </div>
@@ -304,11 +304,11 @@
     <div class="panels">
       <div class="panel" data-c-tab="scene" data-label-he="הנוף" data-label-en="The scene">
         <div class="panel-title" id="scene-title">Scene View</div>
-        <canvas id="scene" width="560" height="450" data-c="stage"></canvas>
+        <canvas id="scene" width="560" height="450" data-c="stage" data-a-he="נוף עם צופה, שמש וקשת" data-a-en="Landscape with observer, Sun and rainbow"></canvas>
       </div>
       <div class="panel" data-c-tab="drop" data-label-he="הטיפה" data-label-en="The droplet">
         <div class="panel-title" id="drop-title">Water Droplet</div>
-        <canvas id="drop" width="480" height="450" data-c="stage"></canvas>
+        <canvas id="drop" width="480" height="450" data-c="stage" data-a-he="מסלול קרן אור בטיפת מים" data-a-en="Path of a light ray in a water drop"></canvas>
       </div>
     </div>
   </div>
@@ -325,7 +325,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 // ─── Translations ────────────────────────────────────────────────────────────
 const I18N = {

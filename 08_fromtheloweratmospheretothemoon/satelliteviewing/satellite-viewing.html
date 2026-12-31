@@ -130,32 +130,32 @@ html.compact .lthc-dock .presets button{ flex:0 0 auto; white-space:nowrap; }
     <p class="note" id="whyIntro"></p>
     <div class="ctrl" data-c="dock">
       <div class="grow">
-        <label id="mLbl1"></label>
+        <label id="mLbl1" for="mR1"></label>
         <input type="range" id="mR1" min="0" max="180" value="89" oninput="setM(+this.value)">
         <span class="ro" id="mRO1"></span>
       </div>
     </div>
     <div class="chip" id="whyVerdict" data-c="readout"></div>
-    <div class="cw" data-c="stage"><canvas id="cvShadow" width="960" height="430"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvShadow" width="960" height="430" data-a-he="הלוויין, אור השמש וצל כדור הארץ" data-a-en="The satellite, sunlight and the Earth&#x27;s shadow"></canvas></div>
   </section>
 
   <section id="secPass" data-c-tab="pass" data-label-he="המעבר" data-label-en="The pass">
     <h2 id="h2Pass"></h2>
     <div class="passinfo" id="passInfo"></div>
     <div class="ctrl" data-c="dock">
-      <button id="playBtn" onclick="togglePlay()">⏸</button>
-      <button class="ghostbtn" onclick="restartPass()">↻</button>
+      <button id="playBtn" onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">⏸</button>
+      <button class="ghostbtn" onclick="restartPass()" data-a-he="המעבר מהתחלה" data-a-en="Restart the pass">↻</button>
       <div class="grow" id="scrubGrow">
-        <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)">
+        <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)" data-a-he="מקום במעבר" data-a-en="Position in the pass">
       </div>
       <div class="grow" style="flex:0 1 260px;" data-c="more">
-        <label id="mLbl2"></label>
+        <label id="mLbl2" for="mR2"></label>
         <input type="range" id="mR2" min="0" max="180" value="89" oninput="setM(+this.value)">
         <span class="ro" id="mRO2"></span>
       </div>
       <button class="ghostbtn" id="realBtn" onclick="setM(89)" data-c="more"></button>
     </div>
-    <div class="cw" data-c="stage"><canvas id="cvPass" width="960" height="560"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvPass" width="960" height="560" data-a-he="מעבר תחנת החלל מעל ישראל" data-a-en="Space station pass over Israel" aria-describedby="passNote"></canvas></div>
     <p class="note" id="passNote"></p>
   </section>
 
@@ -163,7 +163,7 @@ html.compact .lthc-dock .presets button{ flex:0 0 auto; white-space:nowrap; }
     <h2 id="h2What"></h2>
     <p class="note" id="whatIntro"></p>
     <div class="cards" id="typeCards" data-c="dock"></div>
-    <div class="cw" data-c="stage"><canvas id="cvTypes" width="960" height="330"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvTypes" width="960" height="330" data-a-he="איך נראה כל סוג בשמיים" data-a-en="How each kind looks in the sky"></canvas></div>
   </section>
 
   <section id="secAlt" data-c-tab="alt" data-label-he="גובה" data-label-en="Altitude">
@@ -172,13 +172,13 @@ html.compact .lthc-dock .presets button{ flex:0 0 auto; white-space:nowrap; }
     <div class="presets" id="altPresets" data-c="dock"></div>
     <div class="ctrl" data-c="dock">
       <div class="grow">
-        <label id="hLbl"></label>
+        <label id="hLbl" for="hR"></label>
         <input type="range" id="hR" min="0" max="100" value="8" oninput="setH(+this.value)">
         <span class="ro" id="hRO"></span>
       </div>
     </div>
     <div class="readouts" id="altReadouts" data-c="readout"></div>
-    <div class="cw" data-c="stage"><canvas id="cvAlt" width="960" height="300"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvAlt" width="960" height="300" data-a-he="קצב חציית השמיים לפי גובה" data-a-en="Speed across the sky by altitude" aria-describedby="altNote"></canvas></div>
     <p class="note" id="altNote"></p>
   </section>
 
@@ -195,7 +195,8 @@ html.compact .lthc-dock .presets button{ flex:0 0 auto; white-space:nowrap; }
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -643,6 +644,7 @@ function drawPass(){
 }
 function togglePlay(){ paused=!paused; byId('playBtn').textContent=paused?'▶':'⏸'; }
 function restartPass(){ tp=T0; paused=false; byId('playBtn').textContent='⏸'; }
+LTHValue('scrub', ()=>fmtT(tp));
 function onScrub(v){ tp=T0+(TEND-T0)*v/1000; }
 function setM(m){
   mSunset=clamp(Math.round(m),0,180);
@@ -831,7 +833,7 @@ function loop(ts){
 function renderCards(){
   const t=T[lang];
   byId('typeCards').innerHTML=t.types.map((p,i)=>
-    `<div class="card${i===typeSel?' active':''}" onclick="selType(${i})">
+    `<div role="button" tabindex="0" class="card${i===typeSel?' active':''}" onclick="selType(${i})">
       <div class="ic">${p.ic}</div><h3>${p.t}</h3><p>${p.d}</p></div>`).join('');
   byId('altPresets').innerHTML=t.presets.map(([lbl,h])=>
     `<button onclick="setHkm(${h})">${lbl}${t.kmU}</button>`).join('');

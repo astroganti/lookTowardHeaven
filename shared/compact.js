@@ -121,6 +121,7 @@
     head.appendChild(cap); head.appendChild(x);
     var bd = el('div', 'lthc-sheet-body');
     s.appendChild(head); s.appendChild(bd);
+    s.setAttribute('role', 'dialog');
     return { root: s, cap: cap, body: bd, x: x };
   }
   var info = sheet('lthc-info'), more = sheet('lthc-more');
@@ -209,8 +210,11 @@
 
   /* ── sheets ───────────────────────────────────────────────────────────── */
   function closeSheets() {
+    var was = info.root.classList.contains('lthc-open') ? infoBtn : more.root.classList.contains('lthc-open') ? moreBtn : null;
     info.root.classList.remove('lthc-open');
     more.root.classList.remove('lthc-open');
+    infoBtn.setAttribute('aria-expanded', 'false'); moreBtn.setAttribute('aria-expanded', 'false');
+    if (was && doc.activeElement && doc.activeElement.closest('.lthc-sheet')) was.focus();   // the keyboard returns to where it was
     queueFit();
   }
   function toggleSheet(s) {
@@ -219,17 +223,24 @@
     if (open) {
       s.root.classList.add('lthc-open');
       s.root.scrollTop = 0;
+      (s === info ? infoBtn : moreBtn).setAttribute('aria-expanded', 'true');
+      s.x.focus({ preventScroll: true });
       fire();                       // canvases inside a sheet were display:none until now
     }
   }
   infoBtn.onclick = function () { toggleSheet(info); };
   moreBtn.onclick = function () { toggleSheet(more); };
+  infoBtn.setAttribute('aria-expanded', 'false'); moreBtn.setAttribute('aria-expanded', 'false');
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && doc.querySelector('.lthc-sheet.lthc-open')) { closeSheets(); e.stopPropagation(); }
+  }, true);
 
   /* ── shell strings follow the page language ───────────────────────────── */
   function texts() {
     var s = STR[lang()];
     info.cap.textContent = s.info;
     more.cap.textContent = s.more;
+    info.root.setAttribute('aria-label', s.info); more.root.setAttribute('aria-label', s.more);
     fullBtn.textContent = s.full;
     infoBtn.setAttribute('aria-label', s.infoBtn);
     if (wideBtn) wideBtn.setAttribute('aria-label', s.wide);

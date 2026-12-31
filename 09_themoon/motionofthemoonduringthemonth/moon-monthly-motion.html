@@ -119,12 +119,12 @@ html.compact #side-lbl{display:none;}
 
 <div id="wrap">
     <div id="wheel-wrap">
-        <canvas id="wheelCanvas" width="520" height="520" data-c="stage"></canvas>
+        <canvas id="wheelCanvas" width="520" height="520" data-c="stage" data-a-he="הירח והשמש על גלגל המזלות" data-a-en="Moon and Sun on the zodiac wheel"></canvas>
     </div>
 
     <div id="side-wrap">
         <div id="side-lbl">מבט מהצד — המלקה כטבעת בחלל</div>
-        <canvas id="sideCanvas" width="900" height="338" data-c="stage"></canvas>
+        <canvas id="sideCanvas" width="900" height="338" data-c="stage" data-a-he="המלקה מהצד" data-a-en="The ecliptic from the side"></canvas>
     </div>
 
     <div id="info-row">
@@ -164,7 +164,7 @@ html.compact #side-lbl{display:none;}
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap">
             <span id="spd-lbl">מהירות:</span>
-            <input type="range" id="speedSlider" min="1" max="10" value="3" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="1" max="10" value="3" oninput="onSpeed()" aria-labelledby="spd-lbl">
             <span id="spdVal" dir="ltr">×3</span>
         </div>
         <div class="swrap" style="margin-inline-start:10px;">
@@ -190,7 +190,8 @@ html.compact #side-lbl{display:none;}
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 

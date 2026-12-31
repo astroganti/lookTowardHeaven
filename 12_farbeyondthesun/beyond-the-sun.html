@@ -124,12 +124,12 @@
         <button id="m1play" onclick="togglePlay1()"></button>
         <button id="m1reset" class="ghostbtn" onclick="reset1()"></button>
         <div class="ctrl" style="flex:1 1 240px">
-          <label id="m1speedLbl"></label>
+          <label id="m1speedLbl" for="m1speed"></label>
           <input type="range" id="m1speed" min="1" max="100" step="1" value="42" oninput="redrawSpeed1()">
         </div>
       </div>
     </div>
-    <div class="cw" data-c="stage"><canvas id="journeyCanvas" width="1100" height="340"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="journeyCanvas" width="1100" height="340" data-a-he="מסעו של האור מהשמש" data-a-en="The journey of light from the Sun" aria-describedby="m1cap"></canvas></div>
     <div class="cap" id="m1cap"></div>
   </section>
 
@@ -138,13 +138,13 @@
     <div class="panel">
       <div class="ctrlrow" data-c="dock">
         <div class="ctrl">
-          <label id="m2sunLbl">קוטר השמש במודל: <span class="val" id="m2sunVal"></span></label>
+          <label id="m2sunLbl" for="m2sun">קוטר השמש במודל: <span class="val" id="m2sunVal"></span></label>
           <input type="range" id="m2sun" min="0" max="100" step="1" value="26" oninput="onSun(this.value)">
           <div class="presets" id="m2presets"></div>
         </div>
       </div>
     </div>
-    <div class="cw" data-c="stage"><canvas id="scaleCanvas" width="1100" height="340"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="scaleCanvas" width="1100" height="340" data-a-he="מודל בקנה מידה" data-a-en="Scale model" aria-describedby="m2cap"></canvas></div>
     <div class="cap" id="m2cap"></div>
     <div class="panel">
       <div class="hl" id="m2hl" data-c="readout"></div>
@@ -165,7 +165,8 @@
   </footer>
 </div>
 
-<script src="../shared/compact.js?v=9"></script>
+<script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=1"></script>
 <script>
 /* ===================== constants ===================== */
 const C_KMS=299792.458, AU_KM=149597870.7, LY_KM=9.4607304725808e12;
@@ -574,6 +575,9 @@ function s1FromEvent(e){
 }
 function initDrag(){
   const jc=document.getElementById('journeyCanvas'); let dragging=false;
+  LTHKeys(jc, (dx,dy)=>{ if(!dx&&!dy) return false; playing1=false; updatePlay1Btn();
+    s1=Math.max(0,Math.min(1,s1+(dx+dy)*0.01)); drawJourney(); updateM1Readout(); },
+    {he:'החיצים במקלדת מזיזים את נקודת האור', en:'The arrow keys move the point of light'});
   jc.addEventListener('pointerdown', e=>{ dragging=true; playing1=false; updatePlay1Btn();
     try{ jc.setPointerCapture(e.pointerId); }catch(_){} s1FromEvent(e); e.preventDefault(); });
   jc.addEventListener('pointermove', e=>{ if(dragging) s1FromEvent(e); });

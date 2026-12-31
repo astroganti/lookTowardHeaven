@@ -133,14 +133,14 @@ html.compact .lthc-dock .ctl.btns button{ padding:.35rem .7rem; }
     <p id="s1intro" style="font-size:1.08rem; color:var(--note); margin:.2rem 0 .6rem"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="skyCv" width="760" height="760"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="skyCv" width="760" height="760" data-a-he="כיפת השמיים עם הילות וקשתות" data-a-en="The sky dome with halos and arcs"></canvas></div>
         <div class="ctl" data-c="dock">
-          <label id="lblAlt"></label>
+          <label id="lblAlt" for="altSl"></label>
           <input type="range" id="altSl" min="0" max="70" step="0.5" value="25">
           <span class="val" id="altVal"></span>
         </div>
         <div class="ctl" data-c="dock">
-          <label id="lblSig"></label>
+          <label id="lblSig" for="sigSl"></label>
           <input type="range" id="sigSl" min="0.3" max="10" step="0.1" value="1.2">
           <span class="val" id="sigVal"></span>
           <span id="sigHint" style="font-size:1.05rem; color:var(--note)"></span>
@@ -151,16 +151,16 @@ html.compact .lthc-dock .ctl.btns button{ padding:.35rem .7rem; }
         </div>
       </div>
       <div class="sidecol">
-        <div id="popPlate" class="popcard" data-c="dock" onclick="togglePop('plate')">
-          <canvas width="64" height="48" id="icoPlate"></canvas>
+        <div id="popPlate" class="popcard" data-c="dock" role="button" tabindex="0" data-a-off onclick="togglePop('plate')">
+          <canvas width="64" height="48" id="icoPlate" aria-hidden="true"></canvas>
           <div><div class="pname" id="npPlate"></div><div class="pdesc" id="dpPlate"></div></div>
         </div>
-        <div id="popColumn" class="popcard" data-c="dock" onclick="togglePop('column')">
-          <canvas width="64" height="48" id="icoColumn"></canvas>
+        <div id="popColumn" class="popcard" data-c="dock" role="button" tabindex="0" data-a-off onclick="togglePop('column')">
+          <canvas width="64" height="48" id="icoColumn" aria-hidden="true"></canvas>
           <div><div class="pname" id="npColumn"></div><div class="pdesc" id="dpColumn"></div></div>
         </div>
-        <div id="popRandom" class="popcard" data-c="dock" onclick="togglePop('random')">
-          <canvas width="64" height="48" id="icoRandom"></canvas>
+        <div id="popRandom" class="popcard" data-c="dock" role="button" tabindex="0" data-a-off onclick="togglePop('random')">
+          <canvas width="64" height="48" id="icoRandom" aria-hidden="true"></canvas>
           <div><div class="pname" id="npRandom"></div><div class="pdesc" id="dpRandom"></div></div>
         </div>
         <div class="chips" id="chipRow" data-c="more"></div>
@@ -178,9 +178,9 @@ html.compact .lthc-dock .ctl.btns button{ padding:.35rem .7rem; }
       <button id="pr90Btn" onclick="setPrism(90)"></button>
       <button id="sprayBtn" onclick="toggleSpray()"></button>
     </div>
-    <div class="cw" data-c="stage"><canvas id="prCv" class="interactive-canvas" width="960" height="470"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="prCv" class="interactive-canvas" width="960" height="470" data-a-he="קרן אור במנסרת קרח" data-a-en="A light ray in an ice prism"></canvas></div>
     <div class="ctl" data-c="dock">
-      <label id="lblInc"></label>
+      <label id="lblInc" for="incSl"></label>
       <input type="range" id="incSl" min="1" max="89" step="0.5" value="41">
       <span class="val" id="incVal"></span>
     </div>
@@ -209,7 +209,8 @@ html.compact .lthc-dock .ctl.btns button{ padding:.35rem .7rem; }
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 const TAU = Math.PI*2, D2R = Math.PI/180, R2D = 180/Math.PI;
@@ -1267,12 +1268,14 @@ function buildChips(){
   const row = byId('chipRow');
   row.innerHTML = '';
   const all = document.createElement('span');
+  all.tabIndex = 0; all.setAttribute('role', 'button');
   all.className = 'chip' + (sel === null ? ' sel' : '');
   all.textContent = t().allChip;
   all.onclick = () => { sel = null; buildChips(); showFacts(); };
   row.appendChild(all);
   PHEN.forEach(id => {
     const c = document.createElement('span');
+    c.tabIndex = 0; c.setAttribute('role', 'button');
     const why = phenWhy(id);
     c.className = 'chip' + (sel === id ? ' sel' : '') + (why ? ' na' : '');
     c.textContent = t().phen[id];
@@ -1407,7 +1410,7 @@ function applyLang(lang){
   byId('e3h').textContent = tt.e3h; byId('e3t').textContent = tt.e3t;
   byId('cmpH').textContent = tt.cmpH;
   byId('cmpTbl').innerHTML = tt.cmpRows.map((r, i) =>
-    '<tr>' + r.map(c => i === 0 ? '<th>' + c + '</th>' : '<td>' + c + '</td>').join('') + '</tr>').join('');
+    '<tr>' + r.map(c => i === 0 && c ? '<th>' + c + '</th>' : '<td>' + c + '</td>').join('') + '</tr>').join('');
   byId('attrText').textContent = tt.attr;
   byId('footLink').textContent = tt.footLink;
   byId('themeBtn').textContent = tt.theme[document.body.classList.contains('dark') ? 0 : 1];

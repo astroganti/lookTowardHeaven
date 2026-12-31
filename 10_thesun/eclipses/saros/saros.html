@@ -170,7 +170,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Orbit geometry -->
     <div id="orbit-wrap">
         <div class="panel-lbl" id="orbit-lbl">גאומטריית ליקויים — הירח, כדור הארץ, קשרים והמלקה</div>
-        <canvas id="orbitCanvas" data-c="stage" width="960" height="300"></canvas>
+        <canvas id="orbitCanvas" data-c="stage" width="960" height="300" data-a-he="השמש והירח על המלקה" data-a-en="Sun and Moon on the ecliptic"></canvas>
     </div>
 
     <!-- Eclipse season: the main readout -->
@@ -183,7 +183,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Seasons timeline: about a year and a half around now -->
     <div id="ssn-wrap" data-c="stage">
         <div class="panel-lbl" id="ssn-lbl"></div>
-        <canvas id="ssnCanvas" width="960" height="120"></canvas>
+        <canvas id="ssnCanvas" width="960" height="120" data-a-he="ציר הזמן של עונות הליקויים" data-a-en="Timeline of eclipse seasons"></canvas>
     </div>
 
     <!-- Eclipse log -->
@@ -196,15 +196,15 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Controls -->
     <div id="controls" data-c="dock">
         <span class="tx-ltr">
-          <button class="btn step-btn sec" id="prevBtn" onclick="stepSyzygy(-1)">◀</button>
+          <button class="btn step-btn sec" id="prevBtn" onclick="stepSyzygy(-1)" data-a-he="חצי חודש אחורה" data-a-en="Half a month back">◀</button>
           <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
-          <button class="btn step-btn sec" id="nextBtn" onclick="stepSyzygy(1)">▶</button>
+          <button class="btn step-btn sec" id="nextBtn" onclick="stepSyzygy(1)" data-a-he="חצי חודש קדימה" data-a-en="Half a month forward">▶</button>
         </span>
         <button class="btn sec" id="nextEclBtn" onclick="nextEclipse()">⏭ הליקוי הבא</button>
         <button class="btn sec" id="resetBtn" data-c="more" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap" id="spdWrap" data-c="more">
             <span id="spd-lbl">מהירות:</span>
-            <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeed()" aria-labelledby="spd-lbl">
             <span id="spdVal"></span>
         </div>
     </div>
@@ -222,22 +222,22 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Eclipse calendar: one cell per lunation, one block per Saros -->
     <div id="strip-wrap">
         <div class="panel-lbl" id="strip-lbl"></div>
-        <div id="lunHolder"><canvas id="lunCanvas" data-c-small width="960" height="90"></canvas></div>
+        <div id="lunHolder"><canvas id="lunCanvas" data-c-small width="960" height="90" data-a-he="מונה החודשים של הסארוס" data-a-en="Month counter of the saros"></canvas></div>
     </div>
 
     <!-- Three cycle dials -->
     <div id="dials-row">
         <div class="dial-wrap">
             <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.92rem;font-weight:400;">29.53 ימים</span></div>
-            <canvas id="dialSyn" class="dial-canvas" data-c-small width="313" height="313"></canvas>
+            <canvas id="dialSyn" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור סינודי" data-a-en="Synodic cycle"></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.92rem;font-weight:400;">27.21 ימים</span></div>
-            <canvas id="dialDrac" class="dial-canvas" data-c-small width="313" height="313"></canvas>
+            <canvas id="dialDrac" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור דרקוני" data-a-en="Draconic cycle"></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.92rem;font-weight:400;">27.55 ימים</span></div>
-            <canvas id="dialAnom" class="dial-canvas" data-c-small width="313" height="313"></canvas>
+            <canvas id="dialAnom" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור אנומליסטי" data-a-en="Anomalistic cycle"></canvas>
         </div>
     </div>
 
@@ -270,7 +270,8 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../../shared/compact.js?v=9"></script>
+<script src="../../../shared/compact.js?v=10"></script>
+<script src="../../../shared/a11y.js?v=1"></script>
 <script src="../../thesunspathduringtheyear/zodiac-data.js"></script>
 <script>
 'use strict';

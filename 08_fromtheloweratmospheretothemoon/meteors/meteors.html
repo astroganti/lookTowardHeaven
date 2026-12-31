@@ -125,13 +125,13 @@
 
 <div id="wrap">
   <div class="cw">
-    <canvas id="skyCanvas" width="793" height="427" data-c="stage"></canvas>
+    <canvas id="skyCanvas" width="793" height="427" data-c="stage" data-a-he="מטאורים יוצאים מנקודת הקרינה" data-a-en="Meteors coming from the radiant"></canvas>
     <div class="canv-ctrl" data-c="dock">
       <button class="sim-btn" id="addBtn" onclick="addMeteor()"></button>
       <button class="sim-btn sec" id="autoBtn" onclick="toggleAuto()"></button>
       <button class="sim-btn sec" id="clearBtn" onclick="clearAll()"></button>
       <div class="speed-wrap">
-        <label id="speedLabel"></label>
+        <label id="speedLabel" for="speedSlider"></label>
         <input type="range" id="speedSlider" min="1" max="5" value="2" step="0.1">
       </div>
     </div>
@@ -151,7 +151,8 @@
 
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT

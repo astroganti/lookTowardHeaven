@@ -145,7 +145,7 @@
   <div class="panel">
     <div class="ctrls" data-c="dock">
       <div class="ctrl">
-        <label id="dayLbl">יום במחזור: <span class="val" id="dayVal"></span></label>
+        <label id="dayLbl" for="daySlider">יום במחזור: <span class="val" id="dayVal"></span></label>
         <input type="range" id="daySlider" min="0" max="29.5" step="0.02" value="0" oninput="onDay(this.value)">
         <div class="presets" id="phasePresets"></div>
       </div>
@@ -162,7 +162,7 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage" data-c-tab="orbit" data-label-he="הירח והגאות" data-label-en="Moon &amp; tide"><canvas id="orrCv" class="interactive-canvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="orbit" data-label-he="הירח והגאות" data-label-en="Moon &amp; tide"><canvas id="orrCv" class="interactive-canvas" width="680" height="680" data-a-he="הירח, השמש ובליטות הגאות" data-a-en="Moon, Sun and the tidal bulges" aria-describedby="orrCap"></canvas></div>
       <div class="cap" id="orrCap"></div>
     </div>
     <div class="sidecol">
@@ -180,7 +180,7 @@
     </div>
   </div>
 
-  <div class="cw" data-c="stage" data-c-tab="month" data-label-he="החודש" data-label-en="The month"><canvas data-c-strip id="curveCv" class="interactive-canvas" width="1100" height="250"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="month" data-label-he="החודש" data-label-en="The month"><canvas data-c-strip id="curveCv" class="interactive-canvas" width="1100" height="250" data-a-he="מפלס המים לאורך החודש" data-a-en="Water level through the month" aria-describedby="curveCap"></canvas></div>
   <div class="cap" id="curveCap"></div>
 
     <div class="riv-sec" data-c-tab="rivers" data-label-he="נהרות" data-label-en="Rivers">
@@ -189,7 +189,7 @@
   <div class="chips" id="rivChips" data-c="dock"></div>
   <div class="panel">
     <div class="ctrl">
-      <label id="dayLbl2">יום במחזור: <span class="val" id="dayVal2"></span></label>
+      <label id="dayLbl2" for="daySlider2">יום במחזור: <span class="val" id="dayVal2"></span></label>
       <input type="range" id="daySlider2" min="0" max="29.5" step="0.02" value="0" oninput="onDay(this.value)">
       <div class="rivctrl-row">
         <button id="playBtn2" onclick="togglePlay()" style="font-size:18px"></button>
@@ -199,7 +199,7 @@
   </div>
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="sceneCv" width="620" height="400"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="sceneCv" width="620" height="400" data-a-he="המים ליד הרציף" data-a-en="The water at the quay" aria-describedby="sceneCap"></canvas></div>
       <div class="cap" id="sceneCap"></div>
     </div>
     <div class="sidecol">
@@ -212,7 +212,7 @@
   </div>
 
   <div id="thamesWrap">
-    <div class="cw" data-c="stage"><canvas data-c-strip id="thamesCv" width="1100" height="290"></canvas></div>
+    <div class="cw" data-c="stage"><canvas data-c-strip id="thamesCv" width="1100" height="290" data-a-he="גל הגאות לאורך התמזה" data-a-en="The tide along the Thames" aria-describedby="thamesCap"></canvas></div>
     <div class="cap" id="thamesCap"></div>
   </div>
   </div><!-- /riv-sec -->
@@ -241,7 +241,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 /* ===================== model ===================== */
 const D2R=Math.PI/180, R2D=180/Math.PI;
@@ -489,7 +490,7 @@ function buildBars(){
   sorted.forEach(k=>{
     const rv=RIVERS[k];
     const row=document.createElement('div'); row.className='barrow'+(k===river?' active':'');
-    row.onclick=()=>selectRiver(k);
+    row.tabIndex=0; row.setAttribute('role','button'); row.onclick=()=>selectRiver(k);
     const lb=document.createElement('div'); lb.className='barlabel'; lb.textContent=t_.rivNames[k];
     const tr=document.createElement('div'); tr.className='bartrack';
     const f=document.createElement('div'); f.className='barfill';

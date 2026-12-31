@@ -104,17 +104,17 @@
   <div class="panel" data-c="dock">
     <div class="ctrls">
       <div class="ctrl" data-c="more">
-        <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
+        <label id="latLbl" for="latSlider">קו רוחב: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-55" max="70" step="1" value="32" oninput="onLat(this.value)">
         <div class="presets" id="latPresets"></div>
       </div>
       <div class="ctrl">
-        <label id="timeLbl">סיבוב השמיים: <span class="val" id="timeVal"></span></label>
+        <label id="timeLbl" for="timeSlider">סיבוב השמיים: <span class="val" id="timeVal"></span></label>
         <input type="range" id="timeSlider" min="0" max="359" step="1" value="266" oninput="onTime(this.value)">
         <div class="presets" id="timePresets"></div>
       </div>
       <div class="ctrl">
-        <label id="bortleLbl">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
+        <label id="bortleLbl" for="bortleSlider">זיהום אור (סולם בורטל): <span class="val" id="bortleVal"></span></label>
         <input type="range" id="bortleSlider" min="1" max="9" step="1" value="3" oninput="onBortle(this.value)">
         <div class="presets" id="bortlePresets"></div>
       </div>
@@ -123,11 +123,11 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky"><canvas id="skyCanvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky"><canvas id="skyCanvas" width="680" height="680" data-a-he="שביל החלב בשמיים" data-a-en="The Milky Way in the sky" aria-describedby="skyCap"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
-      <div class="cw" data-c="stage" data-c-tab="why" data-label-he="למה פס?" data-label-en="Why a band?"><canvas id="whyCanvas" width="540" height="330"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="why" data-label-he="למה פס?" data-label-en="Why a band?"><canvas id="whyCanvas" width="540" height="330" data-a-he="למה רואים פס" data-a-en="Why we see a band" aria-describedby="whyCap"></canvas></div>
       <div class="cap" id="whyCap"></div>
       <div class="panel" data-c="readout">
         <div class="bortleName" id="roBortle"></div>
@@ -152,7 +152,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 /* ===================== constants & astronomy ===================== */
 const D2R=Math.PI/180, R2D=180/Math.PI;

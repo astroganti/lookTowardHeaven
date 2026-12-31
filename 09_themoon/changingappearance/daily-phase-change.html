@@ -122,7 +122,7 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
     <p class="intro" id="s1intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="cvMoon" class="interactive-canvas" width="620" height="620"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="cvMoon" class="interactive-canvas" width="620" height="620" data-a-he="הירח היום ואתמול" data-a-en="The Moon today and yesterday"></canvas></div>
         <div class="ctl" data-c="dock">
           <span class="tx-ltr">
             <button id="prevBtn"></button>
@@ -132,7 +132,7 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
           <button id="ghostBtn" class="on" onclick="toggleGhost()"></button>
         </div>
         <div class="ctl sl" data-c="dock">
-          <label id="lblDay"></label>
+          <label id="lblDay" for="daySl"></label>
           <input type="range" id="daySl" min="0" max="29.53" step="0.01" value="5">
           <span class="val" id="dayVal"></span>
         </div>
@@ -152,14 +152,14 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
         <p class="note" id="s1note"></p>
       </div>
     </div>
-    <div class="cw" style="margin-top:.7rem"><canvas id="cvStrip" class="interactive-canvas" width="960" height="330"></canvas></div>
+    <div class="cw" style="margin-top:.7rem"><canvas id="cvStrip" class="interactive-canvas" width="960" height="330" data-a-he="השינוי היומי לאורך החודש" data-a-en="Daily change through the month"></canvas></div>
   </section>
 
   <!-- ═══════════ ② Why the rate is uneven ═══════════ -->
   <section class="card" id="s2" data-c-tab="why" data-label-he="למה לא אחיד" data-label-en="Why uneven">
     <h2 id="s2h"></h2>
     <p class="intro" id="s2intro"></p>
-    <div class="cw" data-c="stage"><canvas id="cvWhy" width="960" height="470"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvWhy" width="960" height="470" data-a-he="קו ההארה על כדור" data-a-en="The line between light and dark on a ball"></canvas></div>
     <div class="explain">
       <div class="card2"><h3 id="w1h"></h3><div id="w1t"></div></div>
       <div class="card2"><h3 id="w2h"></h3><div id="w2t"></div></div>
@@ -172,9 +172,9 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
     <p class="intro" id="s3intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="cvJudge" class="interactive-canvas" width="620" height="620"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="cvJudge" class="interactive-canvas" width="620" height="620" data-a-he="ירח שקרוב לחצי" data-a-en="A Moon close to half"></canvas></div>
         <div class="ctl sl" data-c="dock">
-          <label id="lblK"></label>
+          <label id="lblK" for="kSl"></label>
           <input type="range" id="kSl" min="30" max="70" step="0.2" value="57">
           <span class="val" id="kVal"></span>
         </div>
@@ -186,10 +186,10 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
       </div>
       <div class="sidecol">
         <div class="qline" id="trioQ"></div>
-        <div class="cw"><canvas id="cvTrio" class="interactive-canvas" width="560" height="300"></canvas></div>
+        <div class="cw"><canvas id="cvTrio" class="interactive-canvas" width="560" height="300" data-a-he="שלושה ירחים: מי מהם בדיוק חצי?" data-a-en="Three Moons: which is exactly half?"></canvas></div>
         <div class="ctl">
           <button id="trioBtn" onclick="revealTrio()"></button>
-          <span class="val" id="trioTxt"></span>
+          <span class="val" id="trioTxt" role="status"></span>
         </div>
       </div>
     </div>
@@ -204,10 +204,10 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
     <h2 id="s4h"></h2>
     <p class="intro" id="s4intro"></p>
     <div class="qline" id="fullQ" data-c="readout"></div>
-    <div class="cw" data-c="stage"><canvas id="cvFull" class="interactive-canvas" width="960" height="360"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cvFull" class="interactive-canvas" width="960" height="360" data-a-he="שלושה ירחים: מי מהם מלא?" data-a-en="Three Moons: which is full?"></canvas></div>
     <div class="ctl" data-c="dock">
       <button id="fullBtn" onclick="revealFull()"></button>
-      <span class="val" id="fullTxt"></span>
+      <span class="val" id="fullTxt" role="status"></span>
     </div>
     <div class="explain">
       <div class="card2"><h3 id="h4a"></h3><div id="t4a"></div></div>
@@ -223,7 +223,8 @@ html.compact .lthc-dock .ctl button{ padding:.4rem .7rem; }
 </div>
 
 <script src="moon-img.js"></script>
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -1062,6 +1063,8 @@ function trioClick(p){
   }
 }
 cvTrio.addEventListener('pointerdown', e=>trioClick(pos(cvTrio,e)));
+LTHKeys(cvTrio, (dx,dy,k)=>{ if(!/^[123]$/.test(k)||trioRevealed) return false; trioPick=k-1; trioRevealed=true; drawTrio(); },
+  {he:'המקשים 1, 2, 3 בוחרים ירח', en:'Keys 1, 2, 3 choose a Moon'});
 
 /* ═══════════════ ④ full trio ═══════════════ */
 const cvFull = byId('cvFull'), fCtx = cvFull.getContext('2d');
@@ -1087,6 +1090,8 @@ function fullClick(p){
   }
 }
 cvFull.addEventListener('pointerdown', e=>fullClick(pos(cvFull,e)));
+LTHKeys(cvFull, (dx,dy,k)=>{ if(!/^[123]$/.test(k)||fullRevealed) return false; fullPick=k-1; fullRevealed=true; drawFull(); },
+  {he:'המקשים 1, 2, 3 בוחרים ירח', en:'Keys 1, 2, 3 choose a Moon'});
 
 /* ═══════════════ Language / theme ═══════════════ */
 function applyLang(lang){

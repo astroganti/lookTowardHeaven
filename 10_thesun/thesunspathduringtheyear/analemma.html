@@ -117,19 +117,19 @@
   <div class="panel">
     <div class="ctrls">
       <div class="ctrl" data-c="more">
-        <label id="placeLbl">מקום: <span class="val" id="latVal"></span></label>
+        <label id="placeLbl" for="latSlider">מקום: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-85" max="85" step="0.5" value="31.8" oninput="onLat(+this.value)">
         <div class="presets" id="placeRow"></div>
       </div>
       <div class="ctrl" data-c="dock">
-        <label id="hourLbl">שעה: <span class="val" id="hourVal"></span></label>
+        <label id="hourLbl" for="hourSlider">שעה: <span class="val" id="hourVal"></span></label>
         <input type="range" id="hourSlider" min="5" max="19" step="0.5" value="12" oninput="onHour(+this.value)">
       </div>
       <div class="ctrl" data-c="dock">
-        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <label id="dateLbl" for="dateSlider">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="0" max="364" step="1" value="0" oninput="onDate(+this.value)">
         <div class="btnrow">
-          <button id="playBtn" onclick="togglePlay()">▶</button>
+          <button id="playBtn" onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">▶</button>
           <button id="todayBtn" class="ghostbtn" onclick="goToday()"></button>
         </div>
       </div>
@@ -138,7 +138,7 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="660" height="600"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="660" height="600" data-a-he="האנלמה בשמיים" data-a-en="The analemma in the sky" aria-describedby="skyCap"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
@@ -152,7 +152,7 @@
         <div class="verdict" id="roVis"></div>
       </div>
       <div class="panel">
-        <div class="cw"><canvas id="eotCanvas" width="360" height="330"></canvas></div>
+        <div class="cw"><canvas id="eotCanvas" width="360" height="330" data-a-he="גרף האנלמה" data-a-en="Analemma graph" aria-describedby="eotCap"></canvas></div>
         <div class="cap" id="eotCap" style="margin-bottom:0;"></div>
       </div>
     </div>
@@ -173,7 +173,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 /* ===================== astronomy ===================== */

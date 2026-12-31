@@ -146,12 +146,12 @@ html.compact .lthc-dock .card p, html.compact .lthc-dock .card .rate, html.compa
 
 <div class="ctrlbar" data-c="dock">
   <div class="row">
-    <label id="seeLbl1"></label>
+    <label id="seeLbl1" for="seeR1"></label>
     <input type="range" id="seeR1" min="0" max="100" value="82">
     <span class="ro" id="seeRO1"></span>
   </div>
   <div class="row">
-    <label id="trLbl1"></label>
+    <label id="trLbl1" for="trR1"></label>
     <input type="range" id="trR1" min="0" max="100" value="6">
     <span class="ro" id="trRO1"></span>
   </div>
@@ -162,13 +162,13 @@ html.compact .lthc-dock .card p, html.compact .lthc-dock .card .rate, html.compa
   <h2 id="h2Eye"></h2>
   <p class="note" id="nightsIntro"></p>
   <div class="cards" id="cards" data-c="dock"></div>
-  <div class="cw" data-c="stage" data-c-tab="eye" data-label-he="בעיניות" data-label-en="Eyepieces"><canvas id="cvEye" width="960" height="430"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="eye" data-label-he="בעיניות" data-label-en="Eyepieces"><canvas id="cvEye" width="960" height="430" data-a-he="שלושה מבטים דרך העינית" data-a-en="Three views through the eyepiece" aria-describedby="eyeNote"></canvas></div>
   <p class="note" id="eyeNote"></p>
 </section>
 
 <section id="secWhy">
   <h2 id="h2Why"></h2>
-  <div class="cw" data-c="stage" data-c-tab="why" data-label-he="מה קורה באוויר" data-label-en="In the air"><canvas id="cvWhy" width="960" height="450"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="why" data-label-he="מה קורה באוויר" data-label-en="In the air"><canvas id="cvWhy" width="960" height="450" data-a-he="ראייה ושקיפות באוויר" data-a-en="Seeing and transparency in the air"></canvas></div>
   <div class="explain">
     <p id="turbNote"></p>
     <p id="aeroNote"></p>
@@ -194,7 +194,8 @@ html.compact .lthc-dock .card p, html.compact .lthc-dock .card .rate, html.compa
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);

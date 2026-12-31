@@ -114,7 +114,7 @@
       <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
       <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחילו מחדש</button>
       <div class="spd">
-        <label id="spdLbl">מהירות הנפשה</label>
+        <label id="spdLbl" for="spdSlider">מהירות הנפשה</label>
         <input type="range" id="spdSlider" min="0" max="100" step="1" value="45" oninput="onSpeed(this.value)">
       </div>
       <div class="clock" id="clock" data-c="readout"></div>
@@ -123,7 +123,7 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="mapCanvas" width="720" height="640"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="mapCanvas" width="720" height="640" data-a-he="המסלול בין כוכבי הלכת" data-a-en="The path between the planets" aria-describedby="mapCap"></canvas></div>
       <div class="cap" id="mapCap"></div>
     </div>
     <div class="sidecol">
@@ -157,7 +157,8 @@
   </footer>
 </div>
 
-<script src="../shared/compact.js?v=9"></script>
+<script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=1"></script>
 <script>
 /* ============================ constants ============================ */
 const AU = 1.495979e8;            // km

@@ -2,7 +2,7 @@
 /* Faults found in the outside review of December 2026, kept from coming back.
    Usage:  node tools/page-regressions.mjs [root folder]
    Needs playwright-core (set PW_CORE to its directory if it is not found) and /usr/bin/google-chrome. */
-import { createRequire } from 'node:module';
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url), npx = path.join(os.homedir(), '.npm/_npx');
 let chromium;
@@ -166,6 +166,32 @@ const jobs = [
   },
   async () => { for (const u of ['02_fromthesources/from-the-sources', '06_atmosphere/clouds/clouds', '06_atmosphere/qualityindicesforskyviewing/seeing-transparency', '06_atmosphere/rainbow/rainbow-geometry', '06_atmosphere/thebluesky/create_cyanometer']) {   // English mode: no Hebrew in the browser tab
     const p = await open(u + '.html'), he = await p.title(); await p.locator('button', { hasText: /English|^\s*EN\s*$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(200); const en = await p.title(); ok(/[א-ת]/.test(he) && en && !/[א-ת]/.test(en), `${u}: tab title in English (${en})`); await p.context().close(); } },
+  /* ── accessibility (docs/ACCESSIBILITY.md) ── */
+  async () => {                                         // every page: pictures, sliders, lists and icon buttons have names in both languages; one main area
+    const all = execSync('git ls-files "*.html"', { cwd: path.join(path.dirname(fileURLToPath(import.meta.url)), '..') }).toString().trim().split('\n').filter(f => !/pages_index|image_point_recorder/.test(f) && fs.existsSync(path.join(root, f)));
+    let i = 0; await Promise.all([1, 2, 3, 4].map(async () => { while (i < all.length) { const f = all[i++], p = await open(f + '?compact=0');
+      const look = () => p.evaluate(() => { const H = /[\u05d0-\u05ea]/, en = document.documentElement.lang === 'en', r = [], T = i => (document.getElementById(i) || {}).textContent || '';
+        const nm = e => (e.getAttribute('aria-labelledby') ? T(e.getAttribute('aria-labelledby')) : '') || e.getAttribute('aria-label') || [...(e.labels || [])].map(l => l.textContent).join(' ') || (e.tagName === 'BUTTON' ? e.textContent : '') || e.title || '';
+        for (const e of document.querySelectorAll('canvas:not([aria-hidden]),input:not([type=hidden]),select,iframe,button')) { const n = nm(e).trim(); if (!/[\p{L}\d]/u.test(n) && !e.matches('.lthc-shell *') && e.offsetWidth) r.push((e.id || e.outerHTML.slice(0, 50)) + ' no name'); else if (e.tagName === 'CANVAS' && H.test(n) === en) r.push(e.id + ' name in the wrong language: ' + n); }
+        for (const e of document.querySelectorAll('[onclick]:not(button,a,input,select,label,summary)')) if (e.tabIndex < 0) r.push('mouse only: ' + e.outerHTML.slice(0, 60));
+        const m = [...document.querySelectorAll('main,[role=main]')].filter(e => e.offsetWidth).length; if (m !== 1) r.push(m + ' main areas'); return r; });
+      const a = await look(), L = p.locator('button:visible', { hasText: /English|^\s*EN\s*$/ }).first(); let c = []; if (await L.count()) { await L.click({ timeout: 4000 }).catch(() => c.push('no language button')); await p.waitForTimeout(250); c.push(...await look()); }
+      ok(!a.length && !c.length && !p.errs.length, `${f}: names ${JSON.stringify([a.slice(0, 3), c.slice(0, 3), p.errs.slice(0, 2)])}`); await p.context().close(); } })); },
+  async () => {                                         // pictures that follow the mouse also follow the arrow keys
+    const K = async (u, id, key, f, m) => { const p = await open(u + '?compact=0'); const a = await p.evaluate(f); await p.focus('#' + id); await p.keyboard.press(key); await p.waitForTimeout(120); const b = await p.evaluate(f); ok(a !== b && !p.errs.length, `${m}: ${a} → ${b} ${p.errs}`); await p.context().close(); };
+    await Promise.all([K('04_abitofgeometry/hand-measure.html', 'sky', 'ArrowRight', 'hand.x', 'hand moves'), K('09_themoon/changingappearance/moon-phases.html', 'orbCanvas', 'ArrowUp', 'playing', 'Moon taken over by the keyboard'),
+      K('09_themoon/changingappearance/daily-phase-change.html', 'cvTrio', '2', 'trioPick', 'half-Moon question'), K('09_themoon/changingappearance/daily-phase-change.html', 'cvFull', '1', 'fullPick', 'full-Moon question'),
+      K('11_solarsystem/planetarymotion/kepler-laws.html', 'firstCanvas', 'ArrowRight', 'E1', 'planet moves'), K('13_stars/starcolorsandstartrails/star-colors-trails.html', 'hrC', 'ArrowRight', 'hr.selected&&hr.selected.x', 'star chosen')]);
+    await Promise.all([K('11_solarsystem/planets/mars-earth-distance.html', 'timelineCanvas', 'ArrowRight', 'Math.round(simJD/50)', 'next opposition'), K('12_farbeyondthesun/beyond-the-sun.html', 'journeyCanvas', 'ArrowRight', 's1', 'light moves'), K('11_solarsystem/venusandmercury/planet-transits.html', 'cvMiss', 'ArrowRight', 'Math.round(dJ2000/300)', 'next conjunction')]); },
+  async () => {                                         // sliders say words, buttons say whether they are on, the keyboard keeps its place
+    const p = await open('10_thesun/thesunspathduringtheyear/sun-in-constellations.html'); await p.focus('#dateSlider'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(60); const v = await p.getAttribute('#dateSlider', 'aria-valuetext'); ok(/\d+ ב/.test(v), `date slider says a date: ${v}`);
+    const q = await open('10_thesun/twilight/twilight.html'), B = q.locator('button[aria-pressed]'); const n = await q.locator('[aria-pressed=true]').count(); await q.locator('button', { hasText: 'לונדון' }).first().focus(); await q.keyboard.press('Enter'); await q.waitForTimeout(150);
+    ok(await B.count() > 5 && n === 2 && await q.locator('button', { hasText: 'לונדון' }).first().getAttribute('aria-pressed') === 'true' && await q.evaluate(() => /לונדון/.test(document.activeElement.textContent)), 'twilight: chosen place is announced and keeps the focus');
+    const c = await open('06_atmosphere/clouds/clouds.html?compact=0'); await c.locator('#chipRow [role=button]').nth(2).focus(); await c.keyboard.press('Enter'); await c.waitForTimeout(150);
+    ok(await c.evaluate(() => { const a = document.activeElement; return a.matches('#chipRow [role=button][aria-pressed=true]') && [...a.parentNode.querySelectorAll('[role=button]')].indexOf(a) === 2; }), 'clouds: a cloud chosen by keyboard, focus stays');
+    const f = await open('09_themoon/firstandlastvisibility/first-last-crescent.html'); ok(await f.getAttribute('#mFirst', 'aria-pressed') === 'true', 'crescent: its own button state is left alone');
+    const s = await open('10_thesun/tides/tides.html?compact=1', 390, 780); await s.locator('.lthc-shell [aria-expanded]').first().click(); await s.waitForTimeout(150); const o = await s.evaluate(() => !!document.activeElement.closest('[role=dialog]')); await s.keyboard.press('Escape'); await s.waitForTimeout(100);
+    ok(o && await s.evaluate(() => !document.querySelector('.lthc-open') && document.activeElement.hasAttribute('aria-expanded')), 'phone sheet: focus goes in, Escape closes it and gives the focus back'); },
 ];
 let at = 0;                                              // ten at a time: all at once starves the slower pages
 await Promise.all(Array.from({ length: 10 }, async () => { while (at < jobs.length) await jobs[at++]().catch(e => ok(false, e.message.split('\n')[0])); }));

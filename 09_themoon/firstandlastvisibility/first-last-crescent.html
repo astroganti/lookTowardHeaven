@@ -178,10 +178,10 @@
   <div class="panel setup" data-c="more">
     <div class="row">
       <div class="fld"><span class="l" id="lDate"></span>
-        <input type="number" id="dDay" min="1" max="31" onchange="onDate()">
-        <select id="dMonth" onchange="onDate()"></select>
-        <input type="number" id="dYear" min="1" max="3000" onchange="onDate()">
-        <select id="dEra" onchange="onDate()"></select>
+        <input type="number" id="dDay" min="1" max="31" onchange="onDate()" data-a-he="החל מתאריך: יום" data-a-en="From date: day">
+        <select id="dMonth" onchange="onDate()" data-a-he="החל מתאריך: חודש" data-a-en="From date: month"></select>
+        <input type="number" id="dYear" min="1" max="3000" onchange="onDate()" data-a-he="החל מתאריך: שנה" data-a-en="From date: year">
+        <select id="dEra" onchange="onDate()" data-a-he="החל מתאריך: לפנה״ס או לספירה" data-a-en="From date: BCE or CE"></select>
         <button class="ghostbtn" id="todayBtn" onclick="goToday()"></button>
       </div>
       <div class="fld"><label class="l" id="lPlace" for="place"></label><select id="place" onchange="onPlace()"></select></div>
@@ -216,7 +216,7 @@
   <section class="panel" data-c-tab="sky" data-label-he="בשמיים" data-label-en="In the sky">
     <h2 id="hSky"></h2>
     <div class="chips" id="chips"></div>
-    <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1000" height="540"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1000" height="540" data-a-he="היכן לחפש את הסהר" data-a-en="Where to look for the crescent"></canvas></div>
     <div class="slide" data-c="dock">
       <span id="tLbl"></span>
       <input type="range" id="tRange" min="0" max="1000" step="1" oninput="onTime()">
@@ -253,7 +253,8 @@
 <div id="sheet" data-c="keep"></div>
 
 <script src="crescent-calc.js"></script>
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 /* ============================================================
    הסהר הראשון והאחרון — First and Last Crescent

@@ -185,16 +185,16 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
     <div id="compare-row">
         <div class="compare-panel" data-c-tab="helio" data-label-he="השמש במרכז" data-label-en="Sun at centre">
             <div class="panel-lbl" id="panel-helio-lbl">מודל הליוצנטרי — השמש במרכז (קופרניקוס)</div>
-            <canvas id="orbitalCanvas" width="640" height="640" data-c="stage"></canvas>
+            <canvas id="orbitalCanvas" width="640" height="640" data-c="stage" data-a-he="המודל ההליוצנטרי" data-a-en="The heliocentric model"></canvas>
         </div>
         <div class="compare-panel" data-c-tab="geo" data-label-he="כדור הארץ במרכז" data-label-en="Earth at centre">
             <div class="panel-lbl" id="panel-geo-lbl">מודל גאוצנטרי — כדור הארץ במרכז עם מעגל נושא ומעגל מגלגל (תלמי)</div>
-            <canvas id="geoCanvas" width="640" height="640" data-c="stage"></canvas>
+            <canvas id="geoCanvas" width="640" height="640" data-c="stage" data-a-he="המודל הגאוצנטרי" data-a-en="The geocentric model"></canvas>
         </div>
     </div>
 
     <h2 class="sec-title" id="sec2-title">המסלול הנראה של מאדים על רקע הכוכבים</h2>
-    <canvas id="skyCanvas" width="1100" height="275" data-c="stage" data-c-strip></canvas>
+    <canvas id="skyCanvas" width="1100" height="275" data-c="stage" data-c-strip data-a-he="מאדים על רקע הכוכבים" data-a-en="Mars against the stars"></canvas>
 
     <div id="controls" data-c="dock">
         <span class="tx-ltr">
@@ -205,7 +205,7 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
         <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more">↺ איפוס</button>
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
-            <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()" aria-labelledby="speed-lbl-text">
             <span id="speedLbl" dir="ltr">×5</span>
         </div>
     </div>
@@ -243,7 +243,8 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 // ─── Translations ─────────────────────────────────────────────────────────────
 const T = {

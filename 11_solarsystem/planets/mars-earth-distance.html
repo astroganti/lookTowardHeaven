@@ -337,12 +337,12 @@
   <!-- Orrery -->
   <div id="orreryCol">
     <div class="cw" data-c="stage">
-      <canvas id="orrery" width="500" height="500"></canvas>
+      <canvas id="orrery" width="500" height="500" data-a-he="כדור הארץ ומאדים סביב השמש" data-a-en="Earth and Mars around the Sun"></canvas>
     </div>
     <div class="canv-ctrl" data-c="dock">
       <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
       <div class="speed-wrap">
-        <label id="speedLabel">מהירות:</label>
+        <label id="speedLabel" for="speedSlider">מהירות:</label>
         <input type="range" id="speedSlider" min="0" max="100" value="49" oninput="onSpeedChange()">
         <span id="speedDisp" style="font-size:15px;color:var(--note);min-width:60px">30 יום/שנ׳</span>
       </div>
@@ -400,7 +400,7 @@
 <div id="timelineSection">
   <h2 id="tlTitle">ניגודי מאדים 1950–2070 — לחצו על ניגוד לדילוג לתאריך</h2>
   <div class="cw" id="tlWrap" data-c="stage" style="background:transparent;border-radius:0">
-    <canvas id="timelineCanvas" data-c-strip></canvas>
+    <canvas id="timelineCanvas" data-c-strip data-a-he="ניגודי מאדים 1950–2070" data-a-en="Oppositions of Mars 1950–2070"></canvas>
   </div>
   <div class="tl-legend">
     <span><span class="leg-dot" style="background:#27ae60"></span><span id="leg1">קרוב מאוד (מתחת ל-60 מיל׳ ק״מ)</span></span>
@@ -448,7 +448,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT
@@ -1197,6 +1198,11 @@ function drawTimeline() {
 }
 
 // Click on timeline → jump to opposition date
+LTHKeys(tlCanvas, (dx, dy) => {              // previous / next opposition
+  const d = Math.sign(dx + dy); if (!d) return false;
+  const o = d > 0 ? OPPOSITIONS.find(o => o.minJD > simJD + 1) : [...OPPOSITIONS].reverse().find(o => o.minJD < simJD - 1);
+  if (o) { simJD = o.minJD; lastTS = null; }
+}, { he: 'החיצים במקלדת עוברים בין הניגודים', en: 'The arrow keys go from one opposition to the next' });
 tlCanvas.addEventListener('click', function(e) {
   const rect = tlCanvas.getBoundingClientRect();
   const lw = +tlCanvas.dataset.lw;

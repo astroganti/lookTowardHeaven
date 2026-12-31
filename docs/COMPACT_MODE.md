@@ -46,9 +46,9 @@ wide; a stored choice wins); `'off'` would make it opt-in again.
 ## Converting a page
 1. In `<head>`, after the page `<style>`: `<link rel="stylesheet" href="../../shared/compact.css?v=9">`
 2. After all page markup and **immediately before the page's own `<script>`**:
-   `<script src="../../shared/compact.js?v=9"></script>` (plain blocking script — the shell
+   `<script src="../../shared/compact.js?v=10"></script>` (plain blocking script — the shell
    must exist before the page first measures its canvases). Paths are relative; adjust the
-   `../` depth. Use the `?v=` the other pages use now (7 as of December 2026), and bump it on every page when a shared file changes.
+   `../` depth. Use the `?v=` the other pages use now (css 9, js 10 as of December 2026), and bump it on every page when a shared file changes.
 3. Tag the markup:
 
 | Attribute | Where it goes |

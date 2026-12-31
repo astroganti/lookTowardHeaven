@@ -98,7 +98,7 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
 <div id="wrap">
     <div id="moon-wrap">
         <div class="glbl" id="moon-lbl">ירח כפי שנראה מכדור הארץ — שימו לב לנדנוד</div>
-        <canvas id="moonCanvas" width="360" height="360" data-c="stage"></canvas>
+        <canvas id="moonCanvas" width="360" height="360" data-c="stage" data-a-he="פני הירח וים המשברים" data-a-en="The Moon and Mare Crisium"></canvas>
         <div id="lib-meters" data-c="readout">
             <div class="mrow">
                 <span class="mlbl" id="lon-lbl">ליברציה מזרח–מערב</span>
@@ -117,11 +117,11 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
     <div id="geo-row">
         <div class="gpanel" data-c-tab="lon" data-label-he="מזרח–מערב: מסלול אליפטי" data-label-en="East–west: elliptical orbit">
             <div class="glbl" id="lon-panel-lbl">ליברציה אורכית — מסלול אליפטי (מבט מלמעלה; האליפסה מוגזמת לשם הבהירות)</div>
-            <canvas id="lonCanvas" class="gcanvas" width="480" height="320" data-c="stage"></canvas>
+            <canvas id="lonCanvas" class="gcanvas" width="480" height="320" data-c="stage" data-a-he="ליברציה באורך — מסלול אליפטי" data-a-en="Libration in longitude: elliptical orbit"></canvas>
         </div>
         <div class="gpanel" data-c-tab="lat" data-label-he="צפון–דרום: מסלול נטוי" data-label-en="North–south: tilted orbit">
             <div class="glbl" id="lat-panel-lbl">ליברציה רוחבית — מסלול נטוי (מבט מהצד; הנטייה מוגזמת לשם הבהירות)</div>
-            <canvas id="latCanvas" class="gcanvas" width="480" height="320" data-c="stage"></canvas>
+            <canvas id="latCanvas" class="gcanvas" width="480" height="320" data-c="stage" data-a-he="ליברציה ברוחב — מסלול נטוי" data-a-en="Libration in latitude: tilted orbit"></canvas>
         </div>
     </div>
 
@@ -130,7 +130,7 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap">
             <span id="spd-lbl">מהירות:</span>
-            <input type="range" id="speedSlider" min="1" max="10" value="2" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="1" max="10" value="2" oninput="onSpeed()" aria-labelledby="spd-lbl">
             <span id="spdVal" dir="ltr">×2</span>
         </div>
     </div>
@@ -151,7 +151,8 @@ html.compact .gpanel .glbl,html.compact #moon-lbl,html.compact #geo-ttl{display:
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 

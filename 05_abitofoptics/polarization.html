@@ -373,7 +373,7 @@
         <section data-c-tab="wave" data-label-he="הגל" data-label-en="The wave">
             <h2 id="waveTitle"></h2>
             <div class="explanation" id="waveExpl"></div>
-            <canvas data-c="stage" class="wave-canvas" id="waveCanvas" width="800" height="280"></canvas>
+            <canvas data-c="stage" class="wave-canvas" id="waveCanvas" width="800" height="280" data-a-he="גל אור עובר במקטב" data-a-en="A light wave passing a polarizer"></canvas>
             <div class="controls" data-c="dock">
                 <div class="control-row">
                     <label for="waveAngleSlider" id="waveAngleLabel"></label>
@@ -390,7 +390,7 @@
         <section data-c-tab="malus" data-label-he="מאלוס" data-label-en="Malus">
             <h2 id="malusTitle"></h2>
             <div class="explanation" id="malusExpl"></div>
-            <canvas data-c="stage" class="malus-canvas" id="malusCanvas" width="700" height="400"></canvas>
+            <canvas data-c="stage" class="malus-canvas" id="malusCanvas" width="700" height="400" data-a-he="שני מקטבים וכמות האור שעוברת" data-a-en="Two polarizers and the light that passes"></canvas>
             <div class="controls" data-c="dock">
                 <div class="control-row">
                     <label for="malusAngleSlider" id="malusAngleLabel"></label>
@@ -400,7 +400,7 @@
                 <div id="malusNote" style="font-size: 1.04rem; color: var(--note);"></div>
             </div>
             <div style="text-align: center; margin-top: 24px;">
-                <canvas data-c="stage" class="graph-canvas" id="graphCanvas" width="400" height="200"></canvas>
+                <canvas data-c="stage" class="graph-canvas" id="graphCanvas" width="400" height="200" data-a-he="עקומת העוצמה של חוק מאלוס" data-a-en="Intensity curve of Malus&#x27;s law" aria-describedby="graphNote"></canvas>
                 <p style="font-size: 1.04rem; color: var(--note); margin-top: 8px;" id="graphNote"></p>
             </div>
         </section>
@@ -409,7 +409,7 @@
         <section data-c-tab="third" data-label-he="מקטב שלישי" data-label-en="3rd filter">
             <h2 id="thirdTitle"></h2>
             <div class="explanation" id="thirdExpl"></div>
-            <canvas data-c="stage" class="wave-canvas" id="thirdCanvas" width="800" height="280"></canvas>
+            <canvas data-c="stage" class="wave-canvas" id="thirdCanvas" width="800" height="280" data-a-he="שלושה מקטבים בזה אחר זה" data-a-en="Three polarizers in a row"></canvas>
             <div class="controls" data-c="dock">
                 <div class="control-row">
                     <label for="thirdAngleSlider" id="thirdAngleLabel"></label>
@@ -427,7 +427,7 @@
             <p id="navP2"></p>
             <p id="navP3"></p>
             <div class="info-box">
-                <canvas data-c="stage" class="nav-canvas" id="navCanvas" width="600" height="220"></canvas>
+                <canvas data-c="stage" class="nav-canvas" id="navCanvas" width="600" height="220" data-a-he="שמיים מעוננים וגביש קלציט" data-a-en="A cloudy sky and a calcite crystal" aria-describedby="navNote"></canvas>
                 <p style="font-size: 1.04rem; color: var(--note); margin-top: 12px;" id="navNote"></p>
             </div>
         </section>
@@ -481,7 +481,8 @@
         &nbsp;·&nbsp; CC BY-NC 4.0
     </footer>
 
-    <script src="../shared/compact.js?v=9"></script>
+    <script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=1"></script>
     <script>
         // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
         // (capped at the design width) so canvas labels stay legible on phones.

@@ -390,7 +390,7 @@
             <div class="simulation-box">
                 <div class="simulation-title en">Orbital View (from above)</div>
                 <div class="simulation-title he">מבט על המסלול (מלמעלה)</div>
-                <canvas id="orbitalCanvasTopDown" data-c="stage" width="900" height="420"></canvas>
+                <canvas id="orbitalCanvasTopDown" data-c="stage" width="900" height="420" data-a-he="כדור הארץ סביב השמש בארבע העונות" data-a-en="Earth around the Sun in the four seasons"></canvas>
             </div>
         </div>
 
@@ -402,7 +402,7 @@
                 <div class="simulation-title he">מסלול השמש לצופה</div>
                 <p class="observer-desc en">View from the observer's position on Earth's surface: the horizon runs across the bottom, and the arcs show the Sun's daily path across the sky for three key dates. The Sun is highest in summer (yellow) and lowest in winter (blue).</p>
                 <p class="observer-desc he">תצפית מנקודת מבטו של הצופה על פני האדמה: האופק בתחתית, והקשתות מציגות את מסלול השמש היומי בשמיים לשלושה תאריכים מרכזיים. השמש גבוהה בקיץ (צהוב) ונמוכה בחורף (כחול).</p>
-                <canvas id="observerCanvas" data-c="stage" width="600" height="370"></canvas>
+                <canvas id="observerCanvas" data-c="stage" width="600" height="370" data-a-he="מסלול השמש בשמיים" data-a-en="The Sun&#x27;s path across the sky"></canvas>
             </div>
 
             <!-- Right Column: Controls -->
@@ -421,7 +421,7 @@
                         <div class="control-group" data-c="more">
                             <label class="en">Animation Speed:</label>
                             <label class="he">מהירות אנימציה:</label>
-                            <input type="range" id="speedSlider" min="0.1" max="2" step="0.1" value="0.5">
+                            <input type="range" id="speedSlider" min="0.1" max="2" step="0.1" value="0.5" data-a-he="מהירות ההנפשה" data-a-en="Animation speed">
                         </div>
 
                         <div class="buttons-group" data-c="dock">
@@ -550,7 +550,8 @@
         </div>
     </div>
 
-    <script src="../../shared/compact.js?v=9"></script>
+    <script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=1"></script>
     <script>
         const ECLIPTIC_TILT = 23.44; // degrees
         let isPlaying = false;

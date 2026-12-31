@@ -114,7 +114,7 @@ input[type=range]{width:85px;cursor:pointer;accent-color:var(--accent);}
 .highlight-yr{color:var(--accent);font-weight:700;}
 
 footer{text-align:center;margin-top:24px;padding-top:12px;
-  border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.6;}
+  border-top:1px solid var(--bdr);font-size:0.94rem;opacity:.85;}
 footer a{color:var(--accent);}
 
 /* ── compact (phone) mode — shared/compact.css builds the shell ──
@@ -183,7 +183,7 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
   <div id="map-row">
     <div id="map-section" data-c="stage">
       <div class="panel-lbl" id="map-lbl">נקודות ליקוי מרבי על פני כדור הארץ — לחצו על נקודה לפרטים</div>
-      <canvas id="mapCanvas" data-c-small width="710" height="355"></canvas>
+      <canvas id="mapCanvas" data-c-small width="710" height="355" data-a-he="מפת ליקויי החמה של הסדרה" data-a-en="Map of the solar eclipses in the series"></canvas>
     </div>
     <div id="nasa-section" data-c="stage">
       <div class="panel-lbl" id="nasa-lbl">מפת הליקוי — NASA</div>
@@ -201,7 +201,7 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
   <!-- Gamma evolution chart -->
   <div id="gamma-section" data-c="stage">
     <div class="panel-lbl" id="gamma-lbl">ערך גמה לאורך הסדרה — מדידת מרכזיות הליקוי</div>
-    <canvas id="gammaCanvas" data-c-strip width="980" height="90"></canvas>
+    <canvas id="gammaCanvas" data-c-strip width="980" height="90" data-a-he="מרחק הצל ממרכז כדור הארץ" data-a-en="Distance of the shadow from the Earth&#x27;s centre" aria-describedby="legend"></canvas>
   </div>
 
   <!-- Legend -->
@@ -227,14 +227,14 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
   <!-- Controls -->
   <div id="controls" data-c="dock">
     <span class="tx-ltr">
-      <button class="btn step-btn sec" onclick="step(-1)">◀</button>
+      <button class="btn step-btn sec" onclick="step(-1)" data-a-he="הליקוי הקודם" data-a-en="Previous eclipse">◀</button>
       <button class="btn" id="playBtn" onclick="togglePlay()">▶ הפעל</button>
-      <button class="btn step-btn sec" onclick="step(1)">▶</button>
+      <button class="btn step-btn sec" onclick="step(1)" data-a-he="הליקוי הבא" data-a-en="Next eclipse">▶</button>
     </span>
-    <button class="btn sec" id="resetBtn" onclick="resetSim()">↺</button>
+    <button class="btn sec" id="resetBtn" onclick="resetSim()" data-a-he="מהתחלה" data-a-en="Restart">↺</button>
     <div class="swrap">
       <span id="spd-lbl">מהירות:</span>
-      <input type="range" id="speedSlider" min="1" max="8" value="3" oninput="onSpeed()">
+      <input type="range" id="speedSlider" min="1" max="8" value="3" oninput="onSpeed()" aria-labelledby="spd-lbl">
       <span id="spdVal" dir="ltr">×3</span>
     </div>
     <div class="swrap">
@@ -263,7 +263,8 @@ html.compact .lthc-dock .swrap:last-child{ flex:0 0 auto; }
   <span id="foot-src">נתונים: NASA Eclipse (Fred Espenak) · מפה: NASA Blue Marble, נחלת הכלל</span>
 </footer>
 
-<script src="../../../shared/compact.js?v=9"></script>
+<script src="../../../shared/compact.js?v=10"></script>
+<script src="../../../shared/a11y.js?v=1"></script>
 <script>
 'use strict';
 
