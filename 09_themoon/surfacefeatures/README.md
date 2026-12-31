@@ -6,7 +6,7 @@
 Interactive identification game for lunar surface features. Players select a game mode and difficulty level, then identify 10 random features shown on a zoomable moon map.
 
 **Game Modes:**
-- **Type the Name** — Type feature names with fuzzy spelling support (Soundex + edit distance tolerates typos; a name closer to another feature is wrong)
+- **Type the Name** — Type feature names with fuzzy spelling support (Soundex + edit distance tolerates typos, up to 4 letters in 10; a name closer to another feature is wrong)
 - **Multiple Choice** — Select the correct answer from 4 options
 
 **Difficulty Levels:**

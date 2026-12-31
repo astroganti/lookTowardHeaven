@@ -834,8 +834,9 @@
             const dist = levenshteinDistance(user, correct);
             if (features.some(f => f.name.toLowerCase() !== correct && levenshteinDistance(user, f.name.toLowerCase()) < dist)) return false;
 
-            // Soundex match
-            if (soundex(user) === soundex(correct)) return true;
+            // Soundex match. The code covers only the first few sounds ("Atlzzzzzz" sounds like "Atlas"),
+            // so the spelling must also be reasonably close: up to 4 letters in 10
+            if (soundex(user) === soundex(correct) && dist <= correct.length * 0.4) return true;
 
             // Edit distance (handles minor typos): two letters, or one in a short name
             if (dist <= (correct.length > 5 ? 2 : 1)) return true;
