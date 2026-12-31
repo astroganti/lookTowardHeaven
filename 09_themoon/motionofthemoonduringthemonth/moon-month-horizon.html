@@ -250,12 +250,12 @@ const T_ = {
 
 /* ---------- timeline ---------- */
 const SYN   = 29.53;             // synodic month, days
-const HALF  = SYN/2;             // full moon: switch evening -> morning view
+const SWITCH= 15.75;             // evening -> morning view: after the evening of the 15th (full moon)
 const SPD   = 1.6;               // seconds per day (before speed slider)
 const INTRO = 3.0, OUTRO = 3.0;  // title card / molad card hold, seconds
 const SPAN  = (SYN-1)*SPD;
 const TOTAL = INTRO + SPAN + OUTRO;
-const BLEND = 0.45;              // days of scene crossfade around full moon
+const BLEND = 0.25;              // half-width of the crossfade, days: it ends exactly at day 16
 let tSec = 0, paused = true, lastTS = null, speed = 1.0;
 
 function dayAt(ts){ if(ts<=INTRO) return 1; return Math.min(SYN, 1+(ts-INTRO)/SPD); }
@@ -275,10 +275,10 @@ const CAPS = [
   { t0:td(6.7),  t1:td(8.6),
     he:['רבע ראשון','חצי ירח בדרום בשעת השקיעה'],
     en:['First Quarter','a half moon due south at sunset'] },
-  { t0:td(13.2), t1:td(14.7),
+  { t0:td(14.75), t1:td(15.9),
     he:['ירח מלא — ט״ו בחודש','זורח במזרח בדיוק כשהשמש שוקעת'],
     en:['Full Moon','rising in the east exactly at sunset'] },
-  { t0:td(15.0), t1:td(16.9),
+  { t0:td(16.0), t1:td(17.9),
     he:['עוברים לתצפית בוקר','אותו מקום, לפנות בוקר לפני הזריחה'],
     en:['Switching to morning watch','same spot, before sunrise'] },
   { t0:td(21.2), t1:td(23.2),
@@ -299,7 +299,9 @@ function epsDeg(d){ return d/SYN*360; }                       // elongation east
 function illum(d){ return (1-Math.cos(epsDeg(d)*Math.PI/180))/2; }
 function phaseIdx(d){
   const deg=((epsDeg(d)%360)+360)%360;
-  if(deg<22.5||deg>=337.5) return 0;
+  if(deg<10||deg>=350) return 0;      // "new" only within a day of the molad: on days 1 and 28 there is a crescent
+  if(deg<22.5) return 1;
+  if(deg>=337.5) return 7;
   return Math.min(7, Math.floor((deg+22.5)/45));
 }
 // panorama: facing south — East (az 90) on the LEFT, West (az 270) on the RIGHT.
@@ -307,7 +309,7 @@ function phaseIdx(d){
 // crossfade both buffers get the same d, and a d-only test made the Moon jump the whole
 // panorama (90 -> 270 deg = 900 of 1000 px) in a single frame, un-crossfaded.
 function moonAz(d, half){ const e=epsDeg(d);
-  const h = half || (d<HALF ? 'eve' : 'morn');
+  const h = half || (d<SWITCH ? 'eve' : 'morn');
   return Math.max(90, Math.min(270, h==='eve' ? 270-e : 450-e)); }
 function azX(az,W){ return W*(0.05 + 0.90*(az-90)/180); }
 function altFrac(az){ return Math.sin((az-90)/180*Math.PI); } // 0 at both horizons
@@ -486,7 +488,7 @@ function drawScene(ctx,W,H,half,d,t,k){
   ctx.restore();
   // ghost trail: same-half previous integer days
   if(trailOn){
-    const dstart = half==='eve' ? 1 : Math.ceil(HALF);
+    const dstart = half==='eve' ? 1 : Math.ceil(SWITCH);
     const last = Math.floor(d-0.999);
     ctx.save(); ctx.textAlign='center';
     for(let j=dstart; j<=last; j++){
@@ -586,7 +588,7 @@ function drawInfoCard(ctx,W,H,d,k,port){
   const texts=[
     ['700 '+dayF+'px -apple-system,Arial,sans-serif', dayTxt],
     ['600 '+phaseF+'px -apple-system,Arial,sans-serif', tl.phases[phaseIdx(d)]],
-    ['600 '+smallF+'px -apple-system,Arial,sans-serif', (d<HALF?tl.timeEve:tl.timeMorn)]];
+    ['600 '+smallF+'px -apple-system,Arial,sans-serif', (d<SWITCH?tl.timeEve:tl.timeMorn)]];
   let textW=0;
   for(const [f,s] of texts){ ctx.font=f; textW=Math.max(textW, ctx.measureText(s).width); }
   const pw = Math.min(W*0.96,
@@ -618,7 +620,7 @@ function drawInfoCard(ctx,W,H,d,k,port){
   y+=lineHs[3];
   ctx.fillStyle='#9fd0a8';
   ctx.font='600 '+smallF+'px -apple-system,Arial,sans-serif';
-  ctx.fillText(d<HALF?tl.timeEve:tl.timeMorn, cx, y);
+  ctx.fillText(d<SWITCH?tl.timeEve:tl.timeMorn, cx, y);
   ctx.restore();
 }
 function wrapText(ctx,text,maxW){
@@ -676,7 +678,7 @@ function render(ctx,W,H,t){
   const k=W/1000, port=H>W*1.1;
   const d=dayAt(tSec);
   ctx.clearRect(0,0,W,H);
-  const mix=(d-(HALF-BLEND))/(2*BLEND);        // evening -> morning crossfade
+  const mix=(d-(SWITCH-BLEND))/(2*BLEND);        // evening -> morning crossfade
   if(mix>0 && mix<1){
     ensureBuf(W,H);
     bctxA.setTransform(1,0,0,1,0,0); bctxA.clearRect(0,0,W,H);
@@ -687,7 +689,7 @@ function render(ctx,W,H,t){
     ctx.globalAlpha=Math.min(1,Math.max(0,mix)); ctx.drawImage(bufB,0,0,W,H);
     ctx.globalAlpha=1;
   } else {
-    drawScene(ctx,W,H, d<HALF?'eve':'morn', d,t,k);
+    drawScene(ctx,W,H, d<SWITCH?'eve':'morn', d,t,k);
   }
   drawInfoCard(ctx,W,H,d,k,port);
   for(const c of CAPS){

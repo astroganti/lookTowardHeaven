@@ -76,6 +76,24 @@ const jobs = [
     ok(low[0] > low[1] + 15 && low[0] < set[0], `rainbow: fainter and red 3° below (${low})`);
     ok(/45\.1°/.test(t3) && /3\.4/.test(t3), 'rainbow, Sun at −3°: top at 45.1°, drops lit above 3.4 km'); ok(/בצל/.test(t5), 'rainbow, Sun at −5°: the rain is in shadow'); ok(!p.errs.length, 'rainbow: no error ' + p.errs[0]);
   },
+  async () => {                                         // the phase text must agree with the sensitivity shown beside it (about 3,700x at 20 min, 7,600x at 30)
+    const p = await open('07_thecelestialsphere/guidelinesandtipsforskyviewing/night-vision.html');
+    for (const l of ['he', 'en']) { const t = await p.evaluate(l => translations[l].phase3, l); ok(!/10,000/.test(t) && /אלפים|several thousand/.test(t), `night vision ${l}: thousands, not 10,000`); }
+  },
+  async () => {                                         // the card, the caption and the view agree on days 1, 15, 16 and 28
+    const p = await open('09_themoon/motionofthemoonduringthemonth/moon-month-horizon.html?compact=0');
+    const r = await p.evaluate(() => { const f = (d, l) => { lang = l; tSec = td(d); const out = [], g = document.createElement('canvas').getContext('2d'), o = g.fillText.bind(g); g.canvas.width = 1000; g.canvas.height = 560; g.fillText = (s, ...a) => { out.push(s); o(s, ...a); }; render(g, 1000, 560, tSec); return out.join(' | '); }; return { d1: f(1.0001, 'he'), d15: f(15.05, 'he'), d14: f(14.3, 'he'), d16: f(16.4, 'he'), d28: f(28, 'he'), e15: f(15.05, 'en') }; });
+    ok(/סהר מתמלא/.test(r.d1) && !/ירח חדש/.test(r.d1), 'Moon month, day 1: a crescent'); ok(/יום 15 · ט״ו/.test(r.d15) && /ירח מלא — ט״ו/.test(r.d15) && /אחרי השקיעה/.test(r.d15), 'Moon month, day 15: full moon at sunset, card and caption');
+    ok(!/ט״ו/.test(r.d14), 'Moon month, day 14: no caption of the 15th'); ok(/תצפית בוקר/.test(r.d16) && /לפנות בוקר/.test(r.d16), 'Moon month, day 16: morning watch'); ok(/סהר מתרוקן/.test(r.d28), 'Moon month, day 28: a crescent'); ok(/Day 15/.test(r.e15) && /rising in the east/.test(r.e15), 'Moon month, English day 15'); ok(!p.errs.length, 'Moon month: no error ' + p.errs[0]);
+  },
+  async () => {                                         // typing game: real misspellings pass, nonsense with the right first letters does not
+    const p = await open('09_themoon/surfacefeatures/moon_features_game.html'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { if (!features.length) return null; const t = (u, c) => isAnswerCorrect(u, c); return { yes: [['Tyco', 'Tycho'], ['Teofilos', 'Theophilus'], ['Ptolemy', 'Ptolemaeus'], ['Autolikos', 'Autolycus'], ['Aristarkos', 'Aristarchus'], ['Kopernicus', 'Copernicus'], ['Mare Trankvilitatis', 'Mare Tranquillitatis']].filter(a => !t(...a)), no: [['Atlzzzzzz', 'Atlas'], ['Eudzzzzzz', 'Eudoxus'], ['Borgqqq', 'Burg'], ['Gemzzzzzz', 'Geminus'], ['Aotolycosqqq', 'Autolycus'], ['Vega', 'Vieta']].filter(a => t(...a)), self: features.filter(f => !t(f.name, f.name)).length }; });
+    ok(r && !r.yes.length && !r.no.length && !r.self, 'features game, typed names: ' + JSON.stringify(r));
+  },
+  async () => {                                         // the planets index and the Mars page give the same number of oppositions
+    const p = await open('11_solarsystem/planets/index.html'), t = await p.content(); ok(/57 ניגודים/.test(t) && /57 real oppositions/.test(t), 'planets index: 57 oppositions');
+  },
 ];
 await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`);
