@@ -16,13 +16,14 @@
     --border: #c6cfdd;
     --text: #1b2536;
     --muted: #5a6474;
-    --accent: #a2670a;
+    --accent: #7d4e00; --secondary: #5b38c4;
     --accent-fill: #f6a623;
     --on-accent: #1b2536;
     --title: #16324a;
     --ui-font: 'Space Mono', 'Noto Sans Hebrew', 'Segoe UI', monospace;
   }
   body.dark {
+    --secondary: #aa88ff;
     --bg: #0a0e1a;
     --surface: #111827;
     --border: #1e2d40;
@@ -633,7 +634,8 @@ function arrow(ctx, x1, y1, x2, y2, color, lw = 1.8, size = 8) {
 }
 
 function drawObserverSmall(ctx, x, y) {
-  ctx.strokeStyle = '#a8c8d8'; ctx.fillStyle = '#a8c8d8'; ctx.lineWidth = 1.3;
+  const pal = cpal();
+  ctx.strokeStyle = ctx.fillStyle = pal.obsSmall; ctx.lineWidth = 1.3;
   ctx.beginPath(); ctx.arc(x, y - 14, 2.8, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath();
   ctx.moveTo(x, y - 12); ctx.lineTo(x, y - 6);
@@ -641,7 +643,7 @@ function drawObserverSmall(ctx, x, y) {
   ctx.moveTo(x, y - 6); ctx.lineTo(x - 3, y);
   ctx.moveTo(x, y - 6); ctx.lineTo(x + 3, y);
   ctx.stroke();
-  ctx.fillStyle = '#6a8aaa'; ctx.font = '15px ' + canvasFam();
+  ctx.fillStyle = pal.obsSmTxt; ctx.font = '15px ' + canvasFam();
   ctx.textAlign = 'center';
   ctx.fillText(currentLang === 'he' ? 'צופה' : 'observer', x, y + 7);
   ctx.textAlign = 'left';
@@ -950,7 +952,9 @@ function drawScene(sunAltDeg) {
     ctx.fillStyle = P.accent; ctx.font = F(11);
     // the number is the real top altitude (42.1° − Sun)
     const topTxt = (currentLang === 'he' ? 'קצה עליון: ' : 'top: ') + topAlt.toFixed(1) + '°';
-    haloText(ctx, topTxt, Math.min(rcx + 73 * sc, W - 4 - ctx.measureText(topTxt).width), topY + 3, isDark() ? '#0b1322' : '#ffffff');
+    const tx = rcx + 73 * sc, room = W - 4 - ctx.measureText(topTxt).width;
+    // no room beside the bow (phones): above it, not across it
+    haloText(ctx, topTxt, Math.min(tx, room), room < tx - 6 ? topY - 10 : topY + 3, isDark() ? '#0b1322' : '#ffffff');
   }
 
   ctx.save();
@@ -1541,7 +1545,7 @@ function updateInfo(alt) {
 
   if (advancedMode && !tinyDrops && !shade) {
     html += `
-    <div class="pill" style="border-color: #8866ff; color: #aa88ff;">${t.secondaryCap}: ${topAlt_sec > 0 ? '<strong>' + topAlt_sec.toFixed(1) + '°</strong> ' + t.aboveHorizon : t.belowHorizon}</div>
+    <div class="pill" style="border-color: #8866ff; color: var(--secondary, #aa88ff);">${t.secondaryCap}: ${topAlt_sec > 0 ? '<strong>' + topAlt_sec.toFixed(1) + '°</strong> ' + t.aboveHorizon : t.belowHorizon}</div>
     `;
   }
 
@@ -1582,6 +1586,7 @@ function setLanguage(lang) {
   const t = I18N[lang];
 
   document.documentElement.lang = lang;
+  document.title = lang === 'he' ? 'גאומטריית קשת הגשם / Rainbow Geometry' : 'Rainbow Geometry';
   document.documentElement.dir  = lang === 'he' ? 'rtl' : 'ltr';
   document.body.classList.toggle('he', lang === 'he');
 

@@ -404,9 +404,9 @@ function drawMoon() {
         const L = T[lang];
         mctx.fillStyle = 'rgba(255,210,60,0.85)';
         mctx.font = 'bold 15px sans-serif';
-        mctx.textAlign  = lang === 'he' ? 'right' : 'left';
+        mctx.textAlign  = 'right';   // inwards: to the right of the dot is the edge of the canvas
         mctx.textBaseline = 'middle';
-        const tx = lang === 'he' ? cris.x - 5*k : cris.x + 5*k;
+        const tx = cris.x - 5*k;
         mctx.fillText(L.crisium, tx, cris.y);
         // Small dot on the feature
         mctx.beginPath(); mctx.arc(cris.x, cris.y, 3*k, 0, 2*Math.PI);
@@ -486,8 +486,10 @@ function drawLon() {
     lctx.beginPath(); lctx.arc(earthX, ecy, 7, 0, 2*Math.PI);
     lctx.fillStyle = '#4fc3f7'; lctx.fill();
     lctx.fillStyle = dk ? '#80bfd8' : '#1a5f8a';
-    lctx.font = '15px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'top';
-    lctx.fillText(L.c_earth, earthX, ecy + 10);
+    lctx.font = '15px sans-serif'; lctx.textAlign = 'center';
+    lctx.textBaseline = 'top';
+    // on a phone the name would touch 'perigee': moved left just enough
+    lctx.fillText(L.c_earth, Math.min(earthX, perX - 4 - (lctx.measureText(L.c_perigee).width + lctx.measureText(L.c_earth).width)/2), ecy + 10);
 
     // Direction from Moon toward Earth (orange arrow)
     const dEarth = Math.atan2(ecy - moonY, earthX - moonX);
@@ -525,7 +527,7 @@ function drawLon() {
     // Libration value on arc
     const midAng = faceDir - libAngle * 0.5;   // canvas angles grow clockwise
     const libDeg = libLon(simT);               // the real value, as on the meter; the drawn angle is exaggerated
-    lctx.fillStyle = '#ffcc00';
+    lctx.fillStyle = dk ? '#ffcc00' : '#8a6500';
     lctx.font = `bold ${Math.max(15, Math.round(W*0.038))}px sans-serif`;
     lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
     lctx.direction = 'ltr';   // the canvas inherits rtl, which put the sign after the number
@@ -582,7 +584,7 @@ function drawLat() {
     actx.fillStyle = '#4fc3f7'; actx.fill();
     actx.fillStyle = dk ? '#80bfd8' : '#1a5f8a';
     actx.font = '15px sans-serif'; actx.textAlign = 'center'; actx.textBaseline = 'top';
-    actx.fillText(L.c_earth, cx, cy + 10*k);
+    actx.fillText(L.c_earth, W < 300 ? cx - 10 : cx, cy + 10*k);
 
     // Ecliptic plane (horizontal dashed)
     actx.beginPath();
@@ -592,7 +594,7 @@ function drawLat() {
     actx.lineWidth = 1.2; actx.setLineDash([5,5]); actx.stroke(); actx.setLineDash([]);
     actx.fillStyle = dk ? '#5080a8' : '#3060a0';
     actx.font = '15px sans-serif'; actx.textAlign = 'left'; actx.textBaseline = 'bottom';
-    actx.fillText(L.c_ecliptic, cx + orbitLen * 0.55, cy - 3*k);
+    actx.fillText(L.c_ecliptic, Math.min(cx + orbitLen * 0.55, W - 4 - actx.measureText(L.c_ecliptic).width), cy - 3*k);
 
     // Draconitic angle
     const D = (2 * Math.PI * simT / T_LAT) % (2 * Math.PI);

@@ -71,7 +71,8 @@ input[type=range]{width:150px;max-width:46vw;min-width:0;cursor:pointer;accent-c
 .rc .rt{font-weight:700;font-size:1.1rem;margin-bottom:6px;color:var(--accent);}
 .rrow{display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:var(--note);font-size:1.03rem;}
 .rval{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
-.rval,#exagV{direction:ltr;unicode-bidi:isolate;}   /* "×29", "0.69×" keep their order inside RTL rows */
+.rval{unicode-bidi:isolate;}
+.rval.num,#exagV{direction:ltr;unicode-bidi:isolate;}   /* "×29", "0.69×" keep their order inside RTL rows */
 #verdict{font-weight:700;}
 .v-wave{color:var(--path);}
 .v-cusp{color:var(--warn);}
@@ -161,14 +162,14 @@ html.compact .lthc-readout .rrow{gap:10px;font-size:1.1rem;}
       <div class="rt" id="rcSpeed">מהירויות</div>
       <div class="rrow"><span id="lblVe">כדור הארץ סביב השמש</span><span class="rval" id="vVe">29.8 km/s</span></div>
       <div class="rrow"><span id="lblVm">הירח סביב כדה״א (אמיתי)</span><span class="rval" id="vVm">1.02 km/s</span></div>
-      <div class="rrow"><span id="lblRatioReal">יחס אמיתי</span><span class="rval">0.034×</span></div>
-      <div class="rrow"><span id="lblRatioShown">יחס בתצוגה זו</span><span class="rval" id="vRatio">0.69×</span></div>
+      <div class="rrow"><span id="lblRatioReal">יחס אמיתי</span><span class="rval num">0.034×</span></div>
+      <div class="rrow"><span id="lblRatioShown">יחס בתצוגה זו</span><span class="rval num" id="vRatio">0.69×</span></div>
     </div>
     <div class="rc">
       <div class="rt" id="rcShape">צורת המסלול</div>
       <div class="rrow" data-c="readout"><span id="lblVerdict">המסקנה</span><span class="rval" id="verdict">גל עדין</span></div>
       <div class="rrow"><span id="lblFwd">מהירות הירח במסגרת השמש</span><span class="rval" id="vFwd">—</span></div>
-      <div class="rrow"><span id="lblThresh">לולאות מתחילות ב-</span><span class="rval">×29</span></div>
+      <div class="rrow"><span id="lblThresh">לולאות מתחילות ב-</span><span class="rval num">×29</span></div>
     </div>
   </div>
 
@@ -459,7 +460,7 @@ function updateReadout(){
   const evm=Math.hypot(ev.x,ev.y);
   const proj=(mv.x*ev.x+mv.y*ev.y)/evm;          // AU/day along travel
   const fwdKms=proj/ (TAU/T_YEAR) * V_EARTH;       // normalize: Earth's |v| -> 29.78
-  byId('vFwd').textContent=fwdKms.toFixed(1)+L.kms+(proj>0?L.fwdW:L.backW);
+  byId('vFwd').textContent=(fwdKms<0?'\u200e':'')+fwdKms.toFixed(1)+L.kms+(proj>0?L.fwdW:L.backW);
   // verdict
   const vd=byId('verdict');
   if(exag<=CONCAVE_M){ vd.textContent=L.vWave; vd.className='rval v-wave'; }

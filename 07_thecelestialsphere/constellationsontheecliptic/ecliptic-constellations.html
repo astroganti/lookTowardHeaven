@@ -390,8 +390,13 @@ function constAt(lam){                                    // by position, with e
 const signAt = lam => Math.floor(norm360(lam)/30);
 
 /* day ↔ date helpers */
+// Israel clock: UTC+2, and UTC+3 from the Friday before the last Sunday of March to the last Sunday of October
+function israelMs(ms){
+  const y=new Date(ms).getUTCFullYear(), lastSun=m=>{ const e=new Date(Date.UTC(y,m+1,0)); return e.getTime()-e.getUTCDay()*864e5; };
+  return ms+(ms>=lastSun(2)-2*864e5 && ms<lastSun(9)-36e5 ? 3 : 2)*36e5;
+}
 function dayToDate(d){
-  const dt = new Date((JD0 - 2440587.5 + d) * 86400000);
+  const dt = new Date(israelMs((JD0 - 2440587.5 + d) * 86400000));   // the date in Israel
   return { d: dt.getUTCDate(), m: dt.getUTCMonth() };
 }
 const monthStartDay = m => (Date.UTC(YEAR,m,1) - Date.UTC(YEAR,0,1)) / 86400000;
@@ -549,7 +554,7 @@ function drawWheel(){
     ctx.font = '15px sans-serif'; ctx.fillStyle = noteC;
     /* kept inside the canvas — "Sep 23" / "Mar 21" ran off the sides on a phone */
     // the date the model's Sun reaches λ = 0/90/180/270 this year (Israel time) — 20 March, not 21
-    const sd = new Date(Date.UTC(YEAR,0,1) + (dayFromLambda(l) + 2/24) * 86400000);
+    const sd = new Date(israelMs(Date.UTC(YEAR,0,1) + dayFromLambda(l) * 86400000));
     const sl = (narrow && t.solsticeFmtS || t.solsticeFmt)(sd.getUTCDate(), sd.getUTCMonth()+1);
     const hw = ctx.measureText(sl).width / 2 + 3;
     ctx.fillText(sl, Math.min(lw - hw, Math.max(hw, px(R+26,l))), py(R+26,l) + (q===0 ? 11 : 0));

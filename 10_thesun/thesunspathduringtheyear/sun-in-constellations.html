@@ -174,11 +174,23 @@ const D2R=Math.PI/180, R2D=180/Math.PI, EPS=23.4392911*D2R;
 const norm360=x=>((x%360)+360)%360;
 const norm180=x=>((x+180)%360+360)%360-180;
 
-/* Sun's ecliptic longitude for a day-of-year (0 = Jan 1), low-precision (~0.01°) */
+/* Sun's ecliptic longitude for a day of this year (0 = Jan 1, 00:00 Israel time; 365-day table), low-precision (~0.01°).
+   J2000 frame, like the borders and the stars: this year's precession is taken off — the same dates as ecliptic-constellations.html */
+const YEAR=new Date().getFullYear(), LEAP=(YEAR%4===0&&YEAR%100!==0)||YEAR%400===0, PREC=(YEAR-2000)*50.29/3600;
+// Israel clock: UTC+2, and UTC+3 from the Friday before the last Sunday of March to the last Sunday of October
+function israelMs(ms){
+  const y=new Date(ms).getUTCFullYear(), lastSun=m=>{ const e=new Date(Date.UTC(y,m+1,0)); return e.getTime()-e.getUTCDay()*864e5; };
+  return ms+(ms>=lastSun(2)-2*864e5 && ms<lastSun(9)-36e5 ? 3 : 2)*36e5;
+}
+function utcDays(doy){                                       // days since J2000 (UTC)
+  const loc=Date.UTC(YEAR,0,1)+(doy+(LEAP&&doy>=59?1:0))*864e5;   // the table has no 29 Feb
+  return (loc-(israelMs(loc-3*36e5)-(loc-3*36e5)))/864e5+2440587.5-2451545;
+}
 function sunLam(doy){
-  const g=(357.528+0.9856003*doy)*D2R;
-  const L=280.460+0.9856474*doy;
-  return norm360(L+1.915*Math.sin(g)+0.020*Math.sin(2*g));
+  const n=utcDays(doy);
+  const g=(357.528+0.9856003*n)*D2R;
+  const L=280.460+0.9856474*n;
+  return norm360(L+1.915*Math.sin(g)+0.020*Math.sin(2*g)-PREC);
 }
 
 /* ===================== calendar ===================== */
@@ -226,6 +238,8 @@ const ENTRY=[];                                            // ENTRY[i] = doy the
     ENTRY.push(found>=0 ? found+0.5 : -1);   // lamD[d] is noon of day d (d+0.5): back to the doy scale
   }
 }
+// real elapsed days: the clock change and 29 Feb must not move the count
+function stayDays(i){ const n=utcDays(ENTRY[(i+1)%13])-utcDays(ENTRY[i]); return Math.round(n<0?n+365.2422:n); }
 
 /* famous star labels (whitelist by proper name) */
 const STAR_HE={ 'Aldebaran':'אלדברן','Pollux':'פולוקס','Castor':'קסטור','Regulus':'רגולוס',
@@ -238,10 +252,10 @@ const FACTS={
        Gem:'קסטור ופולוקס — התאומים. השמש נכנסת אליה ממש אחרי היפוך יוני — נקודת ההיפוך עצמה נדדה בגלל הנקיפה לשור ב־1989.',
        Cnc:'הקבוצה החיוורת ביותר במלקה — אך בה שוכן צביר הכוורת היפה (M44).',
        Leo:'רגולוס, "הלב של האריה", יושב כמעט בדיוק על המלקה — הירח והשמש חולפים ממש לידו.',
-       Vir:'הקבוצה שהשמש שוהה בה הכי הרבה — 44 יום! ספיקה בוהקת מתחת למסלול השמש.',
+       Vir:'הקבוצה שהשמש שוהה בה הכי הרבה — 45 יום! ספיקה בוהקת מתחת למסלול השמש.',
        Lib:'המאזניים — פעם היו "צבתות העקרב". שני כוכביה הבהירים עדיין נושאים שמות של צבתות.',
        Sco:'השהות הקצרה ביותר — כשבוע בלבד! השמש רק חוצה את "ראש" העקרב, ליד אנטארס האדום.',
-       Oph:'הקבוצה ה־13, נושא הנחש — השמש עוברת בה כ־19 יום, יותר מבעקרב — אך היא מעולם לא נכללה בגלגל המזלות.',
+       Oph:'הקבוצה ה־13, נושא הנחש — השמש עוברת בה כ־18 יום, יותר מבעקרב — אך היא מעולם לא נכללה בגלגל המזלות.',
        Sgr:'לב שביל החלב ומרכז הגלקסיה שוכנים כאן — והשמש עוברת מולו כמה ימים לפני היפוך דצמבר.',
        Cap:'קבוצת "עז הים" העתיקה. חוג הגדי קרוי על שמה — אף שההיפוך כבר נדד ממנה לקשת.',
        Aqr:'הדלי — אזור "המים" של השמיים העתיקים, בין הדגים לגדי.',
@@ -251,10 +265,10 @@ const FACTS={
        Gem:'Castor and Pollux, the twins. The Sun arrives just after the June solstice — the solstice point itself drifted into Taurus in 1989.',
        Cnc:'The faintest zodiac constellation — home of the lovely Beehive cluster (M44).',
        Leo:'Regulus, "the Lion\'s heart", sits almost exactly on the ecliptic — the Moon and Sun skim right past it.',
-       Vir:'The Sun\'s longest stay — 44 days! Spica shines just below the Sun\'s path.',
+       Vir:'The Sun\'s longest stay — 45 days! Spica shines just below the Sun\'s path.',
        Lib:'The Scales — once "the claws of the Scorpion". Its two bright stars still carry claw names.',
        Sco:'The shortest stay — barely a week! The Sun only clips the Scorpion\'s "head", near red Antares.',
-       Oph:'The 13th constellation, the Serpent Bearer — the Sun spends ~19 days here, more than in Scorpius — yet it was never part of the zodiac wheel.',
+       Oph:'The 13th constellation, the Serpent Bearer — the Sun spends ~18 days here, more than in Scorpius — yet it was never part of the zodiac wheel.',
        Sgr:'The heart of the Milky Way and the galactic centre lie here — the Sun passes in front of it a few days before the December solstice.',
        Cap:'The ancient "sea-goat". The Tropic of Capricorn is named for it — though the solstice has since drifted into Sagittarius.',
        Aqr:'The Water Bearer — the "watery" region of the ancient sky, between Pisces and Capricornus.',
@@ -274,7 +288,7 @@ const T_={
     dateFmt:doy=>{ const {d,m}=doyToDM(doy); return d+' ב'+['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][m]; },
     dateShort:doy=>{ const {d,m}=doyToDM(doy); return d+'.'+(m+1); },
     skyCap:'<b>מפת השמיים סביב השמש</b> (המבט של צופה הפונה דרומה: מזרח משמאל). השמש — בגודלה האמיתי בקנה המידה של המפה! — נעה שמאלה, מזרחה, כמעלה ביום, והכוכבים "זורמים" ימינה מאחוריה. קווים מקווקווים אנכיים — גבולות הקבוצות הרשמיים (IAU). גררו את המפה כדי לנוע בזמן.',
-    stripCap:'<b>השנה כולה במבט אחד:</b> מתי השמש שוהה בכל אחת מ־13 הקבוצות. שימו לב לרצועות הלא-שוות — בתולה 44 יום, עקרב ~שבוע. גררו כדי לקפוץ לתאריך.',
+    stripCap:'<b>השנה כולה במבט אחד:</b> מתי השמש שוהה בכל אחת מ־13 הקבוצות. שימו לב לרצועות הלא-שוות — בתולה 45 יום, עקרב ~שבוע. גררו כדי לקפוץ לתאריך.',
     eclLbl:'המלקה — מסלול השמש', sunLbl:'השמש', rateLbl:'‏~1° ביום ←',
     roConstTpl:'השמש בקבוצת {c}', roBadgeOph:'בלי מזל!',
     roRangeTpl:'שוהה בה: <b>{a}</b> עד <b>{b}</b>', roDaysTpl:'משך: <b>{n} ימים</b>',
@@ -301,7 +315,7 @@ const T_={
     dateFmt:doy=>{ const {d,m}=doyToDM(doy); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d; },
     dateShort:doy=>{ const {d,m}=doyToDM(doy); return (m+1)+'/'+d; },
     skyCap:'<b>The sky map around the Sun</b> (the view of an observer facing south: east on the left). The Sun — drawn at its true size on this map\'s scale! — moves left, eastward, about 1° per day, and the stars stream rightward behind it. Vertical dashed lines are the official IAU constellation boundaries. Drag the map to travel in time.',
-    stripCap:'<b>The whole year at a glance:</b> when the Sun occupies each of the 13 constellations. Note the unequal bands — Virgo 44 days, Scorpius ~a week. Drag to jump to a date.',
+    stripCap:'<b>The whole year at a glance:</b> when the Sun occupies each of the 13 constellations. Note the unequal bands — Virgo 45 days, Scorpius ~a week. Drag to jump to a date.',
     eclLbl:'The ecliptic — the Sun\'s path', sunLbl:'Sun', rateLbl:'← ~1° per day',
     roConstTpl:'The Sun is in {c}', roBadgeOph:'no sign!',
     roRangeTpl:'In it: <b>{a}</b> to <b>{b}</b>', roDaysTpl:'Duration: <b>{n} days</b>',
@@ -598,7 +612,7 @@ function drawStrip(){
       ctx.fillText(name, mid, bandY+bandH*0.42);
       ctx.font=Math.max(15,13.5*k)+'px sans-serif';
       ctx.fillStyle='rgba(200,220,245,0.75)';
-      const dstr=Math.round(((ENTRY[(i+1)%13]-ENTRY[i])%365+365)%365)+(lang==='he'?' ימים':' d');
+      const dstr=stayDays(i)+(lang==='he'?' ימים':' d');
       if(ctx.measureText(dstr).width<=wpx-4*k) ctx.fillText(dstr, mid, bandY+bandH*0.78);
     } else if(wpx>14){
       // narrow band (Sco, Oph, Cnc…): full name rotated vertically. The Latin-abbr
@@ -641,7 +655,7 @@ function updateRO(){
   badge.style.display=C.abbr==='Oph'?'':'none';
   badge.textContent=t.roBadgeOph;
   const a=ENTRY[ci], b=ENTRY[(ci+1)%13];
-  const nDays=Math.round(((b-a)%365+365)%365);
+  const nDays=stayDays(ci);
   byId('roRange').innerHTML=t.roRangeTpl.replace('{a}',t.dateFmt(a)).replace('{b}',t.dateFmt(b));
   byId('roDays').innerHTML=t.roDaysTpl.replace('{n}',nDays);
   byId('roHidden').innerHTML=t.roHiddenTpl.replace('{c}',name);
