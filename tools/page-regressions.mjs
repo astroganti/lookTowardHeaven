@@ -137,7 +137,37 @@ const jobs = [
     const p = await open('08_fromtheloweratmospheretothemoon/satelliteviewing/satellite-viewing.html'), h = await p.evaluate(() => { setH(+byId('hR').max); return hSat; }); ok(h === 35786, `satellites: the slider ends at the geostationary height (${h})`);
     const q = await open('11_solarsystem/venusandmercury/planet-transits.html'), x = await q.evaluate(() => { const w = document.createTreeWalker(byId('pairCard'), 4); let t; while (t = w.nextNode()) { const i = t.data.indexOf('½'); if (i > 0) { const at = j => { const r = document.createRange(); r.setStart(t, j); r.setEnd(t, j + 1); return r.getBoundingClientRect().left; }; return at(i) - at(i - 1); } } }); ok(x > 0, 'planet transits: the ½ stands to the right of 121');
   },
+  async () => {                                         // both constellation pages give the same Israel dates, this year and in leap years; the text agrees with the counter
+    const all = [];
+    for (const y of [2026, 2027, 2028, 2031]) { const o = [];
+      for (const u of ['07_thecelestialsphere/constellationsontheecliptic/ecliptic-constellations.html', '10_thesun/thesunspathduringtheyear/sun-in-constellations.html']) {
+        const c = await browser.newContext({ viewport: { width: 1000, height: 800 } }), q = await c.newPage(); await q.addInitScript(y => { const D = Date, t = D.UTC(y, 5, 1, 9); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(t); } static now() { return t; } }; }, y);
+        await q.goto(pathToFileURL(path.join(root, u)).href); await q.waitForTimeout(400);
+        o.push(await q.evaluate(() => typeof ENTRY !== 'undefined' ? CONSTS.map((c, i) => { const e = doyToDM(ENTRY[i]); return c.abbr + (e.m + 1) + '-' + e.d + ':' + stayDays(i); }).join() : CONSTS.map(c => { const s = iauSegs.filter(s => CONSTS[s.i] === c && s.t0 >= 0 && s.t0 < yearDays)[0], e = dayToDate(s.t0); return c.abbr + (e.m + 1) + '-' + e.d + ':' + Math.round(s.t1 - s.t0); }).join()));
+        await c.close(); }
+      all.push([y, ...o]); }
+    ok(all.every(r => r[1] === r[2]), 'constellation dates, same on both pages: ' + JSON.stringify(all.filter(r => r[1] !== r[2]))); ok(/Gem6-22/.test(all[0][2]), 'Sun enters Gemini on 22 June 2026 (Israel)');
+    const p = await open('10_thesun/thesunspathduringtheyear/sun-in-constellations.html'), t = await p.evaluate(() => [stayDays(5), stayDays(8), FACTS.he.Vir, FACTS.en.Oph]); ok(t[2].includes(`${t[0]} יום`) && t[3].includes(`~${t[1]} days`), 'Virgo and Ophiuchus: the text and the counter agree');
+  },
+  ...['09_themoon/surfacefeatures/crater_size_sim', '10_thesun/followthesun/follow-the-sun', '11_solarsystem/planetarymotion/kepler-laws', '14_deepskyobjects/milkyway/milky-way', '08_fromtheloweratmospheretothemoon/satelliteviewing/real-pass-simulator', '08_fromtheloweratmospheretothemoon/satelliteviewing/satellite-viewing', '06_atmosphere/qualityindicesforskyviewing/seeing-transparency', '13_stars/starcolorsandstartrails/star-colors-trails', '13_stars/stellaroccultations/stellar-occultation-series', '10_thesun/sunriseandsunset/sunrise-sunset-eot', '10_thesun/tides/tides', '10_thesun/twilight/twilight'].map(u => async () => {   // chosen tabs and buttons can be read, in both themes
+    const bad = []; for (const [w, q] of [[360, '?compact=1'], [1280, '?compact=0']]) { const p = await open(u + '.html' + q, w, 800);
+      for (let i = 0; i < 2; i++) { bad.push(...await p.evaluate(() => { const L = c => { const v = c.map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, P = s => s.match(/[\d.]+/g).map(Number);
+          return [...document.querySelectorAll('button')].filter(e => e.offsetWidth && /(^| )(on|active|lthc-on)( |$)/.test(e.className)).map(e => { const s = getComputedStyle(e), b = P(s.backgroundColor); if (b.length > 3 && b[3] < .95 || s.backgroundImage !== 'none') return [9, '']; const x = L(P(s.color).slice(0, 3)), y = L(b), r = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); return [r.toFixed(2), e.textContent.trim()]; }).filter(r => r[0] < 4.5); }));
+        await p.evaluate(() => document.body.classList.toggle('dark')); await p.waitForTimeout(400); }
+      await p.context().close(); }
+    ok(!bad.length, `${u}: chosen buttons are readable ${JSON.stringify(bad.slice(0, 3))}`); }),
+  async () => {
+    const p = await open('10_thesun/twilight/twilight.html'), r = await p.evaluate(() => [fmtDur(119.8), fmtDur(719.7), fmtDur(59.7), fmtDur(75)]); ok(r[0].startsWith('2:00') && r[1].startsWith('12:00') && r[2].startsWith('1:00') && r[3].startsWith('1:15'), 'twilight lengths never show :60 ' + r);
+    const o = await open('09_themoon/orangemoonandthemoonillusion/orange-moon.html'), a = await o.textContent('#iAirmass'); ok(/^3[78]\.\d×$/.test(a), `orange Moon on the horizon: air mass ${a}`);
+    const k = await open('14_deepskyobjects/openclusters/open-cluster-age.html'); ok(await k.evaluate(() => /115/.test(document.getElementById('ageVal').textContent) && !!document.querySelector('.on,.active,.sel')), 'open clusters start on the Pleiades');
+    const m = await open('14_deepskyobjects/milkyway/milky-way.html'); ok(await m.evaluate(() => /^הרבה כוכבים ← /.test(T_.he.whyMany) && /^מעט כוכבים ← /.test(T_.he.whyFew)), 'Milky Way: cause before result');
+    const v = await open('09_themoon/motionofthemoonduringthemonth/moon-path-around-sun.html'); ok(await v.evaluate(() => ['vVe', 'vVm', 'vFwd', 'verdict'].every(i => getComputedStyle(document.getElementById(i)).direction === 'rtl') && getComputedStyle(document.getElementById('vRatio')).direction === 'ltr'), 'Moon path: units after the numbers in Hebrew');
+    const i = await open('99_extramaterial/interplanetary-transfer.html?compact=1', 360, 640); ok(await i.evaluate(() => { const e = document.getElementById('statusLine'); return e.scrollWidth <= e.clientWidth; }), 'transfer orbits, phone: the whole status line shows');
+  },
+  async () => { for (const u of ['02_fromthesources/from-the-sources', '06_atmosphere/clouds/clouds', '06_atmosphere/qualityindicesforskyviewing/seeing-transparency', '06_atmosphere/rainbow/rainbow-geometry', '06_atmosphere/thebluesky/create_cyanometer']) {   // English mode: no Hebrew in the browser tab
+    const p = await open(u + '.html'), he = await p.title(); await p.locator('button', { hasText: /English|^\s*EN\s*$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(200); const en = await p.title(); ok(/[א-ת]/.test(he) && en && !/[א-ת]/.test(en), `${u}: tab title in English (${en})`); await p.context().close(); } },
 ];
-await Promise.all(jobs.map(j => j().catch(e => ok(false, e.message.split('\n')[0]))));
+let at = 0;                                              // ten at a time: all at once starves the slower pages
+await Promise.all(Array.from({ length: 10 }, async () => { while (at < jobs.length) await jobs[at++]().catch(e => ok(false, e.message.split('\n')[0])); }));
 console.log(bad ? `${bad} of ${n} checks failed` : `all ${n} checks passed`);
 await within(browser.close(), 1500); process.exit(bad ? 1 : 0);

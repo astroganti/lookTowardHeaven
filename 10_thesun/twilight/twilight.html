@@ -12,7 +12,7 @@
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18); --grid:#d7dde8;
   }
   body.dark{
-    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-on-txt:#08131f; --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#0f1726; --glow:rgba(84,168,255,.25); --grid:#26334a;
   }
@@ -43,7 +43,7 @@
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
   .presets button{ font-size:18px; padding:.32rem .58rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
-  .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .presets button.on{ background:var(--accent); color:var(--btn-on-txt, var(--btn-txt)); border-color:var(--accent); }
 
   .cw{ width:100%; }
   canvas{ width:100%; height:auto; display:block; background:var(--canv-bg);
@@ -222,7 +222,7 @@ function boundary(phiDeg, delta, aDeg){
 function dayToDate(d){ let dd=(((d-1)%365)+365)%365, m=0; while(dd>=MONTH_DAYS[m]){dd-=MONTH_DAYS[m];m++;} return {m,day:Math.floor(dd)+1}; }
 function fmtDate(d){ const o=dayToDate(d), L=T_[lang]; return lang==='he'?`${o.day} ${L.months[o.m]}`:`${L.months[o.m]} ${o.day}`; }
 function fmtClock(h){ h=((h%24)+24)%24; let hh=Math.floor(h), mm=Math.round((h-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} return `${hh}:${String(mm).padStart(2,'0')}`; }
-function fmtDur(min){ const h=Math.floor(min/60), m=Math.round(min%60); return h>0?`${h}:${String(m).padStart(2,'0')} ${T_[lang].hrs}`:`${Math.round(min)} ${T_[lang].minu}`; }
+function fmtDur(min){ const tot=Math.round(min), h=Math.floor(tot/60), m=tot%60; return h>0?`${h}:${String(m).padStart(2,'0')} ${T_[lang].hrs}`:`${Math.round(min)} ${T_[lang].minu}`; }
 
 /* ===================== language ===================== */
 const T_ = {
@@ -567,14 +567,14 @@ function drawEve(){
   c.fillText(t.p3.sunset+' '+fmtClock(sunsetH), xT(0)+8, yA(SUNSET_ALT)-8);
   if(r.state==='normal'){
     dot(xT(durMin),yA(-6));
-    c.textAlign='right'; c.fillStyle=P.text;
+    c.textAlign='right'; c.fillStyle='#e7ecf4';   // on the dark nautical band in both themes
     let ceTxt=t.p3.civEnd+' '+fmtClock(12+r.h6);     // right-aligned to the end point, but kept inside the plot
     if(c.measureText(ceTxt).width>w-12) ceTxt=fmtClock(12+r.h6);   // too narrow for the words: the time alone
     c.fillText(ceTxt, Math.max(xT(durMin)-8, x0+4+c.measureText(ceTxt).width), yA(-6)+18);
   }
   c.restore();
   if(r.state!=='normal'){
-    c.fillStyle=P.accent; c.font='bold 15px sans-serif'; c.textAlign='center'; c.fillText(t.p3.noend, x0+w/2, yA(-6)+24);
+    c.fillStyle='#e7ecf4'; c.font='bold 15px sans-serif'; c.textAlign='center'; c.fillText(t.p3.noend, x0+w/2, yA(-6)+24);
   }
   c.strokeStyle=P.grid; c.lineWidth=1; c.strokeRect(x0,ytop,w,ph);
 }

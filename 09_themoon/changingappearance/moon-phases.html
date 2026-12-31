@@ -363,7 +363,9 @@ function drawOrbital() {
     octx.fillStyle = '#ff4422'; octx.fill();
     octx.font = `bold 15px 'Segoe UI', sans-serif`;
     octx.fillStyle = '#ff4422'; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
-    octx.fillText(L.c_sun, sunX2, cy - sunR2 - 5 * k);
+    // under the Sun while the Moon is just above it, so the Moon does not cover the word
+    const sunLblUnder = Math.cos(theta) > 0.5 && Math.sin(theta) > 0;
+    octx.fillText(L.c_sun, Math.min(sunX2, W - 3 - octx.measureText(L.c_sun).width / 2), sunLblUnder ? cy + sunR2 + 14 + 3 * k : cy - sunR2 - 5 * k);
 
     // Red rays: arrows from top to bottom at right edge, pointing left
     const nOrbRays = 9;

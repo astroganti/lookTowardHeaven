@@ -6,12 +6,12 @@
 <title>ראייה ושקיפות — Seeing &amp; Transparency</title>
 <style>
 :root{
-  --bg:#f5f2ea; --text:#222; --accent:#0b5394; --btn-bg:#e8e2d2; --btn-txt:#222;
+  --btn-on-txt:#fff; --bg:#f5f2ea; --text:#222; --accent:#0b5394; --btn-bg:#e8e2d2; --btn-txt:#222;
   --sec-bg:#fbf9f3; --sec-bdr:#d8d2c0; --note:#666; --canv-bg:#fdfcf8;
   --glow:rgba(11,83,148,0.25);
 }
 body.dark{
-  --bg:#0e1420; --text:#e8ecf4; --accent:#7fb4ff; --btn-bg:#1c2940; --btn-txt:#e8ecf4;
+  --btn-on-txt:#08131f; --bg:#0e1420; --text:#e8ecf4; --accent:#7fb4ff; --btn-bg:#1c2940; --btn-txt:#e8ecf4;
   --sec-bg:#141d2e; --sec-bdr:#28354d; --note:#9aa7bd; --canv-bg:#0a0f1a;
   --glow:rgba(127,180,255,0.3);
 }
@@ -947,6 +947,7 @@ function applyLang(lang){
   currentLang = lang;
   const tt = T[lang];
   document.documentElement.lang = tt.lang;
+  document.title = tt.lang === 'he' ? 'ראייה ושקיפות — Seeing & Transparency' : tt.title;
   document.documentElement.dir = tt.dir;
   byId('pageTitle').textContent = tt.title;
   byId('pageSub').textContent = tt.sub;

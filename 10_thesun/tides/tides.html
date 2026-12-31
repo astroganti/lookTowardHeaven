@@ -12,7 +12,7 @@
     --note:#5a6678; --canv-bg:#ffffff; --glow:rgba(29,111,208,.18);
   }
   body.dark{
-    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-on-txt:#08131f; --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#070b14; --glow:rgba(84,168,255,.25);
   }
@@ -604,7 +604,9 @@ function drawOrr(){
   c.beginPath(); c.moveTo(mx,my); c.lineTo(lx,ly); c.stroke();
   c.fillStyle='#ff8a80'; c.font='15px sans-serif';
   c.textAlign='center'; c.textBaseline=(my<cy)?'bottom':'top';
-  c.fillText(t_.youHere, lx, ly+((my<cy)?-3:3));
+  // clear of a tide label right next to it
+  const near=[bestA,bestA+Math.PI].some(a=>{ const [x,y]=XY(a,RE+44*s); return Math.abs(x-lx)<44 && Math.abs(y-ly)<26; });
+  c.fillText(t_.youHere, lx, ly+((my<cy)?-1:1)*(near?14:3));
 
   // Moon (half lit toward the Sun — top-down view)
   const [ox,oy]=XY(lm,ORB), mr=15*s;
@@ -771,7 +773,7 @@ function drawScene(){
   const tickX=(lang==='he')?quayW:W-quayW;
   c.strokeStyle=dark?'#aab7c4':'#3c4650'; c.lineWidth=1.4;
   c.fillStyle=dark?'#cfd9e4':'#2c3640'; c.font='15px sans-serif';
-  c.textAlign=(lang==='he')?'left':'right'; c.textBaseline='middle';
+  c.textAlign=(lang==='he')?'right':'left'; c.textBaseline='middle';
   for(let m=-8;m<=8;m+=2){
     const y=y_of(m);
     c.beginPath(); c.moveTo(tickX,y); c.lineTo(tickX+((lang==='he')?-10:10),y); c.stroke();

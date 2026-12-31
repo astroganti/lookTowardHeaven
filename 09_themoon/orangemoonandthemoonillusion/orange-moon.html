@@ -342,7 +342,7 @@ MAX_ALT = getAltitude(HALF_TIME);
 
 // Kasten–Young (1989) airmass formula — accurate down to horizon
 function airmass(altDeg) {
-    const a = Math.max(altDeg, 0.3);
+    const a = Math.max(altDeg, 0);
     return 1.0 / (
         Math.sin(a * Math.PI / 180) +
         0.50572 * Math.pow(a + 6.07995, -1.6364)
@@ -827,7 +827,7 @@ function drawZoom() {
     ctx.fillText(lang === 'he' ? 'מסת אוויר:' : 'Airmass:', 10, 22);
     ctx.fillStyle = css(mc);
     ctx.font = 'bold 31px sans-serif';
-    ctx.fillText(alt >= 0.15 ? `${am.toFixed(1)}×` : '—', 10, 48);
+    ctx.fillText(`${am.toFixed(1)}×`, 10, 48);
 
     // ── Comparison bars ──
     const barsTop = H - barsH + 6;
@@ -866,13 +866,14 @@ function drawZoom() {
     const currLbl = lang === 'he'
         ? `כעת (${am.toFixed(1)}×)${overLabel}`
         : `Now (${am.toFixed(1)}×)${overLabel}`;
-    ctx.fillStyle = css(mc);
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(currLbl, barX + Math.min(currBarW, barMaxW - 95) + 6, currBarY + 12);
+    const lblW = ctx.measureText(currLbl).width, inside = currBarW + 6 + lblW > barMaxW;   // no room after a long bar: dark ink inside it
+    ctx.fillStyle = inside ? '#000' : css(mc);
+    ctx.fillText(currLbl, barX + (inside ? currBarW - lblW - 6 : currBarW + 6), currBarY + 13);
 
     // Ratio callout
-    if (alt >= 0.15) {
+    {
         const callout = lang === 'he'
             ? `המסלול ארוך פי ${am.toFixed(1)} מהזניט`
             : `Path is ${am.toFixed(1)}× longer than zenith`;
@@ -893,7 +894,7 @@ function updateInfo() {
     const mc   = moonColor(alt);
     document.getElementById('iTime').textContent    = hmm(currentTime);
     document.getElementById('iAlt').textContent     = `${alt.toFixed(1)}°`;
-    document.getElementById('iAirmass').textContent = alt >= 0.3 ? `${Math.min(am, 40).toFixed(1)}×` : '—';
+    document.getElementById('iAirmass').textContent = `${Math.min(am, 40).toFixed(1)}×`;
 
     const colEl = document.getElementById('iColor');
     colEl.textContent = colorName(alt);

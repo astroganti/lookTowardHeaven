@@ -14,7 +14,7 @@
     --day:rgba(255,196,61,.16); --curve2:#d4762a;   /* chart-only warm orange */
   }
   body.dark{
-    --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
+    --btn-on-txt:#08131f; --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#0f1726; --glow:rgba(84,168,255,.25);
     --grid:#26334a; --ghost:#5a6a80; --obl:#8895a8; --ecc:#c08bff;
@@ -47,7 +47,7 @@
   .presets{ display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.45rem; }
   .presets button{ font-size:18px; padding:.32rem .6rem; background:transparent;
     color:var(--accent); border:1px solid var(--sec-bdr); }
-  .presets button.on{ background:var(--accent); color:var(--btn-txt); border-color:var(--accent); }
+  .presets button.on{ background:var(--accent); color:var(--btn-on-txt, var(--btn-txt)); border-color:var(--accent); }
   .toggles{ display:flex; gap:1.2rem; flex-wrap:wrap; align-items:center; margin-top:.2rem; }
   .toggles label{ display:flex; gap:.45rem; align-items:center; font-size:1.06rem;
     font-weight:500; cursor:pointer; }

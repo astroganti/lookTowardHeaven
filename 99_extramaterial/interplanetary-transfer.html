@@ -383,7 +383,8 @@ function updateReadout(){
   const justLaunched = (simT - lastLaunchT) >= 0 && (simT - lastLaunchT) < LAUNCH_FLASH_YR;
   const sEl = document.getElementById('statusLine');
   if(justLaunched){ sEl.className = 'status arr'; sEl.textContent = '🚀 ' + t.windowOpen; }
-  else if(n > 0){ sEl.className = 'status cruise'; sEl.textContent = (n === 1 && t.st_enroute1 ? t.st_enroute1 : t.st_enroute).replace('{n}', n).replace('{d}', fmtDays(toWin)); }
+  else if(n > 0){ sEl.className = 'status cruise'; sEl.textContent = (n === 1 && t.st_enroute1 ? t.st_enroute1 : t.st_enroute).replace('{n}', n).replace('{d}', fmtDays(toWin));
+    if(document.documentElement.classList.contains('compact')) sEl.textContent = sEl.textContent.replace('החלון הבא', 'חלון'); }   // one line on a phone
   else { sEl.className = 'status wait'; sEl.textContent = t.st_wait.replace('{d}', fmtDays(toWin)); }
   document.getElementById('vDist').textContent  = tr.ra.toFixed(2) + ' ' + t.au;
   document.getElementById('vTrans').textContent = fmtDays(tr.Tt) + ' ' + t.days + ' (' + tr.Tt.toFixed(1) + ' ' + t.yr + ')';

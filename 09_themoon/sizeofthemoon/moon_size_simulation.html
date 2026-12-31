@@ -437,7 +437,7 @@
                 km: " km",
                 majorLbl: "Semi-major axis (real): ",
                 minorLbl: "Semi-minor axis (real):",
-                vizNote: "(orbit shape exaggerated for visibility)"
+                vizNote: "(orbit shape exaggerated for visibility)", vizNoteS: "(shape exaggerated)"
             },
             he: {
                 title: "גודל הירח",
@@ -467,7 +467,7 @@
                 km: " ק״מ",
                 majorLbl: "חצי הציר הגדול (אמיתי): ",
                 minorLbl: "חצי הציר הקטן (אמיתי):",
-                vizNote: "(צורת המסלול מוגזמת לשם ההמחשה)"
+                vizNote: "(צורת המסלול מוגזמת לשם ההמחשה)", vizNoteS: "(הצורה מוגזמת)"
             }
         };
 
@@ -736,7 +736,8 @@
             ctx.fillStyle = isDark ? '#999' : '#6b6b6b';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'bottom';
-            ctx.fillText(translations[currentLanguage].vizNote, centerX, (+canvas.dataset.lh) - 3);
+            const tr = translations[currentLanguage], fits = ctx.measureText(tr.vizNote).width < +canvas.dataset.lw - 8;
+            ctx.fillText(fits ? tr.vizNote : tr.vizNoteS, centerX, (+canvas.dataset.lh) - 3);
 
             // Earth — at the focus of the drawn (exaggerated) ellipse, on the perigee side
             const earthX = centerX + SEMI_MAJOR_AXIS * VIZ_ECCENTRICITY * scale;

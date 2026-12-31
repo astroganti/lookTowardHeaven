@@ -1132,6 +1132,7 @@ function updateContrail(){
 function applyLang(lang){
   currentLang=lang; const tt=T[lang];
   document.documentElement.lang=tt.lang; document.documentElement.dir=tt.dir;
+  document.title = tt.lang==='he' ? 'עננים — Clouds' : tt.title;
   byId('title').textContent=tt.title; byId('langBtn').textContent=tt.langBtn;
   byId('lead').textContent=tt.lead;
   byId('nav1').textContent=tt.nav1; byId('nav2').textContent=tt.nav2; byId('nav3').textContent=tt.nav3;
