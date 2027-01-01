@@ -274,27 +274,27 @@
     <section class="section">
         <div class="canvas-wrap">
             <div class="canvas-container" data-c="stage">
-                <canvas id="rainbowCanvas" width="900" height="600"></canvas>
+                <canvas id="rainbowCanvas" width="900" height="600" data-a-he="קשתות מעל המים" data-a-en="Rainbows above water" data-a-desc-he="קשת רגילה מעל קו המים, קשת השתקפות גבוהה יותר שנוצרת מאור שהוחזר מהמים, וקשת משתקפת בתוך המים." data-a-desc-en="An ordinary bow above the waterline, a higher reflection bow made by light reflected from the water, and a reflected bow in the water."></canvas>
             </div>
 
             <div class="controls-panel" data-c="dock">
                 <div class="control-group">
-                    <label class="control-label" id="lblSunAlt"></label>
+                    <label class="control-label" id="lblSunAlt" for="sunAltSlider"></label>
                     <input type="range" id="sunAltSlider" min="5" max="65" value="35">
                     <div class="value-display" id="sunAltValue"></div>
                 </div>
                 <div class="control-group">
-                    <label class="control-label" id="lblWindChop"></label>
+                    <label class="control-label" id="lblWindChop" for="chopSlider"></label>
                     <input type="range" id="chopSlider" min="0" max="100" value="0">
                     <div class="value-display" id="chopValue"></div>
                 </div>
                 <div class="control-group toggle-group">
                     <input type="checkbox" id="showReflection" checked onchange="updateCanvas()">
-                    <label class="control-label" id="lblShowReflection"></label>
+                    <label class="control-label" id="lblShowReflection" for="showReflection"></label>
                 </div>
                 <div class="control-group toggle-group">
                     <input type="checkbox" id="showRays" onchange="updateCanvas()">
-                    <label class="control-label" id="lblShowRays"></label>
+                    <label class="control-label" id="lblShowRays" for="showRays"></label>
                 </div>
             </div>
 
@@ -312,7 +312,8 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 

@@ -205,7 +205,7 @@
       <button class="scene-btn" data-scene="moon"   onclick="setScene('moon')"></button>
       <button class="scene-btn" data-scene="alt"    onclick="setScene('alt')"></button>
     </div>
-    <div class="cw" data-c="stage"><canvas id="sky" width="760" height="560"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="sky" width="760" height="560" data-a-he="מדידה ביד על השמיים" data-a-en="Measuring the sky with your hand" data-a-desc-he="כף יד מונחת על שמי לילה, מתחת לכוכבי העגלה הגדולה. סרגל לידה מראה כמה מעלות היא מכסה." data-a-desc-en="A hand held up against the night sky below the stars of the Big Dipper. A ruler beside it shows how many degrees it covers."></canvas></div>
     <div class="canv-ctrl" data-c="dock">
       <button class="small-btn" id="stampBtn" onclick="addStamp()"></button>
       <button class="small-btn secondary" id="clearBtn" onclick="clearStamps()"></button>
@@ -248,7 +248,7 @@
     <p id="geoIntro" style="font-size:1.12rem; color:var(--note); margin-top:0"></p>
     <div class="geo-grid">
       <div class="geo-canvas-wrap">
-        <div class="cw" style="border-radius:12px" data-c="stage"><canvas id="geo" width="760" height="320"></canvas></div>
+        <div class="cw" style="border-radius:12px" data-c="stage"><canvas id="geo" width="760" height="320" data-a-he="הגאומטריה של המדידה ביד" data-a-en="The geometry of measuring by hand" data-a-desc-he="תרשים מהצד: עין, זרוע מושטת ואגרוף. הזווית שהאגרוף תופס תלויה ברוחבו ובאורך הזרוע." data-a-desc-en="A side view: an eye, an outstretched arm and a fist. The angle the fist covers depends on its width and on the length of the arm."></canvas></div>
       </div>
       <div class="geo-ctrl">
         <div class="preset-row" data-c="dock">
@@ -256,11 +256,11 @@
           <button class="small-btn secondary" id="presetAdult" onclick="setBody(57,10)"></button>
         </div>
         <div class="slider-row" data-c="dock">
-          <label><span id="armLbl"></span><b><span id="armVal"></span></b></label>
+          <label for="armSlider"><span id="armLbl"></span><b><span id="armVal"></span></b></label>
           <input type="range" id="armSlider" min="40" max="80" step="1" value="57" oninput="onGeoInput()">
         </div>
         <div class="slider-row" data-c="dock">
-          <label><span id="handLbl"></span><b><span id="handVal"></span></b></label>
+          <label for="handSlider"><span id="handLbl"></span><b><span id="handVal"></span></b></label>
           <input type="range" id="handSlider" min="6" max="13" step="0.5" value="10" oninput="onGeoInput()">
         </div>
         <div class="angle-big" id="angleBig" data-c="readout"></div>
@@ -294,7 +294,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../shared/compact.js?v=9"></script>
+<script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 const D2R = Math.PI / 180;
@@ -935,6 +936,12 @@ cv.addEventListener('pointerdown', e => { dragging = true; cv.setPointerCapture(
 cv.addEventListener('pointermove', e => { if (dragging) moveHand(e); });
 cv.addEventListener('pointerup',   () => { dragging = false; });
 cv.addEventListener('pointercancel', () => { dragging = false; });
+LTHKeys(cv, (dx, dy) => {
+  const L = sceneLayout(), s = L.W / 60;
+  hand.x = Math.max(20, Math.min(L.W - 20, hand.x + dx * s));
+  hand.y = Math.max(20, Math.min(L.vertical ? L.horizonY : L.H - 20, hand.y - dy * s));
+  draw();
+}, { he: 'החיצים במקלדת מזיזים את היד', en: 'The arrow keys move the hand' });
 
 function resetHand() {
   const L = sceneLayout();

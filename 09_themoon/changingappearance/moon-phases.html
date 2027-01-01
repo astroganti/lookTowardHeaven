@@ -125,20 +125,20 @@
     <div id="panel-row" data-c="stage">
         <div class="panel">
             <div class="panel-lbl" id="panel-orb-lbl">מבט מלמעלה — מסלול הירח סביב כדור הארץ</div>
-            <canvas id="orbCanvas" width="500" height="500"></canvas>
+            <canvas id="orbCanvas" width="500" height="500" data-a-he="הירח במסלולו סביב כדור הארץ" data-a-en="The Moon on its orbit around Earth" data-a-desc-he="מבט מלמעלה: כדור הארץ במרכז, הירח במסלולו והשמש בצד. חצי הירח שפונה אל השמש תמיד מואר." data-a-desc-en="A top view: Earth in the centre, the Moon on its orbit and the Sun at the side. The half of the Moon facing the Sun is always lit."></canvas>
         </div>
         <div class="panel">
             <div class="panel-lbl" id="panel-moon-lbl">מראה הירח כפי שנראה מכדור הארץ</div>
-            <canvas id="moonCanvas" width="500" height="500"></canvas>
+            <canvas id="moonCanvas" width="500" height="500" data-a-he="הירח כפי שנראה מכדור הארץ" data-a-en="The Moon as seen from Earth" data-a-desc-he="פני הירח כפי שהם נראים מכאן במיקום הנוכחי, עם שם המופע והאחוז המואר." data-a-desc-en="The face of the Moon as seen from here in its current position, with the name of the phase and the lit percentage."></canvas>
         </div>
     </div>
 
     <div id="controls" data-c="dock">
-        <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+        <button class="ctrl-btn" id="playBtn" data-a-still onclick="togglePlay()">⏸ השהה</button>
         <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
-            <input type="range" id="speedSlider" min="1" max="10" value="1" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="1" max="10" value="1" oninput="onSpeed()" aria-labelledby="speed-lbl-text">
             <span id="speedLbl" dir="ltr">×1</span>
         </div>
     </div>
@@ -163,7 +163,8 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 // ─── Translations ─────────────────────────────────────────────────────────────
 const T = {
@@ -513,6 +514,17 @@ function updatePhaseUI() {
     document.getElementById('phase-info').textContent = L.phase_day(day.toFixed(1), Math.round(fraction * 100));
 }
 
+// What the two pictures show now, for screen readers
+const SEEN = {
+    he: ['אינו נראה בשמיים', 'נראה בערב, במערב', 'נראה בערב ובחצי הלילה הראשון', 'נראה רוב הלילה, עד לפני הבוקר', 'נראה כל הלילה', 'זורח אחרי השקיעה ונראה עד הבוקר', 'זורח בערך בחצות ונראה עד הבוקר', 'נראה לפני הזריחה, במזרח'],
+    en: ['cannot be seen in the sky', 'is seen in the evening, in the west', 'is seen in the evening and the first half of the night', 'is seen for most of the night, until before morning', 'is seen all night', 'rises after sunset and is seen until morning', 'rises around midnight and is seen until morning', 'is seen before sunrise, in the east'],
+};
+['orbCanvas', 'moonCanvas'].forEach(id => LTHLive(id, l => {
+    const i = getPhaseIndex(theta), day = Math.round(theta / (2 * Math.PI) * SYNODIC_MONTH), pct = Math.round((1 - Math.cos(theta)) / 2 * 100);
+    return l === 'he' ? `עכשיו: ${T.he.phases[i]}, יום ${day} בחודש הירחי, ${pct}% מואר. הירח ${SEEN.he[i]}.`
+                      : `Now: ${T.en.phases[i]}, day ${day} of the lunar month, ${pct}% lit. The Moon ${SEEN.en[i]}.`;
+}));
+
 // ─── Language toggle ──────────────────────────────────────────────────────────
 function applyLang(lang) {
     currentLang = lang;
@@ -594,6 +606,11 @@ function grabsMoon(e) {
     return onMoon || onOrbit;
 }
 
+LTHKeys(oc, (dx, dy) => {                   // counterclockwise, 2° a press
+    if (!dx && !dy) return false;
+    playing = false; document.getElementById('playBtn').textContent = T[currentLang].btn_play;
+    theta = (theta + (dx + dy) * Math.PI / 90 + 2 * Math.PI) % (2 * Math.PI);
+}, { he: 'החיצים במקלדת מזיזים את הירח במסלולו', en: 'The arrow keys move the Moon along its orbit' });
 oc.addEventListener('mousedown', e => {
     if (!grabsMoon(e)) return;
     wasPlaying = playing; playing = false;

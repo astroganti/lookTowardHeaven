@@ -207,12 +207,6 @@
         display: inline-block;
         flex-shrink: 0;
     }
-    .legend-line {
-        width: 22px; height: 4px;
-        border-radius: 2px;
-        display: inline-block;
-        flex-shrink: 0;
-    }
 
     /* ── Info strip ── */
     .info-strip {
@@ -293,7 +287,7 @@
     <p class="subtitle" id="mainSubtitle"></p>
     <div class="controls" data-c="dock">
         <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
-        <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()"></button>
+        <button class="ctrl-btn" id="pauseBtn" data-a-still  onclick="togglePause()"></button>
         <button class="ctrl-btn" id="trailsBtn" onclick="toggleTrails()" data-c="more"></button>
         <div class="speed-wrap">
             <label id="speedLabel" for="speedSlider"></label>
@@ -328,7 +322,7 @@
                     <button class="preset-btn" id="horizonBtn" onclick="cycleHorizon()"></button>
                 </span>
             </div>
-            <div class="cw" data-c="stage"><canvas id="skyCanvas" width="700" height="700"></canvas></div>
+            <div class="cw" data-c="stage"><canvas id="skyCanvas" width="700" height="700" data-a-he="כל כיפת השמיים" data-a-en="The whole sky dome" data-a-desc-he="כיפת השמיים, והכוכבים בה נעים סביב כוכב הצפון ומשאירים שבלים. הצבעים מבחינים בין כוכבים סובבי קוטב, כוכבים שזורחים ושוקעים וכוכבים שלא נראים." data-a-desc-en="The sky dome, with stars circling the pole star and leaving trails. Colours separate circumpolar stars, stars that rise and set, and stars never seen here." aria-describedby="skyLegend"></canvas></div>
             <div class="legend" id="skyLegend"></div>
         </section>
 
@@ -336,7 +330,7 @@
             <div class="panel-head">
                 <h2 id="sideTitle"></h2>
             </div>
-            <div class="cw" data-c="stage"><canvas id="sideCanvas" width="700" height="560"></canvas></div>
+            <div class="cw" data-c="stage"><canvas id="sideCanvas" width="700" height="560" data-a-he="הכדור השמיימי מהצד" data-a-en="The celestial sphere from the side" data-a-desc-he="הכדור השמיימי מהצד, והצופה במרכזו. קו האופק, ציר הסיבוב אל הקוטב ומשווה השמיים משתנים לפי קו הרוחב." data-a-desc-en="The celestial sphere from the side with the observer at the centre. The horizon, the axis to the pole and the celestial equator change with latitude." aria-describedby="sideLegend"></canvas></div>
             <div class="legend" id="sideLegend"></div>
         </section>
     </div>
@@ -363,7 +357,8 @@
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 
@@ -610,6 +605,8 @@ const COL = {
   never: '#777777',
   pole:  '#ff6b6b',
 };
+/* the three classes also differ by line style, for whoever cannot tell the colours apart */
+const DASH = { circ: [], rise: [8, 7], never: [0.5, 5] };
 
 /* ════════════════════════════════════════════════
    HIDPI
@@ -845,7 +842,8 @@ function drawSky() {
       const cls = starClass(dec, latDeg);
       if (cls === 'never' && !full) continue;
       const col = COL[cls];
-      let prev = null, prevAbove = false;
+      let prev = null, prevAbove = false, run = 0;
+      ctx.setLineDash(DASH[cls]);
       for (let k = SAMPLES; k >= 0; k--) {
         const lstK = lst - (k / SAMPLES) * TRAIL_H / 24 * 2 * Math.PI;
         const p = altAz(ra, dec, lstK, lat);
@@ -855,14 +853,17 @@ function drawSky() {
           ctx.strokeStyle = col;
           const fade = 0.12 + 0.45 * (1 - k / SAMPLES);
           ctx.globalAlpha = ((above && prevAbove) ? fade : fade * bAlpha) * panoFade(p.alt / D2R);
+          ctx.lineDashOffset = run;              // the pattern goes on from piece to piece
           ctx.beginPath();
           ctx.moveTo(prev.x, prev.y);
           ctx.lineTo(pt.x, pt.y);
           ctx.stroke();
+          run += Math.hypot(pt.x - prev.x, pt.y - prev.y);
         }
         prev = pt; prevAbove = above;
       }
     }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
     ctx.globalAlpha = 1;
   }
 
@@ -1080,14 +1081,14 @@ function drawSide() {
       for (const [s0, s1, above] of segs) {
         ctx.strokeStyle = col;
         ctx.lineWidth = above ? 2.2 : 1.2;
-        ctx.globalAlpha = above ? 0.95 : 0.35;
-        ctx.setLineDash(above ? [] : [4, 5]);
+        ctx.globalAlpha = above ? 0.95 : cls === 'never' ? 0.7 : 0.4;
+        ctx.lineCap = 'round'; ctx.setLineDash(DASH[cls]);
         ctx.beginPath();
         ctx.moveTo(base.x + E.x * R * cd * s0, base.y + E.y * R * cd * s0);
         ctx.lineTo(base.x + E.x * R * cd * s1, base.y + E.y * R * cd * s1);
         ctx.stroke();
       }
-      ctx.setLineDash([]);
+      ctx.setLineDash([]); ctx.lineCap = 'butt';
       ctx.globalAlpha = 1;
     }
     /* moving dot — each sample staggered in RA so dots aren't synchronized */
@@ -1170,6 +1171,24 @@ function updateInfo() {
   // southern latitudes circle the SOUTH pole — starClass() marks dec < −(90−|φ|)
   else                circEl.textContent = cS(latDeg > 0 ? 'circN' : 'circS')(90 - a);
 }
+
+/* What the pictures show now, for screen readers */
+const latWords = he => latDeg === 0 ? (he ? 'בקו המשווה' : 'at the equator') : Math.abs(latDeg) === 90 ? (he ? `בקוטב ה${latDeg > 0 ? 'צפוני' : 'דרומי'}` : `at the ${latDeg > 0 ? 'North' : 'South'} Pole`)
+  : he ? `בקו רוחב ${Math.abs(latDeg)}° ${latDeg > 0 ? 'צפון' : 'דרום'}` : `at latitude ${Math.abs(latDeg)}° ${latDeg > 0 ? 'north' : 'south'}`;
+LTHLive('skyCanvas', l => {
+  const he = l === 'he', lst = simHours / 24 * 2 * Math.PI, up = Object.keys(T[l].conNames).filter(g => {
+    const [ra, dec] = CATALOG[g][LABEL_ANCHOR[g]]; return altAz(ra, dec, lst, latDeg * D2R).alt > 0; }).map(g => T[l].conNames[g]);
+  const list = up.length ? up.join(', ') : (he ? 'אף אחת מארבע הקבוצות המסומנות' : 'none of the four marked constellations');
+  return he ? `עכשיו: ${latWords(he)}, זמן כוכבים ${fmtClock(simHours)}. מעל האופק: ${list}.` : `Now: ${latWords(he)}, star time ${fmtClock(simHours)}. Above the horizon: ${list}.`;
+});
+LTHLive('sideCanvas', l => {
+  const he = l === 'he', a = Math.abs(latDeg), N = latDeg > 0;
+  const say = a === 0 ? (he ? 'שני הקטבים על האופק, וכל הכוכבים זורחים ושוקעים' : 'Both poles lie on the horizon, and every star rises and sets')
+    : a === 90 ? (he ? 'הקוטב השמיימי מעל הראש, ואף כוכב אינו זורח או שוקע' : 'The celestial pole is overhead, and no star rises or sets')
+    : he ? `הקוטב השמיימי ה${N ? 'צפוני' : 'דרומי'} בגובה ${a}° מעל האופק. כוכבים שמרחקם ממנו קטן מ־${a}° אינם שוקעים לעולם`
+         : `The ${N ? 'north' : 'south'} celestial pole stands ${a}° above the horizon. Stars closer to it than ${a}° never set`;
+  return he ? `עכשיו: ${latWords(he)}. ${say}.` : `Now: ${latWords(he)}. ${say}.`;
+});
 
 /* ════════════════════════════════════════════════
    CONTROLS
@@ -1304,15 +1323,16 @@ function applyLang(lang) {
   }
 
   /* legends */
+  const swatch = c => `<svg width="32" height="8" aria-hidden="true" style="flex-shrink:0"><line x1="2" y1="4" x2="30" y2="4" stroke="${COL[c]}" stroke-width="${c === 'circ' ? 4 : 3}" stroke-linecap="round" stroke-dasharray="${DASH[c].join(' ')}"/></svg>`;
   document.getElementById('skyLegend').innerHTML = `
-    <span class="legend-item"><span class="legend-line" style="background:${COL.circ}"></span>${t.legCirc}</span>
-    <span class="legend-item"><span class="legend-line" style="background:${COL.rise}"></span>${t.legRise}</span>
-    <span class="legend-item"><span class="legend-line" style="background:${COL.never};opacity:.6"></span>${t.legNever}</span>
+    <span class="legend-item">${swatch('circ')}${t.legCirc}</span>
+    <span class="legend-item">${swatch('rise')}${t.legRise}</span>
+    <span class="legend-item">${swatch('never')}${t.legNever}</span>
     <span class="legend-item"><span class="legend-dot" style="background:${COL.pole}"></span>${t.legPole}</span>`;
   document.getElementById('sideLegend').innerHTML = `
-    <span class="legend-item"><span class="legend-line" style="background:${COL.circ}"></span>${t.legCirc}</span>
-    <span class="legend-item"><span class="legend-line" style="background:${COL.rise}"></span>${t.legRise}</span>
-    <span class="legend-item"><span class="legend-line" style="background:${COL.never};opacity:.6"></span>${t.legNever}</span>`;
+    <span class="legend-item">${swatch('circ')}${t.legCirc}</span>
+    <span class="legend-item">${swatch('rise')}${t.legRise}</span>
+    <span class="legend-item">${swatch('never')}${t.legNever}</span>`;
 
   updateSpeedDisplay();
   updateInfo();

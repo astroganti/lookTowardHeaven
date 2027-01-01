@@ -193,11 +193,11 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
   <div class="grid2">
     <div class="col orr" data-c-tab="orr" data-label-he="מבט־על" data-label-en="Top view">
       <div class="panel-lbl" id="orrLbl"></div>
-      <div class="cw" data-c="stage"><canvas id="orrCanvas" width="560" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="orrCanvas" width="560" height="560" data-a-he="מבט מלמעלה על המסלולים" data-a-en="The orbits from above" data-a-desc-he="השמש במרכז, כוכב הלכת הפנימי במסלול הקטן וכדור הארץ במסלול הגדול. קו מכדור הארץ דרך כוכב הלכת מראה היכן הוא נראה בין הכוכבים." data-a-desc-en="The Sun in the centre, the inner planet on the small orbit and the Earth on the large one. A line from Earth through the planet shows where it appears among the stars."></canvas></div>
     </div>
     <div class="col sky" data-c-tab="sky" data-label-he="על רקע הכוכבים" data-label-en="Against the stars">
       <div class="panel-lbl" id="skyLbl"></div>
-      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="640" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="640" height="560" data-a-he="כוכב הלכת כפי שנראה בשמיים" data-a-en="The planet as seen in the sky" data-a-desc-he="מסלול כוכב הלכת סביב השמש על רקע הכוכבים. קטע אחד, בצבע אחר, מסמן את התנועה האחורית." data-a-desc-en="The planet&#x27;s path around the Sun against the stars. One part, in a different colour, marks the retrograde motion."></canvas></div>
     </div>
   </div>
 
@@ -212,20 +212,20 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
 
   <div class="tlwrap">
     <div class="panel-lbl" id="tlLbl"></div>
-    <div class="cw tl" data-c="stage"><canvas id="tlCanvas" width="900" height="210" data-c-strip></canvas></div>
+    <div class="cw tl" data-c="stage"><canvas id="tlCanvas" width="900" height="210" data-c-strip data-a-he="ציר הזמן של מחזור אחד" data-a-en="Timeline of one cycle" data-a-desc-he="פס של מחזור שלם. רוב הזמן התנועה קדימה, וקטע קצר סביב ההתקבצות התחתונה הוא תנועה אחורית." data-a-desc-en="A bar for one whole cycle. The motion is forward most of the time, with a short retrograde section around inferior conjunction."></canvas></div>
   </div>
 
   <div id="controls" data-c="dock">
     <span class="tx-ltr">
       <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()"></button>
-      <button class="ctrl-btn" id="playBtn" onclick="togglePlay()"></button>
+      <button class="ctrl-btn" id="playBtn" data-a-still onclick="togglePlay()"></button>
       <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()"></button>
     </span>
     <button class="ctrl-btn sec" id="jumpBtn" onclick="jumpToRetro()"></button>
     <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more"></button>
     <div class="speed-wrap" data-c="more">
       <span id="speedLblText"></span>
-      <input type="range" id="speedSlider" min="0" max="100" value="45" oninput="onSpeed()">
+      <input type="range" id="speedSlider" min="0" max="100" value="45" oninput="onSpeed()" aria-labelledby="speedLblText">
       <span id="speedLbl" dir="ltr"></span>
     </div>
   </div>
@@ -242,7 +242,8 @@ html.compact .lthc-more .speed-wrap input[type=range]{ display:block; width:100%
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 

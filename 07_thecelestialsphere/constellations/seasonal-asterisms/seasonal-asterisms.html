@@ -141,12 +141,12 @@
     </div>
     <div class="ctrls">
       <div class="ctrl">
-        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <label id="dateLbl" for="dateSlider">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="1" max="365" step="1" value="196" oninput="onDate(this.value)">
         <div class="presets" id="datePresets"></div>
       </div>
       <div class="ctrl">
-        <label id="timeLbl">שעה: <span class="val" id="timeVal"></span></label>
+        <label id="timeLbl" for="timeSlider">שעה: <span class="val" id="timeVal"></span></label>
         <input type="range" id="timeSlider" min="12" max="35.75" step="0.25" value="22" oninput="onTime(this.value)">
         <div class="presets" id="timePresets"></div>
       </div>
@@ -163,7 +163,7 @@
 
   <div class="grid2">
     <div class="skycol" data-c-tab="sky" data-label-he="השמיים" data-label-en="The sky">
-      <div class="cw" data-c="stage"><canvas id="skyCv" class="interactive-canvas" width="680" height="680"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCv" class="interactive-canvas" width="680" height="680" data-a-he="מפת השמיים מישראל" data-a-en="Sky map from Israel" aria-describedby="skyCap"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
@@ -182,7 +182,7 @@
   </div>
 
   <div data-c-tab="strip" data-label-he="גובה במשך הלילה" data-label-en="Altitudes">
-  <div class="cw" data-c="stage"><canvas id="stripCv" class="interactive-canvas" width="1100" height="260" data-c-strip></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="stripCv" class="interactive-canvas" width="1100" height="260" data-c-strip data-a-he="גובה הכוכבים במהלך הלילה" data-a-en="Star heights through the night" aria-describedby="stripCap"></canvas></div>
   <div class="cap" id="stripCap"></div>
   </div>
 
@@ -204,7 +204,8 @@
   </footer>
 </div>
 
-<script src="../../../shared/compact.js?v=9"></script>
+<script src="../../../shared/compact.js?v=10"></script>
+<script src="../../../shared/a11y.js?v=2"></script>
 <script>
 /* ===================== constants & astronomy ===================== */
 const D2R=Math.PI/180, R2D=180/Math.PI, EPS=23.4393*D2R;

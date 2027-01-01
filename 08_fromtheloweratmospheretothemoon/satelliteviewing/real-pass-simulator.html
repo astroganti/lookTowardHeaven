@@ -112,13 +112,13 @@ html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.6rem; ali
       <button id="vwFollow" class="off" onclick="setView('follow')"></button>
     </div>
     <div class="ctrl" data-c="dock">
-      <button id="playBtn" onclick="togglePlay()">⏸</button>
-      <button class="ghostbtn" onclick="restartPass()">↻</button>
+      <button id="playBtn" data-a-still onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">⏸</button>
+      <button class="ghostbtn" onclick="restartPass()" data-a-he="המעבר מהתחלה" data-a-en="Restart the pass">↻</button>
       <div class="grow">
-        <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)">
+        <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)" data-a-he="מקום במעבר" data-a-en="Position in the pass">
       </div>
       <span class="ctrl-more" data-c="more">
-      <label id="spdLbl"></label>
+      <label id="spdLbl" for="spdSel"></label>
       <select id="spdSel" onchange="speed=+this.value">
         <option value="1">×1</option>
         <option value="2">×2</option>
@@ -128,7 +128,7 @@ html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.6rem; ali
       <button id="recBtn" class="recbtn" onclick="toggleRec()"></button>
       </span>
     </div>
-    <div class="cw" data-c="stage"><canvas id="cv" width="1080" height="608"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="cv" width="1080" height="608" data-a-he="מעבר לוויין מעל תל אביב" data-a-en="Satellite pass over Tel Aviv" aria-describedby="recNote"></canvas></div>
     <p class="note" id="recNote"></p>
     <p class="note" id="simNote"></p>
   </section>
@@ -141,7 +141,8 @@ html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.6rem; ali
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -373,6 +374,7 @@ function loadPass(){
 }
 function togglePlay(){ paused=!paused; byId('playBtn').textContent=paused?'▶':'⏸'; }
 function restartPass(){ simT=P.t0; paused=false; byId('playBtn').textContent='⏸'; }
+LTHValue('scrub', ()=>fmtHMS(simT+TZOFF*3600));
 function onScrub(v){ simT=P.t0+(P.t1-P.t0)*v/1000; }
 
 /* ============ recording (canvas → WebM) ============ */
@@ -749,7 +751,7 @@ function renderTable(){
     const dow=t.dow[new Date(Date.UTC(Yr,Mo-1,Dd)).getUTCDay()];
     const shadow=(E[1]>11.5)||(hms2s(E[0])===hms2s(M[0]));
     const best=i===BEST[satKey];
-    html+='<tr class="'+(i===passIdx?'sel':'')+'" onclick="selPass('+i+')"'+
+    html+='<tr tabindex="0" data-a-key'+(i===passIdx?' aria-current="true"':'')+' class="'+(i===passIdx?'sel':'')+'" onclick="selPass('+i+')"'+
       (best?' style="color:var(--accent2);font-weight:700;"':'')+'>'+
       '<td>'+dow+' '+Dd+'.'+Mo+'</td>'+
       '<td>‎'+fmtHMS(hms2s(S[0])+TZOFF*3600).slice(0,5)+'</td>'+

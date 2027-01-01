@@ -85,7 +85,7 @@ function probe([minCanvas, minTouch]) {
 /* geometry signature of the FULL layout — must be identical to main */
 function signature() {
   const rows = [document.documentElement.scrollHeight];
-  for (const e of document.querySelectorAll('canvas, button:not(.lthc-fab), input, select, h1, h2, table, details')) {
+  for (const e of document.querySelectorAll('canvas, button:not(.lthc-fab, .a-pause), input, select, h1, h2, table, details')) {
     if (!e.getClientRects().length) continue;   // not rendered (display:none) — e.g. a compact-only title
     const r = e.getBoundingClientRect();
     rows.push([e.tagName, e.id, Math.round(r.left), Math.round(r.top + scrollY), Math.round(r.width), Math.round(r.height)].join(':'));

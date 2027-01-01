@@ -119,10 +119,10 @@
   <div class="panel" data-c="dock">
     <div class="trajsel" id="trajSel"></div>
     <div class="playrow">
-      <button id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+      <button id="playBtn" data-a-still onclick="togglePlay()">⏸ השהה</button>
       <button id="restartBtn" class="ghostbtn" onclick="restart()" data-c="more">↻ התחילו מחדש</button>
       <div class="spd">
-        <label id="spdLbl">מהירות הנפשה</label>
+        <label id="spdLbl" for="spdSlider">מהירות הנפשה</label>
         <input type="range" id="spdSlider" min="0" max="100" step="1" value="42" oninput="onSpeed(this.value)">
       </div>
       <div class="clock" id="clock" data-c="readout"></div>
@@ -131,7 +131,7 @@
 
   <div class="grid2">
     <div class="skycol" data-c-tab="map" data-label-he="המסלול" data-label-en="The route">
-      <div class="cw" data-c="stage"><canvas id="mapCanvas" width="760" height="600"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="mapCanvas" width="760" height="600" data-a-he="המסלול אל הירח" data-a-en="The path to the Moon" aria-describedby="mapCap"></canvas></div>
       <div class="cap" id="mapCap"></div>
     </div>
     <div class="sidecol">
@@ -145,7 +145,7 @@
           <div><div class="h" id="consH"></div><ul id="consList"></ul></div>
         </div>
       </div>
-      <div class="cw" data-c="stage" data-c-tab="trade" data-label-he="זמן מול דלק" data-label-en="Time vs fuel"><canvas id="tradeCanvas" width="540" height="380"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="trade" data-label-he="זמן מול דלק" data-label-en="Time vs fuel"><canvas id="tradeCanvas" width="540" height="380" data-a-he="זמן מול דלק" data-a-en="Time against fuel" aria-describedby="tradeCap"></canvas></div>
       <div class="cap" id="tradeCap"></div>
     </div>
   </div>
@@ -165,7 +165,8 @@
   </footer>
 </div>
 
-<script src="../shared/compact.js?v=9"></script>
+<script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=2"></script>
 <script>
 /* ============================ constants ============================ */
 const MU = 398600;           // km^3/s^2  (Earth)

@@ -487,25 +487,25 @@
       <!-- Panel 1: Night Sky -->
       <div class="panel" data-c-tab="sky" data-label-he="השמיים" data-label-en="Sky">
         <h2 id="skyPanelTitle">Night Sky</h2>
-        <canvas data-c="stage" id="skyCanvas" width="400" height="400"></canvas>
+        <canvas data-c="stage" id="skyCanvas" width="400" height="400" data-a-he="השמיים כפי שהעין רואה אותם" data-a-en="The sky as the eye sees it" data-a-desc-he="שמי לילה. בהתחלה נראים מעט כוכבים, וככל שהעין מתרגלת לחושך נראים יותר ויותר. מספר הכוכבים רשום למטה." data-a-desc-en="A night sky. Few stars show at first, and more appear as the eye adapts to the dark. The number of stars is written below."></canvas>
       </div>
 
       <!-- Panel 2: Retina Cross-section -->
       <div class="panel" data-c-tab="retina" data-label-he="הרשתית" data-label-en="Retina">
         <h2 id="retinaPanelTitle">Your Retina</h2>
-        <canvas data-c="stage" id="retinaCanvas" width="400" height="300"></canvas>
+        <canvas data-c="stage" id="retinaCanvas" width="400" height="300" data-a-he="קנים ומדוכים ברשתית" data-a-en="Rods and cones in the retina" data-a-desc-he="שלושה קנים ושלושה מדוכים — רגישים לאדום, לירוק ולכחול. למטה אחוז הרודופסין, החומר שמאפשר ראייה בחושך." data-a-desc-en="Three rods and three cones, sensitive to red, green and blue. Below is the percentage of rhodopsin, the pigment that makes night vision possible."></canvas>
       </div>
 
       <!-- Panel 3: Dark Adaptation Curve -->
       <div class="panel" data-c-tab="curve" data-label-he="העקומה" data-label-en="Curve">
         <h2 id="curvePanelTitle">Dark Adaptation Curve</h2>
-        <canvas data-c="stage" id="curveCanvas" width="400" height="280"></canvas>
+        <canvas data-c="stage" id="curveCanvas" width="400" height="280" data-a-he="רגישות העין לאורך זמן בחושך" data-a-en="Sensitivity of the eye over time in the dark" data-a-desc-he="גרף של רגישות העין לאורך 30 דקות. בדקות הראשונות פועלים המדוכים, ואחריהן הקנים מעלים את הרגישות פי אלפים." data-a-desc-en="A graph of eye sensitivity over 30 minutes. The cones work in the first minutes, then the rods raise the sensitivity thousands of times."></canvas>
       </div>
 
       <!-- Panel 4: Red vs White Light -->
       <div class="panel" data-c-tab="light" data-label-he="אור אדום" data-label-en="Red light">
         <h2 id="lightPanelTitle">Red vs White Light</h2>
-        <canvas data-c="stage" id="lightCanvas" width="400" height="280"></canvas>
+        <canvas data-c="stage" id="lightCanvas" width="400" height="280" data-a-he="אור אדום לעומת אור לבן" data-a-en="Red light compared with white light" data-a-desc-he="אותם שמיים אחרי אור אדום ואחרי אור לבן. אחרי אור אדום רואים עדיין כוכבים, ואחרי אור לבן ההתאמה לחושך מתאפסת." data-a-desc-en="The same sky after red light and after white light. Stars are still visible after red light, while white light resets the adaptation."></canvas>
       </div>
     </div>
 
@@ -516,7 +516,7 @@
       <div class="c-read" id="cRead" data-c="readout"></div>
 
       <div class="slider-group" data-c="dock">
-        <label class="slider-label" id="timeLabel">Time in Dark:</label>
+        <label class="slider-label" id="timeLabel" for="timeSlider">Time in Dark:</label>
         <input type="range" id="timeSlider" min="0" max="30" value="0" step="0.1">
         <span class="slider-value" id="timeValue">0 min</span>
       </div>
@@ -553,7 +553,8 @@
     · CC BY-NC 4.0 · Gadi Eidelheit
   </footer>
 
-  <script src="../../shared/compact.js?v=9"></script>
+  <script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
   <script>
     // Translations
     const translations = {
@@ -800,7 +801,7 @@
         }
 
         // Add twinkle effect
-        const twinkleOffset = Math.sin(Date.now() / 1000 + star.twinkle) * 0.08 * baseVisibility;   // a star below the limit stays invisible
+        const twinkleOffset = Math.sin(LTHClock() / 1000 + star.twinkle) * 0.08 * baseVisibility;   // a star below the limit stays invisible
         const alpha = Math.max(0, Math.min(1, baseVisibility * 0.85 + twinkleOffset));
 
         if (alpha > 0.01) {
@@ -1226,7 +1227,7 @@
       const dotY = sensToY(currentSens);
 
       // Pulsing glow
-      const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 300);
+      const pulse = 0.5 + 0.5 * Math.sin(LTHClock() / 300);
 
       // Glow
       ctx.fillStyle = `rgba(255, 255, 100, ${0.2 * pulse})`;
@@ -1453,6 +1454,7 @@
       drawLightCanvas();
     });
 
+    LTHPause('skyCanvas'); LTHPause('curveCanvas', true);   // the twinkling and the pulsing dot
     // the button names what a press will do; the flash buttons, the slider and the end of the run stop it too
     let playShown = null;
     (function syncPlay() {

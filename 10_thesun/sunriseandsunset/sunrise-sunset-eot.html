@@ -17,7 +17,7 @@
     --btn-on-txt:#08131f; --bg:#0d1320; --text:#e7ecf4; --accent:#54a8ff; --accent2:#ffae5e;
     --btn-bg:#1d4d80; --btn-txt:#eaf2ff; --sec-bg:#141d2c; --sec-bdr:#283648;
     --note:#9fb0c4; --canv-bg:#0f1726; --glow:rgba(84,168,255,.25);
-    --grid:#26334a; --ghost:#5a6a80; --obl:#8895a8; --ecc:#c08bff;
+    --grid:#26334a; --ghost:#8492a8; --obl:#8895a8; --ecc:#c08bff;
     --day:rgba(255,196,61,.10); --curve2:#ffae5e;
   }
   body{
@@ -112,17 +112,17 @@
   <div class="panel">
     <div class="ctrls">
       <div class="ctrl" data-c="dock">
-        <label id="periLbl">תאריך הפריהליון: <span class="val" id="periVal"></span></label>
+        <label id="periLbl" for="periSlider">תאריך הפריהליון: <span class="val" id="periVal"></span></label>
         <input type="range" id="periSlider" min="1" max="365" step="1" value="4" oninput="onPeri(this.value)">
         <div class="presets" id="periPresets"></div>
       </div>
       <div class="ctrl" data-c="dock">
-        <label id="eccLbl">אקסצנטריות המסלול: <span class="val" id="eccVal"></span></label>
+        <label id="eccLbl" for="eccSlider">אקסצנטריות המסלול: <span class="val" id="eccVal"></span></label>
         <input type="range" id="eccSlider" min="17" max="100" step="1" value="17" oninput="onEcc(this.value)">
         <div class="presets" id="eccPresets" data-c="more"></div>
       </div>
       <div class="ctrl" data-c="more">
-        <label id="latLbl">קו רוחב: <span class="val" id="latVal"></span></label>
+        <label id="latLbl" for="latSlider">קו רוחב: <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="-66" max="66" step="1" value="32" oninput="onLat(this.value)">
         <div class="presets" id="latPresets"></div>
       </div>
@@ -138,22 +138,22 @@
 
   <div class="charts">
     <div>
-      <div class="cw" data-c="stage" data-c-tab="eot" data-label-he="משוואת הזמן" data-label-en="Equation of time"><canvas id="eotCanvas" width="1100" height="320"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="eot" data-label-he="משוואת הזמן" data-label-en="Equation of time"><canvas id="eotCanvas" width="1100" height="320" data-a-he="משוואת הזמן לאורך השנה" data-a-en="Equation of time through the year" aria-describedby="eotCap"></canvas></div>
       <div class="cap" id="eotCap"></div>
     </div>
     <div>
-      <div class="cw" data-c="stage" data-c-tab="sun" data-label-he="זריחה ושקיעה" data-label-en="Sunrise &amp; sunset"><canvas id="sunCanvas" width="1100" height="380"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="sun" data-label-he="זריחה ושקיעה" data-label-en="Sunrise &amp; sunset"><canvas id="sunCanvas" width="1100" height="380" data-a-he="שעות הזריחה והשקיעה לאורך השנה" data-a-en="Sunrise and sunset through the year" aria-describedby="sunCap"></canvas></div>
       <div class="cap" id="sunCap"></div>
     </div>
   </div>
 
   <div class="insets" style="margin-top:1.1rem" data-c-tab="orbit" data-label-he="מסלול ואנלמה" data-label-en="Orbit · analemma">
     <div>
-      <div class="cw" data-c="stage"><canvas id="orbitCanvas" width="520" height="430"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="orbitCanvas" width="520" height="430" data-a-he="מסלול כדור הארץ והפריהליון" data-a-en="The Earth&#x27;s orbit and perihelion" aria-describedby="orbitCap"></canvas></div>
       <div class="cap" id="orbitCap"></div>
     </div>
     <div>
-      <div class="cw" data-c="stage"><canvas id="analemmaCanvas" width="520" height="430"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="analemmaCanvas" width="520" height="430" data-a-he="אנלמה" data-a-en="Analemma" aria-describedby="anaCap"></canvas></div>
       <div class="cap" id="anaCap"></div>
     </div>
   </div>
@@ -183,7 +183,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 /* ===================== constants & physics ===================== */
 const T = 365.2422, EPS = 23.44*Math.PI/180, D2R = Math.PI/180, R2D = 180/Math.PI;

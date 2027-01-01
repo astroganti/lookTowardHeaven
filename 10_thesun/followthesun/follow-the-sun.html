@@ -103,19 +103,19 @@
     <h2 id="hCtl">בחרו תנאים</h2>
     <div class="ctlrow">
       <div class="ctl">
-        <label id="lPreset">מיקום מוכן</label>
+        <label id="lPreset" for="preset">מיקום מוכן</label>
         <select id="preset" onchange="onPreset()"></select>
       </div>
       <div class="ctl">
-        <label id="lLat">קו רוחב (°)</label>
+        <label id="lLat" for="latIn">קו רוחב (°)</label>
         <input type="number" id="latIn" step="0.5" min="-89.5" max="89.5" value="32.08" onchange="onLatLon()" style="width:6.5rem">
       </div>
       <div class="ctl">
-        <label id="lLon">קו אורך (°)</label>
+        <label id="lLon" for="lonIn">קו אורך (°)</label>
         <input type="number" id="lonIn" step="0.5" min="-180" max="180" value="34.78" onchange="onLatLon()" style="width:6.5rem">
       </div>
       <div class="ctl">
-        <label id="lDate">תאריך</label>
+        <label id="lDate" for="dateIn">תאריך</label>
         <input type="date" id="dateIn" value="2026-06-21" onchange="recompute()" onblur="if(!this.value)this.value=lastDate">
       </div>
     </div>
@@ -124,7 +124,7 @@
     </div>
     <div class="ctlrow">
       <div class="ctl" style="flex:1 1 260px">
-        <label id="lPace">קצב הליכה: <span class="val" id="paceVal">5.0 קמ״ש</span></label>
+        <label id="lPace" for="paceIn">קצב הליכה: <span class="val" id="paceVal">5.0 קמ״ש</span></label>
         <input type="range" id="paceIn" min="1" max="7" step="0.5" value="5" oninput="recompute()">
       </div>
       <div class="note" id="clickHint">💡 אפשר גם ללחוץ על המפה כדי לקבוע את נקודת ההתחלה.</div>
@@ -134,12 +134,12 @@
   <!-- MAP -->
   <h2 id="hMap">המסלול על המפה</h2>
   <p class="note" id="mapNote"></p>
-  <div id="map" data-c="stage" data-c-tab="map" data-label-he="המפה" data-label-en="Map"></div>
+  <div id="map" role="region" data-a-he="מפת המסלול" data-a-en="Map of the walk" data-c="stage" data-c-tab="map" data-label-he="המפה" data-label-en="Map"></div>
   <div class="timebar" data-c="dock">
     <button id="playBtn" onclick="togglePlay()">▶︎ הרץ את היום</button>
-    <input type="range" id="timeIn" min="0" max="1000" value="0" oninput="onScrub()">
+    <input type="range" id="timeIn" min="0" max="1000" value="0" oninput="onScrub()" data-a-he="השעה ביום" data-a-en="Time of day">
     <div class="ctl" style="min-width:9rem" data-c="more">
-      <label id="lSpeed">מהירות ×<span id="spdVal">1</span></label>
+      <label id="lSpeed" for="spdIn">מהירות ×<span id="spdVal">1</span></label>
       <input type="range" id="spdIn" min="0" max="3" step="1" value="1" oninput="onSpeed()">
     </div>
   </div>
@@ -150,12 +150,12 @@
   <div class="grid2">
     <div class="col panel">
       <h3 id="hCompass">כיוון השמש = כיוון ההליכה</h3>
-      <div class="cw" data-c="stage" data-c-tab="compass" data-label-he="מצפן" data-label-en="Compass"><canvas id="compass" width="440" height="440"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="compass" data-label-he="מצפן" data-label-en="Compass"><canvas id="compass" width="440" height="440" data-a-he="כיוון השמש" data-a-en="Direction of the Sun" aria-describedby="compassNote"></canvas></div>
       <p class="note" id="compassNote"></p>
     </div>
     <div class="col panel">
       <h3 id="hShape">צורת המסלול (מזרח־צפון)</h3>
-      <div class="cw" data-c="stage" data-c-tab="shape" data-label-he="המסלול" data-label-en="Path shape"><canvas id="shape" width="440" height="440"></canvas></div>
+      <div class="cw" data-c="stage" data-c-tab="shape" data-label-he="המסלול" data-label-en="Path shape"><canvas id="shape" width="440" height="440" data-a-he="צורת המסלול שהולכים" data-a-en="Shape of the walk" aria-describedby="shapeNote"></canvas></div>
       <p class="note" id="shapeNote"></p>
     </div>
   </div>
@@ -178,7 +178,8 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 /* ============================ i18n ============================ */
 const T = {
@@ -629,6 +630,7 @@ function togglePlay(){
   byId('playBtn').textContent=playing?T[lang].pauseBtn:T[lang].playBtn;
   if(playing){ lastTS=null; requestAnimationFrame(loop); }
 }
+LTHValue('timeIn', ()=>byId('readout').querySelector('b').textContent);
 function onScrub(){ tFrac=byId('timeIn').value/1000; playing=false; byId('playBtn').textContent=T[lang].playBtn; syncFrame(); }
 function onSpeed(){ speedIdx=+byId('spdIn').value; byId('spdVal').textContent=T[lang].speeds[speedIdx]; }
 function loop(ts){

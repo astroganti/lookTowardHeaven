@@ -185,27 +185,27 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
     <div id="compare-row">
         <div class="compare-panel" data-c-tab="helio" data-label-he="השמש במרכז" data-label-en="Sun at centre">
             <div class="panel-lbl" id="panel-helio-lbl">מודל הליוצנטרי — השמש במרכז (קופרניקוס)</div>
-            <canvas id="orbitalCanvas" width="640" height="640" data-c="stage"></canvas>
+            <canvas id="orbitalCanvas" width="640" height="640" data-c="stage" data-a-he="המודל ההליוצנטרי" data-a-en="The heliocentric model" data-a-desc-he="השמש במרכז. כדור הארץ עוקף את מאדים, והקו ביניהם מראה איך מאדים נראה נע אחורה על רקע הכוכבים." data-a-desc-en="The Sun in the centre. The Earth overtakes Mars, and the line between them shows how Mars seems to move backwards against the stars."></canvas>
         </div>
         <div class="compare-panel" data-c-tab="geo" data-label-he="כדור הארץ במרכז" data-label-en="Earth at centre">
             <div class="panel-lbl" id="panel-geo-lbl">מודל גאוצנטרי — כדור הארץ במרכז עם מעגל נושא ומעגל מגלגל (תלמי)</div>
-            <canvas id="geoCanvas" width="640" height="640" data-c="stage"></canvas>
+            <canvas id="geoCanvas" width="640" height="640" data-c="stage" data-a-he="המודל הגאוצנטרי" data-a-en="The geocentric model" data-a-desc-he="כדור הארץ במרכז. מאדים נע על מעגל קטן שמרכזו נע על מעגל גדול, וכך נוצרת לולאה." data-a-desc-en="The Earth in the centre. Mars moves on a small circle whose centre moves on a large circle, which makes a loop."></canvas>
         </div>
     </div>
 
     <h2 class="sec-title" id="sec2-title">המסלול הנראה של מאדים על רקע הכוכבים</h2>
-    <canvas id="skyCanvas" width="1100" height="275" data-c="stage" data-c-strip></canvas>
+    <canvas id="skyCanvas" width="1100" height="275" data-c="stage" data-c-strip data-a-he="מאדים על רקע הכוכבים" data-a-en="Mars against the stars" data-a-desc-he="מסלולו הנראה של מאדים בשמיים: הוא נע מזרחה, נעצר, חוזר מערבה ושוב ממשיך מזרחה." data-a-desc-en="The apparent path of Mars in the sky: it moves east, stops, turns back west and then continues east."></canvas>
 
     <div id="controls" data-c="dock">
         <span class="tx-ltr">
           <button class="ctrl-btn sec" id="stepBackBtn" onclick="stepBack()">צעד ◄◄</button>
-          <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+          <button class="ctrl-btn" id="playBtn" data-a-still onclick="togglePlay()">⏸ השהה</button>
           <button class="ctrl-btn sec" id="stepFwdBtn" onclick="stepFwd()">►► צעד</button>
         </span>
         <button class="ctrl-btn sec" id="resetBtn" onclick="resetSim()" data-c="more">↺ איפוס</button>
         <div class="speed-wrap">
             <span id="speed-lbl-text">מהירות:</span>
-            <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()">
+            <input type="range" id="speedSlider" min="1" max="12" value="5" oninput="onSpeed()" aria-labelledby="speed-lbl-text">
             <span id="speedLbl" dir="ltr">×5</span>
         </div>
     </div>
@@ -243,7 +243,8 @@ html.compact .lthc-dock .speed-wrap input[type=range]{ display:block; width:120p
     &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 // ─── Translations ─────────────────────────────────────────────────────────────
 const T = {
@@ -847,6 +848,14 @@ function updatePhaseUI() {
     const sp = 1/(1/T_E-1/T_M);
     info.textContent = L.time_fmt(t.toFixed(2), ((t%sp)/sp*100).toFixed(0));
 }
+
+// What the three pictures show now, for screen readers
+['orbitalCanvas', 'geoCanvas', 'skyCanvas'].forEach(id => LTHLive(id, l => {
+    const d = Math.hypot(Math.cos(mAngle)*R_M - Math.cos(eAngle)*R_E, Math.sin(mAngle)*R_M - Math.sin(eAngle)*R_E).toFixed(1);
+    return l === 'he'
+        ? `עכשיו: ${isRetro ? 'תנועה אחורית. מאדים נראה נע מערבה בין הכוכבים, וכדור הארץ עוקף אותו' : 'תנועה קדימה. מאדים נראה נע מזרחה בין הכוכבים'}. המרחק בינינו ${d} יחידות אסטרונומיות. עברו ${t.toFixed(1)} שנים.`
+        : `Now: ${isRetro ? 'retrograde motion. Mars seems to move west among the stars, while Earth overtakes it' : 'prograde motion. Mars seems to move east among the stars'}. It is ${d} astronomical units away. ${t.toFixed(1)} years have passed.`;
+}));
 
 // ─── Language toggle ──────────────────────────────────────────────────────────
 function applyLang(lang) {

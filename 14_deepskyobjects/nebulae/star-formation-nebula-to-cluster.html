@@ -153,7 +153,7 @@
     <span class="ro" id="roMatch"></span>
   </div>
 
-  <div class="cw" data-c="stage"><canvas id="field" width="760" height="520"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="field" width="760" height="520" data-a-he="מערפילית לצביר כוכבים" data-a-en="From nebula to star cluster" data-a-desc-he="ענן גז שנדלקים בו כוכבים. קרינת הכוכבים המסיביים דוחפת את הגז החוצה, עד שנשאר צביר חשוף." data-a-desc-en="A gas cloud in which stars light up. The radiation of the massive stars pushes the gas away until a bare cluster is left."></canvas></div>
 
   <div class="gasbar-wrap" data-c="readout">
     <span id="gasLbl"></span>
@@ -173,15 +173,15 @@
     </div>
     <div class="slider-row" data-c="more">
       <div class="sctl">
-        <label><span id="mmLbl"></span> <span class="val" id="mmVal"></span></label>
+        <label for="mmSlider"><span id="mmLbl"></span> <span class="val" id="mmVal"></span></label>
         <input type="range" id="mmSlider" min="1" max="8" value="3" oninput="onParam()">
       </div>
       <div class="sctl">
-        <label><span id="cmLbl"></span> <span class="val" id="cmVal"></span></label>
+        <label for="cmSlider"><span id="cmLbl"></span> <span class="val" id="cmVal"></span></label>
         <input type="range" id="cmSlider" min="30" max="300" value="100" oninput="onParam()">
       </div>
       <div class="sctl">
-        <label><span id="effLbl"></span> <span class="val" id="effVal"></span></label>
+        <label for="effSlider"><span id="effLbl"></span> <span class="val" id="effVal"></span></label>
         <input type="range" id="effSlider" min="5" max="40" value="20" oninput="onParam()">
       </div>
     </div>
@@ -202,7 +202,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 
@@ -604,7 +605,7 @@ function toggleLang(){ applyLang(currentLang==='he'?'en':'he'); }
 function buildGallery(){
   const L=T[currentLang], gal=document.getElementById('gallery'); gal.innerHTML='';
   L.gallery.forEach((o,i)=>{
-    const d=document.createElement('div'); d.className='gcard'; d.onclick=()=>jumpToStage(i);
+    const d=document.createElement('div'); d.className='gcard'; d.tabIndex=0; d.setAttribute('role','button'); d.onclick=()=>jumpToStage(i);
     d.innerHTML=`<div class="gname">${o.n}</div><div class="gstage">${o.s} · ${o.age}</div><div class="gdesc">${o.d}</div>`;
     gal.appendChild(d);
   });

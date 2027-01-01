@@ -133,11 +133,11 @@
       <div class="k2big" id="k1sum" data-c="readout"></div>
       <div class="row" data-c="dock">
         <div class="ctrl">
-          <label><span id="k1eccTxt"></span>: <span class="val" id="k1eccVal" style="color:var(--accent2)"></span></label>
+          <label for="k1ecc"><span id="k1eccTxt"></span>: <span class="val" id="k1eccVal" style="color:var(--accent2)"></span></label>
           <input type="range" id="k1ecc" min="0" max="78" step="1" value="55" oninput="onEcc1(this.value)">
         </div>
       </div>
-      <div class="cw" data-c="stage"><canvas id="firstCanvas" width="1100" height="520"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="firstCanvas" width="1100" height="520" data-a-he="מסלול אליפטי ושני מוקדים" data-a-en="Elliptical orbit and two foci" aria-describedby="l1cap"></canvas></div>
       <div class="cap" id="l1cap"></div>
     </div>
   </details>
@@ -152,11 +152,11 @@
       <div class="row" data-c="dock">
         <button id="k2play" onclick="togglePlay2()"></button>
         <div class="ctrl">
-          <label><span id="k2eccTxt"></span>: <span class="val" id="k2eccVal" style="color:var(--accent2)"></span></label>
+          <label for="k2ecc"><span id="k2eccTxt"></span>: <span class="val" id="k2eccVal" style="color:var(--accent2)"></span></label>
           <input type="range" id="k2ecc" min="10" max="78" step="1" value="60" oninput="onEcc2(this.value)">
         </div>
       </div>
-      <div class="cw" data-c="stage"><canvas id="areaCanvas" width="1100" height="520"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="areaCanvas" width="1100" height="520" data-a-he="שטחים שווים בזמנים שווים" data-a-en="Equal areas in equal times" aria-describedby="k2cap"></canvas></div>
       <div class="cap" id="k2cap"></div>
     </div>
   </details>
@@ -176,7 +176,7 @@
           <button id="segLin" onclick="setMode('lin')"></button>
         </div>
         <div class="ctrl" data-c="dock">
-          <label id="aLbl"></label>
+          <label id="aLbl" for="aSlider"></label>
           <input type="range" id="aSlider" min="0" max="100" step="0.1" value="54" oninput="onSlider(this.value)">
         </div>
       </div>
@@ -184,7 +184,7 @@
         <span id="snapLbl" style="font-size:1.02rem;color:var(--note);font-weight:600"></span>
         <div class="presets" id="planetPresets" data-c="dock"></div>
       </div>
-      <div class="cw" data-c="stage"><canvas id="kCanvas" width="1100" height="560"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="kCanvas" width="1100" height="560" data-a-he="גרף המרחק וזמן ההקפה" data-a-en="Graph of distance and orbital period" aria-describedby="cap"></canvas></div>
       <div class="cap" id="cap"></div>
     </div>
   </details>
@@ -203,7 +203,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 /* ===================== data ===================== */
 // a in AU, T in years (real values; satisfy T^2 = a^3 to ~0.1%)
@@ -359,6 +360,7 @@ function fmtT(T){
 /* ===================== slider sync ===================== */
 function sliderToA(v){ return A_LO*Math.pow(A_HI/A_LO, v/100); }
 function aToSlider(a){ return Math.log(a/A_LO)/Math.log(A_HI/A_LO)*100; }
+LTHValue('aSlider', ()=>fmtNum(customA)+' '+T_[lang].au);
 function onSlider(v){ customA=sliderToA(+v); refresh(); }
 function syncSlider(){ document.getElementById('aSlider').value=aToSlider(customA).toFixed(1); }
 
@@ -595,6 +597,8 @@ function initDrag1(){
   const setFromEvent=e=>{ const G=ellipseGeom('firstCanvas',ecc1), rect=cv.getBoundingClientRect(), lw=+cv.dataset.lw, lh=+cv.dataset.lh;
     const xL=(e.clientX-rect.left)*(lw/rect.width), yL=(e.clientY-rect.top)*(lh/rect.height);
     E1=Math.atan2(-(yL-G.cyc)/G.bPx,(xL-G.cxc)/G.aPx); refresh1(); };
+  LTHKeys(cv, (dx,dy)=>{ if(!dx&&!dy) return false; E1+=(dx+dy)*Math.PI/60; refresh1(); },
+    {he:'החיצים במקלדת מזיזים את כוכב הלכת במסלולו', en:'The arrow keys move the planet along its orbit'});
   cv.addEventListener('pointerdown', e=>{ dragging=true; try{cv.setPointerCapture(e.pointerId);}catch(_){}
     setFromEvent(e); e.preventDefault(); });
   cv.addEventListener('pointermove', e=>{ if(dragging) setFromEvent(e); });

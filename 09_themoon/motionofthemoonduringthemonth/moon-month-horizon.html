@@ -112,23 +112,23 @@
     </div>
   </header>
 
-  <div class="cw" data-c="stage"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="stageCanvas" width="1000" height="560" data-a-he="הירח מעל האופק מליל לליל" data-a-en="The Moon above the horizon night by night" data-a-desc-he="קו האופק ממזרח דרך דרום למערב. בכל לילה הירח מופיע במקום אחר ובמופע אחר. בפינה: היום בחודש והאחוז המואר." data-a-desc-en="The horizon from east through south to west. Each night the Moon is in a different place and phase. The corner shows the day of the month and the lit percentage."></canvas></div>
 
   <div class="panel">
     <div class="ctrlrow" data-c="dock">
       <span class="tx-ltr">
-        <button id="prevBtn" class="ghostbtn" onclick="stepDay(-1)">⏮</button>
+        <button id="prevBtn" class="ghostbtn" onclick="stepDay(-1)" data-a-he="היום הקודם" data-a-en="Previous day">⏮</button>
         <button id="playBtn" onclick="togglePlay()"></button>
-        <button id="nextBtn" class="ghostbtn" onclick="stepDay(1)">⏭</button>
+        <button id="nextBtn" class="ghostbtn" onclick="stepDay(1)" data-a-he="היום הבא" data-a-en="Next day">⏭</button>
       </span>
       <button id="restartBtn" class="ghostbtn" onclick="restart()"></button>
       <div class="grow">
-        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)" data-a-he="יום בחודש הירחי" data-a-en="Day of the lunar month">
       </div>
     </div>
     <div class="ctrlrow" data-c="more">
       <span class="lbl" id="speedLbl"></span>
-      <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)">
+      <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)" aria-labelledby="speedLbl">
       <button id="trailBtn" class="ghostbtn" onclick="toggleTrail()"></button>
       <button id="recBtn" onclick="toggleRecord()"></button>
       <span id="recDotMain" class="hidden">⏺</span>
@@ -153,7 +153,7 @@
 
 <!-- Reel (vertical 9:16) stage -->
 <div id="reelStage" data-c="keep">
-  <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+  <canvas id="reelCanvas" width="1080" height="1920" data-a-he="מצב סרטון" data-a-en="Video mode"></canvas>
 </div>
 <div id="reelBar" class="hidden" data-c="keep">
   <button id="rPlay" onclick="togglePlay()"></button>
@@ -165,7 +165,8 @@
 
 <!-- Public-domain NASA LRO Moon photo as a data URI (see 01_beholdtheheavens/img/CREDITS.md) -->
 <script src="moon-img.js"></script>
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 /* ============================================================
    הירח מליל לליל — The Moon from Night to Night
@@ -747,6 +748,7 @@ function stepDay(dir){
   else { const nd=Math.max(1,Math.min(29,cur+dir)); tSec=td(nd); }
   paused=true; updatePlay(); syncScrub(); needsDraw=true;
 }
+LTHValue('scrub', ()=>T_[lang].dayWord+' '+Math.min(29,Math.floor(dayAt(tSec)+1e-6)));
 function onScrub(v){ tSec=(v/1000)*TOTAL; paused=true; updatePlay(); needsDraw=true; }
 function syncScrub(){ byId('scrub').value=Math.round(tSec/TOTAL*1000); }
 function onSpeed(v){ speed=v/100; byId('speedLbl').innerHTML=T_[lang].speed+': <span class="val">'+speed.toFixed(1)+'×</span>'; }

@@ -109,7 +109,7 @@
   <div class="panel">
     <div class="ctrls">
       <div class="ctrl" data-c="dock">
-        <label id="dateLbl">תאריך: <span class="val" id="dateVal"></span></label>
+        <label id="dateLbl" for="dateSlider">תאריך: <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="0" max="364.9" step="0.1" value="0" oninput="onDate(+this.value)">
         <div class="btnrow">
           <button id="playBtn" onclick="togglePlay()">▶</button>
@@ -117,11 +117,11 @@
         </div>
       </div>
       <div class="ctrl" data-c="more">
-        <label id="speedLbl">מהירות: <span class="val" id="speedVal"></span></label>
+        <label id="speedLbl" for="speedSlider">מהירות: <span class="val" id="speedVal"></span></label>
         <input type="range" id="speedSlider" min="5" max="90" step="1" value="25" oninput="onSpeed(+this.value)">
       </div>
       <div class="ctrl" data-c="more">
-        <label id="veilLbl">חשיפת הכוכבים: <span class="val" id="veilVal"></span></label>
+        <label id="veilLbl" for="veilSlider">חשיפת הכוכבים: <span class="val" id="veilVal"></span></label>
         <input type="range" id="veilSlider" min="0" max="100" step="1" value="60" oninput="onVeil(+this.value)">
       </div>
     </div>
@@ -129,7 +129,7 @@
 
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1080" height="620"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="skyCanvas" width="1080" height="620" data-a-he="השמיים סביב השמש" data-a-en="The sky around the Sun" aria-describedby="skyCap"></canvas></div>
       <div class="cap" id="skyCap"></div>
     </div>
     <div class="sidecol">
@@ -145,7 +145,7 @@
   </div>
 
   <div class="panel">
-    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1080" height="150"></canvas></div>
+    <div class="cw" data-c="stage"><canvas id="stripCanvas" width="1080" height="150" data-a-he="השנה בין 13 הקבוצות" data-a-en="The year through the 13 constellations" aria-describedby="stripCap"></canvas></div>
     <div class="cap" id="stripCap" style="margin-bottom:0;"></div>
   </div>
 
@@ -165,7 +165,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script src="zodiac-data.js"></script>
 <script>
 'use strict';

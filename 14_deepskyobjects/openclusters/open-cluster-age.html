@@ -100,7 +100,7 @@
     <div class="row">
       <div class="ctl">
         <div class="lab"><span id="ageLab"></span><span class="val" id="ageVal"></span></div>
-        <input type="range" id="ageSlider" min="0" max="1000" value="100" oninput="onAge()">
+        <input type="range" id="ageSlider" min="0" max="1000" value="100" oninput="onAge()" aria-labelledby="ageLab">
       </div>
     </div>
     <div class="presets">
@@ -110,11 +110,11 @@
   </div>
 
   <h2 class="sec" id="h2ap"></h2>
-  <div class="cw" data-c="stage" data-c-tab="ap" data-label-he="הצביר" data-label-en="The cluster"><canvas id="apCanvas" width="1040" height="430"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="ap" data-label-he="הצביר" data-label-en="The cluster"><canvas id="apCanvas" width="1040" height="430" data-a-he="הצביר כפי שהוא נראה" data-a-en="The cluster as it looks" aria-describedby="apCap"></canvas></div>
   <div class="cap" id="apCap"></div>
 
   <h2 class="sec" id="h2hr"></h2>
-  <div class="cw" data-c="stage" data-c-tab="hr" data-label-he="תרשים H-R" data-label-en="H-R diagram"><canvas id="hrCanvas" width="1040" height="600"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="hr" data-label-he="תרשים H-R" data-label-en="H-R diagram"><canvas id="hrCanvas" width="1040" height="600" data-a-he="תרשים הצבע והבהירות של הצביר" data-a-en="Colour and brightness diagram of the cluster" aria-describedby="hrCap"></canvas></div>
   <div class="cap" id="hrCap"></div>
 
   <div class="panel" data-c="readout">
@@ -140,7 +140,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 /* ===================== state ===================== */
 let lang='he';

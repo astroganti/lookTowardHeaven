@@ -211,7 +211,7 @@
             <span class="en">Moon Rising (4 hours)</span>
             <span class="he">ירח עולה (4 שעות)</span>
         </div>
-        <canvas id="skyCanvas" width="520" height="400" data-c="stage"></canvas>
+        <canvas id="skyCanvas" width="520" height="400" data-c="stage" data-a-he="הירח עולה מהאופק" data-a-en="The Moon rising from the horizon" data-a-desc-he="ירח מלא עולה. ליד האופק הוא אדום־כתום ומעט פחוס, וככל שהוא עולה הוא נעשה צהוב ואז לבן." data-a-desc-en="A full Moon rises. Near the horizon it is orange-red and slightly flattened; as it climbs it turns yellow and then white."></canvas>
     </div>
     <!-- Atmosphere panel -->
     <div class="panel-box">
@@ -219,7 +219,7 @@
             <span class="en">Atmospheric Path Length</span>
             <span class="he">מסלול דרך האטמוספרה</span>
         </div>
-        <canvas id="atmoCanvas" width="520" height="400" data-c="stage"></canvas>
+        <canvas id="atmoCanvas" width="520" height="400" data-c="stage" data-a-he="דרך האור באטמוספרה" data-a-en="The path of light through the atmosphere" data-a-desc-he="חתך של כדור הארץ והאטמוספרה. פסים משווים את אורך הדרך של אור הירח באוויר לדרך הקצרה ביותר, מהזניט." data-a-desc-en="A slice of the Earth and its atmosphere. Bars compare the length of the moonlight&#x27;s path through the air with the shortest one, from the zenith."></canvas>
     </div>
 </div>
 
@@ -227,13 +227,13 @@
     <div class="slider-row" data-c="dock">
         <span class="slabel en">Time:</span>
         <span class="slabel he">זמן:</span>
-        <input type="range" id="timeSlider" min="0" max="240" step="0.8" value="0">
+        <input type="range" id="timeSlider" min="0" max="240" step="0.8" value="0" data-a-he="זמן" data-a-en="Time">
         <span class="sval" id="timeDisplay">0:00</span>
     </div>
     <div class="slider-row" data-c="more">
         <span class="slabel en">Speed:</span>
         <span class="slabel he">מהירות:</span>
-        <input type="range" id="speedSlider" min="1" max="12" step="1" value="4">
+        <input type="range" id="speedSlider" min="1" max="12" step="1" value="4" data-a-he="מהירות" data-a-en="Speed">
         <span class="sval" id="speedDisplay">4×</span>
     </div>
     <div class="btns-row" data-c="dock">
@@ -301,7 +301,8 @@
 
 </div><!-- /container -->
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 // ═══════════════════════════════════════════════════
 //  STATE

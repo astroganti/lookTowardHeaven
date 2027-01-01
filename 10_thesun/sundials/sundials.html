@@ -108,7 +108,7 @@
 
   <div class="tabs" id="tabs" data-c="dock"></div>
 
-  <div class="cw" data-c="stage"><canvas id="dial" width="760" height="560"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="dial" width="760" height="560" data-a-he="שעון השמש והצל" data-a-en="The sundial and its shadow" data-a-desc-he="לוח שעון עם קווי שעות ומוט. הצל נופל על השעה, לפי קו הרוחב, התאריך והשעה שנבחרו." data-a-desc-en="A dial with hour lines and a gnomon. The shadow falls on the hour for the chosen latitude, date and time."></canvas></div>
 
   <div class="readouts" data-c="readout">
     <span class="ro" id="roType"></span>
@@ -125,15 +125,15 @@
     </div>
     <div class="slider-row">
       <div class="sctl" data-c="more">
-        <label><span id="latLbl"></span> <span class="val" id="latVal"></span></label>
+        <label for="latSlider"><span id="latLbl"></span> <span class="val" id="latVal"></span></label>
         <input type="range" id="latSlider" min="5" max="66" value="32" step="0.5" oninput="onCtl()">
       </div>
       <div class="sctl" data-c="more">
-        <label><span id="dateLbl"></span> <span class="val" id="dateVal"></span></label>
+        <label for="dateSlider"><span id="dateLbl"></span> <span class="val" id="dateVal"></span></label>
         <input type="range" id="dateSlider" min="1" max="365" value="172" oninput="onCtl()">
       </div>
       <div class="sctl" data-c="dock">
-        <label><span id="timeLbl"></span> <span class="val" id="timeVal"></span></label>
+        <label for="timeSlider"><span id="timeLbl"></span> <span class="val" id="timeVal"></span></label>
         <input type="range" id="timeSlider" min="0" max="1439" value="900" oninput="onCtl()">
       </div>
     </div>
@@ -154,7 +154,8 @@
   &nbsp;·&nbsp; CC BY-NC 4.0
 </footer>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 const D2R=Math.PI/180, R2D=180/Math.PI;
@@ -574,7 +575,7 @@ function buildTabs(){ const L=T[currentLang], t=document.getElementById('tabs');
   L.tabs.forEach((name,i)=>{ const b=document.createElement('button'); b.className='tab'+(i===mode?' active':'');
     b.textContent=name; b.onclick=()=>setMode(i); t.appendChild(b); }); }
 function buildGallery(){ const L=T[currentLang], gal=document.getElementById('gallery'); gal.innerHTML='';
-  L.gallery.forEach((o,i)=>{ const d=document.createElement('div'); d.className='gcard'; d.onclick=()=>jumpTo(o);
+  L.gallery.forEach((o,i)=>{ const d=document.createElement('div'); d.className='gcard'; d.tabIndex=0; d.setAttribute('role','button'); d.onclick=()=>jumpTo(o);
     const ph=PHOTOS[i], cred=(currentLang==='he'?'צילום: ':'Photo: ')+ph.by+' · '+ph.lic[currentLang];
     d.innerHTML=`<img class="gphoto" src="${ph.src}" alt="${o.n}" loading="lazy" style="object-position:${ph.pos}">`+
       `<div class="gcredit">${cred}</div>`+

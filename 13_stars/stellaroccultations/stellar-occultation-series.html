@@ -46,7 +46,8 @@
   .readout { font-size:1.15rem; }
   .readout b { color:var(--accent); }
   .status { font-size:1.2rem; padding:.5rem .8rem; border-radius:10px; border:1px solid var(--sec-bdr); background:var(--sec-bg); }
-  .status .act { color:#2f8a33; font-weight:bold; }
+  .status .act { color:#23752a; font-weight:bold; }
+  .dark .status .act { color:#6fce76; }
   .status .nxt { color:var(--note); }
   table { border-collapse:collapse; width:100%; font-size:1.08rem; }
   th, td { border:1px solid var(--sec-bdr); padding:.4rem .55rem; text-align:center; }
@@ -96,13 +97,13 @@ html.compact .lthc-more .spd-grp{ display:flex; gap:.6rem; align-items:center; j
 
   <h2 id="h_band"></h2>
   <p class="note" id="bandNote"></p>
-  <div class="cw" data-c="stage" data-c-tab="band" data-label-he="הרצועה" data-label-en="The band"><canvas id="cvBand" width="940" height="390"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="band" data-label-he="הרצועה" data-label-en="The band"><canvas id="cvBand" width="940" height="390" data-a-he="רצועת ההתכסויות של הירח" data-a-en="The Moon&#x27;s occultation band" data-a-desc-he="מסלול הירח לאורך המלקה, ורצועה סביבו. כוכב בהיר שנמצא בתוך הרצועה יכול להיות מוסתר, וכוכב מחוצה לה לעולם לא." data-a-desc-en="The Moon&#x27;s path along the ecliptic with a band around it. A bright star inside the band can be covered by the Moon; one outside never can."></canvas></div>
 
   <div class="ctrls panel" data-c="dock">
     <span class="tx-ltr">
-      <button onclick="stepT(-1)">−1</button>
+      <button onclick="stepT(-1)" data-a-he="−1 שנה" data-a-en="−1 year">−1</button>
       <button id="playBtn" onclick="togglePlay()"></button>
-      <button onclick="stepT(1)">+1</button>
+      <button onclick="stepT(1)" data-a-he="+1 שנה" data-a-en="+1 year">+1</button>
     </span>
     <button id="todayBtn" onclick="goToday()"></button>
     <span class="spd-grp" data-c="more">
@@ -115,11 +116,11 @@ html.compact .lthc-more .spd-grp{ display:flex; gap:.6rem; align-items:center; j
 
   <h2 id="h_chart"></h2>
   <p class="note" id="chartNote"></p>
-  <div class="cw" data-c="stage" data-c-tab="chart" data-label-he="רוחב הירח" data-label-en="Moon latitude"><canvas id="cvChart" class="scrub" width="940" height="330"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="chart" data-label-he="רוחב הירח" data-label-en="Moon latitude"><canvas id="cvChart" class="scrub" width="940" height="330" data-a-he="רוחב הירח מול הכוכב הנבחר" data-a-en="The Moon&#x27;s latitude and the chosen star" data-a-desc-he="גל שמראה איך רוחב הירח משתנה במחזור של 18.6 שנים. סדרת התכסויות קורית כשהגל בתוך הרצועה המסומנת." data-a-desc-en="A wave showing how the Moon&#x27;s latitude changes over 18.6 years. A series of occultations happens while the wave is inside the marked band."></canvas></div>
 
   <h2 id="h_gantt"></h2>
   <p class="note" id="ganttNote"></p>
-  <div class="cw" data-c="stage" data-c-tab="gantt" data-label-he="כל הסדרות" data-label-en="All series"><canvas id="cvGantt" class="scrub" width="940" height="300"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="gantt" data-label-he="כל הסדרות" data-label-en="All series"><canvas id="cvGantt" class="scrub" width="940" height="300" data-a-he="כל הסדרות 2008–2048" data-a-en="All series 2008–2048" data-a-desc-he="שורה לכל כוכב, ובה קטעים לשנים שבהן הירח מסתיר אותו." data-a-desc-en="A row for each star, with blocks for the years in which the Moon covers it."></canvas></div>
 
   <h2 id="h_table"></h2>
   <div class="tblwrap panel"><table id="dataTable"></table></div>
@@ -134,7 +135,8 @@ html.compact .lthc-more .spd-grp{ display:flex; gap:.6rem; align-items:center; j
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 /* ============================================================

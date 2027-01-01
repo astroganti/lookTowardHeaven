@@ -111,23 +111,23 @@
     </div>
   </header>
 
-  <div class="cw" data-c="stage"><canvas id="stageCanvas" width="1000" height="560"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="stageCanvas" width="1000" height="560" data-a-he="מסע מפני כדור הארץ אל היקום" data-a-en="Journey from the ground out into the universe" data-a-desc-he="הנפשה שנפתחת בשמי לילה מעל אופק חשוך, וממשיכה בשלבים הרחק מכדור הארץ. כותרת על המסך מציינת כל שלב." data-a-desc-en="An animation that opens on a night sky over a dark horizon and moves away from Earth in stages. A title on the screen names each stage."></canvas></div>
 
   <div class="panel">
     <div class="ctrlrow" data-c="dock">
       <span class="tx-ltr">
-        <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)">⏮</button>
+        <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)" data-a-he="השלב הקודם" data-a-en="Previous stage">⏮</button>
         <button id="playBtn" onclick="togglePlay()"></button>
-        <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)">⏭</button>
+        <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)" data-a-he="השלב הבא" data-a-en="Next stage">⏭</button>
       </span>
       <button id="restartBtn" class="ghostbtn" onclick="restart()"></button>
       <div class="grow">
-        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)">
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" oninput="onScrub(this.value)" data-a-he="מקום בהנפשה" data-a-en="Position in the animation">
       </div>
     </div>
     <div class="ctrlrow" data-c="more">
       <span class="lbl" id="speedLbl"></span>
-      <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)">
+      <input type="range" class="speed" id="speed" min="40" max="200" step="5" value="100" oninput="onSpeed(this.value)" aria-labelledby="speedLbl">
       <button id="reelBtn" onclick="enterReel()"></button>
     </div>
   </div>
@@ -149,7 +149,7 @@
 
 <!-- Reel (vertical 9:16) stage -->
 <div id="reelStage" data-c="keep">
-  <canvas id="reelCanvas" width="1080" height="1920"></canvas>
+  <canvas id="reelCanvas" width="1080" height="1920" data-a-he="מצב סרטון" data-a-en="Video mode"></canvas>
 </div>
 <div id="reelBar" class="hidden" data-c="keep">
   <button id="rPlay" onclick="togglePlay()"></button>
@@ -161,7 +161,8 @@
 
 <!-- Public-domain NASA/Hubble imagery embedded as data URIs (see img/CREDITS.md) -->
 <script src="images.js"></script>
-<script src="../shared/compact.js?v=9"></script>
+<script src="../shared/compact.js?v=10"></script>
+<script src="../shared/a11y.js?v=2"></script>
 <script>
 /* ============================================================
    הבט נא השמיימה — Behold the Heavens
@@ -950,6 +951,7 @@ function updatePlay(){
 function restart(){ tSec=0; paused=false; updatePlay(); syncScrub(); }
 function stepStage(d){ const {i}=stageInfo(); let j=Math.max(0,Math.min(N-1,i+d));
   tSec=j*DUR; paused=true; updatePlay(); syncScrub(); }
+LTHValue('scrub', ()=>STAGES[Math.min(N-1, Math.floor(tSec/DUR))]['cap_'+lang]);
 function onScrub(v){ tSec=(v/1000)*(N*DUR); paused=true; updatePlay(); }
 function syncScrub(){ byId('scrub').value=Math.round(tSec/(N*DUR)*1000); }
 function onSpeed(v){ speed=v/100; byId('speedLbl').innerHTML=T_[lang].speed+': <span class="val">'+speed.toFixed(1)+'×</span>'; }

@@ -77,7 +77,7 @@
   </header>
 
   <h2 class="sec" id="h2sky"></h2>
-  <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="בשמיים" data-label-en="On the sky"><canvas id="skyCanvas" width="1040" height="500"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="בשמיים" data-label-en="On the sky"><canvas id="skyCanvas" width="1040" height="500" data-a-he="הצבירים הכדוריים במפת השמיים" data-a-en="Globular clusters on the sky map" aria-describedby="skyCap"></canvas></div>
   <div class="cap" id="skyCap"></div>
 
   <h2 class="sec" id="h2top"></h2>
@@ -87,11 +87,11 @@
       <label data-c="more"><input type="checkbox" id="wandChk" onchange="redraw()"><span id="wandTxt"></span></label>
     </div>
   </div>
-  <div class="cw" data-c="stage" data-c-tab="top" data-label-he="מבט-על" data-label-en="From above"><canvas id="topCanvas" width="1040" height="560"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="top" data-label-he="מבט-על" data-label-en="From above"><canvas id="topCanvas" width="1040" height="560" data-a-he="הצבירים במבט מעל הגלקסיה" data-a-en="The clusters from above the galaxy" aria-describedby="topCap"></canvas></div>
   <div class="cap" id="topCap"></div>
 
   <div class="sidehead" id="sideHead" style="font-size:1.12rem;font-weight:700;margin:.4rem .1rem .5rem;color:var(--accent)"></div>
-  <div class="cw" data-c="stage" data-c-tab="side" data-label-he="מהצד" data-label-en="Edge-on"><canvas id="sideCanvas" width="1040" height="440"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="side" data-label-he="מהצד" data-label-en="Edge-on"><canvas id="sideCanvas" width="1040" height="440" data-a-he="הצבירים במבט מהצד" data-a-en="The clusters from the side" aria-describedby="sideCap"></canvas></div>
   <div class="cap" id="sideCap"></div>
 
   <div class="panel" data-c="readout">
@@ -114,7 +114,8 @@
   </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 /* ===================== data: globular clusters (Harris catalogue) ===================== */
 /* [name, l(deg), b(deg), d_sun(kpc), label(0/1), wanderer(0/1)] */

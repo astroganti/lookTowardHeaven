@@ -48,6 +48,10 @@ canvas{ width:100%; height:auto; display:block; border-radius:12px; background:v
 #cvMiss, #cvTime{ touch-action:manipulation; }
 canvas{ margin-inline:auto; }
 .row{ display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; margin:.5rem 0; }
+/* the two observers of the last picture: gold and cyan, as they are drawn */
+.obsrow{ display:flex; flex-wrap:wrap; gap:.3rem 1.6rem; flex:1 1 100%; min-width:0; }
+.obs{ display:inline-flex; align-items:center; gap:.5rem; flex:1 1 300px; min-width:0; max-width:420px; }
+.obs input{ flex:1 1 80px; } .obs bdi{ min-width:5.4em; white-space:nowrap; font-size:1.06rem; }
 .row label{ font-size:1.06rem; color:var(--note); }
 .grid2{ display:flex; gap:1rem; align-items:flex-start; }
 .skycol{ flex:1 1 620px; min-width:0; }
@@ -90,6 +94,8 @@ html.compact .lthc-dock #trSel{ min-height:44px; max-width:11em; }
   html.compact .lthc-dock #timeLbl{ display:none; }
   html.compact .lthc-dock .row button{ padding:.3rem .6rem; }
   html.compact body .lthc-tab{ padding:0 2px; }
+  /* sideways there is no room for the two presets of the last tab: its sliders do the same */
+  html.compact .lthc-dock #cookBtn, html.compact .lthc-dock #poleBtn{ display:none; }
 }
 html.compact .lthc-more .spd-grp{ display:flex; gap:.6rem; align-items:center; justify-content:center; }
 html.compact .lthc-readout .card{ flex:1 1 100%; margin:0; padding:.25rem .5rem; font-size:15px; line-height:1.35;
@@ -125,21 +131,21 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
   <h2 id="s1Title"></h2>
   <div class="row" data-c="dock">
     <span class="tx-ltr">
-      <button id="prevBtn" onclick="stepTransit(-1)">‹</button>
-      <select id="trSel" onchange="selTransit(this.value)"></select>
-      <button id="nextBtn" onclick="stepTransit(1)">›</button>
+      <button id="prevBtn" onclick="stepTransit(-1)" data-a-he="המעבר הקודם" data-a-en="Previous transit">‹</button>
+      <select id="trSel" onchange="selTransit(this.value)" data-a-he="בחירת מעבר" data-a-en="Choose a transit"></select>
+      <button id="nextBtn" onclick="stepTransit(1)" data-a-he="המעבר הבא" data-a-en="Next transit">›</button>
     </span>
-    <button id="playBtn1" onclick="togglePlay1()">▶</button>
-    <span class="spd-grp" data-c="more"><label id="spd1Lbl"></label>
+    <button id="playBtn1" data-a-still onclick="togglePlay1()">▶</button>
+    <span class="spd-grp" data-c="more"><label id="spd1Lbl" for="spd1"></label>
     <input type="range" id="spd1" min="0" max="100" value="35"></span>
   </div>
   <div class="row" data-c="dock">
-    <label id="timeLbl"></label>
+    <label id="timeLbl" for="timeSl"></label>
     <input type="range" id="timeSl" min="0" max="1000" value="0" style="max-width:520px; flex:1 1 260px;">
   </div>
   <div class="grid2">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="cvDisc" width="860" height="640" class="interactive-canvas" data-a-he="המעבר על פני השמש" data-a-en="The transit across the Sun" aria-describedby="discNote"></canvas></div>
       <p class="note" id="discNote"></p>
     </div>
     <div class="sidecol">
@@ -161,20 +167,20 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
     <button id="pMer" onclick="setModelPlanet('mercury')"></button>
     <button id="playBtn2" onclick="togglePlay2()">▶</button>
     <button id="nextICBtn" onclick="jumpNextIC()"></button>
-    <span class="spd-grp" data-c="more"><label id="spd2Lbl"></label>
+    <span class="spd-grp" data-c="more"><label id="spd2Lbl" for="spd2"></label>
     <input type="range" id="spd2" min="0" max="100" value="55"></span>
   </div>
-  <div class="cw" data-c="stage"><canvas id="cvOrr" width="900" height="470"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvOrr" width="900" height="470" data-a-he="המסלולים וקו הקשרים" data-a-en="The orbits and the line of nodes" data-a-desc-he="מבט אלכסוני על מסלולי כדור הארץ וכוכב הלכת, ששני המישורים שלהם נטויים זה לזה. מעבר אפשרי רק כששניהם ליד קו החיתוך." data-a-desc-en="An angled view of the orbits of the Earth and the planet, whose planes are tilted to each other. A transit is possible only when both are near the line where the planes cross."></canvas></div>
   <div class="card" id="icStatus" data-c="readout"></div>
   </div>
   <div class="tabwrap" data-c-tab="miss" data-label-he="החטאות" data-label-en="Near misses">
   <h3 id="missTitle"></h3>
   <p class="note" id="missIntro"></p>
-  <div class="cw" data-c="stage"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvMiss" width="940" height="330" class="interactive-canvas" data-a-he="ההתקבצויות התחתונות לאורך השנים" data-a-en="Inferior conjunctions over the years" data-a-desc-he="נקודה לכל התקבצות תחתונה, לפי המרחק שלה ממרכז השמש. רק הנקודות המעטות שבתוך הפס הצר הן מעברים." data-a-desc-en="A dot for each inferior conjunction, by its distance from the centre of the Sun. Only the few dots inside the narrow band are transits."></canvas></div>
   </div>
   <div class="grid2" style="margin-top:.8rem" data-c-tab="pairs" data-label-he="זוגות" data-label-en="Pairs">
     <div class="skycol">
-      <div class="cw" data-c="stage"><canvas id="cvPair" width="560" height="420"></canvas></div>
+      <div class="cw" data-c="stage"><canvas id="cvPair" width="560" height="420" data-a-he="זוג המעברים של נוגה" data-a-en="The pair of Venus transits" data-a-desc-he="דיסקת השמש ועליה מסלולי המעברים של 2004 ו־2012. ב־2020 נוגה כבר עברה מחוץ לשמש." data-a-desc-en="The Sun&#x27;s disc with the paths of the 2004 and 2012 transits. In 2020 Venus already passed outside the Sun."></canvas></div>
     </div>
     <div class="sidecol">
       <div class="card" id="pairCard" data-c="readout"></div>
@@ -186,7 +192,7 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
 <section class="panel" id="sec3" data-c-tab="time" data-label-he="ציר הזמן" data-label-en="Timeline">
   <h2 id="s3Title"></h2>
   <p class="note" id="s3Intro"></p>
-  <div class="cw" data-c="stage"><canvas id="cvTime" width="960" height="300" class="interactive-canvas"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvTime" width="960" height="300" class="interactive-canvas" data-a-he="ציר הזמן של המעברים" data-a-en="Timeline of transits" data-a-desc-he="שתי שורות לאורך 660 שנים: מעברי נוגה המעטים, שבאים בזוגות, ומעברי כוכב חמה הרבים." data-a-desc-en="Two rows across 660 years: the few transits of Venus, which come in pairs, and the many transits of Mercury."></canvas></div>
   <div class="card" id="s3Hook" data-c="readout"></div>
 </section>
 
@@ -198,8 +204,10 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
     <button id="cookBtn" onclick="halPreset(70,-17.5)"></button>
     <button id="poleBtn" onclick="halPreset(65,0)"></button>
     <label class="note" id="dragHint"></label>
+    <span class="obsrow"><span class="obs"><label for="latASl" id="latALbl"></label><input type="range" id="latASl" min="-85" max="85" step="1" data-a-val="latAVal"><bdi id="latAVal"></bdi></span>
+    <span class="obs"><label for="latBSl" id="latBLbl"></label><input type="range" id="latBSl" min="-85" max="85" step="1" data-a-val="latBVal"><bdi id="latBVal"></bdi></span></span>
   </div>
-  <div class="cw" data-c="stage"><canvas id="cvHal" width="960" height="540" class="interactive-canvas"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="cvHal" width="960" height="540" class="interactive-canvas" data-a-he="שני צופים והמעבר על השמש" data-a-en="Two observers and the transit" data-a-desc-he="שני צופים, בצפון כדור הארץ ובדרומו, רואים את כוכב הלכת במקומות שונים מעט על השמש. מההפרש מחשבים את המרחק." data-a-desc-en="Two observers, in the north and south of the Earth, see the planet at slightly different places on the Sun. The distance is calculated from the difference."></canvas></div>
   <div class="card" id="halCard" data-c="readout"></div>
   <div class="cards" id="histCards"></div>
 </section>
@@ -211,7 +219,8 @@ html.compact body .lthc-tab{ flex:1 1 30%; }
 </footer>
 </div>
 
-<script src="../../shared/compact.js?v=9"></script>
+<script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 /* ============================== REAL DATA ==================================
@@ -322,7 +331,7 @@ he: {
   s4Intro:'עד המאה ה-18 ידעו האסטרונומים את היחסים בין מרחקי כוכבי הלכת (מחוקי קפלר) — אבל אף אחד לא ידע את המרחקים עצמם. אדמונד האלי הבין ב-1716: שני צופים בקצוות כדור הארץ יראו את נוגה חוצה את השמש על שני מסלולים מעט שונים. מדידת הפרש הזמנים בין המסלולים נותנת את זווית ההיסט — וממנה, בעזרת גודל כדור הארץ הידוע, את המרחק לשמש: היחידה האסטרונומית. גררו את הצופים וראו את השיטה פועלת (על נתוני המעבר האמיתי של 1769):',
   cook:'תצפית 1769: טהיטי ↔ לפלנד', pole:'קו המשווה ↔ הקוטב',
   dragHint:'גררו את שני הצופים על פני כדור הארץ',
-  obsA:'צופה א', obsB:'צופה ב', lat:'קו רוחב',
+  obsA:'צופה א', obsB:'צופה ב', lat:'קו רוחב', latN:'צפון', latS:'דרום',
   halZoom:'שני המסלולים בהגדלה',
   chordSep:'היסט בין המסלולים', durDiff:'הפרש משך המעבר (לפי קו הרוחב בלבד)', baseline:'מרחק צפון–דרום בין הצופים',
   halSame:'שני הצופים באותו קו רוחב: שני המסלולים מתלכדים, ואין הפרש למדוד. הרחיקו אותם זה מזה צפונה ודרומה.',
@@ -403,7 +412,7 @@ en: {
   s4Intro:'Until the 18th century astronomers knew the ratios of planetary distances (from Kepler’s laws) — but nobody knew the distances themselves. Edmond Halley realized in 1716: two observers at opposite ends of the Earth would see Venus cross the Sun along two slightly different tracks. Timing the difference between the tracks gives the shift angle — and from it, using Earth’s known size, the distance to the Sun: the Astronomical Unit. Drag the observers and watch the method work (using the real 1769 transit geometry):',
   cook:'The 1769 campaign: Tahiti ↔ Lapland', pole:'Equator ↔ pole',
   dragHint:'Drag the two observers on the Earth',
-  obsA:'Observer A', obsB:'Observer B', lat:'latitude',
+  obsA:'Observer A', obsB:'Observer B', lat:'latitude', latN:'north', latS:'south',
   halZoom:'the two tracks, magnified',
   chordSep:'Track separation', durDiff:'Duration difference (latitude only)', baseline:'North–south observer baseline',
   halSame:'Both observers are at the same latitude: the two tracks coincide and there is no difference to time. Move them apart, north and south.',
@@ -552,6 +561,7 @@ function syncPlayBtns(){
   byId('playBtn2').textContent=s2play?t().pause:t().play;
 }
 byId('spd1').addEventListener('input',e=>{ s1speed=Math.pow(10,e.target.value/50-1); }); // 0.1–10 h/s
+LTHValue('timeSl',()=>hToClock(s1h));
 byId('timeSl').addEventListener('input',e=>{
   const[h0,h1]=hRange(); s1h=h0+(h1-h0)*e.target.value/1000; s1play=false; syncPlayBtns(); mark('disc');
 });
@@ -1190,6 +1200,11 @@ function refreshICStatus(){
   } else { el.textContent=t().icWait; el.style.borderColor=''; }
 }
 function refreshHal(){
+  for(const [id,lat,name] of [['latA',latA,t().obsA],['latB',latB,t().obsB]]){
+    const n=Math.round(lat);
+    byId(id+'Sl').value=n; byId(id+'Lbl').textContent=name+':';
+    byId(id+'Val').textContent=Math.abs(n)+'°'+(n?' '+(n>0?t().latN:t().latS):'');
+  }
   const c=halCalc();
   byId('halCard').innerHTML=
     `${t().baseline}: <b>${LRM}${Math.round(c.base).toLocaleString()}</b> ${currentLang==='he'?'ק״מ':'km'} · `+
@@ -1255,6 +1270,11 @@ function cvPos(cv,src){
   cv.addEventListener('pointerup',()=>drag=false);
 })();
 // ② click miss chart to jump
+LTHKeys(byId('cvMiss'),(dx,dy)=>{           // previous / next inferior conjunction
+  const d=Math.sign(dx+dy); if(!d) return false;
+  const ics=ICS[mPlanet], i=ics.indexOf(nearestIC().ic)+d;
+  if(ics[i]){ dJ2000=ics[i].Tc*36525; s2play=false; syncPlayBtns(); mark('orr','miss'); refreshICStatus(); }
+},{he:'החיצים במקלדת עוברים בין ההתקבצויות', en:'The arrow keys go from one conjunction to the next'});
 byId('cvMiss').addEventListener('pointerdown',e=>{
   const cv=byId('cvMiss'), p=cvPos(cv,e);
   if(!MISS_GEO) return;
@@ -1279,7 +1299,9 @@ byId('cvTime').addEventListener('pointerdown',e=>{
   });
   if(best>=0&&bd<28){ selTransit(best); jump('sec1'); }
 });
-// ④ drag observers
+// ④ drag observers, or move them with their sliders
+byId('latASl').addEventListener('input',e=>{ latA=+e.target.value; refreshHal(); mark('hal'); });
+byId('latBSl').addEventListener('input',e=>{ latB=+e.target.value; refreshHal(); mark('hal'); });
 (function(){
   const cv=byId('cvHal');
   const hit=p=>{

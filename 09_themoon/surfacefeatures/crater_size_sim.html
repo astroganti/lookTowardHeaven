@@ -248,8 +248,8 @@
 
         /* ── compact (phone) mode — shared/compact.css builds the shell ──
            this page names its theme variables differently: map them onto the shell's */
-        .c-title { display: none; }
-        html.compact .c-title { display: block; }
+        .c-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        html.compact .c-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
         html.compact body {
             --bg: var(--bg-color); --text: var(--text-color); --accent: var(--accent-color);
             --sec-bg: var(--sidebar-bg); --sec-bdr: var(--border-color); --btn-txt: #fff;
@@ -315,7 +315,7 @@
             <h2 id="ui_title">Impact Parameters</h2>
             
             <div class="control-group" data-c="dock">
-                <label id="ui_presets">Famous Impacts</label>
+                <label id="ui_presets" for="inpPresets">Famous Impacts</label>
                 <select id="inpPresets">
                     <option value="custom" id="opt_custom">-- Custom Impact --</option>
                     <option value="tycho" id="opt_tycho">Tycho Crater (Moon)</option>
@@ -327,14 +327,14 @@
 
             <div class="control-group" data-c="more" style="display:flex; flex-direction:row; gap:10px;">
                 <div style="flex:1;">
-                    <label id="ui_body">Target Body</label>
+                    <label id="ui_body" for="inpBody">Target Body</label>
                     <select id="inpBody" style="width:100%;">
                         <option value="moon" id="opt_moon">Moon</option>
                         <option value="earth" id="opt_earth">Earth</option>
                     </select>
                 </div>
                 <div style="flex:1;">
-                    <label id="ui_material">Material</label>
+                    <label id="ui_material" for="inpMaterial">Material</label>
                     <select id="inpMaterial" style="width:100%;">
                         <option value="1000" id="opt_ice">Ice</option>
                         <option value="3000" selected id="opt_rock">Rock</option>
@@ -344,17 +344,17 @@
             </div>
 
             <div class="control-group" data-c="dock">
-                <label><span id="ui_diameter">Diameter:</span> <span id="valDiameter" class="value-display">8.5 km</span></label>
+                <label for="inpDiameter"><span id="ui_diameter">Diameter:</span> <span id="valDiameter" class="value-display">8.5 km</span></label>
                 <input type="range" id="inpDiameter" min="0" max="1000" step="1" value="600">
             </div>
 
             <div class="control-group" data-c="dock">
-                <label><span id="ui_velocity">Velocity:</span> <span id="valVelocity" class="value-display">18.0 km/s</span></label>
+                <label for="inpVelocity"><span id="ui_velocity">Velocity:</span> <span id="valVelocity" class="value-display">18.0 km/s</span></label>
                 <input type="range" id="inpVelocity" min="10" max="50" step="0.5" value="18">
             </div>
 
             <div class="control-group" data-c="more">
-                <label><span id="ui_angle">Angle:</span> <span id="valAngle" class="value-display">45°</span></label>
+                <label for="inpAngle"><span id="ui_angle">Angle:</span> <span id="valAngle" class="value-display">45°</span></label>
                 <input type="range" id="inpAngle" min="10" max="90" step="1" value="45">
             </div>
 
@@ -382,7 +382,7 @@
         </div>
 
         <div class="canvas-container" data-c="stage">
-            <canvas id="simCanvas" width="1000" height="1000"></canvas>
+            <canvas id="simCanvas" width="1000" height="1000" data-a-he="גודל המכתש והגוף הפוגע" data-a-en="Size of the crater and the impactor" data-a-desc-he="מבט מלמעלה: הגוף הפוגע במרכז, וסביבו המכתש הזמני ושפת המכתש הסופי, באותו קנה מידה." data-a-desc-en="A top view with the impactor in the centre, surrounded by the transient crater and the rim of the final crater, all to the same scale."></canvas>
             <div class="legend" data-c="readout">
                 <div class="legend-item"><div class="legend-color" style="background: var(--impactor-color);"></div> <span id="leg_impactor">Impactor</span></div>
                 <div class="legend-item"><div class="legend-color" style="background: var(--transient-bg); border: 1px solid var(--transient-border);"></div> <span id="leg_transient">Transient Crater</span></div>
@@ -461,7 +461,8 @@
         &nbsp;·&nbsp; <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>
     </footer>
 
-    <script src="../../shared/compact.js?v=9"></script>
+    <script src="../../shared/compact.js?v=10"></script>
+<script src="../../shared/a11y.js?v=2"></script>
     <script>
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
