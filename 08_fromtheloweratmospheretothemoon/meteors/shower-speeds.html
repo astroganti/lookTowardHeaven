@@ -223,10 +223,10 @@
   <!-- Orrery -->
   <div id="orreryCol">
     <div class="cw" data-c="stage">
-      <canvas id="orrery" width="500" height="500" data-a-he="מפגש כדור הארץ עם זרם המטאורים" data-a-en="Earth meeting the meteor stream"></canvas>
+      <canvas id="orrery" width="500" height="500" data-a-he="מפגש כדור הארץ עם זרם המטאורים" data-a-en="Earth meeting the meteor stream" data-a-desc-he="מבט מלמעלה: כדור הארץ במסלולו סביב השמש, וזרם חלקיקים שחוצה אותו. מפגש חזיתי נותן מטאורים מהירים, ומפגש מאחור איטיים." data-a-desc-en="A top view of the Earth on its orbit and a stream of particles crossing it. A head-on meeting gives fast meteors, one from behind slow ones."></canvas>
     </div>
     <div class="canv-ctrl" data-c="dock">
-      <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸</button>
+      <button class="pause-btn" id="pauseBtn" data-a-still onclick="togglePause()">⏸</button>
       <div class="speed-wrap">
         <label id="speedLabel" for="speedSlider">קצב ההנפשה:</label>
         <input type="range" id="speedSlider" min="0" max="100" value="50" oninput="onSpeedChange()">
@@ -308,7 +308,7 @@
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  BILINGUAL TEXT

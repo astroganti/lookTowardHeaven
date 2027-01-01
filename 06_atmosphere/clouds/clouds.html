@@ -132,7 +132,7 @@ html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
     <p class="intro" id="s1intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="atlasCv" class="interactive-canvas" width="720" height="900" data-a-he="אטלס העננים לפי גובה" data-a-en="Cloud atlas by height"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="atlasCv" class="interactive-canvas" width="720" height="900" data-a-he="אטלס העננים לפי גובה" data-a-en="Cloud atlas by height" data-a-desc-he="חתך של האטמוספרה מהקרקע ועד קצה החלל, וכל סוג ענן מצויר בגובה שבו הוא נוצר." data-a-desc-en="A slice of the atmosphere from the ground to the edge of space, with each cloud type drawn at the height where it forms."></canvas></div>
         <div class="ctl" data-c="more">
           <button id="labelsBtn" class="on" onclick="toggleLabels()"></button>
           <button id="tempBtn" class="on" onclick="toggleTemp()"></button>
@@ -152,7 +152,7 @@ html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
     <p class="intro" id="s2intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="nlcCv" width="820" height="520" data-a-he="ענני זוהר לילי אחרי השקיעה" data-a-en="Noctilucent clouds after sunset"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="nlcCv" width="820" height="520" data-a-he="ענני זוהר לילי אחרי השקיעה" data-a-en="Noctilucent clouds after sunset" data-a-desc-he="השמש מתחת לאופק וצל כדור הארץ מכסה את העננים הנמוכים, אבל ענני זוהר לילי בגובה 83 קילומטרים עדיין מוארים." data-a-desc-en="The Sun is below the horizon and the Earth&#x27;s shadow covers the low clouds, but noctilucent clouds 83 kilometres up are still lit."></canvas></div>
         <div class="ctl" data-c="dock">
           <label id="lblDep" for="depSl"></label>
           <input type="range" id="depSl" min="0" max="18" step="0.2" value="9">
@@ -175,7 +175,7 @@ html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
     <p class="intro" id="s3intro"></p>
     <div class="grid2">
       <div class="skycol">
-        <div class="cw" data-c="stage"><canvas id="mixCv" width="560" height="440" data-a-he="גרף היווצרות שובל התעבות" data-a-en="Contrail formation graph"></canvas></div>
+        <div class="cw" data-c="stage"><canvas id="mixCv" width="560" height="440" data-a-he="גרף היווצרות שובל התעבות" data-a-en="Contrail formation graph" data-a-desc-he="גרף של לחץ האדים מול הטמפרטורה. שובל נוצר כשקו הערבוב של גזי הפליטה עובר מעל עקומת הרוויה." data-a-desc-en="A graph of vapour pressure against temperature. A contrail forms when the exhaust mixing line passes above the saturation curve."></canvas></div>
       </div>
       <div class="sidecol">
         <div class="ctl" data-c="dock">
@@ -193,7 +193,7 @@ html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
         <p class="note" id="s3note"></p>
       </div>
     </div>
-    <div class="cw" style="margin-top:.6rem" data-c="stage"><canvas id="jetCv" width="820" height="150" data-a-he="מטוס והשובל שלו" data-a-en="An aircraft and its trail"></canvas></div>
+    <div class="cw" style="margin-top:.6rem" data-c="stage"><canvas id="jetCv" width="820" height="150" data-a-he="מטוס והשובל שלו" data-a-en="An aircraft and its trail" data-a-desc-he="מטוס חוצה את השמיים. לפי הטמפרטורה והלחות שנבחרו נשאר מאחוריו שובל קצר, שובל מתמשך או כלום." data-a-desc-en="An aircraft crosses the sky. Depending on the chosen temperature and humidity it leaves a short trail, a lasting trail or none."></canvas></div>
     <div class="explain">
       <div class="card2"><h3 id="c1h"></h3><div id="c1t"></div></div>
       <div class="card2"><h3 id="c2h"></h3><div id="c2t"></div></div>
@@ -208,7 +208,7 @@ html.compact .lthc-more .ctl{ justify-content:center; margin:0; }
 </div>
 
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 const TAU = Math.PI*2, D2R = Math.PI/180, R2D = 180/Math.PI;
@@ -1188,12 +1188,13 @@ window.addEventListener('resize', refit);
 
 let lastTS=null;
 function loop(ts){
-  if(lastTS!==null) jetT += (ts-lastTS)/1000;
+  if(lastTS!==null && !LTHStopped()) jetT += (ts-lastTS)/1000;
   lastTS=ts;
   drawJet();
   requestAnimationFrame(loop);
 }
 
+LTHPause('jetCv');
 refit();
 applyLang('he');
 requestAnimationFrame(loop);

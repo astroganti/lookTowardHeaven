@@ -149,6 +149,7 @@
             align-items: center;
         }
         .xpnd:hover { opacity: 1; }
+        @media (min-width: 721px) { .dw .a-pause { margin-left: 44px !important; } }   /* beside the enlarge button */
         html.no-fs .xpnd { display: none; }   /* no Fullscreen API (iPhone Safari) */
 
         /* ── Fullscreen ── */
@@ -530,7 +531,7 @@
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
             </svg>
         </button>
-        <canvas class="diag" id="diffrCanvas" width="800" height="300" data-a-he="גל אור עובר דרך סדק" data-a-en="A light wave passing a slit"></canvas>
+        <canvas class="diag" id="diffrCanvas" width="800" height="300" data-a-he="גל אור עובר דרך סדק" data-a-en="A light wave passing a slit" data-a-desc-he="גלים ישרים מגיעים אל מחסום עם פתח צר, ובצידו השני מתפשטים בקשתות לכל הכיוונים." data-a-desc-en="Straight waves reach a barrier with a narrow opening and spread out in arcs on the other side."></canvas>
     </div>
 </div>
 
@@ -546,7 +547,7 @@
                 <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
             </svg>
         </button>
-        <canvas class="diag" id="interfCanvas" width="800" height="300" data-a-he="התאבכות משני מקורות" data-a-en="Interference from two sources"></canvas>
+        <canvas class="diag" id="interfCanvas" width="800" height="300" data-a-he="התאבכות משני מקורות" data-a-en="Interference from two sources" data-a-desc-he="שני מקורות גלים זה ליד זה. במקומות שבהם הגלים מחזקים זה את זה נוצרים פסים בהירים, וביניהם פסים כהים." data-a-desc-en="Two wave sources side by side. Bright bands form where the waves strengthen each other, with dark bands between them."></canvas>
     </div>
 </div>
 
@@ -562,7 +563,7 @@
      JAVASCRIPT
 ════════════════════════════════════════════════════════ -->
 <script src="../shared/compact.js?v=10"></script>
-<script src="../shared/a11y.js?v=1"></script>
+<script src="../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 
@@ -856,7 +857,7 @@ function pal() {
     }
 
     let last = null;   // time-based: the same speed on every display
-  (function loop(ts) { if (ts !== undefined) { if (last !== null) phase = (phase + 3.3 * Math.min((ts - last) / 1000, 0.1)) % (Math.PI*2); last = ts; } draw(); requestAnimationFrame(loop); })();
+  (function loop(ts) { if (ts !== undefined) { if (last !== null && !LTHStopped()) phase = (phase + 3.3 * Math.min((ts - last) / 1000, 0.1)) % (Math.PI*2); last = ts; } draw(); requestAnimationFrame(loop); })();
 })();
 
 /* ══════════════════════════════════════════════════════
@@ -955,9 +956,10 @@ function pal() {
     }
 
     let last = null;
-  (function loop(ts) { if (ts !== undefined) { if (last !== null) phase = (phase + 2.7 * Math.min((ts - last) / 1000, 0.1)) % (Math.PI*2); last = ts; } draw(); requestAnimationFrame(loop); })();
+  (function loop(ts) { if (ts !== undefined) { if (last !== null && !LTHStopped()) phase = (phase + 2.7 * Math.min((ts - last) / 1000, 0.1)) % (Math.PI*2); last = ts; } draw(); requestAnimationFrame(loop); })();
 })();
 
+LTHPause('diffrCanvas'); LTHPause('interfCanvas');
 applyLang('he');
 
 /* ─── SVG label floor ─────────────────────────────────

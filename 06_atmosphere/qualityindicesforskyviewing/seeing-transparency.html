@@ -168,7 +168,7 @@ html.compact .lthc-dock .card p, html.compact .lthc-dock .card .rate, html.compa
 
 <section id="secWhy">
   <h2 id="h2Why"></h2>
-  <div class="cw" data-c="stage" data-c-tab="why" data-label-he="מה קורה באוויר" data-label-en="In the air"><canvas id="cvWhy" width="960" height="450" data-a-he="ראייה ושקיפות באוויר" data-a-en="Seeing and transparency in the air"></canvas></div>
+  <div class="cw" data-c="stage" data-c-tab="why" data-label-he="מה קורה באוויר" data-label-en="In the air"><canvas id="cvWhy" width="960" height="450" data-a-he="ראייה ושקיפות באוויר" data-a-en="Seeing and transparency in the air" data-a-desc-he="שני תרשימים. באחד תאי אוויר סוערים מעקמים את קרני הכוכב, ובשני אבק ולחות בולעים חלק מהן לפני הטלסקופ." data-a-desc-en="Two diagrams. In one, turbulent air bends the star&#x27;s rays; in the other, dust and moisture absorb some of them before the telescope."></canvas></div>
   <div class="explain">
     <p id="turbNote"></p>
     <p id="aeroNote"></p>
@@ -195,7 +195,7 @@ html.compact .lthc-dock .card p, html.compact .lthc-dock .card .rate, html.compa
 </footer>
 
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -790,9 +790,15 @@ function drawTurb(c, cell, t){
      where it covered the start of the title. */
   const ir = Math.min(46, cell.w*0.11);
   const ix = cell.x + cell.w - ir - 16, iy = lay.short ? cell.y + 40 + ir : scopeY - 30;
-  const jm = jit(tt, 5, Math.min(ir*0.55, s*ir*0.11));
-  trailPts.push({ x:jm.x, y:jm.y });
-  if (trailPts.length > 36) trailPts.shift();
+  const spot = at => jit(at, 5, Math.min(ir*0.55, s*ir*0.11));
+  if (LTHStopped()) {                      // standing still: the last half second of the star's dance, as the slider sets it
+    trailPts.length = 0;
+    for (let k = 35; k >= 0; k--) { const j = spot(tt - k/60*(0.6 + s*0.35)); trailPts.push({ x:j.x, y:j.y }); }
+  } else {
+    const jm = spot(tt);
+    trailPts.push({ x:jm.x, y:jm.y });
+    if (trailPts.length > 36) trailPts.shift();
+  }
   c.save(); c.beginPath(); c.arc(ix, iy, ir, 0, 2*Math.PI); c.clip();
   c.fillStyle = '#000'; c.fillRect(ix-ir, iy-ir, 2*ir, 2*ir);
   trailPts.forEach((p, i) => {
@@ -986,12 +992,13 @@ function toggleTheme(){
 
 /* ---------- main loop ---------- */
 function loop(ts){
-  const t = ts/1000;
+  const t = LTHClock()/1000;          // stands still while the movement is stopped
   drawEye(t);
   drawWhy(t);
   requestAnimationFrame(loop);
 }
 
+LTHPause('cvEye'); LTHPause('cvWhy');
 fitAll();
 bindSliders();
 applyLang('he');

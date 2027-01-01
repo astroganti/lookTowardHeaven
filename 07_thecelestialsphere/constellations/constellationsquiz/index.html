@@ -190,6 +190,10 @@
             color: var(--on-accent);
         }
 
+        /* ✓ / ✗ beside the colour, for whoever cannot tell green from red */
+        .option-btn { position: relative; }
+        .option-btn.correct::after, .option-btn.incorrect::after { content: '✓'; position: absolute; top: 2px; inset-inline-end: 8px; font: 700 1.15rem/1.2 sans-serif; }
+        .option-btn.incorrect::after { content: '✗'; }
         .option-btn.correct {
             border-color: var(--success);
             background-color: var(--success);
@@ -383,6 +387,8 @@
     <link rel="stylesheet" href="../../../shared/compact.css?v=9">
 </head>
 <body>
+    <p class="a-note" data-c="keep"><span data-a-text-he="בחידון הזה מזהים קבוצות כוכבים לפי תמונה, ולכן הוא אינו מתאים לקורא מסך." data-a-text-en="This quiz asks you to recognise constellations in pictures, so it does not work with a screen reader."></span>
+    <a href="../../greek_letters_games.html" data-a-text-he="משחקי האותיות היווניות עובדים עם קורא מסך" data-a-text-en="The Greek letter games do work with one"></a></p>
     <div class="container">
         <!-- Header -->
         <div class="header">
@@ -482,7 +488,7 @@
     </div>
 
     <script src="../../../shared/compact.js?v=10"></script>
-<script src="../../../shared/a11y.js?v=1"></script>
+<script src="../../../shared/a11y.js?v=2"></script>
     <script>
         // Constellation Data (embedded to avoid CORS issues with file:// protocol)
         // Hebrew names must stay in sync with ../constellations-heb.csv (the project's

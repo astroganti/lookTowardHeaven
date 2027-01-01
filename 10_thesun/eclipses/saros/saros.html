@@ -170,7 +170,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Orbit geometry -->
     <div id="orbit-wrap">
         <div class="panel-lbl" id="orbit-lbl">גאומטריית ליקויים — הירח, כדור הארץ, קשרים והמלקה</div>
-        <canvas id="orbitCanvas" data-c="stage" width="960" height="300" data-a-he="השמש והירח על המלקה" data-a-en="Sun and Moon on the ecliptic"></canvas>
+        <canvas id="orbitCanvas" data-c="stage" width="960" height="300" data-a-he="השמש והירח על המלקה" data-a-en="Sun and Moon on the ecliptic" data-a-desc-he="רצועת המלקה עם קבוצות הכוכבים. השמש נעה לאורכה, ומסלול הירח חוצה אותה בשני קשרים. ליקוי קורה כשהשמש קרובה לקשר." data-a-desc-en="A strip of the ecliptic with its constellations. The Sun moves along it and the Moon&#x27;s path crosses it at two nodes. Eclipses happen when the Sun is near a node."></canvas>
     </div>
 
     <!-- Eclipse season: the main readout -->
@@ -183,7 +183,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Seasons timeline: about a year and a half around now -->
     <div id="ssn-wrap" data-c="stage">
         <div class="panel-lbl" id="ssn-lbl"></div>
-        <canvas id="ssnCanvas" width="960" height="120" data-a-he="ציר הזמן של עונות הליקויים" data-a-en="Timeline of eclipse seasons"></canvas>
+        <canvas id="ssnCanvas" width="960" height="120" data-a-he="ציר הזמן של עונות הליקויים" data-a-en="Timeline of eclipse seasons" data-a-desc-he="ציר זמן שמסומנות בו עונות הליקויים, ונקודה לכל ליקוי חמה או לבנה." data-a-desc-en="A timeline marking the eclipse seasons, with a dot for each solar or lunar eclipse."></canvas>
     </div>
 
     <!-- Eclipse log -->
@@ -197,7 +197,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <div id="controls" data-c="dock">
         <span class="tx-ltr">
           <button class="btn step-btn sec" id="prevBtn" onclick="stepSyzygy(-1)" data-a-he="חצי חודש אחורה" data-a-en="Half a month back">◀</button>
-          <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+          <button class="btn" id="playBtn" data-a-still onclick="togglePlay()">⏸ השהה</button>
           <button class="btn step-btn sec" id="nextBtn" onclick="stepSyzygy(1)" data-a-he="חצי חודש קדימה" data-a-en="Half a month forward">▶</button>
         </span>
         <button class="btn sec" id="nextEclBtn" onclick="nextEclipse()">⏭ הליקוי הבא</button>
@@ -222,22 +222,22 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
     <!-- Eclipse calendar: one cell per lunation, one block per Saros -->
     <div id="strip-wrap">
         <div class="panel-lbl" id="strip-lbl"></div>
-        <div id="lunHolder"><canvas id="lunCanvas" data-c-small width="960" height="90" data-a-he="מונה החודשים של הסארוס" data-a-en="Month counter of the saros"></canvas></div>
+        <div id="lunHolder"><canvas id="lunCanvas" data-c-small width="960" height="90" data-a-he="מונה החודשים של הסארוס" data-a-en="Month counter of the saros" data-a-desc-he="פס מחולק לחודשים ירחיים. הוא מתמלא עד 223 חודשים, מחזור סארוס שלם." data-a-desc-en="A bar divided into lunar months. It fills up to 223 months, one full saros cycle."></canvas></div>
     </div>
 
     <!-- Three cycle dials -->
     <div id="dials-row">
         <div class="dial-wrap">
             <div class="dial-title" id="d1-title">מחזור סינודי<br><span style="font-size:0.92rem;font-weight:400;">29.53 ימים</span></div>
-            <canvas id="dialSyn" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור סינודי" data-a-en="Synodic cycle"></canvas>
+            <canvas id="dialSyn" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור סינודי" data-a-en="Synodic cycle" data-a-desc-he="שעון שהמחוג שלו משלים סיבוב בכל חודש סינודי — ממולד למולד." data-a-desc-en="A dial whose hand makes one turn each synodic month, from new Moon to new Moon."></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d2-title">מחזור דרקוני<br><span style="font-size:0.92rem;font-weight:400;">27.21 ימים</span></div>
-            <canvas id="dialDrac" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור דרקוני" data-a-en="Draconic cycle"></canvas>
+            <canvas id="dialDrac" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור דרקוני" data-a-en="Draconic cycle" data-a-desc-he="שעון שהמחוג שלו משלים סיבוב בכל חודש דרקוני — מקשר לאותו קשר." data-a-desc-en="A dial whose hand makes one turn each draconic month, from a node back to the same node."></canvas>
         </div>
         <div class="dial-wrap">
             <div class="dial-title" id="d3-title">מחזור אנומליסטי<br><span style="font-size:0.92rem;font-weight:400;">27.55 ימים</span></div>
-            <canvas id="dialAnom" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור אנומליסטי" data-a-en="Anomalistic cycle"></canvas>
+            <canvas id="dialAnom" class="dial-canvas" data-c-small width="313" height="313" data-a-he="מחזור אנומליסטי" data-a-en="Anomalistic cycle" data-a-desc-he="שעון שהמחוג שלו משלים סיבוב בכל חודש אנומליסטי — מפריגיאה לפריגיאה." data-a-desc-en="A dial whose hand makes one turn each anomalistic month, from perigee to perigee."></canvas>
         </div>
     </div>
 
@@ -271,7 +271,7 @@ html.compact .lthc-dock .step-btn{ width:44px; height:44px; }
 </footer>
 
 <script src="../../../shared/compact.js?v=10"></script>
-<script src="../../../shared/a11y.js?v=1"></script>
+<script src="../../../shared/a11y.js?v=2"></script>
 <script src="../../thesunspathduringtheyear/zodiac-data.js"></script>
 <script>
 'use strict';

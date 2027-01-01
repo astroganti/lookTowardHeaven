@@ -115,11 +115,11 @@ html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:
     </div>
   </header>
 
-  <div class="cw" data-c="stage"><canvas id="stage" width="1080" height="620" data-a-he="ליל הפרסאידים" data-a-en="The Perseid night"></canvas></div>
+  <div class="cw" data-c="stage"><canvas id="stage" width="1080" height="620" data-a-he="ליל הפרסאידים" data-a-en="The Perseid night" data-a-desc-he="הנפשה של לילה שלם: מהשקיעה, דרך עליית נקודת הקרינה וריבוי המטאורים, ועד הזריחה." data-a-desc-en="An animation of a whole night: from sunset, through the rise of the radiant and the growing number of meteors, to sunrise."></canvas></div>
   <div class="ctrlbar" data-c="dock">
     <span class="tx-ltr">
       <button id="prevBtn" class="ghostbtn" onclick="stepStage(-1)" data-a-he="השלב הקודם" data-a-en="Previous stage">⏮</button>
-      <button id="playBtn" onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">⏸</button>
+      <button id="playBtn" data-a-still onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">⏸</button>
       <button id="nextBtn" class="ghostbtn" onclick="stepStage(1)" data-a-he="השלב הבא" data-a-en="Next stage">⏭</button>
     </span>
     <button id="restartBtn" class="ghostbtn" onclick="restart()" data-a-he="מהתחלה" data-a-en="Restart">↻</button>
@@ -165,7 +165,7 @@ html.compact body.reel .lthc-shell, html.compact body.reel .lthc-sheet{ display:
 
 <script src="perseid-stars.js"></script>
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 /* ============ astronomy (Israel, night of Aug 12→13, 2026) ============ */

@@ -207,10 +207,10 @@
   <!-- Sky canvas -->
   <div id="skyCol">
     <div class="cw" data-c="stage">
-      <canvas id="sky" width="600" height="420" data-a-he="מטאור חוצה את השמיים" data-a-en="A meteor crossing the sky"></canvas>
+      <canvas id="sky" width="600" height="420" data-a-he="מטאור חוצה את השמיים" data-a-en="A meteor crossing the sky" data-a-desc-he="מטאור נשרף באטמוספרה. הבהירות, הצבע והאורך משתנים לפי המהירות, המסה וההרכב שנבחרו." data-a-desc-en="A meteor burns up in the atmosphere. Its brightness, colour and length change with the chosen speed, mass and composition."></canvas>
     </div>
     <div class="canv-ctrl">
-      <button class="launch-btn" id="launchBtn" data-c="dock" onclick="launchOne()">☄️ שגרו מטאור</button>
+      <button class="launch-btn" id="launchBtn" data-c="dock" onclick="launchByHand()">☄️ שגרו מטאור</button>
       <label class="auto-wrap" data-c="more">
         <input type="checkbox" id="autoChk" checked onchange="toggleAuto()">
         <span id="autoLabel">שיגור אוטומטי</span>
@@ -294,7 +294,7 @@
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 // ══════════════════════════════════════════════════════════
 //  MATERIALS — emission color from ablating elements
@@ -681,10 +681,15 @@ function draw(){
 function loop(ts){
   if (lastTS===null) lastTS=ts;
   // Clamp dt so a backgrounded tab doesn't teleport meteors on resume
-  const dt=Math.min((ts-lastTS)/1000, 0.1); lastTS=ts;
+  let dt=Math.min((ts-lastTS)/1000, 0.1); lastTS=ts;
+  // movement stopped: everything stands still, except one meteor on its way to the middle of its path
+  if (LTHStopped()){
+    if (single && meteors[0] && meteors[0].dist > 0.5*meteors[0].distMax) single=false;
+    if (!single) dt=0;
+  } else single=false;
 
   // auto spawn
-  if (auto){
+  if (auto && !LTHStopped()){
     spawnAcc += dt;
     if (spawnAcc > 1.5){ spawnAcc=0; launchOne(); }
   }
@@ -703,6 +708,11 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 
+let single = LTHStopped();
+function launchByHand(){
+  if (LTHStopped()){ meteors.length=0; single=true; }
+  launchOne();
+}
 function toggleAuto(){ auto=document.getElementById('autoChk').checked; spawnAcc=0; }
 
 // ══════════════════════════════════════════════════════════
@@ -712,6 +722,8 @@ buildMatOptions();
 applyLang();
 updateThemeBtn();
 launchOne();
+if (single){ const m=meteors[0], d=0.5*m.distMax; m.x+=m.dx*d; m.y+=m.dy*d; m.dist=d; single=false; }   // less motion: start in mid-flight
+LTHPause('sky');
 requestAnimationFrame(loop);
 /* re-fit the adaptive-size canvas on resize / orientation change (loop redraws) */
 window.addEventListener('resize', () => fitCanvasDPR(canvas));

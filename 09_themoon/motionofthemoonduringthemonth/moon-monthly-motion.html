@@ -119,12 +119,12 @@ html.compact #side-lbl{display:none;}
 
 <div id="wrap">
     <div id="wheel-wrap">
-        <canvas id="wheelCanvas" width="520" height="520" data-c="stage" data-a-he="הירח והשמש על גלגל המזלות" data-a-en="Moon and Sun on the zodiac wheel"></canvas>
+        <canvas id="wheelCanvas" width="520" height="520" data-c="stage" data-a-he="הירח והשמש על גלגל המזלות" data-a-en="Moon and Sun on the zodiac wheel" data-a-desc-he="מבט מלמעלה: כדור הארץ במרכז גלגל המזלות. הירח מקיף את הגלגל בחודש, והשמש זזה רק מזל אחד בערך." data-a-desc-en="A top view with the Earth at the centre of the zodiac wheel. The Moon goes round it in a month, while the Sun moves only about one sign."></canvas>
     </div>
 
     <div id="side-wrap">
         <div id="side-lbl">מבט מהצד — המלקה כטבעת בחלל</div>
-        <canvas id="sideCanvas" width="900" height="338" data-c="stage" data-a-he="המלקה מהצד" data-a-en="The ecliptic from the side"></canvas>
+        <canvas id="sideCanvas" width="900" height="338" data-c="stage" data-a-he="המלקה מהצד" data-a-en="The ecliptic from the side" data-a-desc-he="המלקה כטבעת סביב כדור הארץ, במבט אלכסוני, ועליה מקום השמש ומקום הירח." data-a-desc-en="The ecliptic as a ring around the Earth, seen at an angle, with the places of the Sun and Moon on it."></canvas>
     </div>
 
     <div id="info-row">
@@ -160,7 +160,7 @@ html.compact #side-lbl{display:none;}
     </div>
 
     <div id="controls" data-c="dock">
-        <button class="btn" id="playBtn" onclick="togglePlay()">⏸ השהה</button>
+        <button class="btn" id="playBtn" data-a-still onclick="togglePlay()">⏸ השהה</button>
         <button class="btn sec" id="resetBtn" onclick="resetSim()">↺ איפוס</button>
         <div class="swrap">
             <span id="spd-lbl">מהירות:</span>
@@ -191,7 +191,7 @@ html.compact #side-lbl{display:none;}
 </footer>
 
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 

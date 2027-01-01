@@ -395,7 +395,7 @@ html.compact .lthc-more .speed-wrap, html.compact .lthc-more .speed-presets{ jus
     <p class="subtitle" id="mainSubtitle"></p>
     <div class="controls">
         <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
-        <button class="ctrl-btn" id="pauseBtn"  onclick="togglePause()" data-c="dock"></button>
+        <button class="ctrl-btn" id="pauseBtn" data-a-still  onclick="togglePause()" data-c="dock"></button>
         <div class="speed-wrap" data-c="more">
             <label id="speedLabel" for="speedSlider"></label>
             <input type="range" id="speedSlider" min="0" max="100" value="33"
@@ -419,7 +419,7 @@ html.compact .lthc-more .speed-wrap, html.compact .lthc-more .speed-presets{ jus
         <section class="panel" id="orreryPanel">
             <h2 id="orreryTitle"></h2>
             <div class="cw" data-c="stage" data-c-tab="system" data-label-he="מערכת לאגאש" data-label-en="The system">
-                <canvas id="orreryCanvas" width="700" height="700" data-a-he="מבנה מערכת לאגאש" data-a-en="The Lagash system"></canvas>
+                <canvas id="orreryCanvas" width="700" height="700" data-a-he="מבנה מערכת לאגאש" data-a-en="The Lagash system" data-a-desc-he="מבט מלמעלה על כוכב הלכת לאגאש ושש השמשות שלו: עונוס קרובה, דובים רחוקה יותר, ושני זוגות מרוחקים — טאנו וסיתה, טריי ופטרו." data-a-desc-en="A top view of the planet Lagash and its six suns: Onos close by, Dovim farther out, and two distant pairs, Tano and Sitha, Trey and Patru."></canvas>
             </div>
             <div class="canv-ctrl" data-c="more">
                 <span class="time-lbl" id="simTimeLbl"></span>
@@ -436,7 +436,7 @@ html.compact .lthc-more .speed-wrap, html.compact .lthc-more .speed-presets{ jus
         <section class="panel" id="skyPanel">
             <h2 id="skyTitle"></h2>
             <div class="cw" data-c="stage" data-c-tab="sky" data-label-he="שמי לאגאש" data-label-en="The sky">
-                <canvas id="skyCanvas" width="700" height="420" data-a-he="גובה השמשות מעל האופק לאורך היום" data-a-en="Height of the suns through the day"></canvas>
+                <canvas id="skyCanvas" width="700" height="420" data-a-he="גובה השמשות מעל האופק לאורך היום" data-a-en="Height of the suns through the day" data-a-desc-he="גרף של גובה שש השמשות לאורך היממה. קו אנכי מסמן את השעה הנוכחית. חושך יורד רק כשכל הקווים מתחת לאופק." data-a-desc-en="A graph of the height of the six suns through the day. A vertical line marks the current hour. It is dark only when every line is below the horizon."></canvas>
             </div>
             <div class="canv-ctrl" data-c="readout">
                 <span class="time-lbl" id="localTimeLbl"></span>
@@ -489,7 +489,7 @@ html.compact .lthc-more .speed-wrap, html.compact .lthc-more .speed-presets{ jus
 </footer>
 
 <script src="../shared/compact.js?v=10"></script>
-<script src="../shared/a11y.js?v=1"></script>
+<script src="../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 

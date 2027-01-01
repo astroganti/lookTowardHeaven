@@ -301,14 +301,14 @@
     <div class="panel" data-c-tab="hr" data-label-he="H-R" data-label-en="H-R">
       <h2 id="hr-ttl">דיאגרמת הרצשפרונג–ראסל</h2>
       <p class="panel-desc" id="hr-desc">הדיאגרמה מראה את הקשר בין טמפרטורת הכוכב לבהירותו המוחלטת. רוב הכוכבים מסודרים לאורך הסדרה הראשית — כוכבים חמים ובהירים בשמאל למעלה, קרירים ועמומים בימין למטה. לחצו על כוכב לפרטיו.</p>
-      <canvas id="hrC" width="420" height="420" data-c="stage" data-a-he="דיאגרמת הרצשפרונג–ראסל" data-a-en="Hertzsprung–Russell diagram"></canvas>
+      <canvas id="hrC" width="420" height="420" data-c="stage" data-a-he="דיאגרמת הרצשפרונג–ראסל" data-a-en="Hertzsprung–Russell diagram" data-a-desc-he="כוכבים מוכרים לפי צבע ובהירות: כחולים וחמים בצד אחד, אדומים וקרים בצד השני, בהירים למעלה. רובם על רצועה אלכסונית — הסדרה הראשית." data-a-desc-en="Familiar stars by colour and brightness: blue hot stars on one side, red cool ones on the other, bright ones at the top. Most lie on a diagonal band, the main sequence."></canvas>
       <div class="info-box" id="hrInfo" data-c="readout"><div class="dim" id="hrHint">לחצו על כוכב לפרטים</div></div>
     </div>
 
     <div class="panel" data-c-tab="trails" data-label-he="שבילים" data-label-en="Trails">
       <h2 id="tr-ttl">שבילי כוכבים</h2>
       <p class="panel-desc" id="tr-desc">בצילום חשיפה ארוכה, כוכבים קרובים לקוטב השמיימי הצפוני משרטטים קשתות אור עגולות — שבילי כוכבים. הסיבה: סיבוב כדור הארץ. הכוכבים הקרובים לפולאריס מציירים קשתות קצרות, הרחוקים — ארוכות.</p>
-      <canvas id="trC" width="420" height="420" data-c="stage" data-a-he="שבילי כוכבים סביב הקוטב" data-a-en="Star trails around the pole"></canvas>
+      <canvas id="trC" width="420" height="420" data-c="stage" data-a-he="שבילי כוכבים סביב הקוטב" data-a-en="Star trails around the pole" data-a-desc-he="פולאריס במרכז, וסביבו כוכבים שמציירים קשתות. הרחוקים ממנו מציירים קשתות גדולות וחלקם יורדים מתחת לאופק." data-a-desc-en="Polaris in the centre with stars tracing arcs around it. Those farther away trace larger arcs, and some dip below the horizon."></canvas>
       <div class="info-box" id="trInfo" data-c="readout">
         <div class="dim" id="lstDisp">זמן כוכבים מקומי: --:--</div>
       </div>
@@ -355,7 +355,7 @@
       </div>
 
       <!-- star canvas -->
-      <canvas id="msC" width="340" height="230" data-c="stage" data-a-he="הכוכב שלכם ליד השמש" data-a-en="Your star beside the Sun"></canvas>
+      <canvas id="msC" width="340" height="230" data-c="stage" data-a-he="הכוכב שלכם ליד השמש" data-a-en="Your star beside the Sun" data-a-desc-he="שני כוכבים זה ליד זה: השמש, וכוכב במסה שנבחרה. הגודל והצבע משתנים עם המסה." data-a-desc-en="Two stars side by side: the Sun and a star of the chosen mass. Size and colour change with the mass."></canvas>
 
       <!-- properties column -->
       <div class="ms-col props" data-c="readout">
@@ -391,7 +391,7 @@
   </footer>
 
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 // ── I18N ────────────────────────────────────────────────────────────────────
 const T = {
@@ -1163,8 +1163,8 @@ class MainSequenceSim {
   setDark(d) { this.dark = d; }
 
   _animate() {
-    requestAnimationFrame(ts => {
-      this.phase = (ts / 2200) * Math.PI * 2;
+    requestAnimationFrame(() => {
+      this.phase = (LTHClock() / 2200) * Math.PI * 2;
       this._drawCanvas();
       this._animate();
     });
@@ -1327,7 +1327,7 @@ window.addEventListener('load', () => {
   fitCanvasDPR(hrC); fitCanvasDPR(trC); fitCanvasDPR(msC);
   hr = new HRDiagram(hrC);
   tr = new StarTrails(trC);
-  ms = new MainSequenceSim(msC);
+  ms = new MainSequenceSim(msC); LTHPause('msC');
   applyUI();
 
   window.addEventListener('resize', () => { hr.resize(); tr.resize(); fitCanvasDPR(msC); });

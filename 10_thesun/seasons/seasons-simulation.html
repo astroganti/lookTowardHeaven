@@ -390,7 +390,7 @@
             <div class="simulation-box">
                 <div class="simulation-title en">Orbital View (from above)</div>
                 <div class="simulation-title he">מבט על המסלול (מלמעלה)</div>
-                <canvas id="orbitalCanvasTopDown" data-c="stage" width="900" height="420" data-a-he="כדור הארץ סביב השמש בארבע העונות" data-a-en="Earth around the Sun in the four seasons"></canvas>
+                <canvas id="orbitalCanvasTopDown" data-c="stage" width="900" height="420" data-a-he="כדור הארץ סביב השמש בארבע העונות" data-a-en="Earth around the Sun in the four seasons" data-a-desc-he="כדור הארץ בארבע נקודות במסלולו סביב השמש — שני ימי שוויון ושני ימי היפוך. ציר הסיבוב נוטה תמיד לאותו כיוון." data-a-desc-en="The Earth at four points of its orbit, the two equinoxes and two solstices. Its axis always tilts in the same direction."></canvas>
             </div>
         </div>
 
@@ -402,7 +402,7 @@
                 <div class="simulation-title he">מסלול השמש לצופה</div>
                 <p class="observer-desc en">View from the observer's position on Earth's surface: the horizon runs across the bottom, and the arcs show the Sun's daily path across the sky for three key dates. The Sun is highest in summer (yellow) and lowest in winter (blue).</p>
                 <p class="observer-desc he">תצפית מנקודת מבטו של הצופה על פני האדמה: האופק בתחתית, והקשתות מציגות את מסלול השמש היומי בשמיים לשלושה תאריכים מרכזיים. השמש גבוהה בקיץ (צהוב) ונמוכה בחורף (כחול).</p>
-                <canvas id="observerCanvas" data-c="stage" width="600" height="370" data-a-he="מסלול השמש בשמיים" data-a-en="The Sun&#x27;s path across the sky"></canvas>
+                <canvas id="observerCanvas" data-c="stage" width="600" height="370" data-a-he="מסלול השמש בשמיים" data-a-en="The Sun&#x27;s path across the sky" data-a-desc-he="שלוש קשתות מעל האופק: מסלול השמש בקיץ גבוה וארוך, באביב ובסתיו בינוני, ובחורף נמוך וקצר." data-a-desc-en="Three arcs above the horizon: the Sun&#x27;s path is high and long in summer, medium in spring and autumn, and low and short in winter."></canvas>
             </div>
 
             <!-- Right Column: Controls -->
@@ -551,7 +551,7 @@
     </div>
 
     <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
     <script>
         const ECLIPTIC_TILT = 23.44; // degrees
         let isPlaying = false;
@@ -1396,6 +1396,26 @@
             document.getElementById('tiltEffect').textContent =
                 deg(Math.abs(summerDeclination - winterDeclination));   // how far the noon Sun moves; in the tropics it crosses the zenith, so subtracting altitudes is wrong
         }
+
+        // What the two pictures show now, for screen readers
+        const shown = id => document.getElementById(id).textContent.trim();
+        const latWords = he => currentLatitude === 0 ? (he ? 'בקו המשווה' : 'At the equator')
+            : he ? `בקו רוחב ${Math.abs(currentLatitude)}° ${currentLatitude > 0 ? 'צפון' : 'דרום'}` : `At latitude ${Math.abs(currentLatitude)}° ${currentLatitude > 0 ? 'north' : 'south'}`;
+        LTHLive('orbitalCanvasTopDown', l => {
+            const he = l === 'he', d = calculateSolarDeclination(currentDayOfYear);
+            const lean = Math.abs(d) < 1.5 ? (he ? 'הציר אינו נוטה אל השמש או ממנה, והיום והלילה שווים כמעט בכל מקום' : 'The axis leans neither toward the Sun nor away from it, and day and night are almost equal everywhere')
+                : d > 0 ? (he ? 'הקוטב הצפוני נוטה אל השמש' : 'The North Pole leans toward the Sun') : (he ? 'הקוטב הצפוני נוטה הרחק מהשמש' : 'The North Pole leans away from the Sun');
+            return he ? `עכשיו: ${shown('displayDate')}. ${latWords(he)}: ${shown('seasonName')}. ${lean}.` : `Now: ${shown('displayDate')}. ${latWords(he)}: ${shown('seasonName')}. ${lean}.`;
+        });
+        LTHLive('observerCanvas', l => {
+            const he = l === 'he', d = calculateSolarDeclination(currentDayOfYear), R = Math.PI / 180, alt = Math.round(calculateNoonAltitude(currentLatitude, d));
+            const c = -Math.tan(currentLatitude * R) * Math.tan(d * R);          // above 1: no sunrise, below −1: no sunset
+            const way = c >= 1 ? (he ? 'השמש אינה זורחת ביום הזה' : 'The Sun does not rise on this day')
+                : c <= -1 ? (he ? `השמש אינה שוקעת ביום הזה, וגובהה בצהריים ${alt}°` : `The Sun does not set on this day, and stands ${alt}° high at noon`)
+                : (he ? `השמש זורחת ${Math.abs(d) < 1.5 ? 'כמעט בדיוק במזרח' : d > 0 ? 'מצפון למזרח' : 'מדרום למזרח'}, וגובהה בצהריים ${alt}°`
+                      : `The Sun rises ${Math.abs(d) < 1.5 ? 'almost exactly in the east' : d > 0 ? 'north of east' : 'south of east'} and stands ${alt}° high at noon`);
+            return he ? `עכשיו: ${shown('displayDate')}, ${latWords(he)}. ${way}.` : `Now: ${shown('displayDate')}. ${latWords(he)}: ${way}.`;
+        });
 
         // animationSpeed is in days per 1/60 s: by the clock, so a 120 Hz screen runs the same year
         let lastFrameTS = null;

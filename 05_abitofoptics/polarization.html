@@ -373,7 +373,7 @@
         <section data-c-tab="wave" data-label-he="הגל" data-label-en="The wave">
             <h2 id="waveTitle"></h2>
             <div class="explanation" id="waveExpl"></div>
-            <canvas data-c="stage" class="wave-canvas" id="waveCanvas" width="800" height="280" data-a-he="גל אור עובר במקטב" data-a-en="A light wave passing a polarizer"></canvas>
+            <canvas data-c="stage" class="wave-canvas" id="waveCanvas" width="800" height="280" data-a-he="גל אור עובר במקטב" data-a-en="A light wave passing a polarizer" data-a-desc-he="מצד אחד גלים שמתנודדים בכל הכיוונים. אחרי המקטב נשאר גל אחד, שמתנודד בכיוון אחד בלבד." data-a-desc-en="On one side, waves vibrate in every direction. After the polarizer one wave is left, vibrating in a single direction."></canvas>
             <div class="controls" data-c="dock">
                 <div class="control-row">
                     <label for="waveAngleSlider" id="waveAngleLabel"></label>
@@ -390,7 +390,7 @@
         <section data-c-tab="malus" data-label-he="מאלוס" data-label-en="Malus">
             <h2 id="malusTitle"></h2>
             <div class="explanation" id="malusExpl"></div>
-            <canvas data-c="stage" class="malus-canvas" id="malusCanvas" width="700" height="400" data-a-he="שני מקטבים וכמות האור שעוברת" data-a-en="Two polarizers and the light that passes"></canvas>
+            <canvas data-c="stage" class="malus-canvas" id="malusCanvas" width="700" height="400" data-a-he="שני מקטבים וכמות האור שעוברת" data-a-en="Two polarizers and the light that passes" data-a-desc-he="שני מקטבים זה מאחורי זה, וריבוע שבהירותו מראה כמה אור עובר. ככל שהזווית ביניהם גדלה, הריבוע מחשיך." data-a-desc-en="Two polarizers one behind the other, and a square whose brightness shows how much light passes. The larger the angle between them, the darker the square."></canvas>
             <div class="controls" data-c="dock">
                 <div class="control-row">
                     <label for="malusAngleSlider" id="malusAngleLabel"></label>
@@ -409,7 +409,7 @@
         <section data-c-tab="third" data-label-he="מקטב שלישי" data-label-en="3rd filter">
             <h2 id="thirdTitle"></h2>
             <div class="explanation" id="thirdExpl"></div>
-            <canvas data-c="stage" class="wave-canvas" id="thirdCanvas" width="800" height="280" data-a-he="שלושה מקטבים בזה אחר זה" data-a-en="Three polarizers in a row"></canvas>
+            <canvas data-c="stage" class="wave-canvas" id="thirdCanvas" width="800" height="280" data-a-he="שלושה מקטבים בזה אחר זה" data-a-en="Three polarizers in a row" data-a-desc-he="אור עובר בשלושה מקטבים. כשהמקטב האמצעי מוטה, חלק מהאור מצליח לעבור גם את האחרון. פס בצד מראה כמה." data-a-desc-en="Light crosses three polarizers. When the middle one is tilted, some of the light gets through the last one as well. A bar at the side shows how much."></canvas>
             <div class="controls" data-c="dock">
                 <div class="control-row">
                     <label for="thirdAngleSlider" id="thirdAngleLabel"></label>
@@ -482,7 +482,7 @@
     </footer>
 
     <script src="../shared/compact.js?v=10"></script>
-<script src="../shared/a11y.js?v=1"></script>
+<script src="../shared/a11y.js?v=2"></script>
     <script>
         // HiDPI adaptive canvas (CLAUDE.md): logical size tracks displayed CSS width
         // (capped at the design width) so canvas labels stay legible on phones.
@@ -867,7 +867,7 @@
                 const waveLen = W / 2 - 34 * kx;
                 const A = Math.min(amp * k, (H - labelH) / 2 - 6);   // never taller than the box
 
-                time += 0.15;
+                if (!LTHStopped()) time += 0.15;
 
                 // LEFT: unpolarized light, oscillating in every direction across the ray
         const lw = Math.max(1.4, 2 * k);
@@ -1136,6 +1136,8 @@
             loop();
         })();
 
+        LTHPause('waveCanvas'); LTHPause('thirdCanvas');
+
         // ============= THIRD POLARIZER PARADOX =============
         (function thirdPolarizer() {
             const cv = document.getElementById('thirdCanvas');
@@ -1156,7 +1158,7 @@
                 ctx.fillStyle = p.bg;
                 ctx.fillRect(0, 0, W, H);
 
-                time += 0.15;
+                if (!LTHStopped()) time += 0.15;
 
                 // The scene is laid out in 800×280 design units: draw it scaled to fit the canvas
                 // (at phone width the fixed-px layout ran off the right edge); text is drawn after,

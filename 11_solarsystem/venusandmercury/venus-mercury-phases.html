@@ -99,7 +99,7 @@
   <p class="subtitle" id="mainSub"></p>
   <div class="controls">
     <button class="ctrl-btn" id="themeBtn"  onclick="toggleTheme()"></button>
-    <button class="ctrl-btn" id="pauseBtn" data-c="dock" onclick="togglePause()"></button>
+    <button class="ctrl-btn" id="pauseBtn" data-a-still data-c="dock" onclick="togglePause()"></button>
     <div class="speed-wrap" data-c="dock">
       <label id="speedLabel" for="speedSlider"></label>
       <input type="range" id="speedSlider" min="0" max="100" value="33" oninput="updateSpeed()">
@@ -119,14 +119,14 @@
     <section class="panel" id="orrPanel" data-c-tab="orr" data-label-he="מבט מלמעלה" data-label-en="Top view">
       <h2 id="orrTitle"></h2>
       <div class="cw" data-c="stage">
-        <canvas id="orrCanvas" width="520" height="520" data-a-he="מסלולי נוגה וכוכב חמה" data-a-en="Orbits of Venus and Mercury"></canvas>
+        <canvas id="orrCanvas" width="520" height="520" data-a-he="מסלולי נוגה וכוכב חמה" data-a-en="Orbits of Venus and Mercury" data-a-desc-he="מבט מלמעלה: כוכב חמה, נוגה וכדור הארץ סביב השמש. קווים מכדור הארץ מראים את המרחק הזוויתי של כל אחד מהם מהשמש." data-a-desc-en="A top view: Mercury, Venus and Earth around the Sun. Lines from Earth show the angular distance of each planet from the Sun."></canvas>
       </div>
     </section>
 
     <section class="panel" id="phasePanel" data-c-tab="phase" data-label-he="המופעים" data-label-en="The phases">
       <h2 id="phaseTitle"></h2>
       <div class="cw" data-c="stage">
-        <canvas id="phaseCanvas" width="520" height="520" data-a-he="מופעי נוגה וכוכב חמה" data-a-en="Phases of Venus and Mercury"></canvas>
+        <canvas id="phaseCanvas" width="520" height="520" data-a-he="מופעי נוגה וכוכב חמה" data-a-en="Phases of Venus and Mercury" data-a-desc-he="המופע של כל כוכב לכת כפי שהוא נראה מכאן. מתחתיו סרגל מראה כמה הוא רחוק מהשמש, כוכב ערב או כוכב בוקר." data-a-desc-en="The phase of each planet as seen from here. A ruler below shows how far it is from the Sun, as evening star or morning star."></canvas>
       </div>
     </section>
 
@@ -167,7 +167,7 @@
 </footer>
 
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 
@@ -842,6 +842,18 @@ function updateStats(pos) {
 
   document.getElementById('simTimeLbl').textContent = lang.simTime(simTime);
 }
+
+/* What the two pictures show now, for screen readers */
+['orrCanvas', 'phaseCanvas'].forEach(id => LTHLive(id, l => {
+  const s = computeState(simTime), he = l === 'he';
+  const one = (name, ill, el, f) => {          // f: נוגה takes the feminine
+    const a = Math.round(Math.abs(el)), pct = Math.round(ill * 100), ph = phaseName(ill, l).toLowerCase();
+    const when = Math.abs(el) < 12 ? (he ? (f ? 'קרובה' : 'קרוב') + ' מדי לשמש כדי להיראות' : 'too close to the Sun to be seen')
+      : el > 0 ? (he ? (f ? 'נראית' : 'נראה') + ' בערב אחרי השקיעה' : 'seen in the evening after sunset') : (he ? (f ? 'נראית' : 'נראה') + ' לפנות בוקר לפני הזריחה' : 'seen before sunrise');
+    return he ? `${name}: מופע ${ph}, ${pct}% מואר, ${a}° מהשמש, ${when}.` : `${name}: ${ph} phase, ${pct}% lit, ${a}° from the Sun, ${when}.`;
+  };
+  return (he ? 'עכשיו — ' : 'Now — ') + one(T[l].venus, s.venIllum, s.venElong, true) + ' ' + one(T[l].mercury, s.mercIllum, s.mercElong);
+}));
 
 /* ══════════════════════════════════════════════════════
    ANIMATION LOOP

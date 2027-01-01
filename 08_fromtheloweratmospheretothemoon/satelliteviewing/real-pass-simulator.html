@@ -112,7 +112,7 @@ html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.6rem; ali
       <button id="vwFollow" class="off" onclick="setView('follow')"></button>
     </div>
     <div class="ctrl" data-c="dock">
-      <button id="playBtn" onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">⏸</button>
+      <button id="playBtn" data-a-still onclick="togglePlay()" data-a-he="הפעלה או השהיה" data-a-en="Play or pause">⏸</button>
       <button class="ghostbtn" onclick="restartPass()" data-a-he="המעבר מהתחלה" data-a-en="Restart the pass">↻</button>
       <div class="grow">
         <input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(+this.value)" data-a-he="מקום במעבר" data-a-en="Position in the pass">
@@ -142,7 +142,7 @@ html.compact .lthc-more .ctrl-more{ display:flex; flex-wrap:wrap; gap:.6rem; ali
 </div>
 
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);

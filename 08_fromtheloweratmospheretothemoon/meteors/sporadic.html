@@ -107,7 +107,7 @@
 
 <div id="wrap">
   <div class="cw">
-    <canvas id="sporadicCanvas" width="700" height="300" data-c="stage" data-a-he="מטאורים ספורדיים ומטר מטאורים" data-a-en="Sporadic meteors and a meteor shower"></canvas>
+    <canvas id="sporadicCanvas" width="700" height="300" data-c="stage" data-a-he="מטאורים ספורדיים ומטר מטאורים" data-a-en="Sporadic meteors and a meteor shower" data-a-desc-he="שמיים מחולקים לשניים. בצד הספורדיים המטאורים באים מכל כיוון, ובצד המטר כולם יוצאים מנקודה אחת." data-a-desc-en="A sky split in two. On the sporadic side meteors come from every direction; on the shower side they all come from one point."></canvas>
   </div>
   <div class="explain-card" data-c="readout">
     <h3 class="exp-title" id="explTitle"></h3>
@@ -124,7 +124,7 @@
 <script>/* in the hub the panel keeps the normal responsive layout: compact mode would squeeze it into the iframe's height */
 if (document.documentElement.classList.contains('embedded')) { const st = document.querySelector('[data-c="stage"]'); if (st) st.removeAttribute('data-c'); }</script>
 <script src="../../shared/compact.js?v=10"></script>
-<script src="../../shared/a11y.js?v=1"></script>
+<script src="../../shared/a11y.js?v=2"></script>
 <script>
 const T = {
   he: {
@@ -269,17 +269,20 @@ class Meteor {
   }
 }
 
-let lastTime = Date.now();
+let lastTime = Date.now(), warm = LTHStopped() ? 20 : 0;
 function loop() {
   const now = Date.now();
-  const dt = now - lastTime;
+  let dt = now - lastTime;
   lastTime = now;
+  if (LTHStopped()) { dt = warm > 0 ? 50 : 0; warm--; }   // starting still: run a second unseen, so the streaks are there
   const W = +canvas.dataset.lw, H = +canvas.dataset.lh;
 
   sporadicMeteors = sporadicMeteors.filter(m => m.update(dt));
   showerMeteors   = showerMeteors.filter(m => m.update(dt));
   while (sporadicMeteors.length < 8) sporadicMeteors.push(new Meteor(false));
   while (showerMeteors.length < 8)   showerMeteors.push(new Meteor(true));
+
+  if (warm > 0) return loop();
 
   const k = designScale();
 
@@ -323,6 +326,7 @@ function loop() {
 
 applyLang();
 updateThemeBtn();
+LTHPause('sporadicCanvas');
 loop();
 </script>
 </body>
